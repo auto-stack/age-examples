@@ -3,32 +3,23 @@
  "engine_runner_sha256": "498ce81437d35526f964f264c466ed767dfe3ebfa4c33275e4e39ff1f0338181",
  "subentries": {
   "g04/2d": {
-   "passed": true,
+   "passed": false,
    "oracles": [
     {
      "name": "verify_examples",
-     "passed": true
+     "passed": false
     }
    ]
   },
   "g04/3d": {
-   "passed": true,
+   "passed": false,
    "oracles": [
     {
      "name": "verify_examples",
-     "passed": true
+     "passed": false
     }
    ]
   }
  },
- "summary": {
-  "2d": {
-   "phase": 20,
-   "project_scene": true
-  },
-  "3d": {
-   "phase": 34,
-   "project_scene": false
-  }
- }
+ "summary": {}
 }

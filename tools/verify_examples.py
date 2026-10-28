@@ -156,7 +156,14 @@ class Runner:
             # the wrapper (only the child PID's window is touched)
             argv = [*self.window_helper, *argv]
         proc = subprocess.run(argv, env=env, capture_output=True, timeout=timeout)
-        data = json.loads(rpt.read_text(encoding="utf-8"))
+        if not rpt.exists():
+            # child died before writing a report (e.g. early init failure):
+            # synthesize a failed record instead of crashing the harness
+            data = {"schema": "autographics-authoring-report/1", "passed": False,
+                    "error": f"no report written; stderr: "
+                             f"{proc.stderr.decode('utf-8', 'replace')[:200]}"}
+        else:
+            data = json.loads(rpt.read_text(encoding="utf-8"))
         data["_exit"] = proc.returncode
         data["_stderr"] = proc.stderr.decode("utf-8", "replace")[:400]
         data["_png"] = str(rpt.with_suffix(".png").resolve())

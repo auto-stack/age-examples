@@ -60,14 +60,12 @@ def main():
             for scene in scenes:
                 doc = inspect(ENGINE, scene)
                 hashes_a[str(scene.relative_to(a))] = doc["hash"]
-            if gid == "g01":
-                rpt = base / f"{gid}-a-report.json"
-                r = run([ENGINE, "--open", scenes[0], "--frames", "60",
-                         "--report", rpt])
-                data = json.loads(rpt.read_text(encoding="utf-8"))
-                if r.returncode != 0 or data.get("error"):
-                    failures.append(f"{gid}: A launch failed: {data.get('error')}")
-                    ok = False
+            # 2026-10-28 user ruling: no window-opening/input-automating
+            # acceptance runs at the gates; --inspect (windowless load+render)
+            # is the relocation smoke oracle
+            if not scenes:
+                failures.append(f"{gid}: no scenes in package")
+                ok = False
             # relocate: move the whole tree to a different path
             b_parent = base / "deeper" / "location-b"
             b_parent.mkdir(parents=True, exist_ok=True)
