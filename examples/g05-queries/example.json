@@ -1,0 +1,38 @@
+{
+ "id": "g05",
+ "slug": "g05-queries",
+ "title": "Segment and sweep query lab",
+ "category": "public-auto",
+ "capabilities": [
+  "C05"
+ ],
+ "engine": {
+  "lock": "engine-lock.json",
+  "profile": "windows-native-x64"
+ },
+ "subentries": [
+  {
+   "id": "g05/2d",
+   "project": "g05-2d",
+   "scene": "g05-2d/scene.agscene",
+   "status": "blocked",
+   "notes": "T-05 pending: scenes + segment/sweep scripts + independent-oracle acceptance",
+   "behavior": {
+    "script": "g05-2d/segment.at",
+    "api": "v3"
+   }
+  },
+  {
+   "id": "g05/3d",
+   "project": "g05-3d",
+   "scene": "g05-3d/scene.agscene",
+   "status": "blocked",
+   "notes": "T-05 pending: scenes + segment/sweep scripts + independent-oracle acceptance",
+   "behavior": {
+    "script": "g05-3d/segment.at",
+    "api": "v3"
+   }
+  }
+ ],
+ "source_of_truth": "PLAN-877 attachments/877/work/gallery-contract.md"
+}

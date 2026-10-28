@@ -1,0 +1,23 @@
+{
+ "id": "g02",
+ "slug": "g02-glb",
+ "title": "Local static GLB model",
+ "category": "public-auto",
+ "capabilities": [
+  "C03"
+ ],
+ "engine": {
+  "lock": "engine-lock.json",
+  "profile": "windows-native-x64"
+ },
+ "subentries": [
+  {
+   "id": "g02/main",
+   "project": "g02-main",
+   "scene": "g02-main/scene.agscene",
+   "status": "blocked",
+   "notes": "T-04 pending: asset install + acceptance"
+  }
+ ],
+ "source_of_truth": "PLAN-877 attachments/877/work/gallery-contract.md"
+}

@@ -1,0 +1,38 @@
+{
+ "id": "g06",
+ "slug": "g06-character2d",
+ "title": "2D character run/jump (861 consumer)",
+ "category": "public-auto",
+ "capabilities": [
+  "C06"
+ ],
+ "engine": {
+  "lock": "engine-lock.json",
+  "profile": "windows-native-x64"
+ },
+ "subentries": [
+  {
+   "id": "g06/layout-a",
+   "project": "layout-a",
+   "scene": "layout-a/scene.agscene",
+   "status": "blocked",
+   "notes": "T-05 pending: 861 byte-consumed projects + window-probe acceptance",
+   "behavior": {
+    "script": "layout-a/main.at",
+    "api": "character"
+   }
+  },
+  {
+   "id": "g06/layout-b",
+   "project": "layout-b",
+   "scene": "layout-b/scene.agscene",
+   "status": "blocked",
+   "notes": "T-05 pending: 861 byte-consumed projects + window-probe acceptance",
+   "behavior": {
+    "script": "layout-b/main.at",
+    "api": "character"
+   }
+  }
+ ],
+ "source_of_truth": "PLAN-877 attachments/877/work/gallery-contract.md"
+}

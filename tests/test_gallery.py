@@ -1,0 +1,340 @@
+"""PLAN-877 structural/identity negative controls for the gallery tool.
+
+Builds minimal valid ag-examples trees in temp directories and asserts the
+validator/launcher/package rules from the frozen gallery-contract. The real
+examples/ tree is never modified. Python stdlib only; run with
+`python -m unittest discover -s tests -p 'test_gallery.py'` from the repo root.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parents[1] / "tools"
+spec = importlib.util.spec_from_file_location("gallery", TOOLS / "gallery.py")
+gallery = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gallery)
+
+RUNNER_SHA = "a" * 64
+SCENE_MINIMAL = {
+    "schema": "autographics.scene/4",
+    "document_id": "fixture",
+    "resources": ["circle", "quad", "cylinder", "player", "mob"],
+    "objects": [{"id": 1, "name": "A", "kind": "circle", "translation": [0.0, 0.0, 0.0],
+                 "scale": [10.0, 10.0, 1.0], "yaw": 0.0, "pitch": 0.0,
+                 "rgba": [1.0, 0.0, 0.0, 1.0], "visible": True}],
+}
+
+
+def write_json(path: Path, data) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+
+
+def catalog_data() -> dict:
+    return {
+        "schema": "ag-examples.catalog/1", "title": "fixture",
+        "engine_lock": "engine-lock.json",
+        "categories": {"public-auto": "x"},
+        "logical_ids": [{"id": "g01", "slug": "g01-fixture", "title": "Fixture", "capabilities": ["C01"]}],
+        "subentries": [{"id": "g01/main", "category": "public-auto", "dimension": "2d"}],
+        "platform_note": "fixture",
+    }
+
+
+def example_data(status: str = "blocked", with_notes: bool = True, **sub_extra) -> dict:
+    sub = {"id": "g01/main", "project": "g01-main", "scene": "g01-main/scene.agscene",
+           "status": status}
+    if with_notes:
+        sub["notes"] = "fixture"
+    sub.update(sub_extra)
+    return {
+        "id": "g01", "slug": "g01-fixture", "title": "Fixture", "category": "public-auto",
+        "capabilities": ["C01"], "engine": {"lock": "engine-lock.json", "profile": "windows-native-x64"},
+        "subentries": [sub],
+        "source_of_truth": "fixture",
+    }
+
+
+def acceptance_data(subentry: str = "g01/main", passed: bool = True, runner: str = RUNNER_SHA) -> dict:
+    return {"schema": "ag-examples.acceptance/1", "engine_runner_sha256": runner,
+            "subentries": {subentry: {"passed": passed, "oracles": [{"name": "smoke", "passed": passed}]}}}
+
+
+def build_tree(root: Path, example: dict | None = None, scene: dict | None = None,
+               acceptance: dict | None = None) -> Path:
+    write_json(root / "engine-lock.json", {
+        "schema": "ag-examples.engine-lock/1",
+        "engine": {"repository": "fixture", "commit": "b" * 40, "sdk_pin": "c" * 40,
+                   "sdk_files": 1, "sdk_local_packages": 1,
+                   "workspace_locks": {"a/Cargo.lock": "d" * 40}},
+        "platform": {"os": "windows-x64", "profile": "native-research",
+                     "window": "1200x800-logical", "stack": {"main": 1, "worker": 1}},
+        "runner": {"binary": "autographics-authoring", "sha256": RUNNER_SHA, "build": "fixture",
+                   "consumer_verified": []},
+        "engine_path_policy": "fixture",
+    })
+    write_json(root / "catalog" / "index.json", catalog_data())
+    ex = example or example_data()
+    write_json(root / "examples" / "g01-fixture" / "example.json", ex)
+    write_json(root / "examples" / "g01-fixture" / "g01-main" / "scene.agscene", scene or SCENE_MINIMAL)
+    (root / "tools").mkdir(exist_ok=True)
+    if acceptance is not None:
+        write_json(root / "previews" / "g01-fixture" / "acceptance.json", acceptance)
+    return root
+
+
+def validate(root: Path):
+    lock = gallery.load_engine_lock(root)
+    catalog = gallery.load_catalog(root)
+    return gallery.load_examples(root, catalog, lock)
+
+
+class GalleryFixtureTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="agx-test-"))
+        self.root = self.tmp / "repo"
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    # -- positive -------------------------------------------------------
+    def test_valid_minimal_tree_passes(self):
+        build_tree(self.root)
+        examples = validate(self.root)
+        self.assertEqual(len(examples), 1)
+        self.assertEqual(examples[0]["subentries"][0]["id"], "g01/main")
+
+    def test_ready_with_matching_acceptance_passes(self):
+        build_tree(self.root, example=example_data("ready"), acceptance=acceptance_data())
+        validate(self.root)
+
+    # -- structure negatives (V-01) --------------------------------------
+    def test_duplicate_subentry_rejected(self):
+        ex = example_data()
+        ex["subentries"].append(dict(ex["subentries"][0]))
+        build_tree(self.root, example=ex)
+        with self.assertRaisesRegex(gallery.GalleryError, "duplicate subentry"):
+            validate(self.root)
+
+    def test_unknown_example_field_rejected(self):
+        ex = example_data()
+        ex["extra"] = 1
+        build_tree(self.root, example=ex)
+        with self.assertRaisesRegex(gallery.GalleryError, "field set drifted"):
+            validate(self.root)
+
+    def test_unknown_status_rejected(self):
+        build_tree(self.root, example=example_data("almost-ready"))
+        with self.assertRaisesRegex(gallery.GalleryError, "bad status"):
+            validate(self.root)
+
+    def test_blocked_without_notes_rejected(self):
+        build_tree(self.root, example=example_data("blocked", with_notes=False))
+        with self.assertRaisesRegex(gallery.GalleryError, "needs notes"):
+            validate(self.root)
+
+    def test_scene_missing_rejected(self):
+        build_tree(self.root)
+        (self.root / "examples" / "g01-fixture" / "g01-main" / "scene.agscene").unlink()
+        with self.assertRaisesRegex(gallery.GalleryError, "scene missing"):
+            validate(self.root)
+
+    def test_catalog_example_set_mismatch_rejected(self):
+        build_tree(self.root)
+        (self.root / "examples" / "g99-extra").mkdir()
+        (self.root / "examples" / "g99-extra" / "example.json").write_text("{}", encoding="utf-8")
+        with self.assertRaisesRegex(gallery.GalleryError, "field set drifted|mismatch|JSON"):
+            validate(self.root)
+
+    # -- path safety negatives -------------------------------------------
+    def test_escaping_scene_path_rejected(self):
+        ex = example_data()
+        ex["subentries"][0]["scene"] = "../outside/scene.agscene"
+        build_tree(self.root, example=ex)
+        (self.tmp / "outside").mkdir()
+        write_json(self.tmp / "outside" / "scene.agscene", SCENE_MINIMAL)
+        with self.assertRaisesRegex(gallery.GalleryError, "escaping"):
+            validate(self.root)
+
+    def test_absolute_scene_path_rejected(self):
+        ex = example_data()
+        ex["subentries"][0]["scene"] = str(self.tmp / "scene.agscene")
+        build_tree(self.root, example=ex)
+        with self.assertRaisesRegex(gallery.GalleryError, "absolute"):
+            validate(self.root)
+
+    def test_symlinked_scene_rejected(self):
+        target = self.tmp / "real-scene.agscene"
+        write_json(target, SCENE_MINIMAL)
+        ex = example_data()
+        ex["subentries"][0]["scene"] = "g01-main/scene.agscene"
+        root = build_tree(self.root, example=ex)
+        link = root / "examples" / "g01-fixture" / "g01-main" / "scene.agscene"
+        try:
+            link.symlink_to(target)
+        except OSError:
+            self.skipTest("symlink creation not permitted on this host")
+        with self.assertRaisesRegex(gallery.GalleryError, "not regular|missing"):
+            validate(self.root)
+
+    # -- asset/provenance negatives ---------------------------------------
+    def build_asset_tree(self, corrupt: bool = False, license_: bool = True) -> dict:
+        blob = self.tmp / "asset-src.glb"
+        blob.write_bytes(b"glTF-fixture-bytes")
+        sha = gallery.sha256_file(blob)
+        if corrupt:
+            blob.write_bytes(b"glTF-fixture-byteX")
+        scene = dict(SCENE_MINIMAL)
+        scene["assets"] = [{"format": "glb", "sha256": sha, "byte_length": 18, "name": "f"}]
+        root = build_tree(self.root, scene=scene)
+        asset = root / "examples" / "g01-fixture" / "g01-main" / "assets" / f"{sha}.glb"
+        asset.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(blob, asset)
+        if license_:
+            write_json(self.root / "licenses" / f"{sha}.LICENSE",
+                       {"license": "MIT", "origin": "fixture"})
+        return root, sha
+
+    def test_asset_hash_mismatch_rejected(self):
+        root, _ = self.build_asset_tree(corrupt=True)
+        with self.assertRaisesRegex(gallery.GalleryError, "hash mismatch|byte_length drift"):
+            validate(root)
+
+    def test_asset_license_missing_rejected(self):
+        root, sha = self.build_asset_tree(license_=False)
+        with self.assertRaisesRegex(gallery.GalleryError, "license missing"):
+            validate(root)
+
+    def test_asset_ok_when_intact(self):
+        root, _ = self.build_asset_tree()
+        validate(root)
+
+    # -- acceptance gating -------------------------------------------------
+    def test_ready_without_acceptance_rejected(self):
+        build_tree(self.root, example=example_data("ready"))
+        with self.assertRaisesRegex(gallery.GalleryError, "no previews"):
+            validate(self.root)
+
+    def test_ready_with_failing_oracle_rejected(self):
+        acc = acceptance_data()
+        acc["subentries"]["g01/main"]["oracles"][0]["passed"] = False
+        build_tree(self.root, example=example_data("ready"), acceptance=acc)
+        with self.assertRaisesRegex(gallery.GalleryError, "oracle.*not passed"):
+            validate(self.root)
+
+    def test_ready_with_wrong_runner_rejected(self):
+        acc = acceptance_data(runner="f" * 64)
+        acc["subentries"]["g01/main"]["oracles"][0]["runner_sha256"] = "f" * 64
+        build_tree(self.root, example=example_data("ready"), acceptance=acc)
+        with self.assertRaisesRegex(gallery.GalleryError, "runner identity|not passed"):
+            validate(self.root)
+
+    # -- engine-lock negatives ---------------------------------------------
+    def test_engine_lock_bad_runner_sha_rejected(self):
+        build_tree(self.root)
+        lock = json.loads((self.root / "engine-lock.json").read_text(encoding="utf-8"))
+        lock["runner"]["sha256"] = "zz"
+        write_json(self.root / "engine-lock.json", lock)
+        with self.assertRaisesRegex(gallery.GalleryError, "64-hex"):
+            gallery.load_engine_lock(self.root)
+
+    def test_engine_lock_bad_commit_rejected(self):
+        build_tree(self.root)
+        lock = json.loads((self.root / "engine-lock.json").read_text(encoding="utf-8"))
+        lock["engine"]["commit"] = "short"
+        write_json(self.root / "engine-lock.json", lock)
+        with self.assertRaisesRegex(gallery.GalleryError, "40-hex"):
+            gallery.load_engine_lock(self.root)
+
+    # -- launch --------------------------------------------------------------
+    def test_launch_argv_construction(self):
+        scene = Path("s/scene.agscene")
+        argv = gallery.build_launch_argv(Path("eng.exe"), scene, None, None, None)
+        self.assertEqual(argv, ["eng.exe", "--open", str(scene)])
+        argv = gallery.build_launch_argv(Path("eng.exe"), scene, {"script_resolved": Path("m.at"), "api": "v3"}, 90, Path("r.json"))
+        self.assertEqual(argv[3:], ["--behavior", "m.at", "--behavior-api", "v3",
+                                    "--frames", "90", "--report", str(Path("r.json"))])
+
+    def test_launch_refuses_wrong_engine_identity(self):
+        build_tree(self.root)
+        fake = self.tmp / "fake-engine.exe"
+        fake.write_bytes(b"not the pinned runner")
+        rc = gallery.main(["launch", "g01/main", "--engine", str(fake)], root=self.root)
+        self.assertEqual(rc, 2)
+
+    def test_launch_refuses_missing_engine(self):
+        build_tree(self.root)
+        rc = gallery.main(["launch", "g01/main", "--engine", str(self.tmp / "absent.exe")], root=self.root)
+        self.assertEqual(rc, 2)
+
+    def test_launch_refuses_unknown_subentry(self):
+        build_tree(self.root)
+        import hashlib
+        fake = self.tmp / "engine.bin"
+        fake.write_bytes(b"engine-bytes")
+        real_sha = hashlib.sha256(b"engine-bytes").hexdigest()
+        lock_path = self.root / "engine-lock.json"
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
+        lock["runner"]["sha256"] = real_sha
+        write_json(lock_path, lock)
+        rc = gallery.main(["launch", "g09/none", "--engine", str(fake)], root=self.root)
+        self.assertEqual(rc, 2)
+
+    # -- catalog + package (V-05 mechanics) ------------------------------------
+    def test_catalog_output_consumes_same_metadata(self):
+        build_tree(self.root, example=example_data("ready"), acceptance=acceptance_data())
+        out = self.tmp / "static"
+        rc = gallery.main(["catalog", "--output", str(out)], root=self.root)
+        self.assertEqual(rc, 0)
+        static = json.loads((out / "catalog.json").read_text(encoding="utf-8"))
+        self.assertEqual(static["entries"][0]["status"], "ready")
+        html = (out / "index.html").read_text(encoding="utf-8")
+        self.assertIn("g01/main", html)
+        self.assertIn("ready", html)
+
+    def test_catalog_refuses_nonempty_output(self):
+        build_tree(self.root)
+        out = self.tmp / "static"
+        out.mkdir()
+        (out / "keep.txt").write_text("x", encoding="utf-8")
+        rc = gallery.main(["catalog", "--output", str(out)], root=self.root)
+        self.assertEqual(rc, 2)
+
+    def test_package_roundtrip_and_manifest(self):
+        root, sha = self.build_asset_tree()
+        out = self.tmp / "g01.zip"
+        rc = gallery.main(["package", "g01", "--output", str(out)], root=self.root)
+        self.assertEqual(rc, 0)
+        with zipfile.ZipFile(out) as zf:
+            names = set(zf.namelist())
+            manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
+            self.assertIn("examples/g01-fixture/g01-main/scene.agscene", names)
+            self.assertIn(f"licenses/{sha}.LICENSE", names)
+            self.assertIn("engine-lock.json", names)
+            for arc, digest in manifest["files"].items():
+                import hashlib as _h
+                self.assertEqual(_h.sha256(zf.read(arc)).hexdigest(), digest, arc)
+
+    def test_package_refuses_overwrite(self):
+        build_tree(self.root)
+        out = self.tmp / "g01.zip"
+        out.write_bytes(b"existing")
+        rc = gallery.main(["package", "g01", "--output", str(out)], root=self.root)
+        self.assertEqual(rc, 2)
+
+    def test_package_refuses_unknown_gid(self):
+        build_tree(self.root)
+        rc = gallery.main(["package", "g99", "--output", str(self.tmp / "x.zip")], root=self.root)
+        self.assertEqual(rc, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
