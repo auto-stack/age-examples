@@ -23,6 +23,7 @@ gallery = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gallery)
 
 RUNNER_SHA = "a" * 64
+SECOND_RUNNER = "e" * 64  # the plan875-style lock pins a different runner
 SCENE_MINIMAL = {
     "schema": "autographics.scene/4",
     "document_id": "fixture",
@@ -31,6 +32,7 @@ SCENE_MINIMAL = {
                  "scale": [10.0, 10.0, 1.0], "yaw": 0.0, "pitch": 0.0,
                  "rgba": [1.0, 0.0, 0.0, 1.0], "visible": True}],
 }
+SECOND_LOCK_REL = "engine-locks/plan875.json"
 
 
 def write_json(path: Path, data) -> None:
@@ -38,8 +40,8 @@ def write_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
 
 
-def catalog_data() -> dict:
-    return {
+def catalog_data(extra_g07: bool = False) -> dict:
+    data = {
         "schema": "ag-examples.catalog/1", "title": "fixture",
         "engine_lock": "engine-lock.json",
         "categories": {"public-auto": "x"},
@@ -47,6 +49,11 @@ def catalog_data() -> dict:
         "subentries": [{"id": "g01/main", "category": "public-auto", "dimension": "2d"}],
         "platform_note": "fixture",
     }
+    if extra_g07:
+        data["logical_ids"].append({"id": "g07", "slug": "g07-fixture", "title": "3D fixture",
+                                    "capabilities": ["C07"]})
+        data["subentries"].append({"id": "g07/main", "category": "public-auto", "dimension": "3d"})
+    return data
 
 
 def example_data(status: str = "blocked", with_notes: bool = True, **sub_extra) -> dict:
@@ -63,13 +70,36 @@ def example_data(status: str = "blocked", with_notes: bool = True, **sub_extra) 
     }
 
 
-def acceptance_data(subentry: str = "g01/main", passed: bool = True, runner: str = RUNNER_SHA) -> dict:
+def g07_example_data(status: str = "blocked", lock_rel: str = SECOND_LOCK_REL,
+                     with_notes: bool = True, **sub_extra) -> dict:
+    """A PLAN-880-style example selecting its own engine lock."""
+    sub = {"id": "g07/main", "project": "g07-main", "scene": "g07-main/scene.agscene",
+           "status": status, "behavior": {"script": "g07-main/main.at", "api": "character3d"}}
+    if with_notes:
+        sub["notes"] = "fixture"
+    sub.update(sub_extra)
+    return {
+        "id": "g07", "slug": "g07-fixture", "title": "3D fixture", "category": "public-auto",
+        "capabilities": ["C07"], "engine": {"lock": lock_rel, "profile": "windows-native-x64"},
+        "subentries": [sub],
+        "source_of_truth": "fixture",
+    }
+
+
+def acceptance_data(subentry: str = "g01/main", passed: bool = True, runner: str = RUNNER_SHA,
+                    sources: dict | None = None, oracles: list | None = None) -> dict:
+    rec: dict = {"passed": passed,
+                 "oracles": oracles if oracles is not None else [{"name": "smoke", "passed": passed}]}
+    if sources is not None:
+        rec["sources"] = sources
     return {"schema": "ag-examples.acceptance/1", "engine_runner_sha256": runner,
-            "subentries": {subentry: {"passed": passed, "oracles": [{"name": "smoke", "passed": passed}]}}}
+            "subentries": {subentry: rec}}
 
 
 def build_tree(root: Path, example: dict | None = None, scene: dict | None = None,
-               acceptance: dict | None = None) -> Path:
+               acceptance: dict | None = None, second_lock: dict | None = None,
+               extra_examples: list[tuple[dict, dict]] | None = None,
+               catalog: dict | None = None) -> Path:
     write_json(root / "engine-lock.json", {
         "schema": "ag-examples.engine-lock/1",
         "engine": {"repository": "fixture", "commit": "b" * 40, "sdk_pin": "c" * 40,
@@ -81,20 +111,50 @@ def build_tree(root: Path, example: dict | None = None, scene: dict | None = Non
                    "consumer_verified": []},
         "engine_path_policy": "fixture",
     })
-    write_json(root / "catalog" / "index.json", catalog_data())
+    if second_lock is not None:
+        write_json(root / SECOND_LOCK_REL, second_lock)
+    write_json(root / "catalog" / "index.json", catalog or catalog_data())
     ex = example or example_data()
     write_json(root / "examples" / "g01-fixture" / "example.json", ex)
     write_json(root / "examples" / "g01-fixture" / "g01-main" / "scene.agscene", scene or SCENE_MINIMAL)
+    for ex_meta, acc in (extra_examples or []):
+        slug = ex_meta["slug"]
+        write_json(root / "examples" / slug / "example.json", ex_meta)
+        sub = ex_meta["subentries"][0]
+        write_json(root / "examples" / slug / sub["scene"], scene or SCENE_MINIMAL)
+        script = sub.get("behavior", {}).get("script")
+        if script:
+            (root / "examples" / slug / script).write_text("var speed=4.0\n", encoding="utf-8")
+        if acc is not None:
+            write_json(root / "previews" / slug / "acceptance.json", acc)
     (root / "tools").mkdir(exist_ok=True)
     if acceptance is not None:
         write_json(root / "previews" / "g01-fixture" / "acceptance.json", acceptance)
     return root
 
 
+def second_lock_data(commit: str = "1" * 40, runner: str = SECOND_RUNNER,
+                     schema: str = "ag-examples.engine-lock/1") -> dict:
+    return {
+        "schema": schema,
+        "engine": {"repository": "fixture-plan875", "commit": commit, "sdk_pin": "c" * 40,
+                   "sdk_files": 2, "sdk_local_packages": 2,
+                   "workspace_locks": {"a/Cargo.lock": "d" * 40}},
+        "platform": {"os": "windows-x64", "profile": "native-research",
+                     "window": "1200x800-logical", "stack": {"main": 1, "worker": 1}},
+        "runner": {"binary": "autographics-authoring", "sha256": runner, "build": "fixture",
+                   "consumer_verified": ["fixture receipt"]},
+        "engine_path_policy": "fixture",
+    }
+
+
+def scene_sha(root: Path, slug: str = "g07-fixture") -> str:
+    return gallery.sha256_file(root / "examples" / slug / "g07-main" / "scene.agscene")
+
+
 def validate(root: Path):
-    lock = gallery.load_engine_lock(root)
     catalog = gallery.load_catalog(root)
-    return gallery.load_examples(root, catalog, lock)
+    return gallery.load_examples(root, catalog)
 
 
 class GalleryFixtureTest(unittest.TestCase):
@@ -334,6 +394,215 @@ class GalleryFixtureTest(unittest.TestCase):
         build_tree(self.root)
         rc = gallery.main(["package", "g99", "--output", str(self.tmp / "x.zip")], root=self.root)
         self.assertEqual(rc, 2)
+
+
+class PerItemLockRoutingTest(unittest.TestCase):
+    """PLAN-880 V-01/V-04 structural controls: per-item lock selection, strict
+    acceptance binding, and cross-lock engine refusal. No external runner."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="agx-lock-"))
+        self.root = self.tmp / "repo"
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def build_two_lock_tree(self, g07_status: str = "ready", g07_acc: dict | None = None,
+                            g01_status: str = "ready"):
+        root = build_tree(
+            self.root,
+            example=example_data(g01_status),
+            acceptance=acceptance_data("g01/main", runner=RUNNER_SHA) if g01_status == "ready" else None,
+            second_lock=second_lock_data(),
+            extra_examples=[(g07_example_data(g07_status), None)],
+            catalog=catalog_data(extra_g07=True),
+        )
+        if g07_acc is None and g07_status == "ready":
+            sha_scene = gallery.sha256_file(root / "examples" / "g07-fixture" / "g07-main" / "scene.agscene")
+            sha_main = gallery.sha256_file(root / "examples" / "g07-fixture" / "g07-main" / "main.at")
+            g07_acc = acceptance_data("g07/main", runner=SECOND_RUNNER,
+                                      sources={"g07-main/scene.agscene": sha_scene,
+                                               "g07-main/main.at": sha_main})
+        if g07_acc is not None:
+            write_json(root / "previews" / "g07-fixture" / "acceptance.json", g07_acc)
+        return root
+
+    def test_new_api_values_accepted(self):
+        for api in ("character3d", "camera2d", "camera3d"):
+            self.assertIn(api, gallery.VALID_APIS)
+
+    def test_two_locks_route_and_both_ready(self):
+        root = self.build_two_lock_tree()
+        examples = validate(root)
+        self.assertEqual(len(examples), 2)
+        locks = {ex["id"]: ex["engine"]["lock"] for ex in examples}
+        self.assertEqual(locks["g01"], "engine-lock.json")
+        self.assertEqual(locks["g07"], SECOND_LOCK_REL)
+
+    def test_cross_lock_acceptance_runner_rejected(self):
+        # g07 ready but its acceptance pins the ROOT runner: identity crossover
+        root = self.build_two_lock_tree()
+        sha_scene = gallery.sha256_file(root / "examples" / "g07-fixture" / "g07-main" / "scene.agscene")
+        acc = acceptance_data("g07/main", runner=RUNNER_SHA,
+                              sources={"g07-main/scene.agscene": sha_scene})
+        write_json(root / "previews" / "g07-fixture" / "acceptance.json", acc)
+        with self.assertRaisesRegex(gallery.GalleryError, "acceptance runner identity"):
+            validate(root)
+
+    def test_strict_requires_source_bindings(self):
+        root = self.build_two_lock_tree(g07_acc=acceptance_data("g07/main", runner=SECOND_RUNNER))
+        with self.assertRaisesRegex(gallery.GalleryError, "binds no source hashes"):
+            validate(root)
+
+    def test_strict_source_drift_rejected(self):
+        root = self.build_two_lock_tree()
+        acc = acceptance_data("g07/main", runner=SECOND_RUNNER,
+                              sources={"g07-main/scene.agscene": "0" * 64})
+        write_json(root / "previews" / "g07-fixture" / "acceptance.json", acc)
+        with self.assertRaisesRegex(gallery.GalleryError, "source drift"):
+            validate(root)
+
+    def test_strict_empty_oracles_rejected(self):
+        root = self.build_two_lock_tree()
+        sha_scene = gallery.sha256_file(root / "examples" / "g07-fixture" / "g07-main" / "scene.agscene")
+        acc = acceptance_data("g07/main", runner=SECOND_RUNNER,
+                              oracles=[], sources={"g07-main/scene.agscene": sha_scene})
+        write_json(root / "previews" / "g07-fixture" / "acceptance.json", acc)
+        with self.assertRaisesRegex(gallery.GalleryError, "empty oracles"):
+            validate(root)
+
+    def test_strict_stale_record_rejected(self):
+        root = self.build_two_lock_tree(g07_status="blocked")
+        sha_scene = gallery.sha256_file(root / "examples" / "g07-fixture" / "g07-main" / "scene.agscene")
+        acc = acceptance_data("g07/main", runner=SECOND_RUNNER,
+                              sources={"g07-main/scene.agscene": sha_scene})
+        write_json(root / "previews" / "g07-fixture" / "acceptance.json", acc)
+        with self.assertRaisesRegex(gallery.GalleryError, "without ready subentries"):
+            validate(root)
+
+    # -- item lock file negatives ---------------------------------------
+    def test_item_lock_escaping_path_rejected(self):
+        ex = g07_example_data(lock_rel="../outside/lock.json")
+        build_tree(self.root, extra_examples=[(ex, None)], catalog=catalog_data(extra_g07=True))
+        with self.assertRaisesRegex(gallery.GalleryError, "escaping"):
+            validate(self.root)
+
+    def test_item_lock_absolute_path_rejected(self):
+        ex = g07_example_data(lock_rel=str(self.tmp / "lock.json"))
+        build_tree(self.root, extra_examples=[(ex, None)], catalog=catalog_data(extra_g07=True))
+        with self.assertRaisesRegex(gallery.GalleryError, "absolute"):
+            validate(self.root)
+
+    def test_item_lock_missing_rejected(self):
+        ex = g07_example_data()
+        build_tree(self.root, extra_examples=[(ex, None)], catalog=catalog_data(extra_g07=True))
+        with self.assertRaisesRegex(gallery.GalleryError, "missing or not a regular"):
+            validate(self.root)
+
+    def test_item_lock_unknown_schema_rejected(self):
+        ex = g07_example_data()
+        build_tree(self.root, second_lock=second_lock_data(schema="other/9"),
+                   extra_examples=[(ex, None)], catalog=catalog_data(extra_g07=True))
+        with self.assertRaisesRegex(gallery.GalleryError, "unknown schema"):
+            validate(self.root)
+
+    def test_item_lock_bad_runner_rejected(self):
+        ex = g07_example_data()
+        build_tree(self.root, second_lock=second_lock_data(runner="zz"),
+                   extra_examples=[(ex, None)], catalog=catalog_data(extra_g07=True))
+        with self.assertRaisesRegex(gallery.GalleryError, "64-hex"):
+            validate(self.root)
+
+    def test_item_lock_bad_commit_rejected(self):
+        ex = g07_example_data()
+        build_tree(self.root, second_lock=second_lock_data(commit="short"),
+                   extra_examples=[(ex, None)], catalog=catalog_data(extra_g07=True))
+        with self.assertRaisesRegex(gallery.GalleryError, "40-hex"):
+            validate(self.root)
+
+    # -- launch refuses the other lock's runner (V-01) --------------------
+    def write_engine(self, name: str, data: bytes) -> Path:
+        import hashlib
+        fake = self.tmp / name
+        fake.write_bytes(data)
+        return fake, hashlib.sha256(data).hexdigest()
+
+    def test_launch_refuses_root_runner_on_new_lock_item(self):
+        root = self.build_two_lock_tree(g07_status="blocked", g01_status="blocked")
+        fake, real_sha = self.write_engine("root-runner.bin", b"root engine bytes")
+        # root lock pins THIS engine, the g07 lock pins a different one
+        lock_path = root / "engine-lock.json"
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
+        lock["runner"]["sha256"] = real_sha
+        write_json(lock_path, lock)
+        rc = gallery.main(["launch", "g07/main", "--engine", str(fake)], root=root)
+        self.assertEqual(rc, 2)
+
+    def test_launch_refuses_new_runner_on_root_lock_item(self):
+        root = self.build_two_lock_tree(g07_status="blocked", g01_status="blocked")
+        fake, real_sha = self.write_engine("new-runner.bin", b"plan875 engine bytes")
+        lock_path = root / SECOND_LOCK_REL
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
+        lock["runner"]["sha256"] = real_sha
+        write_json(lock_path, lock)
+        rc = gallery.main(["launch", "g01/main", "--engine", str(fake)], root=root)
+        self.assertEqual(rc, 2)
+
+    def test_launch_matching_runner_passes_identity_gate(self):
+        root = self.build_two_lock_tree(g07_status="blocked", g01_status="blocked")
+        fake, real_sha = self.write_engine("new-runner.bin", b"plan875 engine bytes")
+        lock_path = root / SECOND_LOCK_REL
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
+        lock["runner"]["sha256"] = real_sha
+        write_json(lock_path, lock)
+        # identity accepted; the fake bytes cannot run (rc 1), but the
+        # identity refusal code (rc 2) must NOT appear
+        rc = gallery.main(["launch", "g07/main", "--engine", str(fake), "--timeout", "5"],
+                          root=root)
+        self.assertEqual(rc, 1)
+
+    # -- package ships the item lock and validates standalone (V-05 mech) --
+    def test_new_lock_package_standalone_without_root_lock(self):
+        root = self.build_two_lock_tree()
+        out = self.tmp / "g07.zip"
+        rc = gallery.main(["package", "g07", "--output", str(out)], root=root)
+        self.assertEqual(rc, 0)
+        extracted = self.tmp / "pkg"
+        with zipfile.ZipFile(out) as zf:
+            names = set(zf.namelist())
+            self.assertIn(SECOND_LOCK_REL, names)
+            self.assertNotIn("engine-lock.json", names)
+            manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
+            for arc, digest in manifest["files"].items():
+                import hashlib as _h
+                self.assertEqual(_h.sha256(zf.read(arc)).hexdigest(), digest, arc)
+            zf.extractall(extracted)
+        # the extracted gallery must fully validate without any root lock
+        self.assertFalse((extracted / "engine-lock.json").exists())
+        examples = validate(extracted)
+        self.assertEqual([ex["id"] for ex in examples], ["g07"])
+        self.assertEqual(examples[0]["engine"]["lock"], SECOND_LOCK_REL)
+
+    def test_legacy_package_still_ships_root_lock(self):
+        build_tree(self.root)
+        out = self.tmp / "g01.zip"
+        rc = gallery.main(["package", "g01", "--output", str(out)], root=self.root)
+        self.assertEqual(rc, 0)
+        with zipfile.ZipFile(out) as zf:
+            self.assertIn("engine-lock.json", zf.namelist())
+            self.assertNotIn(SECOND_LOCK_REL, zf.namelist())
+
+    # -- catalog shows per-item engines ------------------------------------
+    def test_catalog_lists_distinct_engines(self):
+        root = self.build_two_lock_tree()
+        out = self.tmp / "static"
+        rc = gallery.main(["catalog", "--output", str(out)], root=root)
+        self.assertEqual(rc, 0)
+        static = json.loads((out / "catalog.json").read_text(encoding="utf-8"))
+        commits = {e["engine_commit"] for e in static["entries"]}
+        self.assertEqual(len(commits), 2)
+        by_engine = {e["engine_lock"] for e in static["entries"]}
+        self.assertEqual(by_engine, {"engine-lock.json", SECOND_LOCK_REL})
 
 
 if __name__ == "__main__":
