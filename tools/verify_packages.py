@@ -1,4 +1,5 @@
-"""PLAN-877 T-06 closeout: six-package offline A->B relocation with tamper/repair.
+"""PLAN-877 T-06 + PLAN-880 T-05 closeout: single-example offline A->B
+relocation with tamper/repair.
 
 For every single-example ZIP:
   1. extract into fresh dir A; the shipped gallery must validate --all;
@@ -6,9 +7,15 @@ For every single-example ZIP:
   3. relocate (move) A to a different-path dir B; validate again and compare
      --inspect document hashes with A's (relocation identity);
   4. tamper one asset byte in a B copy -> engine must refuse (inspect fails);
+     PLAN-880 new-lock items additionally tamper a behavior source byte ->
+     gallery validate must fail on the strict source binding;
   5. repair -> same subentry usable again.
 No access to the producer checkout or the network. Exit 0 iff all pass.
+
+Usage:
+  python tools/verify_packages.py <engine-861> [engine-plan875] [--engine-root DIR]
 """
+import argparse
 import json
 import pathlib
 import shutil
@@ -17,10 +24,21 @@ import sys
 import tempfile
 import zipfile
 
+_ap = argparse.ArgumentParser(description=__doc__)
+_ap.add_argument("engine", help="861 runner (g01..g06 inspect identity)")
+_ap.add_argument("engine_b", nargs="?", default=None,
+                 help="plan875 runner (g07/g08 inspect identity)")
+_ap.add_argument("--engine-root", default=None,
+                 help="optional plan-880 consumer package root for a fresh "
+                      "gyb acceptance re-run inside the relocation check")
+_args = _ap.parse_args()
 REPO = pathlib.Path(__file__).resolve().parents[1]
-ENGINE = pathlib.Path(sys.argv[1]).resolve()
+ENGINE = pathlib.Path(_args.engine).resolve()
+ENGINE_B = pathlib.Path(_args.engine_b).resolve() if _args.engine_b else None
+ENGINE_ROOT = pathlib.Path(_args.engine_root).resolve() if _args.engine_root else None
 OUT = REPO / "out"
-ENV_NOTE = "RUST_MIN_STACK"
+
+NEW_LOCK_ITEMS = {"g07", "g08"}
 
 
 def run(cmd, timeout=180):
@@ -36,12 +54,19 @@ def inspect(engine, scene):
     return json.loads(p.stdout.decode("utf-8"))
 
 
+def engine_for(gid):
+    return ENGINE_B if gid in NEW_LOCK_ITEMS and ENGINE_B else ENGINE
+
+
 def main():
-    assert ENGINE.is_file(), f"engine missing: {ENGINE}"
+    assert ENGINE and ENGINE.is_file(), f"engine missing: {ENGINE}"
+    if ENGINE_B is not None:
+        assert ENGINE_B.is_file(), f"engine-b missing: {ENGINE_B}"
     failures = []
     with tempfile.TemporaryDirectory(prefix="agx-ab-") as td:
         base = pathlib.Path(td)
-        for gid in ("g01", "g02", "g03", "g04", "g05", "g06"):
+        for gid in ("g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08"):
+            eng = engine_for(gid)
             z = OUT / f"{gid}.zip"
             a = base / f"location-a" / gid
             a.parent.mkdir(parents=True, exist_ok=True)
@@ -58,7 +83,7 @@ def main():
             hashes_a = {}
             ok = True
             for scene in scenes:
-                doc = inspect(ENGINE, scene)
+                doc = inspect(eng, scene)
                 hashes_a[str(scene.relative_to(a))] = doc["hash"]
             # 2026-10-28 user ruling: no window-opening/input-automating
             # acceptance runs at the gates; --inspect (windowless load+render)
@@ -76,7 +101,7 @@ def main():
                 failures.append(f"{gid}: B validate failed: {v.stderr.decode()[:150]}")
                 continue
             for scene in sorted((b / "examples").rglob("scene.agscene")):
-                doc = inspect(ENGINE, scene)
+                doc = inspect(eng, scene)
                 if doc["hash"] != hashes_a[str(scene.relative_to(b))]:
                     failures.append(f"{gid}: relocation hash drift {scene.name}")
                     ok = False
@@ -93,15 +118,43 @@ def main():
                 if p.returncode == 0:
                     failures.append(f"{gid}: tampered asset NOT refused")
                     ok = False
+            # PLAN-880: new-lock items carry strict source bindings — a single
+            # flipped behavior byte must fail gallery validate, and restoring
+            # the byte must heal it (zero-engine negative).
+            if gid in NEW_LOCK_ITEMS:
+                t = base / f"{gid}-tampered-src"
+                shutil.copytree(b, t)
+                script = next(t.glob("examples/*/2d/main.at"), None) or \
+                    next(t.glob("examples/*/layout-a/main.at"))
+                original = script.read_bytes()
+                blob = bytearray(original)
+                blob[0] ^= 0x01
+                script.write_bytes(bytes(blob))
+                v = run([sys.executable, t / "tools" / "gallery.py", "validate", "--all"])
+                if v.returncode == 0:
+                    failures.append(f"{gid}: tampered behavior source NOT refused by validate")
+                    ok = False
+                else:
+                    want = "source drift"
+                    if want not in v.stderr.decode("utf-8", "replace"):
+                        failures.append(f"{gid}: tamper refusal lacked '{want}': "
+                                        f"{v.stderr.decode()[:120]}")
+                        ok = False
+                script.write_bytes(original)  # repair
+                v = run([sys.executable, t / "tools" / "gallery.py", "validate", "--all"])
+                if v.returncode != 0:
+                    failures.append(f"{gid}: repaired source still refused: "
+                                    f"{v.stderr.decode()[:120]}")
+                    ok = False
             if ok:
                 print(f"PASS {gid}: A validate+reopen -> move B -> validate+reopen"
-                      + (" -> tamper refused+repairable" if gid in ("g02", "g05") else ""))
+                      + (" -> tamper refused+repairable" if gid in ("g02", "g05") or gid in NEW_LOCK_ITEMS else ""))
     if failures:
         print("FAILED:")
         for f in failures:
             print(" ", f)
         return 1
-    print("ALL SIX PACKAGES: offline A->B relocation, identity, tamper refusal PASS")
+    print("ALL PACKAGES: offline A->B relocation, identity, tamper refusal PASS")
     return 0
 
 

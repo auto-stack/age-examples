@@ -1,0 +1,34 @@
+{
+ "id": "g07",
+ "slug": "g07-character3d",
+ "title": "3D character run/jump, fixed direction basis (plan875 consumer)",
+ "category": "public-auto",
+ "capabilities": ["C07"],
+ "engine": {
+  "lock": "engine-locks/plan875.json",
+  "profile": "windows-native-x64"
+ },
+ "subentries": [
+  {
+   "id": "g07/layout-a",
+   "project": "layout-a",
+   "scene": "layout-a/scene.agscene",
+   "status": "ready",
+   "behavior": {
+    "script": "layout-a/main.at",
+    "api": "character3d"
+   }
+  },
+  {
+   "id": "g07/layout-b",
+   "project": "layout-b",
+   "scene": "layout-b/scene.agscene",
+   "status": "ready",
+   "behavior": {
+    "script": "layout-b/main.at",
+    "api": "character3d"
+   }
+  }
+ ],
+ "source_of_truth": "PLAN-880 attachments/880/work/gallery-contract.md"
+}

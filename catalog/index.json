@@ -1,6 +1,6 @@
 {
   "schema": "ag-examples.catalog/1",
-  "title": "AutoGraphics Gallery — basic six (GY-A)",
+  "title": "AutoGraphics Gallery — basic six (GY-A) + character/cameras (GY-B)",
   "engine_lock": "engine-lock.json",
   "categories": {
     "public-auto": "Public Auto/scene capability demos",
@@ -12,7 +12,9 @@
     {"id": "g03", "slug": "g03-hierarchy", "title": "Hierarchy and inheritance", "capabilities": ["C02"]},
     {"id": "g04", "slug": "g04-editor", "title": "Editor navigation, grid, picking, save/reopen", "capabilities": ["C04"]},
     {"id": "g05", "slug": "g05-queries", "title": "Segment and sweep query lab", "capabilities": ["C05"]},
-    {"id": "g06", "slug": "g06-character2d", "title": "2D character run/jump (861 consumer)", "capabilities": ["C06"]}
+    {"id": "g06", "slug": "g06-character2d", "title": "2D character run/jump (861 consumer)", "capabilities": ["C06"]},
+    {"id": "g07", "slug": "g07-character3d", "title": "3D character run/jump, fixed direction basis (plan875 consumer)", "capabilities": ["C07"]},
+    {"id": "g08", "slug": "g08-runtime-cameras", "title": "Runtime follow/orbit cameras with co-published motion (plan875 consumer)", "capabilities": ["C08"]}
   ],
   "subentries": [
     {"id": "g01/main", "category": "public-auto", "dimension": "2d"},
@@ -24,7 +26,11 @@
     {"id": "g05/2d", "category": "public-auto", "dimension": "2d"},
     {"id": "g05/3d", "category": "public-auto", "dimension": "3d"},
     {"id": "g06/layout-a", "category": "public-auto", "dimension": "2d"},
-    {"id": "g06/layout-b", "category": "public-auto", "dimension": "2d"}
+    {"id": "g06/layout-b", "category": "public-auto", "dimension": "2d"},
+    {"id": "g07/layout-a", "category": "public-auto", "dimension": "3d"},
+    {"id": "g07/layout-b", "category": "public-auto", "dimension": "3d"},
+    {"id": "g08/2d", "category": "public-auto", "dimension": "2d"},
+    {"id": "g08/3d", "category": "public-auto", "dimension": "3d"}
   ],
   "platform_note": "All entries are verified on windows-native-x64 only; every other platform is untested. Static catalog pages are not WebGPU online runs."
 }

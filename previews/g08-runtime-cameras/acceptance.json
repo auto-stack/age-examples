@@ -1,0 +1,131 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "df0a8077eebf03bc29729cd786af0829fea20679a2a0d8b6a94fe1ac28af0130",
+ "subentries": {
+  "g08/2d": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "tick0_clamp",
+     "passed": true,
+     "detail": "center=Vec2(6.0, 1.0) want (6,1)"
+    },
+    {
+     "name": "follow_within_clamp",
+     "passed": true,
+     "detail": "actor_x=3.3333323 center_x=6"
+    },
+    {
+     "name": "co_published_same_tick",
+     "passed": true,
+     "detail": "camera tick must equal the accepted actor tick along the walk"
+    },
+    {
+     "name": "letterbox_bars",
+     "passed": true,
+     "detail": "bars=2 sizes=[[115.0, 380.0], [115.0, 380.0]]"
+    },
+    {
+     "name": "windowless_png",
+     "passed": true,
+     "detail": "png=800x380 bytes=7054"
+    },
+    {
+     "name": "paused_no_motion",
+     "passed": true,
+     "detail": "before=[3.3333323, 0.502, 0.0] after=[3.3333323, 0.502, 0.0]"
+    },
+    {
+     "name": "alt_config_projection",
+     "passed": true,
+     "detail": "rect=[4.0, -2.0, 26.0, 10.0] view=[8.0, 6.0] center=Vec2(8.0, 1.0) (x clamps to 8 in [8,22])"
+    },
+    {
+     "name": "alt_letterbox_differs",
+     "passed": true,
+     "detail": "alt bars=[[146.66667, 380.0], [146.66667, 380.0]]"
+    }
+   ],
+   "sources": {
+    "2d/scene.agscene": "41271e97b58d09ef5e02a987997af1b34d17280078ee9409ab1eadba3b3b34b8",
+    "2d/main.at": "cf08e7d7cee7baff1dbd2a2796152013404ba0879c250130daa30e1a0c7bf886",
+    "2d/main-alt.at": "e9354af508a3b13bbff7e484f5e1036a89c4060dc7e33a1ac7c71ed7e6c1dbac"
+   }
+  },
+  "g08/3d": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "orbit_config_from_source",
+     "passed": true,
+     "detail": "yaw=0 pitch=45 dist=8 proj=0"
+    },
+    {
+     "name": "vp_identity_tick0",
+     "passed": true,
+     "detail": "scene view_proj must equal the independent glam oracle at tick 0"
+    },
+    {
+     "name": "forward_and_copublished_vp",
+     "passed": true,
+     "detail": "real motion + co-published VP identity along the walk; "
+    },
+    {
+     "name": "yaw90_viewport",
+     "passed": true,
+     "detail": "VP after a 90-degree host orbit matches the oracle"
+    },
+    {
+     "name": "world_motion_rotates_with_orbit",
+     "passed": true,
+     "detail": "forward after yaw90 must move along +x: dx=0.06666667 dz=0"
+    },
+    {
+     "name": "orbit_changes_pixels",
+     "passed": true,
+     "detail": "rendered content must differ across the orbit (bytes 25322 vs 19831)"
+    },
+    {
+     "name": "paused_zoom_dropped",
+     "passed": true,
+     "detail": "paused zoom must not accumulate: dist=8"
+    },
+    {
+     "name": "zoom_clamps_at_ceiling",
+     "passed": true,
+     "detail": "dist=12 want clamp 12"
+    },
+    {
+     "name": "stop_restores_document",
+     "passed": true,
+     "detail": "the opened scene must be identical across a Stop (1131 vs 1131 bytes)"
+    },
+    {
+     "name": "restart_at_original_position",
+     "passed": true,
+     "detail": "fresh run at [0.0, 0.5, 0.0] vs original Vec3(0.0, 0.5, 0.0)"
+    },
+    {
+     "name": "alt_projection_config",
+     "passed": true,
+     "detail": "dist=6 pitch=30 ortho=16"
+    },
+    {
+     "name": "alt_vp_ortho",
+     "passed": true,
+     "detail": "alt config VP matches the independent orthographic oracle"
+    },
+    {
+     "name": "neg_world_axis_source_distinguished",
+     "passed": true,
+     "detail": "world-axis source keeps moving +z across the orbit (dz=0.06666667, dx=0) \u2014 the real source rotates to +x and cannot be this"
+    }
+   ],
+   "sources": {
+    "3d/scene.agscene": "46b2bb9ca50dffd1b1c55334ffd2316b76788d08830a9e4a100eba77622a9c5e",
+    "3d/main.at": "df84fcb7eaa177b002985f018f975c338f25e127dd33a51d526aa8f2f8c5d0f3",
+    "3d/main-alt.at": "2c647b5a223a6813aae9060196b46fd97785fc1e477c99b85c216b0e2ddd1955"
+   }
+  }
+ }
+}

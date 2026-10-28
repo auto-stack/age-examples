@@ -1,0 +1,81 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "df0a8077eebf03bc29729cd786af0829fea20679a2a0d8b6a94fe1ac28af0130",
+ "subentries": {
+  "g07/layout-a": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "import_layout_a",
+     "passed": true,
+     "detail": "layout-a objects=3 kinds=[Cylinder, Cylinder, Cylinder]"
+    },
+    {
+     "name": "forward_moves_on_z",
+     "passed": true,
+     "detail": "z60=-3.9999988"
+    },
+    {
+     "name": "supported_on_ground",
+     "passed": true,
+     "detail": "y60=0.5"
+    },
+    {
+     "name": "windowless_png",
+     "passed": true,
+     "detail": "png=800x400 bytes=12725"
+    },
+    {
+     "name": "frozen_input_still",
+     "passed": true,
+     "detail": "start=[0.0, 0.5, 0.0] after=[0.0, 0.5, 0.0]"
+    },
+    {
+     "name": "speed4_to_5_sensitive",
+     "passed": true,
+     "detail": "slow_z=-3.9999988 fast_z=-5"
+    },
+    {
+     "name": "diagonal_normalized",
+     "passed": true,
+     "detail": "axis_tick=0.06666667 diag_tick=0.06666667"
+    },
+    {
+     "name": "x_wall_stops",
+     "passed": true,
+     "detail": "x_after_push=5.498 want the 5.498 contact envelope"
+    },
+    {
+     "name": "jump_edge_once",
+     "passed": true,
+     "detail": "apex_y=2.033333 landed_y=0.502 (key held throughout: no second jump)"
+    }
+   ],
+   "sources": {
+    "layout-a/scene.agscene": "8f17c332d54ba842ac6d9286327b49d7cbd33a1a90ded09ff9ca173c7edc702d",
+    "layout-a/main.at": "405f18631d83c86489ba11d8cb9af8fb0d90ae8e86648c42c4fc72e93fccf066",
+    "layout-a/main-fast.at": "6e9c25ef445b8821bef44c3207b4fdc10af27913969c4d9aef42bebcdc6b43f0"
+   }
+  },
+  "g07/layout-b": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "import_layout_b",
+     "passed": true,
+     "detail": "layout-b objects=4 (pit layout has one extra solid)"
+    },
+    {
+     "name": "pit_fall_divergence",
+     "passed": true,
+     "detail": "y60=-5.4999995 (layout-a kept y=0.5 with the same source)"
+    }
+   ],
+   "sources": {
+    "layout-b/scene.agscene": "0254931088b3017b9586336f4b26c9f440b6e4c8096f58a4358b57c229f9f0ce",
+    "layout-b/main.at": "405f18631d83c86489ba11d8cb9af8fb0d90ae8e86648c42c4fc72e93fccf066",
+    "layout-b/main-fast.at": "6e9c25ef445b8821bef44c3207b4fdc10af27913969c4d9aef42bebcdc6b43f0"
+   }
+  }
+ }
+}

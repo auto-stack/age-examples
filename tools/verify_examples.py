@@ -501,7 +501,15 @@ def main() -> int:
         gid = row["id"]
         if args.only and gid != args.only:
             continue
-        ex_dir = ROOT / "examples" / row["slug"]
+        slug = row["slug"]
+        # PLAN-880: examples selecting their own engine lock are verified by
+        # tools/verify_gyb.py (windowless consumer adapter), not by this
+        # 861-engine harness.
+        meta = json.loads((ROOT / "examples" / slug / "example.json").read_text(encoding="utf-8"))
+        if meta["engine"]["lock"] != gallery.ROOT_LOCK:
+            print(f"SKIP {gid}: engine lock {meta['engine']['lock']} -> tools/verify_gyb.py")
+            continue
+        ex_dir = ROOT / "examples" / slug
         rec: list = []
         try:
             results[gid] = suites[gid](ex_dir, rec)

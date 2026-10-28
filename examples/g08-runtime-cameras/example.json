@@ -1,0 +1,34 @@
+{
+ "id": "g08",
+ "slug": "g08-runtime-cameras",
+ "title": "Runtime follow/orbit cameras with co-published motion (plan875 consumer)",
+ "category": "public-auto",
+ "capabilities": ["C08"],
+ "engine": {
+  "lock": "engine-locks/plan875.json",
+  "profile": "windows-native-x64"
+ },
+ "subentries": [
+  {
+   "id": "g08/2d",
+   "project": "2d",
+   "scene": "2d/scene.agscene",
+   "status": "ready",
+   "behavior": {
+    "script": "2d/main.at",
+    "api": "camera2d"
+   }
+  },
+  {
+   "id": "g08/3d",
+   "project": "3d",
+   "scene": "3d/scene.agscene",
+   "status": "ready",
+   "behavior": {
+    "script": "3d/main.at",
+    "api": "camera3d"
+   }
+  }
+ ],
+ "source_of_truth": "PLAN-880 attachments/880/work/gallery-contract.md"
+}
