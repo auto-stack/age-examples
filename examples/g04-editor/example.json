@@ -15,15 +15,13 @@
    "id": "g04/2d",
    "project": "g04-2d",
    "scene": "g04-2d/scene.agscene",
-   "status": "blocked",
-   "notes": "T-05 pending: probe-compatible tutorial scenes + acceptance (research semantics: editing capability, not a public Auto API)"
+   "status": "ready"
   },
   {
    "id": "g04/3d",
    "project": "g04-3d",
    "scene": "g04-3d/scene.agscene",
-   "status": "blocked",
-   "notes": "T-05 pending: probe-compatible tutorial scenes + acceptance (research semantics: editing capability, not a public Auto API)"
+   "status": "ready"
   }
  ],
  "source_of_truth": "PLAN-877 attachments/877/work/gallery-contract.md"

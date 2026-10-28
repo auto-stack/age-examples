@@ -1,0 +1,480 @@
+{
+  "schema": "autographics-authoring-report/1",
+  "spatial_check": false,
+  "spatial_phase": null,
+  "spatial_records": null,
+  "play_runtime": null,
+  "character_check": true,
+  "character_phase": 10,
+  "character_records": [
+    {
+      "case": "started",
+      "spawn": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "version": "autographics.character/1"
+    },
+    {
+      "case": "d-down"
+    },
+    {
+      "case": "moved-right",
+      "x": 1.3333336114883423
+    },
+    {
+      "case": "space-tap"
+    },
+    {
+      "case": "jumped",
+      "apex_y": 2.001999616622925
+    },
+    {
+      "case": "blur-paused",
+      "x": 1.3333336114883423
+    },
+    {
+      "case": "blur-cleared",
+      "x_after": 1.3333336114883423
+    },
+    {
+      "case": "stopped",
+      "run_pixels_sha": 64,
+      "restored_sha": 64,
+      "restored_equals_run": false
+    },
+    {
+      "case": "completed",
+      "spawn": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "moved_x": 1.3333336114883423,
+      "apex_y": 2.001999616622925
+    }
+  ],
+  "play_check": false,
+  "play_phase": null,
+  "play_records": null,
+  "frames": 202,
+  "interaction_check": false,
+  "interaction_phase": null,
+  "interaction_records": null,
+  "inputs": [],
+  "probe": false,
+  "phase": 0,
+  "passed": true,
+  "error": null,
+  "document": {
+    "behavior": null,
+    "schema": "autographics.scene/4",
+    "document_id": "character2d-layout-b",
+    "resources": [
+      "circle",
+      "quad",
+      "cylinder",
+      "player",
+      "mob"
+    ],
+    "objects": [
+      {
+        "id": 1,
+        "name": "Character",
+        "kind": "quad",
+        "translation": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "scale": [
+          0.800000011920929,
+          1.0,
+          1.0
+        ],
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "rgba": [
+          0.8999999761581421,
+          0.5,
+          0.25,
+          1.0
+        ],
+        "visible": true,
+        "parent": null,
+        "resource": null
+      },
+      {
+        "id": 2,
+        "name": "Ground",
+        "kind": "quad",
+        "translation": [
+          2.0,
+          -0.5,
+          0.0
+        ],
+        "scale": [
+          8.0,
+          1.0,
+          1.0
+        ],
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "rgba": [
+          0.550000011920929,
+          0.6200000047683716,
+          0.699999988079071,
+          1.0
+        ],
+        "visible": true,
+        "parent": null,
+        "resource": null
+      },
+      {
+        "id": 3,
+        "name": "Wall",
+        "kind": "quad",
+        "translation": [
+          21.5,
+          2.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          4.0,
+          1.0
+        ],
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "rgba": [
+          0.4000000059604645,
+          0.44999998807907104,
+          0.550000011920929,
+          1.0
+        ],
+        "visible": true,
+        "parent": null,
+        "resource": null
+      },
+      {
+        "id": 4,
+        "name": "Step",
+        "kind": "quad",
+        "translation": [
+          11.0,
+          0.875,
+          0.0
+        ],
+        "scale": [
+          2.0,
+          1.75,
+          1.0
+        ],
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "rgba": [
+          0.5,
+          0.550000011920929,
+          0.6499999761581421,
+          1.0
+        ],
+        "visible": true,
+        "parent": null,
+        "resource": null
+      },
+      {
+        "id": 5,
+        "name": "Ground",
+        "kind": "quad",
+        "translation": [
+          16.0,
+          -0.5,
+          0.0
+        ],
+        "scale": [
+          8.0,
+          1.0,
+          1.0
+        ],
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "rgba": [
+          0.550000011920929,
+          0.6200000047683716,
+          0.699999988079071,
+          1.0
+        ],
+        "visible": true,
+        "parent": null,
+        "resource": null
+      }
+    ],
+    "groups": [],
+    "assets": []
+  },
+  "two": "2e539a4ce933e46add43182c90ba4fc89d71b9446ce32cc3988139742c9ecfff",
+  "three": "a534281a869b76aecd3c6120eee130891c3f658a82b7e16bf177a79bb9fe9f3c",
+  "cold_frame_us": 43168,
+  "warm_p50_us": 16368,
+  "warm_p95_us": 16814,
+  "p50_us": 16368,
+  "p95_us": 16814,
+  "compile_us": 25828,
+  "accepted": 1,
+  "resources": {
+    "view3d": {
+      "revision": 1,
+      "presented_revision": 1,
+      "target": [
+        0.18351399898529053,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "pitch": 0.7853981852531433,
+      "distance": 19.0,
+      "projection": "Orthographic",
+      "grid": false,
+      "grid_vertices": 0,
+      "grid_gpu_bytes": 0,
+      "grid_cpu_capacity_bytes": 0,
+      "grid_uploads": {
+        "buffer_rewrites": 0,
+        "bytes_rewritten": 0
+      }
+    },
+    "view2d": {
+      "revision": 1,
+      "presented_revision": 1,
+      "center": [
+        0.0,
+        0.0
+      ],
+      "zoom": 1.0,
+      "grid_spacing_world": 0.0,
+      "grid_rectangles": 0,
+      "grid_cpu_capacity_bytes": 0,
+      "grid_payload_bytes_per_draw": 0,
+      "two_quad_uploads": {
+        "buffer_rewrites": 266,
+        "bytes_rewritten": 40432
+      }
+    },
+    "play_metrics": {
+      "run_command_us": [
+        185661
+      ],
+      "stop_command_us": [
+        943
+      ],
+      "pump_round_us": [
+        3980,
+        14,
+        13,
+        9,
+        9,
+        22,
+        2487,
+        2094,
+        2100,
+        2090,
+        2070,
+        2126,
+        2097,
+        2087,
+        2082,
+        2096,
+        2052,
+        2239,
+        3341,
+        2172,
+        2188,
+        2427,
+        2352,
+        2351,
+        2464,
+        2380,
+        2356,
+        2348,
+        2358,
+        2374,
+        2332,
+        2359,
+        2394,
+        2375,
+        2384,
+        2384,
+        2345,
+        2357,
+        2381,
+        2361,
+        2335,
+        2154,
+        2183,
+        2278,
+        2176,
+        2147,
+        2618,
+        2178,
+        2151,
+        2185,
+        2161,
+        2141,
+        2133,
+        2161,
+        2144,
+        2163,
+        2146,
+        2172,
+        2189,
+        2752,
+        2236,
+        2062,
+        2075,
+        2073,
+        2138,
+        2043,
+        2057,
+        2100,
+        2120,
+        2066,
+        2047,
+        2066,
+        2050,
+        2322,
+        2041,
+        2065,
+        2058,
+        2034,
+        2246,
+        2059,
+        2038,
+        2037,
+        2038,
+        2007,
+        1773,
+        2072,
+        2107,
+        2534,
+        2029,
+        2371,
+        2049,
+        2215,
+        2059,
+        2132,
+        2047,
+        2058,
+        2227,
+        2043,
+        2078,
+        2131,
+        2138,
+        19,
+        22,
+        21,
+        21,
+        21,
+        27,
+        21,
+        47,
+        21,
+        22,
+        20,
+        18,
+        21,
+        21,
+        21,
+        24,
+        38,
+        26,
+        22,
+        29,
+        31,
+        2075,
+        16,
+        3913,
+        22,
+        3949,
+        2058,
+        2114,
+        21,
+        2135,
+        4091,
+        2171,
+        2153,
+        2148,
+        2184,
+        2179,
+        2143,
+        2148,
+        2205,
+        2233,
+        2902,
+        2164,
+        2116,
+        18,
+        2166,
+        2143,
+        2151,
+        4079,
+        2130,
+        2140,
+        2156,
+        2163,
+        2185,
+        2153,
+        2409,
+        2152,
+        2172,
+        2744,
+        2128,
+        2172
+      ]
+    },
+    "target_bytes": 7584000,
+    "target_count": 4,
+    "mesh_bytes": 136952,
+    "mesh_count": 7,
+    "mesh_uploads": {
+      "buffer_rewrites": 14,
+      "bytes_rewritten": 136952
+    },
+    "scene_pipeline_buffers": 32992,
+    "depth_texture_bytes": 18057216,
+    "two_buffers": 196672,
+    "buffer_rewrites": 1436,
+    "bytes_rewritten": 310120,
+    "asset_union": {
+      "count": 0,
+      "raw_bytes": 0,
+      "cpu_geometry_bytes": 0,
+      "gpu_expected_bytes": 0,
+      "decode_attempts": 0,
+      "decode_us": []
+    },
+    "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+  },
+  "window_scale": 2.0,
+  "window_px": [
+    2400,
+    1600
+  ],
+  "working_set_bytes": 355704832,
+  "target_bytes": 7584000,
+  "uploads": "UploadStats { buffer_rewrites: 1436, bytes_rewritten: 310120 }",
+  "asset_check": false,
+  "asset_phase": null,
+  "asset_records": null,
+  "hierarchy_check": false,
+  "hierarchy_phase": null,
+  "hierarchy_records": null,
+  "viewport3d_check": false,
+  "viewport3d_phase": null,
+  "viewport3d_records": null,
+  "viewport2d_check": false,
+  "viewport2d_phase": null,
+  "viewport2d_records": null,
+  "runner_sha256": "498ce81437d35526f964f264c466ed767dfe3ebfa4c33275e4e39ff1f0338181",
+  "runner_path": "D:\\autostack\\plan-artifacts\\plan-877\\consumer-package\\experimental\\autographics-auto-driver\\target\\debug\\autographics-authoring.exe"
+}

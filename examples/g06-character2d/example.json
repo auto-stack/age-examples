@@ -15,8 +15,7 @@
    "id": "g06/layout-a",
    "project": "layout-a",
    "scene": "layout-a/scene.agscene",
-   "status": "blocked",
-   "notes": "T-05 pending: 861 byte-consumed projects + window-probe acceptance",
+   "status": "ready",
    "behavior": {
     "script": "layout-a/main.at",
     "api": "character"
@@ -26,8 +25,7 @@
    "id": "g06/layout-b",
    "project": "layout-b",
    "scene": "layout-b/scene.agscene",
-   "status": "blocked",
-   "notes": "T-05 pending: 861 byte-consumed projects + window-probe acceptance",
+   "status": "ready",
    "behavior": {
     "script": "layout-b/main.at",
     "api": "character"

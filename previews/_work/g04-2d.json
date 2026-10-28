@@ -1,0 +1,2284 @@
+{
+  "schema": "autographics-authoring-report/1",
+  "spatial_check": false,
+  "spatial_phase": null,
+  "spatial_records": null,
+  "play_runtime": null,
+  "character_check": false,
+  "character_phase": null,
+  "character_records": null,
+  "play_check": false,
+  "play_phase": null,
+  "play_records": null,
+  "frames": 267,
+  "interaction_check": false,
+  "interaction_phase": null,
+  "interaction_records": null,
+  "inputs": [
+    {
+      "event": "resize",
+      "size": [
+        2854,
+        1740
+      ],
+      "gesture": false,
+      "frame": 0
+    },
+    {
+      "event": "resize",
+      "size": [
+        2400,
+        1600
+      ],
+      "gesture": false,
+      "frame": 0
+    },
+    {
+      "event": "resize",
+      "size": [
+        2400,
+        1600
+      ],
+      "gesture": false,
+      "frame": 0
+    },
+    {
+      "event": "cursor-left",
+      "gesture": false,
+      "frame": 13
+    },
+    {
+      "event": "down",
+      "point": [
+        1709.0,
+        1414.0
+      ],
+      "frame": 17,
+      "play_phase": null,
+      "selection": null,
+      "revision": 1,
+      "history": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "event": "up",
+      "point": [
+        1709.0,
+        1414.0
+      ],
+      "frame": 17,
+      "play_phase": null,
+      "revision": 1
+    },
+    {
+      "event": "down",
+      "point": [
+        787.0,
+        432.0
+      ],
+      "frame": 77,
+      "play_phase": null,
+      "selection": 1,
+      "revision": 1,
+      "history": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "event": "move",
+      "point": [
+        831.0,
+        410.0
+      ],
+      "revision": 1
+    },
+    {
+      "event": "up",
+      "point": [
+        831.0,
+        410.0
+      ],
+      "frame": 101,
+      "play_phase": null,
+      "revision": 1
+    },
+    {
+      "event": "down",
+      "point": [
+        1694.0,
+        53.0
+      ],
+      "frame": 116,
+      "play_phase": null,
+      "selection": 1,
+      "revision": 2,
+      "history": [
+        1,
+        0,
+        2599
+      ]
+    },
+    {
+      "event": "up",
+      "point": [
+        1694.0,
+        53.0
+      ],
+      "frame": 116,
+      "play_phase": null,
+      "revision": 2
+    },
+    {
+      "event": "down",
+      "point": [
+        1888.0,
+        1314.0
+      ],
+      "frame": 137,
+      "play_phase": null,
+      "selection": 1,
+      "revision": 3,
+      "history": [
+        0,
+        1,
+        2599
+      ]
+    },
+    {
+      "event": "up",
+      "point": [
+        1888.0,
+        1314.0
+      ],
+      "frame": 137,
+      "play_phase": null,
+      "revision": 3
+    },
+    {
+      "event": "down",
+      "point": [
+        690.0,
+        380.0
+      ],
+      "frame": 149,
+      "play_phase": null,
+      "selection": 1,
+      "revision": 3,
+      "history": [
+        0,
+        1,
+        2599
+      ]
+    },
+    {
+      "event": "up",
+      "point": [
+        690.0,
+        380.0
+      ],
+      "frame": 149,
+      "play_phase": null,
+      "revision": 3
+    },
+    {
+      "event": "key",
+      "key": "Character(\"f\")",
+      "text": "f",
+      "repeat": false,
+      "state": "Pressed",
+      "play_state": null,
+      "target": "Some(SurfaceId(ObjectId { index: 2, generation: 0, session: SessionId(1) }))"
+    },
+    {
+      "event": "key",
+      "key": "Character(\"f\")",
+      "text": null,
+      "repeat": false,
+      "state": "Released",
+      "play_state": null,
+      "target": "Some(SurfaceId(ObjectId { index: 2, generation: 0, session: SessionId(1) }))"
+    },
+    {
+      "event": "key",
+      "key": "Named(Escape)",
+      "text": null,
+      "repeat": false,
+      "state": "Pressed",
+      "play_state": null,
+      "target": "Some(SurfaceId(ObjectId { index: 2, generation: 0, session: SessionId(1) }))"
+    },
+    {
+      "event": "key",
+      "key": "Named(Escape)",
+      "text": null,
+      "repeat": false,
+      "state": "Released",
+      "play_state": null,
+      "target": "Some(SurfaceId(ObjectId { index: 2, generation: 0, session: SessionId(1) }))"
+    },
+    {
+      "event": "down",
+      "point": [
+        2010.0,
+        150.0
+      ],
+      "frame": 219,
+      "play_phase": null,
+      "selection": 1,
+      "revision": 3,
+      "history": [
+        0,
+        1,
+        2599
+      ]
+    },
+    {
+      "event": "up",
+      "point": [
+        2010.0,
+        150.0
+      ],
+      "frame": 219,
+      "play_phase": null,
+      "revision": 3
+    },
+    {
+      "event": "key",
+      "key": "Named(Home)",
+      "text": null,
+      "repeat": false,
+      "state": "Pressed",
+      "play_state": null,
+      "target": "Some(SurfaceId(ObjectId { index: 4, generation: 0, session: SessionId(1) }))"
+    },
+    {
+      "event": "key",
+      "key": "Named(Home)",
+      "text": null,
+      "repeat": false,
+      "state": "Released",
+      "play_state": null,
+      "target": "Some(SurfaceId(ObjectId { index: 4, generation: 0, session: SessionId(1) }))"
+    },
+    {
+      "event": "key",
+      "key": "Character(\"f\")",
+      "text": "f",
+      "repeat": false,
+      "state": "Pressed",
+      "play_state": null,
+      "target": "Some(SurfaceId(ObjectId { index: 4, generation: 0, session: SessionId(1) }))"
+    },
+    {
+      "event": "key",
+      "key": "Character(\"f\")",
+      "text": null,
+      "repeat": false,
+      "state": "Released",
+      "play_state": null,
+      "target": "Some(SurfaceId(ObjectId { index: 4, generation: 0, session: SessionId(1) }))"
+    },
+    {
+      "event": "down",
+      "point": [
+        800.0,
+        380.0
+      ],
+      "frame": 243,
+      "play_phase": null,
+      "selection": 1,
+      "revision": 3,
+      "history": [
+        0,
+        1,
+        2599
+      ]
+    },
+    {
+      "event": "up",
+      "point": [
+        800.0,
+        380.0
+      ],
+      "frame": 243,
+      "play_phase": null,
+      "revision": 3
+    },
+    {
+      "event": "key",
+      "key": "Named(Home)",
+      "text": null,
+      "repeat": false,
+      "state": "Pressed",
+      "play_state": null,
+      "target": "Some(SurfaceId(ObjectId { index: 2, generation: 0, session: SessionId(1) }))"
+    },
+    {
+      "event": "key",
+      "key": "Named(Home)",
+      "text": null,
+      "repeat": false,
+      "state": "Released",
+      "play_state": null,
+      "target": "Some(SurfaceId(ObjectId { index: 2, generation: 0, session: SessionId(1) }))"
+    }
+  ],
+  "probe": false,
+  "phase": 0,
+  "passed": true,
+  "error": null,
+  "document": {
+    "behavior": null,
+    "schema": "autographics.scene/4",
+    "document_id": "ag-g04-editor-2d",
+    "resources": [
+      "circle",
+      "quad",
+      "cylinder",
+      "player",
+      "mob"
+    ],
+    "objects": [
+      {
+        "id": 1,
+        "name": "Object",
+        "kind": "circle",
+        "translation": [
+          -55.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          50.0,
+          50.0,
+          1.0
+        ],
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "rgba": [
+          0.8999999761581421,
+          0.30000001192092896,
+          0.20000000298023224,
+          1.0
+        ],
+        "visible": true,
+        "parent": null,
+        "resource": null
+      },
+      {
+        "id": 2,
+        "name": "Object",
+        "kind": "quad",
+        "translation": [
+          55.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          50.0,
+          50.0,
+          1.0
+        ],
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "rgba": [
+          0.8999999761581421,
+          0.30000001192092896,
+          0.20000000298023224,
+          1.0
+        ],
+        "visible": true,
+        "parent": null,
+        "resource": null
+      },
+      {
+        "id": 3,
+        "name": "Object",
+        "kind": "player",
+        "translation": [
+          -1.5,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "rgba": [
+          0.8999999761581421,
+          0.30000001192092896,
+          0.20000000298023224,
+          1.0
+        ],
+        "visible": true,
+        "parent": null,
+        "resource": null
+      },
+      {
+        "id": 4,
+        "name": "Object",
+        "kind": "mob",
+        "translation": [
+          1.5,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "rgba": [
+          0.8999999761581421,
+          0.30000001192092896,
+          0.20000000298023224,
+          1.0
+        ],
+        "visible": true,
+        "parent": null,
+        "resource": null
+      },
+      {
+        "id": 5,
+        "name": "helper quad",
+        "kind": "quad",
+        "translation": [
+          400.0,
+          -300.0,
+          0.0
+        ],
+        "scale": [
+          30.0,
+          30.0,
+          1.0
+        ],
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "rgba": [
+          0.20000000298023224,
+          0.30000001192092896,
+          0.8999999761581421,
+          1.0
+        ],
+        "visible": true,
+        "parent": null,
+        "resource": null
+      },
+      {
+        "id": 6,
+        "name": "helper circle",
+        "kind": "circle",
+        "translation": [
+          -400.0,
+          300.0,
+          0.0
+        ],
+        "scale": [
+          20.0,
+          20.0,
+          1.0
+        ],
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "rgba": [
+          0.20000000298023224,
+          0.800000011920929,
+          0.30000001192092896,
+          1.0
+        ],
+        "visible": true,
+        "parent": null,
+        "resource": null
+      }
+    ],
+    "groups": [],
+    "assets": []
+  },
+  "two": "02ca7b4668d1e3df753bd737d0c1f38efa7dff83758dde7fb96169e57b51318c",
+  "three": "3fd9b3ff3edf44dc58bcf392ea03bcb228ee223128f57af01e8ba29789f0acd7",
+  "cold_frame_us": 47998,
+  "warm_p50_us": 16173,
+  "warm_p95_us": 16973,
+  "p50_us": 16173,
+  "p95_us": 16973,
+  "compile_us": 26767,
+  "accepted": 3,
+  "resources": {
+    "view3d": {
+      "revision": 1,
+      "presented_revision": 1,
+      "target": [
+        0.18351399898529053,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "pitch": 0.7853981852531433,
+      "distance": 19.0,
+      "projection": "Orthographic",
+      "grid": false,
+      "grid_vertices": 0,
+      "grid_gpu_bytes": 0,
+      "grid_cpu_capacity_bytes": 0,
+      "grid_uploads": {
+        "buffer_rewrites": 0,
+        "bytes_rewritten": 0
+      }
+    },
+    "view2d": {
+      "revision": 9,
+      "presented_revision": 9,
+      "center": [
+        0.0,
+        0.0
+      ],
+      "zoom": 1.0,
+      "grid_spacing_world": 0.0,
+      "grid_rectangles": 0,
+      "grid_cpu_capacity_bytes": 0,
+      "grid_payload_bytes_per_draw": 0,
+      "two_quad_uploads": {
+        "buffer_rewrites": 30,
+        "bytes_rewritten": 22848
+      }
+    },
+    "play_metrics": {
+      "run_command_us": [],
+      "stop_command_us": [],
+      "pump_round_us": []
+    },
+    "target_bytes": 7584000,
+    "target_count": 4,
+    "mesh_bytes": 136952,
+    "mesh_count": 7,
+    "mesh_uploads": {
+      "buffer_rewrites": 14,
+      "bytes_rewritten": 136952
+    },
+    "scene_pipeline_buffers": 32992,
+    "depth_texture_bytes": 18057216,
+    "two_buffers": 196672,
+    "buffer_rewrites": 1388,
+    "bytes_rewritten": 376888,
+    "asset_union": {
+      "count": 0,
+      "raw_bytes": 0,
+      "cpu_geometry_bytes": 0,
+      "gpu_expected_bytes": 0,
+      "decode_attempts": 0,
+      "decode_us": []
+    },
+    "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+  },
+  "window_scale": 2.0,
+  "window_px": [
+    2400,
+    1600
+  ],
+  "working_set_bytes": 355815424,
+  "target_bytes": 7584000,
+  "uploads": "UploadStats { buffer_rewrites: 1388, bytes_rewritten: 376888 }",
+  "asset_check": false,
+  "asset_phase": null,
+  "asset_records": null,
+  "hierarchy_check": false,
+  "hierarchy_phase": null,
+  "hierarchy_records": null,
+  "viewport3d_check": false,
+  "viewport3d_phase": null,
+  "viewport3d_records": null,
+  "viewport2d_check": true,
+  "viewport2d_phase": 20,
+  "viewport2d_records": [
+    {
+      "phase": 0,
+      "frame": 17,
+      "view": "View2d { center: Vec2(0.0, 0.0), zoom: 1.0, grid: false, snap: false, step: 10.0, revision: 1 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        0,
+        0
+      ],
+      "dirty": false,
+      "selection": null,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "center": [
+            0.0,
+            0.0
+          ],
+          "zoom": 1.0,
+          "grid_spacing_world": 0.0,
+          "grid_rectangles": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_payload_bytes_per_draw": 0,
+          "two_quad_uploads": {
+            "buffer_rewrites": 2,
+            "bytes_rewritten": 256
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 108,
+        "bytes_rewritten": 152024,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "case": "grid-composite",
+      "line": [
+        101,
+        108,
+        118,
+        255
+      ],
+      "gap": [
+        39,
+        48,
+        56,
+        255
+      ],
+      "off": [
+        39,
+        48,
+        56,
+        255
+      ],
+      "lines": 60
+    },
+    {
+      "phase": 1,
+      "frame": 29,
+      "view": "View2d { center: Vec2(0.0, 0.0), zoom: 1.0, grid: true, snap: false, step: 10.0, revision: 2 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        0,
+        0
+      ],
+      "dirty": false,
+      "selection": null,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 2,
+          "presented_revision": 2,
+          "center": [
+            0.0,
+            0.0
+          ],
+          "zoom": 1.0,
+          "grid_spacing_world": 20.0,
+          "grid_rectangles": 60,
+          "grid_cpu_capacity_bytes": 2560,
+          "grid_payload_bytes_per_draw": 2880,
+          "two_quad_uploads": {
+            "buffer_rewrites": 4,
+            "bytes_rewritten": 3392
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 166,
+        "bytes_rewritten": 164312,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 2,
+      "frame": 41,
+      "view": "View2d { center: Vec2(0.0, 0.0), zoom: 1.0, grid: true, snap: false, step: 10.0, revision: 2 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        0,
+        0
+      ],
+      "dirty": false,
+      "selection": null,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 2,
+          "presented_revision": 2,
+          "center": [
+            0.0,
+            0.0
+          ],
+          "zoom": 1.0,
+          "grid_spacing_world": 20.0,
+          "grid_rectangles": 60,
+          "grid_cpu_capacity_bytes": 2560,
+          "grid_payload_bytes_per_draw": 2880,
+          "two_quad_uploads": {
+            "buffer_rewrites": 4,
+            "bytes_rewritten": 3392
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 214,
+        "bytes_rewritten": 172376,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 3,
+      "frame": 53,
+      "view": "View2d { center: Vec2(-40.0, 20.0), zoom: 1.0, grid: true, snap: false, step: 10.0, revision: 3 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        0,
+        0
+      ],
+      "dirty": false,
+      "selection": null,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 3,
+          "presented_revision": 3,
+          "center": [
+            -40.0,
+            20.0
+          ],
+          "zoom": 1.0,
+          "grid_spacing_world": 20.0,
+          "grid_rectangles": 60,
+          "grid_cpu_capacity_bytes": 2560,
+          "grid_payload_bytes_per_draw": 2880,
+          "two_quad_uploads": {
+            "buffer_rewrites": 6,
+            "bytes_rewritten": 6528
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 268,
+        "bytes_rewritten": 184120,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 4,
+      "frame": 65,
+      "view": "View2d { center: Vec2(-40.0, 20.0), zoom: 1.0, grid: true, snap: false, step: 10.0, revision: 3 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        0,
+        0
+      ],
+      "dirty": false,
+      "selection": null,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 3,
+          "presented_revision": 3,
+          "center": [
+            -40.0,
+            20.0
+          ],
+          "zoom": 1.0,
+          "grid_spacing_world": 20.0,
+          "grid_rectangles": 60,
+          "grid_cpu_capacity_bytes": 2560,
+          "grid_payload_bytes_per_draw": 2880,
+          "two_quad_uploads": {
+            "buffer_rewrites": 6,
+            "bytes_rewritten": 6528
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 316,
+        "bytes_rewritten": 192184,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 5,
+      "frame": 77,
+      "view": "View2d { center: Vec2(-49.09091, 23.636364), zoom: 1.1, grid: true, snap: false, step: 10.0, revision: 4 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        0,
+        0
+      ],
+      "dirty": false,
+      "selection": null,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 4,
+          "presented_revision": 4,
+          "center": [
+            -49.090911865234375,
+            23.636363983154297
+          ],
+          "zoom": 1.100000023841858,
+          "grid_spacing_world": 20.0,
+          "grid_rectangles": 53,
+          "grid_cpu_capacity_bytes": 2560,
+          "grid_payload_bytes_per_draw": 2544,
+          "two_quad_uploads": {
+            "buffer_rewrites": 8,
+            "bytes_rewritten": 9328
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 370,
+        "bytes_rewritten": 203592,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 6,
+      "frame": 89,
+      "view": "View2d { center: Vec2(-49.09091, 23.636364), zoom: 1.1, grid: true, snap: false, step: 10.0, revision: 4 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        0,
+        0
+      ],
+      "dirty": false,
+      "selection": 1,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 4,
+          "presented_revision": 4,
+          "center": [
+            -49.090911865234375,
+            23.636363983154297
+          ],
+          "zoom": 1.100000023841858,
+          "grid_spacing_world": 20.0,
+          "grid_rectangles": 53,
+          "grid_cpu_capacity_bytes": 2560,
+          "grid_payload_bytes_per_draw": 2544,
+          "two_quad_uploads": {
+            "buffer_rewrites": 10,
+            "bytes_rewritten": 12176
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 424,
+        "bytes_rewritten": 215048,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 7,
+      "frame": 101,
+      "view": "View2d { center: Vec2(-49.09091, 23.636364), zoom: 1.1, grid: true, snap: false, step: 10.0, revision: 4 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        0,
+        0
+      ],
+      "dirty": false,
+      "selection": 1,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 4,
+          "presented_revision": 4,
+          "center": [
+            -49.090911865234375,
+            23.636363983154297
+          ],
+          "zoom": 1.100000023841858,
+          "grid_spacing_world": 20.0,
+          "grid_rectangles": 53,
+          "grid_cpu_capacity_bytes": 2560,
+          "grid_payload_bytes_per_draw": 2544,
+          "two_quad_uploads": {
+            "buffer_rewrites": 12,
+            "bytes_rewritten": 15024
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 478,
+        "bytes_rewritten": 226504,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "case": "auto-drag-composite",
+      "world": [
+        -35.0,
+        10.0,
+        0.0
+      ],
+      "pixel": [
+        243,
+        149,
+        124,
+        255
+      ]
+    },
+    {
+      "case": "auto-drag-composite",
+      "world": [
+        -35.0,
+        10.0,
+        0.0
+      ],
+      "pixel": [
+        243,
+        149,
+        124,
+        255
+      ]
+    },
+    {
+      "case": "auto-drag-composite",
+      "world": [
+        -35.0,
+        10.0,
+        0.0
+      ],
+      "pixel": [
+        243,
+        149,
+        124,
+        255
+      ]
+    },
+    {
+      "case": "auto-drag-composite",
+      "world": [
+        -35.0,
+        10.0,
+        0.0
+      ],
+      "pixel": [
+        243,
+        149,
+        124,
+        255
+      ]
+    },
+    {
+      "phase": 8,
+      "frame": 116,
+      "view": "View2d { center: Vec2(-49.09091, 23.636364), zoom: 1.1, grid: true, snap: false, step: 10.0, revision: 4 }",
+      "document_hash": "aa49559d7d413eafa17818748834931dbf8c9eec2dfe7ad53a0e305ce1432769",
+      "history": [
+        1,
+        0,
+        2599
+      ],
+      "dirty": true,
+      "selection": 1,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 4,
+          "presented_revision": 4,
+          "center": [
+            -49.090911865234375,
+            23.636363983154297
+          ],
+          "zoom": 1.100000023841858,
+          "grid_spacing_world": 20.0,
+          "grid_rectangles": 53,
+          "grid_cpu_capacity_bytes": 2560,
+          "grid_payload_bytes_per_draw": 2544,
+          "two_quad_uploads": {
+            "buffer_rewrites": 14,
+            "bytes_rewritten": 17872
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 556,
+        "bytes_rewritten": 241608,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 9,
+      "frame": 137,
+      "view": "View2d { center: Vec2(-49.09091, 23.636364), zoom: 1.1, grid: true, snap: false, step: 10.0, revision: 4 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        1,
+        2599
+      ],
+      "dirty": false,
+      "selection": 1,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 4,
+          "presented_revision": 4,
+          "center": [
+            -49.090911865234375,
+            23.636363983154297
+          ],
+          "zoom": 1.100000023841858,
+          "grid_spacing_world": 20.0,
+          "grid_rectangles": 53,
+          "grid_cpu_capacity_bytes": 2560,
+          "grid_payload_bytes_per_draw": 2544,
+          "two_quad_uploads": {
+            "buffer_rewrites": 16,
+            "bytes_rewritten": 20720
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 686,
+        "bytes_rewritten": 264552,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 10,
+      "frame": 149,
+      "view": "View2d { center: Vec2(0.0, 0.0), zoom: 1.0, grid: false, snap: false, step: 10.0, revision: 5 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        1,
+        2599
+      ],
+      "dirty": false,
+      "selection": 1,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 5,
+          "presented_revision": 5,
+          "center": [
+            0.0,
+            0.0
+          ],
+          "zoom": 1.0,
+          "grid_spacing_world": 0.0,
+          "grid_rectangles": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_payload_bytes_per_draw": 0,
+          "two_quad_uploads": {
+            "buffer_rewrites": 18,
+            "bytes_rewritten": 21024
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 744,
+        "bytes_rewritten": 274008,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 11,
+      "frame": 161,
+      "view": "View2d { center: Vec2(0.0, 0.0), zoom: 1.0, grid: false, snap: false, step: 10.0, revision: 5 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        1,
+        2599
+      ],
+      "dirty": false,
+      "selection": 1,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 5,
+          "presented_revision": 5,
+          "center": [
+            0.0,
+            0.0
+          ],
+          "zoom": 1.0,
+          "grid_spacing_world": 0.0,
+          "grid_rectangles": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_payload_bytes_per_draw": 0,
+          "two_quad_uploads": {
+            "buffer_rewrites": 20,
+            "bytes_rewritten": 21328
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 798,
+        "bytes_rewritten": 282920,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 12,
+      "frame": 173,
+      "view": "View2d { center: Vec2(-55.0, 0.0), zoom: 6.08, grid: false, snap: false, step: 10.0, revision: 6 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        1,
+        2599
+      ],
+      "dirty": false,
+      "selection": 1,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 6,
+          "presented_revision": 6,
+          "center": [
+            -55.0,
+            0.0
+          ],
+          "zoom": 6.079999923706055,
+          "grid_spacing_world": 0.0,
+          "grid_rectangles": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_payload_bytes_per_draw": 0,
+          "two_quad_uploads": {
+            "buffer_rewrites": 22,
+            "bytes_rewritten": 21632
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 852,
+        "bytes_rewritten": 291832,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 13,
+      "frame": 185,
+      "view": "View2d { center: Vec2(-55.0, 0.0), zoom: 6.08, grid: false, snap: false, step: 10.0, revision: 6 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        1,
+        2599
+      ],
+      "dirty": false,
+      "selection": 1,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 6,
+          "presented_revision": 6,
+          "center": [
+            -55.0,
+            0.0
+          ],
+          "zoom": 6.079999923706055,
+          "grid_spacing_world": 0.0,
+          "grid_rectangles": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_payload_bytes_per_draw": 0,
+          "two_quad_uploads": {
+            "buffer_rewrites": 22,
+            "bytes_rewritten": 21632
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 900,
+        "bytes_rewritten": 299896,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 14,
+      "frame": 197,
+      "view": "View2d { center: Vec2(-61.57895, 3.2894738), zoom: 6.08, grid: false, snap: false, step: 10.0, revision: 7 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        1,
+        2599
+      ],
+      "dirty": false,
+      "selection": 1,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 7,
+          "presented_revision": 7,
+          "center": [
+            -61.578948974609375,
+            3.28947377204895
+          ],
+          "zoom": 6.079999923706055,
+          "grid_spacing_world": 0.0,
+          "grid_rectangles": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_payload_bytes_per_draw": 0,
+          "two_quad_uploads": {
+            "buffer_rewrites": 24,
+            "bytes_rewritten": 21936
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 954,
+        "bytes_rewritten": 308808,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 15,
+      "frame": 219,
+      "view": "View2d { center: Vec2(-55.0, 0.0), zoom: 6.08, grid: false, snap: false, step: 10.0, revision: 8 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        1,
+        2599
+      ],
+      "dirty": false,
+      "selection": 1,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 8,
+          "presented_revision": 8,
+          "center": [
+            -55.0,
+            0.0
+          ],
+          "zoom": 6.079999923706055,
+          "grid_spacing_world": 0.0,
+          "grid_rectangles": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_payload_bytes_per_draw": 0,
+          "two_quad_uploads": {
+            "buffer_rewrites": 26,
+            "bytes_rewritten": 22240
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 1088,
+        "bytes_rewritten": 329880,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 16,
+      "frame": 231,
+      "view": "View2d { center: Vec2(-55.0, 0.0), zoom: 6.08, grid: false, snap: false, step: 10.0, revision: 8 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        1,
+        2599
+      ],
+      "dirty": false,
+      "selection": 1,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 8,
+          "presented_revision": 8,
+          "center": [
+            -55.0,
+            0.0
+          ],
+          "zoom": 6.079999923706055,
+          "grid_spacing_world": 0.0,
+          "grid_rectangles": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_payload_bytes_per_draw": 0,
+          "two_quad_uploads": {
+            "buffer_rewrites": 26,
+            "bytes_rewritten": 22240
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 1184,
+        "bytes_rewritten": 344472,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 17,
+      "frame": 243,
+      "view": "View2d { center: Vec2(-55.0, 0.0), zoom: 6.08, grid: false, snap: false, step: 10.0, revision: 8 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        1,
+        2599
+      ],
+      "dirty": false,
+      "selection": 1,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 8,
+          "presented_revision": 8,
+          "center": [
+            -55.0,
+            0.0
+          ],
+          "zoom": 6.079999923706055,
+          "grid_spacing_world": 0.0,
+          "grid_rectangles": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_payload_bytes_per_draw": 0,
+          "two_quad_uploads": {
+            "buffer_rewrites": 26,
+            "bytes_rewritten": 22240
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 1280,
+        "bytes_rewritten": 359064,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 18,
+      "frame": 255,
+      "view": "View2d { center: Vec2(-55.0, 0.0), zoom: 6.08, grid: false, snap: false, step: 10.0, revision: 8 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        1,
+        2599
+      ],
+      "dirty": false,
+      "selection": 1,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 8,
+          "presented_revision": 8,
+          "center": [
+            -55.0,
+            0.0
+          ],
+          "zoom": 6.079999923706055,
+          "grid_spacing_world": 0.0,
+          "grid_rectangles": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_payload_bytes_per_draw": 0,
+          "two_quad_uploads": {
+            "buffer_rewrites": 28,
+            "bytes_rewritten": 22544
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 1334,
+        "bytes_rewritten": 367976,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    },
+    {
+      "phase": 19,
+      "frame": 267,
+      "view": "View2d { center: Vec2(0.0, 0.0), zoom: 1.0, grid: false, snap: false, step: 10.0, revision: 9 }",
+      "document_hash": "961fc0be783791823ae11c3916aebfa13f2fffd6783d9d3b8d03cc85d15e4554",
+      "history": [
+        0,
+        1,
+        2599
+      ],
+      "dirty": false,
+      "selection": 1,
+      "resources": {
+        "view3d": {
+          "revision": 1,
+          "presented_revision": 1,
+          "target": [
+            0.18351399898529053,
+            0.0,
+            0.0
+          ],
+          "yaw": 0.0,
+          "pitch": 0.7853981852531433,
+          "distance": 19.0,
+          "projection": "Orthographic",
+          "grid": false,
+          "grid_vertices": 0,
+          "grid_gpu_bytes": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_uploads": {
+            "buffer_rewrites": 0,
+            "bytes_rewritten": 0
+          }
+        },
+        "view2d": {
+          "revision": 9,
+          "presented_revision": 9,
+          "center": [
+            0.0,
+            0.0
+          ],
+          "zoom": 1.0,
+          "grid_spacing_world": 0.0,
+          "grid_rectangles": 0,
+          "grid_cpu_capacity_bytes": 0,
+          "grid_payload_bytes_per_draw": 0,
+          "two_quad_uploads": {
+            "buffer_rewrites": 30,
+            "bytes_rewritten": 22848
+          }
+        },
+        "play_metrics": {
+          "run_command_us": [],
+          "stop_command_us": [],
+          "pump_round_us": []
+        },
+        "target_bytes": 7584000,
+        "target_count": 4,
+        "mesh_bytes": 136952,
+        "mesh_count": 7,
+        "mesh_uploads": {
+          "buffer_rewrites": 14,
+          "bytes_rewritten": 136952
+        },
+        "scene_pipeline_buffers": 32992,
+        "depth_texture_bytes": 18057216,
+        "two_buffers": 196672,
+        "buffer_rewrites": 1388,
+        "bytes_rewritten": 376888,
+        "asset_union": {
+          "count": 0,
+          "raw_bytes": 0,
+          "cpu_geometry_bytes": 0,
+          "gpu_expected_bytes": 0,
+          "decode_attempts": 0,
+          "decode_us": []
+        },
+        "exclusions": "Transient JSON/parser allocations, Iced internal buffers/atlas and driver allocations are not resident geometry budgets; GPU timestamps unavailable"
+      }
+    }
+  ],
+  "runner_sha256": "498ce81437d35526f964f264c466ed767dfe3ebfa4c33275e4e39ff1f0338181",
+  "runner_path": "D:\\autostack\\plan-artifacts\\plan-877\\consumer-package\\experimental\\autographics-auto-driver\\target\\debug\\autographics-authoring.exe"
+}

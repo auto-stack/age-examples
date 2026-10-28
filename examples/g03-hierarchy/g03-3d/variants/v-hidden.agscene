@@ -1,0 +1,93 @@
+{
+ "schema": "autographics.scene/4",
+ "document_id": "ag-g03-hierarchy-3d-v-hidden",
+ "resources": [
+  "circle",
+  "quad",
+  "cylinder",
+  "player",
+  "mob"
+ ],
+ "groups": [
+  {
+   "id": 20,
+   "name": "root 3d",
+   "dimension": "3d",
+   "parent": null,
+   "translation": [
+    0.5,
+    0.0,
+    0.0
+   ],
+   "visible": false
+  },
+  {
+   "id": 21,
+   "name": "child 3d",
+   "dimension": "3d",
+   "parent": 20,
+   "translation": [
+    0.5,
+    1.0,
+    0.0
+   ],
+   "visible": true
+  }
+ ],
+ "objects": [
+  {
+   "id": 1,
+   "name": "leaf player",
+   "kind": "player",
+   "translation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "rgba": [
+    0.9,
+    0.3,
+    0.2,
+    1.0
+   ],
+   "visible": true,
+   "parent": 20,
+   "resource": null
+  },
+  {
+   "id": 2,
+   "name": "deep mob",
+   "kind": "mob",
+   "translation": [
+    0.8,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "rgba": [
+    0.9,
+    0.3,
+    0.2,
+    1.0
+   ],
+   "visible": true,
+   "parent": 21,
+   "resource": null
+  }
+ ],
+ "behavior": null,
+ "assets": []
+}

@@ -1,0 +1,93 @@
+{
+ "schema": "autographics.scene/4",
+ "document_id": "ag-g03-hierarchy-2d-v-hidden",
+ "resources": [
+  "circle",
+  "quad",
+  "cylinder",
+  "player",
+  "mob"
+ ],
+ "groups": [
+  {
+   "id": 10,
+   "name": "root 2d",
+   "dimension": "2d",
+   "parent": null,
+   "translation": [
+    20.0,
+    10.0,
+    0.0
+   ],
+   "visible": false
+  },
+  {
+   "id": 11,
+   "name": "child 2d",
+   "dimension": "2d",
+   "parent": 10,
+   "translation": [
+    10.0,
+    -5.0,
+    0.0
+   ],
+   "visible": true
+  }
+ ],
+ "objects": [
+  {
+   "id": 1,
+   "name": "leaf circle",
+   "kind": "circle",
+   "translation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    12.0,
+    12.0,
+    1.0
+   ],
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "rgba": [
+    0.9,
+    0.2,
+    0.2,
+    1.0
+   ],
+   "visible": true,
+   "parent": 10,
+   "resource": null
+  },
+  {
+   "id": 2,
+   "name": "deep quad",
+   "kind": "quad",
+   "translation": [
+    5.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    10.0,
+    10.0,
+    1.0
+   ],
+   "yaw": 0.0,
+   "pitch": 0.0,
+   "rgba": [
+    0.2,
+    0.3,
+    0.9,
+    1.0
+   ],
+   "visible": true,
+   "parent": 11,
+   "resource": null
+  }
+ ],
+ "behavior": null,
+ "assets": []
+}

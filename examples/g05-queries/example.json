@@ -15,8 +15,7 @@
    "id": "g05/2d",
    "project": "g05-2d",
    "scene": "g05-2d/scene.agscene",
-   "status": "blocked",
-   "notes": "T-05 pending: scenes + segment/sweep scripts + independent-oracle acceptance",
+   "status": "ready",
    "behavior": {
     "script": "g05-2d/segment.at",
     "api": "v3"
@@ -26,8 +25,7 @@
    "id": "g05/3d",
    "project": "g05-3d",
    "scene": "g05-3d/scene.agscene",
-   "status": "blocked",
-   "notes": "T-05 pending: scenes + segment/sweep scripts + independent-oracle acceptance",
+   "status": "ready",
    "behavior": {
     "script": "g05-3d/segment.at",
     "api": "v3"
