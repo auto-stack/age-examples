@@ -1,0 +1,88 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "498ce81437d35526f964f264c466ed767dfe3ebfa4c33275e4e39ff1f0338181",
+ "subentries": {
+  "g01/main": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "verify_examples",
+     "passed": true
+    }
+   ]
+  }
+ },
+ "summary": {
+  "captures": {
+   "base": "6d604742048dce0fe56196b128a6985c98b7c2762ac69fd7cde8c6a451c4534e",
+   "v-color": "e0ac14676150acf33807314dd07da42bf7c1f0f020c0b0493eab2eeb4fc8e742",
+   "v-position": "0e9a94a718c400ded407e925aeebdf2d8d3283230ccb973243cb045c90b81af1",
+   "v-order": "595d51c5371c29fafc4c2f4a6c502e36320db892f9e09d3f20f735b7c7f0ed72",
+   "v-visible": "ac5ae132d8f325efab627ca719936a4e6cd3b24caf36f4fa7adc4ec9c5edbe2d"
+  },
+  "classes": {
+   "base": {
+    "blue": 187,
+    "red": 144,
+    "green": 112,
+    "yellow": 0,
+    "blend_top": [
+     35,
+     [
+      155,
+      133,
+      188
+     ]
+    ]
+   },
+   "v-color": {
+    "blue": 0,
+    "red": 144,
+    "green": 334,
+    "yellow": 0,
+    "blend_top": [
+     0,
+     null
+    ]
+   },
+   "v-position": {
+    "blue": 196,
+    "red": 179,
+    "green": 112,
+    "yellow": 0,
+    "blend_top": [
+     0,
+     null
+    ]
+   },
+   "v-order": {
+    "blue": 187,
+    "red": 144,
+    "green": 112,
+    "yellow": 0,
+    "blend_top": [
+     35,
+     [
+      188,
+      133,
+      157
+     ]
+    ]
+   },
+   "v-visible": {
+    "blue": 187,
+    "red": 144,
+    "green": 112,
+    "yellow": 36,
+    "blend_top": [
+     35,
+     [
+      155,
+      133,
+      188
+     ]
+    ]
+   }
+  }
+ }
+}

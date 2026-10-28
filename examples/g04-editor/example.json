@@ -1,0 +1,28 @@
+{
+ "id": "g04",
+ "slug": "g04-editor",
+ "title": "Editor navigation, grid, picking, save/reopen",
+ "category": "editor-tutorial",
+ "capabilities": [
+  "C04"
+ ],
+ "engine": {
+  "lock": "engine-lock.json",
+  "profile": "windows-native-x64"
+ },
+ "subentries": [
+  {
+   "id": "g04/2d",
+   "project": "g04-2d",
+   "scene": "g04-2d/scene.agscene",
+   "status": "ready"
+  },
+  {
+   "id": "g04/3d",
+   "project": "g04-3d",
+   "scene": "g04-3d/scene.agscene",
+   "status": "ready"
+  }
+ ],
+ "source_of_truth": "PLAN-877 attachments/877/work/gallery-contract.md"
+}

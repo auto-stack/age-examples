@@ -1,0 +1,30 @@
+{
+  "schema": "ag-examples.catalog/1",
+  "title": "AutoGraphics Gallery — basic six (GY-A)",
+  "engine_lock": "engine-lock.json",
+  "categories": {
+    "public-auto": "Public Auto/scene capability demos",
+    "editor-tutorial": "Editor capability tutorials (E-class, not public Auto script APIs)"
+  },
+  "logical_ids": [
+    {"id": "g01", "slug": "g01-shapes", "title": "2D shapes, alpha and layering", "capabilities": ["C01"]},
+    {"id": "g02", "slug": "g02-glb", "title": "Local static GLB model", "capabilities": ["C03"]},
+    {"id": "g03", "slug": "g03-hierarchy", "title": "Hierarchy and inheritance", "capabilities": ["C02"]},
+    {"id": "g04", "slug": "g04-editor", "title": "Editor navigation, grid, picking, save/reopen", "capabilities": ["C04"]},
+    {"id": "g05", "slug": "g05-queries", "title": "Segment and sweep query lab", "capabilities": ["C05"]},
+    {"id": "g06", "slug": "g06-character2d", "title": "2D character run/jump (861 consumer)", "capabilities": ["C06"]}
+  ],
+  "subentries": [
+    {"id": "g01/main", "category": "public-auto", "dimension": "2d"},
+    {"id": "g02/main", "category": "public-auto", "dimension": "3d"},
+    {"id": "g03/2d", "category": "public-auto", "dimension": "2d"},
+    {"id": "g03/3d", "category": "public-auto", "dimension": "3d"},
+    {"id": "g04/2d", "category": "editor-tutorial", "dimension": "2d"},
+    {"id": "g04/3d", "category": "editor-tutorial", "dimension": "3d"},
+    {"id": "g05/2d", "category": "public-auto", "dimension": "2d"},
+    {"id": "g05/3d", "category": "public-auto", "dimension": "3d"},
+    {"id": "g06/layout-a", "category": "public-auto", "dimension": "2d"},
+    {"id": "g06/layout-b", "category": "public-auto", "dimension": "2d"}
+  ],
+  "platform_note": "All entries are verified on windows-native-x64 only; every other platform is untested. Static catalog pages are not WebGPU online runs."
+}

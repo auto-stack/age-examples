@@ -1,0 +1,28 @@
+{
+ "id": "g03",
+ "slug": "g03-hierarchy",
+ "title": "Hierarchy and inheritance",
+ "category": "public-auto",
+ "capabilities": [
+  "C02"
+ ],
+ "engine": {
+  "lock": "engine-lock.json",
+  "profile": "windows-native-x64"
+ },
+ "subentries": [
+  {
+   "id": "g03/2d",
+   "project": "g03-2d",
+   "scene": "g03-2d/scene.agscene",
+   "status": "ready"
+  },
+  {
+   "id": "g03/3d",
+   "project": "g03-3d",
+   "scene": "g03-3d/scene.agscene",
+   "status": "ready"
+  }
+ ],
+ "source_of_truth": "PLAN-877 attachments/877/work/gallery-contract.md"
+}

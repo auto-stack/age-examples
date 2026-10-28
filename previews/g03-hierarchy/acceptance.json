@@ -1,0 +1,40 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "498ce81437d35526f964f264c466ed767dfe3ebfa4c33275e4e39ff1f0338181",
+ "subentries": {
+  "g03/2d": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "verify_examples",
+     "passed": true
+    }
+   ]
+  },
+  "g03/3d": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "verify_examples",
+     "passed": true
+    }
+   ]
+  }
+ },
+ "summary": {
+  "2d": {
+   "world_checked": true,
+   "captures": {
+    "2d": "85a6dad76b3c4572aa2be28bd3a8c1b20a9afa7709e5cfc1ff7e09a2bd678754",
+    "2d-hidden": "7d6f9bf1356716df9a03736d1242559555338bb548830d2544c35ffa5b5f8c74"
+   }
+  },
+  "3d": {
+   "world_checked": true,
+   "captures": {
+    "3d": "c40572b7e74fb2aa79354c14f3eb3c816050df70718dd2a7c48d1d66ce664661",
+    "3d-hidden": "a534281a869b76aecd3c6120eee130891c3f658a82b7e16bf177a79bb9fe9f3c"
+   }
+  }
+ }
+}

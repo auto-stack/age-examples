@@ -1,0 +1,22 @@
+{
+ "id": "g01",
+ "slug": "g01-shapes",
+ "title": "2D shapes, alpha and layering",
+ "category": "public-auto",
+ "capabilities": [
+  "C01"
+ ],
+ "engine": {
+  "lock": "engine-lock.json",
+  "profile": "windows-native-x64"
+ },
+ "subentries": [
+  {
+   "id": "g01/main",
+   "project": "g01-main",
+   "scene": "g01-main/scene.agscene",
+   "status": "ready"
+  }
+ ],
+ "source_of_truth": "PLAN-877 attachments/877/work/gallery-contract.md"
+}
