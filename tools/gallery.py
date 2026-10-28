@@ -396,8 +396,24 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
         doc = load_json(example_dir / sub["scene"], "scene")
         for a in doc.get("assets", []):
             assets.add(a["sha256"])
-    entries: list[tuple[Path, str]] = [(root / ENGINE_LOCK, ENGINE_LOCK),
-                                       (root / CATALOG, CATALOG)]
+    # A single-example distribution ships its own filtered catalog (same
+    # schema, exactly this logical ID), so the strict set-equality validation
+    # holds inside the extracted package too.
+    filtered = dict(load_json(root / CATALOG, CATALOG))
+    filtered["logical_ids"] = [row for row in filtered["logical_ids"] if row["id"] == args.gid]
+    filtered["subentries"] = [row for row in filtered["subentries"] if row["id"].startswith(args.gid + "/")]
+    catalog_blob = (json.dumps(filtered, indent=1) + "\n").encode("utf-8")
+    entries: list[tuple[Path, str]] = [(root / ENGINE_LOCK, ENGINE_LOCK)]
+    if (root / "README.md").is_file():
+        entries.append((root / "README.md", "README.md"))
+    for tool in sorted((root / "tools").glob("*.py")):
+        entries.append((tool, f"tools/{tool.name}"))
+    acc = root / "previews" / slug / "acceptance.json"
+    if acc.is_file():
+        entries.append((acc, f"previews/{slug}/acceptance.json"))
+    tests_init = root / "tests"
+    if (tests_init / "test_gallery.py").is_file():
+        entries.append((tests_init / "test_gallery.py", "tests/test_gallery.py"))
     for path in iter_files(example_dir):
         entries.append((path, f"examples/{slug}/{path.relative_to(example_dir).as_posix()}"))
     for sha in sorted(assets):
@@ -413,6 +429,8 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
                     raise GalleryError(f"package duplicate arcname: {arc}")
                 manifest[arc_norm] = sha256_file(src)
                 zf.write(src, arc_norm)
+            manifest[CATALOG] = hashlib.sha256(catalog_blob).hexdigest()
+            zf.writestr(CATALOG, catalog_blob)
             buf = json.dumps({"schema": "ag-examples.package-manifest/1",
                               "files": manifest}, indent=1) + "\n"
             zf.writestr("manifest.json", buf)
