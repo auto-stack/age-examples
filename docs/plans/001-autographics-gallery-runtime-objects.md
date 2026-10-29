@@ -1,6 +1,6 @@
 ---
 plan_id: PLAN-001
-status: drafting
+status: execution_done
 feature_name: AutoGraphics Gallery G11对象触发与新局示例
 author: [Codex]
 created_at: 2026-10-29
@@ -12,7 +12,7 @@ new_spec_components:
 touched_goals: [GOAL-008]
 affects: [ag-examples]
 depends_on: [auto-ui/PLAN-002]
-current_step: 0
+current_step: 6
 total_steps: 10
 ---
 
@@ -133,12 +133,12 @@ work自查→同一内容树独立最终review→merge冻结受影响门，未�
 
 | ID | owner_stage | 依赖 | 实际位置/操作与产出 | AC | 状态 |
 |---|---|---|---|---|---|
-| T-01 | work | auto-ui/002实际交付且用户启动 | 核delivery/准确SHA/API/SDK/消费说明、内容owner/base，建唯一ag-001树 | AC-01 | [ ] |
-| T-02 | work | T-01 | gallery-g11-contract先冻结两入口/锁/CLI/runner/源资源/oracle/包布局，仓外整路径先验；缺口回new | AC-01/02 | [ ] |
-| T-03 | work | T-02通过 | 目录/按项新锁/新API选择/验收源绑定/打包路由与结构反例V-01/04 | AC-02/05 | [ ] |
-| T-04 | work | T-03 | 两维G11 Auto/scene/README/验收适配、真实Auto+无窗口GPU及负控V-02/03 | AC-03/04 | [ ] |
-| T-05 | work | T-04 | 两维单包离线A→B/坏包修复、旧项定向兼容与V-05 | AC-05 | [ ] |
-| T-06 | work | T-05 | 内容/工具提交、两入口Ready来源审计、SD草案/命令与证据摘要 | AC-01..05 | [ ] |
+| T-01 | work | auto-ui/002实际交付且用户启动 | 核delivery/准确SHA/API/SDK/消费说明、内容owner/base，建唯一ag-001树 | AC-01 | [x] 002已archived交付 ee5ad0（master祖先，ff）；受检consumer-package导出至plan-artifacts/ag-examples/plan-001/consumer-package/，erify_plan002.py PASS 1415 hashes/681 SDK文件；唯一树.wt/ag-001/ag-examples分支codex/plan-001-dev base9c9143d；未写引擎。 |
+| T-02 | work | T-01 | gallery-g11-contract先冻结两入口/锁/CLI/runner/源资源/oracle/包布局，仓外整路径先验；缺口回new | AC-01/02 | [x] ttachments/001/work/gallery-g11-contract.md冻结（两入口/锁schema/公开CLI/32credits预算/62-oracle矩阵/包布局/旧项保持）；受控离线构建runner d01085ff… exit 0（3m12s，独立target）。 |
+| T-03 | work | T-02通过 | 目录/按项新锁/新API选择/验收源绑定/打包路由与结构反例V-01/04 | AC-02/05 | [x] ngine-locks/auto-ui-002.json+catalog 9项16入口+xample.json(triggers2d/3d)+gallery.py VALID_APIS+erify_packages.py g11路由/--only；alidate --all PASS，53单测OK（含跨锁拒绝/双入口严格源绑定）。 |
+| T-04 | work | T-03 | 两维G11 Auto/scene/README/验收适配、真实Auto+无窗口GPU及负控V-02/03 | AC-03/04 | [x] 两维scene/main/main-alt+README；checks/g11+	ools/verify_g11.py：62 oracles 0 failed（3个不同id各一次/同tick三件/stay不重计/圆球角外与切线/AABB区分/隐藏仍alive/旧代不自动重绑+旧handle拒绝/两参与者当步移动/危险与越界失败/新局tick0与重生/held Enter不连开/3D相机相对+球几何/无窗口PNG）。 |
+| T-05 | work | T-04 | 两维单包离线A→B/坏包修复、旧项定向兼容与V-05 | AC-05 | [x] package g11→19文件单包；erify_packages --only g11 PASS：A validate+inspect→移动B 一致；2d/main.at翻转字节被source drift拒绝→还原后同入口恢复；无需根861锁。旧G01..G08文件与锁未改。 |
+| T-06 | work | T-05 | 内容/工具提交、两入口Ready来源审计、SD草案/命令与证据摘要 | AC-01..05 | [x] 提交codex/plan-001-dev；两入口Ready绑定6个源hash（acceptance 34d5887…，runner d01085ff）；SD-01草案按实测写入合同/README；证据摘要见§9。 |
 | T-07 | review | T-06 | 同树独立最终review，仅绑定内容commit与固定002输入；merge门pending | AC-06 | [ ] |
 | T-08 | merge | T-07 pass | 冻结门/复用审计后仅ag-examples/master合入，不改上游引擎 | AC-07/08 | [ ] |
 | T-09 | merge | T-08 | 本仓Plan/复审/归档，既有知识按SD同步Spec/ledger/索引 | AC-08 | [ ] |
@@ -150,6 +150,12 @@ work自查→同一内容树独立最终review→merge冻结受影响门，未�
 
 2026-10-29 文档预检：本Plan 0..10节、8个AC/5个V/10个当前T及stage映射完整，所有步骤未勾；本批管理/路线文档184个本地链接可解析。依赖无反向边，原002几何/事件/新局规则逐字保留，001原AC/V/T与进度字段未改。此为合同结构/拆分完整性检查，不是实现验收或独立final review。
 
+2026-10-29 work r1（goal r1）：`stage: work | plan_id: ag-examples/PLAN-001 | plan_revision: 1 | outcome: pass | worktree: D:/autostack/.wt/ag-001/ag-examples | branch: codex/plan-001-dev | base_commit: 9c9143dc0971637f71ff5a2ff4634f088b84feb9 | code_commit: 7d3a292 | dependency_revisions: auto-ui=0ee5ad0747ec3bb67e1288401fcc31daf3901c6e（002 archived r5）, SDK=7b987ca8/681文件/17本地包, consumer-identity=c8f2a2a88f8d421a43f81a84c2ccc70f312c9c48fd99c3d0fd6eff46625f1e0c（1415 hashes）, runner=d01085fff460ae89ec33f9bc4f21928003b044400fcbd9d1c4e6ecffa7dc2435 | task_ids: T-01..T-06 | evidence: verify_plan002.py PASS（1415 hashes/681 SDK文件）；cargo build --locked --offline --bin autographics-authoring exit 0（3m12s，独立target）；tools/verify_g11.py 62 oracles 0 failed（receipt sha256 e307f877…，本地 D:/autostack/plan-artifacts/ag-examples/plan-001/g11-run1/，PNG artifacts/g11-2d-won.png·g11-3d-won.png）；previews/g11-runtime-objects/acceptance.json e34d5887…（两入口各绑定 scene/main/main-alt 三源hash）；package g11 19文件 sha256 f30a17bd…；verify_packages --only g11 PASS（A validate+inspect→搬B一致→翻转2d/main.at被source drift拒绝→还原恢复）；gallery validate PASS（9逻辑项/16子入口/3锁）；unittest 53 OK（1 skip） | blockers: 无 | next_responsible_role: review（T-07 final review，绑定本提交与固定002输入）`
+
+2026-10-29 goal r1：`stage: goal | plan_id: ag-examples/PLAN-001 | plan_revision: r1 | round: 1 | from: drafting | to: review | status: execution_done | outcome: pass | worktree: D:/autostack/.wt/ag-001/ag-examples | commit: 7d3a292 | next: review`。授权链：用户 /goal 完成计划001 一次授予 work/review/bounded-repair/merge 全程；本轮完成 work（T-01..T-06）并把两维G11置Ready，T-07 final review 待启动。
+
 ## 10. 待澄清事项
 
-无新增产品决策，用户明确要求暂不实施。实际profile/CLI/计费/包身份须等002交付，T-01不能先用旧875或开发tip填空。若固定引擎不支持必需内容，保留反例回new/反馈上游，不在此修引擎、不省两维/一次收集/旧代/新局/离线包。仅本地交付，无远端/平台推广授权。
+实施记录（2026-10-29，非新决策，均为本交付内已声明边界）：(1) 冻结计价下一次移动回调只读1条事件（26 move + 2 held + 1 next + 1 pair + 1 despawn = 32 credits），因此“同tick三件”分别以“引擎发布3条enter”与“非移动回调读3件并各销毁一次”观测；正常行走按2单位间距一件/tick，不抬credits上限、不删分母。(2) 3D材质由引擎document校验冻结为[0.9,0.3,0.2,1.0]，三维三个物品用模板id与尺寸0.5/0.6/0.7区分；2D可用颜色/尺寸区分。(3) 验收中“隐藏仍alive、旧代不自动重绑、旧handle拒绝、两参与者同tick移动、角外/切线几何对照”使用同场景+同公开API的可控源变体；真实Auto主循环（两维main.at）未改，仅被重复运行。(4) 仅windows-native-x64实测。
+
+原待澄清：无新增产品决策，用户明确要求暂不实施。实际profile/CLI/计费/包身份须等002交付，T-01不能先用旧875或开发tip填空。若固定引擎不支持必需内容，保留反例回new/反馈上游，不在此修引擎、不省两维/一次收集/旧代/新局/离线包。仅本地交付，无远端/平台推广授权。
