@@ -83,7 +83,17 @@
     {
      "name": "windowless_png_two",
      "passed": true,
-     "detail": "png=800x380 bytes=7062"
+     "detail": "png=800x380 bytes=7062 draw_commands=7"
+    },
+    {
+     "name": "won_state_freezes_motion",
+     "passed": true,
+     "detail": "x=15.400093 stays 15.400093 while right is held after the win"
+    },
+    {
+     "name": "won_enter_opens_new_round",
+     "passed": true,
+     "detail": "run 1 -> 2 tick=0 live=6 generations=[Some(1), Some(1), Some(1)] templates=[Some(3), Some(4), Some(5)] x=2"
     },
     {
      "name": "goal_entered_without_three",
@@ -93,7 +103,12 @@
     {
      "name": "goal_requires_three",
      "passed": true,
-     "detail": "no win/restart with bag=2: run=2 first=2"
+     "detail": "no win/restart with bag=2: run=3 first=3"
+    },
+    {
+     "name": "bag2_goal_enter_does_not_open_a_round",
+     "passed": true,
+     "detail": "Enter with bag=2 must not open a round: run 3 stays 3"
     },
     {
      "name": "alt_fails_at_hazard",
@@ -113,7 +128,7 @@
     {
      "name": "restart_new_run_tick0",
      "passed": true,
-     "detail": "run 3 -> 4 tick=0"
+     "detail": "run 4 -> 5 tick=0"
     },
     {
      "name": "restart_rebirths_items",
@@ -126,14 +141,19 @@
      "detail": "x=2 (scene initial position)"
     },
     {
+     "name": "restart_admits_empty_tick0",
+     "passed": true,
+     "detail": "tick0 block events=0 tick=0"
+    },
+    {
      "name": "old_run_events_not_replayed",
      "passed": true,
-     "detail": "rounds belong to run 4 (0 events)"
+     "detail": "the old run's failing pair 3 enter appears 0 times in the first 6 new ticks"
     },
     {
      "name": "held_enter_no_double_restart",
      "passed": true,
-     "detail": "run 4 stays 4 while Enter is held"
+     "detail": "run 5 stays 5 while Enter is held"
     },
     {
      "name": "void_zone_fails_out_of_bounds",
@@ -146,6 +166,26 @@
      "detail": "position [0.33333388, 0.5, 0.0] frozen after the void-zone failure"
     },
     {
+     "name": "paused_dispatch_no_motion",
+     "passed": true,
+     "detail": "paused dispatch: tick 0 -> 1 pos [2.0, 0.5, 0.0] -> [2.0, 0.5, 0.0] (no motion)"
+    },
+    {
+     "name": "single_step_one_tick",
+     "passed": true,
+     "detail": "tick 1 -> 2 after one neutral step"
+    },
+    {
+     "name": "stop_restores_document",
+     "passed": true,
+     "detail": "Stop keeps the opened scene unchanged (1662 vs 1662 bytes)"
+    },
+    {
+     "name": "single_step_produces_the_geometry_result",
+     "passed": true,
+     "detail": "one neutral step: tick 0 -> 1 emitted 3 enters"
+    },
+    {
      "name": "same_tick_three_engine_block",
      "passed": true,
      "detail": "one tick emitted 3 enters pairs=[0, 1, 2] (three distinct ids)"
@@ -153,12 +193,17 @@
     {
      "name": "same_tick_three_counted_once_each",
      "passed": true,
-     "detail": "live=3 after the idle callback collected all three"
+     "detail": "live 6 -> 3 in one callback (three reads, three destroys)"
     },
     {
      "name": "stay_not_recounted_one_enter",
      "passed": true,
-     "detail": "pair 0 phases=[1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2] live=6 (enter once, then stays, still alive)"
+     "detail": "pair 0 phases=[1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3] live=6 (one enter, many stays, item still alive)"
+    },
+    {
+     "name": "stay_cannot_be_counted_as_enter",
+     "passed": true,
+     "detail": "goal reached after 20 stays scored only the one enter (bag<3, no round; run=9)"
     },
     {
      "name": "geometry_variant_admits",
@@ -183,7 +228,7 @@
     {
      "name": "hidden_instance_still_triggers",
      "passed": true,
-     "detail": "hidden item enter=[(0, 1)] live=1 error=\"\" bindings=0"
+     "detail": "hidden item enter=[(0, 1)] published visible at the enter tick=Some(false) live=2"
     },
     {
      "name": "old_generation_never_auto_reattaches",
@@ -208,7 +253,7 @@
     {
      "name": "same_tick_both_moved_enters_on_final_positions",
      "passed": true,
-     "detail": "item and character both move each tick and meet: pair 0 enters on the step positions"
+     "detail": "enter tick=Some(23) equals the first tick whose FINAL positions overlap=Some(23)"
     },
     {
      "name": "previous_position_not_used",
@@ -263,7 +308,7 @@
     {
      "name": "three_distinct_ids_each_once",
      "passed": true,
-     "detail": "shard enters pairs=[0, 1, 2] handles=[7340033, 7405569, 7471105]"
+     "detail": "shard enters pairs=[0, 1, 2] handles=[8388609, 8454145, 8519681]"
     },
     {
      "name": "windowless_png_three",
@@ -283,12 +328,17 @@
     {
      "name": "restart_new_run_tick0",
      "passed": true,
-     "detail": "run 15 -> 16 tick=0 requested_seen=false error=\"\""
+     "detail": "run 17 -> 18 tick=0 requested_seen=false error=\"\""
     },
     {
      "name": "restart_rebirths_items",
      "passed": true,
-     "detail": "live=6 (three shards, saw, beacon, void zone)"
+     "detail": "live=6 generations=[Some(1), Some(1), Some(1)] templates=[Some(3), Some(4), Some(5)]"
+    },
+    {
+     "name": "orbit_changes_pixels",
+     "passed": true,
+     "detail": "the rendered 3D content changes across the orbit (bytes 30241 vs 20799)"
     },
     {
      "name": "camera_relative_walk_rotates_world_direction",
@@ -323,7 +373,27 @@
     {
      "name": "same_tick_three_counted_once_each",
      "passed": true,
-     "detail": "live=3 after the idle callback collected all three"
+     "detail": "live 6 -> 3 in one callback (three reads, three destroys)"
+    },
+    {
+     "name": "old_generation_never_auto_reattaches",
+     "passed": true,
+     "detail": "3D pair 0 enters at ticks [1, 8] (the tick-4 respawn is not auto-bound)"
+    },
+    {
+     "name": "explicit_rebind_enters_new_generation",
+     "passed": true,
+     "detail": "3D explicit rebind at tick 8 re-enters: ticks [1, 8]"
+    },
+    {
+     "name": "same_slot_new_generation_identity",
+     "passed": true,
+     "detail": "3D slot generations seen=[1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2]"
+    },
+    {
+     "name": "stale_handle_operation_is_rejected",
+     "passed": true,
+     "detail": "3D previous-generation handle operation faults: \"three-stale.at [output/app_update; SDK supplied no mapped line]: API version/error code=33 node=0 argument=1 APIError\""
     }
    ],
    "sources": {

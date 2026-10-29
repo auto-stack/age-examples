@@ -276,6 +276,13 @@ fn slot(h: &Host, i: usize) -> Option<(i32, u64, [f32; 3])> {
         .map(|s| (s.generation, s.template_id, s.translation))
 }
 
+/// The admitted presentation flag of a live slot (visibility never gates
+/// trigger eligibility; the oracle proves that with this read).
+fn slot_visible(h: &Host, i: usize) -> Option<bool> {
+    let f = h.play.as_ref().unwrap().last.as_ref()?;
+    f.instances.as_ref().and_then(|inst| inst.get(i)).map(|s| s.visible)
+}
+
 #[derive(Clone, Debug, PartialEq)]
 struct Ev {
     tick: i32,
@@ -478,9 +485,44 @@ fn verify_two() -> Result<(), String> {
     oracle!(sub, "no_fault_after_the_win",
         play_error(&h).is_empty() && frame_tick(&h) > 0 && !restart_seen,
         "error={:?} tick={} restart_requested={}", play_error(&h), frame_tick(&h), restart_seen);
+    let cmds = match h.rt.content(h.two) {
+        Some(agp::host::surface_runtime::SurfaceContent::Game2d(g)) => g.commands.len(),
+        _ => 0,
+    };
     let (w, ht, len) = snap_png(&mut h, true, "g11-2d-won");
-    oracle!(sub, "windowless_png_two", w > 0 && ht > 0 && len > 3_000,
-        "png={w}x{ht} bytes={len}");
+    oracle!(sub, "windowless_png_two", w > 0 && ht > 0 && len > 3_000 && cmds > 3,
+        "png={w}x{ht} bytes={len} draw_commands={cmds}");
+
+    // Won freezes the product Auto; a fresh Enter opens the next round.
+    for _ in 0..2 {
+        step(&mut h, 1 << 1);
+    }
+    let won_x = actor(&h)[0];
+    for _ in 0..5 {
+        step(&mut h, 1 << 1);
+    }
+    oracle!(sub, "won_state_freezes_motion", (actor(&h)[0] - won_x).abs() < 1e-6,
+        "x={won_x} stays {} while right is held after the win", actor(&h)[0]);
+    let won_run = run_id(&h);
+    let mut won_restart = false;
+    for _ in 0..4 {
+        restart_once(&mut h, 3);
+        if wait_new_run(&mut h, won_run, 60) {
+            won_restart = true;
+            break;
+        }
+    }
+    settle(&mut h);
+    settle(&mut h);
+    let wgen: Vec<Option<i32>> = (0..3).map(|i| slot(&h, i).map(|s| s.0)).collect();
+    let wtpl: Vec<Option<u64>> = (0..3).map(|i| slot(&h, i).map(|s| s.1)).collect();
+    oracle!(sub, "won_enter_opens_new_round",
+        won_restart && frame_tick(&h) == 0 && live(&h) == 6
+            && wgen == vec![Some(1), Some(1), Some(1)]
+            && wtpl == vec![Some(3), Some(4), Some(5)]
+            && (actor(&h)[0] - 2.0).abs() < 1e-3,
+        "run {won_run} -> {} tick={} live={} generations={wgen:?} templates={wtpl:?} x={}",
+        run_id(&h), frame_tick(&h), live(&h), actor(&h)[0]);
     h.stop_play();
 
     // ---- goal requires three (the ItemC pair is never bound) --------------
@@ -507,6 +549,16 @@ fn verify_two() -> Result<(), String> {
         "pair 4 enter={goal_enter} stays={stays} (the goal was really reached and held)");
     oracle!(sub, "goal_requires_three", !won2 && run_id(&h) == run2,
         "no win/restart with bag=2: run={} first={}", run_id(&h), run2);
+    let bag2_run = run_id(&h);
+    restart_once(&mut h, 3);
+    for _ in 0..20 {
+        if run_id(&h) != bag2_run {
+            break;
+        }
+        step(&mut h, 0);
+    }
+    oracle!(sub, "bag2_goal_enter_does_not_open_a_round", run_id(&h) == bag2_run,
+        "Enter with bag=2 must not open a round: run {} stays {}", bag2_run, run_id(&h));
     h.stop_play();
 
     // ---- parameter twin fails at the hazard -------------------------------
@@ -560,10 +612,16 @@ fn verify_two() -> Result<(), String> {
     let fresh_x = actor(&h)[0];
     oracle!(sub, "restart_restores_initial_state", (fresh_x - 2.0).abs() < 1e-3,
         "x={fresh_x} (scene initial position)");
-    let cur = events(&h);
-    oracle!(sub, "old_run_events_not_replayed",
-        cur.iter().all(|e| e.run_id == run_id(&h)) && h.play.as_ref().unwrap().run_id == run_id(&h),
-        "rounds belong to run {} ({} events)", run_id(&h), cur.len());
+    oracle!(sub, "restart_admits_empty_tick0",
+        events(&h).is_empty() && frame_tick(&h) == 0,
+        "tick0 block events={} tick={}", events(&h).len(), frame_tick(&h));
+    let mut old_replay = 0usize;
+    for _ in 0..6 {
+        old_replay += events(&h).iter().filter(|e| e.pair == 3 && e.phase == 1).count();
+        step(&mut h, 0);
+    }
+    oracle!(sub, "old_run_events_not_replayed", old_replay == 0,
+        "the old run's failing pair 3 enter appears {} times in the first 6 new ticks", old_replay);
     let settled_run = run_id(&h);
     let _ = h.play.as_mut().unwrap().resume();
     h.play.as_mut().unwrap().char_held_restore(3);
@@ -602,6 +660,27 @@ fn verify_two() -> Result<(), String> {
         "position {:?} frozen after the void-zone failure", frozen);
     h.stop_play();
 
+    // ---- pause / Step / Stop (V-03) ---------------------------------------
+    let mut h = start_real(scene, main, Api::Triggers2V1);
+    let t0 = frame_tick(&h);
+    let p0 = actor(&h);
+    h.pause_play("");
+    let _ = h.play.as_mut().unwrap().dispatch(Action::default());
+    settle(&mut h);
+    oracle!(sub, "paused_dispatch_no_motion", actor(&h) == p0,
+        "paused dispatch: tick {t0} -> {} pos {p0:?} -> {:?} (no motion)", frame_tick(&h), actor(&h));
+    let t1 = frame_tick(&h);
+    h.play.as_mut().unwrap().single_step().expect("single step");
+    settle(&mut h);
+    oracle!(sub, "single_step_one_tick", frame_tick(&h) == t1 + 1,
+        "tick {t1} -> {} after one neutral step", frame_tick(&h));
+    let doc_before = serde_json::to_string(&h.editor.document).expect("document json");
+    h.play.as_mut().unwrap().stop();
+    let doc_after = serde_json::to_string(&h.editor.document).expect("document json");
+    oracle!(sub, "stop_restores_document", doc_before == doc_after,
+        "Stop keeps the opened scene unchanged ({} vs {} bytes)", doc_before.len(), doc_after.len());
+    h.stop_play();
+
     // ---- same-tick triple through the REAL product loop -------------------
     let triple = substituted(&src_main, &[
         ("h0=ag_object_spawn(0, 3, 8.0, 1.0, 0.0)", "h0=ag_object_spawn(0, 3, 2.0, 1.0, 0.0)"),
@@ -609,15 +688,15 @@ fn verify_two() -> Result<(), String> {
         ("h2=ag_object_spawn(2, 5, 12.0, 1.0, 0.0)", "h2=ag_object_spawn(2, 5, 2.0, 1.0, 0.0)"),
     ]);
     let mut h = start_with(scene, "two-triple.at", triple.into_bytes(), Api::Triggers2V1);
-    let mut triple_block: Option<Vec<Ev>> = None;
-    for _ in 0..8 {
-        let ev = events(&h);
-        if ev.iter().filter(|e| e.phase == 1).count() >= 3 {
-            triple_block = Some(ev);
-            break;
-        }
-        step(&mut h, 0);
-    }
+    let triple_t0 = frame_tick(&h);
+    h.play.as_mut().unwrap().single_step().expect("single step");
+    settle(&mut h);
+    let ev = events(&h);
+    let step_enters = ev.iter().filter(|e| e.phase == 1).count();
+    oracle!(sub, "single_step_produces_the_geometry_result",
+        frame_tick(&h) == triple_t0 + 1 && step_enters >= 3,
+        "one neutral step: tick {triple_t0} -> {} emitted {step_enters} enters", frame_tick(&h));
+    let triple_block: Option<Vec<Ev>> = Some(ev);
     let ev = triple_block.unwrap_or_default();
     let t_enters: Vec<&Ev> = ev.iter().filter(|e| e.phase == 1).collect();
     let tpairs: Vec<i32> = t_enters.iter().map(|e| e.pair).collect();
@@ -625,28 +704,48 @@ fn verify_two() -> Result<(), String> {
         t_enters.len() == 3 && tpairs.contains(&0) && tpairs.contains(&1) && tpairs.contains(&2)
             && t_enters.iter().map(|e| e.source_ref).collect::<BTreeSet<i32>>().len() == 3,
         "one tick emitted {} enters pairs={tpairs:?} (three distinct ids)", t_enters.len());
+    let before = live(&h);
     step(&mut h, 0);
-    step(&mut h, 0);
-    oracle!(sub, "same_tick_three_counted_once_each", live(&h) == 3,
-        "live={} after the idle callback collected all three", live(&h));
+    oracle!(sub, "same_tick_three_counted_once_each", before == 6 && live(&h) == 3,
+        "live {before} -> {} in one callback (three reads, three destroys)", live(&h));
     h.stop_play();
 
-    // ---- stay semantics: a kept-alive item enters once, then only stays ----
+    // ---- stay semantics: a kept-alive item enters once and stays do not score
+    // A phase/score-aware variant: item A is never destroyed (so it keeps
+    // staying), only its FIRST event may count, and the goal gate is bag>=3.
+    // A stay-counting implementation would reach bag>=3 on the way and win.
     let stay = substituted(&src_main, &[
         ("h0=ag_object_spawn(0, 3, 8.0, 1.0, 0.0)", "h0=ag_object_spawn(0, 3, 2.0, 1.0, 0.0)"),
-        (" if p==0 {bag=bag+1;ok=ok+ag_object_despawn(h0)}", " if p==0 {bag=bag+1}"),
+        ("h3=ag_object_spawn(3, 6, 9.0, hy, 0.0)", "h3=ag_object_spawn(3, 6, 20.0, hy, 0.0)"),
+        (" ok=ok+ag_trigger_bind(1, 1, 1, h1, 0, 0.0)\n", ""),
+        (" ok=ok+ag_trigger_bind(2, 1, 1, h2, 0, 0.0)\n", ""),
+        ("var h5=0", "var h5=0\nvar seen0=0"),
+        (" if p==0 {bag=bag+1;ok=ok+ag_object_despawn(h0)}",
+         " if p==0 {if seen0==0 {bag=bag+1;seen0=1}}"),
+        (" if p==4 {if bag==3 {state=1}}", " if p==4 {if bag>=3 {state=1}}"),
     ]);
     let mut h = start_with(scene, "two-stay.at", stay.into_bytes(), Api::Triggers2V1);
     let mut seen5: Vec<Ev> = Vec::new();
-    for _ in 0..12 {
-        seen5.extend(events(&h));
-        step(&mut h, 0);
+    let mut goal = false;
+    for _ in 0..WALK_BUDGET {
+        let ev = events(&h);
+        goal |= ev.iter().any(|e| e.pair == 4 && e.phase == 1);
+        seen5.extend(ev);
+        if goal {
+            break;
+        }
+        step(&mut h, 1 << 1);
     }
     let p0: Vec<i32> = seen5.iter().filter(|e| e.pair == 0).map(|e| e.phase).collect();
     oracle!(sub, "stay_not_recounted_one_enter",
         p0.first() == Some(&1) && p0.iter().filter(|p| **p == 1).count() == 1
-            && p0.iter().filter(|p| **p == 2).count() >= 3 && live(&h) == 6,
-        "pair 0 phases={p0:?} live={} (enter once, then stays, still alive)", live(&h));
+            && p0.iter().filter(|p| **p == 2).count() >= 5 && live(&h) == 6,
+        "pair 0 phases={p0:?} live={} (one enter, many stays, item still alive)", live(&h));
+    let stay_run = run_id(&h);
+    oracle!(sub, "stay_cannot_be_counted_as_enter",
+        goal && run_id(&h) == stay_run && live(&h) == 6,
+        "goal reached after {} stays scored only the one enter (bag<3, no round; run={})",
+        p0.iter().filter(|p| **p == 2).count(), stay_run);
     h.stop_play();
 
     // ---- radius geometry: corner outside the circle, tangency, AABB -------
@@ -705,15 +804,23 @@ fn app_update(dt float) {
          ok=ok+ag_object_visible(h0, 0)\n ok=ok+ag_trigger_bind(0, 1, 1, h0, 0, 0.0)\n");
     let mut h = start_with(scene, "two-hidden.at", hidden.into_bytes(), Api::Triggers2V1);
     let mut seen7: Vec<Ev> = Vec::new();
+    let mut vis_at_enter: Option<bool> = None;
     for _ in 0..6 {
-        seen7.extend(events(&h));
+        let ev = events(&h);
+        if vis_at_enter.is_none() && ev.iter().any(|e| e.pair == 0 && e.phase == 1) {
+            vis_at_enter = slot_visible(&h, 0);
+        }
+        seen7.extend(ev);
+        if vis_at_enter.is_some() {
+            break;
+        }
         step(&mut h, 0);
     }
     oracle!(sub, "hidden_instance_still_triggers",
-        seen7.iter().any(|e| e.pair == 0 && e.phase == 1) && live(&h) >= 1,
-        "hidden item enter={:?} live={} error={:?} bindings={}",
-        seen7.iter().map(|e| (e.pair, e.phase)).collect::<Vec<_>>(), live(&h),
-        play_error(&h), binding_count(&h));
+        seen7.iter().any(|e| e.pair == 0 && e.phase == 1)
+            && vis_at_enter == Some(false) && live(&h) >= 1,
+        "hidden item enter={:?} published visible at the enter tick={vis_at_enter:?} live={}",
+        seen7.iter().map(|e| (e.pair, e.phase)).collect::<Vec<_>>(), live(&h));
     h.stop_play();
 
     // ---- same-slot generations: no auto re-attach, explicit rebind --------
@@ -820,14 +927,28 @@ fn app_update(dt float) {
 }
 ";
     let mut h = start_with(scene, "two-bothmove.at", both.as_bytes().to_vec(), Api::Triggers2V1);
-    let mut seen9: Vec<Ev> = Vec::new();
+    let mut enter_tick: Option<i32> = None;
+    let mut first_overlap: Option<i32> = None;
     for _ in 0..80 {
-        seen9.extend(events(&h));
+        let ev = events(&h);
+        if let Some(e) = ev.iter().find(|e| e.pair == 0 && e.phase == 1) {
+            enter_tick = Some(e.tick);
+        }
+        if first_overlap.is_none() {
+            if let Some((_, _, item)) = slot(&h, 0) {
+                if closest_distance_2d(actor(&h), [0.4, 0.5], item) <= 0.3 {
+                    first_overlap = Some(frame_tick(&h));
+                }
+            }
+        }
+        if enter_tick.is_some() && first_overlap.is_some() {
+            break;
+        }
         step(&mut h, 1 << 1);
     }
     oracle!(sub, "same_tick_both_moved_enters_on_final_positions",
-        seen9.iter().any(|e| e.pair == 0 && e.phase == 1),
-        "item and character both move each tick and meet: pair 0 enters on the step positions");
+        enter_tick.is_some() && enter_tick == first_overlap,
+        "enter tick={enter_tick:?} equals the first tick whose FINAL positions overlap={first_overlap:?}");
     h.stop_play();
 
     // ---- control: the item leaves before the evaluate ---------------------
@@ -963,17 +1084,25 @@ fn verify_three() -> Result<(), String> {
     oracle!(sub, "restart_new_run_tick0", swapped && frame_tick(&h) == 0,
         "run {} -> {} tick={} requested_seen={} error={:?}", failed_run, run_id(&h),
         frame_tick(&h), requested, play_error(&h));
-    oracle!(sub, "restart_rebirths_items", live(&h) == 6,
-        "live={} (three shards, saw, beacon, void zone)", live(&h));
+    let g3: Vec<Option<i32>> = (0..3).map(|i| slot(&h, i).map(|s| s.0)).collect();
+    let t3: Vec<Option<u64>> = (0..3).map(|i| slot(&h, i).map(|s| s.1)).collect();
+    oracle!(sub, "restart_rebirths_items",
+        live(&h) == 6 && g3 == vec![Some(1), Some(1), Some(1)]
+            && t3 == vec![Some(3), Some(4), Some(5)],
+        "live={} generations={g3:?} templates={t3:?}", live(&h));
     h.stop_play();
 
     // ---- camera-relative movement and the off-path void zone --------------
     let mut h = start_real(scene, main, Api::Triggers3V1);
+    let (_, _, png0) = snap_png(&mut h, false, "g11-3d-orbit-0");
     h.play.as_mut().unwrap().resume().expect("resume");
     h.play.as_mut().unwrap().cam_drag(90.0, 0.0);
     h.play.as_mut().unwrap().dispatch(Action::default()).expect("dispatch");
     h.pause_play("");
     settle(&mut h);
+    let (_, _, png90) = snap_png(&mut h, false, "g11-3d-orbit-90");
+    oracle!(sub, "orbit_changes_pixels", png0 != png90,
+        "the rendered 3D content changes across the orbit (bytes {} vs {})", png0, png90);
     let cam90 = camera_view(&h).unwrap_or((-1.0, -1.0, -1.0, -1));
     let p0 = actor(&h);
     step(&mut h, 1 << 1);
@@ -1068,15 +1197,101 @@ fn app_update(dt float) {
     oracle!(sub, "same_tick_three_engine_block",
         t3.len() == 3 && t3.contains(&0) && t3.contains(&1) && t3.contains(&2),
         "one tick emitted {} enters pairs={t3:?}", t3.len());
+    let before = live(&h);
     step(&mut h, 0);
-    step(&mut h, 0);
-    oracle!(sub, "same_tick_three_counted_once_each", live(&h) == 3,
-        "live={} after the idle callback collected all three", live(&h));
+    oracle!(sub, "same_tick_three_counted_once_each", before == 6 && live(&h) == 3,
+        "live {before} -> {} in one callback (three reads, three destroys)", live(&h));
     h.stop_play();
 
     Ok(())
 }
 
+// --------------------------------------------- G11 3D generations (IR-06) --
+
+/// Engine-level lifecycle parity under triggers3d: a same-slot respawn is a new
+/// generation that is never auto-bound, an explicit rebind re-enters it, and
+/// the previous generation's handle cannot operate the new instance.
+fn verify_three_generations() -> Result<(), String> {
+    let sub = "g11/3d";
+    let scene = "g11-runtime-objects/3d/scene.agscene";
+    let oldgen = "\
+var g11t=0
+var h0=0
+var h1=0
+var ok=0
+fn app_start() {
+ ag_set_local(0,1,0.5)
+ ok=ok+ag_char3_bind(1)
+ ok=ok+ag_camera_orbit_3d(1, 8.0, 45.0, 0, 0.0)
+ h0=ag_object_spawn(0, 3, 3.0, 1.0, -3.0)
+ ok=ok+ag_trigger_bind(0, 1, 1, h0, 0, 0.0)
+}
+fn app_update(dt float) {
+ g11t=g11t+1
+ if g11t==3 {ok=ok+ag_object_despawn(h0)}
+ if g11t==4 {h1=ag_object_spawn(0, 4, 3.0, 1.0, -3.0)}
+ if g11t==8 {ok=ok+ag_trigger_bind(0, 1, 1, h1, 0, 0.0)}
+ let n=ag_event_next()
+ if n==1 {let p=ag_event_pair()}
+}
+";
+    let mut h = start_with(scene, "three-oldgen.at", oldgen.as_bytes().to_vec(), Api::Triggers3V1);
+    let mut seen: Vec<Ev> = Vec::new();
+    let mut gens: Vec<i32> = Vec::new();
+    for _ in 0..12 {
+        seen.extend(events(&h));
+        if let Some(s) = slot(&h, 0) {
+            gens.push(s.0);
+        }
+        step(&mut h, 0);
+    }
+    let enter_ticks: Vec<i32> = seen
+        .iter()
+        .filter(|e| e.pair == 0 && e.phase == 1)
+        .map(|e| e.tick)
+        .collect();
+    oracle!(sub, "old_generation_never_auto_reattaches",
+        enter_ticks.first() == Some(&1)
+            && !seen.iter().any(|e| e.pair == 0 && e.phase == 1 && e.tick > 1 && e.tick < 8),
+        "3D pair 0 enters at ticks {enter_ticks:?} (the tick-4 respawn is not auto-bound)");
+    oracle!(sub, "explicit_rebind_enters_new_generation",
+        enter_ticks.len() == 2 && *enter_ticks.last().unwrap() >= 8,
+        "3D explicit rebind at tick 8 re-enters: ticks {enter_ticks:?}");
+    oracle!(sub, "same_slot_new_generation_identity", gens.iter().any(|g| *g == 2),
+        "3D slot generations seen={gens:?}");
+    h.stop_play();
+
+    let stale = "\
+var g11t=0
+var h0=0
+var h1=0
+var ok=0
+fn app_start() {
+ ag_set_local(0,1,0.5)
+ ok=ok+ag_char3_bind(1)
+ ok=ok+ag_camera_orbit_3d(1, 8.0, 45.0, 0, 0.0)
+ h0=ag_object_spawn(0, 3, 3.0, 1.0, -3.0)
+ ok=ok+ag_trigger_bind(0, 1, 1, h0, 0, 0.0)
+}
+fn app_update(dt float) {
+ g11t=g11t+1
+ if g11t==3 {ok=ok+ag_object_despawn(h0)}
+ if g11t==4 {h1=ag_object_spawn(0, 4, 3.0, 1.0, -3.0)}
+ if g11t==5 {ok=ok+ag_object_move(h0, 5.0, 1.0, -3.0)}
+ let n=ag_event_next()
+ if n==1 {let p=ag_event_pair()}
+}
+";
+    let mut h = start_with(scene, "three-stale.at", stale.as_bytes().to_vec(), Api::Triggers3V1);
+    for _ in 0..8 {
+        step(&mut h, 0);
+    }
+    let err = h.play.as_ref().unwrap().error.clone().unwrap_or_default();
+    oracle!(sub, "stale_handle_operation_is_rejected", !err.is_empty(),
+        "3D previous-generation handle operation faults: {err:?}");
+    h.stop_play();
+    Ok(())
+}
 // ------------------------------------------------------------------ main --
 
 fn bound_sources() -> serde_json::Value {
@@ -1138,6 +1353,11 @@ fn run_all() {
         Ok(Ok(())) => {}
         Ok(Err(e)) => failures.push(e),
         Err(p) => failures.push(format!("verify_three panicked: {}", panic_message(p))),
+    }
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(verify_three_generations)) {
+        Ok(Ok(())) => {}
+        Ok(Err(e)) => failures.push(e),
+        Err(p) => failures.push(format!("verify_three_generations panicked: {}", panic_message(p))),
     }
     let receipt = serde_json::json!({
         "schema": "ag-examples.g11-receipt/1",

@@ -12,7 +12,7 @@
 | 交付计划 | auto-ui `docs/plans/archived/002-autographics-trigger-events-and-round-restart.md`（status archived，plan_revision 5） |
 | 公开 API 单元 | `api/runtime_triggers_v1.at`（sha256 `b2b75b168570d8cf86a470b65511d3923a04d0ae0848caa694a2b619fc0b8ce1`），`api/runtime_objects_v1.at`（`fe9a8948270d6a8756661830aeb1c6ce7f35c18eb2f3e65d5befaf8595408dc5`） |
 | profile / selector | `autographics.triggers2d/1` → `--behavior-api triggers2d`；`autographics.triggers3d/1` → `--behavior-api triggers3d` |
-| SDK 内容锁 | pin `7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467`，681 文件，17 个本地包（16 crates + workspace 根），`.sdk-source` 冻结 |
+| SDK 内容锁 | pin `7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467`，681 文件，17 个本地包（16 crates 目录 + workspace 根；vendor 不计），`.sdk-source` 冻结 |
 | consumer identity | `plan002-identity.json` sha256 `c8f2a2a89f8d421a43f81a84c2ccc70f312c9c48fd99c3d0fd6eff46625f1e0c`（1415 hashes，`verify_plan002.py` PASS） |
 | workspace 锁 | `autographics-auto-driver/Cargo.lock` blob `47176cc00bbfd7ea53bab4cf09fc1310bf687ff0`；`autographics-prototype/Cargo.lock` blob `bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6`（与 875 相同，002 未新增依赖） |
 | 平台/profile | windows-x64，`native-research`，window 1200x800 logical，stack main 33554432 / worker 16777216（`.cargo/config.toml` 自带） |
@@ -94,13 +94,13 @@ python tools/gallery.py launch g11/2d|g11/3d --engine <runner> [--frames N] [--r
 | id | 2D | 3D | 作用 |
 |---|---|---|---|
 | 1 | quad 0.8x1.0 @(2,1,0) | cylinder 0.4x0.5x0.4 @(3,1,-3) | 角色主体（subject，AABB 由真实几何推导） |
-| 2 | quad 40x1 @(15,-1.5,0) solid | cylinder 40x1x2 @(15,-1.05,-3) solid | 地面（`ag_char*_solid`） |
+| 2 | quad 40x1 @(15,-0.6,0) solid | cylinder 40x1x2 @(15,-1.1,-3) solid | 地面（`ag_char*_solid`；顶面 y≈0，角色不穿地） |
 | 3 | circle 0.6 金色 | mob 0.5 | 物品 A 模板 |
 | 4 | quad 0.7 青色 | mob 0.6 | 物品 B 模板 |
 | 5 | circle 0.9 洋红 | mob 0.7 | 物品 C 模板 |
 | 6 | circle 0.7 红 | cylinder 0.5 红 | 危险（radius 触发源，巡逻） |
 | 7 | quad 0.5x1.2 绿 | cylinder 0.5x1.2x0.5 绿 | 终点 |
-| 8 | quad 2.0x3.0 暗 | cylinder 1.0x1.5x1.0 暗 | 越界区（左边界外） |
+| 8 | quad 2.0x3.0 深色 | cylinder 1.0x1.5x1.0（3D 材质固定 [0.9,0.3,0.2,1.0]） | 越界区（左边界外 / 3D z=-8 关外） |
 
 `resources` 保持 `["circle","quad","cylinder","player","mob"]`；无外部资源/资产，资产文件
 为 0（无 `assets` 条目，无 licenses 变更）。模板对象 `visible:false`，spawn 后活实例可见
