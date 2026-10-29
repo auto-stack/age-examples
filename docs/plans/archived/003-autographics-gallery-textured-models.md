@@ -199,6 +199,8 @@ T09知识在同组auto-lang@codex/ag-003-specs从09cd2ebf2准备并以ff-only落
 
 2026-10-30 goal round 8（等待审计3/3）：`stage: goal | plan_id: PLAN-003 | plan_revision: r1 | round: 8 | from: user | to: user | status: archived | outcome: blocked | worktree: removed and guarded | commit: 4816807835b484653c2c31b6fbfff9907aef1ebf | next: user (T10 cache removal only)`。前轮只有状态复核/等待簿记，按目标规则归类no progress，非verified wait。本轮重读§10、确认两个精确target均仍存在且无用户解除阻塞回复；与round6/7为连续三轮相同外部阻塞。没有活跃工作/进程可等待，也不能在策略拒绝后换方式删缓存；其余交付/归档/恢复检查点已保存，无独立剩余工作。按host三轮阈值将goal标blocked，不标complete；用户手动删除清单两目录后恢复目标，仅核T10收尾。
 
+2026-10-30 用户回复“已手动删除”后的T10复核：用户解阻意图已收到，但磁盘证据不满足关闭条件。两个原target仍完整存在，分别16222文件/8961271455B及8632文件/4791167894B，与删除前字节总数一致，467个PDB仍在；保留367条EXE映射/186个唯一文件及delivery ZIP/runner哈希复核通过。复核记录D:/autostack/plan-artifacts/ag-examples/plan-003/manual-deletion-recheck.json。未生成成功cleanup收据、未勾T10或声明goal完成；已请用户确认两个精确目录及资源管理器操作是否结束/报错，未重试策略拒绝的删除动作。
+
 ## 10. 待澄清事项
 
 交付、独立R2、冻结门、canonical/ledger、归档docs和工作树/分支/空组清理均已核实。唯一未完成T10：本地自动策略拒绝缓存回收，需用户在文件资源管理器手动删除：
