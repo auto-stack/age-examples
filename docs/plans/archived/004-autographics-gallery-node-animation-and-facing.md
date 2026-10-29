@@ -9,7 +9,7 @@ plan_revision: 1
 completion_kind: delivered
 delivered_commit: a27979788ca835f85e19b1778d9653e83573c3d6
 knowledge_commit: d7ebd1813e5eec6f077cb6e464f3e068012eb9be
-current_step: 8
+current_step: 9
 total_steps: 10
 depends_on: [auto-ui/PLAN-006, ag-examples/PLAN-003]
 supersedes_spec_components: [docs/specs/auto-graphics/gallery-textured-models.md]
@@ -110,8 +110,8 @@ work自查→同树独立上下文review→merge冻结定向门，不新建agent
 | T-06 | work | T-05 | 两入口A→B/坏件修复、旧G10a九case新验/旧项定向、提交/SD | AC-01..05 | [x] a98ca21原24状态重放、4坏CLI构建前拒+2合法实际9/8、修复包24CLI与manifest核验；旧未变运行/SD保留 |
 | T-07 | review | T-06 | 同树独立final review，merge门pending | AC-06 | [x] 独立R2 pass绑定a98ca21，RF01关闭；T08冻结门仍pending |
 | T-08 | merge | T-07 pass | 冻结门/复用审计，通过才合本仓 | AC-07 | [x] 冻结门/审计通过，a279797主干ff-only交付，range-diff五提交全部等价 |
-| T-09 | merge | T-08 | SD/ledger/索引、本仓归档与实际两入口delivery | AC-08 | [ ] |
-| T-10 | merge | T-09 | wt-guard clean清唯一树/分支/空组、保恢复材料 | AC-08 | [ ] |
+| T-09 | merge | T-08 | SD/ledger/索引、本仓归档与实际两入口delivery | AC-08 | [x] ecd9d6010/d7ebd1813规范/ledger146；ccad58f实际归档与44本地链接通过 |
+| T-10 | merge | T-09 | wt-guard clean清唯一树/分支/空组、保恢复材料 | AC-08 | [ ] 两树/分支/空组已clean guard后移除；253 EXE已保全，target-engine/PDB因策略拒绝待手动删除 |
 
 ## 9. 复审记录
 
@@ -183,7 +183,17 @@ R1/R2报告原CRLF原字节分别保留review-r1/report-raw.md与review-r2/repor
 
 当前交付包delivery/g10.zip SHAe7428355adaf6411d53d27bf6cffefab0c048200fcecdab192ac53975835a99b与固定runner93bc1bf5…/1477源/681SDK明确绑定。生产backend/daemon/Vue bundle不消费此内容仓和知识文档，未触生产程序，无本期重建/重启要求；交付runner已独立保存，不依赖最终要回收的target。归档采用本仓archived约定，实际链接/任务计数/文档commit后核验，再guard移除两树/分支/空组；target/PDB因策略拒绝不可自动删除，将先保全所有EXE及映射，未完成时明确T10 pending，不伪称目标完成。
 
+2026-10-30 archive/guard closeout / cache cleanup pending：实际归档commit ccad58f6b3e4aa932c8c7f25ee509a8f2027cb31在master，status archived/completion_kind delivered，44个实际本地Markdown链接全部存在、T09完成、current_step9/10。content a279797与knowledge d7ebd1813为各自主干祖先，canonical批准正文/ledger146/hash已回读；ag-examples主检出clean，auto-lang其它owner全部WIP保留。两个专属树删除前均fresh wt-guard clean/no reparse、实施clean、HEAD已是主干祖先；D:/autostack/.wt/ag-004/{ag-examples,auto-lang}、codex/plan-004-dev/codex/ag-004-specs及空组均实际移除，final-ag-guard.log/final-lang-guard.log记录保留。landed-content.bundle/landed-knowledge.bundle均git bundle verify通过，pre-landing.bundle/range-diff保留原复审恢复点。
+
+T10只余构建缓存/PDB回收。此前执行策略拒绝本Plan PDB删除，禁止换方式绕过。未再尝试删除缓存。当前唯一本Plan cargo cache为D:/autostack/plan-artifacts/ag-examples/plan-004/target-engine（CACHEDIR.TAG实读，9930906551B），318份PDB/1431101440B全部在该cache内。所有253条原EXE路径已逐SHA复制并复核到retained-exe/<SHA>.exe（128唯一内容）；原→保留位置/字节/hash及3497个非cache原文件指纹都在cleanup-recovery.json，SHAb1ac2619ae4c0f20e947d70291d5308470d7215a29360879d3c9fb59a69c6d29。交付delivery/g10.zip SHAe7428355…与delivery/autographics-authoring.exe SHA93bc1bf5…独立于cache保留，所有原始源码/SDK/日志/PNG/反例/报告/备份/包均保留。用户只需手动删除精确target-engine目录，回复完成后复核目录缺失/PDB0/所有EXE与证据hash仍在，才能勾T10、记录merge pass并完成goal；不得因主体已交付而提前算10/10。
+
+批门只读due-check保留batch-due-check.json；上次覆盖887、2026-10-29T15:53:56Z，当前不足48h，无新>887且五整除已归档项，当前不due。纯知识/内容改动不跑根cargo t/docs_gen/全AG；既有用户不重复全批裁定保留。生产backend/daemon/Vue bundle无本期内容消费者，未变代码无需重建或重启；固定AG交付EXE已经本期构建并原hash保留。
+
+2026-10-30 goal round8：`stage: goal | plan_id: PLAN-004 | plan_revision: r1 | round: 8 | from: merge | to: user cleanup | status: archived | outcome: blocked | worktree: removed after clean guards | commit: a27979788ca835f85e19b1778d9653e83573c3d6 | next: user manually removes exact target-engine, then verify T10 only`。T01..09已完成；旧独立复审授权阻塞已解决，当前为新的清理策略阻塞，不能与旧等待计数混算。host仍保留旧blocked状态，不提前标complete、不新建goal；当前这次cache阻塞为首次，未再次调用update_goal blocked。所有可授权独立工作已完成，解阻动作精确且EXE已保全。
+
 ## 10. 待澄清事项
+
+当前唯一待办：手动删除 `D:/autostack/plan-artifacts/ag-examples/plan-004/target-engine` 后回复完成。删除策略拒绝已记录，不能由代理换方式绕过；253 EXE/128唯一内容已保全，详见§9 cleanup-recovery。此前006前置和独立复审授权问题均已解决，下文为历史。
 
 无新增方向问题；006未交付，准确clip/profile/selector/资源身份与实际consumer在T-01/02冻结，不用候选接口装作已可用。若006不支持必需原件/组合，带反例回new/上游，不在内容仓修引擎。G12a/b各由005/006另立消费合同，不反向等待。
 
