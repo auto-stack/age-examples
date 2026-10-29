@@ -1,0 +1,120 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "c960febaf741e4a896d48be13ad62c8ebea257523c72160e4b97347726d847c4",
+ "license_sources": {
+  "licenses/95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1.LICENSE": "203e1a7fe8bdc911f2cf316ed15524f29609c9aea1570485ff2cecd504e01fdb",
+  "licenses/8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df.LICENSE": "18f4ad513a717b421bee861681fc6c5d2468bc715a9fda1a7b82b2169e766596"
+ },
+ "subentries": {
+  "g09/atlas": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "atlas_main_frame_flip_left_right",
+     "passed": true,
+     "detail": "initial=([0, 0, 32, 32], false); tick=2 frame=[32, 0, 32, 32] flip=true; left=[28, 176, 204, 255]; right=[246, 104, 32, 255]"
+    },
+    {
+     "name": "atlas_transparent_underlay_layer_order",
+     "passed": true,
+     "detail": "transparent source border reveals the black underlay, sample=[0, 0, 0, 255]"
+    },
+    {
+     "name": "atlas_half_alpha_cpu_gpu_composite",
+     "passed": true,
+     "detail": "source=[255, 255, 255, 128]; independent linear-light composite=[188, 188, 188, 255]; GPU=[188, 188, 188, 255]"
+    },
+    {
+     "name": "atlas_alt_cadence_same_tick",
+     "passed": true,
+     "detail": "same tick=2 alt frame=[64, 0, 32, 32] flip=true; left=[132, 56, 214, 255]; right=[224, 52, 126, 255]"
+    },
+    {
+     "name": "atlas_flip_negative_control",
+     "passed": true,
+     "detail": "fixed flip=0 control must reverse the accepted left/right color oracle: [246, 104, 32, 255]/[28, 176, 204, 255]"
+    },
+    {
+     "name": "atlas_destroy_respawn_default_sprite",
+     "passed": true,
+     "detail": "slot generation1 visual=Visual { asset: \"sha256:95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1\", frame: [64, 0, 32, 32], flip: true }; generation2=2 default=Visual { asset: \"sha256:95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1\", frame: [0, 0, 32, 32], flip: false"
+    },
+    {
+     "name": "atlas_stale_handle_rejected",
+     "passed": true,
+     "detail": "old-generation write error=\"D:\\\\autostack\\\\.wt\\\\ag-002\\\\ag-examples\\\\examples\\\\g09-sprites-and-frames\\\\atlas\\\\main.at [output/app_update; SDK supplied no mapped line]: API version/error code=33 node=0 argument=1 APIError\"; last accepted tick=2; slot=Some(Visual { asset: \"sha256:95a08525ebe48c2423f04"
+    },
+    {
+     "name": "atlas_pause_step_stop_fresh_run",
+     "passed": true,
+     "detail": "paused tick 0->0; neutral Step=1; Stop scene default=Some(([0, 0, 32, 32], false)); reopened new Run tick0/default=true"
+    },
+    {
+     "name": "atlas_alpha_negative_control",
+     "passed": true,
+     "detail": "mutated source alpha=255; GPU=[255, 255, 255, 255]; original CPU expectation=[188, 188, 188, 255]"
+    }
+   ],
+   "sources": {
+    "atlas/asset-manifest.json": "d2d3abd32eadeb8fdda4da71ac99312f178f6d0b7c99b89e3c9c6f1be658ca19",
+    "atlas/assets/95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1.png": "95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1",
+    "atlas/main-alt.at": "6865b1fae77599ea95b2744edc5385947b4feb70dfad3be6f7d28f2ca0eac5f4",
+    "atlas/main.at": "2b89445204b88dd115cbf019564e72609223027ad05343775e7be8686891d9b5",
+    "atlas/scene.agscene": "98d4d52b129e00334ce845f9c03ccab59f907b8fcf34301eb5d87473f51403c6",
+    "example.json": "2221ad49a29328e0d9faf959dc745c5c94116b9457562b1c2f04ca1b367076a4",
+    "source/generate_atlas.py": "e37e28385c19ec4076a7ed383ed92366f57338def5a9ada58a6ca50afa652d45",
+    "source/png_writer.py": "61581292ef6816b2673dbbb05b153b16a6d29337971febaa2825ade622141541"
+   }
+  },
+  "g09/character": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "character_idle_run_left_right",
+     "passed": true,
+     "detail": "idle=([0, 0, 32, 32], false, [2.0, 0.0, 0.0], 1); right1=([64, 0, 32, 32], false, [2.0333333, 0.0, 0.0], 2); right2=([32, 0, 32, 32], false, [2.0666666, 0.0, 0.0], 3); left=([64, 0, 32, 32], true, [2.0333333, 0.0, 0.0], 4); idle-again=([0, 0, 32, 32], true, [2.0333333, 0.0, 0.0], 5); paused tick=1"
+    },
+    {
+     "name": "character_jump_fall_land",
+     "passed": true,
+     "detail": "jump=([96, 0, 32, 32], true, [2.0333333, 0.083333336, 0.0], 6); fall=([128, 0, 32, 32], true, [2.0333333, 1.4291661, 0.0], 40); landed=([0, 0, 32, 32], true, [2.0333333, 0.0019999966, 0.0], 73)"
+    },
+    {
+     "name": "character_collision_and_camera",
+     "passed": true,
+     "detail": "follow screen=Vec2(211.58333, 190.0); rightward movement stopped at x=3.50000, platform begins at 3.9"
+    },
+    {
+     "name": "character_pause_step_stop_fresh_run",
+     "passed": true,
+     "detail": "neutral Step/paused tick=([0, 0, 32, 32], false, [2.0, 0.0, 0.0], 1)/1; saved default=([0, 0, 32, 32], false); reopened tick0/default=true"
+    },
+    {
+     "name": "character_main_alt_same_motion",
+     "passed": true,
+     "detail": "main=[([64, 0, 32, 32], false, [2.0333333, 0.0, 0.0]), ([32, 0, 32, 32], false, [2.0666666, 0.0, 0.0]), ([64, 0, 32, 32], false, [2.1, 0.0, 0.0])]; alt=[([64, 0, 32, 32], false, [2.0333333, 0.0, 0.0]), ([64, 0, 32, 32], false, [2.0666666, 0.0, 0.0]), ([32, 0, 32, 32], false, [2.1, 0.0, 0.0])]"
+    },
+    {
+     "name": "character_wrong_air_run_negative_control",
+     "passed": true,
+     "detail": "intentional wrong-air-run mutation is detected at jump rise: ([32, 0, 32, 32], false)"
+    },
+    {
+     "name": "character_budget_32_pass_33_refused",
+     "passed": true,
+     "detail": "32-credit error=None; 33-credit error=\"D:\\\\autostack\\\\.wt\\\\ag-002\\\\ag-examples\\\\examples\\\\g09-sprites-and-frames\\\\character\\\\main.at [output/app_update; SDK supplied no mapped line]: API version/error code=10 node=-1 argument=0 QueryBudget\""
+    }
+   ],
+   "sources": {
+    "character/asset-manifest.json": "5badccf1a4796e356006f18f1981ce12f0c633b61cae7760a397e5ef964faa30",
+    "character/assets/8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df.png": "8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df",
+    "character/main-alt.at": "3ac7b655a00416cce1644044f9bcd38cf0a1477fbf3b3ec0c48772d7de5ced31",
+    "character/main.at": "c051989bfaf353ec870a2e7c92d173103988a2741a60c3fbdb7179c5c26adf06",
+    "character/scene.agscene": "ad48ca85503e5ed5aee0a3cec9a13283dcd8cd9fa1b7b191d112f48ed2cbfc43",
+    "example.json": "2221ad49a29328e0d9faf959dc745c5c94116b9457562b1c2f04ca1b367076a4",
+    "source/generate_character.py": "5d5b9fc60f9a9dbde928fc0b559da541e7d959756042944e37749fe45e0f785e",
+    "source/png_writer.py": "61581292ef6816b2673dbbb05b153b16a6d29337971febaa2825ade622141541"
+   }
+  }
+ }
+}

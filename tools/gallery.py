@@ -21,22 +21,46 @@ import hashlib
 import json
 import posixpath
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import zipfile
+import zlib
 from pathlib import Path
 
 ENGINE_LOCK = "engine-lock.json"
 ROOT_LOCK = "engine-lock.json"  # the legacy global lock (g01..g06 keep pointing here)
 CATALOG = "catalog/index.json"
-VALID_SCENES = {"autographics.scene/2", "autographics.scene/3", "autographics.scene/4"}
+VALID_SCENES = {"autographics.scene/2", "autographics.scene/3", "autographics.scene/4",
+                "autographics.scene/5"}
 VALID_APIS = {"v1", "v2", "v3", "v4", "v5", "character", "character3d", "camera2d", "camera3d",
-              "triggers2d", "triggers3d"}
+              "triggers2d", "triggers3d", "sprites2d"}
 VALID_STATUS = {"ready", "blocked", "research"}
 EXAMPLE_KEYS = {"id", "slug", "title", "category", "capabilities", "engine", "subentries", "source_of_truth"}
 SUBENTRY_KEYS = {"id", "project", "scene", "status", "behavior", "launch", "notes", "variants"}
 BEHAVIOR_KEYS = {"script", "api"}
+G09_LOCK = "engine-locks/auto-ui-004.json"
+G09_ENGINE_COMMIT = "0261ae9dacf786beb6dceb630be6af267f242625"
+G09_IDENTITY_SHA256 = "f59502b49d40338e3b2c8b24f332afb449bca4ef06dcc0b60afab6be7d9cfdeb"
+G09_RUNNER_SHA256 = "c960febaf741e4a896d48be13ad62c8ebea257523c72160e4b97347726d847c4"
+G09_REQUIRED_ORACLES = {
+    "g09/atlas": {
+        "atlas_main_frame_flip_left_right", "atlas_alt_cadence_same_tick",
+        "atlas_transparent_underlay_layer_order", "atlas_half_alpha_cpu_gpu_composite",
+        "atlas_pause_step_stop_fresh_run", "atlas_destroy_respawn_default_sprite",
+        "atlas_stale_handle_rejected", "atlas_flip_negative_control", "atlas_alpha_negative_control",
+    },
+    "g09/character": {
+        "character_idle_run_left_right", "character_jump_fall_land", "character_collision_and_camera",
+        "character_main_alt_same_motion", "character_pause_step_stop_fresh_run",
+        "character_wrong_air_run_negative_control", "character_budget_32_pass_33_refused",
+    },
+}
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+PNG_MAX_RAW = 8 * 1024 * 1024
+PNG_MAX_SIDE = 2048
+PNG_MAX_DECODED = 16 * 1024 * 1024
 
 
 class GalleryError(Exception):
@@ -61,6 +85,29 @@ def is_regular(path: Path) -> bool:
         return False
     # FILE_ATTRIBUTE_REPARSE_POINT = 0x400 (junctions/symlinks on Windows)
     return not (st.st_file_attributes & 0x400) if hasattr(st, "st_file_attributes") else True
+
+
+def is_regular_beneath(path: Path, base: Path) -> bool:
+    """Require a regular file with no symlink/junction along its rooted path."""
+    try:
+        relative = path.relative_to(base)
+        resolved_base = base.resolve()
+        resolved_path = path.resolve(strict=True)
+        if resolved_base not in resolved_path.parents:
+            return False
+        current = base
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                return False
+            info = current.lstat()
+            if getattr(info, "st_file_attributes", 0) & 0x400:
+                return False
+            if current != path and not current.is_dir():
+                return False
+        return is_regular(path)
+    except (OSError, ValueError):
+        return False
 
 
 def check_relative(example_dir: Path, rel: str, what: str) -> Path:
@@ -147,6 +194,176 @@ def load_json(path: Path, what: str) -> dict:
         raise GalleryError(f"{what}: invalid JSON: {e}") from e
 
 
+def validate_license_sources(root: Path, ex: dict) -> dict[str, str]:
+    sources = ex.get("license_sources")
+    if not isinstance(sources, dict) or not sources:
+        raise GalleryError("g09: license_sources must bind every root-relative license file")
+    if any(not isinstance(rel, str) for rel in sources):
+        raise GalleryError("g09: license_sources paths must be strings")
+    for rel, want in sorted(sources.items()):
+        if not isinstance(want, str) or len(want) != 64 or any(c not in "0123456789abcdef" for c in want):
+            raise GalleryError(f"g09: license_sources has an invalid SHA-256 for {rel!r}")
+        path = check_root_relative(root, rel, "g09 license source")
+        if not is_regular_beneath(path, root):
+            raise GalleryError(f"g09: license missing or not regular: {rel}")
+        if sha256_file(path) != want:
+            raise GalleryError(f"g09: license source hash mismatch: {rel}")
+    return sources
+
+
+def inspect_png(data: bytes, what: str) -> dict[str, int]:
+    """Check the bounded static PNG domain accepted by the pinned consumer."""
+    if len(data) > PNG_MAX_RAW:
+        raise GalleryError(f"{what}: PNG resource limit: encoded file exceeds 8 MiB")
+    if len(data) < 8 + 12 + 13 + 12 or data[:8] != PNG_SIGNATURE:
+        raise GalleryError(f"{what}: invalid PNG signature or truncated file")
+    ihdr_length = struct.unpack_from(">I", data, 8)[0]
+    if ihdr_length != 13 or data[12:16] != b"IHDR":
+        raise GalleryError(f"{what}: invalid PNG IHDR first chunk")
+    width, height = struct.unpack_from(">II", data, 16)
+    bit_depth, color_type, compression, filtering, interlace = data[24:29]
+    if bit_depth != 8 or color_type not in (2, 6):
+        raise GalleryError(f"{what}: unsupported PNG format; 8-bit RGB/RGBA required")
+    if compression != 0 or filtering != 0 or interlace != 0:
+        raise GalleryError(f"{what}: unsupported PNG compression, filter or interlace")
+    if not (1 <= width <= PNG_MAX_SIDE and 1 <= height <= PNG_MAX_SIDE):
+        raise GalleryError(f"{what}: PNG side outside 1..={PNG_MAX_SIDE}")
+    decoded_rgba = width * height * 4
+    if decoded_rgba > PNG_MAX_DECODED:
+        raise GalleryError(f"{what}: PNG decoded RGBA exceeds 16 MiB")
+
+    at = 8
+    chunks = 0
+    has_idat = False
+    idat_finished = False
+    seen_end = False
+    while at < len(data):
+        if at + 12 > len(data):
+            raise GalleryError(f"{what}: truncated PNG chunk header")
+        length = struct.unpack_from(">I", data, at)[0]
+        kind = data[at + 4 : at + 8]
+        end = at + 12 + length
+        if end > len(data):
+            raise GalleryError(f"{what}: truncated PNG chunk body")
+        payload = data[at + 8 : at + 8 + length]
+        expected_crc = struct.unpack_from(">I", data, at + 8 + length)[0]
+        if zlib.crc32(kind + payload) & 0xFFFFFFFF != expected_crc:
+            raise GalleryError(f"{what}: PNG chunk CRC mismatch")
+        if kind in (b"acTL", b"fcTL", b"fdAT"):
+            raise GalleryError(f"{what}: animated PNG is not accepted")
+        if kind == b"IHDR" and at != 8:
+            raise GalleryError(f"{what}: duplicate PNG IHDR")
+        if kind[0] & 0x20 == 0 and kind not in (b"IHDR", b"PLTE", b"IDAT", b"IEND"):
+            raise GalleryError(f"{what}: unsupported critical PNG chunk {kind!r}")
+        if kind == b"IDAT":
+            if idat_finished:
+                raise GalleryError(f"{what}: non-consecutive PNG IDAT chunks")
+            has_idat = True
+        elif has_idat and kind != b"IEND":
+            idat_finished = True
+        if kind == b"IEND":
+            if length != 0 or end != len(data):
+                raise GalleryError(f"{what}: invalid PNG IEND or trailing bytes")
+            seen_end = True
+            break
+        at = end
+        chunks += 1
+        if chunks > 4096:
+            raise GalleryError(f"{what}: PNG chunk count limit exceeded")
+    if not has_idat or not seen_end:
+        raise GalleryError(f"{what}: PNG requires IDAT and IEND")
+    channels = 3 if color_type == 2 else 4
+    return {
+        "width": width,
+        "height": height,
+        "bit_depth": bit_depth,
+        "color_type": color_type,
+        "decoded_rgba_bytes": decoded_rgba,
+        "decoded_scanline_bytes": height * (width * channels + 1),
+    }
+
+
+def validate_g09_asset_manifest(
+    root: Path,
+    sub: dict,
+    project_dir: Path,
+    asset_path: Path,
+    asset_sha: str,
+    license_rel: str,
+    png: dict[str, int],
+) -> set[tuple[int, int, int, int]]:
+    manifest_path = project_dir / "asset-manifest.json"
+    if not is_regular_beneath(manifest_path, root / "examples"):
+        raise GalleryError(f"{sub['id']}: asset manifest missing or not regular")
+    data = load_json(manifest_path, f"{sub['id']} asset manifest")
+    if set(data) != {"schema", "asset"} or data.get("schema") != "ag-examples.asset-source/1":
+        raise GalleryError(f"{sub['id']}: asset manifest schema or fields drifted")
+    asset = data.get("asset")
+    asset_fields = {
+        "sha256", "path", "license", "creator", "origin", "generator", "generator_sha256",
+        "generator_helper", "generator_helper_sha256", "generator_runtime", "png", "frames",
+    }
+    if not isinstance(asset, dict) or set(asset) != asset_fields:
+        raise GalleryError(f"{sub['id']}: asset manifest fields drifted")
+    want_path = asset_path.relative_to(root).as_posix()
+    if asset.get("sha256") != asset_sha or asset.get("path") != want_path:
+        raise GalleryError(f"{sub['id']}: asset manifest identity/path mismatch")
+    if asset.get("license") != license_rel:
+        raise GalleryError(f"{sub['id']}: asset manifest license path mismatch")
+    if asset.get("creator") != "OpenAI Codex" or not isinstance(asset.get("origin"), str) \
+            or "original procedural" not in asset["origin"]:
+        raise GalleryError(f"{sub['id']}: asset origin/creator metadata missing")
+    if not isinstance(asset.get("generator_runtime"), str) or not asset["generator_runtime"]:
+        raise GalleryError(f"{sub['id']}: asset generator runtime missing")
+
+    png_record = asset.get("png")
+    png_fields = {"width", "height", "bit_depth", "color_type", "interlace", "byte_length",
+                  "decoded_rgba_bytes", "decoded_scanline_bytes"}
+    expected_color_type = "RGB" if png["color_type"] == 2 else "RGBA"
+    expected_png = {
+        "width": png["width"], "height": png["height"], "bit_depth": 8,
+        "color_type": expected_color_type, "interlace": False,
+        "byte_length": asset_path.stat().st_size,
+        "decoded_rgba_bytes": png["decoded_rgba_bytes"],
+        "decoded_scanline_bytes": png["decoded_scanline_bytes"],
+    }
+    if not isinstance(png_record, dict) or set(png_record) != png_fields or png_record != expected_png:
+        raise GalleryError(f"{sub['id']}: asset manifest PNG metadata mismatch")
+
+    if sub["id"] == "g09/atlas":
+        expected_size = (96, 32)
+        frame_names = ["atlas-ruby-cobalt", "amber-cyan", "magenta-violet"]
+    elif sub["id"] == "g09/character":
+        expected_size = (160, 32)
+        frame_names = ["idle", "run-a", "run-b", "jump", "fall"]
+    else:
+        raise GalleryError(f"g09: unknown sprite subentry {sub['id']!r}")
+    if (png["width"], png["height"]) != expected_size:
+        raise GalleryError(f"{sub['id']}: PNG dimensions do not match its frame sheet")
+    cell_count = len(frame_names)
+    expected_frames = [
+        {"name": name, "rect": [index * 32, 0, 32, 32]}
+        for index, name in enumerate(frame_names)
+    ]
+    if asset.get("frames") != expected_frames:
+        raise GalleryError(f"{sub['id']}: frame table mismatch")
+    if png["width"] != cell_count * 32:
+        raise GalleryError(f"{sub['id']}: frame count/width mismatch")
+
+    for path_key, sha_key, label in (
+        ("generator", "generator_sha256", "generator"),
+        ("generator_helper", "generator_helper_sha256", "generator helper"),
+    ):
+        rel = asset.get(path_key)
+        want = asset.get(sha_key)
+        if not isinstance(want, str) or len(want) != 64 or any(c not in "0123456789abcdef" for c in want):
+            raise GalleryError(f"{sub['id']}: invalid {label} source SHA-256")
+        source = check_root_relative(root, rel, f"{sub['id']} {label}")
+        if not is_regular_beneath(source, root) or sha256_file(source) != want:
+            raise GalleryError(f"{sub['id']}: {label} source missing or drifted: {rel}")
+    return {tuple(frame["rect"]) for frame in expected_frames}
+
+
 def load_catalog(root: Path) -> dict:
     path = root / CATALOG
     if not is_regular(path):
@@ -181,10 +398,11 @@ def load_examples(root: Path, catalog: dict) -> list[dict]:
         if not is_regular(meta_path):
             raise GalleryError(f"{example_dir.name}: example.json missing")
         ex = load_json(meta_path, f"{example_dir.name}/example.json")
-        if set(ex) != EXAMPLE_KEYS or not isinstance(ex.get("engine"), dict) \
+        expected_keys = EXAMPLE_KEYS | ({"license_sources"} if ex.get("id") == "g09" else set())
+        if set(ex) != expected_keys or not isinstance(ex.get("engine"), dict) \
                 or not isinstance(ex["engine"].get("lock"), str):
             raise GalleryError(f"{example_dir.name}: example.json field set drifted: "
-                               f"{sorted(set(ex) ^ EXAMPLE_KEYS)}")
+                               f"{sorted(set(ex) ^ expected_keys)}")
         lock = lock_for_example(root, ex)
         validate_example(root, example_dir, ex, catalog, lock)
         found[ex["id"]] = ex
@@ -197,8 +415,33 @@ def load_examples(root: Path, catalog: dict) -> list[dict]:
 
 def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, lock: dict) -> None:
     name = example_dir.name
-    if set(ex) != EXAMPLE_KEYS:
-        raise GalleryError(f"{name}: example.json field set drifted: {sorted(set(ex) ^ EXAMPLE_KEYS)}")
+    expected_keys = EXAMPLE_KEYS | ({"license_sources"} if ex.get("id") == "g09" else set())
+    if set(ex) != expected_keys:
+        raise GalleryError(f"{name}: example.json field set drifted: {sorted(set(ex) ^ expected_keys)}")
+    is_g09 = ex.get("id") == "g09"
+    license_sources: dict[str, str] = {}
+    used_license_sources: set[str] = set()
+    if is_g09:
+        if ex.get("slug") != "g09-sprites-and-frames" or ex.get("engine", {}).get("lock") != G09_LOCK:
+            raise GalleryError("g09: slug or selected engine lock drifted")
+        if ex.get("capabilities") != ["C09"] or ex.get("category") != "public-auto":
+            raise GalleryError("g09: category or capability declaration drifted")
+        engine = lock["engine"]
+        expected_workspace_locks = {
+            "autographics-auto-driver/Cargo.lock": "47176cc00bbfd7ea53bab4cf09fc1310bf687ff0",
+            "autographics-prototype/Cargo.lock": "bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6",
+        }
+        identity = lock.get("identity", {})
+        if engine.get("commit") != G09_ENGINE_COMMIT or engine.get("delivery_commit") != "0ee5ad0747ec3bb67e1288401fcc31daf3901c6e" \
+                or engine.get("sdk_pin") != "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467" \
+                or engine.get("sdk_files") != 681 or engine.get("sdk_local_packages") != 17 \
+                or engine.get("dependency_closure_packages") != 479 or engine.get("dependency_path_edges") != 29 \
+                or engine.get("workspace_locks") != expected_workspace_locks \
+                or lock["runner"].get("sha256") != G09_RUNNER_SHA256 \
+                or identity.get("manifest") != "research/plan004-identity.json" \
+                or identity.get("sha256") != G09_IDENTITY_SHA256 or identity.get("files") != 1431:
+            raise GalleryError("g09: selected engine lock does not match the verified PLAN-004 consumer")
+        license_sources = validate_license_sources(root, ex)
     if ex["slug"] != name:
         raise GalleryError(f"{name}: slug does not match directory name")
     catalog_ids = {row["id"]: row for row in catalog["logical_ids"]}
@@ -214,6 +457,8 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
         raise GalleryError(f"{name}: unknown category {ex.get('category')!r}")
     if not isinstance(ex.get("subentries"), list) or not ex["subentries"]:
         raise GalleryError(f"{name}: subentries must be a non-empty list")
+    if is_g09 and len(ex["subentries"]) != 2:
+        raise GalleryError("g09: both required subentries must be declared")
     catalog_subs = {row["id"] for row in catalog["subentries"] if row["id"].startswith(ex["id"] + "/")}
     seen = set()
     for sub in ex["subentries"]:
@@ -235,37 +480,135 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
         scene = check_relative(example_dir, sub["scene"], f"{sub['id']} scene")
         if not project.is_dir():
             raise GalleryError(f"{sub['id']}: project directory missing: {sub['project']}")
-        if not is_regular(scene):
+        if not is_regular_beneath(scene, example_dir):
             raise GalleryError(f"{sub['id']}: scene missing or not regular: {sub['scene']}")
-        validate_scene(example_dir, sub, scene, root)
+        if is_g09:
+            required = {
+                "g09/atlas": ("atlas", "atlas/scene.agscene", "atlas/main.at"),
+                "g09/character": ("character", "character/scene.agscene", "character/main.at"),
+            }
+            want = required.get(sub["id"])
+            if want is None or (sub["project"], sub["scene"]) != want[:2]:
+                raise GalleryError(f"g09: subentry declaration drifted for {sub['id']}")
+            if sub.get("behavior") != {"script": want[2], "api": "sprites2d"}:
+                raise GalleryError(f"{sub['id']}: public behavior must select sprites2d")
+            project_root = project.resolve()
+            if not is_regular_beneath(project / "main-alt.at", example_dir):
+                raise GalleryError(f"{sub['id']}: alt Auto script missing or not regular")
+            if scene.resolve().parent != project_root:
+                raise GalleryError(f"{sub['id']}: scene must be at the project root")
+        validate_scene(example_dir, sub, scene, root, allow_png=is_g09,
+                       license_sources=license_sources, used_license_sources=used_license_sources)
     missing = catalog_subs - seen
     if missing:
         raise GalleryError(f"{name}: catalog subentries not declared: {sorted(missing)}")
+    if is_g09 and set(license_sources) != used_license_sources:
+        raise GalleryError("g09: license_sources must exactly match licenses consumed by both projects")
     validate_acceptance(root, ex, lock, example_dir)
 
 
-def validate_scene(example_dir: Path, sub: dict, scene: Path, root: Path) -> None:
+def validate_scene(example_dir: Path, sub: dict, scene: Path, root: Path, *,
+                   allow_png: bool = False, license_sources: dict[str, str] | None = None,
+                   used_license_sources: set[str] | None = None) -> None:
     doc = load_json(scene, f"{sub['id']} scene")
     schema = doc.get("schema")
-    if schema not in VALID_SCENES:
+    if schema not in VALID_SCENES or (schema == "autographics.scene/5" and not allow_png):
         raise GalleryError(f"{sub['id']}: scene schema {schema!r} not accepted")
+    if allow_png and schema != "autographics.scene/5":
+        raise GalleryError(f"{sub['id']}: sprites2d projects require scene/5")
     assets = doc.get("assets", [])
+    if not isinstance(assets, list):
+        raise GalleryError(f"{sub['id']}: scene assets must be a list")
+    if allow_png and len(assets) != 1:
+        raise GalleryError(f"{sub['id']}: scene/5 sprite project must declare exactly one PNG")
     project_dir = scene.parent
+    png_assets: dict[str, tuple[dict[str, int], Path, set[tuple[int, int, int, int]]]] = {}
     for a in assets:
-        if set(a) - {"format", "sha256", "byte_length", "name"}:
-            raise GalleryError(f"{sub['id']}: asset unknown fields {sorted(set(a) - {'format', 'sha256', 'byte_length', 'name'})}")
-        if a.get("format") != "glb":
-            raise GalleryError(f"{sub['id']}: unsupported asset format {a.get('format')!r}")
-        blob = project_dir / "assets" / f"{a['sha256']}.glb"
-        if not is_regular(blob):
-            raise GalleryError(f"{sub['id']}: asset file missing: assets/{a['sha256']}.glb")
-        if blob.stat().st_size != a.get("byte_length"):
-            raise GalleryError(f"{sub['id']}: asset byte_length drift for {a['sha256'][:12]}…")
-        if sha256_file(blob) != a["sha256"]:
-            raise GalleryError(f"{sub['id']}: asset hash mismatch: assets/{a['sha256'][:12]}…")
-        lic = root / "licenses" / f"{a['sha256']}.LICENSE"
-        if not is_regular(lic):
-            raise GalleryError(f"{sub['id']}: license missing: licenses/{a['sha256']}.LICENSE")
+        if not isinstance(a, dict):
+            raise GalleryError(f"{sub['id']}: malformed asset record")
+        fmt = a.get("format")
+        if fmt == "glb":
+            allowed = {"format", "sha256", "byte_length", "name"}
+            if allow_png or set(a) - allowed:
+                raise GalleryError(f"{sub['id']}: GLB asset fields/format not allowed here")
+            digest = a.get("sha256")
+            if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+                raise GalleryError(f"{sub['id']}: invalid GLB asset SHA-256")
+            blob = project_dir / "assets" / f"{digest}.glb"
+            if not is_regular_beneath(blob, example_dir):
+                raise GalleryError(f"{sub['id']}: asset file missing: assets/{digest}.glb")
+            if blob.stat().st_size != a.get("byte_length"):
+                raise GalleryError(f"{sub['id']}: asset byte_length drift for {digest[:12]}…")
+            if sha256_file(blob) != digest:
+                raise GalleryError(f"{sub['id']}: asset hash mismatch: assets/{digest[:12]}…")
+            lic = root / "licenses" / f"{digest}.LICENSE"
+            if not is_regular_beneath(lic, root):
+                raise GalleryError(f"{sub['id']}: license missing: licenses/{digest}.LICENSE")
+            continue
+        if fmt != "png" or not allow_png or schema != "autographics.scene/5":
+            raise GalleryError(f"{sub['id']}: unsupported asset format {fmt!r}")
+        if set(a) != {"format", "sha256", "byte_length", "name", "width", "height"}:
+            raise GalleryError(f"{sub['id']}: PNG asset fields drifted")
+        digest = a.get("sha256")
+        if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise GalleryError(f"{sub['id']}: invalid PNG asset SHA-256")
+        if a.get("name") != f"{digest}.png":
+            raise GalleryError(f"{sub['id']}: PNG asset name must be its content hash")
+        blob = project_dir / "assets" / f"{digest}.png"
+        if not is_regular_beneath(blob, example_dir):
+            raise GalleryError(f"{sub['id']}: PNG asset file missing or not regular")
+        if blob.stat().st_size > PNG_MAX_RAW:
+            raise GalleryError(f"{sub['id']}: PNG resource limit: encoded file exceeds 8 MiB")
+        raw = blob.read_bytes()
+        if len(raw) != a.get("byte_length"):
+            raise GalleryError(f"{sub['id']}: PNG byte_length drift for {digest[:12]}…")
+        if sha256_file(blob) != digest:
+            raise GalleryError(f"{sub['id']}: PNG asset hash mismatch: assets/{digest[:12]}…")
+        png = inspect_png(raw, sub["id"])
+        if a.get("width") != png["width"] or a.get("height") != png["height"]:
+            raise GalleryError(f"{sub['id']}: declared PNG dimensions drift")
+        license_rel = f"licenses/{digest}.LICENSE"
+        if license_sources is None or license_rel not in license_sources:
+            raise GalleryError(f"{sub['id']}: license missing from root-relative license_sources: {license_rel}")
+        if used_license_sources is not None:
+            used_license_sources.add(license_rel)
+        valid_frames = validate_g09_asset_manifest(root, sub, project_dir, blob, digest, license_rel, png)
+        png_assets[digest] = (png, blob, valid_frames)
+
+    if allow_png:
+        objects = doc.get("objects")
+        if not isinstance(objects, list) or not objects:
+            raise GalleryError(f"{sub['id']}: scene/5 requires objects")
+        referenced: set[str] = set()
+        for obj in objects:
+            if not isinstance(obj, dict):
+                raise GalleryError(f"{sub['id']}: malformed scene object")
+            sprite = obj.get("sprite")
+            if sprite is None:
+                continue
+            if not isinstance(sprite, dict) or set(sprite) != {"asset", "frame", "flip"}:
+                raise GalleryError(f"{sub['id']}: malformed sprite binding")
+            ref = sprite.get("asset")
+            if not isinstance(ref, str) or not ref.startswith("sha256:"):
+                raise GalleryError(f"{sub['id']}: sprite binding has invalid asset identity")
+            digest = ref[len("sha256:"):]
+            if digest not in png_assets:
+                raise GalleryError(f"{sub['id']}: sprite binding references an undeclared PNG")
+            referenced.add(digest)
+            frame = sprite.get("frame")
+            png, _blob, valid_frames = png_assets[digest]
+            if not isinstance(frame, list) or len(frame) != 4 or any(type(n) is not int for n in frame):
+                raise GalleryError(f"{sub['id']}: sprite frame must be four integers")
+            x, y, width, height = frame
+            if x < 0 or y < 0 or width <= 0 or height <= 0 \
+                    or x + width > png["width"] or y + height > png["height"]:
+                raise GalleryError(f"{sub['id']}: sprite frame outside PNG dimensions")
+            if tuple(frame) not in valid_frames:
+                raise GalleryError(f"{sub['id']}: sprite frame does not select a declared atlas cell")
+            if type(sprite.get("flip")) is not bool:
+                raise GalleryError(f"{sub['id']}: sprite flip must be boolean")
+        if referenced != set(png_assets):
+            raise GalleryError(f"{sub['id']}: scene has a PNG that is not bound to a sprite")
     behavior = doc.get("behavior")
     if behavior is not None:
         rel = behavior.get("source", {}).get("relative_path", "") or f"scripts/{behavior.get('source', {}).get('sha256', '')}.at"
@@ -283,7 +626,7 @@ def validate_scene(example_dir: Path, sub: dict, scene: Path, root: Path) -> Non
         if declared["api"] not in VALID_APIS:
             raise GalleryError(f"{sub['id']}: behavior api {declared['api']!r} unknown")
         script = check_relative(example_dir, declared["script"], f"{sub['id']} behavior script")
-        if not is_regular(script):
+        if not is_regular_beneath(script, example_dir):
             raise GalleryError(f"{sub['id']}: behavior script missing: {declared['script']}")
     if behavior is not None and declared is not None:
         raise GalleryError(f"{sub['id']}: scene embeds behavior and subentry binds another; pick one")
@@ -308,13 +651,26 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
     if acc.get("engine_runner_sha256") != pinned:
         raise GalleryError(f"{ex['slug']}: acceptance runner identity != selected engine-lock runner")
     records = acc.get("subentries", {})
+    if not isinstance(records, dict):
+        raise GalleryError(f"{ex['slug']}: acceptance subentries must be an object")
+    if ex["id"] == "g09" and ready and acc.get("license_sources") != ex.get("license_sources"):
+        raise GalleryError(f"{ex['slug']}: acceptance license source hashes do not match example.json")
     for sid in ready:
         rec = records.get(sid)
         if not isinstance(rec, dict) or rec.get("passed") is not True:
             raise GalleryError(f"{ex['slug']}: {sid} marked ready without a passing acceptance record")
         oracles = rec.get("oracles", [])
+        if not isinstance(oracles, list) or any(not isinstance(oracle, dict) for oracle in oracles):
+            raise GalleryError(f"{ex['slug']}: {sid} acceptance oracles must be an array of objects")
         if strict and not oracles:
             raise GalleryError(f"{ex['slug']}: {sid} ready with empty oracles (strict)")
+        if ex["id"] == "g09":
+            names = [oracle.get("name") for oracle in oracles]
+            if any(not isinstance(name, str) or not name for name in names):
+                raise GalleryError(f"{ex['slug']}: {sid} oracle names must be non-empty strings")
+            missing = G09_REQUIRED_ORACLES[sid] - set(names)
+            if len(names) != len(set(names)) or missing:
+                raise GalleryError(f"{ex['slug']}: {sid} missing required oracle(s): {sorted(missing)}")
         for oracle in oracles:
             if oracle.get("passed") is not True:
                 raise GalleryError(f"{ex['slug']}: {sid} oracle {oracle.get('name')!r} not passed")
@@ -327,7 +683,36 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
                                    f"(strict schema for non-root locks)")
             if example_dir is None:
                 example_dir = root / "examples" / ex["slug"]
+            if ex["id"] == "g09":
+                sub = next((item for item in ex["subentries"] if item["id"] == sid), None)
+                if sub is None:
+                    raise GalleryError(f"{ex['slug']}: acceptance references undeclared subentry {sid}")
+                scene_doc = load_json(example_dir / sub["scene"], f"{sid} scene")
+                expected_sources = {
+                    "example.json", sub["scene"], sub["behavior"]["script"],
+                    f"{sub['project']}/main-alt.at",
+                    f"{sub['project']}/asset-manifest.json",
+                }
+                for scene_asset in scene_doc.get("assets", []):
+                    if scene_asset.get("format") == "png":
+                        expected_sources.add(
+                            f"{sub['project']}/assets/{scene_asset['name']}")
+                manifest = load_json(example_dir / sub["project"] / "asset-manifest.json",
+                                     f"{sid} asset manifest")
+                for key in ("generator", "generator_helper"):
+                    source = check_root_relative(root, manifest["asset"][key], f"{sid} {key}")
+                    try:
+                        expected_sources.add(source.relative_to(example_dir).as_posix())
+                    except ValueError as e:
+                        raise GalleryError(f"{sid}: {key} is outside the example directory") from e
+                if set(sources) != expected_sources:
+                    raise GalleryError(f"{ex['slug']}: {sid} acceptance source set incomplete or unexpected; "
+                                       f"missing={sorted(expected_sources - set(sources))}, "
+                                       f"extra={sorted(set(sources) - expected_sources)}")
             for rel, want in sorted(sources.items()):
+                if not isinstance(rel, str) or not isinstance(want, str) or len(want) != 64 \
+                        or any(c not in "0123456789abcdef" for c in want):
+                    raise GalleryError(f"{ex['slug']}: {sid} acceptance has an invalid source hash")
                 blob = check_relative(example_dir, rel, f"{ex['slug']} {sid} acceptance source")
                 if not is_regular(blob):
                     raise GalleryError(f"{ex['slug']}: {sid} acceptance source missing: {rel}")
@@ -452,6 +837,8 @@ def iter_files(base: Path) -> list[Path]:
             continue
         if not is_regular(path):
             raise GalleryError(f"non-regular file refused: {path}")
+        if path.suffix == ".pyc" or "__pycache__" in path.parts:
+            continue
         out.append(path)
     return out
 

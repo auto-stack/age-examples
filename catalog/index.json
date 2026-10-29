@@ -1,6 +1,6 @@
 {
   "schema": "ag-examples.catalog/1",
-  "title": "AutoGraphics Gallery — basic six (GY-A) + character/cameras (GY-B) + runtime objects (G11)",
+  "title": "AutoGraphics Gallery — GY-A + GY-B + G09 + G11",
   "engine_lock": "engine-lock.json",
   "categories": {
     "public-auto": "Public Auto/scene capability demos",
@@ -15,6 +15,7 @@
     {"id": "g06", "slug": "g06-character2d", "title": "2D character run/jump (861 consumer)", "capabilities": ["C06"]},
     {"id": "g07", "slug": "g07-character3d", "title": "3D character run/jump, fixed direction basis (plan875 consumer)", "capabilities": ["C07"]},
     {"id": "g08", "slug": "g08-runtime-cameras", "title": "Runtime follow/orbit cameras with co-published motion (plan875 consumer)", "capabilities": ["C08"]},
+    {"id": "g09", "slug": "g09-sprites-and-frames", "title": "Sprite atlases and character frame animation (PLAN-002 consumer)", "capabilities": ["C09"]},
     {"id": "g11", "slug": "g11-runtime-objects", "title": "Runtime object identity, finite trigger collection and audited rounds (PLAN-001 consumer)", "capabilities": ["C11"]}
   ],
   "subentries": [
@@ -32,8 +33,10 @@
     {"id": "g07/layout-b", "category": "public-auto", "dimension": "3d"},
     {"id": "g08/2d", "category": "public-auto", "dimension": "2d"},
     {"id": "g08/3d", "category": "public-auto", "dimension": "3d"},
+    {"id": "g09/atlas", "category": "public-auto", "dimension": "2d"},
+    {"id": "g09/character", "category": "public-auto", "dimension": "2d"},
     {"id": "g11/2d", "category": "public-auto", "dimension": "2d"},
     {"id": "g11/3d", "category": "public-auto", "dimension": "3d"}
   ],
-  "platform_note": "All entries are verified on windows-native-x64 only; every other platform is untested. Static catalog pages are not WebGPU online runs. G09/G10/G12 are not delivered; nine logical IDs / sixteen subentries is this repository's full set."
+  "platform_note": "Verified platform: windows-native-x64 only; every other platform is untested. Static catalog pages are not WebGPU online runs. G09 is delivered with two sprites2d entries; G10/G12 are not delivered. This index lists ten logical IDs / eighteen subentries."
 }

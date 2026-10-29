@@ -1,0 +1,42 @@
+{
+ "schema": "ag-examples.engine-lock/1",
+ "engine": {
+  "repository": "auto-ui PLAN-004 consumer export with PLAN-008 identity closure",
+  "commit": "0261ae9dacf786beb6dceb630be6af267f242625",
+  "delivery_commit": "0ee5ad0747ec3bb67e1288401fcc31daf3901c6e",
+  "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
+  "sdk_files": 681,
+  "sdk_local_packages": 17,
+  "dependency_closure_packages": 479,
+  "dependency_path_edges": 29,
+  "workspace_locks": {
+   "autographics-auto-driver/Cargo.lock": "47176cc00bbfd7ea53bab4cf09fc1310bf687ff0",
+   "autographics-prototype/Cargo.lock": "bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6"
+  }
+ },
+ "platform": {
+  "os": "windows-x64",
+  "profile": "native-research",
+  "window": "1200x800-logical",
+  "stack": {"main": 33554432, "worker": 16777216}
+ },
+ "runner": {
+  "binary": "autographics-authoring",
+  "sha256": "c960febaf741e4a896d48be13ad62c8ebea257523c72160e4b97347726d847c4",
+  "build": "cargo build --locked --offline --bin autographics-authoring",
+  "consumer_verified": [
+   "auto-ui commit 0261ae9dacf786beb6dceb630be6af267f242625: PLAN-004 identity excludes only authoring-native-<PID>.agscene under research/",
+   "original consumer python tools/verify_source.py PASS: 1431 identity files, SDK 681 files, dependency closure 479 packages / 29 local path edges / forbidden=0",
+   "original consumer python tools/verify_plan004.py --controls PASS: changed, missing, arbitrary unlisted files and wrong pin rejected; PID probe output ignored",
+   "fresh consumer python tools/verify_source.py PASS; parsed identity file maps equal original consumer (manifest JSON serialization bytes differ)",
+   "isolated offline native build PASS; runner SHA-256 c960febaf741e4a896d48be13ad62c8ebea257523c72160e4b97347726d847c4; PLAN-002 T-02 31/32-credit probe PASS and 33-credit QueryBudget rejection"
+  ]
+ },
+ "identity": {
+  "manifest": "research/plan004-identity.json",
+  "sha256": "f59502b49d40338e3b2c8b24f332afb449bca4ef06dcc0b60afab6be7d9cfdeb",
+  "files": 1431,
+  "note": "Per-file identity manifest for the fresh PLAN-004 consumer; it travels with the fixed engine consumer distribution, not in ag-examples. Its parsed file map matches the source-tree manifest; JSON serialization bytes differ."
+ },
+ "engine_path_policy": "Users pass the runner explicitly via --engine; engine source and identity manifest remain in the separately pinned consumer distribution and no producer absolute path is stored here."
+}

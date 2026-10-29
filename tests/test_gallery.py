@@ -11,10 +11,12 @@ import importlib.util
 import json
 import shutil
 import subprocess
+import struct
 import sys
 import tempfile
 import unittest
 import zipfile
+import zlib
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
@@ -38,6 +40,25 @@ SECOND_LOCK_REL = "engine-locks/plan875.json"
 def write_json(path: Path, data) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+
+
+def png_fixture(width: int = 2, height: int = 2, color_type: int = 6,
+                interlace: int = 0, apng: bool = False) -> bytes:
+    channels = 3 if color_type == 2 else 4
+    row = bytes([0]) + bytes([20, 60, 120, 255][:channels] * width)
+    raw = row * height
+
+    def chunk(kind: bytes, payload: bytes) -> bytes:
+        body = kind + payload
+        return struct.pack(">I", len(payload)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+
+    result = bytearray(b"\x89PNG\r\n\x1a\n")
+    result.extend(chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, color_type, 0, 0, interlace)))
+    if apng:
+        result.extend(chunk(b"acTL", struct.pack(">II", 1, 0)))
+    result.extend(chunk(b"IDAT", zlib.compress(raw)))
+    result.extend(chunk(b"IEND", b""))
+    return bytes(result)
 
 
 def catalog_data(extra_g07: bool = False) -> dict:
@@ -605,6 +626,232 @@ class PerItemLockRoutingTest(unittest.TestCase):
         self.assertEqual(by_engine, {"engine-lock.json", SECOND_LOCK_REL})
 
 
+class SpriteProfileRoutingTest(unittest.TestCase):
+    """PLAN-002 V-01: scene/5 PNGs, sprites2d route, provenance and package."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="agx-g09-"))
+        self.root = self.tmp / "repo"
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def build_g09_tree(self) -> Path:
+        real = Path(__file__).resolve().parents[1]
+        shutil.rmtree(self.root, ignore_errors=True)
+        shutil.copytree(real / "examples" / "g09-sprites-and-frames",
+                        self.root / "examples" / "g09-sprites-and-frames")
+        example_path = self.root / "examples" / "g09-sprites-and-frames" / "example.json"
+        example = json.loads(example_path.read_text(encoding="utf-8"))
+        for subentry in example["subentries"]:
+            subentry["status"] = "research"
+        write_json(example_path, example)
+        shutil.copytree(real / "tools", self.root / "tools")
+        shutil.copyfile(real / "README.md", self.root / "README.md")
+        (self.root / gallery.G09_LOCK).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(real / gallery.G09_LOCK, self.root / gallery.G09_LOCK)
+        for license_path in (real / "licenses").glob("95a08525*.LICENSE"):
+            (self.root / "licenses").mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(license_path, self.root / "licenses" / license_path.name)
+        for license_path in (real / "licenses").glob("8fde96f6*.LICENSE"):
+            shutil.copyfile(license_path, self.root / "licenses" / license_path.name)
+        write_json(self.root / "catalog" / "index.json", {
+            "schema": "ag-examples.catalog/1", "title": "fixture",
+            "engine_lock": "engine-lock.json", "categories": {"public-auto": "x"},
+            "logical_ids": [{"id": "g09", "slug": "g09-sprites-and-frames",
+                             "title": "G09 fixture", "capabilities": ["C09"]}],
+            "subentries": [
+                {"id": "g09/atlas", "category": "public-auto", "dimension": "2d"},
+                {"id": "g09/character", "category": "public-auto", "dimension": "2d"},
+            ],
+            "platform_note": "fixture",
+        })
+        return self.root
+
+    def write_acceptance(self, *, oracles: list | None = None) -> None:
+        example_dir = self.root / "examples" / "g09-sprites-and-frames"
+        records = {}
+        for sid, project, generator in (
+            ("g09/atlas", "atlas", "generate_atlas.py"),
+            ("g09/character", "character", "generate_character.py"),
+        ):
+            source_paths = [
+                f"{project}/scene.agscene", f"{project}/main.at", f"{project}/main-alt.at",
+                f"{project}/asset-manifest.json",
+                f"{project}/assets/" + next((example_dir / project / "assets").glob("*.png")).name,
+                f"source/{generator}", "source/png_writer.py", "example.json",
+            ]
+            records[sid] = {
+                "passed": True,
+                "oracles": oracles if oracles is not None else [
+                    {"name": name, "passed": True} for name in sorted(gallery.G09_REQUIRED_ORACLES[sid])
+                ],
+                "sources": {rel: gallery.sha256_file(example_dir / rel) for rel in source_paths},
+            }
+        write_json(self.root / "previews" / "g09-sprites-and-frames" / "acceptance.json", {
+            "schema": "ag-examples.acceptance/1",
+            "engine_runner_sha256": gallery.G09_RUNNER_SHA256,
+            "license_sources": json.loads((example_dir / "example.json").read_text(
+                encoding="utf-8"))["license_sources"],
+            "subentries": records,
+        })
+
+    def test_g09_scene5_png_and_public_sprites2d_route_pass(self):
+        root = self.build_g09_tree()
+        examples = validate(root)
+        self.assertEqual([s["id"] for s in examples[0]["subentries"]],
+                         ["g09/atlas", "g09/character"])
+        self.assertEqual([s["behavior"]["api"] for s in examples[0]["subentries"]],
+                         ["sprites2d", "sprites2d"])
+        self.assertEqual(examples[0]["engine"]["lock"], gallery.G09_LOCK)
+
+    def test_png_preflight_accepts_rgb_and_rgba_and_rejects_unsupported_inputs(self):
+        rgba = gallery.inspect_png(png_fixture(), "fixture")
+        rgb = gallery.inspect_png(png_fixture(color_type=2), "fixture")
+        self.assertEqual(rgba["color_type"], 6)
+        self.assertEqual(rgb["color_type"], 2)
+        for payload, message in (
+            (png_fixture(color_type=3), "RGB/RGBA"),
+            (png_fixture(interlace=1), "interlace"),
+            (png_fixture(apng=True), "animated PNG"),
+            (png_fixture(width=2049), "side outside"),
+            (b"P" * (gallery.PNG_MAX_RAW + 1), "exceeds 8 MiB"),
+        ):
+            with self.subTest(message=message), self.assertRaisesRegex(gallery.GalleryError, message):
+                gallery.inspect_png(payload, "fixture")
+
+    def test_wrong_png_bytes_and_wrong_scene_frame_are_rejected(self):
+        root = self.build_g09_tree()
+        png = next((root / "examples/g09-sprites-and-frames/atlas/assets").glob("*.png"))
+        blob = bytearray(png.read_bytes())
+        blob[-10] ^= 1
+        png.write_bytes(bytes(blob))
+        with self.assertRaisesRegex(gallery.GalleryError, "PNG asset hash mismatch"):
+            validate(root)
+
+        root = self.build_g09_tree()
+        scene_path = root / "examples/g09-sprites-and-frames/atlas/scene.agscene"
+        scene = json.loads(scene_path.read_text(encoding="utf-8"))
+        next(obj for obj in scene["objects"] if obj["id"] == 1)["sprite"]["frame"] = [96, 0, 32, 32]
+        write_json(scene_path, scene)
+        with self.assertRaisesRegex(gallery.GalleryError, "outside PNG dimensions"):
+            validate(root)
+
+        root = self.build_g09_tree()
+        scene_path = root / "examples/g09-sprites-and-frames/atlas/scene.agscene"
+        scene = json.loads(scene_path.read_text(encoding="utf-8"))
+        next(obj for obj in scene["objects"] if obj["id"] == 1)["sprite"]["frame"] = [1, 0, 31, 32]
+        write_json(scene_path, scene)
+        with self.assertRaisesRegex(gallery.GalleryError, "declared atlas cell"):
+            validate(root)
+
+    def test_g09_requires_exact_license_sources_and_rejects_license_drift(self):
+        root = self.build_g09_tree()
+        ex_path = root / "examples/g09-sprites-and-frames/example.json"
+        ex = json.loads(ex_path.read_text(encoding="utf-8"))
+        first = next(iter(ex["license_sources"]))
+        ex["license_sources"][first] = "0" * 64
+        write_json(ex_path, ex)
+        with self.assertRaisesRegex(gallery.GalleryError, "license source hash mismatch"):
+            validate(root)
+
+        root = self.build_g09_tree()
+        ex_path = root / "examples/g09-sprites-and-frames/example.json"
+        ex = json.loads(ex_path.read_text(encoding="utf-8"))
+        extra = "licenses/unlisted.LICENSE"
+        (root / extra).parent.mkdir(parents=True, exist_ok=True)
+        (root / extra).write_text("extra", encoding="utf-8")
+        ex["license_sources"][extra] = gallery.sha256_file(root / extra)
+        write_json(ex_path, ex)
+        with self.assertRaisesRegex(gallery.GalleryError, "exactly match licenses consumed"):
+            validate(root)
+
+    def test_wrong_selector_and_wrong_plan004_pin_are_rejected(self):
+        root = self.build_g09_tree()
+        ex_path = root / "examples/g09-sprites-and-frames/example.json"
+        ex = json.loads(ex_path.read_text(encoding="utf-8"))
+        ex["subentries"][0]["behavior"]["api"] = "v1"
+        write_json(ex_path, ex)
+        with self.assertRaisesRegex(gallery.GalleryError, "must select sprites2d"):
+            validate(root)
+
+        root = self.build_g09_tree()
+        lock_path = root / gallery.G09_LOCK
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
+        lock["engine"]["commit"] = "a" * 40
+        write_json(lock_path, lock)
+        with self.assertRaisesRegex(gallery.GalleryError, "verified PLAN-004 consumer"):
+            validate(root)
+
+    def test_g09_ready_requires_nonempty_passing_oracles_and_sources(self):
+        root = self.build_g09_tree()
+        ex_path = root / "examples/g09-sprites-and-frames/example.json"
+        ex = json.loads(ex_path.read_text(encoding="utf-8"))
+        for sub in ex["subentries"]:
+            sub["status"] = "ready"
+        write_json(ex_path, ex)
+        self.write_acceptance(oracles=[])
+        with self.assertRaisesRegex(gallery.GalleryError, "empty oracles"):
+            validate(root)
+
+        root = self.build_g09_tree()
+        ex_path = root / "examples/g09-sprites-and-frames/example.json"
+        ex = json.loads(ex_path.read_text(encoding="utf-8"))
+        for sub in ex["subentries"]:
+            sub["status"] = "ready"
+        write_json(ex_path, ex)
+        self.write_acceptance()
+        validate(root)
+
+        root = self.build_g09_tree()
+        ex_path = root / "examples/g09-sprites-and-frames/example.json"
+        ex = json.loads(ex_path.read_text(encoding="utf-8"))
+        for sub in ex["subentries"]:
+            sub["status"] = "ready"
+        write_json(ex_path, ex)
+        self.write_acceptance()
+        acceptance_path = root / "previews/g09-sprites-and-frames/acceptance.json"
+        acceptance = json.loads(acceptance_path.read_text(encoding="utf-8"))
+        acceptance["subentries"]["g09/atlas"]["oracles"].pop()
+        write_json(acceptance_path, acceptance)
+        with self.assertRaisesRegex(gallery.GalleryError, "missing required oracle"):
+            validate(root)
+
+    def test_g09_package_contains_one_lock_both_pngs_and_each_license(self):
+        root = self.build_g09_tree()
+        cache = root / "examples/g09-sprites-and-frames/source/__pycache__"
+        cache.mkdir(parents=True, exist_ok=True)
+        (cache / "fixture.cpython-314.pyc").write_bytes(b"generated bytecode")
+        out = self.tmp / "g09.zip"
+        self.assertEqual(gallery.main(["package", "g09", "--output", str(out)], root=root), 0)
+        extracted = self.tmp / "g09-extracted"
+        with zipfile.ZipFile(out) as zf:
+            names = set(zf.namelist())
+            self.assertIn(gallery.G09_LOCK, names)
+            self.assertNotIn("engine-lock.json", names)
+            self.assertIn("licenses/95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1.LICENSE", names)
+            self.assertIn("licenses/8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df.LICENSE", names)
+            self.assertEqual(len([n for n in names if n.startswith("examples/g09-sprites-and-frames/")
+                                 and n.endswith(".png")]), 2)
+            self.assertFalse(any("__pycache__" in n or n.endswith(".pyc") for n in names))
+            manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
+            for arc, digest in manifest["files"].items():
+                import hashlib
+                self.assertEqual(hashlib.sha256(zf.read(arc)).hexdigest(), digest, arc)
+            zf.extractall(extracted)
+        examples = validate(extracted)
+        self.assertEqual([e["id"] for e in examples], ["g09"])
+
+        (root / "out").mkdir(parents=True, exist_ok=True)
+        (root / "out/g09.zip").write_bytes(b"fixture")
+        routed = subprocess.run(
+            [sys.executable, root / "tools/verify_packages.py", "--only", "g09"],
+            capture_output=True, text=True, timeout=15,
+        )
+        self.assertEqual(routed.returncode, 2)
+        self.assertIn("--engine-g09 was not supplied", routed.stderr)
+
+
 class TriggerProfileRoutingTest(unittest.TestCase):
     """PLAN-001 V-01/V-04: a two-dimension triggers item routes to its own lock,
     accepts the triggers2d/triggers3d selectors and needs strict per-source
@@ -727,13 +974,15 @@ class TriggerProfileRoutingTest(unittest.TestCase):
         with self.assertRaisesRegex(gallery.GalleryError, "source drift"):
             validate(root)
 
-    def test_real_repository_catalog_is_nine_items_sixteen_subentries(self):
+    def test_real_repository_catalog_is_ten_items_eighteen_subentries(self):
         real = Path(__file__).resolve().parents[1]
         catalog = gallery.load_catalog(real)
-        self.assertEqual(len(catalog["logical_ids"]), 9)
-        self.assertEqual(len(catalog["subentries"]), 16)
+        self.assertEqual(len(catalog["logical_ids"]), 10)
+        self.assertEqual(len(catalog["subentries"]), 18)
         self.assertEqual([r["id"] for r in catalog["logical_ids"]], [
-            "g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g11"])
+            "g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g11"])
+        self.assertEqual({s["id"] for s in catalog["subentries"]
+                          if s["id"].startswith("g09/")}, {"g09/atlas", "g09/character"})
         self.assertEqual({s["id"] for s in catalog["subentries"]
                           if s["id"].startswith("g11/")}, {"g11/2d", "g11/3d"})
 

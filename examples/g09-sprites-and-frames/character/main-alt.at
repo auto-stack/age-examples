@@ -1,0 +1,38 @@
+var avatar=0
+var phase=0
+var facing=0
+var vy=0.0
+var grounded=0
+var status=0
+fn app_start() {
+ avatar=ag_char_bind(1)
+ status=status+ag_char_solid(5)
+ status=status+ag_char_solid(6)
+ status=status+ag_char_solid(7)
+ status=status+ag_camera_follow_2d(1, 0.0, -4.0, 30.0, 12.0, 12.0, 8.0)
+ status=status+ag_sprite_frame(1, 0, 0, 32, 32, 0)
+}
+fn app_update(dt float) {
+ let jump=ag_action_pressed(2)
+ let right=ag_action_held(1)
+ let left=ag_action_held(0)
+ if right==1 {facing=0}
+ if left==1 {facing=1}
+ if jump==1 && grounded==1 {vy=5.0}
+ let dx=(right - left)*2.0*dt
+ let dy=vy*dt
+ let q=ag_char_move(dx, dy, 0.002)
+ grounded=ag_char_grounded(q)
+ var x=0
+ if grounded==1 {
+  if right==1 || left==1 {
+   phase=phase+1
+   if phase>2 {phase=0}
+   if phase==0 {x=32} else {x=64}
+  } else {phase=0}
+ } else {
+  if vy>0.0 {x=96} else {x=128}
+ }
+ status=status+ag_sprite_frame(1, x, 0, 32, 32, facing)
+ if grounded==1 {vy=0.0} else {vy=vy - 9.0*dt}
+}

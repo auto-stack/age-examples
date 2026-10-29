@@ -1,0 +1,32 @@
+{
+ "id": "g09",
+ "slug": "g09-sprites-and-frames",
+ "title": "Sprite atlases and character frame animation",
+ "category": "public-auto",
+ "capabilities": ["C09"],
+ "engine": {
+  "lock": "engine-locks/auto-ui-004.json",
+  "profile": "windows-native-x64"
+ },
+ "license_sources": {
+  "licenses/95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1.LICENSE": "203e1a7fe8bdc911f2cf316ed15524f29609c9aea1570485ff2cecd504e01fdb",
+  "licenses/8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df.LICENSE": "18f4ad513a717b421bee861681fc6c5d2468bc715a9fda1a7b82b2169e766596"
+ },
+ "subentries": [
+  {
+   "id": "g09/atlas",
+   "project": "atlas",
+   "scene": "atlas/scene.agscene",
+   "status": "ready",
+   "behavior": {"script": "atlas/main.at", "api": "sprites2d"}
+  },
+  {
+   "id": "g09/character",
+   "project": "character",
+   "scene": "character/scene.agscene",
+   "status": "ready",
+   "behavior": {"script": "character/main.at", "api": "sprites2d"}
+  }
+ ],
+ "source_of_truth": "docs/plans/attachments/002/work/gallery-g09-contract.md"
+}
