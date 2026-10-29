@@ -1,0 +1,40 @@
+{
+ "schema": "ag-examples.engine-lock/1",
+ "engine": {
+  "repository": "auto-ui PLAN-006 delivered node-animation consumer",
+  "commit": "c681663e6ff392d70471abbec560e9d9daf12622",
+  "delivery_commit": "c681663e6ff392d70471abbec560e9d9daf12622",
+  "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
+  "sdk_files": 681,
+  "sdk_local_packages": 17,
+  "dependency_closure_packages": 479,
+  "dependency_path_edges": 29,
+  "workspace_locks": {
+   "autographics-auto-driver/Cargo.lock": "47176cc00bbfd7ea53bab4cf09fc1310bf687ff0",
+   "autographics-prototype/Cargo.lock": "bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6"
+  }
+ },
+ "platform": {
+  "os": "windows-x64",
+  "profile": "native-research",
+  "window": "1200x800-logical",
+  "stack": {
+   "main": 33554432,
+   "worker": 16777216
+  }
+ },
+ "runner": {
+  "binary": "autographics-authoring",
+  "sha256": "93bc1bf5c89989d185b9d660f95386b0ad6fe85675a4d94608f29596608f1720",
+  "build": "cargo build --locked --offline --bin autographics-authoring",
+  "consumer_verified": [
+   "PLAN-004 independent source1477/SDK681 native build; T02 public bound consumer and independent original four-clip GPU probes passed. Gallery acceptance follows separately."
+  ]
+ },
+ "identity": {
+  "manifest": "research/plan006-identity.json",
+  "sha256": "e2994efa1b1ee6d55f79de7bd194bf59c1745c41f60b6c8bbaac7a67197e7243",
+  "files": 1477
+ },
+ "engine_path_policy": "Users pass the runner explicitly via --engine; engine source and identity manifest remain in the separately pinned consumer distribution and no producer absolute path is stored here."
+}

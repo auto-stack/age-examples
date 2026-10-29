@@ -982,11 +982,11 @@ class TriggerProfileRoutingTest(unittest.TestCase):
         with self.assertRaisesRegex(gallery.GalleryError, "source drift"):
             validate(root)
 
-    def test_real_repository_catalog_is_eleven_items_nineteen_subentries(self):
+    def test_real_repository_catalog_is_eleven_items_twenty_subentries(self):
         real = Path(__file__).resolve().parents[1]
         catalog = gallery.load_catalog(real)
         self.assertEqual(len(catalog["logical_ids"]), 11)
-        self.assertEqual(len(catalog["subentries"]), 19)
+        self.assertEqual(len(catalog["subentries"]), 20)
         self.assertEqual([r["id"] for r in catalog["logical_ids"]], [
             "g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g10", "g11"])
         self.assertEqual({s["id"] for s in catalog["subentries"]
@@ -999,15 +999,15 @@ class TriggerProfileRoutingTest(unittest.TestCase):
 class TexturedModelsRoutingTest(unittest.TestCase):
     def setUp(self):
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-        import gallery_g10a
-        self.t = gallery_g10a
+        import gallery_g10b
+        self.t = gallery_g10b
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         real = Path(__file__).resolve().parents[1]
         self.item = self.root / 'examples' / self.t.SLUG
         shutil.copytree(real / 'examples' / self.t.SLUG, self.item)
-        for rel in ['engine-locks/auto-ui-005.json', 'previews/g10-textured-models/acceptance.json']:
+        for rel in ['engine-locks/auto-ui-006.json', 'previews/g10-textured-models/acceptance.json']:
             dest = self.root / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(real / rel, dest)
@@ -1077,23 +1077,46 @@ class TexturedModelsRoutingTest(unittest.TestCase):
         self.edit(path,lambda d:d['subentries']['g10/textures']['sources'].pop('sources/generate.py'))
         with self.assertRaisesRegex(gallery.GalleryError,'source drift'):validate(self.root)
 
+    def test_animation_bound_source_and_original_track_bytes_refuse_drift(self):
+        source=self.item/'animation/main.at';original=source.read_bytes()
+        source.write_bytes(original+b'\n// changed\n')
+        with self.assertRaises(gallery.GalleryError):validate(self.root)
+        source.write_bytes(original);validate(self.root)
+        scene=self.item/'animation/scene.agscene'
+        self.edit(scene,lambda d:d['assets'][0]['closure'].update(node_animation=False))
+        with self.assertRaises(gallery.GalleryError):validate(self.root)
+
+    def test_animation_exact_oracle_set_and_foreign_005_runner_refuse(self):
+        path=self.root/'previews'/self.t.SLUG/'acceptance.json';original=path.read_bytes()
+        for mode in ['zero','missing','duplicate','extra']:
+            path.write_bytes(original)
+            def mutate(d):
+                r=d['subentries']['g10/animation'];rows=r['oracles']
+                r['oracles']=[] if mode=='zero' else rows[:-1] if mode=='missing' else rows+[rows[0]] if mode=='duplicate' else rows+[dict(name='extra',passed=True)]
+            self.edit(path,mutate)
+            with self.assertRaises(gallery.GalleryError):validate(self.root)
+        path.write_bytes(original);validate(self.root)
+        import gallery_g10a
+        self.edit(self.root/self.t.LOCK,lambda d:d['runner'].update(sha256=gallery_g10a.RUNNER))
+        with self.assertRaises(gallery.GalleryError):validate(self.root)
+
     def test_partial_g10_notes_survive_static_json_html(self):
         out=self.root/'static'
         self.assertEqual(gallery.main(['catalog','--output',str(out)],root=self.root),0)
         for name in ['catalog.json','index.html']:
             txt=(out/name).read_text(encoding='utf-8')
-            self.assertIn('G10b animation/facing pending',txt)
+            self.assertIn('node animation',txt)
             self.assertIn('G12 pending',txt)
 
     def test_only_g10_without_runner_refuses_instead_of_silently_skipping(self):
         real=Path(__file__).resolve().parents[1]
         p=subprocess.run([sys.executable,real/'tools/verify_packages.py','--only','g10'],capture_output=True)
         self.assertNotEqual(p.returncode,0)
-        self.assertIn(b'engine-g10a',p.stderr)
+        self.assertIn(b'engine-g10',p.stderr)
 
     def test_selected_only_routing_ignores_unselected_archives(self):
         from unittest import mock
-        import verify_g10a_packages
+        import verify_g10b_packages
         for archives in [('g09',),('g11',),('g09','g11')]:
             with self.subTest(archives=archives):
                 isolated=self.root/('routing-'+ '-'.join(archives))
@@ -1104,12 +1127,12 @@ class TexturedModelsRoutingTest(unittest.TestCase):
                     route=importlib.util.module_from_spec(spec)
                     spec.loader.exec_module(route)
                 route.OUT=isolated
-                with mock.patch.object(verify_g10a_packages,'verify',return_value=0)as selected:
+                with mock.patch.object(verify_g10b_packages,'verify',return_value=0)as selected:
                     self.assertEqual(route.main(),0)
                     selected.assert_called_once()
                 for required in ['g09','g11','g10,g09','g10,g11']:
                     route._args.only=required
-                    with mock.patch.object(verify_g10a_packages,'verify',return_value=0):
+                    with mock.patch.object(verify_g10b_packages,'verify',return_value=0):
                         self.assertNotEqual(route.main(),0)
 
 

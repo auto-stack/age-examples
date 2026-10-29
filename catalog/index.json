@@ -1,6 +1,6 @@
 {
  "schema": "ag-examples.catalog/1",
- "title": "AutoGraphics Gallery \u2014 11 items/19 entries; G10a textures; G10b and G12 pending",
+ "title": "AutoGraphics Gallery \u2014 11 items/20 entries; G10 textures and animation; G12 pending",
  "engine_lock": "engine-lock.json",
  "categories": {
   "public-auto": "Public Auto/scene capability demos",
@@ -82,7 +82,7 @@
   {
    "id": "g10",
    "slug": "g10-textured-models",
-   "title": "Textured models and UV (G10a); G10b animation/facing pending",
+   "title": "Textured models, original node animation and visual facing",
    "capabilities": [
     "C10"
    ]
@@ -191,7 +191,12 @@
    "id": "g10/textures",
    "category": "public-auto",
    "dimension": "3d"
+  },
+  {
+   "id": "g10/animation",
+   "category": "public-auto",
+   "dimension": "3d"
   }
  ],
- "platform_note": "Verified platform: windows-native-x64 only; every other platform is untested. Static catalog pages are not WebGPU online runs. G09 is delivered with two sprites2d entries; G10/G12 are not delivered. This index lists ten logical IDs / eighteen subentries."
+ "platform_note": "Verified windows-native-x64; 11 logical IDs / 20 subentries. G12/full Gallery/AG pending."
 }

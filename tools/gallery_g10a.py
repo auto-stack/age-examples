@@ -15,16 +15,21 @@ def sources(g,item):
 def validate(g,root,item,ex,lock):
     def require(ok,msg):
         if not ok:raise g.GalleryError('g10: '+msg)
-    require(ex['engine']['lock']==LOCK and ex['slug']==SLUG and ex['capabilities']==['C10'] and ex['category']=='public-auto','declaration drift')
-    expected=g.load_json(root/LOCK,'G10 lock')
+    current=ex['engine']['lock']=='engine-locks/auto-ui-006.json'
+    if current:
+        import gallery_g10b as pin
+    else:
+        import gallery_g10a as pin
+    require(ex['engine']['lock']==pin.LOCK and ex['slug']==SLUG and ex['capabilities']==['C10'] and ex['category']=='public-auto','declaration drift')
+    expected=g.load_json(root/pin.LOCK,'G10 lock')
     require(lock==expected,'selected lock mismatch')
-    require(lock['engine']['commit']==COMMIT and lock['engine'].get('delivery_commit')==COMMIT and lock['runner']['sha256']==RUNNER and lock['identity']==dict(manifest='research/plan005-identity.json',sha256=IDENTITY,files=1456),'PLAN-005 lock pin mismatch')
+    require(lock['engine']['commit']==pin.COMMIT and lock['engine'].get('delivery_commit')==pin.COMMIT and lock['runner']['sha256']==pin.RUNNER and lock['identity']==dict(manifest='research/plan006-identity.json' if current else 'research/plan005-identity.json',sha256=pin.IDENTITY,files=1477 if current else 1456),'G10 fixed delivery lock pin mismatch')
     engine=lock['engine']
     require(engine.get('sdk_pin')=='7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467' and engine.get('sdk_files')==681 and engine.get('sdk_local_packages')==17 and engine.get('dependency_closure_packages')==479 and engine.get('dependency_path_edges')==29 and engine.get('workspace_locks')=={'autographics-auto-driver/Cargo.lock':'47176cc00bbfd7ea53bab4cf09fc1310bf687ff0','autographics-prototype/Cargo.lock':'bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6'},'SDK or dependency lock mismatch')
-    require(len(ex['subentries'])==1,'exactly one textures entry required')
+    require([s['id'] for s in ex['subentries']]==(['g10/textures','g10/animation'] if current else ['g10/textures']),'exact G10 entry set required')
     sub=ex['subentries'][0]
     require(sub['id']=='g10/textures' and sub['project']=='textures' and sub['scene']=='textures/scene.agscene' and sub.get('behavior')==dict(script='textures/main.at',api='v1') and sub['status'] in g.VALID_STATUS,'entry or public v1 binding drift')
-    require('G10b' in sub.get('notes','') and 'pending' in sub['notes'] and 'pending' in ex['title'],'partial G10 status missing')
+    if not current:require('G10b' in sub.get('notes','') and 'pending' in sub['notes'] and 'pending' in ex['title'],'partial G10 status missing')
     project=item/'textures'
     def read(rel,digest=None,length=None):
         p=g.check_relative(item,rel,'g10 resource')
@@ -69,13 +74,14 @@ def validate(g,root,item,ex,lock):
     # Full upstream notices are source-bound by the exact acceptance source set.
     for name in ['README.md','LICENSE.md']:read('sources/kenney/'+name)
     expected_licenses={'licenses/'+digest+'.LICENSE'for digest in licenses}
+    if current:expected_licenses.add('licenses/'+pin.MODEL+'.LICENSE')
     require(set(ex['license_sources'])==expected_licenses,'license_sources must exactly cover runtime union')
     for rel,want in ex['license_sources'].items():
         p=g.check_root_relative(root,rel,'g10 license source');require(g.is_regular_beneath(p,root)and g.sha256_file(p)==want,'license source hash mismatch: '+rel)
     if sub['status']=='ready':
         acc=g.load_json(root/'previews'/SLUG/'acceptance.json','G10 acceptance')
-        require(acc.get('schema')=='ag-examples.acceptance/1'and acc.get('engine_runner_sha256')==RUNNER and acc.get('license_sources')==ex['license_sources'],'acceptance identity drift')
-        require(set(acc.get('subentries',{}))=={'g10/textures'},'acceptance entry set')
+        require(acc.get('schema')=='ag-examples.acceptance/1'and acc.get('engine_runner_sha256')==pin.RUNNER and acc.get('license_sources')==ex['license_sources'],'acceptance identity drift')
+        require(set(acc.get('subentries',{}))==({'g10/textures','g10/animation'} if current else {'g10/textures'}),'acceptance entry set')
         r=acc['subentries']['g10/textures'];rows=r.get('oracles',[]);names=[v.get('name')for v in rows]
         require(r.get('passed')is True and len(names)==len(set(names))and set(names)==ORACLES and all(v.get('passed')is True for v in rows),'exact oracle coverage missing/duplicate/failed')
         require(r.get('sources')==sources(g,item),'acceptance source drift or incomplete source set')

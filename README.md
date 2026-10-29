@@ -1,24 +1,24 @@
-# ag-examples — AutoGraphics Gallery (GY-A + GY-B + G09 + G10a + G11)
+# ag-examples — AutoGraphics Gallery (GY-A + GY-B + G09 + G10 + G11)
 
 Local content repository for the AutoGraphics gallery examples: the six basic
 examples (G01..G06, ten subentries), the character/camera pair (G07/G08,
 four subentries), G11 runtime objects (two subentries), and G09 sprites and
-frame animation (two subentries), plus G10a textured models/UV (one subentry) — eleven logical IDs, nineteen subentries. Engine
+frame animation (two subentries), plus G10 textured models/UV and node animation/facing (two subentries) — eleven logical IDs, twenty subentries. Engine
 work never happens here: the AutoGraphics engine is a fixed external
 dependency pinned per item (`engine-lock.json` for G01..G06,
 `engine-locks/plan875.json` for G07/G08, `engine-locks/auto-ui-004.json` for
-G09, `engine-locks/auto-ui-005.json` for G10a, and `engine-locks/auto-ui-002.json` for G11) and passed explicitly to the
+G09, `engine-locks/auto-ui-006.json` for G10, and `engine-locks/auto-ui-002.json` for G11) and passed explicitly to the
 launcher with `--engine`.
 
 ## Layout
 
-- `catalog/index.json` — machine-readable catalog (eleven logical IDs, nineteen subentries).
+- `catalog/index.json` — machine-readable catalog (eleven logical IDs, twenty subentries).
 - `engine-lock.json` / `engine-locks/*.json` — pinned engine identity per item
   (commit, SDK, workspace locks, runner SHA-256).
 - `examples/<slug>/` — one directory per logical ID: `README.md`, `example.json`,
   one project directory per subentry (`scene.agscene` + optional scripts/assets).
 - `tools/gallery.py` — list / validate / catalog / launch / package.
-- `tools/verify_gyb.py`, `tools/verify_g11.py`, `tools/verify_g09.py`, `tools/verify_g10a.py` —
+- `tools/verify_gyb.py`, `tools/verify_g11.py`, `tools/verify_g09.py`, `tools/verify_g10a.py`, `tools/verify_g10b.py` —
   windowless acceptance drivers for their item's public loader → real Auto →
   Host → GPU oracles.
 - `tests/test_gallery.py` — structural and identity negative controls.
@@ -32,7 +32,7 @@ python tools/gallery.py list
 python tools/gallery.py validate --all
 python tools/gallery.py launch g01/main --engine <path\to\autographics-authoring.exe>
 python tools/gallery.py launch g09/atlas --engine <path\to\plan-004-autographics-authoring.exe>
-python tools/gallery.py launch g10/textures --engine <path\to\plan-005-autographics-authoring.exe>
+python tools/gallery.py launch g10/textures --engine <path\to\plan-006-autographics-authoring.exe>
 python tools/gallery.py package g10 --output out/g10.zip
 ```
 
@@ -49,8 +49,7 @@ are never emitted by this tool.
 - g04 entries are editor tutorials (capability class E): they demonstrate
   editing tools and are not public Auto script APIs.
 - G09 is delivered as two original `sprites2d` projects (atlas sampling and
-  character frame animation) on the fixed auto-ui/PLAN-004 engine lock. G10a textures/UV is delivered on the fixed auto-ui/PLAN-005 lock; G10b
-  animation/facing and G12 remain pending. G11 consumes the fixed auto-ui/PLAN-002 delivery
+  character frame animation) on the fixed auto-ui/PLAN-004 engine lock. G10 textures/UV and node animation/facing use the fixed auto-ui/PLAN-006 lock. G12 remains pending. G11 consumes the fixed auto-ui/PLAN-002 delivery
   (`triggers2d`/`triggers3d`); the first twelve gallery items are not complete.
 - Not included by design: new engine APIs, real games, browser/online engine,
   remote publishing, asset store/download/package manager.

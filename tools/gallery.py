@@ -420,11 +420,13 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
     name = example_dir.name
     if ex.get("id") == "g10":
         import gallery_g10a
+        import gallery_g10b
+        current = ex.get("engine", {}).get("lock") == gallery_g10b.LOCK
         rows = [r for r in catalog["logical_ids"] if r["id"] == "g10"]
         entries = [r["id"] for r in catalog["subentries"] if r["id"].startswith("g10/")]
-        if len(rows) != 1 or rows[0]["slug"] != example_dir.name or entries != ["g10/textures"]:
+        if len(rows) != 1 or rows[0]["slug"] != example_dir.name or entries != (["g10/textures", "g10/animation"] if current else ["g10/textures"]):
             raise GalleryError("g10: catalog declaration drift")
-        gallery_g10a.validate(SimpleNamespace(**globals()), root, example_dir, ex, lock)
+        (gallery_g10b if current else gallery_g10a).validate(SimpleNamespace(**globals()), root, example_dir, ex, lock)
         return
     expected_keys = EXAMPLE_KEYS | ({"license_sources"} if ex.get("id") in ("g09", "g10") else set())
     if set(ex) != expected_keys:

@@ -1,13 +1,13 @@
 {
  "id": "g10",
  "slug": "g10-textured-models",
- "title": "Textured models and UV (G10a); G10b animation/facing pending",
+ "title": "Textured models, original node animation and visual facing",
  "category": "public-auto",
  "capabilities": [
   "C10"
  ],
  "engine": {
-  "lock": "engine-locks/auto-ui-005.json",
+  "lock": "engine-locks/auto-ui-006.json",
   "profile": "windows-native-x64"
  },
  "license_sources": {
@@ -17,7 +17,8 @@
   "licenses/78c5ed4da30c5a97f0747a54248bc9de05ba1b3fb6b94be527dd48599f5ef44c.LICENSE": "ef4cbf7684d56ac126151e3bada5b89d33444d8390e1d40b12e11d00131c9306",
   "licenses/a3fb8f779a6af1cd75e5a02da77a87546ca8a59f6fe52f79f25179c4a68fd0e5.LICENSE": "e0f3b2875afd5f8f3258f032753c598ef67376cfd25c15bbf4a49b28457af6d5",
   "licenses/c2d2966858cb49ac63177127169fd3681bad943e1c153d4b4a208028830f576a.LICENSE": "e11b0c6b960ba73787045f88f2361680467ef3ce7b7dc92e429c161e39a7ca7b",
-  "licenses/f9a8f15627ca0d2060192a429e16dc7145c64a2f2e9315681d42a3f99d99bee3.LICENSE": "7bfe40ff30e153e9aa3c5ba908ffc4da1666e8775e51da84885725ec3faa5633"
+  "licenses/f9a8f15627ca0d2060192a429e16dc7145c64a2f2e9315681d42a3f99d99bee3.LICENSE": "7bfe40ff30e153e9aa3c5ba908ffc4da1666e8775e51da84885725ec3faa5633",
+  "licenses/7112f6a08400914f9da546f3e6029e947cc9eab2b4a6da5eb99776111289efb1.LICENSE": "7dfecb6054650a5119e0028268567d5accb4fc35015abf343b96b7f41b96ae11"
  },
  "subentries": [
   {
@@ -29,8 +30,19 @@
     "script": "textures/main.at",
     "api": "v1"
    },
-   "notes": "G10a textures ready; G10b animation/facing pending. G12 pending; first 12 items incomplete."
+   "notes": "Textures and UV; fixed PLAN-006 consumer. G12 pending."
+  },
+  {
+   "id": "g10/animation",
+   "project": "animation",
+   "scene": "animation/scene.agscene",
+   "status": "ready",
+   "behavior": {
+    "script": "animation/main.at",
+    "api": "node-animation3d"
+   },
+   "notes": "Original four clips; Auto phase and camera-relative facing. G12 pending."
   }
  ],
- "source_of_truth": "docs/plans/attachments/003/work/gallery-g10a-contract.md"
+ "source_of_truth": "docs/plans/attachments/004/work/gallery-g10b-contract.md"
 }

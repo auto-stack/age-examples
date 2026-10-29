@@ -57,6 +57,10 @@ _ap.add_argument("--engine-g10a")
 _ap.add_argument("--engine-g10a-root")
 _ap.add_argument("--g10a-evidence")
 _ap.add_argument("--g10a-target")
+_ap.add_argument("--engine-g10")
+_ap.add_argument("--engine-g10-root")
+_ap.add_argument("--g10-evidence")
+_ap.add_argument("--g10-target")
 _args = _ap.parse_args()
 REPO = pathlib.Path(__file__).resolve().parents[1]
 ENGINE = pathlib.Path(_args.engine).resolve() if _args.engine else None
@@ -216,9 +220,17 @@ def main():
 
     if "g10" in selected:
         import verify_g10a_packages
+        import verify_g10b_packages
         try:
-            verify_g10a_packages.verify(REPO, _args.engine_g10a, _args.engine_g10a_root,
-                                       _args.g10a_evidence or OUT / "g10a-package-validation", _args.g10a_target)
+            ex = gallery.load_json(REPO / "examples/g10-textured-models/example.json", "G10 item")
+            if ex["engine"]["lock"] == "engine-locks/auto-ui-006.json":
+                verify_g10b_packages.verify(REPO, _args.engine_g10, _args.engine_g10_root,
+                                           _args.g10_evidence or OUT / "g10-package-validation", _args.g10_target)
+            elif ex["engine"]["lock"] == "engine-locks/auto-ui-005.json":
+                verify_g10a_packages.verify(REPO, _args.engine_g10a, _args.engine_g10a_root,
+                                           _args.g10a_evidence or OUT / "g10a-package-validation", _args.g10a_target)
+            else:
+                raise gallery.GalleryError("unrecognized G10 delivery lock")
         except (gallery.GalleryError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
             print(f"FAIL G10a package: {exc}", file=sys.stderr)
             return 1

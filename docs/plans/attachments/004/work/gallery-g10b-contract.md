@@ -17,8 +17,10 @@ SDK 7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467, 681 frozen files,
 17 local packages / 29 path edges / 479 metadata packages. Driver lock
 47176cc00bbfd7ea53bab4cf09fc1310bf687ff0 and AGP lock
 bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6 remain unchanged.
-Runner SHA must be measured from this consumer's independent build before
-creating engine-locks/auto-ui-006.json; no guessed/future identity is valid.
+Measured independent consumer runner SHA256
+93bc1bf5c89989d185b9d660f95386b0ad6fe85675a4d94608f29596608f1720,
+retained at plan-artifacts/ag-examples/plan-004/delivery/autographics-authoring.exe.
+The fixed copy remains independent of Cargo's later target relinks.
 
 G10 as an entire item selects exactly that 006 lock. Other ten items and
 the five older locks stay byte-identical. Nine existing G10a runtime oracles

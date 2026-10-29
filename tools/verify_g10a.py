@@ -12,14 +12,14 @@ def main():
  m=p.add_mutually_exclusive_group();m.add_argument('--no-write',action='store_true');m.add_argument('--check-only',action='store_true')
  a=p.parse_args();root=Path(a.examples_root).resolve();engine=Path(a.engine_root).resolve();driver=engine/'autographics-auto-driver';out=Path(a.out).resolve();out.mkdir(parents=True,exist_ok=True)
  try:
-  ex=g.load_json(root/'examples'/t.SLUG/'example.json','G10 item');lock=g.load_engine_lock_at(root,t.LOCK,'G10');item=root/'examples'/t.SLUG;structural=json.loads(json.dumps(ex));structural['subentries'][0]['status']='research';t.validate(g,root,item,structural,lock)
-  if a.runner_sha!=t.RUNNER or g.sha256_file(Path(a.runner))!=t.RUNNER:raise ValueError('G10 runner identity mismatch')
-  if g.sha256_file(driver/'research/plan005-identity.json')!=t.IDENTITY:raise ValueError('G10 source identity mismatch')
+  ex=g.load_json(root/'examples'/t.SLUG/'example.json','G10 item');pin=__import__('gallery_g10b') if ex['engine']['lock']=='engine-locks/auto-ui-006.json' else t;lock=g.load_engine_lock_at(root,pin.LOCK,'G10');item=root/'examples'/t.SLUG;structural=json.loads(json.dumps(ex));[sub.update(status='research') for sub in structural['subentries']];t.validate(g,root,item,structural,lock)
+  if a.runner_sha!=pin.RUNNER or g.sha256_file(Path(a.runner))!=pin.RUNNER:raise ValueError('G10 runner identity mismatch')
+  if g.sha256_file(driver/lock['identity']['manifest'])!=pin.IDENTITY:raise ValueError('G10 source identity mismatch')
   check=run([sys.executable,driver/'tools/verify_source.py'],cwd=driver,timeout=180)
   (out/'source.log').write_bytes(check.stdout+check.stderr)
   if check.returncode:raise ValueError('G10 consumer source/SDK verification failed: '+check.stderr.decode(errors='replace')[-1000:])
   if a.controls:
-   check=run([sys.executable,driver/'tools/verify_plan005.py','--controls'],cwd=driver,timeout=180)
+   check=run([sys.executable,driver/('tools/verify_plan006.py' if pin is not t else 'tools/verify_plan005.py'),'--controls'],cwd=driver,timeout=180)
    with (out/'source.log').open('ab')as log:log.write(check.stdout+check.stderr)
    if check.returncode:raise ValueError('G10 consumer source controls failed')
   before=t.sources(g,item);ws=out/'ws';(ws/'tests').mkdir(parents=True,exist_ok=True)
@@ -50,8 +50,8 @@ debug=0
   if set(names)!=t.ORACLES or len(names)!=len(t.ORACLES) or not all(r.get('passed')is True and r.get('subentry')=='g10/textures'for r in rows):raise ValueError('G10 exact oracle coverage mismatch')
   if before!=t.sources(g,item):raise ValueError('G10 sources changed during acceptance')
   sources=before
-  acc=dict(schema='ag-examples.acceptance/1',engine_runner_sha256=t.RUNNER,license_sources=ex['license_sources'],subentries={'g10/textures':dict(passed=True,oracles=[{k:r[k]for k in ['name','passed','detail']}for r in rows],sources=sources)})
-  proof=dict(acceptance=acc,harness_sha256=g.sha256_file(harness),runtime_log_sha256=g.sha256_file(out/'runtime.log'),source_log_sha256=g.sha256_file(out/'source.log'),consumer_identity=t.IDENTITY)
+  acc=dict(schema='ag-examples.acceptance/1',engine_runner_sha256=pin.RUNNER,license_sources=ex['license_sources'],subentries={'g10/textures':dict(passed=True,oracles=[{k:r[k]for k in ['name','passed','detail']}for r in rows],sources=sources)})
+  proof=dict(acceptance=acc,harness_sha256=g.sha256_file(harness),runtime_log_sha256=g.sha256_file(out/'runtime.log'),source_log_sha256=g.sha256_file(out/'source.log'),consumer_identity=pin.IDENTITY)
   (out/'receipt.json').write_text(json.dumps(proof,indent=1)+'\n',encoding='utf-8')
   shipped=root/'previews'/t.SLUG/'acceptance.json'
   if a.check_only:
@@ -60,9 +60,10 @@ debug=0
     if old.get(key)!=acc[key]:raise ValueError('G10 shipped '+key+' drift')
    if old['subentries']['g10/textures']['sources']!=sources:raise ValueError('G10 shipped source binding drift')
   elif not a.no_write:
-   if ex['subentries'][0]['status']!='ready':raise ValueError('mark G10 ready before writing full verified acceptance')
+   if pin is not t:
+    acc['subentries'].update({k:v for k,v in (g.load_json(shipped,'G10 previous acceptance').get('subentries',{}) if shipped.exists() else {}).items() if k=='g10/animation'})
    shipped.parent.mkdir(parents=True,exist_ok=True);shipped.write_text(json.dumps(acc,indent=1)+'\n',encoding='utf-8',newline='\n')
-  t.validate(g,root,item,ex,lock) if not a.no_write else None
+  t.validate(g,root,item,ex,lock) if not a.no_write and all(sub['status']=='ready' for sub in ex['subentries']) else None
   print(f'PASS G10a: {len(rows)}/{len(t.ORACLES)} actual oracles; {len(sources)} source hashes; {len(ex["license_sources"])} license hashes; receipt {out/"receipt.json"}')
   return 0
  except (OSError,ValueError,KeyError,g.GalleryError,subprocess.TimeoutExpired)as e:
