@@ -187,6 +187,19 @@ T09知识在同组auto-lang@codex/ag-003-specs从09cd2ebf2准备并以ff-only落
 
 派生ledger141→142，四新项AGEX-P003-SD-01/TESTS/REVIEW-R2/MERGE及既有GOAL-008，完整file/tags/schema；RegimeB guarded offline projection，无本会话spec工具，HTTP19999/api/specs返回{}而非ledger，无可达store writer。逐字节backup、原始JSON位置定点插入/修改、未触文本切片保留，删除四新项/恢复GOAL/version/section timestamps后对象完全等于backup；readback六section/ID/字段守卫通过。projection receipt SHA25666fa81c83d84ebc3a96e4ff5ef7e194146911056e560d8cdc8119c89368648e3，ledger finalSHA256951691355d75802680a0c275965a3c6f4089c2111ae5cb78036c27a8a8d55014；main既有其它docs WIP集合落地前后完全一致，未纳入、stash或丢弃。接下来实际归档并提交本仓docs，T10清理尚pending，不提前宣称cleaned。
 
+2026-10-30 merge archive/worktree cleanup verified；artifact cleanup blocked：completion_kind delivered，归档docs提交2af6f1066357150606481afeb7a0f95f140ad35a，真实archive门（9/10、15个局部链接、代码祖先/线性历史）通过，收据merge/archive-gate.json SHA25620e7d797daf8620345faa767e9cb796e5735146ae366198d2e398e249bcbf875。两个工作树HEAD均已落地主分支且clean，新鲜Git Bash wt-guard各clean；路径resolve确认属于D:/autostack/.wt/ag-003后移除两个树/merged分支，空组已删除。交付ZIP与精确runner另存delivery/，EXE367条原路径映射/186个唯一内容逐hash另存executables/，manifest SHA256acdb6a8c9cd148e801fbd91bcf5e88d1497eb28f3e0d11c8c7b4c4f1f2cbed14。
+
+最后T10缓存删除被exec_command自动审批/命令策略在执行前拒绝（blocked by policy），未删任何目录，未尝试其它删除方式。剩余两目录consumer/experimental/autographics-auto-driver/target（8961271455B）与t06-ab/target（4791167894B），合计13752439349B，全部467个PDB均在两缓存内。artifact根额外guard clean；原始源码/报告/图片/许可/ZIP与SDK均保留。用户需在文件资源管理器删除这两个精确目录后回复，才能只复核T10并完成；blocker收据cleanup-blocker.json SHA2565d50bfcded72074a4bb195b90f40929ef1928e424713ebdc771f1ea9a38518ac。
+
+产物观察：本期ag-examples只有Python工具/模型内容/验收harness（Rust仅checks/g10a），auto-lang只有canonical docs/ledger；没有生产后端、依赖daemon或Vue bundle消费者需要重建/重启。本次不声称部署或OS人工通过。全AG/完整Gallery保持既定里程碑pending；知识仓根零Rust变更，沿CategoryA不跑根cargo t/tf/tv/tu/docs_gen。全局批收据已由原owner更新覆盖887/2026-10-29T15:53:56Z，本期不伪造新的批量绿报告。
+
+2026-10-30 goal round 6：`stage: goal | plan_id: PLAN-003 | plan_revision: r1 | round: 6 | from: merge | to: user | status: archived | outcome: blocked | worktree: removed and guarded | commit: 4816807835b484653c2c31b6fbfff9907aef1ebf | next: user (T10 cache removal only)`。host goal仍active，按规则第一次外部阻塞不提前标blocked；不标complete，等待用户解阻。
+
 ## 10. 待澄清事项
 
-实现/独立终审/冻结门/本仓代码及canonical/ledger交付均已核实；当前仅归档提交读回和T10 guard清理/恢复映射待完成。原005上游前置已按T01解除。G10b/G12/full Gallery/AG和OS人工走查均非本期完成声明，不扩大为动画/完整游戏。
+交付、独立R2、冻结门、canonical/ledger、归档docs和工作树/分支/空组清理均已核实。唯一未完成T10：本地自动策略拒绝缓存回收，需用户在文件资源管理器手动删除：
+
+- D:/autostack/plan-artifacts/ag-examples/plan-003/consumer/experimental/autographics-auto-driver/target
+- D:/autostack/plan-artifacts/ag-examples/plan-003/t06-ab/target
+
+两个Cargo缓存合计13,752,439,349字节，467个PDB全部在内；367个EXE原路径对应186个唯一内容已逐哈希另存并保留恢复映射。用户回复后仅核删除/保留完整性和最终收据，不重跑已通过实现/发布门。G10b/G12/full Gallery/AG仍为后续里程碑。
