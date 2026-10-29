@@ -219,6 +219,12 @@ F-PLAN-002-R1-01关闭：finding → invariant：每个角色姿态oracle必须�
 
 2026-10-29 merge landing-artifact observation（PLAN-002:r1）：交付区间`df4e4f014a21bd7a7fe4a847b183bc551b328e1..d1b4f9baf6f83575af4c669efa9b17f507d9003d`涉及28个文件，产品面为Gallery Python CLI/锁/示例内容，唯一Rust路径`checks/g09/gallery_runtime.rs`是验收测试harness；未改后端`crates/`、服务依赖仓或前端源。auto-lang T-09只写Specs/索引/ledger文档元数据（`.autoos/specs.json`为知识台账），没有运行代码输入。因此PLAN-002没有令后端release binary、依赖repo release binary或生成的Vue `gen/front/vue/dist`变陈旧，无需构建/重启；本次是内容仓交付，不是部署。到期auto-lang批量回归仍待运行。
 
+2026-10-29 merge T-09 current read-back：auto-lang/master后续前进至`3b87715f686fbde0e880bf3c3004db531661c78d`；Gallery G09 Spec仍存在，当前ledger v140仍含`AGEX-P002-SD-01`、`AGEX-P002-TESTS`、`AGEX-P002-REVIEW-R4`、`AGEX-P002-MERGE`四项。本计划知识沉淀在后续ledger更新中保留；全局`.last-batch-regression.json`仍为last_covered_plan_id=880 / covered_commit=`03f851505`。
+
+2026-10-29 user-directed batch-regression waiver（PLAN-002:r1）：用户明确指示本计划不需要运行`cargo t`、`cargo tv`，并进一步授权不运行到期批量档`cargo tf`、`cargo tt`、`cargo tb`，按“这些档位不受本计划影响”处理。此为本计划的明确门禁豁免，**不是测试通过记录**；本计划没有把未运行的档位记为pass，也未修改全局批量回归收据。由于PLAN-885与PLAN-887仍在全局上次覆盖点之后，全局批量档仍标记为due，留待后续回归调用处理。
+
+2026-10-29 goal round 14：`stage: goal | plan_id: PLAN-002 | plan_revision: r1 | round: 14 | from: merge | to: done | status: archived | outcome: pass | worktree: none (delivery, archive, worktree and artifact cleanup verified; batch gate explicitly waived by user) | commit: d1b4f9baf6f83575af4c669efa9b17f507d9003d | next: done`。门禁豁免如上；所有PLAN-002范围内剩余工作已完成，未声称批量档通过。
+
 ## 10. 待澄清事项
 
 无新增方向决策；用户已指定本仓002承接G09。004实际交付SHA/CLI/scene5/PNG域/价格/runner由T-01/T-02冻结，若上游合同变化不符合本计划必需语义，回new而不是追tip。素材全自制，因此Kenney/旧858缺失清单不成为本Gallery的输入前置，也不宣称该来源风险已解决。G10a/b、声音/HUD和完整游戏另立后继，本轮未取其编号。
