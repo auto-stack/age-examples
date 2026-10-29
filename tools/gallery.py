@@ -31,7 +31,8 @@ ENGINE_LOCK = "engine-lock.json"
 ROOT_LOCK = "engine-lock.json"  # the legacy global lock (g01..g06 keep pointing here)
 CATALOG = "catalog/index.json"
 VALID_SCENES = {"autographics.scene/2", "autographics.scene/3", "autographics.scene/4"}
-VALID_APIS = {"v1", "v2", "v3", "v4", "v5", "character", "character3d", "camera2d", "camera3d"}
+VALID_APIS = {"v1", "v2", "v3", "v4", "v5", "character", "character3d", "camera2d", "camera3d",
+              "triggers2d", "triggers3d"}
 VALID_STATUS = {"ready", "blocked", "research"}
 EXAMPLE_KEYS = {"id", "slug", "title", "category", "capabilities", "engine", "subentries", "source_of_truth"}
 SUBENTRY_KEYS = {"id", "project", "scene", "status", "behavior", "launch", "notes", "variants"}

@@ -1,0 +1,82 @@
+// ag-examples G11 (PLAN-001) triggers3d/1 content: the same public mechanism as
+// g11/2d on a real 3D scene. Six explicit pairs: three Shard instances, the
+// patrolling Saw (cylinder radius 0.5 sphere trigger), the Beacon goal and the
+// off-path VoidZone. Movement is CAMERA-RELATIVE: the right basis comes from the
+// Run orbit camera (ag_cam3_right_x/z, which never draws spatial credits), so
+// orbiting the camera rotates the walk direction on screen and in the world.
+// Orbiting 90 degrees turns the walk along -z; walking into the off-path void
+// zone at z=-8 is the out-of-bounds failure it demonstrates.
+//
+// Frozen pricing (32 credits/callback): move 26 + held 1 + next 1 + pair 1 +
+// despawn 1 = 30, with the Saw patrol skipped on event ticks. A non-moving
+// callback reads up to three events. Editing speed / the hazard baseline in
+// main-alt.at changes the real trajectory and the outcome (V-02/V-03).
+var speed=2.0
+var hy=2.4
+var hdir=0.05
+var hbase=2.4
+var state=0
+var bag=0
+var req=0
+var ok=0
+var moved=0
+var h0=0
+var h1=0
+var h2=0
+var h3=0
+var h4=0
+var h5=0
+fn _g11_hit(p int) {
+ if p==0 {bag=bag+1;ok=ok+ag_object_despawn(h0)}
+ if p==1 {bag=bag+1;ok=ok+ag_object_despawn(h1)}
+ if p==2 {bag=bag+1;ok=ok+ag_object_despawn(h2)}
+ if p==3 {state=2}
+ if p==4 {if bag==3 {state=1}}
+ if p==5 {state=2}
+}
+fn app_start() {
+ ag_set_local(0,1,0.5)
+ ok=ok+ag_char3_bind(1)
+ ok=ok+ag_char3_solid(2)
+ ok=ok+ag_camera_orbit_3d(1, 8.0, 45.0, 0, 0.0)
+ h0=ag_object_spawn(0, 3, 8.0, 1.0, -3.0)
+ h1=ag_object_spawn(1, 4, 10.0, 1.0, -3.0)
+ h2=ag_object_spawn(2, 5, 12.0, 1.0, -3.0)
+ h3=ag_object_spawn(3, 6, 9.0, hy, -3.0)
+ h4=ag_object_spawn(4, 7, 16.0, 1.0, -3.0)
+ h5=ag_object_spawn(5, 8, 3.0, 1.0, -8.0)
+ ok=ok+ag_trigger_bind(0, 1, 1, h0, 0, 0.0)
+ ok=ok+ag_trigger_bind(1, 1, 1, h1, 0, 0.0)
+ ok=ok+ag_trigger_bind(2, 1, 1, h2, 0, 0.0)
+ ok=ok+ag_trigger_bind(3, 1, 1, h3, 1, 0.5)
+ ok=ok+ag_trigger_bind(4, 1, 1, h4, 0, 0.0)
+ ok=ok+ag_trigger_bind(5, 1, 1, h5, 0, 0.0)
+}
+fn app_update(dt float) {
+ moved=0
+ if state==0 {
+  let hr=ag_action_held(1)
+  let rx=ag_cam3_right_x()
+  let rz=ag_cam3_right_z()
+  if hr!=0 {ok=ok+ag_char3_move(hr*rx*speed*dt, 0.0, hr*rz*speed*dt, 0.002);moved=1}
+ }
+ let n=ag_event_next()
+ if n==1 {
+  _g11_hit(ag_event_pair())
+  if moved==0 {
+   let n1=ag_event_next()
+   if n1==1 {
+    _g11_hit(ag_event_pair())
+    let n2=ag_event_next()
+    if n2==1 {_g11_hit(ag_event_pair())}
+   }
+  }
+ }
+ if n==0 {ok=ok+ag_object_move(h3, 9.0, hy, -3.0)}
+ hy=hy+hdir
+ if hy>hbase+0.2 {hdir=0.0-0.05}
+ if hy<hbase - 0.2 {hdir=0.05}
+ if state!=0 {
+  if ag_action_pressed(5)==1 {req=ag_round_request()}
+ }
+}

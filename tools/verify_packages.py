@@ -1,4 +1,5 @@
-"""PLAN-877 T-06 + PLAN-880 T-05 closeout: single-example offline A->B
+"""PLAN-877 T-06 + PLAN-880 T-05 + PLAN-001 T-05 closeout: single-example
+offline A->B
 relocation with tamper/repair.
 
 For every single-example ZIP:
@@ -28,6 +29,11 @@ _ap = argparse.ArgumentParser(description=__doc__)
 _ap.add_argument("engine", help="861 runner (g01..g06 inspect identity)")
 _ap.add_argument("engine_b", nargs="?", default=None,
                  help="plan875 runner (g07/g08 inspect identity)")
+_ap.add_argument("--engine-g11", default=None,
+                 help="auto-ui-002 runner (g11 inspect identity); required to "
+                      "cover g11 instead of silently skipping it")
+_ap.add_argument("--only", default=None,
+                 help="comma-separated logical ids to cover (default: every item)")
 _ap.add_argument("--engine-root", default=None,
                  help="optional plan-880 consumer package root for a fresh "
                       "gyb acceptance re-run inside the relocation check")
@@ -35,10 +41,14 @@ _args = _ap.parse_args()
 REPO = pathlib.Path(__file__).resolve().parents[1]
 ENGINE = pathlib.Path(_args.engine).resolve()
 ENGINE_B = pathlib.Path(_args.engine_b).resolve() if _args.engine_b else None
+ENGINE_G11 = pathlib.Path(_args.engine_g11).resolve() if _args.engine_g11 else None
 ENGINE_ROOT = pathlib.Path(_args.engine_root).resolve() if _args.engine_root else None
 OUT = REPO / "out"
 
-NEW_LOCK_ITEMS = {"g07", "g08"}
+# PLAN-001: g11 joined the strict-lock items; selecting a runner by item lock
+# keeps 861/875/002 engines from crossing over.
+NEW_LOCK_ITEMS = {"g07", "g08", "g11"}
+GIDS = ("g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g11")
 
 
 def run(cmd, timeout=180):
@@ -55,6 +65,8 @@ def inspect(engine, scene):
 
 
 def engine_for(gid):
+    if gid == "g11" and ENGINE_G11 is not None:
+        return ENGINE_G11
     return ENGINE_B if gid in NEW_LOCK_ITEMS and ENGINE_B else ENGINE
 
 
@@ -62,10 +74,17 @@ def main():
     assert ENGINE and ENGINE.is_file(), f"engine missing: {ENGINE}"
     if ENGINE_B is not None:
         assert ENGINE_B.is_file(), f"engine-b missing: {ENGINE_B}"
+    if ENGINE_G11 is not None:
+        assert ENGINE_G11.is_file(), f"engine-g11 missing: {ENGINE_G11}"
+    if (OUT / "g11.zip").is_file() and ENGINE_G11 is None:
+        print("refusing: out/g11.zip exists but --engine-g11 was not supplied "
+              "(g11 must not be skipped silently)", file=sys.stderr)
+        return 2
+
     failures = []
     with tempfile.TemporaryDirectory(prefix="agx-ab-") as td:
         base = pathlib.Path(td)
-        for gid in ("g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08"):
+        for gid in (tuple(_args.only.split(",")) if _args.only else GIDS):
             eng = engine_for(gid)
             z = OUT / f"{gid}.zip"
             a = base / f"location-a" / gid

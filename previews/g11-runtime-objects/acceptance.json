@@ -1,0 +1,336 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "d01085fff460ae89ec33f9bc4f21928003b044400fcbd9d1c4e6ecffa7dc2435",
+ "subentries": {
+  "g11/2d": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "import_two_templates",
+     "passed": true,
+     "detail": "objects=8 kinds=[Quad, Quad, Circle, Quad, Circle, Circle, Quad, Quad]"
+    },
+    {
+     "name": "three_distinct_item_templates",
+     "passed": true,
+     "detail": "item colours=[[0.95, 0.8, 0.2, 1.0], [0.2, 0.8, 0.9, 1.0], [0.9, 0.35, 0.85, 1.0]] scales A=[0.6, 0.6, 1.0] C=[0.9, 0.9, 1.0]"
+    },
+    {
+     "name": "start_without_fault",
+     "passed": true,
+     "detail": "callback fault after app_start: \"\""
+    },
+    {
+     "name": "tick0_six_pairs_bound",
+     "passed": true,
+     "detail": "bound pairs=6 (3 items + hazard + goal + void zone)"
+    },
+    {
+     "name": "tick0_six_instances",
+     "passed": true,
+     "detail": "live=6 (3 items + hazard + goal + void zone)"
+    },
+    {
+     "name": "tick0_template_ids",
+     "passed": true,
+     "detail": "slots 0..2 templates=[Some(3), Some(4), Some(5)] (A=3 B=4 C=5)"
+    },
+    {
+     "name": "tick0_first_generation",
+     "passed": true,
+     "detail": "slot generations=[Some(1), Some(1), Some(1)]"
+    },
+    {
+     "name": "walk_collects_three_and_wins",
+     "passed": true,
+     "detail": "live=3 enters=3 char=[15.366759, 0.5, 0.0] bindings=3 error=\"\""
+    },
+    {
+     "name": "three_items_destroyed",
+     "passed": true,
+     "detail": "live=3 after the win (hazard + goal + void zone)"
+    },
+    {
+     "name": "three_distinct_ids_each_once",
+     "passed": true,
+     "detail": "coin enters pairs=[0, 1, 2] distinct handles=[524289, 589825, 655361]"
+    },
+    {
+     "name": "collections_are_ordered_ticks",
+     "passed": true,
+     "detail": "coin enter ticks=[160, 218, 275] (walk order, one item per moving tick)"
+    },
+    {
+     "name": "destroyed_items_never_emit_stay_or_exit",
+     "passed": true,
+     "detail": "events after destruction=[]"
+    },
+    {
+     "name": "hazard_never_touched_on_the_walk_line",
+     "passed": true,
+     "detail": "hazard events=[] (radius 0.5 above the line stays silent)"
+    },
+    {
+     "name": "win_alone_restarts_nothing",
+     "passed": true,
+     "detail": "run=1 first=1 restart_requested_seen=false"
+    },
+    {
+     "name": "no_fault_after_the_win",
+     "passed": true,
+     "detail": "error=\"\" tick=401 restart_requested=false"
+    },
+    {
+     "name": "windowless_png_two",
+     "passed": true,
+     "detail": "png=800x380 bytes=7062"
+    },
+    {
+     "name": "goal_entered_without_three",
+     "passed": true,
+     "detail": "pair 4 enter=true stays=9 (the goal was really reached and held)"
+    },
+    {
+     "name": "goal_requires_three",
+     "passed": true,
+     "detail": "no win/restart with bag=2: run=2 first=2"
+    },
+    {
+     "name": "alt_fails_at_hazard",
+     "passed": true,
+     "detail": "first hazard enter at tick 141 x=8.110016 (walk line y=0.9)"
+    },
+    {
+     "name": "alt_trajectory_differs",
+     "passed": true,
+     "detail": "alt collected 1 items before the hazard (main collects 3)"
+    },
+    {
+     "name": "failed_state_freezes_motion",
+     "passed": true,
+     "detail": "position [8.153349, 0.5, 0.0] stays [8.153349, 0.5, 0.0] while right is held"
+    },
+    {
+     "name": "restart_new_run_tick0",
+     "passed": true,
+     "detail": "run 3 -> 4 tick=0"
+    },
+    {
+     "name": "restart_rebirths_items",
+     "passed": true,
+     "detail": "live=6 generations=[Some(1), Some(1), Some(1)] templates=[Some(3), Some(4), Some(5)]"
+    },
+    {
+     "name": "restart_restores_initial_state",
+     "passed": true,
+     "detail": "x=2 (scene initial position)"
+    },
+    {
+     "name": "old_run_events_not_replayed",
+     "passed": true,
+     "detail": "rounds belong to run 4 (0 events)"
+    },
+    {
+     "name": "held_enter_no_double_restart",
+     "passed": true,
+     "detail": "run 4 stays 4 while Enter is held"
+    },
+    {
+     "name": "void_zone_fails_out_of_bounds",
+     "passed": true,
+     "detail": "pair 5 enter=true x=0.3666672 (zone beyond the left boundary)"
+    },
+    {
+     "name": "out_of_bounds_freezes_motion",
+     "passed": true,
+     "detail": "position [0.33333388, 0.5, 0.0] frozen after the void-zone failure"
+    },
+    {
+     "name": "same_tick_three_engine_block",
+     "passed": true,
+     "detail": "one tick emitted 3 enters pairs=[0, 1, 2] (three distinct ids)"
+    },
+    {
+     "name": "same_tick_three_counted_once_each",
+     "passed": true,
+     "detail": "live=3 after the idle callback collected all three"
+    },
+    {
+     "name": "stay_not_recounted_one_enter",
+     "passed": true,
+     "detail": "pair 0 phases=[1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2] live=6 (enter once, then stays, still alive)"
+    },
+    {
+     "name": "geometry_variant_admits",
+     "passed": true,
+     "detail": "variant fault: \"\""
+    },
+    {
+     "name": "circle_corner_outside_does_not_trigger",
+     "passed": true,
+     "detail": "radius pair silent at the AABB corner (closest point 0.6403 > 0.5, AABB would hit)"
+    },
+    {
+     "name": "circle_tangent_hits",
+     "passed": true,
+     "detail": "radius pair enters exactly at the 0.5 tangent (d=0.5000)"
+    },
+    {
+     "name": "aabb_and_circle_are_distinguishable",
+     "passed": true,
+     "detail": "the same corner instance enters through the AABB pair while the circle stays silent"
+    },
+    {
+     "name": "hidden_instance_still_triggers",
+     "passed": true,
+     "detail": "hidden item enter=[(0, 1)] live=1 error=\"\" bindings=0"
+    },
+    {
+     "name": "old_generation_never_auto_reattaches",
+     "passed": true,
+     "detail": "pair 0 enters at ticks [1, 8] first=Some(1) all=[(1, 1), (2, 2), (8, 1), (9, 2), (10, 2), (11, 2)]"
+    },
+    {
+     "name": "explicit_rebind_enters_new_generation",
+     "passed": true,
+     "detail": "explicit rebind at tick 8 re-enters the new generation: ticks [1, 8]"
+    },
+    {
+     "name": "same_slot_new_generation_identity",
+     "passed": true,
+     "detail": "slot generations seen=[1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2] (respawn is generation 2)"
+    },
+    {
+     "name": "stale_handle_operation_is_rejected",
+     "passed": true,
+     "detail": "operating the previous generation handle faults: \"two-stale.at [output/app_update; SDK supplied no mapped line]: API version/error code=33 node=0 argument=1 APIError\""
+    },
+    {
+     "name": "same_tick_both_moved_enters_on_final_positions",
+     "passed": true,
+     "detail": "item and character both move each tick and meet: pair 0 enters on the step positions"
+    },
+    {
+     "name": "previous_position_not_used",
+     "passed": true,
+     "detail": "an item that left before the evaluate never enters (no previous-tick geometry)"
+    }
+   ],
+   "sources": {
+    "2d/scene.agscene": "4968e39846f5869bc277e6e1c0f5069b1132733a265a1b1ada3cb0ff7edc5daf",
+    "2d/main.at": "a1b4c80ecb2043a8fbc71a4b7ddb715be90cd0bc168601f46f9f944b25f4ca11",
+    "2d/main-alt.at": "947b1e0dd7ff1df3985c526d52ca4082a5c7fa15fdfc66acb4a1f207c02d115a"
+   }
+  },
+  "g11/3d": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "import_three_templates",
+     "passed": true,
+     "detail": "objects=8 kinds=[Cylinder, Cylinder, Mob, Mob, Mob, Cylinder, Cylinder, Cylinder]"
+    },
+    {
+     "name": "three_distinct_shard_templates",
+     "passed": true,
+     "detail": "shard kinds/scales=[(Mob, [0.5, 0.5, 0.5]), (Mob, [0.6, 0.6, 0.6]), (Mob, [0.7, 0.7, 0.7])] (the 3D material is fixed; size and template id distinguish the ids)"
+    },
+    {
+     "name": "start_without_fault",
+     "passed": true,
+     "detail": "callback fault after app_start: \"\""
+    },
+    {
+     "name": "tick0_six_pairs_bound",
+     "passed": true,
+     "detail": "bound pairs=6"
+    },
+    {
+     "name": "tick0_six_instances",
+     "passed": true,
+     "detail": "live=6"
+    },
+    {
+     "name": "orbit_camera_from_source",
+     "passed": true,
+     "detail": "yaw=0 pitch=45 dist=8 proj=0"
+    },
+    {
+     "name": "walk_collects_three_and_wins",
+     "passed": true,
+     "detail": "live=3 enters=3 char=[15.10009, 0.5, -3.0] bindings=3 error=\"\""
+    },
+    {
+     "name": "three_distinct_ids_each_once",
+     "passed": true,
+     "detail": "shard enters pairs=[0, 1, 2] handles=[7340033, 7405569, 7471105]"
+    },
+    {
+     "name": "windowless_png_three",
+     "passed": true,
+     "detail": "png=800x400 bytes=27173"
+    },
+    {
+     "name": "alt_fails_at_hazard",
+     "passed": true,
+     "detail": "first saw enter at tick 118 x=8.11335 (sphere radius 0.5 on the line)"
+    },
+    {
+     "name": "failed_state_freezes_motion",
+     "passed": true,
+     "detail": "position [8.156683, 0.5, -3.0] stays [8.156683, 0.5, -3.0] while right is held"
+    },
+    {
+     "name": "restart_new_run_tick0",
+     "passed": true,
+     "detail": "run 15 -> 16 tick=0 requested_seen=false error=\"\""
+    },
+    {
+     "name": "restart_rebirths_items",
+     "passed": true,
+     "detail": "live=6 (three shards, saw, beacon, void zone)"
+    },
+    {
+     "name": "camera_relative_walk_rotates_world_direction",
+     "passed": true,
+     "detail": "yaw=90 dx=0 dz=-0.0333333 (the same key rotates with the orbit camera)"
+    },
+    {
+     "name": "camera_relative_walk_reaches_the_void_zone",
+     "passed": true,
+     "detail": "pair 5 enter=true z=-6.63333 (orbited input walks off the z=-8 boundary)"
+    },
+    {
+     "name": "sphere_corner_outside_does_not_trigger",
+     "passed": true,
+     "detail": "sphere pair silent at the AABB corner (d=0.6403 > 0.5)"
+    },
+    {
+     "name": "sphere_tangent_hits",
+     "passed": true,
+     "detail": "sphere pair enters at the 0.5 tangent (d=0.5000)"
+    },
+    {
+     "name": "aabb_and_sphere_are_distinguishable",
+     "passed": true,
+     "detail": "the same corner instance enters through the AABB pair while the sphere stays silent"
+    },
+    {
+     "name": "same_tick_three_engine_block",
+     "passed": true,
+     "detail": "one tick emitted 3 enters pairs=[0, 1, 2]"
+    },
+    {
+     "name": "same_tick_three_counted_once_each",
+     "passed": true,
+     "detail": "live=3 after the idle callback collected all three"
+    }
+   ],
+   "sources": {
+    "3d/scene.agscene": "a397079839ffc5d621be30d0a8d7c2a685d82e94fa2943340ad87242b02776fa",
+    "3d/main.at": "83a210e0802255db93fed64e4b966c690153297a4bdffd5b65520b73df52f75d",
+    "3d/main-alt.at": "e5ea5c4cec89554028bfca677b71b06ed246ccfc561c8c3a1adfacfed1f3abc3"
+   }
+  }
+ }
+}

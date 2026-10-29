@@ -605,5 +605,138 @@ class PerItemLockRoutingTest(unittest.TestCase):
         self.assertEqual(by_engine, {"engine-lock.json", SECOND_LOCK_REL})
 
 
+class TriggerProfileRoutingTest(unittest.TestCase):
+    """PLAN-001 V-01/V-04: a two-dimension triggers item routes to its own lock,
+    accepts the triggers2d/triggers3d selectors and needs strict per-source
+    acceptance for BOTH subentries. No external runner is executed."""
+
+    LOCK_REL = "engine-locks/auto-ui-002.json"
+    TRIGGER_RUNNER = "b" * 64
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="agx-g11-"))
+        self.root = self.tmp / "repo"
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def g11_example(self, api_2d: str = "triggers2d", api_3d: str = "triggers3d") -> dict:
+        return {
+            "id": "g11", "slug": "g11-fixture", "title": "Trigger fixture",
+            "category": "public-auto", "capabilities": ["C11"],
+            "engine": {"lock": self.LOCK_REL, "profile": "windows-native-x64"},
+            "subentries": [
+                {"id": "g11/2d", "project": "2d", "scene": "2d/scene.agscene",
+                 "status": "ready", "behavior": {"script": "2d/main.at", "api": api_2d}},
+                {"id": "g11/3d", "project": "3d", "scene": "3d/scene.agscene",
+                 "status": "ready", "behavior": {"script": "3d/main.at", "api": api_3d}},
+            ],
+            "source_of_truth": "fixture",
+        }
+
+    def g11_catalog(self) -> dict:
+        return {
+            "schema": "ag-examples.catalog/1", "title": "fixture",
+            "engine_lock": "engine-lock.json",
+            "categories": {"public-auto": "x"},
+            "logical_ids": [{"id": "g11", "slug": "g11-fixture", "title": "Trigger fixture",
+                             "capabilities": ["C11"]}],
+            "subentries": [
+                {"id": "g11/2d", "category": "public-auto", "dimension": "2d"},
+                {"id": "g11/3d", "category": "public-auto", "dimension": "3d"},
+            ],
+            "platform_note": "fixture",
+        }
+
+    def build_g11_tree(self, ex: dict | None = None) -> Path:
+        root = self.root
+        write_json(root / "engine-lock.json", {
+            "schema": "ag-examples.engine-lock/1",
+            "engine": {"repository": "fixture", "commit": "c" * 40, "sdk_pin": "d" * 40,
+                       "sdk_files": 1, "sdk_local_packages": 1,
+                       "workspace_locks": {"a/Cargo.lock": "e" * 40}},
+            "platform": {"os": "windows-x64", "profile": "native-research",
+                         "window": "1200x800-logical", "stack": {"main": 1, "worker": 1}},
+            "runner": {"binary": "autographics-authoring", "sha256": RUNNER_SHA,
+                       "build": "fixture", "consumer_verified": []},
+            "engine_path_policy": "fixture",
+        })
+        write_json(root / self.LOCK_REL, second_lock_data(commit="f" * 40,
+                                                          runner=self.TRIGGER_RUNNER))
+        write_json(root / "catalog" / "index.json", self.g11_catalog())
+        meta = ex or self.g11_example()
+        example_dir = root / "examples" / meta["slug"]
+        write_json(example_dir / "example.json", meta)
+        for sub in meta["subentries"]:
+            write_json(example_dir / sub["scene"], SCENE_MINIMAL)
+            (example_dir / sub["behavior"]["script"]).parent.mkdir(parents=True, exist_ok=True)
+            (example_dir / sub["behavior"]["script"]).write_text("var x=1\n", encoding="utf-8")
+        return root
+
+    def write_acceptance(self, subentries=("g11/2d", "g11/3d")) -> None:
+        write_json(self.root / "previews" / "g11-fixture" / "acceptance.json",
+                   self.g11_acceptance(subentries))
+
+    def g11_acceptance(self, subentries=("g11/2d", "g11/3d")) -> dict:
+        recs = {}
+        for sid in subentries:
+            dim = sid.split("/")[1]
+            recs[sid] = {
+                "passed": True,
+                "oracles": [{"name": "walk_collects_three_and_wins", "passed": True}],
+                "sources": {
+                    f"{dim}/scene.agscene": gallery.sha256_file(
+                        self.root / "examples" / "g11-fixture" / dim / "scene.agscene"),
+                    f"{dim}/main.at": gallery.sha256_file(
+                        self.root / "examples" / "g11-fixture" / dim / "main.at"),
+                },
+            }
+        return {"schema": "ag-examples.acceptance/1",
+                "engine_runner_sha256": self.TRIGGER_RUNNER, "subentries": recs}
+
+    def test_trigger_api_values_accepted(self):
+        for api in ("triggers2d", "triggers3d"):
+            self.assertIn(api, gallery.VALID_APIS)
+
+    def test_two_dimension_trigger_item_routes_to_its_lock(self):
+        root = self.build_g11_tree()
+        self.write_acceptance()
+        examples = validate(root)
+        self.assertEqual(len(examples), 1)
+        self.assertEqual(examples[0]["engine"]["lock"], self.LOCK_REL)
+        self.assertEqual([s["id"] for s in examples[0]["subentries"]], ["g11/2d", "g11/3d"])
+        self.assertEqual([s["behavior"]["api"] for s in examples[0]["subentries"]],
+                         ["triggers2d", "triggers3d"])
+
+    def test_unknown_trigger_selector_rejected(self):
+        root = self.build_g11_tree(ex=self.g11_example(api_2d="triggers4d"))
+        with self.assertRaisesRegex(gallery.GalleryError, "unknown"):
+            validate(root)
+
+    def test_both_subentries_need_strict_acceptance(self):
+        root = self.build_g11_tree()
+        self.write_acceptance(("g11/2d",))
+        with self.assertRaisesRegex(gallery.GalleryError, "without a passing acceptance"):
+            validate(root)
+
+    def test_trigger_source_drift_rejected(self):
+        root = self.build_g11_tree()
+        acc = self.g11_acceptance()
+        acc["subentries"]["g11/3d"]["sources"]["3d/main.at"] = "0" * 64
+        write_json(root / "previews" / "g11-fixture" / "acceptance.json", acc)
+        with self.assertRaisesRegex(gallery.GalleryError, "source drift"):
+            validate(root)
+
+    def test_real_repository_catalog_is_nine_items_sixteen_subentries(self):
+        real = Path(__file__).resolve().parents[1]
+        catalog = gallery.load_catalog(real)
+        self.assertEqual(len(catalog["logical_ids"]), 9)
+        self.assertEqual(len(catalog["subentries"]), 16)
+        self.assertEqual([r["id"] for r in catalog["logical_ids"]], [
+            "g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g11"])
+        self.assertEqual({s["id"] for s in catalog["subentries"]
+                          if s["id"].startswith("g11/")}, {"g11/2d", "g11/3d"})
+
+
 if __name__ == "__main__":
     unittest.main()
