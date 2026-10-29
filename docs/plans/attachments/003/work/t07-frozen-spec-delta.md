@@ -1,0 +1,20 @@
+# PLAN-003 r1 — frozen proposed SD-01
+
+Target: auto-lang/docs/specs/auto-graphics/gallery-textured-models.md (add).
+Indexes: auto-graphics/overview.md, auto-graphics/plans.md, goals.md GOAL-008 and derived ledger. Engine Specs only linked, never broadened.
+
+Gallery G10a delivers one g10/textures entry, scene/6, external public v1 Auto translation/visibility and static GLB material UV. Inventory11 items/19 registered entries; G10b animation/facing, G12, first12 items and full AG remain pending. JSON/HTML retain this staged distinction.
+
+Fixed consumer is auto-ui PLAN-005 delivery351919c76b4ef1d940fc7b8120254e321c41cba2, SDK7b987ca8/681files/17local packages,479closure packages/29local edges, unchanged workspace lock blobs47176cc…/bc7287b…,1456source identity1e0aa531dd3ee2c966c4155059d4edd7858f495cc549bc3703879dc6c8f5efbb, independent Windows x64 runner844181264efe57684ede24e0eefc9b78cf5401922720be9179e0725c19e6dd4c.
+
+Kenney3fa8a04 unchanged platform/coin/flag/common colormap plus complete README assetCC0/codeMIT statements and per-SHA original source/blob/length/edge licenses. CC0 deterministic glTF2/opaque8×8 PNG recipe supplies six-panel UV fixture and alternate PNG. Seven raw identities including alternate sum63163bytes (<1MiB); ordinary active six identities62884bytes. Real Host union CPU1089221/GPU1094312bytes, including shared image; renderer/target memory is separately reported, not confused with asset budgets. Current/history/pending raw<=8/32MiB and CPU/GPU<=64MiB inherited from005.
+
+PNG dependencies are model closure edges, independent of sprite/frame manifests. Original roots, ordered URI/SHA/length/dimensions and closure hash bound; same root/different PNG distinct identity and shared GPU store produces distinct pixels. No resource/metadata escapes, missing/changed resources/licenses/sources/locks or incomplete/duplicate/zero/extra oracles accepted as Ready. Old10 examples/four locks/acceptance remain byte-identical.
+
+Nine real Auto/GPU oracles cover originals/change-image sensitivity;24independent CPU/GPU ROI on six meshes (maximumerror1/tolerance2); KHR removal/frozenUV/noTexture controls; clamp/repeat and nearest/linear differences; real double-sided backface/cull control/depth order and near-removal; main/alt/frozenAuto same-tick sensitivity; Pause/Step/Stop/fresh Run; same-root closures/sharedGPU; prepare failures before/after assets keep full frame/pixels then recover; genuine Save/close/move/reopen/Run and bad cached PNG refusal/repair.
+
+Single-item ZIP contains filtered catalog, normal launcher, selected lock, complete resource closure, source recipe/original notices/licenses and small acceptance. Exact byte manifest checks precede extraction; isolated A→B each actually load/render/Run/save/close/reopen;11PNG/missing/license/edge/escape/source/lock/oracle controls refuse then exact repair supports Run. Harness is test-side, engine is separately provided and fixed; --only g10 needs only G10a runner/consumer and refuses missingrunner. Tested windowlessly on Windows x64; no OS input automation/human UI claim. No engine/SDK/language/productionUI changes, PBR/mipmaps/transparent3D/animation/runtimeUV API/game/sound/HUD/remote publishing.
+
+AC01..05 map to work T01..06; AC06 review and AC07..08 merge pending until actual receipts. Canonical provenance and delivery Git SHA must be filled by merge from final pass.
+
+Repair R1 clarification: the normal sixth GLB panel overlaps repeat/backface panels at node translation [4.0,1.7,0.35]. Normal Storage/Host camera projection independently identifies four pixels where it is nearest to panel2; removing the near node changes these pixels, while reversed node draw order preserves them. Accepted tick2 hides the flag with coin x reset; tick3 restores its tick1 pixels, including relocated reopen. Missing visibility-write source mutation must now fail the runtime oracle. Per-item checks depend on selected IDs, regardless of unused old ZIP presence. No scope/acceptance/engine-budget change.
