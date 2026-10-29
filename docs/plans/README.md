@@ -2,7 +2,7 @@
 
 本仓独立编号从001开始；本地下一号见`.next-id`。跨仓身份写作`ag-examples/PLAN-NNN`。
 
-目前尚无本地新序列计划；下一份为001，再后为002、003…。
+本仓首份计划为[001：Gallery G11](001-autographics-gallery-runtime-objects.md)，drafting r1，硬等[auto-ui/002](../../../auto-ui/docs/plans/002-autographics-trigger-events-and-round-restart.md)实际交付后实施；下一份新号为002。
 
 ## 外仓历史
 
@@ -15,6 +15,6 @@
 
 - 活动合同/进度/复审与归档在本仓主检出`docs/plans/`；本地归档目录为`archive/`。
 - 取号只扫描本仓活动/归档的本地Plan；排除`legacy/`、附件和指引。独占核`.next-id`与本地最大号后创建，不覆盖。
-- 跨仓计划由主责任仓持一份合同；引擎主责的auto-ui/PLAN-002同时含G11接线，不在本仓复制第二份状态机。
+- 引擎与内容分别立合同：auto-ui/002只做引擎，ag-examples/001只做G11。下游固定消费上游实际交付，不复制状态机、不形成循环依赖。
 - 四阶段new/work/独立review/merge沿用；源码实施在唯一worktree，同树顺序复审，禁止链接、清理先guard。
-- 本次只有编号/文档归属更正，没有新内容开发或运行测试。
+- 本轮仅创建/拆分计划与引用，未建实现树/制作内容/运行测试。完整分母映射见[拆分契约](attachments/001/planning/split-contract.md)。

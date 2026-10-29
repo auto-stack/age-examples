@@ -1,0 +1,155 @@
+---
+plan_id: PLAN-001
+status: drafting
+feature_name: AutoGraphics Gallery G11对象触发与新局示例
+author: [Codex]
+created_at: 2026-10-29
+updated_at: 2026-10-29
+plan_revision: 1
+supersedes_spec_components: []
+new_spec_components:
+  - docs/specs/auto-graphics/gallery-runtime-objects.md
+touched_goals: [GOAL-008]
+affects: [ag-examples]
+depends_on: [auto-ui/PLAN-002]
+current_step: 0
+total_steps: 10
+---
+
+# [PLAN-001] AutoGraphics Gallery G11对象触发与新局示例
+
+## 0. 变更摘要
+
+从[auto-ui/002](../../../auto-ui/docs/plans/002-autographics-trigger-events-and-round-restart.md)原混合合同中独立承接G11：两个必需子入口g11/2d、g11/3d、公开Auto项目/说明、目录/按项锁、验收适配与完整单项离线包。本计划硬等auto-ui/002**实际交付并合入**后才冻结实施基线，独立复审/合入，不消费开发tip或候选review提交。
+
+## 1. 目标
+
+- 两维真实Auto项目展示对象创建/销毁、新代次、有限触发/一次收集、危险/终点与新局复原；普通用户只用公共CLI/Run及键鼠操作。
+- 三个独立物品各首次触碰计1并真销毁；重复stay不加分，同tick三物品各一次；旧实例/旧事件不可影响同槽新代或新Run。
+- 接入现有目录成为9个逻辑项/16个必需子入口，旧G01..08的锁/源码/acceptance保持；G11只消费固定新版本，不宣称G09/G10或首12项已齐。
+- 一个G11完整ZIP含两维，离线A→B可运行/保存/重开，坏源/坏锁/缺件拒绝、修复后同入口可用。
+
+非目标：引擎API/SDK/renderer/Play改动、上游新局/事件实现、完整G2/G3关卡、纹理/精灵/模型动画/朝向/声音/HUD、新平台/浏览器在线运行、远端发布/网站部署、重写旧八项。引擎缺口带证据反馈上游，不在内容仓写专用Rust游戏业务或复制一套引擎。
+
+## 2. 架构方案
+
+ag-examples仅持有Auto/scene项目、小资源、README/目录元数据、通用工具接线及验收适配；auto-ui持引擎。正常launch只传已验证的公共CLI参数，不调用probe/private接口，不包含碰撞/触发/新局业务算法。验收可用独立几何/状态oracle，正常运行始终执行真实Auto。
+
+按项锁贯穿validate/launch/package/catalog/acceptance，G11新增一个指向auto-ui/002实际交付的锁。旧根861锁和plan875锁不改，不把新runner替进旧记录。样例复用上游最小夹具可以，但仓外路径/绑定/资源/包/内容必须新验，上游测试绿不能直接将G11标Ready。
+
+## 3. 技术栈
+
+现有`tools/gallery.py`、`tools/verify_packages.py`、`tools/verify_gyb.py`、`tests/test_gallery.py`、`catalog/index.json`、`examples/g08-runtime-cameras/example.json`与`engine-locks/plan875.json`。新路径拟为`examples/g11-runtime-objects/{2d,3d}/`、同项README/example.json、`engine-locks/auto-ui-002.json`、`checks/g11/gallery_runtime.rs`和`tools/verify_g11.py`；后两者只用于验收，沿既有公开Storage/SourceSnapshot/Host/Play→capture模式，非用户启动依赖。
+
+API selector/参数/报告字段必须取自auto-ui/002实际交付合同；本稿不假造将来已可用命令。新锁/脚本名称T-02可等价冻结，入口/README/测试须一致。无新引擎依赖或生产GUI。
+
+## 4. 需求分析与背景调查
+
+授权：用户2026-10-29明确要求“auto-ui/002只做引擎，G11另建ag-examples/001，依赖002实际交付；修改计划和引用，暂不实施”。本轮只分配本仓001/起草合同与引用，不建树/编译/运行OS/GPU/素材制作/agent/远端操作。原内容验收不是删除或延后到无owner候选，全部由本计划认领，见[拆分映射](attachments/001/planning/split-contract.md)。
+
+知识输入：[AG现状](../../../auto-lang/docs/specs/auto-graphics/overview.md)、[基础Gallery](../../../auto-lang/docs/specs/auto-graphics/gallery-basic-six.md)、[GY-B](../../../auto-lang/docs/specs/auto-graphics/gallery-character-and-cameras.md)、[Gallery矩阵](../../../auto-lang/docs/design/autographics/m2-gallery-and-capability-matrix.md)、[游戏分母](../../../auto-lang/docs/design/autographics/m2-game-sample-matrix.md)及上游002/001合同；目前既有canonical Specs在auto-lang，SD目标路径暂以该知识仓为根，本轮不迁移或修改其正文。
+
+当前ag-examples HEAD=`668f8964397641a6d839080bdd35ba3bbc2fd12c`（内容交付c36c412后仅计划管理调整），规划时clean。目录8项14入口、两种锁；已核gallery.py按项lock_for_example、VALID_APIS九个现有selector及严格源绑定。verify_packages.py仍硬编码g01..g08与两个runner；verify_gyb.py只识别g07/g08。G11需要显式新入口/新锁路由，不能把它默认为861/875或用旧报告通过。
+
+当前auto-ui源码交付仍879的4adf2d03；auto-ui/001在途，auto-ui/002未交付。执行输入必须是未来002的实际交付SHA、公共签名/profile/CLI、SDK快照/两锁/identity/构建配置与受检消费包；不预填未来SHA、runner或接口价格。旧SDK pin7b987ca8/681快照/PE32MiB+worker16MiB仅为当前保持面，实施须按002实际收据核实，不能借“最新SDK”替换。
+
+## 5. 详细设计
+
+### 5.1 硬前置与唯一内容树
+
+**T-01之前必须已有auto-ui/002实际delivery收据**：独立review与merge-owned门完成、引擎合入auto-ui/master且有确切SHA/公开接口/支持边界/消费说明。work完成、review pass、分支存在或候选包不满足；不得用G11反向要求002先等待本计划。新计划创建不代表前置已满足。
+
+未来唯一树`D:/autostack/.wt/ag-001/ag-examples`，分支`codex/plan-001-dev`，从实施时核实的ag-examples已提交master建树，记录与668f896差异/owner。主检出只本Plan簿记，同树顺序work/独立review/merge，无链接，清理先guard。本Plan不创建可写auto-ui引擎树。
+
+只读引擎消费包置`D:/autostack/plan-artifacts/ag-examples/plan-001/consumer-package/`，从002交付对象/其受检snapshot导出，独立target/SDK准备/报告；不读取上游WIP、生产者target、SDK绝对路径或其他计划准备目录。T-02先冻结`attachments/001/work/gallery-g11-contract.md`：两入口/源与资源hash/实际CLI/profile/锁schema/runner/限时/oracle/包布局/旧项复用清单，整路径不可行回new，不修改引擎。
+
+### 5.2 固定引擎、公开启动与保持面
+
+新锁记录auto-ui repo/完整交付commit、公开profile、SDK内容锁/两workspace锁、受控构建配置/消费identity与实际runner SHA。生成/冷准备/`verify_source`/锁定离线构建按002交付入口执行；registry缓存明确声明。自己的重建exe若与上游测量exe不同，绑定本次实际SHA并重验受影响面，不能抄旧hash。
+
+正常入口沿既有`gallery.py launch g11/2d|g11/3d --engine <正确runner>`，只组装公共`--open/--behavior/--behavior-api`等实际可用参数。source/scene与selector精确匹配；用户显式Run，README解释操作/状态/支持拒绝/重开，不使用私有Host或OS probe实现普通玩法。验收适配仅用公开API，不复制引擎源码进入内容仓。
+
+validate/launch/catalog/package/acceptance必须选同一G11锁；错误861/875 runner、未知profile、锁/源/资源漂移、重复/漏入口、绝对/逃逸/链接路径、旧report/partial/0selected/空必需oracle均拒绝。Ready绑定实际两子入口的完整源/场景/配置/资源/runner/receipt，源码改变后旧记录失效。旧G01..08锁与记录逐字节保持；共同工具扩展保留旧参数/路由兼容，只做必要新API白名单/选择/打包支持。
+
+### 5.3 两维内容分母
+
+| 子入口 | 真实Auto内容 | 必需可观察结果 |
+|---|---|---|
+| g11/2d | 公开2D角色/相机、有限实例物品、三物品收集、危险/终点/重开试验场 | 真创建/销毁与新代，enter/stay/exit可区分、stay不重复计数、同tick三物品各+1；未集齐终点不胜利，危险/越界失败，胜负后Enter恢复计数0/三新实例/角色相机初值 |
+| g11/3d | 同机制3D场景与相机相对输入、半径触发区域 | 同样验证身份/触发/新局分母，并有实际3D内容/投影可辨识变化；旧Run事件或旧handle不能操作同槽新代 |
+
+默认半径0.5；几何遵循002实际圆/球-vs-AABB及闭接触合同，不静默用包围盒替圆/球。一个对照放置在圆/球AABB角内但形状外，必须不触发；两参与者同tick移动后按本步位置检测。参数/布局/输入对照应实际改变Auto轨迹/触发次数，不能只改expected。实例隐藏仍alive、销毁后资格撤销要有不同观测，不把显隐当销毁。
+
+两维使用现有合法小占位形状/资源，用户Auto拥有巡逻/Playing/Won/Failed/计数/Enter请求；真实显示物品存在/消失、新局重新出现。无纹理/动画/声音/HUD承诺，不拿最终游戏素材或Rust专用业务绕过引擎。场景/槽/触发对/credits/源/时间预算严格在002交付包络内，T-02冻结本样例实际负载；不足反馈上游，不抬限/删任一维或同tick三物品。
+
+### 5.4 内容验收与离线闭环
+
+复用880已证明的**公开loader→真实Auto→Host发布→无窗口GPU capture**路径；新checks/g11只读实际G11项目文件，消费本Plan固定包，用独立几何/状态/图像oracle。正常启动不依赖它。原GY-B harness/报告只可复用机制或未变边界，不能拿原32 oracle绿替代G11新运行。新工具拟`verify_g11.py --engine-root <dir> --runner-sha <sha> --examples-root <root> --out <dir> [--check-only]`，T-02冻结后T-04建立；参数和退出/partial定义一致。
+
+输入/源码/配置真实负控至少覆盖冻结物体或输入不动、重复stay被错误算enter、重开不复原、旧Run事件被当新事件；不需要为此改引擎，可用复制项目/可控源变体和真实输入重放让同一内容门判红，还原正例绿。无法安全变异的底层事件传输机制由002已交付反例复用，边界单列，不伪造fresh结果。
+
+G11单项ZIP含两维、Auto/scene/资源/README/许可/选中锁/过滤目录/通用工具与小型验收索引，固定引擎单独取得。独立包无需旧八项/root861锁即可解析并选对新锁。资源实体化，禁止仓外引用/缓存/链接；单文件遵守5MB门，实测源码/资源/引擎/ZIP大小，原始大日志/截图不入库。
+
+显式准备独立引擎包+G11 ZIP→解到新目录A→validate/实际Auto+无窗口内容/保存→搬B→重开与状态/源/资源一致。全程不访问生产者工作目录或网络；错源/hash/锁/缺件拒绝且无越界写入/错误引擎启动，修复后同入口成功。现有verify_packages的硬编码列表/runner选择须最小扩展或提供专用G11入口，不能漏选G11却0selected绿，也不强制重跑全部旧窗口验收。
+
+### 规范增量
+
+| delta_id | add/modify/retire | docs/specs/... target | before/after rule | rationale | acceptance IDs |
+|---|---|---|---|---|---|
+| SD-01 | add | docs/specs/auto-graphics/gallery-runtime-objects.md | G11候选→两维公开实例/触发/新局、固定002、单项包/证据层次与限制 | 独立内容知识 | AC-01..05 |
+
+该项承接原auto-ui/002 r3 SD-03；不修改runtime-triggers/Play引擎规范。新增知识按既有auto-lang canonical体系沉淀/索引，Plan/进度/复审/归档唯一在ag-examples；本轮不批量迁知识。
+
+## 6. 测试设计
+
+work自查→同一内容树独立最终review→merge冻结受影响门，未指定模型/agent。变更相关∩约1/10可复现抽样，seed/全集/样本记录；两个新入口及必需直接正反例均须闭合，不靠随机漏掉新分母。全量AG/旧Gallery留里程碑；OS输入/置顶/抢焦点自动化继续暂停，不自动运行window-helper/probe；只控制自启进程，超时/无报告/提前退出必失败。
+
+| Case | AC/不变量 | 实际入口/代表输入 | 可区分oracle | work任务/边界 |
+|---|---|---|---|---|
+| V-01 | AC-01/02 版本/工具 | 002真实交付包+G11锁，错861/875 runner/旧源码/坏profile/漏入口/空oracle | 所有消费者同锁；坏身份/partial/0selected拒绝，正例恢复；旧八项锁/hash保持 | T-02/03；只消费交付 |
+| V-02 | AC-03 生命周期/触发 | 两维实际源→公开Auto/Host，隐藏/销毁/同槽新生、三币同时、角外/切线、双物体当步移动 | 真实注册与画面一致，3个ID各+1、stay不重发、旧代不操作新代；独立几何对照分辨球/盒 | T-04；有限离散触发 |
+| V-03 | AC-04 新局/实际内容 | 未集齐终点、危险/越界、Won/Failed Enter、held Enter、旧Run/token、暂停/Step/Stop | 实际状态/物品/角色/camera同新Run复原，计数0且3新代；旧输入/事件无效；冻结reset/错误源对照红 | T-04；非完整游戏/无OS重测 |
+| V-04 | AC-02/05 目录/兼容 | catalog/validate/launch/package与新旧锁路由、源变更 | 9项16入口且G09/G10未交付；新源漂移使Ready失效；旧项兼容与未变证据复用有据 | T-03/05；非统一最终发行 |
+| V-05 | AC-05 包与恢复 | G11两维完整ZIP、独立引擎、离线A→B、坏源/资源/锁/缺件/修复 | 无生产者依赖也能实际运行/保存/重开，错误受控拒绝与修复成功，不仅比较静态hash | T-05/06；两维不漏 |
+
+基础工具已有：`python -m unittest discover -s tests -p test_gallery.py`、`python tools/gallery.py validate --all`及list/catalog/launch/package；T-02冻结新selector、check/包验收命令与非零选择数。T-04只在独立consumer/验收适配运行定向Rust测试，不构建或修改引擎生产源码。新runner构建遵守上游锁/SDK/栈；引擎/语言/默认UI零源码改动，不跑根cargo t/tf/tv/tu/docs_gen或全AG。
+
+原始日志/像素/探针本地`D:/autostack/plan-artifacts/ag-examples/plan-001/`，attachments只md契约/摘要，记录完整命令/exit/关键数字/路径/hash。Ready索引需小型、完整可验证，不能把大量原始证据改扩展名入库。复用需代码/依赖/配置/输入未变证明；明确fresh仓外结果与上游OS/底层未变证据层次，不宣称跨端。
+
+## 7. 验收标准
+
+| ID | owner_stage | 可观察通过条件 |
+|---|---|---|
+| AC-01 | work | 002实际交付SHA/API/包/SDK/runner与本仓唯一树核实，无引擎写入 |
+| AC-02 | work | 锁/元数据/公开启动与验收源绑定冻结，V-01正反成立、旧八项保持 |
+| AC-03 | work | G11两维真实生命周期/几何/一次收集/旧代拒绝与内容敏感性，V-02 |
+| AC-04 | work | 两维危险/未集齐/胜负后新局、实际状态和内容/旧Run隔离，V-03 |
+| AC-05 | work | 目录9项16入口、G11单包两维、独立离线A→B坏包拒绝/修复与兼容，V-04/05 |
+| AC-06 | review | 同内容树独立核两入口/AC/V/SD/来源/包/公开路径/遗漏与工具健康，merge门pending |
+| AC-07 | merge | 冻结内容提交/002固定输入、受影响抽样/新必需对照与复用审计通过 |
+| AC-08 | merge | 本地ag-examples落地、本Plan/复审/归档、既有知识索引与guard清理实绩 |
+
+## 8. 执行步骤
+
+| ID | owner_stage | 依赖 | 实际位置/操作与产出 | AC | 状态 |
+|---|---|---|---|---|---|
+| T-01 | work | auto-ui/002实际交付且用户启动 | 核delivery/准确SHA/API/SDK/消费说明、内容owner/base，建唯一ag-001树 | AC-01 | [ ] |
+| T-02 | work | T-01 | gallery-g11-contract先冻结两入口/锁/CLI/runner/源资源/oracle/包布局，仓外整路径先验；缺口回new | AC-01/02 | [ ] |
+| T-03 | work | T-02通过 | 目录/按项新锁/新API选择/验收源绑定/打包路由与结构反例V-01/04 | AC-02/05 | [ ] |
+| T-04 | work | T-03 | 两维G11 Auto/scene/README/验收适配、真实Auto+无窗口GPU及负控V-02/03 | AC-03/04 | [ ] |
+| T-05 | work | T-04 | 两维单包离线A→B/坏包修复、旧项定向兼容与V-05 | AC-05 | [ ] |
+| T-06 | work | T-05 | 内容/工具提交、两入口Ready来源审计、SD草案/命令与证据摘要 | AC-01..05 | [ ] |
+| T-07 | review | T-06 | 同树独立最终review，仅绑定内容commit与固定002输入；merge门pending | AC-06 | [ ] |
+| T-08 | merge | T-07 pass | 冻结门/复用审计后仅ag-examples/master合入，不改上游引擎 | AC-07/08 | [ ] |
+| T-09 | merge | T-08 | 本仓Plan/复审/归档，既有知识按SD同步Spec/ledger/索引 | AC-08 | [ ] |
+| T-10 | merge | T-09 | wt-guard clean后清本树/分支/空组，保必要本地产物收据 | AC-08 | [ ] |
+
+## 9. 复审记录
+
+2026-10-29 new r1：`stage: new | plan_id: ag-examples/PLAN-001 | plan_revision: 1 | outcome: blocked | next: 等auto-ui/PLAN-002实际交付后再启动work T-01/T-02`。用户明确批准拆分；G11原工程/目录/锁/包/旧项兼容与内容SD全部有本计划owner，未删分母。002功能work/review完成或候选commit不算前置满足；依赖图无反向边。本轮仅取号/文档，无树/源/构建/测试/OS/GPU/agent/发布，全部任务未执行。
+
+2026-10-29 文档预检：本Plan 0..10节、8个AC/5个V/10个当前T及stage映射完整，所有步骤未勾；本批管理/路线文档184个本地链接可解析。依赖无反向边，原002几何/事件/新局规则逐字保留，001原AC/V/T与进度字段未改。此为合同结构/拆分完整性检查，不是实现验收或独立final review。
+
+## 10. 待澄清事项
+
+无新增产品决策，用户明确要求暂不实施。实际profile/CLI/计费/包身份须等002交付，T-01不能先用旧875或开发tip填空。若固定引擎不支持必需内容，保留反例回new/反馈上游，不在此修引擎、不省两维/一次收集/旧代/新局/离线包。仅本地交付，无远端/平台推广授权。
