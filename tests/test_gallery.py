@@ -1091,5 +1091,27 @@ class TexturedModelsRoutingTest(unittest.TestCase):
         self.assertNotEqual(p.returncode,0)
         self.assertIn(b'engine-g10a',p.stderr)
 
+    def test_selected_only_routing_ignores_unselected_archives(self):
+        from unittest import mock
+        import verify_g10a_packages
+        for archives in [('g09',),('g11',),('g09','g11')]:
+            with self.subTest(archives=archives):
+                isolated=self.root/('routing-'+ '-'.join(archives))
+                isolated.mkdir()
+                for gid in archives:(isolated/(gid+'.zip')).write_bytes(b'unselected sentinel')
+                with mock.patch.object(sys,'argv',['verify_packages.py','--only','g10']):
+                    spec=importlib.util.spec_from_file_location('g10_route',TOOLS/'verify_packages.py')
+                    route=importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(route)
+                route.OUT=isolated
+                with mock.patch.object(verify_g10a_packages,'verify',return_value=0)as selected:
+                    self.assertEqual(route.main(),0)
+                    selected.assert_called_once()
+                for required in ['g09','g11','g10,g09','g10,g11']:
+                    route._args.only=required
+                    with mock.patch.object(verify_g10a_packages,'verify',return_value=0):
+                        self.assertNotEqual(route.main(),0)
+
+
 if __name__ == "__main__":
     unittest.main()

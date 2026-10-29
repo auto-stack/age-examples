@@ -194,23 +194,23 @@ def main():
         if not ENGINE_G09.is_file():
             print(f"engine-g09 missing: {ENGINE_G09}", file=sys.stderr)
             return 2
-    if (OUT / "g11.zip").is_file() and ENGINE_G11 is None:
-        print("refusing: out/g11.zip exists but --engine-g11 was not supplied "
+    if "g11" in selected and ENGINE_G11 is None:
+        print("refusing: g11 selected but --engine-g11 was not supplied "
               "(g11 must not be skipped silently)", file=sys.stderr)
         return 2
-    if (OUT / "g09.zip").is_file() and ENGINE_G09 is None:
-        print("refusing: out/g09.zip exists but --engine-g09 was not supplied "
+    if "g09" in selected and ENGINE_G09 is None:
+        print("refusing: g09 selected but --engine-g09 was not supplied "
               "(g09 must not be skipped silently)", file=sys.stderr)
         return 2
 
-    if "g09" in selected or (OUT / "g09.zip").is_file():
+    if "g09" in selected:
         if ENGINE_G09 is None:
             print("refusing: --engine-g09 was not supplied for G09 runtime verification", file=sys.stderr)
             return 2
         if ENGINE_G09_ROOT is None or not ENGINE_G09_ROOT.is_dir():
             print("refusing: --engine-g09-root must name the fixed PLAN-004 consumer workspaces", file=sys.stderr)
             return 2
-    if any(gid not in ("g09", "g10") for gid in selected) and ENGINE is None:
+    if any(gid not in ("g09", "g10", "g11") for gid in selected) and ENGINE is None:
         print("refusing: an 861 engine positional argument is required for selected non-G09 items", file=sys.stderr)
         return 2
 

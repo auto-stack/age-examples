@@ -148,6 +148,169 @@ fn ref_pixel(x: u32, y: u32, i: usize) -> [u8; 3] {
     })
 }
 
+fn rgba(bytes: &[u8]) -> (u32, u32, Vec<u8>) {
+    let mut r = png::Decoder::new(std::io::Cursor::new(bytes))
+        .read_info()
+        .unwrap();
+    let mut b = vec![0; r.output_buffer_size()];
+    let i = r.next_frame(&mut b).unwrap();
+    assert_eq!(i.color_type, png::ColorType::Rgba);
+    b.truncate(i.buffer_size());
+    (i.width, i.height, b)
+}
+fn public_depth() -> Value {
+    let project = item().join("textures");
+    let mut h = load(&project.join("scene.agscene"));
+    h.frame(None).unwrap();
+    let (_, png, w, height) = h.rt.capture(h.three, "public-depth").unwrap();
+    fs::write(out().join("public-depth.png"), &png).unwrap();
+    let (_, _, pixels) = rgba(&png);
+    let vp = match h.rt.content(h.three).unwrap() {
+        agp::host::surface_runtime::SurfaceContent::Scene3d(c) => c.view_proj,
+        _ => unreachable!(),
+    };
+    let object = &h.editor.document.objects[3];
+    let a = &h.editor.assets[&h.editor.document.assets[3].key()];
+    let model = Mat4::from_translation(Vec3::from(object.translation))
+        * Mat4::from_scale(Vec3::from(object.scale));
+    let projected: Vec<Vec<[f32; 3]>> = a
+        .model
+        .meshes
+        .iter()
+        .map(|m| {
+            m.positions
+                .iter()
+                .map(|p| {
+                    let c = vp * model * Vec3::from(*p).extend(1.);
+                    [
+                        (c.x / c.w * 0.5 + 0.5) * w as f32,
+                        (0.5 - c.y / c.w * 0.5) * height as f32,
+                        c.z / c.w,
+                    ]
+                })
+                .collect()
+        })
+        .collect();
+    let cross = |a: [f32; 2], b: [f32; 2]| a[0] * b[1] - a[1] * b[0];
+    let mut rois: Vec<(u32, u32)> = vec![];
+    for y in 0..height {
+        for x in 0..w {
+            let p = [x as f32 + 0.5, y as f32 + 0.5];
+            let mut hits = vec![];
+            for (i, m) in a.model.meshes.iter().enumerate() {
+                for tri in m.indices.chunks_exact(3) {
+                    let (a, b, c) = (
+                        projected[i][tri[0] as usize],
+                        projected[i][tri[1] as usize],
+                        projected[i][tri[2] as usize],
+                    );
+                    let area = cross([b[0] - a[0], b[1] - a[1]], [c[0] - a[0], c[1] - a[1]]);
+                    if area.abs() < 1e-5 {
+                        continue;
+                    }
+                    let u = cross([b[0] - p[0], b[1] - p[1]], [c[0] - p[0], c[1] - p[1]]) / area;
+                    let v = cross([c[0] - p[0], c[1] - p[1]], [a[0] - p[0], a[1] - p[1]]) / area;
+                    let z = 1. - u - v;
+                    if u > 0.08 && v > 0.08 && z > 0.08 {
+                        hits.push((i, u * a[2] + v * b[2] + z * c[2]));
+                        break;
+                    }
+                }
+            }
+            hits.sort_by(|a, b| a.1.total_cmp(&b.1));
+            if hits.len() >= 2
+                && hits[0].0 == 5
+                && hits[1].0 == 2
+                && rois
+                    .iter()
+                    .all(|&(u, v)| (u as i32 - x as i32).abs() + (v as i32 - y as i32).abs() > 8)
+            {
+                rois.push((x, y));
+            }
+        }
+    }
+    assert!(rois.len()>=4,"normal public project must have four interior pixels where panel5 is in front of panel2: {rois:?}");
+    rois.truncate(4);
+    let source = fs::read(project.join(format!("assets/{}.glb", a.identity.sha256))).unwrap();
+    let n = u32::from_le_bytes(source[12..16].try_into().unwrap()) as usize;
+    let original: Value = serde_json::from_slice(&source[20..20 + n]).unwrap();
+    let bin = &source[28 + n..];
+    for mode in ["near-removed", "draw-reordered"] {
+        let dest = out().join(mode);
+        copy(&project, &dest);
+        let mut j = original.clone();
+        if mode == "near-removed" {
+            j["nodes"][5].as_object_mut().unwrap().remove("mesh");
+        } else {
+            j["scenes"][0]["nodes"] = json!([5, 0, 1, 2, 3, 4]);
+        }
+        let mut jb = serde_json::to_vec(&j).unwrap();
+        while jb.len() % 4 != 0 {
+            jb.push(b' ');
+        }
+        let mut raw = b"glTF".to_vec();
+        raw.extend(2u32.to_le_bytes());
+        raw.extend(((28 + jb.len() + bin.len()) as u32).to_le_bytes());
+        raw.extend((jb.len() as u32).to_le_bytes());
+        raw.extend(b"JSON");
+        raw.extend(jb);
+        raw.extend((bin.len() as u32).to_le_bytes());
+        raw.extend([66, 73, 78, 0]);
+        raw.extend(bin);
+        let sha = agp::renderer::capture::sha256_hex(&raw);
+        let mut doc = h.editor.document.clone();
+        let mut asset = doc.assets[3].clone();
+        asset.sha256 = sha.clone();
+        asset.byte_length = raw.len();
+        let closure = asset.closure.as_mut().unwrap();
+        closure.id = agp::renderer::capture::sha256_hex(
+            &serde_json::to_vec(&("autographics.textured/1", &sha, raw.len(), &closure.images))
+                .unwrap(),
+        );
+        doc.objects[3].resource = Some(asset.key());
+        doc.assets[3] = asset;
+        fs::remove_file(dest.join(format!("assets/{}.glb", a.identity.sha256))).unwrap();
+        fs::write(dest.join(format!("assets/{sha}.glb")), raw).unwrap();
+        fs::write(
+            dest.join("scene.agscene"),
+            serde_json::to_vec(&doc).unwrap(),
+        )
+        .unwrap();
+        let mut control = load(&dest.join("scene.agscene"));
+        control.frame(None).unwrap();
+        let control_vp = match control.rt.content(control.three).unwrap() {
+            agp::host::surface_runtime::SurfaceContent::Scene3d(c) => c.view_proj,
+            _ => unreachable!(),
+        };
+        assert_eq!(
+            control_vp, vp,
+            "depth controls must share the public camera and pixel coordinates"
+        );
+        let (_, png, cw, ch) = control.rt.capture(control.three, mode).unwrap();
+        assert_eq!((w, height), (cw, ch));
+        fs::write(out().join(format!("public-depth-{mode}.png")), &png).unwrap();
+        let (_, _, other) = rgba(&png);
+        for &(x, y) in &rois {
+            let at = ((y * w + x) * 4) as usize;
+            let error = (0..3)
+                .map(|k| pixels[at + k].abs_diff(other[at + k]))
+                .max()
+                .unwrap();
+            if mode == "near-removed" {
+                assert!(
+                    error > 10,
+                    "removing near face must reveal distinct far texel at {x},{y}; error{error}"
+                );
+            } else {
+                assert!(
+                    error <= 2,
+                    "normal-project depth must survive reversed draw order {x},{y}; error{error}"
+                );
+            }
+        }
+    }
+    json!({"normal_project_overlap_rois":rois,"cpu_projected_nearest_mesh":5,"far_mesh":2,"near_removed_rejected":true,"reordered_nodes_preserve_pixels":true})
+}
 fn numerical(rows: &mut Vec<Value>) {
     let h = load(&item().join("textures/scene.agscene"));
     let a = &h.editor.assets[&h.editor.document.assets[3].key()];
@@ -167,11 +330,15 @@ fn numerical(rows: &mut Vec<Value>) {
             shadow_vp: Mat4::IDENTITY,
             shadow_bias: 0.0005,
         };
-        let vp = Mat4::from_translation(Vec3::new(
-            -((i % 3) as f32) * 2.4,
-            -((i / 3) as f32) * 2.4,
-            0.,
-        ));
+        let vp = if i == 5 {
+            Mat4::from_translation(Vec3::new(-4.0, -1.7, -0.35))
+        } else {
+            Mat4::from_translation(Vec3::new(
+                -((i % 3) as f32) * 2.4,
+                -((i / 3) as f32) * 2.4,
+                0.,
+            ))
+        };
         let inst = MeshInstance {
             mesh: (m.source_sha256.clone(), m.meshes[i].name.clone()),
             model: Mat4::IDENTITY,
@@ -318,7 +485,7 @@ fn numerical(rows: &mut Vec<Value>) {
     row(
         rows,
         "double_sided_and_depth",
-        json!({"backface_cpu_roi":4,"culling_control_refused":true,"depth_order_independent":true,"near_removed_differs":true}),
+        json!({"public_project_depth":public_depth(),"backface_cpu_roi":4,"culling_control_refused":true,"depth_order_independent":true,"near_removed_differs":true}),
     );
 }
 fn original_and_closure(rows: &mut Vec<Value>) {
@@ -448,6 +615,20 @@ fn lifecycle(rows: &mut Vec<Value>) {
         .nodes
         .clone();
     assert_ne!(tick0, tick1);
+    step(&mut h);
+    let tick2 = hash(&mut h, "main-tick2-hidden");
+    assert!(!h.play.as_ref().unwrap().last.as_ref().unwrap().nodes[&3].visible);
+    assert_eq!(
+        h.play.as_ref().unwrap().last.as_ref().unwrap().nodes[&2].translation[0],
+        0.
+    );
+    assert_ne!(
+        tick2, tick0,
+        "coin returned to its initial x; only missing flag distinguishes tick2"
+    );
+    step(&mut h);
+    assert!(h.play.as_ref().unwrap().last.as_ref().unwrap().nodes[&3].visible);
+    assert_eq!(hash(&mut h, "main-tick3-visible"), tick1);
     h.stop_play();
     assert_eq!(h.editor.isolation_identity(), edit);
     assert_eq!(hash(&mut h, "stopped"), editing);
@@ -487,10 +668,30 @@ fn lifecycle(rows: &mut Vec<Value>) {
     assert_ne!(hash(&mut freeze, "frozen-tick1"), tick1);
     alt.stop_play();
     freeze.stop_play();
+    let missing = out().join("missing-visibility.at");
+    let source = fs::read_to_string(&main).unwrap();
+    let control = source
+        .lines()
+        .filter(|line| !line.contains("ag_set_visible"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert_ne!(source, control);
+    fs::write(&missing, control).unwrap();
+    let mut omitted = load(&scene);
+    start(&mut omitted, &missing);
+    step(&mut omitted);
+    step(&mut omitted);
+    assert!(omitted.play.as_ref().unwrap().last.as_ref().unwrap().nodes[&3].visible);
+    assert_ne!(
+        hash(&mut omitted, "missing-visibility-tick2"),
+        tick2,
+        "missing visibility write must fail accepted hidden-state oracle"
+    );
+    omitted.stop_play();
     row(
         rows,
         "auto_main_alt_and_frozen_control",
-        json!({"same_tick":1,"main_alt_pose_pixels_differ":true,"frozen_source_distinguished":true}),
+        json!({"same_tick":1,"main_alt_pose_pixels_differ":true,"frozen_source_distinguished":true,"accepted_hidden_tick":2,"restored_visible_tick":3,"missing_visibility_write_rejected":true}),
     );
     for after in [false, true] {
         start(&mut h, &main);
@@ -537,6 +738,12 @@ fn lifecycle(rows: &mut Vec<Value>) {
     start(&mut reopened, &relocated.join("main.at"));
     step(&mut reopened);
     assert_eq!(hash(&mut reopened, "reopened-run"), tick1);
+    step(&mut reopened);
+    assert_eq!(hash(&mut reopened, "reopened-tick2-hidden"), tick2);
+    assert!(!reopened.play.as_ref().unwrap().last.as_ref().unwrap().nodes[&3].visible);
+    step(&mut reopened);
+    assert_eq!(hash(&mut reopened, "reopened-tick3-visible"), tick1);
+    assert!(reopened.play.as_ref().unwrap().last.as_ref().unwrap().nodes[&3].visible);
     reopened.stop_play();
     // Cached Open must still reject a missing/corrupt dependency; exact restoration recovers.
     let img = reopened.editor.document.assets[0]
@@ -560,7 +767,7 @@ fn lifecycle(rows: &mut Vec<Value>) {
     row(
         rows,
         "save_close_reopen_run",
-        json!({"saved_confirmed":true,"closed_moved_reopened":true,"run_pixels_equal":true,"bad_cached_dependency_refused_and_repaired":true}),
+        json!({"saved_confirmed":true,"closed_moved_reopened":true,"run_pixels_equal":true,"reopened_hidden_visible_ticks":[2,3],"bad_cached_dependency_refused_and_repaired":true}),
     );
 }
 #[test]

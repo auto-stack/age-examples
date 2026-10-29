@@ -19,7 +19,7 @@ def glb():
         if i in (1,2,3):tex['extensions']={'KHR_texture_transform':dict(offset=[1.1,.1],rotation=1.5707963267948966,scale=[.7,.6],texCoord=0)}
         materials.append(dict(doubleSided=i==4,pbrMetallicRoughness=dict(baseColorFactor=[.35,.65,.8,1] if i in (1,2,3) else [1,1,1,1],metallicFactor=0,roughnessFactor=1,baseColorTexture=tex)))
         meshes.append(dict(primitives=[dict(attributes=dict(POSITION=0,NORMAL=1,TEXCOORD_0=2),indices=4 if i==4 else 3,material=i)]))
-        nodes.append(dict(mesh=i,translation=[(i%3)*2.4,(i//3)*2.4,0]))
+        nodes.append(dict(mesh=i,translation=[4.0,1.7,0.35] if i==5 else [(i%3)*2.4,(i//3)*2.4,0]))
     j=dict(asset=dict(version='2.0',generator='G10a CC0 deterministic Python recipe/1'),scene=0,scenes=[dict(nodes=list(range(6)))],nodes=nodes,extensionsUsed=['KHR_texture_transform'],buffers=[dict(byteLength=len(b))],bufferViews=[dict(buffer=0,byteOffset=o,byteLength=n)for o,n in [(0,48),(48,48),(96,32),(128,12),(140,12)]],accessors=[dict(bufferView=0,componentType=5126,count=4,type='VEC3',min=[-1,-1,.5],max=[1,1,.5]),dict(bufferView=1,componentType=5126,count=4,type='VEC3'),dict(bufferView=2,componentType=5126,count=4,type='VEC2'),dict(bufferView=3,componentType=5123,count=6,type='SCALAR'),dict(bufferView=4,componentType=5123,count=6,type='SCALAR')],meshes=meshes,materials=materials,images=[dict(uri='asymmetric-checker.png')],textures=textures,samplers=samplers)
     jb=compact(j);jb+=b' '*((-len(jb))%4)
     return b'glTF'+struct.pack('<II',2,28+len(jb)+len(b))+struct.pack('<I',len(jb))+b'JSON'+jb+struct.pack('<I',len(b))+b'BIN\0'+b

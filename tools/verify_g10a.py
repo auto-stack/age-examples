@@ -32,6 +32,7 @@ autographics-auto-driver={{path="{driver.as_posix()}"}}
 agp={{path="{(engine/'autographics-prototype').as_posix()}"}}
 serde_json="1"
 glam="0.34"
+png="0.17"
 [profile.dev]
 debug=0
 ''',encoding='utf-8')

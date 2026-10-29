@@ -58,11 +58,11 @@
   },
   {
    "format": "glb",
-   "sha256": "22bfdc585df2ebc2326a7e87d143cbfa85018b0ac51e4281e56849612fcc2cc9",
-   "byte_length": 3688,
+   "sha256": "f9a8f15627ca0d2060192a429e16dc7145c64a2f2e9315681d42a3f99d99bee3",
+   "byte_length": 3692,
    "name": "uv-material-probe.glb",
    "closure": {
-    "id": "10f1bf49b308ff567a5e1f068bc60e09fa373a4d846c4749289220cfc724569d",
+    "id": "663f848231bb87f7ebe4e05b90f2d8c5651f64ad01a990ebf0dc4c21d0fb7172",
     "images": [
      {
       "source": "uri:asymmetric-checker.png",
@@ -81,5 +81,5 @@
   "byte_length": 279
  },
  "raw_identities": 7,
- "raw_bytes": 63159
+ "raw_bytes": 63163
 }

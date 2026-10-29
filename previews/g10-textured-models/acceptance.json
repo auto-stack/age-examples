@@ -4,11 +4,11 @@
  "license_sources": {
   "licenses/0ba84ff43f0fea0a9f0b080cfa1be54ebda36c8c35174d1ac2553ae6da9f65ae.LICENSE": "e9423b0a895a33c6926a49a4be6224571595e397ba3898bec3723f4e04fcd699",
   "licenses/106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3.LICENSE": "a5936b26f055386c8f1e069f2f81e19220227a7805fa350db75fcf5a1dff5545",
-  "licenses/22bfdc585df2ebc2326a7e87d143cbfa85018b0ac51e4281e56849612fcc2cc9.LICENSE": "fe82e2dd6737e5a9e109cea4357daa8b27c23bd87000f9c82bdf98f6b31bfef0",
   "licenses/6cc329163c9dadf2e531d5095196cc91631823c5b9ddce69f6e2b6690173dc2f.LICENSE": "2c271c33ad95c77bd0f0d7bb65a5284341a741719c7f7e7e1f46ae3e7a0da502",
   "licenses/78c5ed4da30c5a97f0747a54248bc9de05ba1b3fb6b94be527dd48599f5ef44c.LICENSE": "ef4cbf7684d56ac126151e3bada5b89d33444d8390e1d40b12e11d00131c9306",
   "licenses/a3fb8f779a6af1cd75e5a02da77a87546ca8a59f6fe52f79f25179c4a68fd0e5.LICENSE": "e0f3b2875afd5f8f3258f032753c598ef67376cfd25c15bbf4a49b28457af6d5",
-  "licenses/c2d2966858cb49ac63177127169fd3681bad943e1c153d4b4a208028830f576a.LICENSE": "e11b0c6b960ba73787045f88f2361680467ef3ce7b7dc92e429c161e39a7ca7b"
+  "licenses/c2d2966858cb49ac63177127169fd3681bad943e1c153d4b4a208028830f576a.LICENSE": "e11b0c6b960ba73787045f88f2361680467ef3ce7b7dc92e429c161e39a7ca7b",
+  "licenses/f9a8f15627ca0d2060192a429e16dc7145c64a2f2e9315681d42a3f99d99bee3.LICENSE": "7bfe40ff30e153e9aa3c5ba908ffc4da1666e8775e51da84885725ec3faa5633"
  },
  "subentries": {
   "g10/textures": {
@@ -27,7 +27,7 @@
     {
      "name": "double_sided_and_depth",
      "passed": true,
-     "detail": "{\"backface_cpu_roi\":4,\"culling_control_refused\":true,\"depth_order_independent\":true,\"near_removed_differs\":true}"
+     "detail": "{\"public_project_depth\":{\"normal_project_overlap_rois\":[[413,100],[422,100],[431,100],[417,105]],\"cpu_projected_nearest_mesh\":5,\"far_mesh\":2,\"near_removed_rejected\":true,\"reordered_nodes_preserve_pixels\":true},\"backface_cpu_roi\":4,\"culling_control_refused\":true,\"depth_order_independent\":true,\"near_removed_differs\":true}"
     },
     {
      "name": "originals_gpu_and_image_sensitive",
@@ -42,12 +42,12 @@
     {
      "name": "pause_step_stop_fresh_run",
      "passed": true,
-     "detail": "{\"asset_geometry_cpu_bytes\":40389,\"asset_geometry_gpu_bytes\":45480,\"asset_union\":{\"count\":6,\"closure_count\":4,\"raw_bytes\":62880,\"cpu_geometry_bytes\":1089221,\"gpu_expected_bytes\":1094312,\"decode_attempts\":30,\"decode_us\":[1859,5433,23119,6313]},\"mesh_bytes\":182432,\"paused_tick\":0,\"step_tick\":1,\"stop_exact_editor\":true,\"fresh_tick0_pixels\":true}"
+     "detail": "{\"asset_geometry_cpu_bytes\":40389,\"asset_geometry_gpu_bytes\":45480,\"asset_union\":{\"count\":6,\"closure_count\":4,\"raw_bytes\":62884,\"cpu_geometry_bytes\":1089221,\"gpu_expected_bytes\":1094312,\"decode_attempts\":48,\"decode_us\":[5712,23016,1959,6378]},\"mesh_bytes\":182432,\"paused_tick\":0,\"step_tick\":1,\"stop_exact_editor\":true,\"fresh_tick0_pixels\":true}"
     },
     {
      "name": "auto_main_alt_and_frozen_control",
      "passed": true,
-     "detail": "{\"same_tick\":1,\"main_alt_pose_pixels_differ\":true,\"frozen_source_distinguished\":true}"
+     "detail": "{\"same_tick\":1,\"main_alt_pose_pixels_differ\":true,\"frozen_source_distinguished\":true,\"accepted_hidden_tick\":2,\"restored_visible_tick\":3,\"missing_visibility_write_rejected\":true}"
     },
     {
      "name": "failure_last_good_recovery",
@@ -57,30 +57,30 @@
     {
      "name": "save_close_reopen_run",
      "passed": true,
-     "detail": "{\"saved_confirmed\":true,\"closed_moved_reopened\":true,\"run_pixels_equal\":true,\"bad_cached_dependency_refused_and_repaired\":true}"
+     "detail": "{\"saved_confirmed\":true,\"closed_moved_reopened\":true,\"run_pixels_equal\":true,\"reopened_hidden_visible_ticks\":[2,3],\"bad_cached_dependency_refused_and_repaired\":true}"
     }
    ],
    "sources": {
-    "example.json": "f0a0e0def351d5153a2580b9ec19d25a9fb5248083823ab80f9c3a81b0ee5f49",
-    "README.md": "7232f890f2351b98e187c9acb945e13916242ec62ede3f178405778be527df4d",
-    "sources/generate.py": "2c2cfd62e67721bc1b9f501291dd5e6644a9374603d2dc1c1f001de3d5ff4ead",
+    "example.json": "c6b6b4056938b0859cb85edf9d204b82d74a9dfd11a06fe25c3b62ae2f0e5b17",
+    "README.md": "934dc6ee023a1313d1f0ee7639721a180e746174969bd6acc7183e9150a38288",
+    "sources/generate.py": "00ca5da5739a563a5bd50be3c93f916e4fe41c1d08bf200ffb4103268ad2e5eb",
     "sources/kenney/LICENSE.md": "f755bf8f21002f8d5baedaf75564141d363971f3f7bc8c4062956b0b15a6f04f",
     "sources/kenney/models/coin.glb": "a3fb8f779a6af1cd75e5a02da77a87546ca8a59f6fe52f79f25179c4a68fd0e5",
     "sources/kenney/models/flag.glb": "0ba84ff43f0fea0a9f0b080cfa1be54ebda36c8c35174d1ac2553ae6da9f65ae",
     "sources/kenney/models/platform.glb": "78c5ed4da30c5a97f0747a54248bc9de05ba1b3fb6b94be527dd48599f5ef44c",
     "sources/kenney/models/Textures/colormap.png": "106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3",
     "sources/kenney/README.md": "d8f51d172d58e62d289105a5a1561e02e54cccc4c6d1215472169bc50ff2f91f",
-    "textures/asset-manifest.json": "485351e30f82fbc9fd44655fa06ff583e93cd0cadafa5473f848d08a9292b71c",
+    "textures/asset-manifest.json": "0aca15badda838f1ab6ea9d58f7b4671c856cfc557f6f8be9895367f0c52b21b",
     "textures/assets/0ba84ff43f0fea0a9f0b080cfa1be54ebda36c8c35174d1ac2553ae6da9f65ae.glb": "0ba84ff43f0fea0a9f0b080cfa1be54ebda36c8c35174d1ac2553ae6da9f65ae",
     "textures/assets/106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3.png": "106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3",
-    "textures/assets/22bfdc585df2ebc2326a7e87d143cbfa85018b0ac51e4281e56849612fcc2cc9.glb": "22bfdc585df2ebc2326a7e87d143cbfa85018b0ac51e4281e56849612fcc2cc9",
     "textures/assets/6cc329163c9dadf2e531d5095196cc91631823c5b9ddce69f6e2b6690173dc2f.png": "6cc329163c9dadf2e531d5095196cc91631823c5b9ddce69f6e2b6690173dc2f",
     "textures/assets/78c5ed4da30c5a97f0747a54248bc9de05ba1b3fb6b94be527dd48599f5ef44c.glb": "78c5ed4da30c5a97f0747a54248bc9de05ba1b3fb6b94be527dd48599f5ef44c",
     "textures/assets/a3fb8f779a6af1cd75e5a02da77a87546ca8a59f6fe52f79f25179c4a68fd0e5.glb": "a3fb8f779a6af1cd75e5a02da77a87546ca8a59f6fe52f79f25179c4a68fd0e5",
+    "textures/assets/f9a8f15627ca0d2060192a429e16dc7145c64a2f2e9315681d42a3f99d99bee3.glb": "f9a8f15627ca0d2060192a429e16dc7145c64a2f2e9315681d42a3f99d99bee3",
     "textures/checker-alt.png": "c2d2966858cb49ac63177127169fd3681bad943e1c153d4b4a208028830f576a",
     "textures/main-alt.at": "d1bf0d4b0c7e59abeab0cc474281ff1b0d46d05e7b90b0668c0ccb2ae2f78ec0",
     "textures/main.at": "85884cde13af6e6c3de34d681f54e0864709739b0938ba5a014c17bad88545ab",
-    "textures/scene.agscene": "71191d3b5ce0f196e33af41f9897f86daafc34e3c291085272d13ee32222f9ac"
+    "textures/scene.agscene": "f5307ffe632a3c1cb3c5c0d3fbb84bf4301aafa6442b332f0d3d154c27f72304"
    }
   }
  }

@@ -4,6 +4,6 @@ To the extent possible under law, the authors waive all copyright and related or
 https://creativecommons.org/publicdomain/zero/1.0/
 Source recipe: examples/g10-textured-models/sources/generate.py
 Python standard library: glTF2 little-endian float/u16 and PNG RGBA8 zlib9.
-SHA256: 22bfdc585df2ebc2326a7e87d143cbfa85018b0ac51e4281e56849612fcc2cc9
-Bytes: 3688
+SHA256: f9a8f15627ca0d2060192a429e16dc7145c64a2f2e9315681d42a3f99d99bee3
+Bytes: 3692
 Dependencies: asymmetric-checker.png for GLB; none for PNG.
