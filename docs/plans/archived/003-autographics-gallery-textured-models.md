@@ -197,6 +197,8 @@ T09知识在同组auto-lang@codex/ag-003-specs从09cd2ebf2准备并以ff-only落
 
 2026-10-30 goal round 7（等待审计2/3）：`stage: goal | plan_id: PLAN-003 | plan_revision: r1 | round: 7 | from: user | to: user | status: archived | outcome: waiting | worktree: removed and guarded | commit: 4816807835b484653c2c31b6fbfff9907aef1ebf | next: user (T10 cache removal only)`。前一轮完成交付/归档/恢复副本，属实际进展，但最后清理被策略拒绝；本轮重读§10并只读核实两个精确target仍存在，无用户解阻回复。该项为同一外部阻塞的第二个连续goal turn，非进展，也非活跃进程的verified wait；未重试删除、未绕过策略、未重跑实现/验收测试。host goal保持active，T10和完成声明仍pending。
 
+2026-10-30 goal round 8（等待审计3/3）：`stage: goal | plan_id: PLAN-003 | plan_revision: r1 | round: 8 | from: user | to: user | status: archived | outcome: blocked | worktree: removed and guarded | commit: 4816807835b484653c2c31b6fbfff9907aef1ebf | next: user (T10 cache removal only)`。前轮只有状态复核/等待簿记，按目标规则归类no progress，非verified wait。本轮重读§10、确认两个精确target均仍存在且无用户解除阻塞回复；与round6/7为连续三轮相同外部阻塞。没有活跃工作/进程可等待，也不能在策略拒绝后换方式删缓存；其余交付/归档/恢复检查点已保存，无独立剩余工作。按host三轮阈值将goal标blocked，不标complete；用户手动删除清单两目录后恢复目标，仅核T10收尾。
+
 ## 10. 待澄清事项
 
 交付、独立R2、冻结门、canonical/ledger、归档docs和工作树/分支/空组清理均已核实。唯一未完成T10：本地自动策略拒绝缓存回收，需用户在文件资源管理器手动删除：
