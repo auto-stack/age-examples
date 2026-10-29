@@ -12,7 +12,7 @@ def verify(repo,engine,consumer,evidence,target=None):
  if not archive.is_file():raise g.GalleryError('missing out/g10.zip; run gallery package g10 first')
  a=evidence/'location-a/g10';b=evidence/'deeper/location-b/g10-moved'
  if a.exists()or b.exists():raise g.GalleryError('G10 evidence A/B directories must be fresh')
- 
+
  for name in ['g10a/gallery_runtime.rs','g10b/gallery_runtime.rs','g10b/pixels.rs']:
   dest=evidence/'harness/checks'/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(repo/'checks'/name,dest)
  with zipfile.ZipFile(archive)as z:
