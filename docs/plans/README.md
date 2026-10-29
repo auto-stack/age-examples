@@ -2,7 +2,7 @@
 
 本仓独立编号从001开始；本地下一号见`.next-id`。跨仓身份写作`ag-examples/PLAN-NNN`。
 
-本仓首份计划 [001：Gallery G11](archived/001-autographics-gallery-runtime-objects.md) 已 delivered（status archived；9 个逻辑项/16 子入口；硬前置 [auto-ui/002 已归档](../../../auto-ui/docs/plans/archived/002-autographics-trigger-events-and-round-restart.md) delivery `0ee5ad0`；SD-01 已发布 auto-lang docs/specs/auto-graphics/gallery-runtime-objects.md + ledger v133）。当前新增 [002：G09精灵与帧动画](002-autographics-gallery-sprites-and-frame-animation.md)（drafting r1，0/10）：g09/atlas和g09/character两个必需入口，计划完成后10逻辑项/18子入口；仅消费auto-ui/004实际交付（本轮已见e0fce138与归档/Spec收据，T-01仍核输入/冻结门/consumer），不等待005/006。示例/素材/验收细化见[规划合同](attachments/002/planning/g09-content-contract.md)。目前仅规划，未制作素材、修改内容或启动实现。
+本仓首份计划 [001：Gallery G11](archived/001-autographics-gallery-runtime-objects.md) 已 delivered（status archived；9 个逻辑项/16 子入口；硬前置 [auto-ui/002 已归档](../../../auto-ui/docs/plans/archived/002-autographics-trigger-events-and-round-restart.md) delivery `0ee5ad0`；SD-01 已发布 auto-lang docs/specs/auto-graphics/gallery-runtime-objects.md + ledger v133）。本仓第二份计划 [002：G09精灵与帧动画](archived/002-autographics-gallery-sprites-and-frame-animation.md) 已 delivered（10个逻辑项/18个必需子入口；G09 两入口绑定修复后的 PLAN-004 consumer，18/18 验收及 A→B 包门通过；全 Gallery/AG 仍 pending）。SD-01 已沉淀到 auto-lang 的 G09 消费规范与索引。下一本地新号仍为003；本地复审摘要保存在 attachments；原始运行回执保存在 plan-artifacts。
 
 下一份本地新号为003，取号时重新核`.next-id`及活动/归档最大号；外仓legacy不计。
 
