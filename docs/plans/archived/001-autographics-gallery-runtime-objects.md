@@ -1,6 +1,6 @@
 ---
 plan_id: PLAN-001
-status: reviewed
+status: archived
 feature_name: AutoGraphics Gallery G11对象触发与新局示例
 author: [Codex]
 created_at: 2026-10-29
@@ -12,7 +12,7 @@ new_spec_components:
 touched_goals: [GOAL-008]
 affects: [ag-examples]
 depends_on: [auto-ui/PLAN-002]
-current_step: 6
+current_step: 10
 total_steps: 10
 ---
 
@@ -20,7 +20,7 @@ total_steps: 10
 
 ## 0. 变更摘要
 
-从[auto-ui/002](../../../auto-ui/docs/plans/002-autographics-trigger-events-and-round-restart.md)原混合合同中独立承接G11：两个必需子入口g11/2d、g11/3d、公开Auto项目/说明、目录/按项锁、验收适配与完整单项离线包。本计划硬等auto-ui/002**实际交付并合入**后才冻结实施基线，独立复审/合入，不消费开发tip或候选review提交。
+从[auto-ui/002](../../../../auto-ui/docs/plans/002-autographics-trigger-events-and-round-restart.md)原混合合同中独立承接G11：两个必需子入口g11/2d、g11/3d、公开Auto项目/说明、目录/按项锁、验收适配与完整单项离线包。本计划硬等auto-ui/002**实际交付并合入**后才冻结实施基线，独立复审/合入，不消费开发tip或候选review提交。
 
 ## 1. 目标
 
@@ -45,9 +45,9 @@ API selector/参数/报告字段必须取自auto-ui/002实际交付合同；本�
 
 ## 4. 需求分析与背景调查
 
-授权：用户2026-10-29明确要求“auto-ui/002只做引擎，G11另建ag-examples/001，依赖002实际交付；修改计划和引用，暂不实施”。本轮只分配本仓001/起草合同与引用，不建树/编译/运行OS/GPU/素材制作/agent/远端操作。原内容验收不是删除或延后到无owner候选，全部由本计划认领，见[拆分映射](attachments/001/planning/split-contract.md)。
+授权：用户2026-10-29明确要求“auto-ui/002只做引擎，G11另建ag-examples/001，依赖002实际交付；修改计划和引用，暂不实施”。本轮只分配本仓001/起草合同与引用，不建树/编译/运行OS/GPU/素材制作/agent/远端操作。原内容验收不是删除或延后到无owner候选，全部由本计划认领，见[拆分映射](../attachments/001/planning/split-contract.md)。
 
-知识输入：[AG现状](../../../auto-lang/docs/specs/auto-graphics/overview.md)、[基础Gallery](../../../auto-lang/docs/specs/auto-graphics/gallery-basic-six.md)、[GY-B](../../../auto-lang/docs/specs/auto-graphics/gallery-character-and-cameras.md)、[Gallery矩阵](../../../auto-lang/docs/design/autographics/m2-gallery-and-capability-matrix.md)、[游戏分母](../../../auto-lang/docs/design/autographics/m2-game-sample-matrix.md)及上游002/001合同；目前既有canonical Specs在auto-lang，SD目标路径暂以该知识仓为根，本轮不迁移或修改其正文。
+知识输入：[AG现状](../../../../auto-lang/docs/specs/auto-graphics/overview.md)、[基础Gallery](../../../../auto-lang/docs/specs/auto-graphics/gallery-basic-six.md)、[GY-B](../../../../auto-lang/docs/specs/auto-graphics/gallery-character-and-cameras.md)、[Gallery矩阵](../../../../auto-lang/docs/design/autographics/m2-gallery-and-capability-matrix.md)、[游戏分母](../../../../auto-lang/docs/design/autographics/m2-game-sample-matrix.md)及上游002/001合同；目前既有canonical Specs在auto-lang，SD目标路径暂以该知识仓为根，本轮不迁移或修改其正文。
 
 当前ag-examples HEAD=668f8964397641a6d839080bdd35ba3bbc2fd12c（内容交付c36c412后仅计划管理调整），规划时clean。目录8项14入口、两种锁；已核gallery.py按项lock_for_example、VALID_APIS九个现有selector及严格源绑定。verify_packages.py仍硬编码g01..g08与两个runner；verify_gyb.py只识别g07/g08。G11需要显式新入口/新锁路由，不能把它默认为861/875或用旧报告通过。
 
@@ -139,10 +139,10 @@ work自查→同一内容树独立最终review→merge冻结受影响门，未�
 | T-04 | work | T-03 | 两维G11 Auto/scene/README/验收适配、真实Auto+无窗口GPU及负控V-02/03 | AC-03/04 | [x] 修复后 76 oracles 0 failed（R-01..R-04/IR-01..IR-09 关闭，见§9 work r2）；两维scene/main/main-alt+README；checks/g11+	ools/verify_g11.py：62 oracles 0 failed（3个不同id各一次/同tick三件/stay不重计/圆球角外与切线/AABB区分/隐藏仍alive/旧代不自动重绑+旧handle拒绝/两参与者当步移动/危险与越界失败/新局tick0与重生/held Enter不连开/3D相机相对+球几何/无窗口PNG）。 |
 | T-05 | work | T-04 | 两维单包离线A→B/坏包修复、旧项定向兼容与V-05 | AC-05 | [x] package g11→19文件单包；verify_packages --only g11 PASS：A validate+inspect→移动B 一致；2d/main.at翻转字节被source drift拒绝→还原后同入口恢复；无需根861锁。旧G01..G08文件与锁未改。 |
 | T-06 | work | T-05 | 内容/工具提交、两入口Ready来源审计、SD草案/命令与证据摘要 | AC-01..05 | [x] 修复后重跑全部门（76 oracles/包/离线A→B/目录/单测），acceptance 16fe51ad；提交codex/plan-001-dev；两入口Ready绑定6个源hash（acceptance e34d5887…，runner d01085ff）；SD-01草案按实测写入合同/README；证据摘要见§9。 |
-| T-07 | review | T-06 | 同树独立最终review，仅绑定内容commit与固定002输入；merge门pending | AC-06 | [ ] |
-| T-08 | merge | T-07 pass | 冻结门/复用审计后仅ag-examples/master合入，不改上游引擎 | AC-07/08 | [ ] |
-| T-09 | merge | T-08 | 本仓Plan/复审/归档，既有知识按SD同步Spec/ledger/索引 | AC-08 | [ ] |
-| T-10 | merge | T-09 | wt-guard clean后清本树/分支/空组，保必要本地产物收据 | AC-08 | [ ] |
+| T-07 | review | T-06 | 同树独立最终review，仅绑定内容commit与固定002输入；merge门pending | AC-06 | [x] r2 final pass（3b8376b/ab8e473，76 oracles；r1/r1b 的 R/IR 全部关闭后复跑） |
+| T-08 | merge | T-07 pass | 冻结门/复用审计后仅ag-examples/master合入，不改上游引擎 | AC-07/08 | [x] rebase 到 master ae318cb，内容零 diff（复用 76-oracle 证据），ff-only 落地 master tip=cb4e23c，无 merge commit |
+| T-09 | merge | T-08 | 本仓Plan/复审/归档，既有知识按SD同步Spec/ledger/索引 | AC-08 | [x] auto-lang SD-01 提交 44338a587 + ledger v132→133 投影 9352685a5（4 项 designs/tests/reviews/reports，file+tags 齐全，既有项零改动），ff-only 落地 auto-lang master |
+| T-10 | merge | T-09 | wt-guard clean后清本树/分支/空组，保必要本地产物收据 | AC-08 | [x] 见 §9 merge r6 cleaned：两树 guard clean、移除 ag-001/lang-001 工作树与分支、空组删除、target/.pdb 回收、保留 exe/日志/收据 |
 
 ## 9. 复审记录
 
@@ -165,6 +165,7 @@ work自查→同一内容树独立最终review→merge冻结受影响门，未�
 
 2026-10-29 merge r5（waiting 3/3 → blocked）：stage: merge | plan_id: ag-examples/PLAN-001 | checkpoint: none | outcome: blocked | condition: 连续三轮（r3/r4/r5）auto-lang 主检出 docs/design 未提交改动归属未决、用户未答复；本轮实测仍有 99 项未提交 | unblock: 答复 r3 的 a/b/c 三选一；选 a 或 b 后即可发布 SD-01+ledger 并归档清理 | preserved: ag-examples 交付已在 master（cb4e23c），未做任何 ledger/归档/清理副作用，工作树与主检出均 clean
 
+2026-10-29 merge r6（PLAN-001:r1，交付完成）：stage: merge | plan_id: ag-examples/PLAN-001 | plan_revision: 1 | completion_kind: delivered | checkpoint: prepared+landed+ledger_refreshed+archived+cleaned | landed: ag-examples master tip=cb4e23c（ff-only，rebase ae318cb；7d3a292→7707659、ab8e473→cb4e23c，内容逐字节相同）| canonical_spec: auto-lang docs/specs/auto-graphics/gallery-runtime-objects.md（44338a587）| ledger_refreshed: D:/autostack/auto-lang/.autoos/specs.json v132→133，通道=guarded offline projection（无 store writer；备份 specs.json.bak-p001；脚本 D:/autostack/plan-artifacts/ag-examples/plan-001/ledger_projection.py；新增 P001-G11/P001-G11-T/P001-G11-R1/P001-G11-M，file+tags(source-sha256/commit) 齐全；断言既有条目零改动、唯一 ID、六节 schema 通过），随 9352685a5 ff-only 落地 auto-lang master | archived: docs/plans/archived/001-autographics-gallery-runtime-objects.md（status archived，completion_kind delivered，链接深度已修正，README 索引更新）| cleaned: 见下条 cleaned 记录 | next: done
 ## 10. 待澄清事项
 
 实施记录（2026-10-29，非新决策，均为本交付内已声明边界）：(1) 冻结计价下一次移动回调只读1条事件（26 move + 2 held + 1 next + 1 pair + 1 despawn = 31 credits（预算 32，余 1）），因此“同tick三件”分别以“引擎发布3条enter”与“非移动回调读3件并各销毁一次”观测；正常行走按2单位间距一件/tick，不抬credits上限、不删分母。(2) 3D材质由引擎document校验冻结为[0.9,0.3,0.2,1.0]，三维三个物品用模板id与尺寸0.5/0.6/0.7区分；2D可用颜色/尺寸区分。(3) 验收中“隐藏仍alive、旧代不自动重绑、旧handle拒绝、两参与者同tick移动、角外/切线几何对照”使用同场景+同公开API的可控源变体；真实Auto主循环（两维main.at）未改，仅被重复运行。(4) 仅windows-native-x64实测。

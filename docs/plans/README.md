@@ -2,7 +2,7 @@
 
 本仓独立编号从001开始；本地下一号见`.next-id`。跨仓身份写作`ag-examples/PLAN-NNN`。
 
-本仓首份计划为[001：Gallery G11](001-autographics-gallery-runtime-objects.md)：work 已交付（execution_done r1，两维 g11/2d|3d 置 Ready，待独立 final review 与合入）。其硬前置 [auto-ui/002 已交付并归档](../../../auto-ui/docs/plans/archived/002-autographics-trigger-events-and-round-restart.md)（delivery `0ee5ad0`，status archived）。下一份新号为002。
+本仓首份计划 [001：Gallery G11](archived/001-autographics-gallery-runtime-objects.md) 已 delivered（status archived；9 个逻辑项/16 子入口；硬前置 [auto-ui/002 已归档](../../../auto-ui/docs/plans/archived/002-autographics-trigger-events-and-round-restart.md) delivery `0ee5ad0`；SD-01 已发布 auto-lang docs/specs/auto-graphics/gallery-runtime-objects.md + ledger v133）。下一份新号为 002。
 
 ## 外仓历史
 
