@@ -1,12 +1,15 @@
 ---
 plan_id: PLAN-004
-status: reviewed
+status: archived
 feature_name: AutoGraphics Gallery G10b节点动画与视觉朝向
 author: [Codex]
 created_at: 2026-10-30
 updated_at: 2026-10-30
 plan_revision: 1
-current_step: 7
+completion_kind: delivered
+delivered_commit: a27979788ca835f85e19b1778d9653e83573c3d6
+knowledge_commit: d7ebd1813e5eec6f077cb6e464f3e068012eb9be
+current_step: 8
 total_steps: 10
 depends_on: [auto-ui/PLAN-006, ag-examples/PLAN-003]
 supersedes_spec_components: [docs/specs/auto-graphics/gallery-textured-models.md]
@@ -42,9 +45,9 @@ touched_goals: [GOAL-008]
 
 用户2026-10-30授权规划G10b及声音/HUD后继，分仓管理、暂不实施。本轮只取号/合同/来源只读审计/引用，不建树/生成或复制资源/改工具/编译/GPU/OS/agent/发布。
 
-本仓调查HEAD `1cb640a7584d8b1cd483eb940b1867297a688fde`；[003已交付](archived/003-autographics-gallery-textured-models.md)代码4816807，固定005消费；006当前executing r2，候选profile21/110/CLI node-animation3d、ag_visual_pose及聚合输入均非本项delivery依据。候选原件四clip/44channels/337samples，尚需T-01核当时真实交付。
+本仓调查HEAD `1cb640a7584d8b1cd483eb940b1867297a688fde`；[003已交付](003-autographics-gallery-textured-models.md)代码4816807，固定005消费；006当前executing r2，候选profile21/110/CLI node-animation3d、ag_visual_pose及聚合输入均非本项delivery依据。候选原件四clip/44channels/337samples，尚需T-01核当时真实交付。
 
-权威：[G10a](../../../auto-lang/docs/specs/auto-graphics/gallery-textured-models.md)、[资产](../../../auto-lang/docs/specs/auto-graphics/scene-assets.md)、[游戏分母](../../../auto-lang/docs/design/autographics/m2-game-sample-matrix.md)。本Plan SD以auto-lang知识仓为根；来源/指纹/新服务分仓见[共同基线](attachments/004/planning/followup-baseline.md)及[引擎设计](../../../auto-ui/docs/design/autographics/m2-public-audio-and-hud.md)。本轮不发布新canonical能力。
+权威：[G10a](../../../../auto-lang/docs/specs/auto-graphics/gallery-textured-models.md)、[资产](../../../../auto-lang/docs/specs/auto-graphics/scene-assets.md)、[游戏分母](../../../../auto-lang/docs/design/autographics/m2-game-sample-matrix.md)。本Plan SD以auto-lang知识仓为根；来源/指纹/新服务分仓见[共同基线](../attachments/004/planning/followup-baseline.md)及[引擎设计](../../../../auto-ui/docs/design/autographics/m2-public-audio-and-hud.md)。本轮不发布新canonical能力。
 
 ## 5. 详细设计
 
@@ -106,7 +109,7 @@ work自查→同树独立上下文review→merge冻结定向门，不新建agent
 | T-05 | work | T-04 | verify_g10b/checks真Auto/像素/输入/生命周期/负控V-02/03 | AC-03/04 | [x] 当前动画8/8，含实际公开源朝向GPU/旧Run及slot/完整resident预算 |
 | T-06 | work | T-05 | 两入口A→B/坏件修复、旧G10a九case新验/旧项定向、提交/SD | AC-01..05 | [x] a98ca21原24状态重放、4坏CLI构建前拒+2合法实际9/8、修复包24CLI与manifest核验；旧未变运行/SD保留 |
 | T-07 | review | T-06 | 同树独立final review，merge门pending | AC-06 | [x] 独立R2 pass绑定a98ca21，RF01关闭；T08冻结门仍pending |
-| T-08 | merge | T-07 pass | 冻结门/复用审计，通过才合本仓 | AC-07 | [ ] |
+| T-08 | merge | T-07 pass | 冻结门/复用审计，通过才合本仓 | AC-07 | [x] 冻结门/审计通过，a279797主干ff-only交付，range-diff五提交全部等价 |
 | T-09 | merge | T-08 | SD/ledger/索引、本仓归档与实际两入口delivery | AC-08 | [ ] |
 | T-10 | merge | T-09 | wt-guard clean清唯一树/分支/空组、保恢复材料 | AC-08 | [ ] |
 
@@ -146,13 +149,13 @@ SD-01候选完整规则位于实施树docs/plans/attachments/004/work/spec-delta
 
 独立新跑`verify_g10b.py --check-only --controls` exit0/8oracle、`verify_g10a.py --check-only` exit0/9oracle，均actual GPU且1Rust test/0filtered；43596原JSON/BIN参考顶点max2.4979e-7、2074207stable probes，删轨道644/1277/215、错yaw1341/1380/1486/1458、冻结shadow263/禁shadow2171均区分；同输入240tick物理/相机/events、last-good/旧Run/slot/Pause/Step/fresh、真实6closure8raw150787B/pose32592B/CPU1186261/GPU1159692及warm0通过。结构12/12、旧抽样7/7、110受保护文件对Git base字节一致；格式与diff通过，无新增warning，仅SDK原146。engine/SDK配置不变，006既有20轮owner/CPU边界证据有据复用。包A/B/修复各17原始source/runtime log hash、当前源图及断言已逐项核验；delivery54成员manifest逐hash，与实际testedZIP仅一Python尾空白差异且AST相同，其它53原字节相同。已知Ready缺口不再浪费全包/全AG/006全套重跑。
 
-完整[独立复审报告](attachments/004/review/final-r1.md) SHA256 `39808500a3b657c3ab59b400dae8af9c10f3fd09013b18cbcf897e3447392a19`；原始反例、正控、24状态矩阵、运行与来源日志/收据/冻结SD在 `D:/autostack/plan-artifacts/ag-examples/plan-004/review-r1`，`evidence-hashes.json` SHA256 `65a2aed1f4c07d92fc0d79e8061b724b9254cf9573e264165bb5d0ddf0931f02`。SD01候选SHA `5b306a2d878e9025c2a8a7e81d633563b36686b42070df8ec6f6efc8e21652df` 已冻结，严格Ready文本待RF01闭合，其余目标/历史边界一致；auto-lang四Spec完整hash与HEAD eb6ecc9见报告。技能源 `C:/Users/zhaop/.codex/skills/auto-plan-review/SKILL.md` SHA256 `761da77e4f780ee8d9ed3b7ac4a31c1d5361cd4bcc1f921cee64a3ac841dc2ab`。进入/退出实施HEAD相同clean；新增仅review md未提交，未改实现。未合入/发布canonical或ledger/清树。T04/T06重开，T01/T02/T03/T05维持完成，current_step=4/10；T07仍未完成，T08明确pending，r1语义不变。
+完整[独立复审报告](../attachments/004/review/final-r1.md) SHA256 `39808500a3b657c3ab59b400dae8af9c10f3fd09013b18cbcf897e3447392a19`；原始反例、正控、24状态矩阵、运行与来源日志/收据/冻结SD在 `D:/autostack/plan-artifacts/ag-examples/plan-004/review-r1`，`evidence-hashes.json` SHA256 `65a2aed1f4c07d92fc0d79e8061b724b9254cf9573e264165bb5d0ddf0931f02`。SD01候选SHA `5b306a2d878e9025c2a8a7e81d633563b36686b42070df8ec6f6efc8e21652df` 已冻结，严格Ready文本待RF01闭合，其余目标/历史边界一致；auto-lang四Spec完整hash与HEAD eb6ecc9见报告。技能源 `C:/Users/zhaop/.codex/skills/auto-plan-review/SKILL.md` SHA256 `761da77e4f780ee8d9ed3b7ac4a31c1d5361cd4bcc1f921cee64a3ac841dc2ab`。进入/退出实施HEAD相同clean；新增仅review md未提交，未改实现。未合入/发布canonical或ledger/清树。T04/T06重开，T01/T02/T03/T05维持完成，current_step=4/10；T07仍未完成，T08明确pending，r1语义不变。
 
 2026-10-30 repair cycle1 / RF-01 closure：`stage: work | plan_id: ag-examples/PLAN-004 | plan_revision: 1 | outcome: pass | worktree_path: D:/autostack/.wt/ag-004/ag-examples | branch: codex/plan-004-dev | repair_base: 79505098a295b1178b9da6bda690983a602d3730 | code_commit: a98ca21ca4bd2ecf271b5b663bd11821feb3bc0b | findings: RF-01 closed by work, independent R2 pending | task_ids: T04/T06 restored | next: same independent context affected final R2`。同树有界repair1，r1/目标/AC/原预算不变。共同schema/runner/license/exact-entry-set在任一Ready时检查，两个入口各自oracle/source在各自Ready时检查；非Ready入口可合法为空。两独立verifier在check-only先验交付proof，再真实运行，退出时按selected005/006 validator检查任一Ready；coordinator publication/rollback未改。
 
 永久四状态/共同字段/缺额外入口/各自oracle-source回归pre-fix5处实际失败（repair-r1-red.log SHA78b256e5380206f77e1797f4a0b69850b33f1883bb1681599b5de155c39be9ed），post-fix受影响class13/13 exit0（SHA3c5fec9eedcdaba3a6a23eb8bc3093b91cf1f0b8b5d1e82b0718387e8980a486）。原独立status matrix24重建全部符合（62d4eb95b580801e60f4de96492b0e3a1f98efb907b5ed9d130b70555cc6e8ff）；两个verifier对两个坏mixed Ready输入共4调用均非零且ws不存在（构建前拒），还原后分别textures-only/animation-only、非Ready兄弟空oracle的真实Auto/GPU9/8均exit0（cli-replay.json SHA19d7103f6d4461740458f21815be7947d9c55b7df517650ee9a76066f55d9afe）。新的修复ZIP55成员SHAe7428355adaf6411d53d27bf6cffefab0c048200fcecdab192ac53975835a99b，54manifest逐SHA及当前文件相同；嵌入普通gallery CLI24正反控/精确恢复全过（package-controls.json SHA707cfcf794089966ec70085f45b1be057e7bbe21d2ff180e814176dbb28e9017）。与pre-repair archive仅3个校验工具+test_gallery变更，其余成员/两个产品/GLB/PNG/Auto/SDK/引擎/独立数学GPUharness/current source maps均未变，故原A/B/repaired各17运行及GPU/物理/生命周期/owner/旧样本证据按影响保留；未重复全包运行或全AG/006全套。py_compile/diff exit0，无新增warning。
 
-修复摘要[repair-r1](attachments/004/work/repair-r1.md)，原始replay.py、package-controls.py、命令日志与hashes在D:/autostack/plan-artifacts/ag-examples/plan-004/repair-r1；R1输入/错误收据保留不重写。SD01 SHA5b306a2d...未变，canonical/ledger未写。work-owned AC01..05完成，开放实现finding/覆盖缺口/合同决策为空，T01..06为6/10；独立R2/T07及mergeT08..10 pending。已commit clean，交回原独立上下文，不以work closure替代最终pass。
+修复摘要[repair-r1](../attachments/004/work/repair-r1.md)，原始replay.py、package-controls.py、命令日志与hashes在D:/autostack/plan-artifacts/ag-examples/plan-004/repair-r1；R1输入/错误收据保留不重写。SD01 SHA5b306a2d...未变，canonical/ledger未写。work-owned AC01..05完成，开放实现finding/覆盖缺口/合同决策为空，T01..06为6/10；独立R2/T07及mergeT08..10 pending。已commit clean，交回原独立上下文，不以work closure替代最终pass。
 
 2026-10-30 goal round5/6：`stage: goal | plan_id: PLAN-004 | plan_revision: r1 | round: 6 | from: review needs_fix(RF01)→work repair1 | to: review | status: execution_done | outcome: pass | worktree: D:/autostack/.wt/ag-004/ag-examples | commit: a98ca21ca4bd2ecf271b5b663bd11821feb3bc0b | next: same independent affected final R2`。round5独立R1完成风险覆盖并提供新的有效反例，round6已按同机制/兄弟路径修复并提交、仅受影响检查，不是无进展重试。原用户授权/解阻授权继续有效，无新增用户问题；host goal仍为旧blocked记账，未声称已active或完成。
 
@@ -162,7 +165,7 @@ SD-01候选完整规则位于实施树docs/plans/attachments/004/work/spec-delta
 
 修复候选 `D:/autostack/plan-artifacts/ag-examples/plan-004/repair-r1/g10.zip` SHA256 `e7428355adaf6411d53d27bf6cffefab0c048200fcecdab192ac53975835a99b`：55成员/54manifest每SHA及当前文件精确一致；相对历史delivery/g10.zip只有3工具+test_gallery变化，其余50成员字节相同。历史delivery路径尚未替换，T08必须明确冻结/选择修复候选。原素材/Auto/scene/engine/SDK/harness/coordinator均未变，故R1完整原四clip/输入/像素/阴影/240tick物理/生命周期/8身份驻留预算/owner/110旧文件/旧7抽样，以及A/B/修复各17实际运行等证据按明确影响继续适用，不重跑全包/全AG/006整组。SD01候选SHA `5b306a2d878e9025c2a8a7e81d633563b36686b42070df8ec6f6efc8e21652df` 未变且已重冻结，严格Ready规则现有充分证据，历史005与当前006、原预算、全AG/G12 pending边界保留；仍未发布canonical/ledger。
 
-完整[独立R2报告](attachments/004/review/final-r2.md) SHA256 `8a2fe8ac6aa770ccc8cc64513b93099ebe01c61f72ac50ab8943f306822ce67d`。本地重放/日志/收据/冻结SD在 `D:/autostack/plan-artifacts/ag-examples/plan-004/review-r2`，`evidence-hashes.json` SHA256 `ba472918a47cc2da40d122c89bf128b59a694202a4acc8bbd03c15a9adf38f4e`。进入/退出HEAD均a98ca21，实施clean，仅新增review md未commit；R1原始证据未重写。技能源及独立身份限制同R1。主Plan reviewed7/10，T07完成，T08/T09/T10仍未完成；final pass不等于实际delivery，冻结门/合入/SD与ledger/索引/归档/guard清树/恢复收据均归merge继续执行。
+完整[独立R2报告](../attachments/004/review/final-r2.md) SHA256 `8a2fe8ac6aa770ccc8cc64513b93099ebe01c61f72ac50ab8943f306822ce67d`。本地重放/日志/收据/冻结SD在 `D:/autostack/plan-artifacts/ag-examples/plan-004/review-r2`，`evidence-hashes.json` SHA256 `ba472918a47cc2da40d122c89bf128b59a694202a4acc8bbd03c15a9adf38f4e`。进入/退出HEAD均a98ca21，实施clean，仅新增review md未commit；R1原始证据未重写。技能源及独立身份限制同R1。主Plan reviewed7/10，T07完成，T08/T09/T10仍未完成；final pass不等于实际delivery，冻结门/合入/SD与ledger/索引/归档/guard清树/恢复收据均归merge继续执行。
 
 2026-10-30 goal round7：`stage: goal | plan_id: PLAN-004 | plan_revision: r1 | round: 7 | from: review | to: merge | status: reviewed | outcome: pass | worktree: D:/autostack/.wt/ag-004/ag-examples | commit: a98ca21ca4bd2ecf271b5b663bd11821feb3bc0b | next: frozen merge gate / T08..10`。同一独立上下文R2通过，RF01关闭，无开放问题。原用户解阻与全链授权继续有效；T07已完成7/10，不把review pass当实际交付。
 
@@ -171,6 +174,14 @@ SD-01候选完整规则位于实施树docs/plans/attachments/004/work/spec-delta
 R1/R2报告原CRLF原字节分别保留review-r1/report-raw.md与review-r2/report-raw.md（原SHA398085.../8a2fe8...），Git LF文件SHA分别e0bd849dca57576abec941bd92f329a1a547edd512ba67c8cdb32d95d7294861 /6831e9276ea24fb67b48abaf83fb3de3564baf0705d52661be8271e01b7e6947，避免清树后原始hash与Git换行混淆。auto-lang sibling tree D:/autostack/.wt/ag-004/auto-lang/codex/ag-004-specs已从当时master45faf7437建立，源码只读，仅准备规范/台账。两仓其它owner文档WIP保留。
 
 一次磁盘满使raw报告拷贝/Git add未完成；原文件完好，随后D盘恢复15.8GB空闲，已重试成功并核原字节。尝试删除本Plan PDB腾空间被执行策略拒绝（仅返回blocked by policy），没有删除，也不换方式绕过。允许的合入/规范/归档/工作树收尾继续；最后目标缓存/PDB清理若仍受限，须保留EXE/恢复映射并交用户手动完成，不先勾T10。
+
+2026-10-30 merge delivered / deposit：`stage: merge | plan_id: ag-examples/PLAN-004 | plan_revision: 1 | prepared: verified | landed: verified | ledger_refreshed: verified | archived: commit verification pending | cleaned: pending | delivery_commit: a27979788ca835f85e19b1778d9653e83573c3d6 | canonical_commit: ecd9d601095c1482e5942bbba9f68972c42c0cf3 | knowledge_commit: d7ebd1813e5eec6f077cb6e464f3e068012eb9be`。主干13f1b5a仅提交本Plan簿记，开发树rebase后5个提交range-diff逐项=：7ad6777→e90a314、025997b→e343b7c、7950509→c63764f、a98ca21→eab69a4、ff3ef6a→a279797；原reviewed代码/配置/输入逐字节不变，有pre-landing.bundle与landing-range-diff.txt恢复锚。clean guard后ff-only合master，无merge commit；主目录gallery validate exit0（11项20入口5锁），工作树clean。
+
+规范仅在同组auto-lang树准备，四Spec当前内容与独立review输入核对；SD01批准正文原样进入gallery-textured-models.md，旧003/005完整合同在明确历史节保留，project/goals/plans导航反映当前两入口，G12/全Gallery/全AG及GOAL008 in_progress保留。spec-index62项目/14既有未分组警告，索引无实质diff；文档/metadata-only按AGENTS禁止根cargo t/docs_gen，未运行。ecd9d6010规范与d7ebd1813台账分别ff-only入auto-lang/master，保留其它owner全部WIP文档。
+
+台账通道guarded offline projection：无本session spec store工具、配置的127.0.0.1:8080不可达，无musk进程；不是HTTP写成功。精确backup ledger-before.json SHAcf77747b3d5af7eb69e68460628bc8baa87c433424667ede6150db219e7694a7。脚本JSON读改写、原文span局部替换，version145→146仅+1；仅更新现有当前设计AGEX-P003-SD-01/测试AGEX-P003-TESTS与GOAL008，新增AGEX-P004-REVIEW-R2/AGEX-P004-MERGE历史。5项file/tags/hash/commit齐备，新/修改项符合SpecItem字段；1462无关item原文及全部section元数据/其它顶层逐字节保持，旧兼容字段不强行回填。主目录ledger回读SHA291a2ed1ceccd004a4de79fe3e027b77af1498cec9aa391d406444c96d9202d1/version146通过。第一次检查把旧无关legacy条目也要求新factory全字段，未持久化、精确恢复；修正为只强校新/修改项并严格保留其它原文后成功，未删改旧条目。ledger-projection.json和canonical-preparation.json保留完整校验。
+
+当前交付包delivery/g10.zip SHAe7428355adaf6411d53d27bf6cffefab0c048200fcecdab192ac53975835a99b与固定runner93bc1bf5…/1477源/681SDK明确绑定。生产backend/daemon/Vue bundle不消费此内容仓和知识文档，未触生产程序，无本期重建/重启要求；交付runner已独立保存，不依赖最终要回收的target。归档采用本仓archived约定，实际链接/任务计数/文档commit后核验，再guard移除两树/分支/空组；target/PDB因策略拒绝不可自动删除，将先保全所有EXE及映射，未完成时明确T10 pending，不伪称目标完成。
 
 ## 10. 待澄清事项
 
