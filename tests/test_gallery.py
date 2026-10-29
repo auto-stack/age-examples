@@ -1108,6 +1108,41 @@ class TexturedModelsRoutingTest(unittest.TestCase):
             self.assertIn('node animation',txt)
             self.assertIn('G12 pending',txt)
 
+    def test_each_ready_state_requires_common_identity_and_own_exact_proof(self):
+        ex_path=self.item/'example.json'
+        acc_path=self.root/'previews'/self.t.SLUG/'acceptance.json'
+        original_ex=json.loads(ex_path.read_text())
+        original_acc=json.loads(acc_path.read_text())
+        import gallery_g10a
+        mutations=[
+            ('schema',lambda a:a.update(schema='invalid')),
+            ('runner',lambda a:a.update(engine_runner_sha256=gallery_g10a.RUNNER)),
+            ('licenses',lambda a:a.update(license_sources={})),
+            ('extra-entry',lambda a:a['subentries'].update(foreign={})),
+            ('missing-entry',lambda a:a['subentries'].pop('g10/textures')),
+        ]
+        for statuses in [('ready','ready'),('ready','research'),('research','ready'),('research','research')]:
+            ex=json.loads(json.dumps(original_ex))
+            for sub,status in zip(ex['subentries'],statuses):sub['status']=status
+            write_json(ex_path,ex)
+            good=json.loads(json.dumps(original_acc))
+            for row in good['subentries'].values():row['sources']=self.t.sources(gallery,self.item)
+            write_json(acc_path,good);validate(self.root)
+            for name,mutate in mutations:
+                with self.subTest(statuses=statuses,mutation=name):
+                    bad=json.loads(json.dumps(good));mutate(bad);write_json(acc_path,bad)
+                    if 'ready' in statuses:
+                        with self.assertRaises(gallery.GalleryError):validate(self.root)
+                    else:validate(self.root)
+            for index,sid in enumerate(['g10/textures','g10/animation']):
+                for field in ['oracles','sources']:
+                    with self.subTest(statuses=statuses,sid=sid,field=field):
+                        bad=json.loads(json.dumps(good));bad['subentries'][sid][field]=[] if field=='oracles' else {}
+                        write_json(acc_path,bad)
+                        if statuses[index]=='ready':
+                            with self.assertRaises(gallery.GalleryError):validate(self.root)
+                        else:validate(self.root)
+
     def test_only_g10_without_runner_refuses_instead_of_silently_skipping(self):
         real=Path(__file__).resolve().parents[1]
         p=subprocess.run([sys.executable,real/'tools/verify_packages.py','--only','g10'],capture_output=True)

@@ -15,6 +15,7 @@ def main():
   ex=g.load_json(root/'examples'/t.SLUG/'example.json','G10 item');pin=__import__('gallery_g10b') if ex['engine']['lock']=='engine-locks/auto-ui-006.json' else t;lock=g.load_engine_lock_at(root,pin.LOCK,'G10');item=root/'examples'/t.SLUG;structural=json.loads(json.dumps(ex));[sub.update(status='research') for sub in structural['subentries']];t.validate(g,root,item,structural,lock)
   if a.runner_sha!=pin.RUNNER or g.sha256_file(Path(a.runner))!=pin.RUNNER:raise ValueError('G10 runner identity mismatch')
   if g.sha256_file(driver/lock['identity']['manifest'])!=pin.IDENTITY:raise ValueError('G10 source identity mismatch')
+  if a.check_only:pin.validate(g,root,item,ex,lock)
   check=run([sys.executable,driver/'tools/verify_source.py'],cwd=driver,timeout=180)
   (out/'source.log').write_bytes(check.stdout+check.stderr)
   if check.returncode:raise ValueError('G10 consumer source/SDK verification failed: '+check.stderr.decode(errors='replace')[-1000:])
@@ -63,7 +64,7 @@ debug=0
    if pin is not t:
     acc['subentries'].update({k:v for k,v in (g.load_json(shipped,'G10 previous acceptance').get('subentries',{}) if shipped.exists() else {}).items() if k=='g10/animation'})
    shipped.parent.mkdir(parents=True,exist_ok=True);shipped.write_text(json.dumps(acc,indent=1)+'\n',encoding='utf-8',newline='\n')
-  t.validate(g,root,item,ex,lock) if not a.no_write and all(sub['status']=='ready' for sub in ex['subentries']) else None
+  pin.validate(g,root,item,ex,lock) if not a.no_write and any(sub['status']=='ready' for sub in ex['subentries']) else None
   print(f'PASS G10a: {len(rows)}/{len(t.ORACLES)} actual oracles; {len(sources)} source hashes; {len(ex["license_sources"])} license hashes; receipt {out/"receipt.json"}')
   return 0
  except (OSError,ValueError,KeyError,g.GalleryError,subprocess.TimeoutExpired)as e:

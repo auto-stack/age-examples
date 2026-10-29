@@ -78,10 +78,11 @@ def validate(g,root,item,ex,lock):
     require(set(ex['license_sources'])==expected_licenses,'license_sources must exactly cover runtime union')
     for rel,want in ex['license_sources'].items():
         p=g.check_root_relative(root,rel,'g10 license source');require(g.is_regular_beneath(p,root)and g.sha256_file(p)==want,'license source hash mismatch: '+rel)
-    if sub['status']=='ready':
+    if any(entry['status']=='ready' for entry in ex['subentries']):
         acc=g.load_json(root/'previews'/SLUG/'acceptance.json','G10 acceptance')
         require(acc.get('schema')=='ag-examples.acceptance/1'and acc.get('engine_runner_sha256')==pin.RUNNER and acc.get('license_sources')==ex['license_sources'],'acceptance identity drift')
         require(set(acc.get('subentries',{}))==({'g10/textures','g10/animation'} if current else {'g10/textures'}),'acceptance entry set')
+    if sub['status']=='ready':
         r=acc['subentries']['g10/textures'];rows=r.get('oracles',[]);names=[v.get('name')for v in rows]
         require(r.get('passed')is True and len(names)==len(set(names))and set(names)==ORACLES and all(v.get('passed')is True for v in rows),'exact oracle coverage missing/duplicate/failed')
         require(r.get('sources')==sources(g,item),'acceptance source drift or incomplete source set')
