@@ -7,7 +7,7 @@ For every single-example ZIP:
   2. bounded launch smoke (g01) / --inspect reopen for every subentry scene;
   3. relocate (move) A to a different-path dir B; validate again and compare
      --inspect document hashes with A's (relocation identity). G09 also runs
-     all 16 real Auto/GPU acceptance oracles in both A and B, including save,
+     all required real Auto/GPU acceptance oracles in both A and B, including save,
      close, reopen and a fresh run;
   4. tamper one asset byte in a B copy -> engine must refuse (inspect fails);
      PLAN-880 new-lock items additionally tamper a behavior source byte ->
@@ -31,6 +31,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+import gallery
 
 _ap = argparse.ArgumentParser(description=__doc__)
 _ap.add_argument("engine", nargs="?", default=None,
@@ -117,9 +118,15 @@ def run_g09_runtime(root, label, runner_sha, target_dir):
         shutil.copyfile(receipt, evidence / "receipt.json")
         data = json.loads(receipt.read_text(encoding="utf-8"))
         rows = data.get("oracles", [])
-        if len(rows) != 16 or any(row.get("passed") is not True for row in rows):
-            return False, f"{label}: runtime receipt did not contain 16 passing oracles"
-        return True, f"{label}: real Auto/GPU {len(rows)} oracles; receipt {evidence / 'receipt.json'}"
+        expected = sum(len(names) for names in gallery.G09_REQUIRED_ORACLES.values())
+        counts = {sid: sum(row.get("subentry") == sid for row in rows)
+                  for sid in gallery.G09_REQUIRED_ORACLES}
+        expected_counts = {sid: len(names) for sid, names in gallery.G09_REQUIRED_ORACLES.items()}
+        if (len(rows) != expected or counts != expected_counts
+                or any(row.get("passed") is not True for row in rows)):
+            return False, (f"{label}: runtime receipt oracle coverage drifted; "
+                           f"expected={expected_counts}, actual={counts}, rows={len(rows)}")
+        return True, f"{label}: real Auto/GPU {len(rows)} required oracles; receipt {evidence / 'receipt.json'}"
     failed = []
     receipt = evidence / "run" / "receipt.json"
     if receipt.is_file():

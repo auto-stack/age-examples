@@ -197,6 +197,54 @@ fn composite(src: [u8; 4], dst: [u8; 4]) -> [u8; 4] {
 fn near(actual: [u8; 4], expected: [u8; 4], tolerance: u8) -> bool {
     actual.iter().zip(expected).all(|(a, e)| a.abs_diff(e) <= tolerance)
 }
+
+#[derive(Debug)]
+struct PixelObservation {
+    background: [u8; 4],
+    samples: Vec<[u8; 4]>,
+}
+
+const IDLE_PIXELS: &[(u32, u32)] = &[(16, 9), (19, 9), (16, 18), (8, 20), (23, 20)];
+const RUN_A_PIXELS: &[(u32, u32)] = &[(16, 9), (19, 9), (16, 18), (25, 18), (8, 20)];
+const RUN_B_PIXELS: &[(u32, u32)] = &[(16, 9), (19, 9), (16, 18), (4, 19), (23, 20)];
+const JUMP_PIXELS: &[(u32, u32)] = &[(16, 9), (19, 9), (16, 18), (3, 8), (28, 8)];
+const FALL_PIXELS: &[(u32, u32)] = &[(16, 9), (19, 9), (16, 18), (4, 23), (27, 23)];
+
+fn character_pixel_observation(host: &mut Host, points: &[(u32, u32)]) -> Result<PixelObservation, String> {
+    let flip = visual(host, 1)?.1;
+    let (center, half) = sprite_center_and_half(host, 1)?;
+    let background = probe(host, [10.0, 10.0])?;
+    let mut samples = Vec::with_capacity(points.len());
+    for &(x, y) in points {
+        let shown_x = if flip { 31 - x } else { x };
+        let xy = [
+            center.x + ((shown_x as f32 + 0.5) / 32.0 * 2.0 - 1.0) * half.x,
+            center.y + ((y as f32 + 0.5) / 32.0 * 2.0 - 1.0) * half.y,
+        ];
+        samples.push(probe(host, xy)?);
+    }
+    Ok(PixelObservation { background, samples })
+}
+
+fn expected_character_pixels(image: &Image, frame_x: u32, points: &[(u32, u32)],
+                             background: [u8; 4]) -> Vec<[u8; 4]> {
+    points.iter().map(|&(x, y)| composite(pixel(image, frame_x + x, y), background)).collect()
+}
+
+fn character_pixels_match(observation: &PixelObservation, image: &Image, frame_x: u32,
+                          points: &[(u32, u32)]) -> bool {
+    let expected = expected_character_pixels(image, frame_x, points, observation.background);
+    observation.samples.len() == expected.len()
+        && observation.samples.iter().zip(expected).all(|(actual, expected)| near(*actual, expected, 3))
+}
+
+fn character_pixels_detail(observation: &PixelObservation, image: &Image, frame_x: u32,
+                           points: &[(u32, u32)]) -> String {
+    format!("points={points:?}; actual={:?}; expected={:?}; background={:?}",
+        observation.samples, expected_character_pixels(image, frame_x, points, observation.background),
+        observation.background)
+}
+
 fn copy_tree(from: &Path, to: &Path) -> Result<(), String> {
     fs::create_dir_all(to).map_err(|e| e.to_string())?;
     for entry in fs::read_dir(from).map_err(|e| e.to_string())? {
@@ -390,24 +438,37 @@ fn run_character() -> Result<(), String> {
     let scene = project.join("scene.agscene");
     let main = project.join("main.at");
     let alt = project.join("main-alt.at");
+    let character_image = decode_file(&project.join(
+        "assets/8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df.png"))?;
     let mut host = load_host(&scene)?;
     start(&mut host, &main, None)?;
     let initial = visual(&host, 1)?;
     host.play.as_mut().ok_or("Run missing before first Step")?.single_step()?;
     pump(&mut host)?;
     let idle = frame_and_position(&host)?;
+    let idle_pixels = character_pixel_observation(&mut host, IDLE_PIXELS)?;
+    let stale_idle_for_run_a = character_pixel_observation(&mut host, RUN_A_PIXELS)?;
+    save_capture(&mut host, "character-idle.png")?;
     for _ in 0..5 { host.frame(None)?; }
     let paused_tick = frame(&host)?.tick;
     step(&mut host, &[1])?;
     let right1 = frame_and_position(&host)?;
+    let run_b_pixels = character_pixel_observation(&mut host, RUN_B_PIXELS)?;
+    save_capture(&mut host, "character-run-b.png")?;
     step(&mut host, &[1])?;
     let right2 = frame_and_position(&host)?;
+    let run_a_pixels = character_pixel_observation(&mut host, RUN_A_PIXELS)?;
+    save_capture(&mut host, "character-run-a.png")?;
     step(&mut host, &[0])?;
     let left = frame_and_position(&host)?;
+    let left_points = if left.0[0] == 64 { RUN_B_PIXELS } else { RUN_A_PIXELS };
+    let left_pixels = character_pixel_observation(&mut host, left_points)?;
+    save_capture(&mut host, "character-left-run.png")?;
     let x_before_idle = left.2[0];
     step(&mut host, &[])?;
     let idling = frame_and_position(&host)?;
-    save_capture(&mut host, "character-idle.png")?;
+    let left_idle_pixels = character_pixel_observation(&mut host, IDLE_PIXELS)?;
+    save_capture(&mut host, "character-left-idle.png")?;
     let motion_ok = initial == ([0, 0, 32, 32], false)
         && idle.0 == [0, 0, 32, 32] && (idle.2[1] - 0.0).abs() < 0.01
         && right1.2[0] > idle.2[0] && right1.0 == [64, 0, 32, 32] && !right1.1
@@ -418,8 +479,11 @@ fn run_character() -> Result<(), String> {
     oracle(SID, "character_idle_run_left_right", motion_ok,
         format!("idle={idle:?}; right1={right1:?}; right2={right2:?}; left={left:?}; idle-again={idling:?}; paused tick={paused_tick}"))?;
 
-    step(&mut host, &[2])?;
+    // Hold right with jump so this visual witness faces right and samples the
+    // jump sheet without introducing a separate facing-state ambiguity.
+    step(&mut host, &[1, 2])?;
     let jump = frame_and_position(&host)?;
+    let jump_pixels = character_pixel_observation(&mut host, JUMP_PIXELS)?;
     save_capture(&mut host, "character-jump.png")?;
     let mut falling = None;
     for _ in 0..80 {
@@ -428,6 +492,7 @@ fn run_character() -> Result<(), String> {
         if facts.0 == [128, 0, 32, 32] { falling = Some(facts); break; }
     }
     let fall = falling.ok_or("real Auto never selected the falling pose")?;
+    let fall_pixels = character_pixel_observation(&mut host, FALL_PIXELS)?;
     save_capture(&mut host, "character-fall.png")?;
     let mut landed = None;
     for _ in 0..100 {
@@ -436,12 +501,40 @@ fn run_character() -> Result<(), String> {
         if facts.0 == [0, 0, 32, 32] && (facts.2[1] - 0.0).abs() < 0.02 { landed = Some(facts); break; }
     }
     let landing = landed.ok_or("real Auto did not return to grounded idle")?;
+    let landing_pixels = character_pixel_observation(&mut host, IDLE_PIXELS)?;
     save_capture(&mut host, "character-land.png")?;
     oracle(SID, "character_jump_fall_land",
         jump.0 == [96, 0, 32, 32] && jump.2[1] > idling.2[1]
             && fall.0 == [128, 0, 32, 32] && landing.0 == [0, 0, 32, 32]
             && (landing.2[1] - 0.0).abs() < 0.02,
         format!("jump={jump:?}; fall={fall:?}; landed={landing:?}"))?;
+
+    let pose_pixels_ok = character_pixels_match(&idle_pixels, &character_image, 0, IDLE_PIXELS)
+        && character_pixels_match(&run_b_pixels, &character_image, 64, RUN_B_PIXELS)
+        && character_pixels_match(&run_a_pixels, &character_image, 32, RUN_A_PIXELS)
+        && left.1 && ((left.0[0] == 64
+            && character_pixels_match(&left_pixels, &character_image, 64, RUN_B_PIXELS))
+            || (left.0[0] == 32
+                && character_pixels_match(&left_pixels, &character_image, 32, RUN_A_PIXELS)))
+        && idling.1 && character_pixels_match(&left_idle_pixels, &character_image, 0, IDLE_PIXELS)
+        && character_pixels_match(&jump_pixels, &character_image, 96, JUMP_PIXELS)
+        && character_pixels_match(&fall_pixels, &character_image, 128, FALL_PIXELS)
+        && character_pixels_match(&landing_pixels, &character_image, 0, IDLE_PIXELS);
+    oracle(SID, "character_pose_gpu_pixels", pose_pixels_ok,
+        format!("idle: {}; run-b: {}; run-a: {}; left-run(frame={}): {}; left-idle: {}; jump: {}; fall: {}; landing: {}",
+            character_pixels_detail(&idle_pixels, &character_image, 0, IDLE_PIXELS),
+            character_pixels_detail(&run_b_pixels, &character_image, 64, RUN_B_PIXELS),
+            character_pixels_detail(&run_a_pixels, &character_image, 32, RUN_A_PIXELS),
+            left.0[0], character_pixels_detail(&left_pixels, &character_image, left.0[0], left_points),
+            character_pixels_detail(&left_idle_pixels, &character_image, 0, IDLE_PIXELS),
+            character_pixels_detail(&jump_pixels, &character_image, 96, JUMP_PIXELS),
+            character_pixels_detail(&fall_pixels, &character_image, 128, FALL_PIXELS),
+            character_pixels_detail(&landing_pixels, &character_image, 0, IDLE_PIXELS)))?;
+    let reused_idle_matches_run_a = character_pixels_match(
+        &stale_idle_for_run_a, &character_image, 32, RUN_A_PIXELS);
+    oracle(SID, "character_reused_capture_negative_control", !reused_idle_matches_run_a,
+        format!("previous idle GPU sample reused as run-a must mismatch: {}; matches={reused_idle_matches_run_a}",
+            character_pixels_detail(&stale_idle_for_run_a, &character_image, 32, RUN_A_PIXELS)))?;
 
     let camera = frame(&host)?.camera.as_ref().ok_or("follow camera output missing")?;
     let actor_pos = actor(&host, 1)?;
@@ -512,9 +605,13 @@ fn run_character() -> Result<(), String> {
     step(&mut control, &[])?;
     step(&mut control, &[2])?;
     let wrong_rise = visual(&control, 1)?;
+    let wrong_rise_pixels = character_pixel_observation(&mut control, JUMP_PIXELS)?;
+    let wrong_rise_matches_jump = character_pixels_match(
+        &wrong_rise_pixels, &character_image, 96, JUMP_PIXELS);
     oracle(SID, "character_wrong_air_run_negative_control",
-        wrong_rise.0 == [32, 0, 32, 32],
-        format!("intentional wrong-air-run mutation is detected at jump rise: {wrong_rise:?}"))?;
+        wrong_rise.0 == [32, 0, 32, 32] && !wrong_rise_matches_jump,
+        format!("intentional run-pose-on-jump mutation is rejected by the GPU pixel oracle: frame={wrong_rise:?}; {}; matches-jump={wrong_rise_matches_jump}",
+            character_pixels_detail(&wrong_rise_pixels, &character_image, 96, JUMP_PIXELS)))?;
     control.stop_play();
 
     let pad = " if grounded==1 {vy=0.0}";

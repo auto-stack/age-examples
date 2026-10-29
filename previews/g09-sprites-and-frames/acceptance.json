@@ -77,12 +77,22 @@
     {
      "name": "character_jump_fall_land",
      "passed": true,
-     "detail": "jump=([96, 0, 32, 32], true, [2.0333333, 0.083333336, 0.0], 6); fall=([128, 0, 32, 32], true, [2.0333333, 1.4291661, 0.0], 40); landed=([0, 0, 32, 32], true, [2.0333333, 0.0019999966, 0.0], 73)"
+     "detail": "jump=([96, 0, 32, 32], false, [2.0666666, 0.083333336, 0.0], 6); fall=([128, 0, 32, 32], false, [2.0666666, 1.4291661, 0.0], 40); landed=([0, 0, 32, 32], false, [2.0666666, 0.0019999966, 0.0], 73)"
+    },
+    {
+     "name": "character_pose_gpu_pixels",
+     "passed": true,
+     "detail": "idle: points=[(16, 9), (19, 9), (16, 18), (8, 20), (23, 20)]; actual=[[255, 223, 160, 255], [22, 31, 55, 255], [255, 126, 72, 255], [22, 31, 55, 255], [22, 31, 55, 255]]; expected=[[255, 223, 160, 255], [22, 31, 55, 255], [255, 126, 72, 255], [22, 31, 55, 255], [22, 31, 55, 255]]; background=[39, 48"
+    },
+    {
+     "name": "character_reused_capture_negative_control",
+     "passed": true,
+     "detail": "previous idle GPU sample reused as run-a must mismatch: points=[(16, 9), (19, 9), (16, 18), (25, 18), (8, 20)]; actual=[[255, 223, 160, 255], [22, 31, 55, 255], [255, 126, 72, 255], [39, 48, 56, 255], [22, 31, 55, 255]]; expected=[[255, 223, 160, 255], [22, 31, 55, 255], [255, 126, 72, 255], [22, 31"
     },
     {
      "name": "character_collision_and_camera",
      "passed": true,
-     "detail": "follow screen=Vec2(211.58333, 190.0); rightward movement stopped at x=3.50000, platform begins at 3.9"
+     "detail": "follow screen=Vec2(213.16666, 190.0); rightward movement stopped at x=3.50000, platform begins at 3.9"
     },
     {
      "name": "character_pause_step_stop_fresh_run",
@@ -97,7 +107,7 @@
     {
      "name": "character_wrong_air_run_negative_control",
      "passed": true,
-     "detail": "intentional wrong-air-run mutation is detected at jump rise: ([32, 0, 32, 32], false)"
+     "detail": "intentional run-pose-on-jump mutation is rejected by the GPU pixel oracle: frame=([32, 0, 32, 32], false); points=[(16, 9), (19, 9), (16, 18), (3, 8), (28, 8)]; actual=[[255, 223, 160, 255], [22, 31, 55, 255], [255, 126, 72, 255], [39, 48, 56, 255], [39, 48, 56, 255]]; expected=[[255, 223, 160, 255]"
     },
     {
      "name": "character_budget_32_pass_33_refused",

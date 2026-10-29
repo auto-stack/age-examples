@@ -54,6 +54,7 @@ G09_REQUIRED_ORACLES = {
     "g09/character": {
         "character_idle_run_left_right", "character_jump_fall_land", "character_collision_and_camera",
         "character_main_alt_same_motion", "character_pause_step_stop_fresh_run",
+        "character_pose_gpu_pixels", "character_reused_capture_negative_control",
         "character_wrong_air_run_negative_control", "character_budget_32_pass_33_refused",
     },
 }
