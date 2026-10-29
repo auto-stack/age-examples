@@ -982,18 +982,114 @@ class TriggerProfileRoutingTest(unittest.TestCase):
         with self.assertRaisesRegex(gallery.GalleryError, "source drift"):
             validate(root)
 
-    def test_real_repository_catalog_is_ten_items_eighteen_subentries(self):
+    def test_real_repository_catalog_is_eleven_items_nineteen_subentries(self):
         real = Path(__file__).resolve().parents[1]
         catalog = gallery.load_catalog(real)
-        self.assertEqual(len(catalog["logical_ids"]), 10)
-        self.assertEqual(len(catalog["subentries"]), 18)
+        self.assertEqual(len(catalog["logical_ids"]), 11)
+        self.assertEqual(len(catalog["subentries"]), 19)
         self.assertEqual([r["id"] for r in catalog["logical_ids"]], [
-            "g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g11"])
+            "g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g10", "g11"])
         self.assertEqual({s["id"] for s in catalog["subentries"]
                           if s["id"].startswith("g09/")}, {"g09/atlas", "g09/character"})
         self.assertEqual({s["id"] for s in catalog["subentries"]
                           if s["id"].startswith("g11/")}, {"g11/2d", "g11/3d"})
 
+
+
+class TexturedModelsRoutingTest(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+        import gallery_g10a
+        self.t = gallery_g10a
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        real = Path(__file__).resolve().parents[1]
+        self.item = self.root / 'examples' / self.t.SLUG
+        shutil.copytree(real / 'examples' / self.t.SLUG, self.item)
+        for rel in ['engine-locks/auto-ui-005.json', 'previews/g10-textured-models/acceptance.json']:
+            dest = self.root / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(real / rel, dest)
+        ex = json.loads((self.item / 'example.json').read_text(encoding='utf-8'))
+        for rel in ex['license_sources']:
+            dest = self.root / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(real / rel, dest)
+        cat = json.loads((real / 'catalog/index.json').read_text(encoding='utf-8'))
+        cat['logical_ids'] = [r for r in cat['logical_ids'] if r['id']=='g10']
+        cat['subentries'] = [r for r in cat['subentries'] if r['id'].startswith('g10/')]
+        write_json(self.root / 'catalog/index.json', cat)
+
+    def edit(self, path, change):
+        obj = json.loads(path.read_text(encoding='utf-8'))
+        change(obj)
+        write_json(path, obj)
+
+    def test_textured_png_closure_does_not_require_sprite_binding(self):
+        examples=validate(self.root)
+        self.assertEqual(examples[0]['engine']['lock'], self.t.LOCK)
+
+    def test_wrong_dependency_edge_and_closure_id_are_refused(self):
+        scene=self.item/'textures/scene.agscene'
+        original=scene.read_bytes()
+        for key,value in [('source','uri:../bad.png'),('width',99),('sha256','0'*64)]:
+            scene.write_bytes(original)
+            self.edit(scene,lambda d:d['assets'][0]['closure']['images'][0].update({key:value}))
+            with self.assertRaises(gallery.GalleryError):validate(self.root)
+        scene.write_bytes(original)
+        self.edit(scene,lambda d:d['assets'][0]['closure'].update(id='0'*64))
+        with self.assertRaises(gallery.GalleryError):validate(self.root)
+
+    def test_missing_corrupt_png_and_exact_recovery(self):
+        png=next((self.item/'textures/assets').glob('*.png'))
+        original=png.read_bytes();png.unlink()
+        with self.assertRaises(gallery.GalleryError):validate(self.root)
+        png.write_bytes(b'bad')
+        with self.assertRaises(gallery.GalleryError):validate(self.root)
+        png.write_bytes(original)
+        validate(self.root)
+
+    def test_license_hash_and_escaping_source_are_refused(self):
+        ex=self.item/'example.json'
+        self.edit(ex,lambda d:d['license_sources'].update({'../escape.LICENSE':'0'*64}))
+        with self.assertRaises(gallery.GalleryError):validate(self.root)
+
+    def test_wrong_004_runner_and_sdk_lock_refused(self):
+        path=self.root/self.t.LOCK;original=path.read_bytes()
+        for field,value in [('commit',gallery.G09_ENGINE_COMMIT),('sdk_pin','0'*40)]:
+            path.write_bytes(original)
+            self.edit(path,lambda d:d['engine'].update({field:value}))
+            with self.assertRaises(gallery.GalleryError):validate(self.root)
+
+    def test_exact_oracle_set_rejects_zero_missing_duplicate_extra(self):
+        path=self.root/'previews'/self.t.SLUG/'acceptance.json';original=path.read_bytes()
+        for mode in ['zero','missing','duplicate','extra']:
+            path.write_bytes(original)
+            def change(d):
+                r=d['subentries']['g10/textures'];rows=r['oracles']
+                r['oracles']=[] if mode=='zero' else rows[:-1] if mode=='missing' else rows+[rows[0]] if mode=='duplicate' else rows+[dict(name='extra',passed=True)]
+            self.edit(path,change)
+            with self.assertRaises(gallery.GalleryError):validate(self.root)
+
+    def test_source_binding_requires_recipe_alt_and_full_asset_set(self):
+        path=self.root/'previews'/self.t.SLUG/'acceptance.json'
+        self.edit(path,lambda d:d['subentries']['g10/textures']['sources'].pop('sources/generate.py'))
+        with self.assertRaisesRegex(gallery.GalleryError,'source drift'):validate(self.root)
+
+    def test_partial_g10_notes_survive_static_json_html(self):
+        out=self.root/'static'
+        self.assertEqual(gallery.main(['catalog','--output',str(out)],root=self.root),0)
+        for name in ['catalog.json','index.html']:
+            txt=(out/name).read_text(encoding='utf-8')
+            self.assertIn('G10b animation/facing pending',txt)
+            self.assertIn('G12 pending',txt)
+
+    def test_only_g10_without_runner_refuses_instead_of_silently_skipping(self):
+        real=Path(__file__).resolve().parents[1]
+        p=subprocess.run([sys.executable,real/'tools/verify_packages.py','--only','g10'],capture_output=True)
+        self.assertNotEqual(p.returncode,0)
+        self.assertIn(b'engine-g10a',p.stderr)
 
 if __name__ == "__main__":
     unittest.main()

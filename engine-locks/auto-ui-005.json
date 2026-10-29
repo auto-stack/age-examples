@@ -1,0 +1,40 @@
+{
+ "schema": "ag-examples.engine-lock/1",
+ "engine": {
+  "repository": "auto-ui PLAN-005 delivered textured model consumer",
+  "commit": "351919c76b4ef1d940fc7b8120254e321c41cba2",
+  "delivery_commit": "351919c76b4ef1d940fc7b8120254e321c41cba2",
+  "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
+  "sdk_files": 681,
+  "sdk_local_packages": 17,
+  "dependency_closure_packages": 479,
+  "dependency_path_edges": 29,
+  "workspace_locks": {
+   "autographics-auto-driver/Cargo.lock": "47176cc00bbfd7ea53bab4cf09fc1310bf687ff0",
+   "autographics-prototype/Cargo.lock": "bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6"
+  }
+ },
+ "platform": {
+  "os": "windows-x64",
+  "profile": "native-research",
+  "window": "1200x800-logical",
+  "stack": {
+   "main": 33554432,
+   "worker": 16777216
+  }
+ },
+ "runner": {
+  "binary": "autographics-authoring",
+  "sha256": "844181264efe57684ede24e0eefc9b78cf5401922720be9179e0725c19e6dd4c",
+  "build": "cargo build --locked --offline --bin autographics-authoring",
+  "consumer_verified": [
+   "PLAN-003 dedicated consumer snapshot cold SDK681; source1456/479 packages/29edges and source controls pass; independent native build; T02 public V1/scene6/real GPU24 ROI max_error1."
+  ]
+ },
+ "identity": {
+  "manifest": "research/plan005-identity.json",
+  "sha256": "1e0aa531dd3ee2c966c4155059d4edd7858f495cc549bc3703879dc6c8f5efbb",
+  "files": 1456
+ },
+ "engine_path_policy": "Users pass the runner explicitly via --engine; engine source and identity manifest remain in the separately pinned consumer distribution and no producer absolute path is stored here."
+}

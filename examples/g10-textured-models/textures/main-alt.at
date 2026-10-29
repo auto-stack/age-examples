@@ -1,0 +1,8 @@
+var amplitude=1.6
+fn app_start() {}
+fn app_update(dt float) {
+ let n=ag_node_at(1)
+ let x=amplitude*(ag_tick()%2)
+ ag_set_local(n,0,x)
+ ag_set_visible(ag_node_at(2),ag_tick()%2)
+}

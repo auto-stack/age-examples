@@ -27,6 +27,7 @@ import sys
 import tempfile
 import zipfile
 import zlib
+from types import SimpleNamespace
 from pathlib import Path
 
 ENGINE_LOCK = "engine-lock.json"
@@ -400,7 +401,7 @@ def load_examples(root: Path, catalog: dict) -> list[dict]:
         if not is_regular(meta_path):
             raise GalleryError(f"{example_dir.name}: example.json missing")
         ex = load_json(meta_path, f"{example_dir.name}/example.json")
-        expected_keys = EXAMPLE_KEYS | ({"license_sources"} if ex.get("id") == "g09" else set())
+        expected_keys = EXAMPLE_KEYS | ({"license_sources"} if ex.get("id") in ("g09", "g10") else set())
         if set(ex) != expected_keys or not isinstance(ex.get("engine"), dict) \
                 or not isinstance(ex["engine"].get("lock"), str):
             raise GalleryError(f"{example_dir.name}: example.json field set drifted: "
@@ -417,7 +418,15 @@ def load_examples(root: Path, catalog: dict) -> list[dict]:
 
 def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, lock: dict) -> None:
     name = example_dir.name
-    expected_keys = EXAMPLE_KEYS | ({"license_sources"} if ex.get("id") == "g09" else set())
+    if ex.get("id") == "g10":
+        import gallery_g10a
+        rows = [r for r in catalog["logical_ids"] if r["id"] == "g10"]
+        entries = [r["id"] for r in catalog["subentries"] if r["id"].startswith("g10/")]
+        if len(rows) != 1 or rows[0]["slug"] != example_dir.name or entries != ["g10/textures"]:
+            raise GalleryError("g10: catalog declaration drift")
+        gallery_g10a.validate(SimpleNamespace(**globals()), root, example_dir, ex, lock)
+        return
+    expected_keys = EXAMPLE_KEYS | ({"license_sources"} if ex.get("id") in ("g09", "g10") else set())
     if set(ex) != expected_keys:
         raise GalleryError(f"{name}: example.json field set drifted: {sorted(set(ex) ^ expected_keys)}")
     is_g09 = ex.get("id") == "g09"
@@ -891,6 +900,10 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
         entries.append((path, f"examples/{slug}/{path.relative_to(example_dir).as_posix()}"))
     for sha in sorted(assets):
         entries.append((root / "licenses" / f"{sha}.LICENSE", f"licenses/{sha}.LICENSE"))
+    if ex["id"] == "g10":
+        for rel in ex["license_sources"]:
+            if rel not in {arc for _, arc in entries}:
+                entries.append((check_root_relative(root, rel, "g10 package license"), rel))
     manifest = {}
     with tempfile.SpooledTemporaryFile(max_size=64 << 20) as spool:
         with zipfile.ZipFile(spool, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -933,7 +946,7 @@ def cmd_catalog(root: Path, args: argparse.Namespace) -> int:
         for sub in ex["subentries"]:
             subs_meta[sub["id"]] = {"title": ex["title"], "slug": ex["slug"],
                                     "status": sub["status"], "category": ex["category"],
-                                    "capabilities": ex["capabilities"]}
+                                    "capabilities": ex["capabilities"], "notes": sub.get("notes", "")}
     rows = []
     for s in catalog["subentries"]:
         meta = subs_meta.get(s["id"], {})
@@ -944,7 +957,7 @@ def cmd_catalog(root: Path, args: argparse.Namespace) -> int:
             extra = {"engine_commit": item_lock["engine"]["commit"],
                      "engine_lock": ex_by_slug[slug]["engine"]["lock"],
                      "engine_platform": item_lock["platform"].get("os", "")}
-        rows.append({**s, **{k: meta.get(k) for k in ("title", "slug", "status", "category", "capabilities")}, **extra})
+        rows.append({**s, **{k: meta.get(k) for k in ("title", "slug", "status", "category", "capabilities", "notes")}, **extra})
     (out / "catalog.json").write_text(json.dumps(
         {"schema": "ag-examples.static-catalog/1",
          "engines": [{"lock": rel, "commit": lk["engine"]["commit"],
@@ -963,7 +976,7 @@ def cmd_catalog(root: Path, args: argparse.Namespace) -> int:
             f"<tr><td>{r['id']}</td><td>{r.get('title') or ''}</td><td>{r.get('category') or ''}</td>"
             f"<td>{r.get('dimension') or ''}</td><td>{','.join(r.get('capabilities') or [])}</td>"
             f"<td>{(r.get('engine_commit') or '')[:10]}</td>"
-            f"<td>{r.get('status') or ''}</td></tr>")
+            f"<td>{r.get('status') or ''} {r.get('notes') or ''}</td></tr>")
     parts.append("</table><p>Static preview index only — not a WebGPU online run.</p>")
     (out / "index.html").write_text("\n".join(parts), encoding="utf-8")
     print(f"catalog written: {out/'catalog.json'} + index.html ({len(rows)} entries)")

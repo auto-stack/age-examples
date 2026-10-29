@@ -1,0 +1,9 @@
+CC0 1.0 Universal
+Author: ag-examples contributors, 2026
+To the extent possible under law, the authors waive all copyright and related or neighboring rights to this fixture.
+https://creativecommons.org/publicdomain/zero/1.0/
+Source recipe: examples/g10-textured-models/sources/generate.py
+Python standard library: glTF2 little-endian float/u16 and PNG RGBA8 zlib9.
+SHA256: 6cc329163c9dadf2e531d5095196cc91631823c5b9ddce69f6e2b6690173dc2f
+Bytes: 332
+Dependencies: asymmetric-checker.png for GLB; none for PNG.

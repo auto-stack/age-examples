@@ -53,6 +53,10 @@ _ap.add_argument("--only", default=None,
 _ap.add_argument("--engine-root", default=None,
                  help="optional plan-880 consumer package root for a fresh "
                       "gyb acceptance re-run inside the relocation check")
+_ap.add_argument("--engine-g10a")
+_ap.add_argument("--engine-g10a-root")
+_ap.add_argument("--g10a-evidence")
+_ap.add_argument("--g10a-target")
 _args = _ap.parse_args()
 REPO = pathlib.Path(__file__).resolve().parents[1]
 ENGINE = pathlib.Path(_args.engine).resolve() if _args.engine else None
@@ -67,7 +71,7 @@ G09_EVIDENCE = pathlib.Path(_args.g09_evidence).resolve() if _args.g09_evidence 
 # PLAN-001: g11 joined the strict-lock items; selecting a runner by item lock
 # keeps 861/875/002 engines from crossing over.
 NEW_LOCK_ITEMS = {"g07", "g08", "g09", "g11"}
-GIDS = ("g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g11")
+GIDS = ("g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g10", "g11")
 
 
 def run(cmd, timeout=180):
@@ -206,10 +210,21 @@ def main():
         if ENGINE_G09_ROOT is None or not ENGINE_G09_ROOT.is_dir():
             print("refusing: --engine-g09-root must name the fixed PLAN-004 consumer workspaces", file=sys.stderr)
             return 2
-    if any(gid not in ("g09",) for gid in selected) and ENGINE is None:
+    if any(gid not in ("g09", "g10") for gid in selected) and ENGINE is None:
         print("refusing: an 861 engine positional argument is required for selected non-G09 items", file=sys.stderr)
         return 2
 
+    if "g10" in selected:
+        import verify_g10a_packages
+        try:
+            verify_g10a_packages.verify(REPO, _args.engine_g10a, _args.engine_g10a_root,
+                                       _args.g10a_evidence or OUT / "g10a-package-validation", _args.g10a_target)
+        except (gallery.GalleryError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
+            print(f"FAIL G10a package: {exc}", file=sys.stderr)
+            return 1
+        selected = tuple(gid for gid in selected if gid != "g10")
+        if not selected:
+            return 0
     failures = []
     if "g09" in selected:
         try:
