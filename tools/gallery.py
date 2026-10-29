@@ -42,6 +42,7 @@ SUBENTRY_KEYS = {"id", "project", "scene", "status", "behavior", "launch", "note
 BEHAVIOR_KEYS = {"script", "api"}
 G09_LOCK = "engine-locks/auto-ui-004.json"
 G09_ENGINE_COMMIT = "0261ae9dacf786beb6dceb630be6af267f242625"
+G09_DELIVERY_COMMIT = "e0fce13810f9e1af28182950d62cfce8722aa30a"
 G09_IDENTITY_SHA256 = "f59502b49d40338e3b2c8b24f332afb449bca4ef06dcc0b60afab6be7d9cfdeb"
 G09_RUNNER_SHA256 = "c960febaf741e4a896d48be13ad62c8ebea257523c72160e4b97347726d847c4"
 G09_REQUIRED_ORACLES = {
@@ -433,7 +434,7 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
             "autographics-prototype/Cargo.lock": "bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6",
         }
         identity = lock.get("identity", {})
-        if engine.get("commit") != G09_ENGINE_COMMIT or engine.get("delivery_commit") != "0ee5ad0747ec3bb67e1288401fcc31daf3901c6e" \
+        if engine.get("commit") != G09_ENGINE_COMMIT or engine.get("delivery_commit") != G09_DELIVERY_COMMIT \
                 or engine.get("sdk_pin") != "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467" \
                 or engine.get("sdk_files") != 681 or engine.get("sdk_local_packages") != 17 \
                 or engine.get("dependency_closure_packages") != 479 or engine.get("dependency_path_edges") != 29 \

@@ -3,7 +3,7 @@
  "engine": {
   "repository": "auto-ui PLAN-004 consumer export with PLAN-008 identity closure",
   "commit": "0261ae9dacf786beb6dceb630be6af267f242625",
-  "delivery_commit": "0ee5ad0747ec3bb67e1288401fcc31daf3901c6e",
+  "delivery_commit": "e0fce13810f9e1af28182950d62cfce8722aa30a",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
   "sdk_files": 681,
   "sdk_local_packages": 17,

@@ -783,6 +783,14 @@ class SpriteProfileRoutingTest(unittest.TestCase):
         with self.assertRaisesRegex(gallery.GalleryError, "verified PLAN-004 consumer"):
             validate(root)
 
+        root = self.build_g09_tree()
+        lock_path = root / gallery.G09_LOCK
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
+        lock["engine"]["delivery_commit"] = "0ee5ad0747ec3bb67e1288401fcc31daf3901c6e"
+        write_json(lock_path, lock)
+        with self.assertRaisesRegex(gallery.GalleryError, "verified PLAN-004 consumer"):
+            validate(root)
+
     def test_g09_ready_requires_nonempty_passing_oracles_and_sources(self):
         root = self.build_g09_tree()
         ex_path = root / "examples/g09-sprites-and-frames/example.json"
