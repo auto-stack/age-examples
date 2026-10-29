@@ -6,7 +6,7 @@ author: [Codex]
 created_at: 2026-10-29
 updated_at: 2026-10-30
 plan_revision: 1
-current_step: 9
+current_step: 10
 total_steps: 10
 depends_on: [auto-ui/PLAN-005, ag-examples/PLAN-002]
 affects: [ag-examples]
@@ -139,7 +139,7 @@ work自查→同一唯一树独立上下文final review→merge冻结定向门�
 | T-07 | review | T-06 | 同树独立final review固定内容与005输入；merge门pending | AC-06 | [x] |
 | T-08 | merge | T-07 pass | 冻结定向门/有效复用审计，通过才合本仓master | AC-07 | [x] |
 | T-09 | merge | T-08 | 本仓Plan归档，按SD沉淀auto-lang知识/ledger/索引并记实际partial范围 | AC-08 | [x] |
-| T-10 | merge | T-09 | Git Bash wt-guard clean后清本树/分支/空组，保本地恢复材料 | AC-08 | [ ] |
+| T-10 | merge | T-09 | Git Bash wt-guard clean后清本树/分支/空组，保本地恢复材料 | AC-08 | [x] |
 
 ## 9. 复审记录
 
@@ -201,11 +201,14 @@ T09知识在同组auto-lang@codex/ag-003-specs从09cd2ebf2准备并以ff-only落
 
 2026-10-30 用户回复“已手动删除”后的T10复核：用户解阻意图已收到，但磁盘证据不满足关闭条件。两个原target仍完整存在，分别16222文件/8961271455B及8632文件/4791167894B，与删除前字节总数一致，467个PDB仍在；保留367条EXE映射/186个唯一文件及delivery ZIP/runner哈希复核通过。复核记录D:/autostack/plan-artifacts/ag-examples/plan-003/manual-deletion-recheck.json。未生成成功cleanup收据、未勾T10或声明goal完成；已请用户确认两个精确目录及资源管理器操作是否结束/报错，未重试策略拒绝的删除动作。
 
+2026-10-30 merge T10 cleanup verified / PASS：用户再次确认目录删除完成后，独立复核两个target均已不存在，Plan artifacts下Cargo缓存target0、PDB0，回收13752439349B及其内467个PDB。保留EXE367条原路径映射/186个唯一内容逐SHA复核全部一致；最终delivery/g10.zip SHA50ac023e7aa02ff964a92be98b23eb6d2d7f7e93a7385c8407e5ec964a690f07及delivery/autographics-authoring.exe SHA844181264efe57684ede24e0eefc9b78cf5401922720be9179e0725c19e6dd4c完整。cleanup-receipt.json SHA256a22c54067e148c8e23faea259ae877cc9e6107169b9c1f78519966187c85cea2取代历史blocker；恢复manifest SHAacdb6a8c9cd148e801fbd91bcf5e88d1497eb28f3e0d11c8c7b4c4f1f2cbed14仍保留。只删除缓存，原始日志/图片/负控/SDK/源码/报告/ZIP完整保留。
+
+清理后收尾审计：内容delivery4816807835b484653c2c31b6fbfff9907aef1ebf与知识deliveryff33292a1bc4ab018817953cdaaad5bafc263e95均仍为各自master祖先；两个Plan worktree/开发分支/空组均不存在；归档Plan与canonical G10a Spec实际存在，ledger142仍含四项P003记录与GOAL-008增量。独立R2报告SHA及冻结门收据绑定未变内容。保留runner不依赖已删除target即可公开--inspect当前G10a成功（retained-runner-inspect.json SHA2560f8e036075ec9956173dd24c952dc6df09cb8c13641ff527776d38a0f38bba13），主目录validate --all仍11项/19入口/5锁通过。生产产物观察仍无后端/daemon/Vue变更或待重建消费者；未重跑已通过的实现/发布门。
+
+`stage: merge | plan_id: ag-examples/PLAN-003 | plan_revision: 1 | completion_kind: delivered | outcome: pass | delivery_commit: 4816807835b484653c2c31b6fbfff9907aef1ebf | canonical_commit: ff33292a1bc4ab018817953cdaaad5bafc263e95 | canonical: auto-lang/docs/specs/auto-graphics/gallery-textured-models.md (+overview/plans/GOAL-008) | ledger: v142, AGEX-P003-SD-01/TESTS/REVIEW-R2/MERGE | archive: docs/plans/archived/003-autographics-gallery-textured-models.md | cleanup: worktrees/branches/group removed with clean guards; target/PDB removed; linked EXEs preserved | pending_merge_owned_gates: none`。T01..10全部完成10/10，无本期剩余问题；G10b/G12/full Gallery/AG为既定后续范围，非本期未处置finding。
+
+2026-10-30 goal round 9：`stage: goal | plan_id: PLAN-003 | plan_revision: r1 | round: 9 | from: user/merge | to: done | status: archived | outcome: pass | worktree: none; guarded cleanup and artifact retention verified | commit: 4816807835b484653c2c31b6fbfff9907aef1ebf | next: done`。此前用户报告删除但首次复核未通过的记录保留；本条以实际目录缺失和全部保留哈希完成解阻，不将用户意图替代完成证据。
+
 ## 10. 待澄清事项
 
-交付、独立R2、冻结门、canonical/ledger、归档docs和工作树/分支/空组清理均已核实。唯一未完成T10：本地自动策略拒绝缓存回收，需用户在文件资源管理器手动删除：
-
-- D:/autostack/plan-artifacts/ag-examples/plan-003/consumer/experimental/autographics-auto-driver/target
-- D:/autostack/plan-artifacts/ag-examples/plan-003/t06-ab/target
-
-两个Cargo缓存合计13,752,439,349字节，467个PDB全部在内；367个EXE原路径对应186个唯一内容已逐哈希另存并保留恢复映射。用户回复后仅核删除/保留完整性和最终收据，不重跑已通过实现/发布门。G10b/G12/full Gallery/AG仍为后续里程碑。
+无本期未决事项。T01..10全部完成；代码、独立R2、冻结门、canonical/ledger、归档提交、工作树/分支/空组清理和构建缓存/PDB回收均已核实。原策略拒绝的清理由用户手动完成，EXE/交付包/证据保留完整。G10b/G12/full Gallery/AG仍属后续里程碑。
