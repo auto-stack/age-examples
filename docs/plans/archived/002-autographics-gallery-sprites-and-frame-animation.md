@@ -217,6 +217,8 @@ F-PLAN-002-R1-01关闭：finding → invariant：每个角色姿态oracle必须�
 
 2026-10-29 goal round 13：`stage: goal | plan_id: PLAN-002 | plan_revision: r1 | round: 13 | from: merge | to: merge | status: archived | outcome: pass | worktree: none (Plan worktree/branch/group cleanup and artifact cleanup verified) | commit: d1b4f9baf6f83575af4c669efa9b17f507d9003d | next: merge`。用户已解除T-10外部阻塞；清理收据为`target-cleanup-receipt.json`（SHA-256 `ebd1bf19ec769d38dac4ac05cefb22b2d949e38710e2149f619ce66251acb1d3`）。下一步完成清理后产物观察与到期auto-lang批量回归。
 
+2026-10-29 merge landing-artifact observation（PLAN-002:r1）：交付区间`df4e4f014a21bd7a7fe4a847b183bc551b328e1..d1b4f9baf6f83575af4c669efa9b17f507d9003d`涉及28个文件，产品面为Gallery Python CLI/锁/示例内容，唯一Rust路径`checks/g09/gallery_runtime.rs`是验收测试harness；未改后端`crates/`、服务依赖仓或前端源。auto-lang T-09只写Specs/索引/ledger文档元数据（`.autoos/specs.json`为知识台账），没有运行代码输入。因此PLAN-002没有令后端release binary、依赖repo release binary或生成的Vue `gen/front/vue/dist`变陈旧，无需构建/重启；本次是内容仓交付，不是部署。到期auto-lang批量回归仍待运行。
+
 ## 10. 待澄清事项
 
 无新增方向决策；用户已指定本仓002承接G09。004实际交付SHA/CLI/scene5/PNG域/价格/runner由T-01/T-02冻结，若上游合同变化不符合本计划必需语义，回new而不是追tip。素材全自制，因此Kenney/旧858缺失清单不成为本Gallery的输入前置，也不宣称该来源风险已解决。G10a/b、声音/HUD和完整游戏另立后继，本轮未取其编号。
