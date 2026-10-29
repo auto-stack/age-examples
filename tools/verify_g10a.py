@@ -15,9 +15,13 @@ def main():
   ex=g.load_json(root/'examples'/t.SLUG/'example.json','G10 item');lock=g.load_engine_lock_at(root,t.LOCK,'G10');item=root/'examples'/t.SLUG;structural=json.loads(json.dumps(ex));structural['subentries'][0]['status']='research';t.validate(g,root,item,structural,lock)
   if a.runner_sha!=t.RUNNER or g.sha256_file(Path(a.runner))!=t.RUNNER:raise ValueError('G10 runner identity mismatch')
   if g.sha256_file(driver/'research/plan005-identity.json')!=t.IDENTITY:raise ValueError('G10 source identity mismatch')
-  check=run([sys.executable,driver/'tools/verify_plan005.py',*(['--controls']if a.controls else [])],cwd=driver,timeout=180)
+  check=run([sys.executable,driver/'tools/verify_source.py'],cwd=driver,timeout=180)
   (out/'source.log').write_bytes(check.stdout+check.stderr)
-  if check.returncode:raise ValueError('G10 consumer source verification failed: '+check.stderr.decode(errors='replace')[-1000:])
+  if check.returncode:raise ValueError('G10 consumer source/SDK verification failed: '+check.stderr.decode(errors='replace')[-1000:])
+  if a.controls:
+   check=run([sys.executable,driver/'tools/verify_plan005.py','--controls'],cwd=driver,timeout=180)
+   with (out/'source.log').open('ab')as log:log.write(check.stdout+check.stderr)
+   if check.returncode:raise ValueError('G10 consumer source controls failed')
   before=t.sources(g,item);ws=out/'ws';(ws/'tests').mkdir(parents=True,exist_ok=True)
   (ws/'Cargo.toml').write_text(f'''[package]
 name="g10a-acceptance"
