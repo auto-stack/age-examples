@@ -2,13 +2,23 @@
 
 本仓独立编号从001开始；本地下一号见`.next-id`。跨仓身份写作`ag-examples/PLAN-NNN`。
 
-本仓首份计划 [001：Gallery G11](archived/001-autographics-gallery-runtime-objects.md) 已 delivered（status archived；9 个逻辑项/16 子入口；硬前置 [auto-ui/002 已归档](../../../auto-ui/docs/plans/archived/002-autographics-trigger-events-and-round-restart.md) delivery `0ee5ad0`；SD-01 已发布 auto-lang docs/specs/auto-graphics/gallery-runtime-objects.md + ledger v133）。本仓第二份计划 [002：G09精灵与帧动画](archived/002-autographics-gallery-sprites-and-frame-animation.md) 已 delivered（10个逻辑项/18个必需子入口；G09 两入口绑定修复后的 PLAN-004 consumer，18/18 验收及 A→B 包门通过；全 Gallery/AG 仍 pending）。SD-01 已沉淀到 auto-lang 的 G09 消费规范与索引。下一本地新号为004；本地复审摘要保存在 attachments；原始运行回执保存在 plan-artifacts。
+本仓首份计划 [001：Gallery G11](archived/001-autographics-gallery-runtime-objects.md) 已 delivered（status archived；9 个逻辑项/16 子入口；硬前置 [auto-ui/002 已归档](../../../auto-ui/docs/plans/archived/002-autographics-trigger-events-and-round-restart.md) delivery `0ee5ad0`；SD-01 已发布 auto-lang docs/specs/auto-graphics/gallery-runtime-objects.md + ledger v133）。本仓第二份计划 [002：G09精灵与帧动画](archived/002-autographics-gallery-sprites-and-frame-animation.md) 已 delivered（10个逻辑项/18个必需子入口；G09 两入口绑定修复后的 PLAN-004 consumer，18/18 验收及 A→B 包门通过；全 Gallery/AG 仍 pending）。SD-01 已沉淀到 auto-lang 的 G09 消费规范与索引。下一本地新号为007；本地复审摘要保存在 attachments；原始运行回执保存在 plan-artifacts。
 
 [003：G10a纹理模型与UV](archived/003-autographics-gallery-textured-models.md) 已 delivered（r1，内容4816807；一个必需入口g10/textures；原件/自制UV与实际遮挡/显隐、完整closure/许可/固定005按项锁/离线ZIP）。独立R2通过、九项实际Auto/GPU验收及离线A→B/修复门通过。SD-01已落auto-lang的gallery-textured-models.md及ledger142；本期清理以归档Plan最终收据为准。
 
-G10a交付后当前inventory为11逻辑项/19必需入口，G10b动画与朝向仍pending，不能标G10整体或首12项全部完成。G10b后继等006交付再立Plan。
+G10a交付后当前inventory为11逻辑项/19必需入口，G10b动画与朝向仍pending，不能标G10整体或首12项全部完成。G10b已由本仓004规划，实施硬等auto-ui/006实际交付；声音/HUD消费另由本仓005/006认领。
 
-下一份本地新号为004，取号时重新核`.next-id`及活动/归档最大号；外仓legacy不计。
+## 已规划的直接后继（本轮未实施）
+
+| 本仓Plan | 范围 | 硬前置 |
+|---|---|---|
+| [004 G10b](004-autographics-gallery-node-animation-and-facing.md) | 原character四clip/朝向；G10整项升006，重验textures，两入口完整包 | auto-ui/006实际delivery＋本仓003 |
+| [005 G12a](005-autographics-gallery-audio-actions.md) | 动作/一次音效与cue来源/PCM/单包，HUD pending | auto-ui/012实际delivery＋本仓004 |
+| [006 G12b](006-autographics-gallery-event-hud.md) | 0..3/胜败/音效与HUD；G12整项升013，重验audio，完整包 | auto-ui/013实际delivery＋本仓005 |
+
+引擎能力分别见[UI012声音](../../../auto-ui/docs/plans/012-autographics-public-audio-and-accepted-cues.md)、[UI013 HUD](../../../auto-ui/docs/plans/013-autographics-public-hud-and-presentation-state.md)。五份均drafting/0步，完整源/资源/原额/验收边界见[共同规划输入](attachments/004/planning/followup-baseline.md)，不消费引擎tip或复用旧runner报告冒充通过。
+
+下一份本地新号为007，取号时重新核`.next-id`及活动/归档最大号；外仓legacy不计。
 
 ## 外仓历史
 
