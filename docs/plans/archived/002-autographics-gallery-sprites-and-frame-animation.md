@@ -140,7 +140,7 @@ work自查→同一内容树独立上下文最终review→merge冻结受影响�
 | T-07 | review | T-06 | 同树独立review固定内容commit+004锁/消费闭包，merge门pending | AC-06 | [x] 独立R4 final pass，审查提交`d1b4f9baf6f83575af4c669efa9b17f507d9003d`；R2/R3旧结论已由后续收据标记superseded |
 | T-08 | merge | T-07 pass | 冻结受影响门/有效复用，通过才合本仓master，无上游引擎写入 | AC-07 | [x] R4审查后的修正提交`d1b4f9baf6f83575af4c669efa9b17f507d9003d`已ff-only落到ag-examples/master；主检出复验通过 |
 | T-09 | merge | T-08 | 本仓归档/交付SHA、既有知识仓SD/ledger/overview/plans索引按owner规则沉淀 | AC-08 | [x] auto-lang/master=`674871e2a3bcc1a9cf594ac7446f3c1d1129ecbb`，v139台账与SD-01/overview/plans/GOAL-008已ff-only落地；独立复核及范围守卫通过 |
-| T-10 | merge | T-09 | Git Bash成功执行wt-guard clean后清唯一树/分支/空组，保必要本地恢复材料 | AC-08 | [ ] |
+| T-10 | merge | T-09 | Git Bash成功执行wt-guard clean后清唯一树/分支/空组，保必要本地恢复材料 | AC-08 | [ ] cleanup pending：18个Cargo target缓存与PDB尚未清理，命令策略拒绝递归删除 |
 
 ## 9. 复审记录
 
@@ -211,6 +211,8 @@ F-PLAN-002-R1-01关闭：finding → invariant：每个角色姿态oracle必须�
 
 2026-10-29 merge T-09（PLAN-002:r1）：canonical Spec、索引关联与台账已在auto-lang/master快进落地，auto-lang/master由`26b43882cd4b43295f1be3ebdf30848ac4407624`以`--ff-only`到`674871e2a3bcc1a9cf594ac7446f3c1d1129ecbb`。文件：`docs/specs/auto-graphics/gallery-sprites-and-frame-animation.md`（新建）、`docs/specs/auto-graphics/overview.md`、`docs/specs/auto-graphics/plans.md`、`docs/specs/goals.md`（GOAL-008）、`.autoos/specs.json`；`docs/specs/INDEX.md`再生62 projects、Git内容无差异。账本v138→v139，写入`AGEX-P002-SD-01`/`TESTS`/`REVIEW-R4`/`MERGE`四项，final SHA-256 `91a87dbb4fe10d312ad01dc310fe42c5b7adfdcd363b8eac85c85b1956c8052a`；基线master账本v138备份`plan-artifacts/ag-examples/plan-002/merge-r1/specs.json.bak-master-26b438-v138` SHA-256 `c520695d9e090458f8d80b2407b5a431dda95ef446a5fbd4cb79adbfbf009d80`。去掉恰好四个P002条目并恢复version 138后与备份对象完全一致，保留新近PLAN-003记录。writer不可达，使用受守卫离线投影；收据`plan-artifacts/ag-examples/plan-002/merge-r1/ledger-finalization-receipt.json` SHA-256 `c2d150f2fea1608bf4b12d1d7abefc86f6a86396955ce7ef3488f4d00c674227`，其中rebase提交`674871e2a3bcc1a9cf594ac7446f3c1d1129ecbb`及range-diff/主账本备份SHA均已绑定。`spec-index.py`运行成功；Spec lint在干净合并树1 error/35 warnings、主检出带现有文档WIP时1 error/33 warnings，均无新G09 Spec断链（原有缺失`design/project.md`错误及既有路径告警保留）。T-10与到期auto-lang batch gate尚待完成。
 
+2026-10-29 goal round 12：`stage: goal | plan_id: PLAN-002 | plan_revision: r1 | round: 12 | from: merge | to: user | status: archived | outcome: blocked | worktree: none (worktree and branch cleanup verified) | commit: 6e49ab945301f1bf1e40eb0112c980afc101aeeb | next: user`。T-10缓存清理被本地命令策略在执行前拒绝；未删除任何目录。阻塞证据：`D:/autostack/plan-artifacts/ag-examples/plan-002/merge-r1/target-cleanup-blocker.json`，SHA-256 `c0b9f4f26d1e1ed82b5b70d3ea88e38488d63b8ace5e824438c39aefe5439f8e`。后续批量回归尚未运行，需先完成T-10清理。
+
 ## 10. 待澄清事项
 
 无新增方向决策；用户已指定本仓002承接G09。004实际交付SHA/CLI/scene5/PNG域/价格/runner由T-01/T-02冻结，若上游合同变化不符合本计划必需语义，回new而不是追tip。素材全自制，因此Kenney/旧858缺失清单不成为本Gallery的输入前置，也不宣称该来源风险已解决。G10a/b、声音/HUD和完整游戏另立后继，本轮未取其编号。
@@ -218,3 +220,5 @@ F-PLAN-002-R1-01关闭：finding → invariant：每个角色姿态oracle必须�
 历史阻塞记录（已解，2026-10-29）：原路径身份生成器曾把窗口探针写出的`research/authoring-native-<PID>.agscene`误收进清单；该项已按精确路径模式修复并由用户确认合入auto-ui/master `0261ae9dacf786beb6dceb630be6af267f242625`。原路径及fresh consumer复验通过，详情见下方解阻记录和§9收据。
 
 阻塞已解（2026-10-29）：用户报告PLAN-008修复已合入auto-ui/master `0261ae9dacf786beb6dceb630be6af267f242625`。在交付原路径与AG-002 consumer副本均复验成功，详情见§9恢复收据和附件`attachments/002/work/t01-unblocked-verification.md`。不再等待用户决策，T-01已完成。
+
+PLAN-002清理阻塞（2026-10-29）：T-10的worktree/branch/空组清理及guard已完成；artifact清理尚未执行。清理目标为`D:/autostack/plan-artifacts/ag-examples/plan-002/`内18个含`CACHEDIR.TAG`的Cargo缓存目录（约87.8 GB）及其中3,102个PDB（约8.65 GB）。清理前已将全部2,424个EXE（约3.02 GB）逐文件复制并比对SHA-256，清单`D:/autostack/plan-artifacts/ag-examples/plan-002-retained-exes/preservation-manifest.json` SHA-256 `3f9066d25ad597badcd788512882e93a92906bbb7c77af9d7c8b9eeee4c4629`。本地命令策略在执行前拒绝两次递归删除尝试（`blocked by policy`）；未使用其他删除方式，缓存和PDB保持完整。阻塞收据：`D:/autostack/plan-artifacts/ag-examples/plan-002/merge-r1/target-cleanup-blocker.json`，SHA-256 `c0b9f4f26d1e1ed82b5b70d3ea88e38488d63b8ace5e824438c39aefe5439f8e`，内含18个精确目录路径。T-10保持未勾选；需用户在文件资源管理器删除收据所列缓存目录后，方可复核清理并运行到期的auto-lang批量回归。
