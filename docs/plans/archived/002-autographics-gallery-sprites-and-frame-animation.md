@@ -140,7 +140,7 @@ work自查→同一内容树独立上下文最终review→merge冻结受影响�
 | T-07 | review | T-06 | 同树独立review固定内容commit+004锁/消费闭包，merge门pending | AC-06 | [x] 独立R4 final pass，审查提交`d1b4f9baf6f83575af4c669efa9b17f507d9003d`；R2/R3旧结论已由后续收据标记superseded |
 | T-08 | merge | T-07 pass | 冻结受影响门/有效复用，通过才合本仓master，无上游引擎写入 | AC-07 | [x] R4审查后的修正提交`d1b4f9baf6f83575af4c669efa9b17f507d9003d`已ff-only落到ag-examples/master；主检出复验通过 |
 | T-09 | merge | T-08 | 本仓归档/交付SHA、既有知识仓SD/ledger/overview/plans索引按owner规则沉淀 | AC-08 | [x] auto-lang/master=`674871e2a3bcc1a9cf594ac7446f3c1d1129ecbb`，v139台账与SD-01/overview/plans/GOAL-008已ff-only落地；独立复核及范围守卫通过 |
-| T-10 | merge | T-09 | Git Bash成功执行wt-guard clean后清唯一树/分支/空组，保必要本地恢复材料 | AC-08 | [ ] cleanup pending：18个Cargo target缓存与PDB尚未清理，命令策略拒绝递归删除 |
+| T-10 | merge | T-09 | Git Bash成功执行wt-guard clean后清唯一树/分支/空组，保必要本地恢复材料 | AC-08 | [x] worktree/branch/空组及artifact清理完成；清理收据已核验 |
 
 ## 9. 复审记录
 
@@ -213,6 +213,10 @@ F-PLAN-002-R1-01关闭：finding → invariant：每个角色姿态oracle必须�
 
 2026-10-29 goal round 12：`stage: goal | plan_id: PLAN-002 | plan_revision: r1 | round: 12 | from: merge | to: user | status: archived | outcome: blocked | worktree: none (worktree and branch cleanup verified) | commit: 6e49ab945301f1bf1e40eb0112c980afc101aeeb | next: user`。T-10缓存清理被本地命令策略在执行前拒绝；未删除任何目录。阻塞证据：`D:/autostack/plan-artifacts/ag-examples/plan-002/merge-r1/target-cleanup-blocker.json`，SHA-256 `c0b9f4f26d1e1ed82b5b70d3ea88e38488d63b8ace5e824438c39aefe5439f8e`。后续批量回归尚未运行，需先完成T-10清理。
 
+2026-10-29 merge T-10 cleanup（PLAN-002:r1）：用户确认在文件资源管理器删除清单中的18个缓存目录。复核全部18路径均不存在；Plan artifact目录下剩余含`CACHEDIR.TAG`的target缓存0个，`.pdb`文件0个。回收缓存87,849,384,294字节、PDB 8,653,258,752字节。保留EXE副本2,424个/3,017,527,808字节，按保留清单逐项复核2,424/2,424 SHA-256一致；固定三份最终runner/probe副本SHA也复核一致。收据`D:/autostack/plan-artifacts/ag-examples/plan-002/merge-r1/target-cleanup-receipt.json` SHA-256 `ebd1bf19ec769d38dac4ac05cefb22b2d949e38710e2149f619ce66251acb1d3`。T-10完成；auto-lang到期批量回归仍为pending，尚未宣称整体merge pass。
+
+2026-10-29 goal round 13：`stage: goal | plan_id: PLAN-002 | plan_revision: r1 | round: 13 | from: merge | to: merge | status: archived | outcome: pass | worktree: none (Plan worktree/branch/group cleanup and artifact cleanup verified) | commit: d1b4f9baf6f83575af4c669efa9b17f507d9003d | next: merge`。用户已解除T-10外部阻塞；清理收据为`target-cleanup-receipt.json`（SHA-256 `ebd1bf19ec769d38dac4ac05cefb22b2d949e38710e2149f619ce66251acb1d3`）。下一步完成清理后产物观察与到期auto-lang批量回归。
+
 ## 10. 待澄清事项
 
 无新增方向决策；用户已指定本仓002承接G09。004实际交付SHA/CLI/scene5/PNG域/价格/runner由T-01/T-02冻结，若上游合同变化不符合本计划必需语义，回new而不是追tip。素材全自制，因此Kenney/旧858缺失清单不成为本Gallery的输入前置，也不宣称该来源风险已解决。G10a/b、声音/HUD和完整游戏另立后继，本轮未取其编号。
@@ -222,3 +226,5 @@ F-PLAN-002-R1-01关闭：finding → invariant：每个角色姿态oracle必须�
 阻塞已解（2026-10-29）：用户报告PLAN-008修复已合入auto-ui/master `0261ae9dacf786beb6dceb630be6af267f242625`。在交付原路径与AG-002 consumer副本均复验成功，详情见§9恢复收据和附件`attachments/002/work/t01-unblocked-verification.md`。不再等待用户决策，T-01已完成。
 
 PLAN-002清理阻塞（2026-10-29）：T-10的worktree/branch/空组清理及guard已完成；artifact清理尚未执行。清理目标为`D:/autostack/plan-artifacts/ag-examples/plan-002/`内18个含`CACHEDIR.TAG`的Cargo缓存目录（约87.8 GB）及其中3,102个PDB（约8.65 GB）。清理前已将全部2,424个EXE（约3.02 GB）逐文件复制并比对SHA-256，清单`D:/autostack/plan-artifacts/ag-examples/plan-002-retained-exes/preservation-manifest.json` SHA-256 `3f9066d25ad597badcd788512882e93a92906bbb7c77af9d7c8b9eeee4c4629`。本地命令策略在执行前拒绝两次递归删除尝试（`blocked by policy`）；未使用其他删除方式，缓存和PDB保持完整。阻塞收据：`D:/autostack/plan-artifacts/ag-examples/plan-002/merge-r1/target-cleanup-blocker.json`，SHA-256 `c0b9f4f26d1e1ed82b5b70d3ea88e38488d63b8ace5e824438c39aefe5439f8e`，内含18个精确目录路径。T-10保持未勾选；需用户在文件资源管理器删除收据所列缓存目录后，方可复核清理并运行到期的auto-lang批量回归。
+
+阻塞解除与清理完成（2026-10-29）：用户已手动删除上述18个缓存目录。清理成功收据`D:/autostack/plan-artifacts/ag-examples/plan-002/merge-r1/target-cleanup-receipt.json` SHA-256 `ebd1bf19ec769d38dac4ac05cefb22b2d949e38710e2149f619ce66251acb1d3`取代阻塞收据；T-10现已勾选。到期auto-lang批量回归仍待完成。
