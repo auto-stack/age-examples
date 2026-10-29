@@ -1,3 +1,5 @@
+> 外仓历史记录：`auto-lang/PLAN-880`，保持原archived终态/历史编号；不占ag-examples本地001起的新序列，不作为本地取号最大值。
+
 ---
 plan_id: PLAN-880
 status: archived
@@ -23,7 +25,7 @@ total_steps: 10
 
 ## 0. 变更摘要
 
-在既有ag-examples仓增加G07三维角色和G08两维运行相机，共两逻辑项、四个必需子入口。正常启动只消费875已交付公共CLI/API；工具升级为按示例选择固定引擎，保持GY-A的861引擎与旧证据有效。与[879纯迁仓](../../../../auto-lang/docs/plans/archive/879-autographics-source-move-to-auto-ui.md)并行，不等待或追随迁仓分支。
+在既有ag-examples仓增加G07三维角色和G08两维运行相机，共两逻辑项、四个必需子入口。正常启动只消费875已交付公共CLI/API；工具升级为按示例选择固定引擎，保持GY-A的861引擎与旧证据有效。与[879纯迁仓](../../../../../../auto-lang/docs/plans/archive/879-autographics-source-move-to-auto-ui.md)并行，不等待或追随迁仓分支。
 
 ## 1. 目标
 
@@ -49,11 +51,11 @@ ag-examples持有小型Auto/scene项目、说明/元数据、通用工具和验�
 
 授权：用户2026-10-29同意规划“纯迁仓＋GY-B”，本轮只规划，不在ag-examples实施/建树、构建、OS/GPU运行、新建agent或发布。依赖874/875/877均已交付，879不是前置。
 
-权威输入：`docs/specs/overview.md`、`auto-graphics/{overview,game-character3d,runtime-game-cameras,gallery-basic-six,scene-document,behavior-project,scene-play-session}.md`；[Gallery矩阵](../../../../auto-lang/docs/design/autographics/m2-gallery-and-capability-matrix.md)、[875合同](../../../../auto-lang/docs/plans/attachments/875/work/runtime-camera-contract.md)与[877合同](../../../../auto-lang/docs/plans/attachments/877/work/gallery-contract.md)作来源补充，已交付Spec优先。
+权威输入：`docs/specs/overview.md`、`auto-graphics/{overview,game-character3d,runtime-game-cameras,gallery-basic-six,scene-document,behavior-project,scene-play-session}.md`；[Gallery矩阵](../../../../../../auto-lang/docs/design/autographics/m2-gallery-and-capability-matrix.md)、[875合同](../../../../../../auto-lang/docs/plans/attachments/875/work/runtime-camera-contract.md)与[877合同](../../../../../../auto-lang/docs/plans/attachments/877/work/gallery-contract.md)作来源补充，已交付Spec优先。
 
 ag-examples master `6a223d9b3637ee1ce9a00335c8ee4f46d3832b26`，clean；现有gallery.py全局`load_engine_lock`只读根文件，VALID_APIS不含3D/相机，validate_acceptance只比全局runner，package复制单根锁；必须明确升级这些共同消费者，不只增加文件。G01..06固定AG `8b12632d7b5b1b0df72fbb4eef84297a054de31d`，runner SHA `498ce81437d35526f964f264c466ed767dfe3ebfa4c33275e4e39ff1f0338181`；禁止改旧锁/acceptance为新runner来凑绿。
 
-新增内容固定消费`1cc68aba012f76951af2556763a5fb21be6a6c8b`（875最终交付，含874），SDK逻辑pin `7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467`、681文件/17包及两AG锁保持。旧SDK对象不可达，沿用受检保留副本；消费包自产生并有逐文件来源/补齐收据。875清理曾重建exe，哈希与旧测量exe不同；新包实测runner SHA在T-02冻结，不能抄旧报告sha冒充本次runner。875 Git树缺plan875-identity.json，保留consumer有原件，导出须先证明身份可复原（见[本轮基线](../../../../auto-lang/docs/plans/attachments/879/planning/baseline.md)）。
+新增内容固定消费`1cc68aba012f76951af2556763a5fb21be6a6c8b`（875最终交付，含874），SDK逻辑pin `7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467`、681文件/17包及两AG锁保持。旧SDK对象不可达，沿用受检保留副本；消费包自产生并有逐文件来源/补齐收据。875清理曾重建exe，哈希与旧测量exe不同；新包实测runner SHA在T-02冻结，不能抄旧报告sha冒充本次runner。875 Git树缺plan875-identity.json，保留consumer有原件，导出须先证明身份可复原（见[本轮基线](../../../../../../auto-lang/docs/plans/attachments/879/planning/baseline.md)）。
 
 可用的无窗口验收路径已观察：875 `tests/character3d_samples.rs`通过公开Storage/SourceSnapshot/Session对实际布局运行Auto；`tests/runtime_camera_host.rs`通过公开Host/Play及SurfaceContent验证位置/矩阵/letterbox/Stop。这些是验收适配参考，不是新的普通用户启动入口。实际仓外项目无窗口运行/捕获可行性尚未执行，由T-02整路径先验，失败不得改私有引擎或自动恢复OS探针。
 
@@ -167,7 +169,7 @@ OS自动化继续暂停。既有874/875真OS证据仅用于未改引擎/router�
 
 2026-10-29 review r1（final pass → reviewed）：`stage: review | review_scope: final | reviewer_identity: 独立子代理（未参与实现的独立上下文，同机同树只读；独立性=程序性的——全部门禁新鲜重执行、不信任执行方输出，单机环境因素共享） | plan_id: PLAN-880 | plan_revision: 1 | outcome: pass | worktree_path: D:/autostack/.wt/lang-880/ag-examples | branch: codex/plan-880-dev | reviewed_commit: c36c412 | base_commit: 6a223d9b3637ee1ce9a00335c8ee4f46d3832b26 | dependency_revisions: AG=1cc68aba0、runner=6c461c35125d75f957a79421ce53fb37ac2c6eef47e7d107f6fa791c350d6b59、manifest=6f100c8831fec918127b12a801a27042c445ca57e20c096fbc95132d4c0f44a6 | spec_inputs: docs/specs/auto-graphics/{gallery-basic-six.md 在库, gallery-character-and-cameras.md 待merge新增} + Plan SD-01/SD-02 delta 表核一致（六→八、旧pin字节不动、按项锁、C07/C08） | acceptance_results: AC-01..05 全 pass（独立重执行：manifest ALL CHECKS PASS、双 runner sha 三方匹配、跨锁 launch 双拒 rc=2、结构测试 47 OK/1 skipped、verify_gyb --check-only 32/32 新鲜匹配、12 源文件字节恒等、validate --all 8/14/2、verify_packages 8/8 PASS、OS 自动化 grep 干净、适配器 import 面严格公开子集、无同义反复 oracle）；AC-06 本审通过 | pending_closeout_gates: T-07 冻结抽样/复用审计、AG 全量套件里程碑档、批回归到期判定、语言仓 spec/ledger/归档（merge-owned，显式未跑） | findings: F-R1-01（minor/note-only：计划 T-03 证据写"新增15项"实为19个测试函数，47 OK 实质claim已核，merge 簿记时更正口径）；F-R2-01（minor/note-only：计划§6字面命令引用 checks/gyb/Cargo.toml，实际入口=tools/verify_gyb.py 物化 out/gyb/ws（与冻结合同§7一致），merge 文档引用实际入口）——均不阻断、无需返工 | evidence: 复审代理自跑命令与rc见其报告；worktree HEAD c36c412 状态clean | next: merge（T-07..T-10）。
 
-2026-10-29 merge（delivered）：`stage: merge | plan_id: PLAN-880 | plan_revision: 1 | outcome: pass | completion_kind: delivered | delivery_commit: ag-examples c36c412（master ff 6a223d9→c36c412，线性无合并提交；落位后主检出 validate --all PASS 8/14/2） | canonical_specs: [gallery-character-and-cameras.md](../../../../auto-lang/docs/specs/auto-graphics/gallery-character-and-cameras.md)（SD-01 新增）+ [gallery-basic-six.md](../../../../auto-lang/docs/specs/auto-graphics/gallery-basic-six.md)（SD-02 修改：旧六项保 pin/验收语义、按项锁规则、G07/G08 指针）+ overview/plans.md 回写 | ledger: guarded offline projection v124→v125（designs P880-GALLERY-GYB / tests P880-TESTS / reviews P880-REVIEW-FINAL / reports P880-MERGE，各带 file+tags；外科范围证明：既有条目零扰动、version 恰 +1）；spec-index.py 已跑 | T-07 冻结审计：worktree c36c412 clean 无漂移、ag-examples master 无移动、语言仓本计划触面=docs/plans/**（零 crates 代码）、批回归 880%5=0 到期记录在案、AG 全量套件=里程碑档 pending（2026-10-28 裁定，非合并门）、旧六项未变复用依据=8 包门全 scene inspect+字节基线 6a223d9 未动 | T-10 清理：wt-guard clean→worktree/分支/组目录移除、plan-artifacts 回收 target+.pdb 保 exe/证据（收据后补记） | landing-not-deployment：本计划零生产面产物（内容仓+docs），无重建/重启项 | blockers: 无 | next: 批回归到期执行（/auto-plan:regress 主检出单实例）。
+2026-10-29 merge（delivered）：`stage: merge | plan_id: PLAN-880 | plan_revision: 1 | outcome: pass | completion_kind: delivered | delivery_commit: ag-examples c36c412（master ff 6a223d9→c36c412，线性无合并提交；落位后主检出 validate --all PASS 8/14/2） | canonical_specs: [gallery-character-and-cameras.md](../../../../../../auto-lang/docs/specs/auto-graphics/gallery-character-and-cameras.md)（SD-01 新增）+ [gallery-basic-six.md](../../../../../../auto-lang/docs/specs/auto-graphics/gallery-basic-six.md)（SD-02 修改：旧六项保 pin/验收语义、按项锁规则、G07/G08 指针）+ overview/plans.md 回写 | ledger: guarded offline projection v124→v125（designs P880-GALLERY-GYB / tests P880-TESTS / reviews P880-REVIEW-FINAL / reports P880-MERGE，各带 file+tags；外科范围证明：既有条目零扰动、version 恰 +1）；spec-index.py 已跑 | T-07 冻结审计：worktree c36c412 clean 无漂移、ag-examples master 无移动、语言仓本计划触面=docs/plans/**（零 crates 代码）、批回归 880%5=0 到期记录在案、AG 全量套件=里程碑档 pending（2026-10-28 裁定，非合并门）、旧六项未变复用依据=8 包门全 scene inspect+字节基线 6a223d9 未动 | T-10 清理：wt-guard clean→worktree/分支/组目录移除、plan-artifacts 回收 target+.pdb 保 exe/证据（收据后补记） | landing-not-deployment：本计划零生产面产物（内容仓+docs），无重建/重启项 | blockers: 无 | next: 批回归到期执行（/auto-plan:regress 主检出单实例）。
 
 2026-10-29 merge cleaned：`stage: merge | checkpoint: cleaned | plan_id: PLAN-880`。wt-guard clean（无 reparse point）→ worktree D:/autostack/.wt/lang-880/ag-examples 移除、codex/plan-880-dev 删除（tip c36c412 已在 master）、组目录 lang-880 移除。本地产物抢救后回收：out/ 8 ZIP + gyb PNG/receipt → plan-artifacts/plan-880/delivery/；回收 target 树 8.8GB + 330 .pdb（保 exe 锚点 engine-package/prebuilt sha=6c461c35 已复核、consumer-package、engine-package/zip、探针源/输出、脚本）；plan-artifacts/plan-880 余 177MB。landing-not-deployment：零生产面产物（内容仓+docs），无重建/重启项。批回归 880%5=0 到期 → /auto-plan:regress 执行（本收据后）。最终 10/10（T-01..T-05 work、T-06 review、T-07..T-10 merge）。
 

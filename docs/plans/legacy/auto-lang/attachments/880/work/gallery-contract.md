@@ -1,9 +1,11 @@
+> 外仓历史记录：`auto-lang/PLAN-880`，保持原archived终态/历史编号；不占ag-examples本地001起的新序列，不作为本地取号最大值。
+
 # PLAN-880 Gallery Contract（T-02 冻结，2026-10-29）
 > 管理记录迁移（2026-10-29）：本档案/附件现归ag-examples/docs/plans管理；保持archived终态、原plan_revision与全部历史验收记录。功能合同未重开；源文件原字节SHA见本仓docs/plans/README.md，历史提交保留在auto-lang。
 
 
 状态：**冻结**。本合同是 work 阶段 T-03..T-05 的执行约束；变更须走 needs_replan/new。
-基线：[879/880 规划基线](../../../../../../auto-lang/docs/plans/attachments/879/planning/baseline.md)；规划输入见 [Plan §4](../../../archive/880-autographics-gallery-character-and-cameras.md)。
+基线：[879/880 规划基线](../../../../../../../../auto-lang/docs/plans/attachments/879/planning/baseline.md)；规划输入见 [Plan §4](../../../archive/880-autographics-gallery-character-and-cameras.md)。
 
 ## 1. 固定输入与身份（AC-01）
 
