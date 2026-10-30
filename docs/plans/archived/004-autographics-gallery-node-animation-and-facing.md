@@ -9,7 +9,7 @@ plan_revision: 1
 completion_kind: delivered
 delivered_commit: a27979788ca835f85e19b1778d9653e83573c3d6
 knowledge_commit: d7ebd1813e5eec6f077cb6e464f3e068012eb9be
-current_step: 9
+current_step: 10
 total_steps: 10
 depends_on: [auto-ui/PLAN-006, ag-examples/PLAN-003]
 supersedes_spec_components: [docs/specs/auto-graphics/gallery-textured-models.md]
@@ -111,7 +111,7 @@ work自查→同树独立上下文review→merge冻结定向门，不新建agent
 | T-07 | review | T-06 | 同树独立final review，merge门pending | AC-06 | [x] 独立R2 pass绑定a98ca21，RF01关闭；T08冻结门仍pending |
 | T-08 | merge | T-07 pass | 冻结门/复用审计，通过才合本仓 | AC-07 | [x] 冻结门/审计通过，a279797主干ff-only交付，range-diff五提交全部等价 |
 | T-09 | merge | T-08 | SD/ledger/索引、本仓归档与实际两入口delivery | AC-08 | [x] ecd9d6010/d7ebd1813规范/ledger146；ccad58f实际归档与44本地链接通过 |
-| T-10 | merge | T-09 | wt-guard clean清唯一树/分支/空组、保恢复材料 | AC-08 | [ ] 两树/分支/空组已clean guard后移除；253 EXE已保全，target-engine/PDB因策略拒绝待手动删除 |
+| T-10 | merge | T-09 | wt-guard clean清唯一树/分支/空组、保恢复材料 | AC-08 | [x] 用户手动删除后实盘核cache/PDB0；253 EXE/128唯一与3497证据hash保全，cleanup-receipt通过 |
 
 ## 9. 复审记录
 
@@ -191,9 +191,17 @@ T10只余构建缓存/PDB回收。此前执行策略拒绝本Plan PDB删除，�
 
 2026-10-30 goal round8：`stage: goal | plan_id: PLAN-004 | plan_revision: r1 | round: 8 | from: merge | to: user cleanup | status: archived | outcome: blocked | worktree: removed after clean guards | commit: a27979788ca835f85e19b1778d9653e83573c3d6 | next: user manually removes exact target-engine, then verify T10 only`。T01..09已完成；旧独立复审授权阻塞已解决，当前为新的清理策略阻塞，不能与旧等待计数混算。host仍保留旧blocked状态，不提前标complete、不新建goal；当前这次cache阻塞为首次，未再次调用update_goal blocked。所有可授权独立工作已完成，解阻动作精确且EXE已保全。
 
+2026-10-30 用户手动删除后T10 / PASS：实盘target-engine不存在，Plan artifacts内Cargo cache标记0/PDB0，回收9930906551B缓存（其中318 PDB）。253条EXE保留映射/128唯一内容逐SHA全部通过，3497份非cache原始源码/SDK/PNG/日志/负控/报告/备份/包逐SHA保持。delivery/g10.zip仍e7428355adaf6411d53d27bf6cffefab0c048200fcecdab192ac53975835a99b；runner仍93bc1bf5c89989d185b9d660f95386b0ad6fe85675a4d94608f29596608f1720，删除cache后由该独立副本对当前main的textures/animation各公开--inspect exit0；主目录validate exit0/11项20入口5锁。cleanup-receipt.json SHA256fa6358ed3705704acb74b33ffc14a7955aa98fb696be64dda3651f6673a651f2；恢复映射和原始阻塞记录保留。两棵树/分支/空组仍不存在；交付及知识提交主干祖先关系已核。未重跑未变的GPU/包/owner门。
+
+并发完成审计：同期auto-ui/PLAN012的f0bd812ab追加GOAL008导航、8c326a1a0把ledger推进147。G10目标/project/plans三Spec仍与本期原hash完全一致，原GOAL008行完整内容在新追加前保留（仅行末空白/竖线改为追加分隔）；当前147的五个G10相关item完整JSON与本期146投影逐项相同、file/tags完备，GOAL008仍in_progress。保留并发更新，未把goals或ledger回退。两次初始完成审计因goals全文hash和行尾空白严格比较中止，均未写文件；确认是上述合法追加后按本期实际影响范围审计通过，不放宽G10合同/验收。批门再次只读检查不足48h、无>887新五整除归档项，不due；生产backend/daemon/Vue不消费本期内容/知识变更，无需本期重建/重启。
+
+`stage: merge | plan_id: ag-examples/PLAN-004 | plan_revision: 1 | completion_kind: delivered | outcome: pass | delivery_commit: a27979788ca835f85e19b1778d9653e83573c3d6 | canonical_commit: ecd9d601095c1482e5942bbba9f68972c42c0cf3 | knowledge_commit: d7ebd1813e5eec6f077cb6e464f3e068012eb9be | canonical: auto-lang/docs/specs/auto-graphics/gallery-textured-models.md (+project/goals/plans) | ledger: deposit146/current147 five affected IDs verified | archive: docs/plans/archived/004-autographics-gallery-node-animation-and-facing.md | cleaned: verified; trees/branches/group/cache/PDB absent; EXEs/evidence retained | pending_merge_owned_gates: none`。T01..10全部完成10/10，AC01..08闭合，无开放finding/待答问题；G12/full Gallery/full AG仍为原合同后继范围。
+
+2026-10-30 goal round9：`stage: goal | plan_id: PLAN-004 | plan_revision: r1 | round: 9 | from: user/merge | to: done | status: archived | outcome: pass | worktree: none; guarded cleanup and manual cache deletion verified | commit: a27979788ca835f85e19b1778d9653e83573c3d6 | next: done`。以实际目录缺失、保留hash与删除后公开消费证明解阻；全链完成，最终簿记提交后更新goal complete。
+
 ## 10. 待澄清事项
 
-当前唯一待办：手动删除 `D:/autostack/plan-artifacts/ag-examples/plan-004/target-engine` 后回复完成。删除策略拒绝已记录，不能由代理换方式绕过；253 EXE/128唯一内容已保全，详见§9 cleanup-recovery。此前006前置和独立复审授权问题均已解决，下文为历史。
+当前无待办。手动删除已由实盘证据复核完成；T01..10、独立复审、合入、规范/台账、归档与清理全部通过。此前006前置、复审授权与清理阻塞已解决，下文仅保留历史。
 
 无新增方向问题；006未交付，准确clip/profile/selector/资源身份与实际consumer在T-01/02冻结，不用候选接口装作已可用。若006不支持必需原件/组合，带反例回new/上游，不在内容仓修引擎。G12a/b各由005/006另立消费合同，不反向等待。
 
