@@ -12,10 +12,10 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 
 | 本仓Plan | 范围 | 硬前置 |
 |---|---|---|
-| [005 G12a](005-autographics-gallery-audio-actions.md) | 动作/一次音效与cue来源/PCM/单包，HUD pending | auto-ui/012实际delivery＋本仓004 |
+| [005 G12a](archived/005-autographics-gallery-audio-actions.md) | 已 delivered（12逻辑项/21入口；固定012实际delivery；独立final review pass bcc45a1；SD/ledger151已沉淀） | auto-ui/012已归档＋本仓004 |
 | [006 G12b](006-autographics-gallery-event-hud.md) | 0..3/胜败/音效与HUD；G12整项升013，重验audio，完整包 | auto-ui/013实际delivery＋本仓005 |
 
-引擎能力分别见[UI012声音](../../../auto-ui/docs/plans/012-autographics-public-audio-and-accepted-cues.md)、[UI013 HUD](../../../auto-ui/docs/plans/013-autographics-public-hud-and-presentation-state.md)。004已交付；后继内容005/006及上游声音/HUD的实际状态以各自Plan为准，完整源/资源/原额/验收边界见[共同规划输入](attachments/004/planning/followup-baseline.md)，不消费引擎tip或复用旧runner报告冒充通过。
+引擎能力分别见[UI012声音](../../../auto-ui/docs/plans/012-autographics-public-audio-and-accepted-cues.md)、[UI013 HUD](../../../auto-ui/docs/plans/013-autographics-public-hud-and-presentation-state.md)。004/005均已交付（005交付master 5996d8f：g12/audio单入口，真实Auto动作/一次cue、混音PCM对照独立直读、native流、32/33边界、A→B双址runtime；SD/ledger151已沉淀auto-lang）；后继内容006及上游HUD的实际状态以各自Plan为准，完整源/资源/原额/验收边界见[共同规划输入](attachments/004/planning/followup-baseline.md)，不消费引擎tip或复用旧runner报告冒充通过。
 
 下一份本地新号为007，取号时重新核`.next-id`及活动/归档最大号；外仓legacy不计。
 
