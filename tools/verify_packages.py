@@ -61,6 +61,14 @@ _ap.add_argument("--engine-g10")
 _ap.add_argument("--engine-g10-root")
 _ap.add_argument("--g10-evidence")
 _ap.add_argument("--g10-target")
+_ap.add_argument("--engine-g12", default=None,
+                 help="auto-ui-012 runner (g12 inspect identity); required to "
+                      "cover g12 instead of silently skipping it")
+_ap.add_argument("--engine-g12-root", default=None,
+                 help="fixed auto-ui PLAN-012 consumer root used for real G12a audio runs")
+_ap.add_argument("--g12-evidence", default=None,
+                 help="persistent G12 A/B receipts directory (defaults to out/g12-package-validation)")
+_ap.add_argument("--g12-target")
 _args = _ap.parse_args()
 REPO = pathlib.Path(__file__).resolve().parents[1]
 ENGINE = pathlib.Path(_args.engine).resolve() if _args.engine else None
@@ -69,13 +77,15 @@ ENGINE_G11 = pathlib.Path(_args.engine_g11).resolve() if _args.engine_g11 else N
 ENGINE_G09 = pathlib.Path(_args.engine_g09).resolve() if _args.engine_g09 else None
 ENGINE_G09_ROOT = pathlib.Path(_args.engine_g09_root).resolve() if _args.engine_g09_root else None
 ENGINE_ROOT = pathlib.Path(_args.engine_root).resolve() if _args.engine_root else None
+ENGINE_G12 = pathlib.Path(_args.engine_g12).resolve() if _args.engine_g12 else None
+ENGINE_G12_ROOT = pathlib.Path(_args.engine_g12_root).resolve() if _args.engine_g12_root else None
 OUT = REPO / "out"
-G09_EVIDENCE = pathlib.Path(_args.g09_evidence).resolve() if _args.g09_evidence else OUT / "g09-package-validation"
+G12_EVIDENCE = pathlib.Path(_args.g12_evidence).resolve() if _args.g12_evidence else OUT / "g12-package-validation"
 
 # PLAN-001: g11 joined the strict-lock items; selecting a runner by item lock
 # keeps 861/875/002 engines from crossing over.
-NEW_LOCK_ITEMS = {"g07", "g08", "g09", "g11"}
-GIDS = ("g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g10", "g11")
+NEW_LOCK_ITEMS = {"g07", "g08", "g09", "g11", "g12"}
+GIDS = ("g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g10", "g11", "g12")
 
 
 def run(cmd, timeout=180):
@@ -95,6 +105,8 @@ def engine_for(gid):
         return ENGINE_G09
     if gid == "g11" and ENGINE_G11 is not None:
         return ENGINE_G11
+    if gid == "g12":
+        return ENGINE_G12
     return ENGINE_B if gid in NEW_LOCK_ITEMS and ENGINE_B else ENGINE
 
 
@@ -146,6 +158,70 @@ def run_g09_runtime(root, label, runner_sha, target_dir):
             pass
     detail = "; ".join(failed) if failed else (output[-1200:] or error[-1200:])
     return False, f"{label}: real Auto/GPU runtime failed (rc={result.returncode}): {detail}"
+
+
+def prepare_g12_harness():
+    source = REPO / "checks" / "g12a" / "gallery_runtime.rs"
+    if not source.is_file():
+        raise FileNotFoundError(f"G12a acceptance harness source is missing: {source}")
+    dest = G12_EVIDENCE / "harness" / "checks" / "g12a" / "gallery_runtime.rs"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, dest)
+    digest = hashlib.sha256(dest.read_bytes()).hexdigest()
+    (G12_EVIDENCE / "harness" / "source.sha256").write_text(
+        digest + "  checks/g12a/gallery_runtime.rs" + chr(10), encoding="utf-8")
+
+
+def run_g12_runtime(root, label, runner_sha, target_dir):
+    """Real G12a audio acceptance on an extracted package: the shipped oracle
+    runs the actual project bytes (real Auto -> public Host -> mixer PCM vs
+    independent PCM16 oracle -> native stream) with --no-write."""
+    evidence = G12_EVIDENCE / label
+    evidence.mkdir(parents=True, exist_ok=True)
+    cmd = [sys.executable, root / "tools" / "verify_g12a.py",
+           "--engine-root", ENGINE_G12_ROOT,
+           "--runner-sha", runner_sha,
+           "--examples-root", root,
+           "--out", evidence / "run",
+           "--cargo-target", target_dir,
+           "--harness-root", G12_EVIDENCE / "harness",
+           "--no-write"]
+    result = run(cmd, timeout=2400)
+    output = result.stdout.decode("utf-8", "replace")
+    error = result.stderr.decode("utf-8", "replace")
+    (evidence / "runtime.stdout.txt").write_text(output, encoding="utf-8")
+    (evidence / "runtime.stderr.txt").write_text(error, encoding="utf-8")
+    if result.returncode == 0:
+        receipt = evidence / "run" / "receipt.json"
+        if not receipt.is_file():
+            return False, f"{label}: runtime verifier exited 0 without a receipt"
+        shutil.copyfile(receipt, evidence / "receipt.json")
+        data = json.loads(receipt.read_text(encoding="utf-8"))
+        rows = data.get("oracles", [])
+        required = {sid: set(names) for sid, names in gallery.G12_REQUIRED_ORACLES.items()}
+        seen: dict = {}
+        for row in rows:
+            if row.get("passed") is not True:
+                return False, (f"{label}: oracle {row.get('subentry')}/{row.get('name')} "
+                               f"did not pass: {row.get('detail', '')[:200]}")
+            seen.setdefault(row.get("subentry"), set()).add(row.get("name"))
+        missing = {sid: sorted(names - seen.get(sid, set())) for sid, names in required.items()}
+        if any(missing.values()):
+            return False, (f"{label}: runtime receipt oracle coverage drifted; "
+                           f"missing={missing}, rows={len(rows)}")
+        covered = sum(len(required[sid] & seen.get(sid, set())) for sid in required)
+        return True, f"{label}: real Auto/audio {covered} required oracles passed; receipt {evidence / 'receipt.json'}"
+    failed = []
+    receipt = evidence / "run" / "receipt.json"
+    if receipt.is_file():
+        try:
+            data = json.loads(receipt.read_text(encoding="utf-8"))
+            failed = [f"{row.get('subentry')}/{row.get('name')}: {row.get('detail')}"
+                      for row in data.get("oracles", []) if row.get("passed") is not True]
+        except (OSError, json.JSONDecodeError):
+            pass
+    detail = "; ".join(failed) if failed else (output[-1200:] or error[-1200:])
+    return False, f"{label}: real Auto/audio runtime failed (rc={result.returncode}): {detail}"
 
 
 def prepare_g09_harness():
@@ -206,6 +282,14 @@ def main():
         print("refusing: g09 selected but --engine-g09 was not supplied "
               "(g09 must not be skipped silently)", file=sys.stderr)
         return 2
+    if "g12" in selected and ENGINE_G12 is None:
+        print("refusing: g12 selected but --engine-g12 was not supplied "
+              "(g12 must not be skipped silently)", file=sys.stderr)
+        return 2
+    if "g12" in selected and (ENGINE_G12_ROOT is None or not ENGINE_G12_ROOT.is_dir()):
+        print("refusing: --engine-g12-root must name the fixed auto-ui PLAN-012 consumer root "
+              "for real G12a audio runs", file=sys.stderr)
+        return 2
 
     if "g09" in selected:
         if ENGINE_G09 is None:
@@ -214,7 +298,7 @@ def main():
         if ENGINE_G09_ROOT is None or not ENGINE_G09_ROOT.is_dir():
             print("refusing: --engine-g09-root must name the fixed PLAN-004 consumer workspaces", file=sys.stderr)
             return 2
-    if any(gid not in ("g09", "g10", "g11") for gid in selected) and ENGINE is None:
+    if any(gid not in ("g09", "g10", "g11", "g12") for gid in selected) and ENGINE is None:
         print("refusing: an 861 engine positional argument is required for selected non-G09 items", file=sys.stderr)
         return 2
 
@@ -241,6 +325,12 @@ def main():
     if "g09" in selected:
         try:
             prepare_g09_harness()
+        except OSError as exc:
+            print(f"refusing: {exc}", file=sys.stderr)
+            return 2
+    if "g12" in selected:
+        try:
+            prepare_g12_harness()
         except OSError as exc:
             print(f"refusing: {exc}", file=sys.stderr)
             return 2
@@ -275,6 +365,13 @@ def main():
             if v.returncode != 0:
                 failures.append(f"{gid}: A validate failed: {v.stderr.decode()[:150]}")
                 continue
+            if gid == "g12":
+                lock12 = json.loads((a / "engine-locks" / "auto-ui-012.json").read_text(encoding="utf-8"))
+                runtime_ok, message = run_g12_runtime(a, "A", lock12["runner"]["sha256"], G12_EVIDENCE / "target")
+                print(("PASS " if runtime_ok else "FAIL ") + message)
+                ok = ok and runtime_ok
+                if not runtime_ok:
+                    failures.append(message)
             scenes = sorted((a / "examples").rglob("scene.agscene"))
             hashes_a = {}
             for scene in scenes:
@@ -302,6 +399,13 @@ def main():
             if v.returncode != 0:
                 failures.append(f"{gid}: B validate failed: {v.stderr.decode()[:150]}")
                 continue
+            if gid == "g12":
+                lock12 = json.loads((b / "engine-locks" / "auto-ui-012.json").read_text(encoding="utf-8"))
+                runtime_ok, message = run_g12_runtime(b, "B", lock12["runner"]["sha256"], G12_EVIDENCE / "target")
+                print(("PASS " if runtime_ok else "FAIL ") + message)
+                ok = ok and runtime_ok
+                if not runtime_ok:
+                    failures.append(message)
             for scene in sorted((b / "examples").rglob("scene.agscene")):
                 doc = inspect(eng, scene)
                 if doc["hash"] != hashes_a[str(scene.relative_to(b))]:
@@ -340,6 +444,7 @@ def main():
                     script = next(t.glob("examples/*/atlas/main.at"))
                 else:
                     script = next(t.glob("examples/*/2d/main.at"), None) or \
+                        next(t.glob("examples/*/audio/main.at"), None) or \
                         next(t.glob("examples/*/layout-a/main.at"))
                 original = script.read_bytes()
                 blob = bytearray(original)

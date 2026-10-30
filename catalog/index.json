@@ -1,6 +1,6 @@
 {
  "schema": "ag-examples.catalog/1",
- "title": "AutoGraphics Gallery \u2014 11 items/20 entries; G10 textures and animation; G12 pending",
+ "title": "AutoGraphics Gallery — 12 items/21 entries; G12 audio ready, HUD pending",
  "engine_lock": "engine-lock.json",
  "categories": {
   "public-auto": "Public Auto/scene capability demos",
@@ -93,6 +93,14 @@
    "title": "Runtime object identity, finite trigger collection and audited rounds (PLAN-001 consumer)",
    "capabilities": [
     "C11"
+   ]
+  },
+  {
+   "id": "g12",
+   "slug": "g12-services",
+   "title": "G12a real actions and one-shot audio (audio ready; G12b HUD pending)",
+   "capabilities": [
+    "C12"
    ]
   }
  ],
@@ -196,7 +204,12 @@
    "id": "g10/animation",
    "category": "public-auto",
    "dimension": "3d"
+  },
+  {
+   "id": "g12/audio",
+   "category": "public-auto",
+   "dimension": "2d"
   }
  ],
- "platform_note": "Verified windows-native-x64; 11 logical IDs / 20 subentries. G12/full Gallery/AG pending."
+ "platform_note": "Verified windows-native-x64; 12 logical IDs / 21 subentries. G12b HUD/full Gallery/AG pending."
 }

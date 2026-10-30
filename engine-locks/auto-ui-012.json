@@ -1,0 +1,41 @@
+{
+ "schema": "ag-examples.engine-lock/1",
+ "engine": {
+  "repository": "auto-ui PLAN-012 delivered public-audio consumer",
+  "commit": "78632af39de28881618f9219d07e20a9b7a5b56f",
+  "delivery_commit": "78632af39de28881618f9219d07e20a9b7a5b56f",
+  "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
+  "sdk_files": 681,
+  "sdk_local_packages": 17,
+  "dependency_closure_packages": 479,
+  "dependency_path_edges": 29,
+  "workspace_locks": {
+   "autographics-auto-driver/Cargo.lock": "d7738d27a938b2f050fe98265bded84032e8f38e",
+   "autographics-prototype/Cargo.lock": "bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6"
+  }
+ },
+ "platform": {
+  "os": "windows-x64",
+  "profile": "native-research",
+  "window": "1200x800-logical",
+  "stack": {
+   "main": 33554432,
+   "worker": 16777216
+  }
+ },
+ "runner": {
+  "binary": "autographics-authoring",
+  "sha256": "b089d10edf4610b2fd9415313477fdd1a718014f35e81e16100295b8350a54a3",
+  "build": "cargo build --locked --offline --bin autographics-authoring",
+  "consumer_verified": [
+   "verify_plan012.py --controls exit0: complete source 1536 hashes, 006 delivery, SDK681, two locks, audio/legacy/renderer/runner/projects bound; edit/delete/unlisted/wrong-pins/escape negative controls rejected",
+   "PLAN-005 T-02 whole-chain probe on the actual g12 project bytes: real audio2d Auto -> public Host -> mixer PCM vs independent PCM16 oracle -> native stream observation"
+  ]
+ },
+ "identity": {
+  "manifest": "research/plan012-identity.json",
+  "sha256": "640126305f058592ea02423c8888cefd6a8c26f68e99a09d3f4d90f02834dd6f",
+  "files": 1536
+ },
+ "engine_path_policy": "Users pass the runner explicitly via --engine; engine source and identity manifest remain in the separately pinned PLAN-012 consumer distribution and no producer absolute path is stored here."
+}

@@ -14,6 +14,7 @@ import subprocess
 import struct
 import sys
 import tempfile
+import hashlib
 import unittest
 import zipfile
 import zlib
@@ -985,10 +986,12 @@ class TriggerProfileRoutingTest(unittest.TestCase):
     def test_real_repository_catalog_is_eleven_items_twenty_subentries(self):
         real = Path(__file__).resolve().parents[1]
         catalog = gallery.load_catalog(real)
-        self.assertEqual(len(catalog["logical_ids"]), 11)
-        self.assertEqual(len(catalog["subentries"]), 20)
+        self.assertEqual(len(catalog["logical_ids"]), 12)
+        self.assertEqual(len(catalog["subentries"]), 21)
         self.assertEqual([r["id"] for r in catalog["logical_ids"]], [
-            "g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g10", "g11"])
+            "g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g10", "g11", "g12"])
+        self.assertEqual({s["id"] for s in catalog["subentries"]
+                          if s["id"].startswith("g12/")}, {"g12/audio"})
         self.assertEqual({s["id"] for s in catalog["subentries"]
                           if s["id"].startswith("g09/")}, {"g09/atlas", "g09/character"})
         self.assertEqual({s["id"] for s in catalog["subentries"]
@@ -1169,6 +1172,267 @@ class TexturedModelsRoutingTest(unittest.TestCase):
                     route._args.only=required
                     with mock.patch.object(verify_g10b_packages,'verify',return_value=0):
                         self.assertNotEqual(route.main(),0)
+
+
+
+def wav_fixture(frames: int = 4, rate: int = 44100, channels: int = 2) -> bytes:
+    """Minimal canonical PCM16 RIFF: 44-byte header + frames*channels*2 bytes."""
+    block_align = channels * 2
+    data = bytes(frames * block_align)
+    byte_rate = rate * block_align
+    header = b"RIFF" + struct.pack("<I", 36 + len(data)) + b"WAVE"
+    header += b"fmt " + struct.pack("<IHHIIHH", 16, 1, channels, rate, byte_rate,
+                                    block_align, 16)
+    header += b"data" + struct.pack("<I", len(data))
+    return header + data
+
+
+G12_LOCK_REL = "engine-locks/auto-ui-012.json"
+# the fixture lock must carry the exact pinned PLAN-012 delivery identity
+G12_COMMIT = gallery.G12_ENGINE_COMMIT
+G12_RUNNER = gallery.G12_RUNNER_SHA256
+G12_IDENTITY = gallery.G12_IDENTITY_SHA256
+
+
+def g12_lock_data(**overrides) -> dict:
+    data = {
+        "schema": "ag-examples.engine-lock/1",
+        "engine": {"repository": "fixture-plan012", "commit": G12_COMMIT,
+                   "delivery_commit": G12_COMMIT, "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
+                   "sdk_files": 681, "sdk_local_packages": 17,
+                   "dependency_closure_packages": 479, "dependency_path_edges": 29,
+                   "workspace_locks": dict(gallery.G12_WORKSPACE_LOCKS)},
+        "platform": {"os": "windows-x64", "profile": "native-research",
+                     "window": "1200x800-logical", "stack": {"main": 1, "worker": 1}},
+        "runner": {"binary": "autographics-authoring", "sha256": G12_RUNNER,
+                   "build": "fixture", "consumer_verified": ["fixture receipt"]},
+        "identity": {"manifest": "research/plan012-identity.json",
+                     "sha256": G12_IDENTITY, "files": 1536},
+        "engine_path_policy": "fixture",
+    }
+    for key, value in overrides.items():
+        section, _, field = key.partition("__")
+        if field:
+            data[section][field] = value
+        else:
+            data[section] = value
+    return data
+
+
+def g12_scene_data(bank_sha: str, frames: int = 4, **overrides) -> dict:
+    scene = {
+        "schema": "autographics.scene/7",
+        "document_id": "g12-services",
+        "behavior": None,
+        "resources": ["circle", "quad", "cylinder", "player", "mob"],
+        "objects": [
+            {"id": 1, "name": "Character", "kind": "quad", "translation": [0.0, 0.0, 0.0],
+             "scale": [0.8, 1.0, 1.0], "yaw": 0.0, "pitch": 0.0,
+             "rgba": [0.9, 0.5, 0.25, 1.0], "visible": True, "parent": None,
+             "resource": None, "sprite": None},
+        ],
+        "groups": [],
+        "assets": [
+            {"audio": {"rate": 44100, "channels": 2, "frames": frames}, "format": "wav",
+             "sha256": bank_sha, "byte_length": 44 + frames * 4, "name": "bank.wav"},
+        ],
+        "cues": [
+            {"name": "jump", "asset": "sha256:" + bank_sha, "start_frame": 0,
+             "end_frame": frames, "gain": 1.0},
+        ],
+    }
+    scene.update(overrides)
+    return scene
+
+
+def g12_example_data(status: str = "blocked", **sub_extra) -> dict:
+    sub = {"id": "g12/audio", "project": "audio", "scene": "audio/scene.agscene",
+           "status": status, "behavior": {"script": "audio/main.at", "api": "audio2d"},
+           "notes": "audio ready; G12b HUD pending"}
+    sub.update(sub_extra)
+    return {
+        "id": "g12", "slug": "g12-services", "title": "G12a fixture (HUD pending)",
+        "category": "public-auto", "capabilities": ["C12"],
+        "engine": {"lock": G12_LOCK_REL, "profile": "windows-native-x64"},
+        "license_sources": {},  # bound by the builder once the bank sha exists
+        "subentries": [sub],
+        "source_of_truth": "fixture",
+    }
+
+
+class AudioProfileRoutingTest(unittest.TestCase):
+    """PLAN-005 V-01 structural controls for the g12 audio item: scene/7 cue
+    and bank strictness, lock identity binding and required-oracle coverage.
+    No external runner."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="agx-g12-"))
+        self.root = self.tmp / "repo"
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def build_g12_tree(self, *, scene: dict | None = None, example: dict | None = None,
+                       lock: dict | None = None, wav_bytes: bytes | None = None,
+                       frames: int = 4, acceptance: dict | None = None,
+                       license_sources: bool = True,
+                       declared_format: str = "wav") -> tuple[Path, str]:
+        root = self.root
+        blob = wav_fixture(frames) if wav_bytes is None else wav_bytes
+        bank_sha = hashlib.sha256(blob).hexdigest()
+        write_json(root / G12_LOCK_REL, lock or g12_lock_data())
+        cat = {"schema": "ag-examples.catalog/1", "title": "fixture",
+               "engine_lock": "engine-lock.json",
+               "categories": {"public-auto": "x"},
+               "logical_ids": [{"id": "g12", "slug": "g12-services",
+                                "title": "G12a fixture (HUD pending)",
+                                "capabilities": ["C12"]}],
+               "subentries": [{"id": "g12/audio", "category": "public-auto",
+                               "dimension": "2d"}],
+               "platform_note": "fixture"}
+        write_json(root / "catalog" / "index.json", cat)
+        ex = example or g12_example_data(status="ready" if acceptance else "blocked")
+        lic = root / "licenses" / (bank_sha + ".LICENSE")
+        lic.parent.mkdir(parents=True, exist_ok=True)
+        lic.write_text("fixture CC0", encoding="utf-8")
+        if license_sources:
+            ex["license_sources"] = {"licenses/" + bank_sha + ".LICENSE":
+                                     gallery.sha256_file(lic)}
+        else:
+            # a non-empty binding that omits the bank license is still refused
+            ex["license_sources"] = {"licenses/placeholder.LICENSE": "0" * 64}
+        write_json(root / "examples" / "g12-services" / "example.json", ex)
+        default_scene = g12_scene_data(bank_sha, frames)
+        if declared_format != "wav":
+            default_scene["assets"][0]["format"] = declared_format
+        write_json(root / "examples" / "g12-services" / "audio" / "scene.agscene",
+                   scene or default_scene)
+        assets = root / "examples" / "g12-services" / "audio" / "assets"
+        assets.mkdir(parents=True, exist_ok=True)
+        (assets / (bank_sha + "." + declared_format)).write_bytes(blob)
+        scripts = root / "examples" / "g12-services" / "audio"
+        (scripts / "main.at").write_text("var ok=0\n", encoding="utf-8")
+        (scripts / "main-alt.at").write_text("var ok=0\n", encoding="utf-8")
+        (root / "examples" / "g12-services" / "README.md").write_text("fixture\n",
+                                                                     encoding="utf-8")
+        if acceptance is not None:
+            write_json(root / "previews" / "g12-services" / "acceptance.json", acceptance)
+        return root, bank_sha
+
+    def test_audio_profile_values_accepted(self):
+        self.assertIn("audio2d", gallery.VALID_APIS)
+        self.assertIn("autographics.scene/7", gallery.VALID_SCENES)
+        root, _ = self.build_g12_tree()
+        examples = validate(root)
+        self.assertEqual([ex["id"] for ex in examples], ["g12"])
+
+    def test_scene7_without_cues_rejected(self):
+        root, sha = self.build_g12_tree()
+        scene = g12_scene_data(sha)
+        del scene["cues"]
+        (root / "examples" / "g12-services" / "audio" / "scene.agscene").write_text(
+            json.dumps(scene), encoding="utf-8")
+        with self.assertRaisesRegex(gallery.GalleryError, "explicit cues array"):
+            validate(root)
+
+    def test_cue_span_outside_frames_rejected(self):
+        root, sha = self.build_g12_tree()
+        scene = g12_scene_data(sha, frames=4)
+        scene["cues"][0]["end_frame"] = 9
+        (root / "examples" / "g12-services" / "audio" / "scene.agscene").write_text(
+            json.dumps(scene), encoding="utf-8")
+        with self.assertRaisesRegex(gallery.GalleryError, "span outside the declared frames"):
+            validate(root)
+
+    def test_wav_header_rate_drift_rejected(self):
+        root, _ = self.build_g12_tree(frames=4)
+        scene_path = root / "examples" / "g12-services" / "audio" / "scene.agscene"
+        scene = json.loads(scene_path.read_text(encoding="utf-8"))
+        scene["assets"][0]["audio"]["rate"] = 48000
+        scene_path.write_text(json.dumps(scene), encoding="utf-8")
+        with self.assertRaisesRegex(gallery.GalleryError, "rate/channels drift"):
+            validate(root)
+
+    def test_wav_frames_drift_rejected(self):
+        root, _ = self.build_g12_tree(frames=4)
+        scene_path = root / "examples" / "g12-services" / "audio" / "scene.agscene"
+        scene = json.loads(scene_path.read_text(encoding="utf-8"))
+        scene["assets"][0]["audio"]["frames"] = 5
+        scene_path.write_text(json.dumps(scene), encoding="utf-8")
+        with self.assertRaisesRegex(gallery.GalleryError, "frames 4 != declared 5"):
+            validate(root)
+
+    def test_ogg_masquerade_rejected(self):
+        # a declared .ogg whose bytes are a PCM16 RIFF is refused on container
+        # identity before anything downstream trusts it
+        root, _ = self.build_g12_tree(declared_format="ogg")
+        with self.assertRaisesRegex(gallery.GalleryError, "is not an Ogg container"):
+            validate(root)
+
+    def test_bank_hash_drift_rejected(self):
+        blob = wav_fixture(4)
+        root, sha = self.build_g12_tree(wav_bytes=blob)
+        blob2 = bytearray(blob)
+        blob2[-1] ^= 0xFF
+        (root / "examples" / "g12-services" / "audio" / "assets" / (sha + ".wav")).write_bytes(
+            bytes(blob2))
+        with self.assertRaisesRegex(gallery.GalleryError, "audio asset hash mismatch"):
+            validate(root)
+
+    def test_license_missing_rejected(self):
+        root, _ = self.build_g12_tree(license_sources=False)
+        with self.assertRaisesRegex(gallery.GalleryError, "license missing"):
+            validate(root)
+
+    def test_hud_pending_wording_required(self):
+        root, _ = self.build_g12_tree()
+        ex_path = root / "examples" / "g12-services" / "example.json"
+        ex = json.loads(ex_path.read_text(encoding="utf-8"))
+        ex["subentries"][0]["notes"] = "audio ready"
+        ex["title"] = "G12a fixture"
+        ex_path.write_text(json.dumps(ex), encoding="utf-8")
+        with self.assertRaisesRegex(gallery.GalleryError, "HUD is pending"):
+            validate(root)
+
+    def test_second_subentry_rejected(self):
+        root, _ = self.build_g12_tree()
+        ex_path = root / "examples" / "g12-services" / "example.json"
+        ex = json.loads(ex_path.read_text(encoding="utf-8"))
+        ex["subentries"].append({"id": "g12/hud", "project": "hud",
+                                 "scene": "hud/scene.agscene", "status": "blocked",
+                                 "notes": "fake"})
+        ex_path.write_text(json.dumps(ex), encoding="utf-8")
+        with self.assertRaisesRegex(gallery.GalleryError, "exactly the g12/audio"):
+            validate(root)
+
+    def test_wrong_api_rejected(self):
+        root, _ = self.build_g12_tree()
+        ex_path = root / "examples" / "g12-services" / "example.json"
+        ex = json.loads(ex_path.read_text(encoding="utf-8"))
+        ex["subentries"][0]["behavior"]["api"] = "sprites2d"
+        ex_path.write_text(json.dumps(ex), encoding="utf-8")
+        with self.assertRaisesRegex(gallery.GalleryError, "must select audio2d"):
+            validate(root)
+
+    def test_lock_identity_drift_rejected(self):
+        root, _ = self.build_g12_tree(lock=g12_lock_data(runner__sha256="a" * 64))
+        with self.assertRaisesRegex(gallery.GalleryError,
+                                    "does not match the verified PLAN-012 consumer"):
+            validate(root)
+
+    def test_ready_requires_the_full_oracle_set(self):
+        sha = hashlib.sha256(wav_fixture(4)).hexdigest()
+        lic_sha = hashlib.sha256(b"fixture CC0").hexdigest()
+        acc = acceptance_data("g12/audio", runner=G12_RUNNER,
+                              sources={"audio/scene.agscene": sha,
+                                       "audio/main.at": "f" * 64,
+                                       "audio/main-alt.at": "e" * 64},
+                              oracles=[{"name": "smoke", "passed": True}])
+        acc["license_sources"] = {"licenses/" + sha + ".LICENSE": lic_sha}
+        root, _ = self.build_g12_tree(acceptance=acc)
+        with self.assertRaisesRegex(gallery.GalleryError, "missing required oracle"):
+            validate(root)
+
 
 
 if __name__ == "__main__":

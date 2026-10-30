@@ -1,0 +1,87 @@
+// ag-examples G12a (PLAN-005) audio2d/1 content: real Auto actions drive
+// exactly one new cue per event on the frozen auto-ui/PLAN-012 delivery.
+// A 2D character walks/jumps along a ground line with two visible
+// collectibles; a scenic platform floats above the walk line. grounded jump
+// edge -> one "jump" cue (cue 0); leaving the air -> one "land" cue (cue 2);
+// the first pickup zone of each collectible -> one "coin" cue (cue 1) and a
+// true despawn, so a stay can never repeat it. Held keys cannot re-fire:
+// pressed bits are consumed once per read and the jump edge additionally
+// requires grounded. The Auto owns the vertical velocity (character2d has no
+// built-in gravity), the ordinal series and every branch; the Host never
+// replays cues from motion state.
+//
+// Frozen pricing (32 credits/callback, audio2d profile): the character sweep
+// is 26 total (ag_char_move 1 + ag_move_and_slide 24 + grounded scan 1, the
+// g11 "sweep is 26"), so this Auto reads at most ONE trigger event per
+// callback. Worst accepted callback: snapshot(1) + move(26) + grounded(1) +
+// one event(1) + one despawn(1) + two emits(2, jump/land and coin may share a
+// tick) = 32, exactly the frozen budget; the V-05 32/33 oracle drives a
+// controlled variant for the exact boundary. Coin triggers use shape 1
+// (circle radius 0.4): the move-and-slide sweep rests clearance short of AABB
+// touch, so a shape-0 box could never overlap; the closest-point radius fires
+// through that gap like the g11 hazard. Unread events queue, so two coins
+// entered on the same tick are collected on consecutive callbacks.
+// main-alt.at changes ONLY the coin gain to 0.5, so the real mixed PCM
+// differs (V-02). Run with --behavior-api audio2d.
+var ok=0
+var step=0
+var ord=0
+var air=0
+var g0=1
+var armed=0
+var vy=0.0
+var c0=0
+var c1=0
+var k0=1
+var k1=1
+fn app_start() {
+ ok=ag_char_bind(1)
+ ok=ok+ag_char_solid(2)
+ ok=ok+ag_camera_follow_2d(1, -10.0, -10.0, 10.0, 10.0, 4.0, 4.0)
+ c0=ag_object_spawn(0, 4, 6.5, 0.4, 0.0)
+ c1=ag_object_spawn(1, 5, 9.5, 0.4, 0.0)
+ ok=ok+ag_trigger_bind(0, 1, 1, c0, 1, 0.4)
+ ok=ok+ag_trigger_bind(1, 1, 1, c1, 1, 0.4)
+}
+fn app_update(dt float) {
+ step=step+1
+ let packed=ag_actions_snapshot()
+ let held=packed%64
+ let pressed=packed/64
+ let right=(held/2)%2
+ let jump=(pressed/4)%2
+ var dy=0.0
+ var s0=0
+ var s1=0
+ var s2=0
+ if armed==1 {
+  if jump==1 {
+   if g0==1 {vy=4.5;s0=1}
+  }
+ }
+ vy=vy-12.0*dt
+ let token=ag_char_move(right*2.5*dt, vy*dt, 0.002)
+ let g=ag_char_grounded(token)
+ if g==1 {
+  armed=1
+  vy=0.0
+  if air>0 {s2=1}
+  air=0
+ } else {
+  air=air+1
+ }
+ let ev=ag_event_next()
+ if ev!=0 {
+  let pr=ag_event_pair()
+  if pr==0 {
+   if k0==1 {k0=0;ok=ok+ag_object_despawn(c0);s1=1}
+  }
+  if pr==1 {
+   if k1==1 {k1=0;ok=ok+ag_object_despawn(c1);s1=1}
+  }
+ }
+ if s0==1 {ord=ord+1;ok=ag_audio_emit(ord,0,1.0)}
+ if s1==1 {ord=ord+1;ok=ag_audio_emit(ord,1,1.0)}
+ if s2==1 {ord=ord+1;ok=ag_audio_emit(ord,2,1.0)}
+ g0=g
+}

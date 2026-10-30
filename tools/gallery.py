@@ -34,9 +34,9 @@ ENGINE_LOCK = "engine-lock.json"
 ROOT_LOCK = "engine-lock.json"  # the legacy global lock (g01..g06 keep pointing here)
 CATALOG = "catalog/index.json"
 VALID_SCENES = {"autographics.scene/2", "autographics.scene/3", "autographics.scene/4",
-                "autographics.scene/5"}
+                "autographics.scene/5", "autographics.scene/7"}
 VALID_APIS = {"v1", "v2", "v3", "v4", "v5", "character", "character3d", "camera2d", "camera3d",
-              "triggers2d", "triggers3d", "sprites2d"}
+              "triggers2d", "triggers3d", "sprites2d", "audio2d"}
 VALID_STATUS = {"ready", "blocked", "research"}
 EXAMPLE_KEYS = {"id", "slug", "title", "category", "capabilities", "engine", "subentries", "source_of_truth"}
 SUBENTRY_KEYS = {"id", "project", "scene", "status", "behavior", "launch", "notes", "variants"}
@@ -64,6 +64,26 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 PNG_MAX_RAW = 8 * 1024 * 1024
 PNG_MAX_SIDE = 2048
 PNG_MAX_DECODED = 16 * 1024 * 1024
+# PLAN-005: G12a binds the delivered auto-ui PLAN-012 public-audio consumer.
+G12_LOCK = "engine-locks/auto-ui-012.json"
+G12_ENGINE_COMMIT = "78632af39de28881618f9219d07e20a9b7a5b56f"
+G12_DELIVERY_COMMIT = "78632af39de28881618f9219d07e20a9b7a5b56f"
+G12_IDENTITY_SHA256 = "640126305f058592ea02423c8888cefd6a8c26f68e99a09d3f4d90f02834dd6f"
+G12_RUNNER_SHA256 = "b089d10edf4610b2fd9415313477fdd1a718014f35e81e16100295b8350a54a3"
+G12_REQUIRED_ORACLES = {
+    "g12/audio": {
+        "scene7_cue_bank_identity", "real_action_cues_one_shot_pcm",
+        "held_and_stay_never_repeats", "alt_gain_changes_real_pcm",
+        "pause_step_stop_new_run_lifecycle", "charged_calls_32_pass_33_refused",
+        "native_stream_observed", "cue_rejections_named",
+    },
+}
+G12_AUDIO_FORMATS = {"wav", "ogg"}
+AUDIO_MAX_RAW = 8 * 1024 * 1024
+G12_WORKSPACE_LOCKS = {
+    "autographics-auto-driver/Cargo.lock": "d7738d27a938b2f050fe98265bded84032e8f38e",
+    "autographics-prototype/Cargo.lock": "bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6",
+}
 
 
 class GalleryError(Exception):
@@ -401,7 +421,7 @@ def load_examples(root: Path, catalog: dict) -> list[dict]:
         if not is_regular(meta_path):
             raise GalleryError(f"{example_dir.name}: example.json missing")
         ex = load_json(meta_path, f"{example_dir.name}/example.json")
-        expected_keys = EXAMPLE_KEYS | ({"license_sources"} if ex.get("id") in ("g09", "g10") else set())
+        expected_keys = EXAMPLE_KEYS | ({"license_sources"} if ex.get("id") in ("g09", "g10", "g12") else set())
         if set(ex) != expected_keys or not isinstance(ex.get("engine"), dict) \
                 or not isinstance(ex["engine"].get("lock"), str):
             raise GalleryError(f"{example_dir.name}: example.json field set drifted: "
@@ -428,10 +448,11 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
             raise GalleryError("g10: catalog declaration drift")
         (gallery_g10b if current else gallery_g10a).validate(SimpleNamespace(**globals()), root, example_dir, ex, lock)
         return
-    expected_keys = EXAMPLE_KEYS | ({"license_sources"} if ex.get("id") in ("g09", "g10") else set())
+    expected_keys = EXAMPLE_KEYS | ({"license_sources"} if ex.get("id") in ("g09", "g10", "g12") else set())
     if set(ex) != expected_keys:
         raise GalleryError(f"{name}: example.json field set drifted: {sorted(set(ex) ^ expected_keys)}")
     is_g09 = ex.get("id") == "g09"
+    is_g12 = ex.get("id") == "g12"
     license_sources: dict[str, str] = {}
     used_license_sources: set[str] = set()
     if is_g09:
@@ -455,6 +476,24 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
                 or identity.get("sha256") != G09_IDENTITY_SHA256 or identity.get("files") != 1431:
             raise GalleryError("g09: selected engine lock does not match the verified PLAN-004 consumer")
         license_sources = validate_license_sources(root, ex)
+    if is_g12:
+        if ex.get("slug") != "g12-services" or ex.get("engine", {}).get("lock") != G12_LOCK:
+            raise GalleryError("g12: slug or selected engine lock drifted")
+        if ex.get("capabilities") != ["C12"] or ex.get("category") != "public-auto":
+            raise GalleryError("g12: category or capability declaration drifted")
+        engine = lock["engine"]
+        expected_workspace_locks = G12_WORKSPACE_LOCKS
+        identity = lock.get("identity", {})
+        if engine.get("commit") != G12_ENGINE_COMMIT or engine.get("delivery_commit") != G12_DELIVERY_COMMIT \
+                or engine.get("sdk_pin") != "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467" \
+                or engine.get("sdk_files") != 681 or engine.get("sdk_local_packages") != 17 \
+                or engine.get("dependency_closure_packages") != 479 or engine.get("dependency_path_edges") != 29 \
+                or engine.get("workspace_locks") != expected_workspace_locks \
+                or lock["runner"].get("sha256") != G12_RUNNER_SHA256 \
+                or identity.get("manifest") != "research/plan012-identity.json" \
+                or identity.get("sha256") != G12_IDENTITY_SHA256 or identity.get("files") != 1536:
+            raise GalleryError("g12: selected engine lock does not match the verified PLAN-012 consumer")
+        license_sources = validate_license_sources(root, ex)
     if ex["slug"] != name:
         raise GalleryError(f"{name}: slug does not match directory name")
     catalog_ids = {row["id"]: row for row in catalog["logical_ids"]}
@@ -472,6 +511,8 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
         raise GalleryError(f"{name}: subentries must be a non-empty list")
     if is_g09 and len(ex["subentries"]) != 2:
         raise GalleryError("g09: both required subentries must be declared")
+    if is_g12 and len(ex["subentries"]) != 1:
+        raise GalleryError("g12: exactly the g12/audio subentry must be declared (no HUD placeholder)")
     catalog_subs = {row["id"] for row in catalog["subentries"] if row["id"].startswith(ex["id"] + "/")}
     seen = set()
     for sub in ex["subentries"]:
@@ -510,18 +551,36 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
                 raise GalleryError(f"{sub['id']}: alt Auto script missing or not regular")
             if scene.resolve().parent != project_root:
                 raise GalleryError(f"{sub['id']}: scene must be at the project root")
+        if is_g12:
+            if sub["id"] != "g12/audio" or (sub["project"], sub["scene"]) != ("audio", "audio/scene.agscene"):
+                raise GalleryError(f"g12: subentry declaration drifted for {sub['id']}")
+            if sub.get("behavior") != {"script": "audio/main.at", "api": "audio2d"}:
+                raise GalleryError(f"{sub['id']}: public behavior must select audio2d")
+            project_root = project.resolve()
+            if not is_regular_beneath(project / "main-alt.at", example_dir):
+                raise GalleryError(f"{sub['id']}: alt Auto script missing or not regular")
+            if scene.resolve().parent != project_root:
+                raise GalleryError(f"{sub['id']}: scene must be at the project root")
+            for doc in (project / "README.md", example_dir / "example.json"):
+                if not is_regular_beneath(doc, example_dir):
+                    raise GalleryError(f"{sub['id']}: {doc.name} missing or not regular")
+            combined = (ex.get("title", "") + " " + str(sub.get("notes", ""))).lower()
+            if "hud" not in combined or "pending" not in combined:
+                raise GalleryError(f"{sub['id']}: title/notes must state that G12b HUD is pending")
         validate_scene(example_dir, sub, scene, root, allow_png=is_g09,
+                       allow_audio=is_g12,
                        license_sources=license_sources, used_license_sources=used_license_sources)
     missing = catalog_subs - seen
     if missing:
         raise GalleryError(f"{name}: catalog subentries not declared: {sorted(missing)}")
-    if is_g09 and set(license_sources) != used_license_sources:
-        raise GalleryError("g09: license_sources must exactly match licenses consumed by both projects")
+    if (is_g09 or is_g12) and set(license_sources) != used_license_sources:
+        raise GalleryError("license_sources must exactly match licenses consumed by the projects")
     validate_acceptance(root, ex, lock, example_dir)
 
 
 def validate_scene(example_dir: Path, sub: dict, scene: Path, root: Path, *,
-                   allow_png: bool = False, license_sources: dict[str, str] | None = None,
+                   allow_png: bool = False, allow_audio: bool = False,
+                   license_sources: dict[str, str] | None = None,
                    used_license_sources: set[str] | None = None) -> None:
     doc = load_json(scene, f"{sub['id']} scene")
     schema = doc.get("schema")
@@ -529,6 +588,8 @@ def validate_scene(example_dir: Path, sub: dict, scene: Path, root: Path, *,
         raise GalleryError(f"{sub['id']}: scene schema {schema!r} not accepted")
     if allow_png and schema != "autographics.scene/5":
         raise GalleryError(f"{sub['id']}: sprites2d projects require scene/5")
+    if allow_audio and schema != "autographics.scene/7":
+        raise GalleryError(f"{sub['id']}: audio2d projects require scene/7")
     assets = doc.get("assets", [])
     if not isinstance(assets, list):
         raise GalleryError(f"{sub['id']}: scene assets must be a list")
@@ -536,10 +597,59 @@ def validate_scene(example_dir: Path, sub: dict, scene: Path, root: Path, *,
         raise GalleryError(f"{sub['id']}: scene/5 sprite project must declare exactly one PNG")
     project_dir = scene.parent
     png_assets: dict[str, tuple[dict[str, int], Path, set[tuple[int, int, int, int]]]] = {}
+    audio_assets: dict[str, dict] = {}
     for a in assets:
         if not isinstance(a, dict):
             raise GalleryError(f"{sub['id']}: malformed asset record")
         fmt = a.get("format")
+        if allow_audio and fmt in G12_AUDIO_FORMATS:
+            allowed = {"format", "sha256", "byte_length", "name", "audio"}
+            if set(a) != allowed or not isinstance(a.get("audio"), dict):
+                raise GalleryError(f"{sub['id']}: audio asset fields drifted")
+            meta = a["audio"]
+            if set(meta) != {"rate", "channels", "frames"}:
+                raise GalleryError(f"{sub['id']}: audio metadata fields drifted")
+            if any(type(meta[k]) is not int or meta[k] <= 0 for k in meta):
+                raise GalleryError(f"{sub['id']}: audio metadata must be positive integers")
+            if meta["channels"] not in (1, 2) or not (8000 <= meta["rate"] <= 192000):
+                raise GalleryError(f"{sub['id']}: implausible audio rate/channels")
+            digest = a.get("sha256")
+            if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+                raise GalleryError(f"{sub['id']}: invalid audio asset SHA-256")
+            blob = project_dir / "assets" / f"{digest}.{fmt}"
+            if not is_regular_beneath(blob, example_dir):
+                raise GalleryError(f"{sub['id']}: audio asset file missing: assets/{digest}.{fmt}")
+            if blob.stat().st_size != a.get("byte_length") or blob.stat().st_size > AUDIO_MAX_RAW:
+                raise GalleryError(f"{sub['id']}: audio byte_length drift/limit for {digest[:12]}…")
+            if sha256_file(blob) != digest:
+                raise GalleryError(f"{sub['id']}: audio asset hash mismatch: assets/{digest[:12]}…")
+            # format honesty: a masquerading container is refused before Ready
+            head = blob.read_bytes()[:4]
+            if fmt == "wav" and head != b"RIFF":
+                raise GalleryError(f"{sub['id']}: wav asset is not a RIFF container")
+            if fmt == "ogg" and head != b"OggS":
+                raise GalleryError(f"{sub['id']}: ogg asset is not an Ogg container")
+            wav_frames = None
+            if fmt == "wav":
+                data = blob.read_bytes()
+                if len(data) < 44 or data[36:40] != b"data":
+                    raise GalleryError(f"{sub['id']}: wav asset lacks a canonical 44-byte header")
+                byte_rate = int.from_bytes(data[28:32], "little")
+                block_align = int.from_bytes(data[32:34], "little")
+                if byte_rate != meta["rate"] * meta["channels"] * 2 or block_align != meta["channels"] * 2:
+                    raise GalleryError(f"{sub['id']}: wav header rate/channels drift vs declared metadata")
+                wav_frames = (len(data) - 44) // block_align
+                if wav_frames != meta["frames"]:
+                    raise GalleryError(f"{sub['id']}: wav frames {wav_frames} != declared {meta['frames']}")
+            lic_rel = f"licenses/{digest}.LICENSE"
+            if license_sources is None or lic_rel not in license_sources:
+                raise GalleryError(f"{sub['id']}: audio license missing from root-relative license_sources: {lic_rel}")
+            if not is_regular_beneath(root / lic_rel, root):
+                raise GalleryError(f"{sub['id']}: audio license missing: {lic_rel}")
+            if used_license_sources is not None:
+                used_license_sources.add(lic_rel)
+            audio_assets[digest] = meta
+            continue
         if fmt == "glb":
             allowed = {"format", "sha256", "byte_length", "name"}
             if allow_png or set(a) - allowed:
@@ -588,6 +698,31 @@ def validate_scene(example_dir: Path, sub: dict, scene: Path, root: Path, *,
         valid_frames = validate_g09_asset_manifest(root, sub, project_dir, blob, digest, license_rel, png)
         png_assets[digest] = (png, blob, valid_frames)
 
+    if allow_audio:
+        cues = doc.get("cues")
+        if not isinstance(cues, list):
+            raise GalleryError(f"{sub['id']}: scene/7 requires an explicit cues array")
+        names: set[str] = set()
+        for cue in cues:
+            if not isinstance(cue, dict) or set(cue) != {"name", "asset", "start_frame", "end_frame", "gain"}:
+                raise GalleryError(f"{sub['id']}: cue fields drifted")
+            cue_name = cue.get("name")
+            if not isinstance(cue_name, str) or not 0 < len(cue_name.encode("utf-8")) <= 128:
+                raise GalleryError(f"{sub['id']}: cue name must be 1..128 bytes")
+            if cue_name in names:
+                raise GalleryError(f"{sub['id']}: duplicate cue name {cue_name!r}")
+            names.add(cue_name)
+            ref = cue.get("asset")
+            if not isinstance(ref, str) or not ref.startswith("sha256:") or ref[7:] not in audio_assets:
+                raise GalleryError(f"{sub['id']}: cue {cue_name!r} references an undeclared audio asset")
+            meta = audio_assets[ref[7:]]
+            start, end = cue.get("start_frame"), cue.get("end_frame")
+            if type(start) is not int or type(end) is not int or start < 0 or start >= end or end > meta["frames"]:
+                raise GalleryError(f"{sub['id']}: cue {cue_name!r} span outside the declared frames")
+            gain = cue.get("gain")
+            if type(gain) not in (int, float) or isinstance(gain, bool) \
+                    or gain != gain or gain < 0.0 or gain > 1.0:
+                raise GalleryError(f"{sub['id']}: cue {cue_name!r} gain must be finite 0..1")
     if allow_png:
         objects = doc.get("objects")
         if not isinstance(objects, list) or not objects:
@@ -668,6 +803,8 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
         raise GalleryError(f"{ex['slug']}: acceptance subentries must be an object")
     if ex["id"] == "g09" and ready and acc.get("license_sources") != ex.get("license_sources"):
         raise GalleryError(f"{ex['slug']}: acceptance license source hashes do not match example.json")
+    if ex["id"] == "g12" and ready and acc.get("license_sources") != ex.get("license_sources"):
+        raise GalleryError(f"{ex['slug']}: acceptance license source hashes do not match example.json")
     for sid in ready:
         rec = records.get(sid)
         if not isinstance(rec, dict) or rec.get("passed") is not True:
@@ -682,6 +819,13 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
             if any(not isinstance(name, str) or not name for name in names):
                 raise GalleryError(f"{ex['slug']}: {sid} oracle names must be non-empty strings")
             missing = G09_REQUIRED_ORACLES[sid] - set(names)
+            if len(names) != len(set(names)) or missing:
+                raise GalleryError(f"{ex['slug']}: {sid} missing required oracle(s): {sorted(missing)}")
+        if ex["id"] == "g12":
+            names = [oracle.get("name") for oracle in oracles]
+            if any(not isinstance(name, str) or not name for name in names):
+                raise GalleryError(f"{ex['slug']}: {sid} oracle names must be non-empty strings")
+            missing = G12_REQUIRED_ORACLES[sid] - set(names)
             if len(names) != len(set(names)) or missing:
                 raise GalleryError(f"{ex['slug']}: {sid} missing required oracle(s): {sorted(missing)}")
         for oracle in oracles:
@@ -718,6 +862,30 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
                         expected_sources.add(source.relative_to(example_dir).as_posix())
                     except ValueError as e:
                         raise GalleryError(f"{sid}: {key} is outside the example directory") from e
+                if set(sources) != expected_sources:
+                    raise GalleryError(f"{ex['slug']}: {sid} acceptance source set incomplete or unexpected; "
+                                       f"missing={sorted(expected_sources - set(sources))}, "
+                                       f"extra={sorted(set(sources) - expected_sources)}")
+            if ex["id"] == "g12":
+                sub = next((item for item in ex["subentries"] if item["id"] == sid), None)
+                if sub is None:
+                    raise GalleryError(f"{ex['slug']}: acceptance references undeclared subentry {sid}")
+                scene_doc = load_json(example_dir / sub["scene"], f"{sid} scene")
+                expected_sources = {
+                    "example.json", sub["scene"], sub["behavior"]["script"],
+                    f"{sub['project']}/main-alt.at",
+                    f"{sub['project']}/bank-audit.json",
+                    f"{sub['project']}/README.md",
+                    f"{sub['project']}/SOURCE-README.md",
+                    f"{sub['project']}/SOURCE-LICENSE.md",
+                }
+                for scene_asset in scene_doc.get("assets", []):
+                    fmt = scene_asset.get("format")
+                    if fmt in ("png", "glb") or fmt in G12_AUDIO_FORMATS:
+                        expected_sources.add(
+                            f"{sub['project']}/assets/{scene_asset['sha256']}.{fmt}")
+                for name in ("jump", "coin", "land"):
+                    expected_sources.add(f"{sub['project']}/sources/{name}.ogg")
                 if set(sources) != expected_sources:
                     raise GalleryError(f"{ex['slug']}: {sid} acceptance source set incomplete or unexpected; "
                                        f"missing={sorted(expected_sources - set(sources))}, "
@@ -902,10 +1070,10 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
         entries.append((path, f"examples/{slug}/{path.relative_to(example_dir).as_posix()}"))
     for sha in sorted(assets):
         entries.append((root / "licenses" / f"{sha}.LICENSE", f"licenses/{sha}.LICENSE"))
-    if ex["id"] == "g10":
+    if ex["id"] in ("g10", "g12"):
         for rel in ex["license_sources"]:
             if rel not in {arc for _, arc in entries}:
-                entries.append((check_root_relative(root, rel, "g10 package license"), rel))
+                entries.append((check_root_relative(root, rel, "package license_source"), rel))
     manifest = {}
     with tempfile.SpooledTemporaryFile(max_size=64 << 20) as spool:
         with zipfile.ZipFile(spool, "w", zipfile.ZIP_DEFLATED) as zf:

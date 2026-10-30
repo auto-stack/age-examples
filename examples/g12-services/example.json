@@ -1,0 +1,25 @@
+{
+ "id": "g12",
+ "slug": "g12-services",
+ "title": "G12a real actions and one-shot audio (PLAN-012 consumer); G12b HUD pending",
+ "category": "public-auto",
+ "capabilities": ["C12"],
+ "engine": {
+  "lock": "engine-locks/auto-ui-012.json",
+  "profile": "windows-native-x64"
+ },
+ "license_sources": {
+  "licenses/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.LICENSE": "71c8afaa887b0e28f6adb4cdd6451af45f4f1650263753ce445f54a4779564e4"
+ },
+ "subentries": [
+  {
+   "id": "g12/audio",
+   "project": "audio",
+   "scene": "audio/scene.agscene",
+   "status": "ready",
+   "behavior": {"script": "audio/main.at", "api": "audio2d"},
+   "notes": "audio ready on the frozen auto-ui PLAN-012 delivery; G12b HUD is a separate pending plan (ag-examples PLAN-006) and no HUD entry is declared here"
+  }
+ ],
+ "source_of_truth": "docs/plans/attachments/005/work/gallery-g12a-contract.md"
+}

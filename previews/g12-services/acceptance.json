@@ -1,0 +1,68 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "b089d10edf4610b2fd9415313477fdd1a718014f35e81e16100295b8350a54a3",
+ "license_sources": {
+  "licenses/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.LICENSE": "71c8afaa887b0e28f6adb4cdd6451af45f4f1650263753ce445f54a4779564e4"
+ },
+ "subentries": {
+  "g12/audio": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "scene7_cue_bank_identity",
+     "passed": true,
+     "detail": "scene/7 with three cues on one shared bank Arc, bank sha b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d"
+    },
+    {
+     "name": "real_action_cues_one_shot_pcm",
+     "passed": true,
+     "detail": "settling tick stays silent, got Some([])"
+    },
+    {
+     "name": "held_and_stay_never_repeats",
+     "passed": true,
+     "detail": "held jump/right over collected coins stays silent: []"
+    },
+    {
+     "name": "native_stream_observed",
+     "passed": true,
+     "detail": "native manager present for the audio profile: {\"manager\":true,\"run\":1,\"voices\":4,\"fault\":null,\"device\":\"\u626c\u58f0\u5668 (ToDesk Virtual Audio)\",\"rate\":44100,\"channels\":2,\"sample_format\":\"F32\",\"callbacks\":173,\"frames\":76822,\"nonzero\":0,\"peak\":0.0,\"max_us\":97,\"deadline_misses\":0,\"quantum_frames\":441,\"reserved_cpu"
+    },
+    {
+     "name": "pause_step_stop_new_run_lifecycle",
+     "passed": true,
+     "detail": "neutral step consumes ordinals with SuppressedByStep: [(1, 0, 1.0)] Some(SuppressedByStep)"
+    },
+    {
+     "name": "alt_gain_changes_real_pcm",
+     "passed": true,
+     "detail": "coin span at gain 1.0 vs 0.5 produces different real PCM"
+    },
+    {
+     "name": "cue_rejections_named",
+     "passed": true,
+     "detail": "repeat violation faults by name: \"repeat.at [output/app_update; SDK supplied no mapped line]: API version/error code=52 node=-1 argument=1 APIError\""
+    },
+    {
+     "name": "charged_calls_32_pass_33_refused",
+     "passed": true,
+     "detail": "32 charged calls: accepted"
+    }
+   ],
+   "sources": {
+    "example.json": "caa5ac56e43795e7c0f3d049613b0fe7fb0f5f6161bb7d40acb5b7b0f66270af",
+    "audio/scene.agscene": "e9b5b79bd2256a8b50847ab5cbbf674d8fa3acab21fde89fb1054a240b852a78",
+    "audio/main.at": "570d9daa079ee470b1700987b3143d48da5045c7250b9bed70934e0f9a35b620",
+    "audio/main-alt.at": "6979cb8c4f664c99695ab1ab487b59623db4ea2832519ebb88e755f0f9f470ac",
+    "audio/bank-audit.json": "1618035eba869cb18dd6ca7ea94bc791f09529bb6c1071da9b91f19238691b82",
+    "audio/README.md": "4782705ad4e93417bbe8ba795d4cdba95e0e901685702f263deb3b1221070113",
+    "audio/SOURCE-README.md": "d8f51d172d58e62d289105a5a1561e02e54cccc4c6d1215472169bc50ff2f91f",
+    "audio/SOURCE-LICENSE.md": "f755bf8f21002f8d5baedaf75564141d363971f3f7bc8c4062956b0b15a6f04f",
+    "audio/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
+    "audio/sources/jump.ogg": "f090c16689e9ec04c4bef80bfcbf68bc4b63ab4ce29f7fbb5cee05a5641d5694",
+    "audio/sources/coin.ogg": "df55e931e6b78e5aecc015922e873a0e8bfa4e97cfb19abc64149d54afe89216",
+    "audio/sources/land.ogg": "145a1c17125dc4d344ac135bc5073e35ea12e19700ca30ee6e1e477010b4dca0"
+   }
+  }
+ }
+}
