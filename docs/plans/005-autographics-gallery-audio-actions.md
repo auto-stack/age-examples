@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-005
-status: drafting
+status: execution_done
 feature_name: AutoGraphics Gallery G12a动作与一次音效
 author: [Codex]
 created_at: 2026-10-30
 updated_at: 2026-10-30
 plan_revision: 1
-current_step: 0
+current_step: 6
 total_steps: 10
 depends_on: [auto-ui/PLAN-012, ag-examples/PLAN-004]
 supersedes_spec_components: []
@@ -97,12 +97,12 @@ T-04/05建立`python tools/verify_g12a.py --engine-root <012-consumer> --runner-
 
 | ID | owner_stage | 依赖 | 操作/产物 | AC | 状态 |
 |---|---|---|---|---|---|
-| T-01 | work | 用户启动、012/内容004实际交付 | 核consumer/SDK/锁/来源/设备/owner，建唯一ag-005树 | AC-01 | [ ] |
-| T-02 | work | T-01 | gallery-g12a-contract：公开入口/原件与bank/cue/量化/32账/PCM/oracles/包先冻结并整链先证 | AC-01..04 | [ ] |
-| T-03 | work | T-02通过 | bank/源/配方/许可与audio项目Auto/alt/README、实际大小 | AC-02/03 | [ ] |
-| T-04 | work | T-03 | G12新锁/strict资源/音频metadata/cue/源码门/partial目录与包路由，V-01 | AC-02/04 | [ ] |
-| T-05 | work | T-04 | verify_g12a/checks真Auto/PCM/native本stream/生命周期/负控，V-02/03 | AC-03/04 | [ ] |
-| T-06 | work | T-05 | 单包A→B/坏件修复/预算/旧项定向、提交/SD和HUD后继说明 | AC-01..05 | [ ] |
+| T-01 | work | 用户启动、012/内容004实际交付 | 核consumer/SDK/锁/来源/设备/owner，建唯一ag-005树 | AC-01 | [x] 012交付78632af为master祖先、verify_plan012 --controls exit0（1536源/SDK681/两锁/负控）、004已归档；runner b089d10e自交付源构建；树D:/autostack/.wt/ag-005/ag-examples@745f1ac建，主检出无代码WIP |
+| T-02 | work | T-01 | gallery-g12a-contract：公开入口/原件与bank/cue/量化/32账/PCM/oracles/包先冻结并整链先证 | AC-01..04 | [x] 合同冻结（attachments/005/work）+独立probe整链exit0：jump@t36/land@t79/coin@t89/coin@t161序数1..4、held/stay静默、混音PCM对照独立oracle、native nonzero、stop→run0、alt增益敏感、双命令同callback、32过/33 QueryBudget拒；修复（模板停靠/shape1半径0.4/单事件读26清扫/变体绑camera）已折入冻结件 |
+| T-03 | work | T-02通过 | bank/源/配方/许可与audio项目Auto/alt/README、实际大小 | AC-02/03 | [x] bank90060B=b0b740dc与012派生逐字节同、三原件Ogg 18310B保留、bank-audit转换清单、CC0/MIT来源文本、licenses/根相对license_sources绑定；main/alt仅coin gain 1.0→0.5一字差 |
+| T-04 | work | T-03 | G12新锁/strict资源/音频metadata/cue/源码门/partial目录与包路由，V-01 | AC-02/04 | [x] engine-locks/auto-ui-012.json（78632af/blob d7738d27+bc7287b5/identity 64012630/1536）；gallery validate audio资产/RIFF-Ogg身份/wav头/frames/cue跨度/许可严格门+g12锁身份绑定；verify_packages --only g12显式路由（缺runner非零）；test_gallery 86 OK含13项g12负控 |
+| T-05 | work | T-04 | verify_g12a/checks真Auto/PCM/native本stream/生命周期/负控，V-02/03 | AC-03/04 | [x] checks/g12a/gallery_runtime.rs 22行/8必需名全过；acceptance.json写入previews/g12-services；validate --all PASS（12项21入口6锁）；check-only与fresh receipt一致 |
+| T-06 | work | T-05 | 单包A→B/坏件修复/预算/旧项定向、提交/SD和HUD后继说明 | AC-01..05 | [x] 单ZIP 34文件；A/B真Auto音频runtime各8必需oracle过+manifest逐员hash+A/B validate+inspect+tamper(source/license/lock)拒修，exit0；提交3ef75cc于codex/plan-005-dev；SD-01正文由merge按合同发布，HUD pending已写入catalog/README/notes |
 | T-07 | review | T-06 | 同树独立final review，merge门pending | AC-06 | [ ] |
 | T-08 | merge | T-07 pass | 冻结定向门与复用审计，通过才合本仓 | AC-07 | [ ] |
 | T-09 | merge | T-08 | SD/ledger/索引/本仓归档与G12a实际delivery | AC-08 | [ ] |
@@ -112,8 +112,12 @@ T-04/05建立`python tools/verify_g12a.py --engine-root <012-consumer> --runner-
 
 2026-10-30 new r1：`stage: new | plan_id: ag-examples/PLAN-005 | plan_revision: 1 | outcome: blocked | next: 等012及内容004实际delivery后用户启动T-01/T-02`。0/10，本轮不制作bank/素材/代码、不运行声音/设备/包验收；G12a不等待HUD，但共享目录按内容004后落地。G12b另属006。
 
+2026-10-30 work r1：`stage: work | plan_id: ag-examples/PLAN-005 | plan_revision: 1 | outcome: pass | worktree_path: D:/autostack/.wt/ag-005/ag-examples | branch: codex/plan-005-dev | base_commit: 745f1ac | code_commit: 3ef75cc | dependency_revisions: auto-ui PLAN-012 delivered 78632af (identity research/plan012-identity.json SHA 64012630…, 1536 files, verify_plan012 --controls exit0; runner b089d10e… built locked/offline), ag-examples PLAN-004 archived on base | task_ids: T-01..T-06 | evidence: T-02 whole-chain probe exit0 (plan-artifacts/ag-examples/plan-005/probe, jump/land/coin×2 ordinals1..4, PCM oracle≤2e-5, native nonzero, stop→run0, 32/33边界); verify_g12a 22 rows/8 required names exit0 + acceptance.json; gallery validate --all PASS 12项21入口; tests 86 OK(13 g12负控); verify_packages --only g12 exit0 (A/B真runtime 8 oracle各+manifest hash+tamper拒修); package 34文件158KB | blockers: 无 | next_responsible_role: 独立final review（T-07，merge门pending）`。
+
+2026-10-30 goal round1：`stage: goal | plan_id: PLAN-005 | plan_revision: r1 | round: 1 | from: work | to: review | status: execution_done | outcome: pass | worktree: D:/autostack/.wt/ag-005/ag-examples | commit: 3ef75cc | next: review`。本轮完成T-01..T-06全部工作项：012/004依赖实读核验、合同冻结+整链probe、g12音频项目/锁/严格门/验收oracle/单包A→B全部绿，1/10轮，0 failed final review/0 repair cycle，无用户待答。复审T-07需同树独立上下文，全AG里程碑与完整回归门仍由review/merge持有，未提前宣称。
+
 2026-10-30 文档预检：本批五Plan各0..10节、10个T/8个AC/5个V和S、职责/SD/依赖入口完整，87个本地链接可解析；编号/计数一致、依赖无环。9份固定原始文件与Git对象逐字节一致。仅只读身份/文档检查，未解码/播放/生成bank-font/运行GPU；预计32和式/资源数不是通过证据，此结果非独立final review。
 
 ## 10. 待澄清事项
 
-无新增方向问题。012未交付，正式格式/函数/CLI/voice和Step语义均需T-01/02消费实际合同；若与必要示例不兼容，带反例回new，不修引擎或用伪声/日志过门。bank误差/大小尚未实测，不提前宣称完整游戏/音频性能通过。
+无新增方向问题。012/内容004均已实际交付并被T-01实读核验；T-02整链probe与T-05验收均在真实默认输出设备上观察到本stream PCM（非计数/日志替代）。实测修正已折入合同：move清扫实为26（1+24+1）、shape-0 AABB在sweep clearance 0.002间隙内不可达（coin用shape1半径0.4）、模板必须停靠出走线。bank量化误差≤1.53e-5、90060B实测；G12a不宣称HUD/完整游戏。待办：T-07同树独立final review（AC-06），T-08..10 merge（AC-07/08，全AG里程碑pending）。
