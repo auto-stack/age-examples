@@ -1313,8 +1313,8 @@ class AudioProfileRoutingTest(unittest.TestCase):
         scripts = root / "examples" / "g12-services" / "audio"
         (scripts / "main.at").write_text("var ok=0\n", encoding="utf-8")
         (scripts / "main-alt.at").write_text("var ok=0\n", encoding="utf-8")
-        (root / "examples" / "g12-services" / "README.md").write_text("fixture\n",
-                                                                     encoding="utf-8")
+        (root / "examples" / "g12-services" / "audio" / "README.md").write_text(
+            "fixture\n", encoding="utf-8")
         if acceptance is not None:
             write_json(root / "previews" / "g12-services" / "acceptance.json", acceptance)
         return root, bank_sha
