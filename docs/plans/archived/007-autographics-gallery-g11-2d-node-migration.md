@@ -183,3 +183,5 @@ work→同树独立上下文final review→merge冻结门；未指定人员/模�
 | D-05 | 独立终审上下文与GPU窗口 | T-06按届时授权交接；未有独立证据不进入reviewed |
 
 无需当前重选既定作者方向；本计划等017实际交付，暂不实施。
+
+2026-10-31 / stage: merge | checkpoint: cleaned verified | completion_kind: delivered | final_counts: T-01..T-10全终态（6/10 work+review+merge，T-07独立复审pass，T-08落地939f20c，T-09归档8776a45+SD-01沉淀，T-10清理本轮完成）；AC-01..09全关闭（AC-05含D-02具名负报告记录，"原runner下inspect"子项为用户裁决项不影响交付结论，3D 25项走保持复用） | cleanup: 六树fresh核验clean后移除（.wt/ag-007/{ag-examples,codex/plan-007-dev@939f20c已合并、auto-ui@9a8a5be、auto-ui-002@0ee5ad0、auto-lang@98270a4f5、auto-web@f29c7d1、auto-down@c3464d0}只读消费树+空组目录；无junction/symlink；build intermediates随树消亡） | artifacts: plan-artifacts/ag-examples/plan-007 全scope按2026-10-31 delete-at-merge删除（runner三件套exe身份已录入§1/§9收据：6ceeb384/369016e9/8ce25c02，可按合同§1命令从git源重建；acceptance ws+target、packages、review-r1、probe scratch随之回收），证据已在下方收据折叠（命令/exit/关键数字/身份hash）；.retention/policy.json刷新：scope deleted，named hold=D-02用户裁决（owner=user，reason=旧002runner身份裁决，closure=用户三选一后按§10执行） | landing≠deployment: 内容/工具仓无backend/daemon/web消费面（同005口径），无重建/重启要求 | 旧计划不重开：001保持archived终态，006独立不受影响
