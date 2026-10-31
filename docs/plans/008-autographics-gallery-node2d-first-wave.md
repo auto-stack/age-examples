@@ -1,6 +1,6 @@
 ---
 plan_id: PLAN-008
-status: execution_done
+status: reviewed
 feature_name: AutoGraphics Gallery二维新作者形式首波迁移
 author: [Codex]
 created_at: 2026-10-31
@@ -172,7 +172,11 @@ work同树自查→独立上下文final review→merge冻结门，不新建agent
 
 2026-11-01 / stage: work | plan_id: ag-examples/PLAN-008 | plan_revision: r1 | outcome: pass (T-01..T-06 全work任务完成，execution_ready) | worktree_path: D:/autostack/.wt/ag-008/ag-examples | branch: codex/plan-008-dev | base_commit: 912bd706f4fe8e53a9f49950d6c138fb7d1c6187 | code_commit: a7f0d829bf4b0c0be525c17a0a8da9b60abc3fe1 | dependency_revisions: auto-ui 8209713（019实现，detached只读）+ auto-lang 98270a4f5 + auto-web f29c7d1（detached只读，全clean）；SDK 7b987ca8/681（engine-root导出from-snapshot PASS） | task_ids: T-01,T-02,T-03,T-04,T-05,T-06 | evidence: 五入口20模块+13再生世界（commit a7f0d82）；verify_node2d_basics 9 controls+40 oracles全PASS、5收据+--check-only复验；verify_node2d_basic_packages四包全PASS（D-03两gap具名）；gallery validate --all PASS 12/21/6锁；test_node_authoring 26 + test_gallery 86 + test_g11_node2d 18 全绿；source-build record与raw材料D:/autostack/plan-artifacts/plan-008/ag-examples/（merge收尾删除） | blockers: 无（D-03 gap按合同具名保留，不阻交付） | next_responsible_role: review（T-07独立final逐36义务/AC/V/S/SD）。授权沿/goal整链授权。
 
-stage: goal | plan_id: PLAN-008 | plan_revision: r1 | round: 1 | from: drafting | to: work | status: execution_done | outcome: pass | worktree: D:/autostack/.wt/ag-008/ag-examples | commit: a7f0d829bf4b0c0be525c17a0a8da9b60abc3fe1 | next: review
+stage: goal | plan_id: PLAN-008 | plan_revision: r1 | round: 1 | from: drafting | to: work | status: reviewed | outcome: pass | worktree: D:/autostack/.wt/ag-008/ag-examples | commit: a7f0d829bf4b0c0be525c17a0a8da9b60abc3fe1 | next: review
+
+2026-11-01 / stage: review | review_scope: final | reviewer_identity: 独立子代理上下文（同宿主会话派生的fresh上下文，非人工；无实现会话记忆，全部证据自行重算/重跑；限制=未做生成器/runner的源码级可复现重建，改以record/lock/在线身份拒绝三路交叉验证二进制身份） | plan_id: ag-examples/PLAN-008 | plan_revision: r1 | outcome: pass | worktree_path: D:/autostack/.wt/ag-008/ag-examples | branch: codex/plan-008-dev | reviewed_commit: a7f0d829bf4b0c0be525c17a0a8da9b60abc3fe1 → 修复后终基线 4eec918 | base_commit: 912bd706f4fe8e53a9f49950d6c138fb7d1c6187 | dependency_revisions: auto-ui@8209713 + auto-lang@98270a4f5 + auto-web@f29c7d1 只读 | spec_inputs: SD-01 候选 docs/specs/auto-graphics/gallery-node2d-basics.md（逐claims核对实际行为，无未实现声称） | acceptance_results: AC-01..06 全pass（独立重算：两Spec sha、generator/runner sha、Cargo.lock blob+sha256、SDK pin全部相符；20模块逐值对照字节保留的旧scene/script原值；36义务ID逐项落在正确收据且oracle强度≥原检查——B01几何点探针真blend/flip/uncover、B06公开Host回放+独立f32逐tick oracle、B08独立clamp/letterbox算式；预算恰30/33rd fault10、20周期生命周期；全路径grep无OS探针；四包A→B复审全过含D-03 gap具名；validate --all PASS 12/21/6净增0；三套件26/86/18全绿；--check-only五收据逐字复验；三负控亲测全拒）AC-07=本轮 | findings: F-R1-01(P3, delivery_commit字面量第8位抄写错c→7)已修复@4eec918并经同一reviewer受影响面复审关闭（diff恰2文件1字符+记录串；收据字节不变因绑定不含该字面量；三路一致性与真实施行使核验） | evidence: D:/autostack/plan-artifacts/plan-008/ag-examples/review-probe/（复核探针） | pending_closeout_gates: merge冻结定向门/SD-01沉淀/归档导航/树清理与plan-artifacts删除 | next: merge (T-08..T-10, reviewed基线4eec918)
+
+stage: goal | plan_id: PLAN-008 | plan_revision: r1 | round: 2 | from: review | to: merge | status: reviewed | outcome: pass | worktree: D:/autostack/.wt/ag-008/ag-examples | commit: 4eec918 | next: merge
 
 ## 10. 待澄清事项
 
