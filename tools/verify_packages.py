@@ -382,6 +382,10 @@ def main():
                 if not runtime_ok:
                     failures.append(message)
             scenes = sorted((a / "examples").rglob("scene.agscene"))
+            if gid == "g11":
+                # PLAN-007: the generated node2d worlds are reopened by the
+                # dedicated package tool under the 017 runner identity
+                scenes = [s for s in scenes if "generated" not in s.parts]
             hashes_a = {}
             for scene in scenes:
                 doc = inspect(eng, scene)
@@ -453,6 +457,10 @@ def main():
                 shutil.copytree(b, t)
                 if gid == "g09":
                     script = next(t.glob("examples/*/atlas/main.at"))
+                elif gid == "g11":
+                    # PLAN-007: the consumed node2d source, not the historical
+                    # 001 file, must be the drift control
+                    script = next(t.glob("examples/*/2d/src/main.at"))
                 else:
                     script = next(t.glob("examples/*/2d/main.at"), None) or \
                         next(t.glob("examples/*/audio/main.at"), None) or \
@@ -466,7 +474,10 @@ def main():
                     failures.append(f"{gid}: tampered behavior source NOT refused by validate")
                     ok = False
                 else:
-                    want = "source drift"
+                    # PLAN-007: the node2d chain refuses on its binding
+                    # triple ("not the authored ..."); legacy items on the
+                    # receipt source hash ("source drift")
+                    want = "not the authored" if gid == "g11" else "source drift"
                     if want not in v.stderr.decode("utf-8", "replace"):
                         failures.append(f"{gid}: tamper refusal lacked '{want}': "
                                         f"{v.stderr.decode()[:120]}")

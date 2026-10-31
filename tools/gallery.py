@@ -277,6 +277,12 @@ def validate_node2d_variants(example_dir: Path, sub: dict) -> dict:
                            f"{sorted(set(variants or {}) ^ NODE2D_VARIANTS_KEYS)}")
     if variants["engine_lock"] != G11_NODE2D_LOCK:
         raise GalleryError(f"{sub['id']}: node2d subentry must select {G11_NODE2D_LOCK}")
+    # the declared lock is the shipped PLAN-017 identity, byte-pinned fields
+    node2d_root = example_dir.parents[1]
+    node2d_lock = load_engine_lock_at(node2d_root, G11_NODE2D_LOCK, sub["id"])
+    engine = node2d_lock["engine"]
+    if engine.get("commit") != G11_NODE2D_ENGINE_COMMIT             or engine.get("delivery_commit") != G11_NODE2D_ENGINE_COMMIT             or engine.get("sdk_pin") != "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467"             or engine.get("sdk_files") != 681 or engine.get("sdk_local_packages") != 17             or node2d_lock["runner"].get("sha256") != G11_NODE2D_RUNNER_SHA256             or node2d_lock.get("generator", {}).get("sha256") != G11_NODE2D_GENERATOR_SHA256             or node2d_lock.get("generator", {}).get("binary") != "node2d-lower"             or node2d_lock.get("generator", {}).get("profile") != "g11-2d":
+        raise GalleryError(f"{sub['id']}: {G11_NODE2D_LOCK} does not match the verified PLAN-017 consumer")
     receipt = variants["acceptance_receipt"]
     if not isinstance(receipt, str) or not receipt.endswith(".json") or \
             "/" in receipt or "\\" in receipt:
@@ -1282,11 +1288,23 @@ def cmd_launch(root: Path, args: argparse.Namespace) -> int:
         if data.get("runner_sha256") != lock["runner"]["sha256"]:
             print("report runner identity mismatch", file=sys.stderr)
             return 1
-        if data.get("passed") is not True or data.get("error") is not None:
+        if variants:
+            # PLAN-007 contract §4: a non-interactive node2d launch requires a
+            # clean completed run bound to this subentry's runner; probe
+            # fields (and `passed`) stay acceptance-side only.
+            if data.get("error") is not None:
+                print(f"run failed: {data.get('error')}", file=sys.stderr)
+                return 1
+            if args.frames is not None and data.get("frames") != args.frames:
+                print(f"report frames drift: {data.get('frames')} != {args.frames}", file=sys.stderr)
+                return 1
+            print(f"report OK: frames={data.get('frames')} error=null")
+        elif data.get("passed") is not True or data.get("error") is not None:
             print(f"run failed: {data.get('error')}", file=sys.stderr)
             return 1
-        print(f"report OK: frames={data.get('frames')} two={str(data.get('two'))[:16]}… "
-              f"three={str(data.get('three'))[:16]}…")
+        else:
+            print(f"report OK: frames={data.get('frames')} two={str(data.get('two'))[:16]}… "
+                  f"three={str(data.get('three'))[:16]}…")
     elif code != 0:
         print(f"engine exited {code}", file=sys.stderr)
     return code if not report else (0 if code == 0 else 1)

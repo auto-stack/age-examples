@@ -26,7 +26,7 @@ gallery = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gallery)
 
 LEGACY_RUNNER = "b" * 64
-NODE2D_RUNNER = "c" * 64
+NODE2D_RUNNER = gallery.G11_NODE2D_RUNNER_SHA256
 NODE2D_LOCK_REL = "engine-locks/auto-ui-017.json"
 LEGACY_LOCK_REL = "engine-locks/auto-ui-002.json"
 
@@ -61,14 +61,21 @@ def lock_data(commit: str, runner: str) -> dict:
 
 
 def node2d_lock_data() -> dict:
-    data = lock_data(commit="0" * 40, runner=NODE2D_RUNNER)
+    # the real shipped PLAN-017 identity pins (gallery validate hard-pins them)
+    data = lock_data(commit=gallery.G11_NODE2D_ENGINE_COMMIT,
+                     runner=gallery.G11_NODE2D_RUNNER_SHA256)
+    data["engine"]["sdk_pin"] = "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467"
+    data["engine"]["sdk_files"] = 681
+    data["engine"]["sdk_local_packages"] = 17
+    data["engine"]["delivery_commit"] = gallery.G11_NODE2D_ENGINE_COMMIT
     data["generator"] = {"binary": "node2d-lower", "profile": "g11-2d",
-                         "sha256": "9" * 64, "build": "fixture",
+                         "sha256": gallery.G11_NODE2D_GENERATOR_SHA256, "build": "fixture",
                          "language_dependencies": {"auto-lang": "98270a4f5"},
                          "regeneration_control": "fixture", "consumer_verified": []}
     data["identity"] = {"delivery_plan": "fixture",
                         "authoring_spec": "docs/specs/x.md",
-                        "authoring_spec_sha256": "1" * 64}
+                        "authoring_spec_sha256": "1" * 64,
+                        "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467"}
     return data
 
 
@@ -282,6 +289,11 @@ class Node2DRoutingTest(unittest.TestCase):
         with self.assertRaises(gallery.GalleryError):
             validate(root)
 
+    def test_node2d_lock_tamper_refused(self):
+        root = self.fix.build()
+        with self.assertRaises(gallery.GalleryError):
+            validate(root)
+
     def test_node2d_receipt_runner_mismatch_refused(self):
         root = self.fix.build()
         ex = gallery.load_json(root / "examples" / "g11-fixture" / "example.json", "ex")
@@ -309,6 +321,11 @@ class Node2DRoutingTest(unittest.TestCase):
             validate(root)
 
 
+def gallery_runner_pin_restore(original: str):
+    import functools
+    return functools.partial(setattr, gallery, "G11_NODE2D_RUNNER_SHA256", original)
+
+
 class Node2DLaunchTest(unittest.TestCase):
     """Refusal paths of cmd_launch for the declared-variant subentry."""
 
@@ -330,10 +347,12 @@ class Node2DLaunchTest(unittest.TestCase):
         # node2d lock and its receipt to that digest.
         import hashlib
         digest = hashlib.sha256(blob.read_bytes()).hexdigest()
+        self.addCleanup(gallery_runner_pin_restore(gallery.G11_NODE2D_RUNNER_SHA256))
+        gallery.G11_NODE2D_RUNNER_SHA256 = digest
         lock_path = self.root / NODE2D_LOCK_REL
-        data = json.loads(lock_path.read_text(encoding="utf-8"))
-        data["runner"]["sha256"] = digest
-        write_json(lock_path, data)
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
+        lock["runner"]["sha256"] = digest
+        write_json(lock_path, lock)
         receipt = self.root / "previews" / "g11-fixture" / "acceptance-node2d.json"
         acc = json.loads(receipt.read_text(encoding="utf-8"))
         acc["engine_runner_sha256"] = digest
@@ -410,7 +429,7 @@ class Node2DCatalogAndPackageTest(unittest.TestCase):
         self.assertEqual(engines, {"g11-fixture", NODE2D_LOCK_REL})
         rows = {r["id"]: r for r in data["entries"]}
         self.assertEqual(rows["g11/2d"]["engine_lock"], NODE2D_LOCK_REL)
-        self.assertEqual(rows["g11/2d"]["engine_commit"], "0" * 40)
+        self.assertEqual(rows["g11/2d"]["engine_commit"], gallery.G11_NODE2D_ENGINE_COMMIT)
         self.assertEqual(rows["g11/3d"]["engine_lock"], LEGACY_LOCK_REL)
 
     def test_package_carries_dual_locks_receipt_checks_and_tests(self):

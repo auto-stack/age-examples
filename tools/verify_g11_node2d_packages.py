@@ -221,9 +221,16 @@ def main() -> int:
     flip = lambda data: bytes([data[0] ^ 0x01]) + data[1:]
     tamper_and_repair(b / "examples" / SLUG / "2d" / "src" / "main.at", flip)
     tamper_and_repair(b / "examples" / SLUG / "2d" / "generated" / "main" / "world.at", flip)
-    tamper_and_repair(b / "engine-locks" / "auto-ui-017.json",
-                      lambda data: data.replace(b"9a8a5be60b19", b"9a8a5be60b19"[:11] + b"0", 1)
-                      if b"9a8a5be60b19" in data else flip(data))
+    def tamper_lock_runner(data: bytes) -> bytes:
+        # flip one hex digit of the pinned runner sha — an identity field the
+        # validator hard-pins
+        marker = b'"sha256": "6ceeb384'
+        i = data.find(marker)
+        if i < 0:
+            return flip(data)
+        j = i + len(marker)
+        return data[:j] + bytes([data[j] ^ 0x01]) + data[j + 1:]
+    tamper_and_repair(b / "engine-locks" / "auto-ui-017.json", tamper_lock_runner)
 
     # 10) wrong-engine refusals (bidirectional).
     r = run([sys.executable, b / "tools" / "gallery.py", "launch", "g11/2d",
