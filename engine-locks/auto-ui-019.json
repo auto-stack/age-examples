@@ -3,7 +3,7 @@
  "engine": {
   "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-019 delivery)",
   "commit": "8209713ed5669ed063a9206a4ffa87ae31c21e36",
-  "delivery_commit": "c93adb7c25ec2278eb4aaad41c6e4fe25549c22",
+  "delivery_commit": "c93adb77c25ec2278eb4aaad41c6e4fe25549c22",
   "delivery_note": "PLAN-019 r1 implementation content is 8209713 (R1 repair, range-diff-proven rebase of afb4ef5); c93adb7 is the ff-only landed master tip that folds the two canonical Specs; every later auto-ui master commit is docs-only and touches no engine source.",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
   "sdk_files": 681,
