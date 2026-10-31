@@ -39,8 +39,11 @@ _ap.add_argument("engine", nargs="?", default=None,
 _ap.add_argument("engine_b", nargs="?", default=None,
                  help="plan875 runner (g07/g08 inspect identity)")
 _ap.add_argument("--engine-g11", default=None,
-                 help="auto-ui-002 runner (g11 inspect identity); required to "
+                 help="auto-ui-002 runner (g11 legacy inspect identity); required to "
                       "cover g11 instead of silently skipping it")
+_ap.add_argument("--engine-g11-node2d", default=None,
+                 help="auto-ui-017 runner (g11/2d node2d chain); required to "
+                      "cover g11 since PLAN-007")
 _ap.add_argument("--engine-g09", default=None,
                  help="PLAN-004 sprites2d runner (g09 inspect identity); required to "
                       "cover g09 instead of silently skipping it")
@@ -74,6 +77,7 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 ENGINE = pathlib.Path(_args.engine).resolve() if _args.engine else None
 ENGINE_B = pathlib.Path(_args.engine_b).resolve() if _args.engine_b else None
 ENGINE_G11 = pathlib.Path(_args.engine_g11).resolve() if _args.engine_g11 else None
+ENGINE_G11_NODE2D = pathlib.Path(_args.engine_g11_node2d).resolve() if _args.engine_g11_node2d else None
 ENGINE_G09 = pathlib.Path(_args.engine_g09).resolve() if _args.engine_g09 else None
 ENGINE_G09_ROOT = pathlib.Path(_args.engine_g09_root).resolve() if _args.engine_g09_root else None
 ENGINE_ROOT = pathlib.Path(_args.engine_root).resolve() if _args.engine_root else None
@@ -270,6 +274,8 @@ def main():
         assert ENGINE_B.is_file(), f"engine-b missing: {ENGINE_B}"
     if ENGINE_G11 is not None:
         assert ENGINE_G11.is_file(), f"engine-g11 missing: {ENGINE_G11}"
+    if ENGINE_G11_NODE2D is not None:
+        assert ENGINE_G11_NODE2D.is_file(), f"engine-g11-node2d missing: {ENGINE_G11_NODE2D}"
     if ENGINE_G09 is not None:
         if not ENGINE_G09.is_file():
             print(f"engine-g09 missing: {ENGINE_G09}", file=sys.stderr)
@@ -277,6 +283,9 @@ def main():
     if "g11" in selected and ENGINE_G11 is None:
         print("refusing: g11 selected but --engine-g11 was not supplied "
               "(g11 must not be skipped silently)", file=sys.stderr)
+    if "g11" in selected and ENGINE_G11_NODE2D is None:
+        print("refusing: g11 selected but --engine-g11-node2d was not supplied "
+              "(the PLAN-007 node2d chain must not be skipped silently)", file=sys.stderr)
         return 2
     if "g09" in selected and ENGINE_G09 is None:
         print("refusing: g09 selected but --engine-g09 was not supplied "
@@ -407,6 +416,8 @@ def main():
                 if not runtime_ok:
                     failures.append(message)
             for scene in sorted((b / "examples").rglob("scene.agscene")):
+                if gid == "g11" and "generated" in scene.parts:
+                    continue  # node2d worlds are reopened by the dedicated package tool
                 doc = inspect(eng, scene)
                 if doc["hash"] != hashes_a[str(scene.relative_to(b))]:
                     failures.append(f"{gid}: relocation hash drift {scene.name}")

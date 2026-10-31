@@ -3,3 +3,6 @@ __pycache__/
 *.zip
 out/
 previews/_work/
+# PLAN-007: launch-time materialization of the generated world bytes next to
+# a scene/6 project (scripts/<world-sha>.at); never committed content.
+examples/**/generated/**/scripts/

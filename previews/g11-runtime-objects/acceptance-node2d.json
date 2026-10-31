@@ -1,0 +1,410 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "6ceeb3846b4d69fa9155774b14a6a5f04f33710d8257ff14c97f959c6ada165b",
+ "subentries": {
+  "g11/2d": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "import_two_templates",
+     "passed": true,
+     "detail": "scene/6 document with 8 template rows, world-bound source"
+    },
+    {
+     "name": "three_distinct_item_templates",
+     "passed": true,
+     "detail": "original-001 geometry/colours per named template row; three items distinct"
+    },
+    {
+     "name": "neg_world_bindings_consistent",
+     "passed": true,
+     "detail": "scene\u2194world sha bindings: "
+    },
+    {
+     "name": "neg_alt_world_sha_differs",
+     "passed": true,
+     "detail": "main 06d599d6fea5effb86f9a961f662f06f5a362db9cc4f82ca1d01a2bb2276baf7 != alt 0f38c4614d4c21d7545e0fe8d729da81ecd02f834065db7dc88a0aa0ec226fb9"
+    },
+    {
+     "name": "start_without_fault",
+     "passed": true,
+     "detail": "fault: "
+    },
+    {
+     "name": "tick0_six_pairs_bound",
+     "passed": true,
+     "detail": "bindings 6"
+    },
+    {
+     "name": "tick0_six_instances",
+     "passed": true,
+     "detail": "live 6"
+    },
+    {
+     "name": "tick0_template_ids",
+     "passed": true,
+     "detail": "named mapping amber/azure/rose -> templates 3/4/5: [Some(3), Some(4), Some(5)]"
+    },
+    {
+     "name": "tick0_first_generation",
+     "passed": true,
+     "detail": "generations [Some(1), Some(1), Some(1)]"
+    },
+    {
+     "name": "walk_collects_three_and_wins",
+     "passed": true,
+     "detail": "walk collects three then wins; events=Some(Ev { tick: 401, pair: 4, phase: 1, source_ref: 786433, bind_generation: 1, run_id: 1 }) live=3 x=[15.366759, 0.5, 0.0] err=\"\""
+    },
+    {
+     "name": "three_items_destroyed",
+     "passed": true,
+     "detail": "three enters and three despawns: enters=3 live=3"
+    },
+    {
+     "name": "three_distinct_ids_each_once",
+     "passed": true,
+     "detail": "pairs [0, 1, 2] distinct instance ids"
+    },
+    {
+     "name": "collections_are_ordered_ticks",
+     "passed": true,
+     "detail": "ordered ticks [160, 218, 275]"
+    },
+    {
+     "name": "destroyed_items_never_emit_stay_or_exit",
+     "passed": true,
+     "detail": "destroyed items never emit stay/exit: []"
+    },
+    {
+     "name": "hazard_never_touched_on_the_walk_line",
+     "passed": true,
+     "detail": "hazard silent on the walk line"
+    },
+    {
+     "name": "win_alone_restarts_nothing",
+     "passed": true,
+     "detail": "win alone restarts nothing (run 1)"
+    },
+    {
+     "name": "no_fault_after_the_win",
+     "passed": true,
+     "detail": "no fault after the win: "
+    },
+    {
+     "name": "won_state_freezes_motion",
+     "passed": true,
+     "detail": "won freezes motion"
+    },
+    {
+     "name": "won_enter_opens_new_round",
+     "passed": true,
+     "detail": "fresh Enter opens a new round at tick0"
+    },
+    {
+     "name": "alt_fails_at_hazard",
+     "passed": true,
+     "detail": "hazard enter at tick 141 x=8.110016 (walk line)"
+    },
+    {
+     "name": "alt_trajectory_differs",
+     "passed": true,
+     "detail": "alt trajectory differs (collected 1 before failing)"
+    },
+    {
+     "name": "failed_state_freezes_motion",
+     "passed": true,
+     "detail": "failed freezes motion"
+    },
+    {
+     "name": "restart_new_run_tick0",
+     "passed": true,
+     "detail": "restart opens tick0 of a new run"
+    },
+    {
+     "name": "restart_rebirths_items",
+     "passed": true,
+     "detail": "items reborn: live 6"
+    },
+    {
+     "name": "restart_restores_initial_state",
+     "passed": true,
+     "detail": "gens [Some(1), Some(1), Some(1)] x=[2.0, 0.5, 0.0]"
+    },
+    {
+     "name": "restart_admits_empty_tick0",
+     "passed": true,
+     "detail": "tick0 admits no events"
+    },
+    {
+     "name": "old_run_events_not_replayed",
+     "passed": true,
+     "detail": "old run events not replayed"
+    },
+    {
+     "name": "held_enter_no_double_restart",
+     "passed": true,
+     "detail": "held Enter does not double restart"
+    },
+    {
+     "name": "void_zone_fails_out_of_bounds",
+     "passed": true,
+     "detail": "void fails out of bounds x=[0.3666672, 0.5, 0.0]"
+    },
+    {
+     "name": "out_of_bounds_freezes_motion",
+     "passed": true,
+     "detail": "oob freezes motion"
+    },
+    {
+     "name": "single_step_produces_the_geometry_result",
+     "passed": true,
+     "detail": "one step emits the geometry result: tick 0->1, enters 3"
+    },
+    {
+     "name": "same_tick_three_engine_block",
+     "passed": true,
+     "detail": "same-tick three engine block: pairs [0, 1, 2]"
+    },
+    {
+     "name": "same_tick_three_counted_once_each",
+     "passed": true,
+     "detail": "three distinct ids (true), three reads three destroys in one stationary callback: 6->3"
+    },
+    {
+     "name": "paused_dispatch_no_motion",
+     "passed": true,
+     "detail": "paused dispatch: no motion"
+    },
+    {
+     "name": "single_step_one_tick",
+     "passed": true,
+     "detail": "single step = exactly one tick (tick 3->4)"
+    },
+    {
+     "name": "stop_restores_document",
+     "passed": true,
+     "detail": "stop restores the editor document"
+    },
+    {
+     "name": "stay_not_recounted_one_enter",
+     "passed": true,
+     "detail": "pair0 phases [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3] (one enter, many stays)"
+    },
+    {
+     "name": "stay_cannot_be_counted_as_enter",
+     "passed": true,
+     "detail": "goal reached but stays never scored: run 7 live 3"
+    },
+    {
+     "name": "goal_entered_without_three",
+     "passed": true,
+     "detail": "goal enter=true stays=9"
+    },
+    {
+     "name": "goal_requires_three",
+     "passed": true,
+     "detail": "bag2 never wins: run 8"
+    },
+    {
+     "name": "bag2_goal_enter_does_not_open_a_round",
+     "passed": true,
+     "detail": "goal exit phase observed and Enter never opens a round"
+    },
+    {
+     "name": "geometry_variant_admits",
+     "passed": true,
+     "detail": "AABB corner instance enters"
+    },
+    {
+     "name": "circle_corner_outside_does_not_trigger",
+     "passed": true,
+     "detail": "circle corner outside stays silent (an AABB substitute would hit)"
+    },
+    {
+     "name": "circle_tangent_hits",
+     "passed": true,
+     "detail": "circle tangent hits exactly at 0.5"
+    },
+    {
+     "name": "aabb_and_circle_are_distinguishable",
+     "passed": true,
+     "detail": "AABB admits the corner, circle does not, tangent hits"
+    },
+    {
+     "name": "old_generation_never_auto_reattaches",
+     "passed": true,
+     "detail": "despawn window is silent (no auto re-attach): [1, 4]"
+    },
+    {
+     "name": "explicit_rebind_enters_new_generation",
+     "passed": true,
+     "detail": "explicit respawn rebinds and re-enters: [1, 4]"
+    },
+    {
+     "name": "same_slot_new_generation_identity",
+     "passed": true,
+     "detail": "same slot reaches generation 2: [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2]"
+    },
+    {
+     "name": "same_tick_both_moved_enters_on_final_positions",
+     "passed": true,
+     "detail": "both-moved enter tick Some(22) == first final-position overlap Some(22)"
+    },
+    {
+     "name": "previous_position_not_used",
+     "passed": true,
+     "detail": "away item never enters (no previous-position geometry)"
+    },
+    {
+     "name": "hidden_instance_still_triggers",
+     "passed": true,
+     "detail": "hidden instance still triggers (published visible=Some(false))"
+    },
+    {
+     "name": "neg_owner_release_20_rounds",
+     "passed": true,
+     "detail": "20 rounds: start-once, owner released after drop"
+    },
+    {
+     "name": "stale_handle_operation_is_rejected",
+     "passed": true,
+     "detail": "stale handle -> fault 33, fresh root r_amber=1"
+    },
+    {
+     "name": "neg_stationary_tick_within_pool",
+     "passed": true,
+     "detail": "stationary tick within budget"
+    },
+    {
+     "name": "neg_budget_33rd_call_faults",
+     "passed": true,
+     "detail": "collection tick 160 == probe tick 160; 33rd call -> fault 10"
+    },
+    {
+     "name": "neg_alt_cpu_path_within_pool",
+     "passed": true,
+     "detail": "alt fails on the CPU path; failed-state tick within budget"
+    },
+    {
+     "name": "neg_gpu_pixel_class_bounds",
+     "passed": true,
+     "detail": "gpu pixel classes red=9 orange=16 gold=7 ground=322"
+    },
+    {
+     "name": "neg_gpu_gold_class_disappears",
+     "passed": true,
+     "detail": "gold class disappears after despawn (7->0)"
+    },
+    {
+     "name": "windowless_png_two",
+     "passed": true,
+     "detail": "windowless png 800x380 bytes=7063 cmds=13"
+    }
+   ],
+   "sources": {
+    "example.json": "f4292585cbd623c9d3b13236bc75d83d797d020bb2b009186261571bdc7353d8",
+    "2d/README-node2d.md": "50d4d63ac635a76d60c0a6f41880d1e9e614052daf806849fe5171c1e3f172b5",
+    "2d/src/coin.at": "7ebd52ff9e1ee8919c79ab43b6f3fb02f3c2b03bbeb08338db64fdd7689bb13c",
+    "2d/src/goal.at": "842f0a82901a4ba8b3a969fc4a8a4cdc268c662951de7e8aeda9b0b000587fdc",
+    "2d/src/hazard.at": "77fe7baa62eade6c7e82df0bb9508c573629152d82669687c5c39757347074d1",
+    "2d/src/main-alt.at": "83a861ce8b5d257e7e044be06ff3d2ba678ae24091ce3a8759ce737b83be3069",
+    "2d/src/main-bag2.at": "8e5ffd3c747f6314fab7cbba433a162480cc3124810330d7331ac7905ca142f7",
+    "2d/src/main-generation.at": "97bf711b92feb26285df5ddd79c74104036b43d59a5cb792cd4e9c6a3e8e9ab1",
+    "2d/src/main-geometry.at": "a30a6d7a9cbb6d83642593360a9f707135cc02004045a91cff740767b0861c83",
+    "2d/src/main-motion-probes.at": "ec75f3efcff7b66fd909a1987a7431f61eef59c8f5f69cc90aed07cb8e4b4586",
+    "2d/src/main-stay.at": "015fa4e4ddf2bbc355a32ca2db153f5b561079ec28f50a6df0fba3f1427cea6d",
+    "2d/src/main-triple.at": "bfde24c0c46b57a9b5578a7062acc78f35922610bcb893a740f5a73e049ab22e",
+    "2d/src/main.at": "7a7ab4bd22ee9fe28d252c61c0c652f2203571c6bf0c0603e450d4cfd45f3a1c",
+    "2d/src/patrol.at": "5b44d0691554ac8fa479ec78f2b904fb4beed5b8bac765900687384d92c19e4a",
+    "2d/src/player.at": "4d91d7bbabc111374821ed99a3442327446175a11b24e49bb21766c1aa83b7ac",
+    "2d/src/resources.at": "90b6376ab2b8e28f4a2bba5d69c23ea7626b27ef02a1241b36f56ec3d9a0976f",
+    "2d/src/types.at": "de187508ad1b12caa858b272d4b8130f8649c15f2cd7948f8cf82723608ab1f3",
+    "2d/src/void_zone.at": "692183b610dd24c2d58adeadf9e491d988daa31def9971e78a058c97cbecfb7b",
+    "2d/generated/main/closure/coin.at": "7ebd52ff9e1ee8919c79ab43b6f3fb02f3c2b03bbeb08338db64fdd7689bb13c",
+    "2d/generated/main/closure/goal.at": "842f0a82901a4ba8b3a969fc4a8a4cdc268c662951de7e8aeda9b0b000587fdc",
+    "2d/generated/main/closure/hazard.at": "77fe7baa62eade6c7e82df0bb9508c573629152d82669687c5c39757347074d1",
+    "2d/generated/main/closure/main.at": "7a7ab4bd22ee9fe28d252c61c0c652f2203571c6bf0c0603e450d4cfd45f3a1c",
+    "2d/generated/main/closure/patrol.at": "5b44d0691554ac8fa479ec78f2b904fb4beed5b8bac765900687384d92c19e4a",
+    "2d/generated/main/closure/player.at": "4d91d7bbabc111374821ed99a3442327446175a11b24e49bb21766c1aa83b7ac",
+    "2d/generated/main/closure/resources.at": "90b6376ab2b8e28f4a2bba5d69c23ea7626b27ef02a1241b36f56ec3d9a0976f",
+    "2d/generated/main/closure/types.at": "de187508ad1b12caa858b272d4b8130f8649c15f2cd7948f8cf82723608ab1f3",
+    "2d/generated/main/closure/void_zone.at": "692183b610dd24c2d58adeadf9e491d988daa31def9971e78a058c97cbecfb7b",
+    "2d/generated/main/identity.json": "1f00af243310b41c33a304b9419e5b4ca72a438e3c9eeb6a34e9059fd6839593",
+    "2d/generated/main/scene.agscene": "392c2945cd1d65837434d0306fab3d4afe6865e7968f6eda9170338a7917fa51",
+    "2d/generated/main/world.at": "06d599d6fea5effb86f9a961f662f06f5a362db9cc4f82ca1d01a2bb2276baf7",
+    "2d/generated/main-alt/closure/coin.at": "7ebd52ff9e1ee8919c79ab43b6f3fb02f3c2b03bbeb08338db64fdd7689bb13c",
+    "2d/generated/main-alt/closure/goal.at": "842f0a82901a4ba8b3a969fc4a8a4cdc268c662951de7e8aeda9b0b000587fdc",
+    "2d/generated/main-alt/closure/hazard.at": "77fe7baa62eade6c7e82df0bb9508c573629152d82669687c5c39757347074d1",
+    "2d/generated/main-alt/closure/main-alt.at": "83a861ce8b5d257e7e044be06ff3d2ba678ae24091ce3a8759ce737b83be3069",
+    "2d/generated/main-alt/closure/patrol.at": "5b44d0691554ac8fa479ec78f2b904fb4beed5b8bac765900687384d92c19e4a",
+    "2d/generated/main-alt/closure/player.at": "4d91d7bbabc111374821ed99a3442327446175a11b24e49bb21766c1aa83b7ac",
+    "2d/generated/main-alt/closure/resources.at": "90b6376ab2b8e28f4a2bba5d69c23ea7626b27ef02a1241b36f56ec3d9a0976f",
+    "2d/generated/main-alt/closure/types.at": "de187508ad1b12caa858b272d4b8130f8649c15f2cd7948f8cf82723608ab1f3",
+    "2d/generated/main-alt/closure/void_zone.at": "692183b610dd24c2d58adeadf9e491d988daa31def9971e78a058c97cbecfb7b",
+    "2d/generated/main-alt/identity.json": "a4354cdbd1a236cb8de3c05d077cba2ee5925aa70322f4dd5365582477624124",
+    "2d/generated/main-alt/scene.agscene": "8d26805c49534bae426fd9dd325ba5a332d5cfd01fc447ced7fe81a6424c9f40",
+    "2d/generated/main-alt/world.at": "0f38c4614d4c21d7545e0fe8d729da81ecd02f834065db7dc88a0aa0ec226fb9",
+    "2d/generated/main-triple/closure/coin.at": "7ebd52ff9e1ee8919c79ab43b6f3fb02f3c2b03bbeb08338db64fdd7689bb13c",
+    "2d/generated/main-triple/closure/goal.at": "842f0a82901a4ba8b3a969fc4a8a4cdc268c662951de7e8aeda9b0b000587fdc",
+    "2d/generated/main-triple/closure/hazard.at": "77fe7baa62eade6c7e82df0bb9508c573629152d82669687c5c39757347074d1",
+    "2d/generated/main-triple/closure/main-triple.at": "bfde24c0c46b57a9b5578a7062acc78f35922610bcb893a740f5a73e049ab22e",
+    "2d/generated/main-triple/closure/patrol.at": "5b44d0691554ac8fa479ec78f2b904fb4beed5b8bac765900687384d92c19e4a",
+    "2d/generated/main-triple/closure/player.at": "4d91d7bbabc111374821ed99a3442327446175a11b24e49bb21766c1aa83b7ac",
+    "2d/generated/main-triple/closure/resources.at": "90b6376ab2b8e28f4a2bba5d69c23ea7626b27ef02a1241b36f56ec3d9a0976f",
+    "2d/generated/main-triple/closure/types.at": "de187508ad1b12caa858b272d4b8130f8649c15f2cd7948f8cf82723608ab1f3",
+    "2d/generated/main-triple/closure/void_zone.at": "692183b610dd24c2d58adeadf9e491d988daa31def9971e78a058c97cbecfb7b",
+    "2d/generated/main-triple/identity.json": "5cbf9a0c19d6053dc95997f516ca99c72b13ef021d979e7db006f43b36bf0be5",
+    "2d/generated/main-triple/scene.agscene": "ab31dcf535ccc47b17fc9001aba1953ab3f9cc666a8c2e51d18a07b39edcead7",
+    "2d/generated/main-triple/world.at": "91340353f8fcab98aa5267eaec791329bcbd2f031eaecbaf835d8ead4211fdcf",
+    "2d/generated/main-stay/closure/coin.at": "7ebd52ff9e1ee8919c79ab43b6f3fb02f3c2b03bbeb08338db64fdd7689bb13c",
+    "2d/generated/main-stay/closure/goal.at": "842f0a82901a4ba8b3a969fc4a8a4cdc268c662951de7e8aeda9b0b000587fdc",
+    "2d/generated/main-stay/closure/hazard.at": "77fe7baa62eade6c7e82df0bb9508c573629152d82669687c5c39757347074d1",
+    "2d/generated/main-stay/closure/main-stay.at": "015fa4e4ddf2bbc355a32ca2db153f5b561079ec28f50a6df0fba3f1427cea6d",
+    "2d/generated/main-stay/closure/patrol.at": "5b44d0691554ac8fa479ec78f2b904fb4beed5b8bac765900687384d92c19e4a",
+    "2d/generated/main-stay/closure/player.at": "4d91d7bbabc111374821ed99a3442327446175a11b24e49bb21766c1aa83b7ac",
+    "2d/generated/main-stay/closure/resources.at": "90b6376ab2b8e28f4a2bba5d69c23ea7626b27ef02a1241b36f56ec3d9a0976f",
+    "2d/generated/main-stay/closure/types.at": "de187508ad1b12caa858b272d4b8130f8649c15f2cd7948f8cf82723608ab1f3",
+    "2d/generated/main-stay/identity.json": "2ff157f88df5a4ef60a0a8b42db78096524843030ad06afb7c29d5a8f92de742",
+    "2d/generated/main-stay/scene.agscene": "096e42f482335390c5330d1eefd1da8de814e67edb2c9ca5a862dd0d8afce937",
+    "2d/generated/main-stay/world.at": "398ea27fd29f0b281988c59528910000e7ad4487724ac57646eef0ef31446c5f",
+    "2d/generated/main-bag2/closure/coin.at": "7ebd52ff9e1ee8919c79ab43b6f3fb02f3c2b03bbeb08338db64fdd7689bb13c",
+    "2d/generated/main-bag2/closure/goal.at": "842f0a82901a4ba8b3a969fc4a8a4cdc268c662951de7e8aeda9b0b000587fdc",
+    "2d/generated/main-bag2/closure/hazard.at": "77fe7baa62eade6c7e82df0bb9508c573629152d82669687c5c39757347074d1",
+    "2d/generated/main-bag2/closure/main-bag2.at": "8e5ffd3c747f6314fab7cbba433a162480cc3124810330d7331ac7905ca142f7",
+    "2d/generated/main-bag2/closure/patrol.at": "5b44d0691554ac8fa479ec78f2b904fb4beed5b8bac765900687384d92c19e4a",
+    "2d/generated/main-bag2/closure/player.at": "4d91d7bbabc111374821ed99a3442327446175a11b24e49bb21766c1aa83b7ac",
+    "2d/generated/main-bag2/closure/resources.at": "90b6376ab2b8e28f4a2bba5d69c23ea7626b27ef02a1241b36f56ec3d9a0976f",
+    "2d/generated/main-bag2/closure/types.at": "de187508ad1b12caa858b272d4b8130f8649c15f2cd7948f8cf82723608ab1f3",
+    "2d/generated/main-bag2/closure/void_zone.at": "692183b610dd24c2d58adeadf9e491d988daa31def9971e78a058c97cbecfb7b",
+    "2d/generated/main-bag2/identity.json": "c2b42dbc32d5f2379ea3b590b2470f33966a0b7aea0a1cd3edb421c78acdcd26",
+    "2d/generated/main-bag2/scene.agscene": "474ab6b87b6041e74725fec398910a4bb8cf50774d87e492a29d5899155c0c33",
+    "2d/generated/main-bag2/world.at": "d04ef7d6c08c39ec8dc2d5d2179fd05c61ad2b560cd50004d0bd047e4fabd605",
+    "2d/generated/main-geometry/closure/goal.at": "842f0a82901a4ba8b3a969fc4a8a4cdc268c662951de7e8aeda9b0b000587fdc",
+    "2d/generated/main-geometry/closure/hazard.at": "77fe7baa62eade6c7e82df0bb9508c573629152d82669687c5c39757347074d1",
+    "2d/generated/main-geometry/closure/main-geometry.at": "a30a6d7a9cbb6d83642593360a9f707135cc02004045a91cff740767b0861c83",
+    "2d/generated/main-geometry/closure/patrol.at": "5b44d0691554ac8fa479ec78f2b904fb4beed5b8bac765900687384d92c19e4a",
+    "2d/generated/main-geometry/closure/player.at": "4d91d7bbabc111374821ed99a3442327446175a11b24e49bb21766c1aa83b7ac",
+    "2d/generated/main-geometry/closure/resources.at": "90b6376ab2b8e28f4a2bba5d69c23ea7626b27ef02a1241b36f56ec3d9a0976f",
+    "2d/generated/main-geometry/closure/types.at": "de187508ad1b12caa858b272d4b8130f8649c15f2cd7948f8cf82723608ab1f3",
+    "2d/generated/main-geometry/identity.json": "1444a84c288cd9268bcf9d040ac225cd508521e470ed5c47fe16ec83a2414f81",
+    "2d/generated/main-geometry/scene.agscene": "c9fe7c1c138c9b4d71179e650ed212dd451c12d573c026f8406791a7c2b4c339",
+    "2d/generated/main-geometry/world.at": "89c05f32d77fa07c3e8dd0f7b8a92f782cfac46cfb150ba3e3fd85d11fec8f4f",
+    "2d/generated/main-generation/closure/coin.at": "7ebd52ff9e1ee8919c79ab43b6f3fb02f3c2b03bbeb08338db64fdd7689bb13c",
+    "2d/generated/main-generation/closure/main-generation.at": "97bf711b92feb26285df5ddd79c74104036b43d59a5cb792cd4e9c6a3e8e9ab1",
+    "2d/generated/main-generation/closure/player.at": "4d91d7bbabc111374821ed99a3442327446175a11b24e49bb21766c1aa83b7ac",
+    "2d/generated/main-generation/closure/resources.at": "90b6376ab2b8e28f4a2bba5d69c23ea7626b27ef02a1241b36f56ec3d9a0976f",
+    "2d/generated/main-generation/closure/types.at": "de187508ad1b12caa858b272d4b8130f8649c15f2cd7948f8cf82723608ab1f3",
+    "2d/generated/main-generation/identity.json": "88867e26b586eda4891b28f5d70abfc5bdef75b077120eb371c5ba71424a8627",
+    "2d/generated/main-generation/scene.agscene": "8bbb304f67ecd5183bef22b0516af08ee7c91e0f734721ac3c3c77814ca27bc1",
+    "2d/generated/main-generation/world.at": "3a8f71683c67afa2b8cf892ba8feee8b2bdc3679818c93d8bef61056e01ab3a6",
+    "2d/generated/main-motion-probes/closure/main-motion-probes.at": "ec75f3efcff7b66fd909a1987a7431f61eef59c8f5f69cc90aed07cb8e4b4586",
+    "2d/generated/main-motion-probes/closure/player.at": "4d91d7bbabc111374821ed99a3442327446175a11b24e49bb21766c1aa83b7ac",
+    "2d/generated/main-motion-probes/closure/resources.at": "90b6376ab2b8e28f4a2bba5d69c23ea7626b27ef02a1241b36f56ec3d9a0976f",
+    "2d/generated/main-motion-probes/closure/types.at": "de187508ad1b12caa858b272d4b8130f8649c15f2cd7948f8cf82723608ab1f3",
+    "2d/generated/main-motion-probes/identity.json": "065f26f74ac9536c7530d5bb39a286d4421180826daaf97c20b071fc0d3c234e",
+    "2d/generated/main-motion-probes/scene.agscene": "ebd7426bef8474dc585b9b8edfee66a68f68fe973aa877dabe22385f661cde62",
+    "2d/generated/main-motion-probes/world.at": "bcb618d07b1fe699f195f8b8d1a5e05108821e34f2b1b92d253e2bb99033e107"
+   }
+  }
+ }
+}

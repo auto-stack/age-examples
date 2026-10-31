@@ -90,7 +90,7 @@
   {
    "id": "g11",
    "slug": "g11-runtime-objects",
-   "title": "Runtime object identity, finite trigger collection and audited rounds (PLAN-001 consumer)",
+   "title": "Runtime object identity, finite trigger collection and audited rounds (2d on the PLAN-017 node2d chain, 3d legacy PLAN-001 consumer)",
    "capabilities": [
     "C11"
    ]

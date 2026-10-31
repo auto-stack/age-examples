@@ -1,7 +1,7 @@
 {
  "id": "g11",
  "slug": "g11-runtime-objects",
- "title": "Runtime object identity, finite trigger collection and audited rounds (PLAN-001 consumer)",
+ "title": "Runtime object identity, finite trigger collection and audited rounds (2d on the PLAN-017 node2d chain, 3d legacy PLAN-001 consumer)",
  "category": "public-auto",
  "capabilities": ["C11"],
  "engine": {
@@ -12,11 +12,26 @@
   {
    "id": "g11/2d",
    "project": "2d",
-   "scene": "2d/scene.agscene",
+   "scene": "2d/generated/main/scene.agscene",
    "status": "ready",
    "behavior": {
-    "script": "2d/main.at",
+    "script": "2d/generated/main/world.at",
     "api": "triggers2d"
+   },
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-017.json",
+    "acceptance_receipt": "acceptance-node2d.json",
+    "default": "main",
+    "choices": {
+     "main": {
+      "scene": "2d/generated/main/scene.agscene",
+      "behavior": "2d/generated/main/world.at"
+     },
+     "main-alt": {
+      "scene": "2d/generated/main-alt/scene.agscene",
+      "behavior": "2d/generated/main-alt/world.at"
+     }
+    }
    }
   },
   {
@@ -30,5 +45,5 @@
    }
   }
  ],
- "source_of_truth": "PLAN-001 attachments/001/work/gallery-g11-contract.md"
+ "source_of_truth": "PLAN-007 attachments/007/work/gallery-g11-node2d-contract.md (g11/2d node2d chain); PLAN-001 attachments/001/work/gallery-g11-contract.md (g11/3d legacy chain and historical 2d)"
 }

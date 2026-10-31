@@ -84,6 +84,44 @@ G12_WORKSPACE_LOCKS = {
     "autographics-auto-driver/Cargo.lock": "d7738d27a938b2f050fe98265bded84032e8f38e",
     "autographics-prototype/Cargo.lock": "bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6",
 }
+# PLAN-007: g11/2d migrated to the delivered auto-ui/PLAN-017 node2d chain.
+# The subentry declares its own engine lock + acceptance receipt through the
+# (already legal) `variants` field; g11/3d keeps the legacy auto-ui-002 lock
+# and the byte-preserved historical receipt. Contract:
+# docs/plans/attachments/007/work/gallery-g11-node2d-contract.md.
+G11_NODE2D_LOCK = "engine-locks/auto-ui-017.json"
+G11_NODE2D_ENGINE_COMMIT = "9a8a5be60b19d9a385f87fbf1828857389013c9d"
+G11_NODE2D_RUNNER_SHA256 = "6ceeb3846b4d69fa9155774b14a6a5f04f33710d8257ff14c97f959c6ada165b"
+G11_NODE2D_GENERATOR_SHA256 = "369016e9f69f160a427d260166b53a21ef275d86cf6fd6bcf6a6f2e571f846e3"
+G11_NODE2D_SCENE_SCHEMA = "autographics.scene/6"
+G11_NODE2D_EMBEDDED_API = "autographics.triggers2d/1"
+G11_NODE2D_CHOICES = ("main", "main-alt")
+NODE2D_VARIANTS_KEYS = {"engine_lock", "acceptance_receipt", "default", "choices"}
+G11_NODE2D_REQUIRED_ORACLES = {
+    "g11/2d": {
+        "import_two_templates", "three_distinct_item_templates", "start_without_fault",
+        "tick0_six_pairs_bound", "tick0_six_instances", "tick0_template_ids",
+        "tick0_first_generation", "walk_collects_three_and_wins", "three_items_destroyed",
+        "three_distinct_ids_each_once", "collections_are_ordered_ticks",
+        "destroyed_items_never_emit_stay_or_exit", "hazard_never_touched_on_the_walk_line",
+        "win_alone_restarts_nothing", "no_fault_after_the_win", "windowless_png_two",
+        "won_state_freezes_motion", "won_enter_opens_new_round", "goal_entered_without_three",
+        "goal_requires_three", "bag2_goal_enter_does_not_open_a_round", "alt_fails_at_hazard",
+        "alt_trajectory_differs", "failed_state_freezes_motion", "restart_new_run_tick0",
+        "restart_rebirths_items", "restart_restores_initial_state", "restart_admits_empty_tick0",
+        "old_run_events_not_replayed", "held_enter_no_double_restart",
+        "void_zone_fails_out_of_bounds", "out_of_bounds_freezes_motion",
+        "paused_dispatch_no_motion", "single_step_one_tick", "stop_restores_document",
+        "single_step_produces_the_geometry_result", "same_tick_three_engine_block",
+        "same_tick_three_counted_once_each", "stay_not_recounted_one_enter",
+        "stay_cannot_be_counted_as_enter", "geometry_variant_admits",
+        "circle_corner_outside_does_not_trigger", "circle_tangent_hits",
+        "aabb_and_circle_are_distinguishable", "hidden_instance_still_triggers",
+        "old_generation_never_auto_reattaches", "explicit_rebind_enters_new_generation",
+        "same_slot_new_generation_identity", "stale_handle_operation_is_rejected",
+        "same_tick_both_moved_enters_on_final_positions", "previous_position_not_used",
+    },
+}
 
 
 class GalleryError(Exception):
@@ -183,11 +221,19 @@ def _validate_lock_data(data: dict, label: str) -> None:
         raise GalleryError(f"{label}: runner.sha256 must be 64-hex")
     identity = data.get("identity")
     if identity is not None:
-        if not isinstance(identity, dict) or not isinstance(identity.get("manifest"), str):
-            raise GalleryError(f"{label}: identity section must carry a manifest path")
-        digest = identity.get("sha256", "")
-        if not (isinstance(digest, str) and len(digest) == 64):
-            raise GalleryError(f"{label}: identity.sha256 must be 64-hex")
+        if not isinstance(identity, dict):
+            raise GalleryError(f"{label}: identity section must be an object")
+        if isinstance(identity.get("manifest"), str):
+            digest = identity.get("sha256", "")
+            if not (isinstance(digest, str) and len(digest) == 64):
+                raise GalleryError(f"{label}: identity.sha256 must be 64-hex")
+        elif not isinstance(identity.get("authoring_spec"), str) \
+                or not isinstance(identity.get("authoring_spec_sha256"), str) \
+                or len(identity["authoring_spec_sha256"]) != 64:
+            # PLAN-007: a node2d lock binds the upstream delivery documents
+            # instead of a consumer file manifest.
+            raise GalleryError(f"{label}: identity section must carry a manifest path "
+                               f"or an authoring spec binding")
 
 
 def load_engine_lock(root: Path) -> dict:
@@ -206,6 +252,107 @@ def load_engine_lock_at(root: Path, rel: str, owner: str) -> dict:
 
 def lock_for_example(root: Path, ex: dict) -> dict:
     return load_engine_lock_at(root, ex["engine"]["lock"], ex["slug"])
+
+
+def sub_variants(sub: dict) -> dict | None:
+    """The PLAN-007 node2d declaration of a subentry, if it has one."""
+    return sub.get("variants")
+
+
+def lock_for_subentry(root: Path, ex: dict, sub: dict) -> dict:
+    """PLAN-880 per-item routing refined by PLAN-007: a subentry that declares
+    variants.engine_lock selects that lock; every other subentry inherits the
+    example lock."""
+    variants = sub_variants(sub)
+    if variants:
+        return load_engine_lock_at(root, variants["engine_lock"], sub["id"])
+    return lock_for_example(root, ex)
+
+
+def validate_node2d_variants(example_dir: Path, sub: dict) -> dict:
+    """Shape-check the variants declaration and return its choices."""
+    variants = sub_variants(sub)
+    if not isinstance(variants, dict) or set(variants) != NODE2D_VARIANTS_KEYS:
+        raise GalleryError(f"{sub['id']}: variants field set drifted: "
+                           f"{sorted(set(variants or {}) ^ NODE2D_VARIANTS_KEYS)}")
+    if variants["engine_lock"] != G11_NODE2D_LOCK:
+        raise GalleryError(f"{sub['id']}: node2d subentry must select {G11_NODE2D_LOCK}")
+    receipt = variants["acceptance_receipt"]
+    if not isinstance(receipt, str) or not receipt.endswith(".json") or \
+            "/" in receipt or "\\" in receipt:
+        raise GalleryError(f"{sub['id']}: acceptance_receipt must be a bare previews/ file name")
+    choices = variants["choices"]
+    if not isinstance(choices, dict) or set(choices) != set(G11_NODE2D_CHOICES):
+        raise GalleryError(f"{sub['id']}: node2d choices must be exactly {list(G11_NODE2D_CHOICES)}")
+    if variants["default"] not in choices:
+        raise GalleryError(f"{sub['id']}: node2d default {variants['default']!r} is not a declared choice")
+    for name, choice in sorted(choices.items()):
+        if not isinstance(choice, dict) or set(choice) != {"scene", "behavior"}:
+            raise GalleryError(f"{sub['id']}: choice {name} must declare scene+behavior")
+        scene = check_relative(example_dir, choice["scene"], f"{sub['id']}/{name} scene")
+        world = check_relative(example_dir, choice["behavior"], f"{sub['id']}/{name} behavior")
+        if not is_regular_beneath(scene, example_dir) or not is_regular_beneath(world, example_dir):
+            raise GalleryError(f"{sub['id']}: choice {name} scene/world missing or not regular")
+    return choices
+
+
+def validate_node2d_choice(example_dir: Path, sub: dict, name: str, choice: dict) -> None:
+    """scene/6 binding triple for one generated world: the scene embeds the
+    world source identity, identity.json repeats it, closure/ copies match the
+    declared module hashes, and each closure module is byte-identical to the
+    authored src file it names (generated outputs are never hand-edited)."""
+    sid = f"{sub['id']}/{name}"
+    scene = check_relative(example_dir, choice["scene"], f"{sid} scene")
+    world = check_relative(example_dir, choice["behavior"], f"{sid} behavior")
+    doc = load_json(scene, f"{sid} scene")
+    if doc.get("schema") != G11_NODE2D_SCENE_SCHEMA:
+        raise GalleryError(f"{sid}: node2d scene schema {doc.get('schema')!r} not accepted")
+    behavior = doc.get("behavior")
+    if not isinstance(behavior, dict) or behavior.get("api") != G11_NODE2D_EMBEDDED_API:
+        raise GalleryError(f"{sid}: node2d scene must embed {G11_NODE2D_EMBEDDED_API}")
+    source = behavior.get("source", {})
+    embedded_sha = source.get("sha256")
+    if not isinstance(embedded_sha, str) or len(embedded_sha) != 64:
+        raise GalleryError(f"{sid}: node2d scene binds no source sha256")
+    world_sha = sha256_file(world)
+    if world_sha != embedded_sha:
+        raise GalleryError(f"{sid}: declared world bytes do not match the scene-bound source")
+    if source.get("byte_length") != world.stat().st_size:
+        raise GalleryError(f"{sid}: scene-bound byte_length drift")
+    ident_path = scene.parent / "identity.json"
+    if not is_regular_beneath(ident_path, example_dir):
+        raise GalleryError(f"{sid}: identity.json missing next to the generated scene")
+    ident = load_json(ident_path, f"{sid} identity")
+    if ident.get("user_source_sha256") != embedded_sha or \
+            ident.get("user_source_bytes") != world.stat().st_size:
+        raise GalleryError(f"{sid}: identity.json does not repeat the scene-bound source")
+    closure_dir = scene.parent / "closure"
+    declared = ident.get("closure")
+    if not isinstance(declared, list) or not declared:
+        raise GalleryError(f"{sid}: identity.json closure declaration missing")
+    seen = set()
+    for entry in declared:
+        if not isinstance(entry, dict) or set(entry) != {"name", "sha256", "bytes"}:
+            raise GalleryError(f"{sid}: malformed closure entry")
+        module = entry["name"]
+        if module in seen:
+            raise GalleryError(f"{sid}: duplicate closure module {module}")
+        seen.add(module)
+        copy = closure_dir / f"{module}.at"
+        if not is_regular_beneath(copy, example_dir):
+            raise GalleryError(f"{sid}: closure copy missing: closure/{module}.at")
+        copy_sha = sha256_file(copy)
+        if copy_sha != entry["sha256"] or copy.stat().st_size != entry["bytes"]:
+            raise GalleryError(f"{sid}: closure copy hash/bytes drift: closure/{module}.at")
+        if ident.get(f"module:{module}") != entry["sha256"]:
+            raise GalleryError(f"{sid}: identity module hash drift: {module}")
+        # The closure copy must be the authored module byte for byte: a shared
+        # component resolves to <project>/src/<module>.at; a variant entry
+        # resolves to its own <project>/src/<variant>.at.
+        origin = example_dir / sub["project"] / "src" / f"{module}.at"
+        if not origin.is_file() or sha256_file(origin) != entry["sha256"]:
+            raise GalleryError(f"{sid}: closure module {module} is not the authored "
+                               f"{sub['project']}/src/{module}.at")
 
 
 def load_json(path: Path, what: str) -> dict:
@@ -496,6 +643,15 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
         license_sources = validate_license_sources(root, ex)
     if ex["slug"] != name:
         raise GalleryError(f"{name}: slug does not match directory name")
+    is_g11 = ex.get("id") == "g11"
+    if is_g11:
+        # PLAN-007: g11 keeps the legacy example lock (g11/3d inherits it) and
+        # exactly its two subentries; only g11/2d carries the node2d variants
+        # declaration.
+        if ex.get("engine", {}).get("lock") != "engine-locks/auto-ui-002.json":
+            raise GalleryError("g11: example lock must stay engine-locks/auto-ui-002.json (g11/3d inherits it)")
+        if {s["id"] for s in ex["subentries"]} != {"g11/2d", "g11/3d"}:
+            raise GalleryError("g11: exactly the g11/2d + g11/3d subentries must be declared")
     catalog_ids = {row["id"]: row for row in catalog["logical_ids"]}
     if ex["id"] not in catalog_ids:
         raise GalleryError(f"{name}: id {ex['id']} not in catalog")
@@ -567,6 +723,20 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
             combined = (ex.get("title", "") + " " + str(sub.get("notes", ""))).lower()
             if "hud" not in combined or "pending" not in combined:
                 raise GalleryError(f"{sub['id']}: title/notes must state that G12b HUD is pending")
+        if sub_variants(sub):
+            if not is_g11 or sub["id"] != "g11/2d":
+                raise GalleryError(f"{sub['id']}: variants declaration only supported for g11/2d")
+            if sub["project"] != "2d" or sub["scene"] != "2d/generated/main/scene.agscene" \
+                    or sub.get("behavior") != {"script": "2d/generated/main/world.at", "api": "triggers2d"}:
+                raise GalleryError(f"{sub['id']}: node2d subentry declaration drifted")
+            choices = validate_node2d_variants(example_dir, sub)
+            for cname, choice in sorted(choices.items()):
+                validate_node2d_choice(example_dir, sub, cname, choice)
+            continue
+        if is_g11 and sub["id"] == "g11/3d":
+            if sub["project"] != "3d" or sub["scene"] != "3d/scene.agscene" \
+                    or sub.get("behavior") != {"script": "3d/main.at", "api": "triggers3d"}:
+                raise GalleryError(f"{sub['id']}: legacy 3d subentry declaration drifted")
         validate_scene(example_dir, sub, scene, root, allow_png=is_g09,
                        allow_audio=is_g12,
                        license_sources=license_sources, used_license_sources=used_license_sources)
@@ -780,11 +950,35 @@ def validate_scene(example_dir: Path, sub: dict, scene: Path, root: Path, *,
         raise GalleryError(f"{sub['id']}: scene embeds behavior and subentry binds another; pick one")
 
 
+def node2d_declared_sources(example_dir: Path, ex: dict) -> set[str]:
+    """The strict example-relative source set a node2d acceptance record must
+    bind: every authored module, every generated output file, the example
+    metadata and the node2d README."""
+    subs = [s for s in ex["subentries"] if sub_variants(s)]
+    expected: set[str] = {"example.json"}
+    for sub in subs:
+        project = sub["project"]
+        expected.add(f"{project}/README-node2d.md")
+        src_dir = example_dir / project / "src"
+        gen_dir = example_dir / project / "generated"
+        candidates = list(src_dir.rglob("*.at")) + list(gen_dir.rglob("*"))
+        for p in sorted(candidates):
+            # launch-time materialization (scripts/<sha>.at) never enters the
+            # receipt; receipt files are committed content only.
+            if p.is_file() and is_regular(p) and "scripts" not in p.relative_to(example_dir).parts:
+                expected.add(p.relative_to(example_dir).as_posix())
+    return expected
+
+
 def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | None = None) -> None:
-    ready = [s["id"] for s in ex["subentries"] if s["status"] == "ready"]
+    ready_rows = [s for s in ex["subentries"] if s["status"] == "ready"]
+    # PLAN-007: node2d subentries justify Ready with their own receipt + lock;
+    # the legacy receipt keeps justifying the remaining (legacy) subentries.
+    node2d = [s for s in ready_rows if sub_variants(s)]
+    ready = [s["id"] for s in ready_rows if not sub_variants(s)]
     strict = ex["engine"]["lock"] != ROOT_LOCK  # PLAN-880: newer items bind sources
     path = root / "previews" / ex["slug"] / "acceptance.json"
-    if not ready and not strict:
+    if not ready_rows and not strict:
         return
     acc = None
     if is_regular(path):
@@ -793,12 +987,11 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
             raise GalleryError(f"{ex['slug']}: acceptance.json unknown schema")
     elif ready:
         raise GalleryError(f"{ex['slug']}: ready subentries but no previews/{ex['slug']}/acceptance.json")
-    if acc is None:
-        return
-    pinned = lock["runner"]["sha256"]
-    if acc.get("engine_runner_sha256") != pinned:
-        raise GalleryError(f"{ex['slug']}: acceptance runner identity != selected engine-lock runner")
-    records = acc.get("subentries", {})
+    if acc is not None:
+        pinned = lock["runner"]["sha256"]
+        if acc.get("engine_runner_sha256") != pinned:
+            raise GalleryError(f"{ex['slug']}: acceptance runner identity != selected engine-lock runner")
+    records = (acc or {}).get("subentries", {})
     if not isinstance(records, dict):
         raise GalleryError(f"{ex['slug']}: acceptance subentries must be an object")
     if ex["id"] == "g09" and ready and acc.get("license_sources") != ex.get("license_sources"):
@@ -901,9 +1094,70 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
                     raise GalleryError(f"{ex['slug']}: {sid} acceptance source drift: {rel} "
                                        f"(source changed since the run — re-verify before Ready)")
     if strict:
-        stale = sorted(set(records) - set(ready))
+        # Historical node2d records stay in the legacy receipt untouched
+        # (PLAN-007 byte preservation); anything else stale is rejected.
+        node2d_ids = {s["id"] for s in node2d}
+        stale = sorted(set(records) - set(ready) - node2d_ids)
         if stale:
             raise GalleryError(f"{ex['slug']}: acceptance records without ready subentries: {stale}")
+    # PLAN-007 node2d receipts: each node2d subentry is justified strictly by
+    # its own receipt file against its own lock.
+    for sub in node2d:
+        sid = sub["id"]
+        variants = sub_variants(sub)
+        sub_lock = lock_for_subentry(root, ex, sub)
+        npath = root / "previews" / ex["slug"] / variants["acceptance_receipt"]
+        if not is_regular(npath):
+            raise GalleryError(f"{ex['slug']}: {sid} marked ready without {npath.name}")
+        nacc = load_json(npath, f"{ex['slug']} {variants['acceptance_receipt']}")
+        if nacc.get("schema") != "ag-examples.acceptance/1":
+            raise GalleryError(f"{ex['slug']}: {variants['acceptance_receipt']} unknown schema")
+        npinned = sub_lock["runner"]["sha256"]
+        if nacc.get("engine_runner_sha256") != npinned:
+            raise GalleryError(f"{ex['slug']}: {sid} node2d receipt runner identity != {variants['engine_lock']} pin")
+        nrecords = nacc.get("subentries", {})
+        if not isinstance(nrecords, dict) or set(nrecords) != {sid}:
+            raise GalleryError(f"{ex['slug']}: {variants['acceptance_receipt']} must record exactly {sid}")
+        rec = nrecords[sid]
+        if not isinstance(rec, dict) or rec.get("passed") is not True:
+            raise GalleryError(f"{ex['slug']}: {sid} node2d receipt without a passing record")
+        oracles = rec.get("oracles", [])
+        if not isinstance(oracles, list) or any(not isinstance(o, dict) for o in oracles):
+            raise GalleryError(f"{ex['slug']}: {sid} node2d oracles must be an array of objects")
+        names = [o.get("name") for o in oracles]
+        if any(not isinstance(n, str) or not n for n in names):
+            raise GalleryError(f"{ex['slug']}: {sid} node2d oracle names must be non-empty strings")
+        if len(names) != len(set(names)):
+            raise GalleryError(f"{ex['slug']}: {sid} duplicate node2d oracle names")
+        missing = G11_NODE2D_REQUIRED_ORACLES.get(sid, set()) - set(names)
+        if missing:
+            raise GalleryError(f"{ex['slug']}: {sid} missing required oracle(s): {sorted(missing)}")
+        for o in oracles:
+            if o.get("passed") is not True:
+                raise GalleryError(f"{ex['slug']}: {sid} node2d oracle {o.get('name')!r} not passed")
+            if "runner_sha256" in o and o["runner_sha256"] != npinned:
+                raise GalleryError(f"{ex['slug']}: {sid} node2d oracle {o.get('name')!r} runner mismatch")
+            name = o.get("name", "")
+            if name not in G11_NODE2D_REQUIRED_ORACLES.get(sid, set()) and not name.startswith("neg_"):
+                raise GalleryError(f"{ex['slug']}: {sid} extra oracle {name!r} must be a named negative control (neg_*)")
+        sources = rec.get("sources")
+        if example_dir is None:
+            example_dir = root / "examples" / ex["slug"]
+        expected = node2d_declared_sources(example_dir, ex)
+        if not isinstance(sources, dict) or set(sources) != expected:
+            raise GalleryError(f"{ex['slug']}: {sid} node2d source set incomplete or unexpected; "
+                               f"missing={sorted(expected - set(sources or {}))}, "
+                               f"extra={sorted(set(sources or {}) - expected)}")
+        for rel, want in sorted(sources.items()):
+            if not isinstance(rel, str) or not isinstance(want, str) or len(want) != 64 \
+                    or any(c not in "0123456789abcdef" for c in want):
+                raise GalleryError(f"{ex['slug']}: {sid} node2d acceptance has an invalid source hash")
+            blob = check_relative(example_dir, rel, f"{ex['slug']} {sid} node2d source")
+            if not is_regular(blob):
+                raise GalleryError(f"{ex['slug']}: {sid} node2d source missing: {rel}")
+            if sha256_file(blob) != want:
+                raise GalleryError(f"{ex['slug']}: {sid} node2d source drift: {rel} "
+                                   f"(source changed since the run — re-verify before Ready)")
 
 
 # ---------------------------------------------------------------- commands
@@ -959,22 +1213,49 @@ def cmd_launch(root: Path, args: argparse.Namespace) -> int:
     example_dir, sub, ex = ex_by_id[args.subentry]
     # PLAN-880: the engine must match THIS subentry's selected lock, not a
     # global one (861 runner on a plan875 item is refused and vice versa).
-    lock = lock_for_example(root, ex)
+    # PLAN-007: a node2d subentry selects its own declared lock.
+    lock = lock_for_subentry(root, ex, sub)
+    lock_rel = sub_variants(sub)["engine_lock"] if sub_variants(sub) else ex["engine"]["lock"]
     digest = sha256_file(engine)
     if digest != lock["runner"]["sha256"]:
         print(f"refusing: engine identity mismatch for {args.subentry}: got sha256 {digest}, "
-              f"{ex['engine']['lock']} pins {lock['runner']['sha256']}", file=sys.stderr)
+              f"{lock_rel} pins {lock['runner']['sha256']}", file=sys.stderr)
         return 2
     scene = check_relative(example_dir, sub["scene"], f"{sub['id']} scene")
-    if args.variant:
+    behavior_script = None
+    variants = sub_variants(sub)
+    if variants:
+        # PLAN-007: --variant selects a DECLARED source/output pair; the bare
+        # string is never treated as a scene path for these subentries.
+        vname = args.variant or variants["default"]
+        choice = variants["choices"].get(vname)
+        if choice is None:
+            print(f"refusing: undeclared variant {args.variant!r} for {args.subentry} "
+                  f"(declared: {sorted(variants['choices'])})", file=sys.stderr)
+            return 2
+        scene = check_relative(example_dir, choice["scene"], f"{sub['id']}/{vname} scene")
+        behavior_script = check_relative(example_dir, choice["behavior"], f"{sub['id']}/{vname} behavior")
+    elif args.variant:
         scene = check_relative(example_dir, f"{sub['project']}/{args.variant}", f"{sub['id']} variant")
         if not is_regular(scene):
             print(f"variant scene missing: {scene}", file=sys.stderr)
             return 2
     behavior = None
     if sub.get("behavior"):
-        script = check_relative(example_dir, sub["behavior"]["script"], f"{sub['id']} behavior")
+        script = behavior_script or check_relative(example_dir, sub["behavior"]["script"], f"{sub['id']} behavior")
         behavior = {"script_resolved": script, "api": sub["behavior"]["api"]}
+    if variants and behavior is not None:
+        # scene/6 embeds the world source identity; the engine loader wants the
+        # bytes materialized at scripts/<sha>.at next to the scene. This is a
+        # launch-time copy of the frozen generated world, never an edit.
+        doc = load_json(scene, f"{sub['id']} scene")
+        sha = doc.get("behavior", {}).get("source", {}).get("sha256", "")
+        if sha and sha256_file(behavior["script_resolved"]) == sha:
+            scripts = scene.parent / "scripts"
+            target = scripts / f"{sha}.at"
+            if not target.is_file() or sha256_file(target) != sha:
+                scripts.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(behavior["script_resolved"], target)
     report = Path(args.report).resolve() if args.report else None
     argv = build_launch_argv(engine, scene.resolve(), behavior, args.frames, report)
     print("launch:", " ".join(argv))
@@ -1066,6 +1347,20 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
     tests_init = root / "tests"
     if (tests_init / "test_gallery.py").is_file():
         entries.append((tests_init / "test_gallery.py", "tests/test_gallery.py"))
+    if ex["id"] == "g11":
+        # PLAN-007: the G11 package carries both locks, the live node2d
+        # receipt, the acceptance check sources and the node2d unit tests, so
+        # the extracted package verifies standalone.
+        for rel in (G11_NODE2D_LOCK, f"previews/{slug}/"
+                    f"{next(s['variants']['acceptance_receipt'] for s in ex['subentries'] if s.get('variants'))}"):
+            entries.append((root / rel, rel))
+        for checks_dir in ("checks/g11", "checks/g11_node2d"):
+            base = root / checks_dir
+            if base.is_dir():
+                for path in iter_files(base):
+                    entries.append((path, path.relative_to(root).as_posix()))
+        if (tests_init / "test_g11_node2d.py").is_file():
+            entries.append((tests_init / "test_g11_node2d.py", "tests/test_g11_node2d.py"))
     for path in iter_files(example_dir):
         entries.append((path, f"examples/{slug}/{path.relative_to(example_dir).as_posix()}"))
     for sha in sorted(assets):
@@ -1108,9 +1403,20 @@ def cmd_catalog(root: Path, args: argparse.Namespace) -> int:
     out.mkdir(parents=True, exist_ok=True)
     lock_by_slug = {}
     ex_by_slug = {}
+    sub_by_id = {}
     for ex in examples:
         lock_by_slug[ex["slug"]] = lock_for_example(root, ex)
         ex_by_slug[ex["slug"]] = ex
+        for sub in ex["subentries"]:
+            sub_by_id[sub["id"]] = sub
+    # PLAN-007: a declared subentry lock joins the engine summary and its row.
+    extra_locks = {}
+    for ex in examples:
+        for sub in ex["subentries"]:
+            if sub_variants(sub):
+                extra_locks[sub_variants(sub)["engine_lock"]] = lock_for_subentry(root, ex, sub)
+    all_locks = dict(lock_by_slug)
+    all_locks.update(extra_locks)
     subs_meta = {}
     for ex in examples:
         for sub in ex["subentries"]:
@@ -1121,21 +1427,24 @@ def cmd_catalog(root: Path, args: argparse.Namespace) -> int:
     for s in catalog["subentries"]:
         meta = subs_meta.get(s["id"], {})
         slug = meta.get("slug", "")
-        item_lock = lock_by_slug.get(slug)
+        sub = sub_by_id.get(s["id"])
         extra = {}
-        if item_lock is not None and slug:
+        if slug and sub is not None:
+            item_lock = lock_for_subentry(root, ex_by_slug[slug], sub)
+            lock_rel = sub_variants(sub)["engine_lock"] if sub_variants(sub) \
+                else ex_by_slug[slug]["engine"]["lock"]
             extra = {"engine_commit": item_lock["engine"]["commit"],
-                     "engine_lock": ex_by_slug[slug]["engine"]["lock"],
+                     "engine_lock": lock_rel,
                      "engine_platform": item_lock["platform"].get("os", "")}
         rows.append({**s, **{k: meta.get(k) for k in ("title", "slug", "status", "category", "capabilities", "notes")}, **extra})
     (out / "catalog.json").write_text(json.dumps(
         {"schema": "ag-examples.static-catalog/1",
          "engines": [{"lock": rel, "commit": lk["engine"]["commit"],
                       "runner_sha256": lk["runner"]["sha256"]}
-                     for rel, lk in sorted(lock_by_slug.items(), key=lambda kv: kv[0])],
+                     for rel, lk in sorted(all_locks.items(), key=lambda kv: kv[0])],
          "entries": rows}, indent=1) + "\n", encoding="utf-8")
     engines_txt = " · ".join(
-        f"{lk['engine']['commit'][:10]}({rel})" for rel, lk in sorted(lock_by_slug.items()))
+        f"{lk['engine']['commit'][:10]}({rel})" for rel, lk in sorted(all_locks.items()))
     parts = ["<!doctype html><meta charset='utf-8'><title>AG gallery</title>",
              "<h1>AutoGraphics Gallery</h1>",
              f"<p>Engines {engines_txt} · windows-native-x64 · other platforms untested</p>",

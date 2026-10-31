@@ -1,17 +1,21 @@
-# G11 — Runtime object identity, finite triggers and audited rounds (PLAN-001 consumer)
+# G11 — Runtime object identity, finite triggers and audited rounds (2d: PLAN-007 node2d chain; 3d: PLAN-001 consumer)
 
-- Purpose: consume the delivered auto-ui/PLAN-002 public `triggers2d/1` and
-  `triggers3d/1` capabilities as-is: real instance create/destroy with
-  generation identity, at most 8 explicit trigger pairs (closed AABB or
-  circle/sphere radius), bounded one-shot event reads, and a user-owned restart
-  that opens a fresh Run.
+- Purpose: consume the delivered auto-ui public trigger capabilities as-is:
+  real instance create/destroy with generation identity, at most 8 explicit
+  trigger pairs (closed AABB or circle/sphere radius), bounded one-shot event
+  reads, and a user-owned restart that opens a fresh Run. Since PLAN-007 the
+  `g11/2d` subentry runs the delivered auto-ui/PLAN-017 node2d authoring chain
+  (see `2d/README-node2d.md`); `g11/3d` keeps consuming the auto-ui/PLAN-002
+  delivery unchanged.
 - Capability: C11 (object identity / events). Two dimensions, one mechanism;
   no textures, animations, sounds or HUD.
-- Subentries: `g11/2d` (circle/quad 2D playground) and `g11/3d` (3D mob shards,
-  camera-relative walk). Each ships `scene.agscene` + `main.at` and a
-  parameter-edited `main-alt.at`.
-- Engine: this example pins `engine-locks/auto-ui-002.json` (auto-ui PLAN-002
-  delivery `0ee5ad0`, runner sha256 in that lock). `gallery.py launch` refuses
+- Subentries: `g11/2d` (circle/quad 2D playground — declared node2d
+  `main`/`main-alt` variants) and `g11/3d` (3D mob shards, camera-relative
+  walk; `scene.agscene` + `main.at` + parameter-edited `main-alt.at`).
+- Engine: `g11/3d` pins `engine-locks/auto-ui-002.json` (auto-ui PLAN-002
+  delivery `0ee5ad0`, runner sha256 in that lock); `g11/2d` pins
+  `engine-locks/auto-ui-017.json` (auto-ui PLAN-017 delivery `9a8a5be`, which
+  also pins the fixed `node2d-lower` generator). `gallery.py launch` refuses
   any other engine binary for these subentries. The engine is never rebuilt or
   patched here.
 - Operate: `python tools/gallery.py launch g11/2d --engine <runner>` (or

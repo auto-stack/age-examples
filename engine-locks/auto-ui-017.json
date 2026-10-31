@@ -1,0 +1,59 @@
+{
+ "schema": "ag-examples.engine-lock/1",
+ "engine": {
+  "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-017 delivery 9a8a5be)",
+  "commit": "9a8a5be60b19d9a385f87fbf1828857389013c9d",
+  "delivery_commit": "9a8a5be60b19d9a385f87fbf1828857389013c9d",
+  "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
+  "sdk_files": 681,
+  "sdk_local_packages": 17,
+  "workspace_locks": {
+   "autographics-auto-driver/Cargo.lock": "d7738d27a938b2f050fe98265bded84032e8f38e",
+   "autographics-prototype/Cargo.lock": "bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6",
+   "autographics-node2d-pilot/Cargo.lock": "95466ad7e56bb9fe1de9fe3c40a2ece62c7ea042"
+  }
+ },
+ "generator": {
+  "binary": "node2d-lower",
+  "profile": "g11-2d",
+  "sha256": "369016e9f69f160a427d260166b53a21ef275d86cf6fd6bcf6a6f2e571f846e3",
+  "build": "cargo build --locked --offline --bin node2d-lower",
+  "language_dependencies": {
+   "auto-lang": "98270a4f5",
+   "auto-web": "f29c7d1",
+   "auto-down": "c3464d0"
+  },
+  "regeneration_control": "any used src module change invalidates Ready; regeneration must be byte-identical via this generator only",
+  "consumer_verified": [
+   "PLAN-007 T-01: build exit 0 in an independent target dir; regeneration of the 017 frozen generated-g11/main world byte-identical (world.at/scene.agscene/identity.json/closure 12 files)",
+   "PLAN-007 T-02: content src/ lowers to the frozen eight worlds; main/main-alt worlds byte-identical to the 017 delivered generated-g11 (06d599d6 / 0f38c461)"
+  ]
+ },
+ "platform": {
+  "os": "windows-x64",
+  "profile": "native-research",
+  "window": "1200x800-logical",
+  "stack": {
+   "main": 33554432,
+   "worker": 16777216
+  }
+ },
+ "runner": {
+  "binary": "autographics-authoring",
+  "sha256": "6ceeb3846b4d69fa9155774b14a6a5f04f33710d8257ff14c97f959c6ada165b",
+  "build": "cargo build --locked --offline --bin autographics-authoring",
+  "consumer_verified": [
+   "PLAN-007 T-01: exported from the auto-ui PLAN-017 delivery worktree (9a8a5be, R2 pass bf02061 safe-rewrite delivery); prepare_sdk --from-snapshot PASS 681 files in an independent tree",
+   "PLAN-007 T-01: controlled offline build in an independent target dir (cargo build --locked --offline --bin autographics-authoring, exit 0); runner sha256 recorded above",
+   "PLAN-007 T-02: generated main + main-alt worlds launched through the public CLI (--open/--behavior/--behavior-api triggers2d, exit 0, report runner sha256 == this pin)"
+  ]
+ },
+ "identity": {
+  "delivery_plan": "auto-ui docs/plans/archived/017-autographics-g11-2d-node-authoring.md (status archived, plan_revision 1)",
+  "authoring_spec": "docs/specs/auto-graphics/node2d-g11-authoring.md",
+  "authoring_spec_sha256": "a8b5b72403653521965c1b5024c826473699d178ed374c1d1b7bf3c17b06d958",
+  "final_review": "independent R2 pass on bf02061 (agent_79dca620, same-tree read-only), delivered as 9a8a5be after range-diff-proven rebase",
+  "note": "The consumer binds the delivered PLAN-017 identities only; the auto-lang/auto-web/auto-down pins are the generator's read-only sibling revisions recorded by the 017 delivery receipts."
+ },
+ "engine_path_policy": "Users pass the engine binary explicitly via --engine <path> and the generator via the verify tools; this file records relocatable identity only and never stores producer absolute paths."
+}
