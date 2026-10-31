@@ -1,0 +1,37 @@
+{
+ "generator": "autographics-node2d-pilot plan017 g11-2d",
+ "api": "autographics.triggers2d/1",
+ "user_source_sha256": "d04ef7d6c08c39ec8dc2d5d2179fd05c61ad2b560cd50004d0bd047e4fabd605",
+ "user_source_bytes": 8323,
+  "module:coin": "7ebd52ff9e1ee8919c79ab43b6f3fb02f3c2b03bbeb08338db64fdd7689bb13c",
+  "module:goal": "842f0a82901a4ba8b3a969fc4a8a4cdc268c662951de7e8aeda9b0b000587fdc",
+  "module:hazard": "77fe7baa62eade6c7e82df0bb9508c573629152d82669687c5c39757347074d1",
+  "module:main-bag2": "8e5ffd3c747f6314fab7cbba433a162480cc3124810330d7331ac7905ca142f7",
+  "module:patrol": "5b44d0691554ac8fa479ec78f2b904fb4beed5b8bac765900687384d92c19e4a",
+  "module:player": "4d91d7bbabc111374821ed99a3442327446175a11b24e49bb21766c1aa83b7ac",
+  "module:resources": "90b6376ab2b8e28f4a2bba5d69c23ea7626b27ef02a1241b36f56ec3d9a0976f",
+  "module:types": "de187508ad1b12caa858b272d4b8130f8649c15f2cd7948f8cf82723608ab1f3",
+  "module:void_zone": "692183b610dd24c2d58adeadf9e491d988daa31def9971e78a058c97cbecfb7b",
+ "closure": [
+  {"name": "coin", "sha256": "7ebd52ff9e1ee8919c79ab43b6f3fb02f3c2b03bbeb08338db64fdd7689bb13c", "bytes": 998},
+  {"name": "goal", "sha256": "842f0a82901a4ba8b3a969fc4a8a4cdc268c662951de7e8aeda9b0b000587fdc", "bytes": 899},
+  {"name": "hazard", "sha256": "77fe7baa62eade6c7e82df0bb9508c573629152d82669687c5c39757347074d1", "bytes": 1280},
+  {"name": "main-bag2", "sha256": "8e5ffd3c747f6314fab7cbba433a162480cc3124810330d7331ac7905ca142f7", "bytes": 4086},
+  {"name": "patrol", "sha256": "5b44d0691554ac8fa479ec78f2b904fb4beed5b8bac765900687384d92c19e4a", "bytes": 284},
+  {"name": "player", "sha256": "4d91d7bbabc111374821ed99a3442327446175a11b24e49bb21766c1aa83b7ac", "bytes": 1374},
+  {"name": "resources", "sha256": "90b6376ab2b8e28f4a2bba5d69c23ea7626b27ef02a1241b36f56ec3d9a0976f", "bytes": 1125},
+  {"name": "types", "sha256": "de187508ad1b12caa858b272d4b8130f8649c15f2cd7948f8cf82723608ab1f3", "bytes": 381},
+  {"name": "void_zone", "sha256": "692183b610dd24c2d58adeadf9e491d988daa31def9971e78a058c97cbecfb7b", "bytes": 621}
+ ],
+ "roles": {
+   "character": {"instance": "player", "template": 1},
+   "grounds": [2],
+   "pairs": [
+    {"pair": 0, "instance": "amber_coin", "template": 3},
+    {"pair": 1, "instance": "azure_coin", "template": 4},
+    {"pair": 2, "instance": "hazard", "template": 5},
+    {"pair": 3, "instance": "goal", "template": 6},
+    {"pair": 4, "instance": "void_zone", "template": 7}
+   ]
+  }
+}

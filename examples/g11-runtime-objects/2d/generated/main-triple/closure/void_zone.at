@@ -1,0 +1,19 @@
+// PLAN-007 G11/2d Node content: the left out-of-bounds zone. AABB trigger;
+// enter routes to .Touched; the root maps it to the fail outcome — a parent
+// event distinct from the hazard's own route even though both fail the round.
+node VoidZone(x: float, y: float, mesh: Mesh2D, material: Material2D, target: ActorRef2D, on_hit: msg) {
+    msg { Touched(ActorRef2D) }
+    view-2d {
+        trigger2d body {
+            position: (.x, .y)
+            on_enter: .Touched
+        }
+    }
+    on {
+        .Touched(actor) -> {
+            if actor == .target {
+                emit .on_hit
+            }
+        }
+    }
+}

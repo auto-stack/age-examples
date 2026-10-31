@@ -1,0 +1,24 @@
+{
+ "generator": "autographics-node2d-pilot plan017 g11-2d",
+ "api": "autographics.triggers2d/1",
+ "user_source_sha256": "bcb618d07b1fe699f195f8b8d1a5e05108821e34f2b1b92d253e2bb99033e107",
+ "user_source_bytes": 4228,
+  "module:main-motion-probes": "ec75f3efcff7b66fd909a1987a7431f61eef59c8f5f69cc90aed07cb8e4b4586",
+  "module:player": "4d91d7bbabc111374821ed99a3442327446175a11b24e49bb21766c1aa83b7ac",
+  "module:resources": "90b6376ab2b8e28f4a2bba5d69c23ea7626b27ef02a1241b36f56ec3d9a0976f",
+  "module:types": "de187508ad1b12caa858b272d4b8130f8649c15f2cd7948f8cf82723608ab1f3",
+ "closure": [
+  {"name": "main-motion-probes", "sha256": "ec75f3efcff7b66fd909a1987a7431f61eef59c8f5f69cc90aed07cb8e4b4586", "bytes": 2572},
+  {"name": "player", "sha256": "4d91d7bbabc111374821ed99a3442327446175a11b24e49bb21766c1aa83b7ac", "bytes": 1374},
+  {"name": "resources", "sha256": "90b6376ab2b8e28f4a2bba5d69c23ea7626b27ef02a1241b36f56ec3d9a0976f", "bytes": 1125},
+  {"name": "types", "sha256": "de187508ad1b12caa858b272d4b8130f8649c15f2cd7948f8cf82723608ab1f3", "bytes": 381}
+ ],
+ "roles": {
+   "character": {"instance": "player", "template": 1},
+   "grounds": [],
+   "pairs": [
+    {"pair": 0, "instance": "slider", "template": 2},
+    {"pair": 1, "instance": "ghost", "template": 3}
+   ]
+  }
+}

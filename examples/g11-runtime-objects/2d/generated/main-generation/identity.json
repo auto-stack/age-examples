@@ -1,0 +1,25 @@
+{
+ "generator": "autographics-node2d-pilot plan017 g11-2d",
+ "api": "autographics.triggers2d/1",
+ "user_source_sha256": "3a8f71683c67afa2b8cf892ba8feee8b2bdc3679818c93d8bef61056e01ab3a6",
+ "user_source_bytes": 3545,
+  "module:coin": "7ebd52ff9e1ee8919c79ab43b6f3fb02f3c2b03bbeb08338db64fdd7689bb13c",
+  "module:main-generation": "97bf711b92feb26285df5ddd79c74104036b43d59a5cb792cd4e9c6a3e8e9ab1",
+  "module:player": "4d91d7bbabc111374821ed99a3442327446175a11b24e49bb21766c1aa83b7ac",
+  "module:resources": "90b6376ab2b8e28f4a2bba5d69c23ea7626b27ef02a1241b36f56ec3d9a0976f",
+  "module:types": "de187508ad1b12caa858b272d4b8130f8649c15f2cd7948f8cf82723608ab1f3",
+ "closure": [
+  {"name": "coin", "sha256": "7ebd52ff9e1ee8919c79ab43b6f3fb02f3c2b03bbeb08338db64fdd7689bb13c", "bytes": 998},
+  {"name": "main-generation", "sha256": "97bf711b92feb26285df5ddd79c74104036b43d59a5cb792cd4e9c6a3e8e9ab1", "bytes": 1621},
+  {"name": "player", "sha256": "4d91d7bbabc111374821ed99a3442327446175a11b24e49bb21766c1aa83b7ac", "bytes": 1374},
+  {"name": "resources", "sha256": "90b6376ab2b8e28f4a2bba5d69c23ea7626b27ef02a1241b36f56ec3d9a0976f", "bytes": 1125},
+  {"name": "types", "sha256": "de187508ad1b12caa858b272d4b8130f8649c15f2cd7948f8cf82723608ab1f3", "bytes": 381}
+ ],
+ "roles": {
+   "character": {"instance": "player", "template": 1},
+   "grounds": [],
+   "pairs": [
+    {"pair": 0, "instance": "respawn", "template": 2}
+   ]
+  }
+}

@@ -1,0 +1,6 @@
+// PLAN-007 G11/2d Node content: gameplay types. Key only names which item;
+// Result only names the round outcome. Enums lower to int constants (0-based)
+// by the fixed autographics node2d-lower tool — the author never maintains
+// generated numbers (original 001 template ids 3/4/5 are a generator detail).
+enum Key { Amber, Azure, Rose }
+enum Result { Playing, Won, Failed }

@@ -1,0 +1,38 @@
+// PLAN-007 G11/2d Node content: the character component. character2d is the
+// declarative character port of the delivered node2d surface (identified by
+// element type, not by name). input.axis(Left, Right) is the real
+// differential axis (Left=-1, Right=+1, both/neither=0) with the frozen two
+// charged held reads; motion is the real swept move_and_slide. The original
+// 001 spawn was scene (2,1) plus an app_start write of y=0.5; the declarative
+// single point (2, 0.5) is the same observable walk line (the original 51
+// oracles contain no y=1 observation). The generated moved flag drives the
+// frozen event-read schedule (a moving callback reads at most one event).
+use resources
+
+node Player(spawn_x: float, spawn_y: float, speed: float, enabled: int) {
+    model {
+        var move_axis = 0.0
+        var starts = 0
+    }
+    view-2d {
+        character2d body {
+            position: (.spawn_x, .spawn_y)
+            mesh: resources.player_mesh
+            material: resources.orange
+        }
+    }
+    on {
+        Life.Start -> {
+            .starts = 1
+        }
+        Life.Tick(dt) -> {
+            .move_axis = 0.0
+            if .enabled {
+                .move_axis = input.axis(Left, Right)
+            }
+            if .move_axis != 0.0 {
+                refs.body.move_and_slide((.move_axis * .speed * dt, 0.0))
+            }
+        }
+    }
+}
