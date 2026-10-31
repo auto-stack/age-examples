@@ -1,0 +1,4 @@
+// PLAN-008 g03/2d Node content: exact original G03/2d colors (dbb4b75
+// g03-2d/scene.agscene). Opaque leaves; hierarchy facts live in the entries.
+let leaf_red = material2d.color(0.9, 0.2, 0.2, 1.0)
+let deep_blue = material2d.color(0.2, 0.3, 0.9, 1.0)

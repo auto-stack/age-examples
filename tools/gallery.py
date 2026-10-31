@@ -30,6 +30,9 @@ import zlib
 from types import SimpleNamespace
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gallery_node_authoring as node_authoring  # PLAN-008: generalized node2d routing
+
 ENGINE_LOCK = "engine-lock.json"
 ROOT_LOCK = "engine-lock.json"  # the legacy global lock (g01..g06 keep pointing here)
 CATALOG = "catalog/index.json"
@@ -730,14 +733,22 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
             if "hud" not in combined or "pending" not in combined:
                 raise GalleryError(f"{sub['id']}: title/notes must state that G12b HUD is pending")
         if sub_variants(sub):
-            if not is_g11 or sub["id"] != "g11/2d":
-                raise GalleryError(f"{sub['id']}: variants declaration only supported for g11/2d")
-            if sub["project"] != "2d" or sub["scene"] != "2d/generated/main/scene.agscene" \
-                    or sub.get("behavior") != {"script": "2d/generated/main/world.at", "api": "triggers2d"}:
-                raise GalleryError(f"{sub['id']}: node2d subentry declaration drifted")
-            choices = validate_node2d_variants(example_dir, sub)
-            for cname, choice in sorted(choices.items()):
-                validate_node2d_choice(example_dir, sub, cname, choice)
+            if is_g11 and sub["id"] == "g11/2d":
+                if sub["project"] != "2d" or sub["scene"] != "2d/generated/main/scene.agscene" \
+                        or sub.get("behavior") != {"script": "2d/generated/main/world.at", "api": "triggers2d"}:
+                    raise GalleryError(f"{sub['id']}: node2d subentry declaration drifted")
+                choices = validate_node2d_variants(example_dir, sub)
+                for cname, choice in sorted(choices.items()):
+                    validate_node2d_choice(example_dir, sub, cname, choice)
+            elif node_authoring.is_registered(sub["id"]):
+                # PLAN-008: the generalized node-authoring contract (same
+                # strictness as the g11 shape, per-entry byte-pinned registry).
+                choices = node_authoring.validate_variants(example_dir, sub)
+                for cname, choice in sorted(choices.items()):
+                    node_authoring.validate_choice(example_dir, sub, cname, choice)
+            else:
+                raise GalleryError(
+                    f"{sub['id']}: variants declaration only supported for node2d subentries")
             continue
         if is_g11 and sub["id"] == "g11/3d":
             if sub["project"] != "3d" or sub["scene"] != "3d/scene.agscene" \
@@ -1107,10 +1118,12 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
         if stale:
             raise GalleryError(f"{ex['slug']}: acceptance records without ready subentries: {stale}")
     # PLAN-007 node2d receipts: each node2d subentry is justified strictly by
-    # its own receipt file against its own lock.
+    # its own receipt file against its own lock. PLAN-008: registered
+    # node-authoring subentries use the generalized per-entry registry.
     for sub in node2d:
         sid = sub["id"]
         variants = sub_variants(sub)
+        registered = node_authoring.is_registered(sid)
         sub_lock = lock_for_subentry(root, ex, sub)
         npath = root / "previews" / ex["slug"] / variants["acceptance_receipt"]
         if not is_regular(npath):
@@ -1135,21 +1148,25 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
             raise GalleryError(f"{ex['slug']}: {sid} node2d oracle names must be non-empty strings")
         if len(names) != len(set(names)):
             raise GalleryError(f"{ex['slug']}: {sid} duplicate node2d oracle names")
-        missing = G11_NODE2D_REQUIRED_ORACLES.get(sid, set()) - set(names)
-        if missing:
-            raise GalleryError(f"{ex['slug']}: {sid} missing required oracle(s): {sorted(missing)}")
-        for o in oracles:
-            if o.get("passed") is not True:
-                raise GalleryError(f"{ex['slug']}: {sid} node2d oracle {o.get('name')!r} not passed")
-            if "runner_sha256" in o and o["runner_sha256"] != npinned:
-                raise GalleryError(f"{ex['slug']}: {sid} node2d oracle {o.get('name')!r} runner mismatch")
-            name = o.get("name", "")
-            if name not in G11_NODE2D_REQUIRED_ORACLES.get(sid, set()) and not name.startswith("neg_"):
-                raise GalleryError(f"{ex['slug']}: {sid} extra oracle {name!r} must be a named negative control (neg_*)")
+        if registered:
+            node_authoring.check_receipt_record(sid, rec, nacc.get("engine_runner_sha256"), npinned)
+        else:
+            missing = G11_NODE2D_REQUIRED_ORACLES.get(sid, set()) - set(names)
+            if missing:
+                raise GalleryError(f"{ex['slug']}: {sid} missing required oracle(s): {sorted(missing)}")
+            for o in oracles:
+                if o.get("passed") is not True:
+                    raise GalleryError(f"{ex['slug']}: {sid} node2d oracle {o.get('name')!r} not passed")
+                if "runner_sha256" in o and o["runner_sha256"] != npinned:
+                    raise GalleryError(f"{ex['slug']}: {sid} node2d oracle {o.get('name')!r} runner mismatch")
+                name = o.get("name", "")
+                if name not in G11_NODE2D_REQUIRED_ORACLES.get(sid, set()) and not name.startswith("neg_"):
+                    raise GalleryError(f"{ex['slug']}: {sid} extra oracle {name!r} must be a named negative control (neg_*)")
         sources = rec.get("sources")
         if example_dir is None:
             example_dir = root / "examples" / ex["slug"]
-        expected = node2d_declared_sources(example_dir, ex)
+        expected = node_authoring.declared_sources(example_dir, ex) if registered \
+            else node2d_declared_sources(example_dir, ex)
         if not isinstance(sources, dict) or set(sources) != expected:
             raise GalleryError(f"{ex['slug']}: {sid} node2d source set incomplete or unexpected; "
                                f"missing={sorted(expected - set(sources or {}))}, "
@@ -1240,7 +1257,7 @@ def cmd_launch(root: Path, args: argparse.Namespace) -> int:
                   f"(declared: {sorted(variants['choices'])})", file=sys.stderr)
             return 2
         scene = check_relative(example_dir, choice["scene"], f"{sub['id']}/{vname} scene")
-        behavior_script = check_relative(example_dir, choice["behavior"], f"{sub['id']}/{vname} behavior")
+        behavior_script = check_relative(example_dir, choice["behavior"], f"{sub['id']}/{vname} behavior")             if "behavior" in choice else None
     elif args.variant:
         scene = check_relative(example_dir, f"{sub['project']}/{args.variant}", f"{sub['id']} variant")
         if not is_regular(scene):
@@ -1379,6 +1396,25 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
                     entries.append((path, path.relative_to(root).as_posix()))
         if (tests_init / "test_g11_node2d.py").is_file():
             entries.append((tests_init / "test_g11_node2d.py", "tests/test_g11_node2d.py"))
+    plan008_locks = sorted({s["variants"]["engine_lock"] for s in ex["subentries"]
+                            if s.get("variants") and node_authoring.is_registered(s["id"])})
+    if plan008_locks:
+        # PLAN-008: a migrated package carries the 019 source-build lock, its
+        # live node2d receipt(s), the acceptance check source and the node2d
+        # unit tests, so the extracted package verifies standalone.
+        for rel in plan008_locks:
+            entries.append((root / rel, rel))
+        for s in ex["subentries"]:
+            if s.get("variants") and node_authoring.is_registered(s["id"]):
+                rel = f"previews/{slug}/{s['variants']['acceptance_receipt']}"
+                if (root / rel).is_file():
+                    entries.append((root / rel, rel))
+        checks_base = root / "checks" / "node2d_basics"
+        if checks_base.is_dir():
+            for path in iter_files(checks_base):
+                entries.append((path, path.relative_to(root).as_posix()))
+        if (tests_init / "test_node_authoring.py").is_file():
+            entries.append((tests_init / "test_node_authoring.py", "tests/test_node_authoring.py"))
     for path in iter_files(example_dir):
         entries.append((path, f"examples/{slug}/{path.relative_to(example_dir).as_posix()}"))
     for sha in sorted(assets):

@@ -1,0 +1,21 @@
+{
+ "generator": "autographics-node2d-pilot plan019 camera-2d",
+ "api": "autographics.runtime_camera2d/1",
+ "user_source_sha256": "a0033a89bf9856499e8e6cb2869dc5bee74252e1cb04d0d61fdf7aea44c21fde",
+ "user_source_bytes": 835,
+  "module:main-alt": "d290c99b949748553b8e26ae5b8e87fcaf887c0148093915dd948116a54b7e9f",
+  "module:resources": "8051820e0c7b0ffa1cc3c30cdbf35ec76ac9ed90b9492d2acbaf46a01e33e467",
+  "module:walkjump": "108d35768c71fe307b2f6319d2d0ee1b13d77b91212f9b2b8b2a1d7c403f1352",
+ "closure": [
+  {"name": "main-alt", "sha256": "d290c99b949748553b8e26ae5b8e87fcaf887c0148093915dd948116a54b7e9f", "bytes": 2273},
+  {"name": "resources", "sha256": "8051820e0c7b0ffa1cc3c30cdbf35ec76ac9ed90b9492d2acbaf46a01e33e467", "bytes": 629},
+  {"name": "walkjump", "sha256": "108d35768c71fe307b2f6319d2d0ee1b13d77b91212f9b2b8b2a1d7c403f1352", "bytes": 390}
+ ],
+ "roles": {
+ "character": 1,
+ "character_name": "body.body",
+ "solids": [{"id": 2, "name": "ground"}, {"id": 3, "name": "west_wall"}, {"id": 4, "name": "east_wall"}],
+ "camera": 1,
+ "scene_objects": {"body.body": 1, "ground": 2, "west_wall": 3, "east_wall": 4, "landmark": 5, "step": 6}
+}
+}

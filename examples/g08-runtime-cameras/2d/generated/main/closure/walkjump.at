@@ -1,0 +1,11 @@
+// PLAN-008 g08/2d Node content: the reusable Player definition (same shape
+// as the g06 shared component: declarative character host, box pinned
+// 0.8x1.0 by the character service; gameplay stays in the entry root).
+node Player(px: float, py: float, tint: Material2D) {
+    view-2d {
+        character2d body {
+            position: (px, py)
+            material: tint
+        }
+    }
+}

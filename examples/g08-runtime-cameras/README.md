@@ -49,3 +49,12 @@
   untested. Engine acquisition: the separate fixed engine package for this
   lock, or rebuild with `cargo build --locked --offline --bin
   autographics-authoring` from the pinned consumer sources.
+
+- PLAN-008: `g08/2d` is now authored as Node2D modules in `2d/src/`
+  (camera-2d) with an explicit declared `camera2d` (main bounds x[0,30]
+  y[-4,12] view 12x8; alt x[4,26] y[-2,10] view 8x6 as the declared twin).
+  See `2d/README-node2d.md`; the historical 2d scene+script files stay
+  byte-preserved and `g08/3d` keeps the legacy chain. Acceptance:
+  `previews/g08-runtime-cameras/acceptance-node2d.json` (8 B08 obligations:
+  clamp, follow-within-clamp, same-tick co-publication, letterbox bars,
+  windowless PNG, paused no-motion, alt projection, alt letterbox differs).

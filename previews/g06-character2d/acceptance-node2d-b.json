@@ -1,0 +1,53 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "ea2a6b42b78042904efd271d2d389886b4f6a1cb1199c15b7b9d56f19b488e97",
+ "subentries": {
+  "g06/layout-b": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "B06-04-layout-b-full-interaction-oracle",
+     "passed": true,
+     "detail": "layout-b: walked off the ground edge (tick Some(97)), fell below y=0 (tick Some(109)); pre-edge oracle max err 0.000001; stop-restore=true"
+    },
+    {
+     "name": "B06-05-layout-b-stage-sequence-complete",
+     "passed": true,
+     "detail": "stage sequence [\"started\", \"input-right-held\", \"jumped\", \"moved-right\", \"input-cleared\", \"stopped\", \"completed\"] (Host replay, no OS events)"
+    },
+    {
+     "name": "B06-06-layout-b-input-event-set-complete",
+     "passed": true,
+     "detail": "event-set mapping closed with observations: started[run started at tick0 spawn (0,1)]; input-right-held[kept holding right past the segment edge at tick 97 (x=6.467)]; jumped[pit outcome: below the ground line y=-0.004 at tick 109 (jump at tick Some(40))]; moved-right[walked to x=6.400 before leavin"
+    }
+   ],
+   "sources": {
+    "2d/README-node2d.md": "af207b91317324f043a4a1d516db11b743232e173f08b08c6ad3a00a310f9d02",
+    "2d/generated/layout-a-fast/closure/layout-a-fast.at": "419447f5d006fe096e1502f79d294ed624ff0e5bb877ab86f369afb8ebe0d933",
+    "2d/generated/layout-a-fast/closure/resources.at": "e0ca06e69ab5c9ca53b097ac16a2ceaa9bc64e2fa34897d309eb23da0ecd6ca4",
+    "2d/generated/layout-a-fast/closure/walkjump.at": "8c0f4f5a49a2fa8f1f9db49cf73dba85286f93b12a468f65a7180439f3ba9cdd",
+    "2d/generated/layout-a-fast/identity.json": "989688498f608e4e43504fcaf3c5e3ddd6c09a78fc509e69a9da02cdc2cde184",
+    "2d/generated/layout-a-fast/scene.agscene": "39383ea39cb4afd55a7ead600761ca51e7b083e5681c8d270cf220a0395cafb6",
+    "2d/generated/layout-a-fast/world.at": "3f913c6a4d664500d9ba270587c05e606b0ca628b806ee2c6dbc7e134e68802d",
+    "2d/generated/layout-a/closure/layout-a-main.at": "36066eaace43d85e4156c1f4788016393443938a0d5cb021138e41db7ec60438",
+    "2d/generated/layout-a/closure/resources.at": "e0ca06e69ab5c9ca53b097ac16a2ceaa9bc64e2fa34897d309eb23da0ecd6ca4",
+    "2d/generated/layout-a/closure/walkjump.at": "8c0f4f5a49a2fa8f1f9db49cf73dba85286f93b12a468f65a7180439f3ba9cdd",
+    "2d/generated/layout-a/identity.json": "fedf161218f87ee8a520fa465c1f34edd86552139fb849af38146e2313a1b5c1",
+    "2d/generated/layout-a/scene.agscene": "8db78d6a18eb85d66f671d20fc3f63a061b9a3955340340d4953eaf9e67ba300",
+    "2d/generated/layout-a/world.at": "011517e1143a629522ae26fdc0666b985ad666d1686b941f0c38ae3df0e2c1ce",
+    "2d/generated/layout-b/closure/layout-b-main.at": "7ba359c69f4ab39c683f6921fca26d12deef9549cc6270dd97460f6f857cdbc5",
+    "2d/generated/layout-b/closure/resources.at": "e0ca06e69ab5c9ca53b097ac16a2ceaa9bc64e2fa34897d309eb23da0ecd6ca4",
+    "2d/generated/layout-b/closure/walkjump.at": "8c0f4f5a49a2fa8f1f9db49cf73dba85286f93b12a468f65a7180439f3ba9cdd",
+    "2d/generated/layout-b/identity.json": "97d7f0a0fc7d7bdaa013540046819393927ca54dc0013cccb3c89a5e8242ef17",
+    "2d/generated/layout-b/scene.agscene": "976ee4f4267362973f71b39094dde65ece4223b7572f0619d19a4418a641bcf5",
+    "2d/generated/layout-b/world.at": "84ec9c3b06479d8ad8406e2b150bb869379592865a368363be3f810d19774330",
+    "2d/src/layout-a-fast.at": "419447f5d006fe096e1502f79d294ed624ff0e5bb877ab86f369afb8ebe0d933",
+    "2d/src/layout-a-main.at": "36066eaace43d85e4156c1f4788016393443938a0d5cb021138e41db7ec60438",
+    "2d/src/layout-b-main.at": "7ba359c69f4ab39c683f6921fca26d12deef9549cc6270dd97460f6f857cdbc5",
+    "2d/src/resources.at": "e0ca06e69ab5c9ca53b097ac16a2ceaa9bc64e2fa34897d309eb23da0ecd6ca4",
+    "2d/src/walkjump.at": "8c0f4f5a49a2fa8f1f9db49cf73dba85286f93b12a468f65a7180439f3ba9cdd",
+    "example.json": "d814a9c621d635b50f0d618e9fa877d33f761d6bf23ec54c02d3ddf02111b871"
+   }
+  }
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "ea2a6b42b78042904efd271d2d389886b4f6a1cb1199c15b7b9d56f19b488e97",
+ "subentries": {
+  "g03/2d": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "B03-01-deep-world-is-chain-sum-35-5",
+     "passed": true,
+     "detail": "deep world [35.0, 5.0] = root(20,10)+child(10,-5)+leaf(5,0)"
+    },
+    {
+     "name": "B03-02-parent-move-moves-descendant-55-5",
+     "passed": true,
+     "detail": "moved deep world [55.0, 5.0]"
+    },
+    {
+     "name": "B03-03-ancestor-hidden-world-flag",
+     "passed": true,
+     "detail": "world visible=false via ancestor AND; local row visible kept (identity, not despawn)"
+    },
+    {
+     "name": "B03-04-base-and-hidden-runs-pass",
+     "passed": true,
+     "detail": "base run started+settled"
+    },
+    {
+     "name": "B03-05-hidden-capture-differs",
+     "passed": true,
+     "detail": "hidden GPU capture differs from base"
+    },
+    {
+     "name": "B03-06-run-leaves-document-unchanged",
+     "passed": true,
+     "detail": "document \"plan019-basic2d-main\" unchanged after Run/Stop (Stop restore)"
+    }
+   ],
+   "sources": {
+    "g03-2d/README-node2d.md": "0ac73dac50e2a2f7fca4964ff5cd02f19e454d20a478804e36ad1fcc341b20bf",
+    "g03-2d/generated/main/closure/main.at": "45b1f57695c5faf897014be383ff08800d0b617c4079d0e0aa2d14f491fd982f",
+    "g03-2d/generated/main/closure/resources.at": "4875c68d0fff8d57714e212d28a70cc0137410116f660f6bcce0ecc805f3cd4c",
+    "g03-2d/generated/main/identity.json": "f42eb7df6161791f180dbf1460ad4a113af52dc89e372c539b9f29974ca8e017",
+    "g03-2d/generated/main/scene.agscene": "36cae7e4a612043d85e34c1a14cc878db8794672a5356887fb2f7f2134bd6f14",
+    "g03-2d/generated/v-hidden/closure/resources.at": "4875c68d0fff8d57714e212d28a70cc0137410116f660f6bcce0ecc805f3cd4c",
+    "g03-2d/generated/v-hidden/closure/v-hidden.at": "eca31bb2a6c670e281ca389594e19bb19cfe2ae10b3989d011b188411eecf102",
+    "g03-2d/generated/v-hidden/identity.json": "f600e6bdc53e1656a6ce382333dbc18e9dc39650c2c43be7e78c19d22cac3819",
+    "g03-2d/generated/v-hidden/scene.agscene": "92d3c5ee1223cc291fe876ceb53f182accd83035056e8738712f6aa7eeeb5c28",
+    "g03-2d/generated/v-parent/closure/resources.at": "4875c68d0fff8d57714e212d28a70cc0137410116f660f6bcce0ecc805f3cd4c",
+    "g03-2d/generated/v-parent/closure/v-parent.at": "2fdcbf69b0199f7e721be3a4d95d0992953e0aae8ecef84674e097155a9b2ada",
+    "g03-2d/generated/v-parent/identity.json": "2d30f6918ee8cfa83cd5b734846f42cf589b66370ed1c0b76e61abdb9af263b4",
+    "g03-2d/generated/v-parent/scene.agscene": "5884eca6b6a3c8bf3bbc7ee31b4be4f230677c55040c66d54a72154966d82f80",
+    "g03-2d/src/main.at": "45b1f57695c5faf897014be383ff08800d0b617c4079d0e0aa2d14f491fd982f",
+    "g03-2d/src/resources.at": "4875c68d0fff8d57714e212d28a70cc0137410116f660f6bcce0ecc805f3cd4c",
+    "g03-2d/src/v-hidden.at": "eca31bb2a6c670e281ca389594e19bb19cfe2ae10b3989d011b188411eecf102",
+    "g03-2d/src/v-parent.at": "2fdcbf69b0199f7e721be3a4d95d0992953e0aae8ecef84674e097155a9b2ada",
+    "example.json": "5dca8f85480c8310fcdbe110d28c7201f5988f166a28be4ea79dce91af76a327"
+   }
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "generator": "autographics-node2d-pilot plan019 scene-2d",
+ "api": null,
+ "user_source_sha256": null,
+ "user_source_bytes": 0,
+  "module:resources": "6f993775477ebc395702905ce6f2f9de14010064bc602257a4a49af93ea08cad",
+  "module:shapes": "dbdc5243ec590dab4fdd3dd7349860297a5dfd90962442b34d5e3ea1c6284d96",
+  "module:v-color": "4cc489e7e00a4f24861f226b580f7ef80f8b0ba62bcb8f3cdb6ee6ec850ad630",
+ "closure": [
+  {"name": "resources", "sha256": "6f993775477ebc395702905ce6f2f9de14010064bc602257a4a49af93ea08cad", "bytes": 790},
+  {"name": "shapes", "sha256": "dbdc5243ec590dab4fdd3dd7349860297a5dfd90962442b34d5e3ea1c6284d96", "bytes": 540},
+  {"name": "v-color", "sha256": "4cc489e7e00a4f24861f226b580f7ef80f8b0ba62bcb8f3cdb6ee6ec850ad630", "bytes": 1055}
+ ],
+ "roles": {
+ "character": null,
+ "solids": [],
+ "camera": null,
+ "scene_objects": {"red_disc.disc": 1, "blue_quad": 2, "green_disc.disc": 3, "yellow_quad": 4}
+}
+}

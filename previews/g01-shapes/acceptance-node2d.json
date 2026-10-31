@@ -1,0 +1,107 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "ea2a6b42b78042904efd271d2d389886b4f6a1cb1199c15b7b9d56f19b488e97",
+ "subentries": {
+  "g01/main": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "B01-01-base-run-passed",
+     "passed": true,
+     "detail": "scene-2d behavior=null project play started and settled (pure scene, no VM)"
+    },
+    {
+     "name": "B01-02-five-captures-pairwise-distinct",
+     "passed": true,
+     "detail": "base + 4 variant probes are pairwise distinct GPU captures"
+    },
+    {
+     "name": "B01-03-base-blue-quad-visible",
+     "passed": true,
+     "detail": "blue class 55"
+    },
+    {
+     "name": "B01-04-base-semi-red-circle-visible",
+     "passed": true,
+     "detail": "red class 38"
+    },
+    {
+     "name": "B01-05-base-green-circle-visible",
+     "passed": true,
+     "detail": "green class 30"
+    },
+    {
+     "name": "B01-06-base-yellow-hidden",
+     "passed": true,
+     "detail": "yellow class 0 (hidden row, identity kept)"
+    },
+    {
+     "name": "B01-07-base-equal-alpha-blend-present",
+     "passed": true,
+     "detail": "equal-alpha red/blue overlap blend present at the original overlap region (mode [155, 133, 188, 255] vs pure red [180, 113, 97, 255] / pure blue [93, 113, 182, 255], 6/6 non-bg samples)"
+    },
+    {
+     "name": "B01-08-v-order-blend-flips-to-other-layer",
+     "passed": true,
+     "detail": "v-order overlap blend flipped: [155, 133, 188, 255] -> [188, 133, 157, 255] (declaration order swap, 6 non-bg samples)"
+    },
+    {
+     "name": "B01-09-v-color-blue-gone",
+     "passed": true,
+     "detail": "v-color blue class 0 vs base 55 (quad recolored)"
+    },
+    {
+     "name": "B01-10-v-color-green-coverage-increases",
+     "passed": true,
+     "detail": "v-color green class 85 vs base 30"
+    },
+    {
+     "name": "B01-11-v-position-overlap-gone-blue-kept",
+     "passed": true,
+     "detail": "v-position: overlap region now pure red (uncovered, mode [180, 113, 97, 255] vs ref [180, 113, 97, 255]), blue kept at (40,0) and class 48 vs base 55, red class 48 vs 38"
+    },
+    {
+     "name": "B01-12-v-visible-yellow-appears",
+     "passed": true,
+     "detail": "yellow appears in v-visible: 0 -> 9"
+    }
+   ],
+   "sources": {
+    "g01-main/README-node2d.md": "090057c708811623cd6bcc06753a038f66337f3dc8dd9f1f3a74382b35b1ffde",
+    "g01-main/generated/main/closure/main.at": "9b809a1c6d99985bcf96f3d8975caa2305f80e97d3876546d510e863bfd19067",
+    "g01-main/generated/main/closure/resources.at": "6f993775477ebc395702905ce6f2f9de14010064bc602257a4a49af93ea08cad",
+    "g01-main/generated/main/closure/shapes.at": "dbdc5243ec590dab4fdd3dd7349860297a5dfd90962442b34d5e3ea1c6284d96",
+    "g01-main/generated/main/identity.json": "c76274e29ebfed7342ccb38123b227e0a772ec2e0df5ea859b3c2db2507ab3f4",
+    "g01-main/generated/main/scene.agscene": "2b0d8ec85f823b97812505e063bb407e2745870cb9c1564de5ae2f355cb54645",
+    "g01-main/generated/v-color/closure/resources.at": "6f993775477ebc395702905ce6f2f9de14010064bc602257a4a49af93ea08cad",
+    "g01-main/generated/v-color/closure/shapes.at": "dbdc5243ec590dab4fdd3dd7349860297a5dfd90962442b34d5e3ea1c6284d96",
+    "g01-main/generated/v-color/closure/v-color.at": "4cc489e7e00a4f24861f226b580f7ef80f8b0ba62bcb8f3cdb6ee6ec850ad630",
+    "g01-main/generated/v-color/identity.json": "b3af59af98ac14cfdd4e069c48862c05e60775c5bd46b7070e1961f28bc78948",
+    "g01-main/generated/v-color/scene.agscene": "c02b29b6f09c5af7adef4ead3bd6640aa06b1e3fcc55de5abee7ae1a56a77751",
+    "g01-main/generated/v-order/closure/resources.at": "6f993775477ebc395702905ce6f2f9de14010064bc602257a4a49af93ea08cad",
+    "g01-main/generated/v-order/closure/shapes.at": "dbdc5243ec590dab4fdd3dd7349860297a5dfd90962442b34d5e3ea1c6284d96",
+    "g01-main/generated/v-order/closure/v-order.at": "d871100de8ad385e246cc758e52de8d549705b566aacaeb8eefadc914f95b32a",
+    "g01-main/generated/v-order/identity.json": "a4e080ece9543cec707bd467df23e1712f9fb29d4e8255209b8ef56f5149fc5c",
+    "g01-main/generated/v-order/scene.agscene": "d055e5c9710851cd3bfe4b6651ec78d9bb6e39f5bd8c881af0142e8067e985ce",
+    "g01-main/generated/v-position/closure/resources.at": "6f993775477ebc395702905ce6f2f9de14010064bc602257a4a49af93ea08cad",
+    "g01-main/generated/v-position/closure/shapes.at": "dbdc5243ec590dab4fdd3dd7349860297a5dfd90962442b34d5e3ea1c6284d96",
+    "g01-main/generated/v-position/closure/v-position.at": "4301c5b111ca911efcf99e0a987ade66fdc3aa9c366040c8cc6ae6642cf7f1a6",
+    "g01-main/generated/v-position/identity.json": "2cd2b3d902bed632784f0b367700cf8809b88557a076cbb407cd4e88d3856f66",
+    "g01-main/generated/v-position/scene.agscene": "a2944fc69d05bf48c630c45e36b597c561b41d59081fe4dd97d7fb0d91975d23",
+    "g01-main/generated/v-visible/closure/resources.at": "6f993775477ebc395702905ce6f2f9de14010064bc602257a4a49af93ea08cad",
+    "g01-main/generated/v-visible/closure/shapes.at": "dbdc5243ec590dab4fdd3dd7349860297a5dfd90962442b34d5e3ea1c6284d96",
+    "g01-main/generated/v-visible/closure/v-visible.at": "ce899eeae7c77779e4db5934ff3982bbbbd05c088e6a31652f6ec42c4a03e0c1",
+    "g01-main/generated/v-visible/identity.json": "07b047603868314b3dc4d93eea3b1dde3385b049df222a833ae9ec58e62d8c2d",
+    "g01-main/generated/v-visible/scene.agscene": "1bf94cf1c4f442589de831b7559b907f01b5489ffa4b84a3eb53790f40db2ccc",
+    "g01-main/src/main.at": "9b809a1c6d99985bcf96f3d8975caa2305f80e97d3876546d510e863bfd19067",
+    "g01-main/src/resources.at": "6f993775477ebc395702905ce6f2f9de14010064bc602257a4a49af93ea08cad",
+    "g01-main/src/shapes.at": "dbdc5243ec590dab4fdd3dd7349860297a5dfd90962442b34d5e3ea1c6284d96",
+    "g01-main/src/v-color.at": "4cc489e7e00a4f24861f226b580f7ef80f8b0ba62bcb8f3cdb6ee6ec850ad630",
+    "g01-main/src/v-order.at": "d871100de8ad385e246cc758e52de8d549705b566aacaeb8eefadc914f95b32a",
+    "g01-main/src/v-position.at": "4301c5b111ca911efcf99e0a987ade66fdc3aa9c366040c8cc6ae6642cf7f1a6",
+    "g01-main/src/v-visible.at": "ce899eeae7c77779e4db5934ff3982bbbbd05c088e6a31652f6ec42c4a03e0c1",
+    "example.json": "a1803c4d75def5274126bafc79a68dd855f5ae21be975c9121ee1654745b0393"
+   }
+  }
+ }
+}

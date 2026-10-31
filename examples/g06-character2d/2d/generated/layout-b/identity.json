@@ -1,0 +1,21 @@
+{
+ "generator": "autographics-node2d-pilot plan019 character-2d",
+ "api": "autographics.character/1",
+ "user_source_sha256": "84ec9c3b06479d8ad8406e2b150bb869379592865a368363be3f810d19774330",
+ "user_source_bytes": 789,
+  "module:layout-b-main": "7ba359c69f4ab39c683f6921fca26d12deef9549cc6270dd97460f6f857cdbc5",
+  "module:resources": "e0ca06e69ab5c9ca53b097ac16a2ceaa9bc64e2fa34897d309eb23da0ecd6ca4",
+  "module:walkjump": "8c0f4f5a49a2fa8f1f9db49cf73dba85286f93b12a468f65a7180439f3ba9cdd",
+ "closure": [
+  {"name": "layout-b-main", "sha256": "7ba359c69f4ab39c683f6921fca26d12deef9549cc6270dd97460f6f857cdbc5", "bytes": 1945},
+  {"name": "resources", "sha256": "e0ca06e69ab5c9ca53b097ac16a2ceaa9bc64e2fa34897d309eb23da0ecd6ca4", "bytes": 925},
+  {"name": "walkjump", "sha256": "8c0f4f5a49a2fa8f1f9db49cf73dba85286f93b12a468f65a7180439f3ba9cdd", "bytes": 578}
+ ],
+ "roles": {
+ "character": 1,
+ "character_name": "body.body",
+ "solids": [{"id": 2, "name": "ground"}, {"id": 3, "name": "wall"}, {"id": 4, "name": "step"}, {"id": 5, "name": "ground2"}],
+ "camera": null,
+ "scene_objects": {"body.body": 1, "ground": 2, "wall": 3, "step": 4, "ground2": 5}
+}
+}

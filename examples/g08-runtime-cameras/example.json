@@ -3,7 +3,9 @@
  "slug": "g08-runtime-cameras",
  "title": "Runtime follow/orbit cameras with co-published motion (plan875 consumer)",
  "category": "public-auto",
- "capabilities": ["C08"],
+ "capabilities": [
+  "C08"
+ ],
  "engine": {
   "lock": "engine-locks/plan875.json",
   "profile": "windows-native-x64"
@@ -12,11 +14,26 @@
   {
    "id": "g08/2d",
    "project": "2d",
-   "scene": "2d/scene.agscene",
+   "scene": "2d/generated/main/scene.agscene",
    "status": "ready",
    "behavior": {
-    "script": "2d/main.at",
+    "script": "2d/generated/main/world.at",
     "api": "camera2d"
+   },
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-019.json",
+    "acceptance_receipt": "acceptance-node2d.json",
+    "default": "main",
+    "choices": {
+     "main": {
+      "scene": "2d/generated/main/scene.agscene",
+      "behavior": "2d/generated/main/world.at"
+     },
+     "alt": {
+      "scene": "2d/generated/main-alt/scene.agscene",
+      "behavior": "2d/generated/main-alt/world.at"
+     }
+    }
    }
   },
   {
@@ -30,5 +47,5 @@
    }
   }
  ],
- "source_of_truth": "PLAN-880 attachments/880/work/gallery-contract.md"
+ "source_of_truth": "PLAN-008: g08/2d on the delivered auto-ui/PLAN-019 node2d source-build chain (camera-2d, explicit declared camera2d); g08/3d keeps the legacy PLAN-875 chain unchanged. Historical 2d scene+script files stay byte-preserved as history."
 }

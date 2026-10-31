@@ -14,9 +14,31 @@
   {
    "id": "g01/main",
    "project": "g01-main",
-   "scene": "g01-main/scene.agscene",
-   "status": "ready"
+   "scene": "g01-main/generated/main/scene.agscene",
+   "status": "ready",
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-019.json",
+    "acceptance_receipt": "acceptance-node2d.json",
+    "default": "main",
+    "choices": {
+     "main": {
+      "scene": "g01-main/generated/main/scene.agscene"
+     },
+     "v-color": {
+      "scene": "g01-main/generated/v-color/scene.agscene"
+     },
+     "v-order": {
+      "scene": "g01-main/generated/v-order/scene.agscene"
+     },
+     "v-position": {
+      "scene": "g01-main/generated/v-position/scene.agscene"
+     },
+     "v-visible": {
+      "scene": "g01-main/generated/v-visible/scene.agscene"
+     }
+    }
+   }
   }
  ],
- "source_of_truth": "PLAN-877 attachments/877/work/gallery-contract.md"
+ "source_of_truth": "PLAN-008: g01/main on the delivered auto-ui/PLAN-019 node2d source-build chain (scene-2d, behavior=null). The historical PLAN-877 scene JSON under g01-main/ stays byte-preserved as history and is no longer a live entry source."
 }

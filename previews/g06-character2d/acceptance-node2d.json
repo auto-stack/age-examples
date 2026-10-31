@@ -1,0 +1,93 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "ea2a6b42b78042904efd271d2d389886b4f6a1cb1199c15b7b9d56f19b488e97",
+ "subentries": {
+  "g06/layout-a": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "B06-08-layout-a-displacement-in-original-range",
+     "passed": true,
+     "detail": "layout-a held-move displacement 2.0000 in (0.5, 4.0) at speed 4"
+    },
+    {
+     "name": "B06-01-layout-a-full-interaction-oracle",
+     "passed": true,
+     "detail": "independent discrete f32 oracle matched the host for all 70 ticks (max err 0.000001); released-frozen=true; no-double-jump=true; apex-bounded=true; stop-restore=true"
+    },
+    {
+     "name": "B06-02-layout-a-stage-sequence-complete",
+     "passed": true,
+     "detail": "stage sequence [\"started\", \"input-right-held\", \"moved-right\", \"jumped\", \"apex-bounded\", \"input-cleared\", \"stopped\", \"completed\"] (OS-probe phase mapping frozen in the plan; Host replay, no OS events)"
+    },
+    {
+     "name": "B06-03-layout-a-input-event-set-complete",
+     "passed": true,
+     "detail": "event-set mapping closed with observations: started[run started at tick0 spawn (0,1)]; input-right-held[axis read right-held; dx = 4.0*dt per tick]; moved-right[moved to (2.0000, 0.5020) after 30 ticks (displacement 2.0000)]; jumped[fresh Jump edge on tick 31: vy(31)=7.6667, y rises from rest]; apex"
+    },
+    {
+     "name": "B06-07-layout-geometry-genuinely-differs",
+     "passed": true,
+     "detail": "layout-a ground [6.0, -0.5, 0.0] (of 5) vs layout-b ground [2.0, -0.5, 0.0] (of 5); documents differ"
+    },
+    {
+     "name": "B06-09-fast-full-interaction-result",
+     "passed": true,
+     "detail": "speed-5 twin walked/jumped/landed per oracle (30-tick displacement 2.5000 = 30*5*dt)"
+    },
+    {
+     "name": "B06-10-speed-4-to-5-displacement-differs",
+     "passed": true,
+     "detail": "speed 4->5 displacement differs by 0.5000 (exactly 30*dt) > 0.05"
+    },
+    {
+     "name": "V05-tick-cost-exactly-thirty",
+     "passed": true,
+     "detail": "full walk tick (pressed 1 + held 2 + move 26 + grounded 1) within the original 32 budget"
+    },
+    {
+     "name": "neg_budget_33rd_call_faults",
+     "passed": true,
+     "detail": "the 33rd charged call on a walk tick faults 10 (original budget guard, no raise)"
+    },
+    {
+     "name": "V05-lifecycle-twenty-run-cycles-fresh",
+     "passed": true,
+     "detail": "21 Run/Stop cycles, every run fresh at the declared spawn (owners released, no degradation)"
+    },
+    {
+     "name": "neg_tampered_world_refused",
+     "passed": true,
+     "detail": "tampered world bytes are refused by the scene source binding (no code payload)"
+    }
+   ],
+   "sources": {
+    "2d/README-node2d.md": "af207b91317324f043a4a1d516db11b743232e173f08b08c6ad3a00a310f9d02",
+    "2d/generated/layout-a-fast/closure/layout-a-fast.at": "419447f5d006fe096e1502f79d294ed624ff0e5bb877ab86f369afb8ebe0d933",
+    "2d/generated/layout-a-fast/closure/resources.at": "e0ca06e69ab5c9ca53b097ac16a2ceaa9bc64e2fa34897d309eb23da0ecd6ca4",
+    "2d/generated/layout-a-fast/closure/walkjump.at": "8c0f4f5a49a2fa8f1f9db49cf73dba85286f93b12a468f65a7180439f3ba9cdd",
+    "2d/generated/layout-a-fast/identity.json": "989688498f608e4e43504fcaf3c5e3ddd6c09a78fc509e69a9da02cdc2cde184",
+    "2d/generated/layout-a-fast/scene.agscene": "39383ea39cb4afd55a7ead600761ca51e7b083e5681c8d270cf220a0395cafb6",
+    "2d/generated/layout-a-fast/world.at": "3f913c6a4d664500d9ba270587c05e606b0ca628b806ee2c6dbc7e134e68802d",
+    "2d/generated/layout-a/closure/layout-a-main.at": "36066eaace43d85e4156c1f4788016393443938a0d5cb021138e41db7ec60438",
+    "2d/generated/layout-a/closure/resources.at": "e0ca06e69ab5c9ca53b097ac16a2ceaa9bc64e2fa34897d309eb23da0ecd6ca4",
+    "2d/generated/layout-a/closure/walkjump.at": "8c0f4f5a49a2fa8f1f9db49cf73dba85286f93b12a468f65a7180439f3ba9cdd",
+    "2d/generated/layout-a/identity.json": "fedf161218f87ee8a520fa465c1f34edd86552139fb849af38146e2313a1b5c1",
+    "2d/generated/layout-a/scene.agscene": "8db78d6a18eb85d66f671d20fc3f63a061b9a3955340340d4953eaf9e67ba300",
+    "2d/generated/layout-a/world.at": "011517e1143a629522ae26fdc0666b985ad666d1686b941f0c38ae3df0e2c1ce",
+    "2d/generated/layout-b/closure/layout-b-main.at": "7ba359c69f4ab39c683f6921fca26d12deef9549cc6270dd97460f6f857cdbc5",
+    "2d/generated/layout-b/closure/resources.at": "e0ca06e69ab5c9ca53b097ac16a2ceaa9bc64e2fa34897d309eb23da0ecd6ca4",
+    "2d/generated/layout-b/closure/walkjump.at": "8c0f4f5a49a2fa8f1f9db49cf73dba85286f93b12a468f65a7180439f3ba9cdd",
+    "2d/generated/layout-b/identity.json": "97d7f0a0fc7d7bdaa013540046819393927ca54dc0013cccb3c89a5e8242ef17",
+    "2d/generated/layout-b/scene.agscene": "976ee4f4267362973f71b39094dde65ece4223b7572f0619d19a4418a641bcf5",
+    "2d/generated/layout-b/world.at": "84ec9c3b06479d8ad8406e2b150bb869379592865a368363be3f810d19774330",
+    "2d/src/layout-a-fast.at": "419447f5d006fe096e1502f79d294ed624ff0e5bb877ab86f369afb8ebe0d933",
+    "2d/src/layout-a-main.at": "36066eaace43d85e4156c1f4788016393443938a0d5cb021138e41db7ec60438",
+    "2d/src/layout-b-main.at": "7ba359c69f4ab39c683f6921fca26d12deef9549cc6270dd97460f6f857cdbc5",
+    "2d/src/resources.at": "e0ca06e69ab5c9ca53b097ac16a2ceaa9bc64e2fa34897d309eb23da0ecd6ca4",
+    "2d/src/walkjump.at": "8c0f4f5a49a2fa8f1f9db49cf73dba85286f93b12a468f65a7180439f3ba9cdd",
+    "example.json": "d814a9c621d635b50f0d618e9fa877d33f761d6bf23ec54c02d3ddf02111b871"
+   }
+  }
+ }
+}

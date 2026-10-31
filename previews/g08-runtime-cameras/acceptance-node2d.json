@@ -1,0 +1,71 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "ea2a6b42b78042904efd271d2d389886b4f6a1cb1199c15b7b9d56f19b488e97",
+ "subentries": {
+  "g08/2d": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "B08-01-tick0-follow-clamp",
+     "passed": true,
+     "detail": "tick0: actor (2,1) -> follow center (6.0000, 1.0000) clamped into x[0+6,30-6]"
+    },
+    {
+     "name": "B08-04-letterbox-bars-115",
+     "passed": true,
+     "detail": "viewport 12x8 -> scale 47.50, content 570.0x380.0, bars 115.00 logical px"
+    },
+    {
+     "name": "B08-02-follow-center-stays-within-clamp",
+     "passed": true,
+     "detail": "60 walked ticks: center.x == clamp(actor.x, 6, 24) at every sample (actor now 6.000)"
+    },
+    {
+     "name": "B08-03-character-camera-co-published-same-tick",
+     "passed": true,
+     "detail": "camera.tick == frame.tick at every walked sample (same-tick co-publication)"
+    },
+    {
+     "name": "B08-05-windowless-png-capture",
+     "passed": true,
+     "detail": "windowless png 800x380 bytes=7054 cmds=8"
+    },
+    {
+     "name": "B08-06-paused-no-motion",
+     "passed": true,
+     "detail": "paused dispatch: no motion; neutral step: no motion; stop restores the document"
+    },
+    {
+     "name": "B08-07-alt-config-projection",
+     "passed": true,
+     "detail": "alt rect/view echoed; content 506.67x380 (~want 506.67); scale 63.333; tick0 clamp (8,1)"
+    },
+    {
+     "name": "B08-08-alt-letterbox-differs",
+     "passed": true,
+     "detail": "alt bars 146.67 != main 115 (genuinely different projection)"
+    }
+   ],
+   "sources": {
+    "2d/README-node2d.md": "85613dc794df56461fa1f1bb9b60bf032a845b873f9c85f31d23d6a51a63089d",
+    "2d/generated/main-alt/closure/main-alt.at": "d290c99b949748553b8e26ae5b8e87fcaf887c0148093915dd948116a54b7e9f",
+    "2d/generated/main-alt/closure/resources.at": "8051820e0c7b0ffa1cc3c30cdbf35ec76ac9ed90b9492d2acbaf46a01e33e467",
+    "2d/generated/main-alt/closure/walkjump.at": "108d35768c71fe307b2f6319d2d0ee1b13d77b91212f9b2b8b2a1d7c403f1352",
+    "2d/generated/main-alt/identity.json": "45ccb2af2126efb0c730f77937a35fa3fe39b1b38a724b02f745076f20c34d22",
+    "2d/generated/main-alt/scene.agscene": "9db9adc06ef8f6e7773e67344ae74452860d982e4f8e7de2de7900524bfab4cc",
+    "2d/generated/main-alt/world.at": "a0033a89bf9856499e8e6cb2869dc5bee74252e1cb04d0d61fdf7aea44c21fde",
+    "2d/generated/main/closure/main.at": "a173a07f2a8688a16e603a267a799fa4e3d37f4ae9226d572a9c2cc91184df1f",
+    "2d/generated/main/closure/resources.at": "8051820e0c7b0ffa1cc3c30cdbf35ec76ac9ed90b9492d2acbaf46a01e33e467",
+    "2d/generated/main/closure/walkjump.at": "108d35768c71fe307b2f6319d2d0ee1b13d77b91212f9b2b8b2a1d7c403f1352",
+    "2d/generated/main/identity.json": "f645acba73fbf73c59d65e6e8e16629bd2fd122c947eeeac0290d63b9aa0360a",
+    "2d/generated/main/scene.agscene": "3162d8ee43ac8fc284cfa6dfb96b0fbfa16413c036db2de69ff4ef6c6d542948",
+    "2d/generated/main/world.at": "1457d0ed8007d204286d41a2cfda215de5313dce5c30030fd03524c33004a137",
+    "2d/src/main-alt.at": "d290c99b949748553b8e26ae5b8e87fcaf887c0148093915dd948116a54b7e9f",
+    "2d/src/main.at": "a173a07f2a8688a16e603a267a799fa4e3d37f4ae9226d572a9c2cc91184df1f",
+    "2d/src/resources.at": "8051820e0c7b0ffa1cc3c30cdbf35ec76ac9ed90b9492d2acbaf46a01e33e467",
+    "2d/src/walkjump.at": "108d35768c71fe307b2f6319d2d0ee1b13d77b91212f9b2b8b2a1d7c403f1352",
+    "example.json": "b6bd6f62d743f5bbfdd7361c7c6222eb0c83d63539d720fc92f7b84235ded21a"
+   }
+  }
+ }
+}

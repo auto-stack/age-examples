@@ -1,0 +1,18 @@
+{
+ "generator": "autographics-node2d-pilot plan019 scene-2d",
+ "api": null,
+ "user_source_sha256": null,
+ "user_source_bytes": 0,
+  "module:resources": "4875c68d0fff8d57714e212d28a70cc0137410116f660f6bcce0ecc805f3cd4c",
+  "module:v-hidden": "eca31bb2a6c670e281ca389594e19bb19cfe2ae10b3989d011b188411eecf102",
+ "closure": [
+  {"name": "resources", "sha256": "4875c68d0fff8d57714e212d28a70cc0137410116f660f6bcce0ecc805f3cd4c", "bytes": 254},
+  {"name": "v-hidden", "sha256": "eca31bb2a6c670e281ca389594e19bb19cfe2ae10b3989d011b188411eecf102", "bytes": 887}
+ ],
+ "roles": {
+ "character": null,
+ "solids": [],
+ "camera": null,
+ "scene_objects": {"deep_quad": 3, "leaf_circle": 4}
+}
+}

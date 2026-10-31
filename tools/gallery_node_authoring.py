@@ -1,0 +1,441 @@
+"""PLAN-008 node-authoring subentry routing: the PLAN-007 g11/2d contract,
+generalized (not loosened) for the five first-wave migrated entries.
+
+Each registered subentry declares its own byte-pinned identity: the shipped
+engine lock, the exact upstream delivery/generator/runner hashes it was
+verified against, the generated scene schema and embedded API, the exact
+declared variant choices, and the exact required acceptance-oracle names.
+Nothing here falls back: a lock/hash/choice/oracle drift is a refusal, and
+every extra receipt oracle must be a named negative control (neg_*).
+
+scene-2d subentries (g01/main, g03/2d) run behavior=null pure-scene play:
+their subentry declares no behavior at all and a choice may not declare one.
+Script profiles (character-2d, camera-2d) keep the g11 shape: a sub-level
+behavior plus per-choice scene+behavior pairs whose world bytes must match
+the scene-embedded source binding exactly.
+"""
+from __future__ import annotations
+
+import json
+import posixpath
+from pathlib import Path
+
+LOCK_019 = "engine-locks/auto-ui-019.json"
+ENGINE_COMMIT = "8209713ed5669ed063a9206a4ffa87ae31c21e36"
+DELIVERY_COMMIT = "c93adb7c25ec2278eb4aaad41c6e4fe25549c22"
+SDK_PIN = "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467"
+GENERATOR_SHA256 = "e5f2ec421bb7d807ed16abbe818b3808cad4024c6e6ff97bfbf6de9043b7e3da"
+RUNNER_SHA256 = "ea2a6b42b78042904efd271d2d389886b4f6a1cb1199c15b7b9d56f19b488e97"
+SCENE_SCHEMA = "autographics.scene/6"
+VARIANTS_KEYS = {"engine_lock", "acceptance_receipt", "default", "choices"}
+
+B01 = [
+    "B01-01-base-run-passed",
+    "B01-02-five-captures-pairwise-distinct",
+    "B01-03-base-blue-quad-visible",
+    "B01-04-base-semi-red-circle-visible",
+    "B01-05-base-green-circle-visible",
+    "B01-06-base-yellow-hidden",
+    "B01-07-base-equal-alpha-blend-present",
+    "B01-08-v-order-blend-flips-to-other-layer",
+    "B01-09-v-color-blue-gone",
+    "B01-10-v-color-green-coverage-increases",
+    "B01-11-v-position-overlap-gone-blue-kept",
+    "B01-12-v-visible-yellow-appears",
+]
+B03 = [
+    "B03-01-deep-world-is-chain-sum-35-5",
+    "B03-02-parent-move-moves-descendant-55-5",
+    "B03-03-ancestor-hidden-world-flag",
+    "B03-04-base-and-hidden-runs-pass",
+    "B03-05-hidden-capture-differs",
+    "B03-06-run-leaves-document-unchanged",
+]
+B06_A = [
+    "B06-01-layout-a-full-interaction-oracle",
+    "B06-02-layout-a-stage-sequence-complete",
+    "B06-03-layout-a-input-event-set-complete",
+    "B06-07-layout-geometry-genuinely-differs",
+    "B06-08-layout-a-displacement-in-original-range",
+    "B06-09-fast-full-interaction-result",
+    "B06-10-speed-4-to-5-displacement-differs",
+    "V05-tick-cost-exactly-thirty",
+    "V05-lifecycle-twenty-run-cycles-fresh",
+]
+B06_B = [
+    "B06-04-layout-b-full-interaction-oracle",
+    "B06-05-layout-b-stage-sequence-complete",
+    "B06-06-layout-b-input-event-set-complete",
+]
+B08 = [
+    "B08-01-tick0-follow-clamp",
+    "B08-02-follow-center-stays-within-clamp",
+    "B08-03-character-camera-co-published-same-tick",
+    "B08-04-letterbox-bars-115",
+    "B08-05-windowless-png-capture",
+    "B08-06-paused-no-motion",
+    "B08-07-alt-config-projection",
+    "B08-08-alt-letterbox-differs",
+]
+
+
+def _e(lock=LOCK_019, engine_commit=ENGINE_COMMIT, delivery_commit=DELIVERY_COMMIT,
+       generator_sha256=GENERATOR_SHA256, runner_sha256=RUNNER_SHA256,
+       scene_schema=SCENE_SCHEMA, embedded_api=None, behavior=None,
+       default=None, choices=None, required_oracles=None, projects=None,
+       receipt="acceptance-node2d.json"):
+    return {
+        "lock": lock,
+        "engine_commit": engine_commit,
+        "delivery_commit": delivery_commit,
+        "sdk_pin": SDK_PIN,
+        "sdk_files": 681,
+        "sdk_local_packages": 17,
+        "generator": {"binary": "node2d-lower", "sha256": generator_sha256},
+        "runner_sha256": runner_sha256,
+        "scene_schema": scene_schema,
+        "embedded_api": embedded_api,
+        "behavior": behavior,
+        "default": default,
+        "choices": choices,
+        "required_oracles": set(required_oracles or ()),
+        "projects": list(projects or ()),
+        "receipt": receipt,
+    }
+
+
+REGISTRY: dict[str, dict] = {
+    "g01/main": _e(
+        embedded_api=None, behavior=None, default="main",
+        choices={
+            "main": {"scene": "g01-main/generated/main/scene.agscene"},
+            "v-color": {"scene": "g01-main/generated/v-color/scene.agscene"},
+            "v-order": {"scene": "g01-main/generated/v-order/scene.agscene"},
+            "v-position": {"scene": "g01-main/generated/v-position/scene.agscene"},
+            "v-visible": {"scene": "g01-main/generated/v-visible/scene.agscene"},
+        },
+        required_oracles=B01, projects=["g01-main"],
+    ),
+    "g03/2d": _e(
+        embedded_api=None, behavior=None, default="main",
+        choices={
+            "main": {"scene": "g03-2d/generated/main/scene.agscene"},
+            "v-parent": {"scene": "g03-2d/generated/v-parent/scene.agscene"},
+            "v-hidden": {"scene": "g03-2d/generated/v-hidden/scene.agscene"},
+        },
+        required_oracles=B03, projects=["g03-2d"],
+    ),
+    "g06/layout-a": _e(
+        receipt="acceptance-node2d.json",
+        embedded_api="autographics.character/1",
+        behavior={"script": "2d/generated/layout-a/world.at", "api": "character"},
+        default="main",
+        choices={
+            "main": {"scene": "2d/generated/layout-a/scene.agscene",
+                     "behavior": "2d/generated/layout-a/world.at"},
+            "fast": {"scene": "2d/generated/layout-a-fast/scene.agscene",
+                     "behavior": "2d/generated/layout-a-fast/world.at"},
+        },
+        required_oracles=B06_A, projects=["2d"],
+    ),
+    "g06/layout-b": _e(
+        receipt="acceptance-node2d-b.json",
+        embedded_api="autographics.character/1",
+        behavior={"script": "2d/generated/layout-b/world.at", "api": "character"},
+        default="main",
+        choices={
+            "main": {"scene": "2d/generated/layout-b/scene.agscene",
+                     "behavior": "2d/generated/layout-b/world.at"},
+        },
+        required_oracles=B06_B, projects=["2d"],
+    ),
+    "g08/2d": _e(
+        embedded_api="autographics.runtime_camera2d/1",
+        behavior={"script": "2d/generated/main/world.at", "api": "camera2d"},
+        default="main",
+        choices={
+            "main": {"scene": "2d/generated/main/scene.agscene",
+                     "behavior": "2d/generated/main/world.at"},
+            "alt": {"scene": "2d/generated/main-alt/scene.agscene",
+                    "behavior": "2d/generated/main-alt/world.at"},
+        },
+        required_oracles=B08, projects=["2d"],
+    ),
+}
+
+
+class NodeAuthoringError(Exception):
+    """Validation or usage failure with a user-facing message."""
+
+
+def is_registered(subentry_id: str) -> bool:
+    return subentry_id in REGISTRY
+
+
+def entry(subentry_id: str) -> dict:
+    return REGISTRY[subentry_id]
+
+
+def required_oracles(subentry_id: str) -> set[str]:
+    return REGISTRY[subentry_id]["required_oracles"]
+
+
+def receipt_name(subentry_id: str) -> str:
+    return REGISTRY[subentry_id].get("receipt", "acceptance-node2d.json")
+
+
+def declared_sources(example_dir: Path, ex: dict) -> set[str]:
+    """The strict example-relative source set a node2d acceptance record must
+    bind: every authored module, every generated output file, the per-project
+    node2d README and the example metadata (the PLAN-007 rule evaluated over
+    the registry's projects)."""
+    expected: set[str] = {"example.json"}
+    for sub in ex["subentries"]:
+        spec = REGISTRY.get(sub["id"])
+        if spec is None or not sub.get("variants"):
+            continue
+        for project in spec["projects"]:
+            expected.add(f"{project}/README-node2d.md")
+            for pattern_dir in (example_dir / project / "src", example_dir / project / "generated"):
+                if not pattern_dir.is_dir():
+                    raise NodeAuthoringError(
+                        f"{sub['id']}: declared node-authoring project dir missing: "
+                        f"{pattern_dir.relative_to(example_dir)}")
+                for p in sorted(pattern_dir.rglob("*")):
+                    if p.is_file() and "scripts" not in p.relative_to(example_dir).parts and \
+                            "__pycache__" not in p.parts:
+                        expected.add(p.relative_to(example_dir).as_posix())
+    return expected
+
+
+def _check_relative(example_dir: Path, rel: str, what: str) -> Path:
+    if not isinstance(rel, str) or not rel:
+        raise NodeAuthoringError(f"{what}: path must be a non-empty string")
+    if Path(rel).is_absolute() or "\\" in rel or ":" in rel:
+        raise NodeAuthoringError(f"{what}: absolute or non-portable path rejected: {rel}")
+    norm = posixpath.normpath(rel)
+    if norm.startswith("..") or norm.startswith("/"):
+        raise NodeAuthoringError(f"{what}: escaping path rejected: {rel}")
+    resolved = (example_dir / norm).resolve()
+    root = example_dir.resolve()
+    if root not in resolved.parents and resolved != root:
+        raise NodeAuthoringError(f"{what}: path escapes the example directory: {rel}")
+    return example_dir / norm
+
+
+def _is_regular(path: Path) -> bool:
+    if path.is_symlink():
+        return False
+    try:
+        st = path.stat()
+    except OSError:
+        return False
+    return not (st.st_file_attributes & 0x400) if hasattr(st, "st_file_attributes") else True
+
+
+def _is_regular_beneath(path: Path, base: Path) -> bool:
+    try:
+        relative = path.relative_to(base)
+        resolved_base = base.resolve()
+        resolved_path = path.resolve(strict=True)
+        if resolved_base not in resolved_path.parents:
+            return False
+        current = base
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                return False
+            info = current.lstat()
+            if getattr(info, "st_file_attributes", 0) & 0x400:
+                return False
+            if current != path and not current.is_dir():
+                return False
+        return _is_regular(path)
+    except (OSError, ValueError):
+        return False
+
+
+def _load_json(path: Path, what: str) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError as e:
+        raise NodeAuthoringError(f"{what}: file missing: {path}") from e
+    except json.JSONDecodeError as e:
+        raise NodeAuthoringError(f"{what}: invalid JSON: {e}") from e
+
+
+def _sha256_file(path: Path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def validate_lock(root: Path, subentry_id: str) -> dict:
+    """Load the declared lock and require the byte-pinned PLAN-019 identity."""
+    spec = REGISTRY[subentry_id]
+    lock_rel = spec["lock"]
+    path = root / lock_rel
+    if not _is_regular(path):
+        raise NodeAuthoringError(f"{subentry_id}: {lock_rel} missing or not regular")
+    try:
+        lock = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        raise NodeAuthoringError(f"{subentry_id}: {lock_rel} invalid JSON: {e}") from e
+    engine = lock.get("engine", {})
+    generator = lock.get("generator", {})
+    runner = lock.get("runner", {})
+    if (engine.get("commit") != spec["engine_commit"]
+            or engine.get("delivery_commit") != spec["delivery_commit"]
+            or engine.get("sdk_pin") != spec["sdk_pin"]
+            or engine.get("sdk_files") != spec["sdk_files"]
+            or engine.get("sdk_local_packages") != spec["sdk_local_packages"]
+            or generator.get("sha256") != spec["generator"]["sha256"]
+            or generator.get("binary") != spec["generator"]["binary"]
+            or runner.get("sha256") != spec["runner_sha256"]):
+        raise NodeAuthoringError(
+            f"{subentry_id}: {lock_rel} does not match the verified PLAN-019 consumer identity")
+    return lock
+
+
+def validate_variants(example_dir: Path, sub: dict) -> dict:
+    """Shape-check the variants declaration of a registered subentry against
+    its registry entry and return its choices."""
+    sid = sub["id"]
+    spec = REGISTRY[sid]
+    variants = sub.get("variants")
+    if not isinstance(variants, dict) or set(variants) != VARIANTS_KEYS:
+        raise NodeAuthoringError(
+            f"{sid}: variants field set drifted: {sorted(set(variants or {}) ^ VARIANTS_KEYS)}")
+    if variants["engine_lock"] != spec["lock"]:
+        raise NodeAuthoringError(f"{sid}: node2d subentry must select {spec['lock']}")
+    validate_lock(example_dir.parents[1], sid)
+    receipt = variants["acceptance_receipt"]
+    if receipt != receipt_name(sid):
+        raise NodeAuthoringError(f"{sid}: acceptance_receipt must be {receipt_name(sid)}")
+    if not isinstance(receipt, str) or not receipt.endswith(".json") or \
+            "/" in receipt or "\\" in receipt:
+        raise NodeAuthoringError(f"{sid}: acceptance_receipt must be a bare previews/ file name")
+    choices = variants["choices"]
+    if not isinstance(choices, dict) or set(choices) != set(spec["choices"]):
+        raise NodeAuthoringError(
+            f"{sid}: node2d choices must be exactly {sorted(spec['choices'])}")
+    if variants["default"] not in choices:
+        raise NodeAuthoringError(f"{sid}: node2d default {variants['default']!r} is not a declared choice")
+    want_behavior = spec["behavior"] is not None
+    for name, choice in sorted(choices.items()):
+        if not isinstance(choice, dict) or set(choice) != ({"scene", "behavior"} if want_behavior
+                                                           else {"scene"}):
+            raise NodeAuthoringError(
+                f"{sid}: choice {name} must declare "
+                f"{'scene+behavior' if want_behavior else 'scene only (pure scene play)'}")
+        scene = _check_relative(example_dir, choice["scene"], f"{sid}/{name} scene")
+        if not _is_regular_beneath(scene, example_dir):
+            raise NodeAuthoringError(f"{sid}: choice {name} scene missing or not regular")
+        if want_behavior:
+            world = _check_relative(example_dir, choice["behavior"], f"{sid}/{name} behavior")
+            if not _is_regular_beneath(world, example_dir):
+                raise NodeAuthoringError(f"{sid}: choice {name} behavior missing or not regular")
+    # The subentry-level declaration (scene/behavior) must name the default
+    # choice's generated outputs.
+    if sub.get("scene") != spec["choices"][variants["default"]]["scene"]:
+        raise NodeAuthoringError(f"{sid}: subentry scene must be the default choice's scene")
+    if spec["behavior"] is not None:
+        if sub.get("behavior") != spec["behavior"]:
+            raise NodeAuthoringError(f"{sid}: subentry behavior declaration drifted")
+    elif sub.get("behavior") is not None:
+        raise NodeAuthoringError(f"{sid}: pure-scene subentry must not declare a behavior")
+    return choices
+
+
+def validate_choice(example_dir: Path, sub: dict, name: str, choice: dict) -> None:
+    """scene/6 binding triple for one generated world of a registered
+    subentry: schema, embedded API (or explicit null for pure scenes),
+    scene<->world<->identity source binding, closure copies and authored
+    module origins."""
+    sid = sub["id"]
+    spec = REGISTRY[sid]
+    project = sub["project"]
+    label = f"{sid}/{name}"
+    scene = _check_relative(example_dir, choice["scene"], f"{label} scene")
+    doc = _load_json(scene, f"{label} scene")
+    if doc.get("schema") != spec["scene_schema"]:
+        raise NodeAuthoringError(f"{label}: node2d scene schema {doc.get('schema')!r} not accepted")
+    behavior = doc.get("behavior")
+    if spec["embedded_api"] is None:
+        if behavior is not None:
+            raise NodeAuthoringError(f"{label}: pure-scene entry must embed behavior=null")
+        return
+    if not isinstance(behavior, dict) or behavior.get("api") != spec["embedded_api"]:
+        raise NodeAuthoringError(f"{label}: node2d scene must embed {spec['embedded_api']}")
+    world = _check_relative(example_dir, choice["behavior"], f"{label} behavior")
+    source = behavior.get("source", {})
+    embedded_sha = source.get("sha256")
+    if not isinstance(embedded_sha, str) or len(embedded_sha) != 64:
+        raise NodeAuthoringError(f"{label}: node2d scene binds no source sha256")
+    if _sha256_file(world) != embedded_sha:
+        raise NodeAuthoringError(f"{label}: declared world bytes do not match the scene-bound source")
+    if source.get("byte_length") != world.stat().st_size:
+        raise NodeAuthoringError(f"{label}: scene-bound byte_length drift")
+    ident_path = scene.parent / "identity.json"
+    if not _is_regular_beneath(ident_path, example_dir):
+        raise NodeAuthoringError(f"{label}: identity.json missing next to the generated scene")
+    ident = _load_json(ident_path, f"{label} identity")
+    if ident.get("user_source_sha256") != embedded_sha or \
+            ident.get("user_source_bytes") != world.stat().st_size:
+        raise NodeAuthoringError(f"{label}: identity.json does not repeat the scene-bound source")
+    closure_dir = scene.parent / "closure"
+    declared = ident.get("closure")
+    if not isinstance(declared, list) or not declared:
+        raise NodeAuthoringError(f"{label}: identity.json closure declaration missing")
+    seen: set[str] = set()
+    for entry_row in declared:
+        if not isinstance(entry_row, dict) or set(entry_row) != {"name", "sha256", "bytes"}:
+            raise NodeAuthoringError(f"{label}: malformed closure entry")
+        module = entry_row["name"]
+        if module in seen:
+            raise NodeAuthoringError(f"{label}: duplicate closure module {module}")
+        seen.add(module)
+        copy = closure_dir / f"{module}.at"
+        if not _is_regular_beneath(copy, example_dir):
+            raise NodeAuthoringError(f"{label}: closure copy missing: closure/{module}.at")
+        if _sha256_file(copy) != entry_row["sha256"] or copy.stat().st_size != entry_row["bytes"]:
+            raise NodeAuthoringError(f"{label}: closure copy hash/bytes drift: closure/{module}.at")
+        if ident.get(f"module:{module}") != entry_row["sha256"]:
+            raise NodeAuthoringError(f"{label}: identity module hash drift: {module}")
+        origin = example_dir / project / "src" / f"{module}.at"
+        if not origin.is_file() or _sha256_file(origin) != entry_row["sha256"]:
+            raise NodeAuthoringError(
+                f"{label}: closure module {module} is not the authored {project}/src/{module}.at")
+
+
+def check_receipt_record(subentry_id: str, record: dict, receipt_runner_sha: str,
+                         locked_runner_sha: str) -> None:
+    """Shape of one registered subentry's record inside its own receipt file:
+    passing, exact required-oracle coverage, no unexpected non-neg oracles,
+    runner identity equal to both the receipt header and the lock pin."""
+    names = [o.get("name") for o in record.get("oracles", [])]
+    if any(not isinstance(n, str) or not n for n in names):
+        raise NodeAuthoringError(f"{subentry_id}: node2d oracle names must be non-empty strings")
+    if len(names) != len(set(names)):
+        raise NodeAuthoringError(f"{subentry_id}: duplicate node2d oracle names")
+    missing = required_oracles(subentry_id) - set(names)
+    if missing:
+        raise NodeAuthoringError(f"{subentry_id}: missing required oracle(s): {sorted(missing)}")
+    allowed = required_oracles(subentry_id)
+    for name in names:
+        if name not in allowed and not name.startswith("neg_"):
+            raise NodeAuthoringError(
+                f"{subentry_id}: extra oracle {name!r} must be a named negative control (neg_*)")
+    for o in record.get("oracles", []):
+        if o.get("passed") is not True:
+            raise NodeAuthoringError(
+                f"{subentry_id}: node2d oracle {o.get('name')!r} not passed")
+        if "runner_sha256" in o and o["runner_sha256"] != locked_runner_sha:
+            raise NodeAuthoringError(
+                f"{subentry_id}: node2d oracle {o.get('name')!r} runner mismatch")
+    if receipt_runner_sha != locked_runner_sha:
+        raise NodeAuthoringError(
+            f"{subentry_id}: node2d receipt runner identity != lock pin")

@@ -13,24 +13,50 @@
  "subentries": [
   {
    "id": "g06/layout-a",
-   "project": "layout-a",
-   "scene": "layout-a/scene.agscene",
+   "project": "2d",
+   "scene": "2d/generated/layout-a/scene.agscene",
    "status": "ready",
    "behavior": {
-    "script": "layout-a/main.at",
+    "script": "2d/generated/layout-a/world.at",
     "api": "character"
+   },
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-019.json",
+    "acceptance_receipt": "acceptance-node2d.json",
+    "default": "main",
+    "choices": {
+     "main": {
+      "scene": "2d/generated/layout-a/scene.agscene",
+      "behavior": "2d/generated/layout-a/world.at"
+     },
+     "fast": {
+      "scene": "2d/generated/layout-a-fast/scene.agscene",
+      "behavior": "2d/generated/layout-a-fast/world.at"
+     }
+    }
    }
   },
   {
    "id": "g06/layout-b",
-   "project": "layout-b",
-   "scene": "layout-b/scene.agscene",
+   "project": "2d",
+   "scene": "2d/generated/layout-b/scene.agscene",
    "status": "ready",
    "behavior": {
-    "script": "layout-b/main.at",
+    "script": "2d/generated/layout-b/world.at",
     "api": "character"
+   },
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-019.json",
+    "acceptance_receipt": "acceptance-node2d-b.json",
+    "default": "main",
+    "choices": {
+     "main": {
+      "scene": "2d/generated/layout-b/scene.agscene",
+      "behavior": "2d/generated/layout-b/world.at"
+     }
+    }
    }
   }
  ],
- "source_of_truth": "PLAN-877 attachments/877/work/gallery-contract.md"
+ "source_of_truth": "PLAN-008: g06/layout-a and g06/layout-b on the delivered auto-ui/PLAN-019 node2d source-build chain (character-2d); both subentries share ONE 2d/src Player module (walkjump.at) via plain use. Historical layout-a/ and layout-b/ scene+script files stay byte-preserved as history and are no longer live entry sources."
 }

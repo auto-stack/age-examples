@@ -14,8 +14,24 @@
   {
    "id": "g03/2d",
    "project": "g03-2d",
-   "scene": "g03-2d/scene.agscene",
-   "status": "ready"
+   "scene": "g03-2d/generated/main/scene.agscene",
+   "status": "ready",
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-019.json",
+    "acceptance_receipt": "acceptance-node2d.json",
+    "default": "main",
+    "choices": {
+     "main": {
+      "scene": "g03-2d/generated/main/scene.agscene"
+     },
+     "v-parent": {
+      "scene": "g03-2d/generated/v-parent/scene.agscene"
+     },
+     "v-hidden": {
+      "scene": "g03-2d/generated/v-hidden/scene.agscene"
+     }
+    }
+   }
   },
   {
    "id": "g03/3d",
@@ -24,5 +40,5 @@
    "status": "ready"
   }
  ],
- "source_of_truth": "PLAN-877 attachments/877/work/gallery-contract.md"
+ "source_of_truth": "PLAN-008: g03/2d on the delivered auto-ui/PLAN-019 node2d source-build chain (scene-2d, behavior=null); g03/3d keeps the legacy PLAN-877 chain unchanged. Historical g03-2d scene JSON stays byte-preserved as history."
 }
