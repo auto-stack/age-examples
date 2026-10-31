@@ -180,13 +180,15 @@ stage: goal | plan_id: PLAN-008 | plan_revision: r1 | round: 2 | from: review | 
 
 2026-11-01 / stage: merge | plan_id: ag-examples/PLAN-008:r1 | outcome: pass（进行中→archived 前各检查点如下） / worktree: D:/autostack/.wt/ag-008/ag-examples | branch: codex/plan-008-dev | prepared: reviewed基线4eec918（worktree clean，wt-guard clean；SD-01已随实现提交在分支内，无需额外docs-only descendant） | landed: rebase onto master（bookkeeping 1773c67/1470dfd先行）；range-diff 全等证明 a7f0d82=448eac3、4eec918=5e101ca（安全重写）；git merge --ff-only → master tip 5e101ca；落主后smoke发现LF规范化使收据绑定的4个example.json源hash漂移（rebase重写working文件行尾）→worktree全量重跑oracle（40/40逐行相同，仅4个example.json hash重绑）→8a01a34再ff-only落地，master tip=8a01a34834ec07eb3c9d7184775488bc38249059，无merge commit；落主smoke全绿：gallery validate --all PASS 12项/21入口/6锁、test_node_authoring 26 OK、test_gallery 86 OK、test_g11_node2d 18 OK | canonical_verified: docs/specs/auto-graphics/gallery-node2d-basics.md sha256 98d46d6bd915268a73acf4fefcd30b766b2519dc4eed645a38f2e69b37f1ffe7（5130 bytes）@8a01a34；引擎能力边界=auto-ui PLAN-019两Spec（0dc10c47…/f6689bf1…），本仓只沉淀内容消费 | archived: docs/plans/archived/008-autographics-gallery-node2d-first-wave.md status:archived（内链按归档父目录修复） | next: cleaned→收尾
 
+2026-11-01 / stage: merge / plan_id: ag-examples/PLAN-008:r1 / outcome: pass / consolidated: PLAN-008:r1 全检查点实证——prepared=reviewed 4eec918（guard clean）；landed=rebase后 range-diff 全等（a7f0d82=448eac3、4eec918=5e101ca）→ ff-only master；落主后smoke发现LF规范化漂移→worktree全量重跑（40/40 oracle逐行相同，仅4个example.json hash重绑）→8a01a34 ff-only再落地，交付链 448eac3(实现)→5e101ca(F-R1-01修复)→8a01a34(收据重绑)，master tip=8a01a34834ec07eb3c9d7184775488bc38249059，无merge commit；canonical_verified=docs/specs/auto-graphics/gallery-node2d-basics.md sha256 98d46d6bd915268a73acf4fefcd30b766b2519dc4eed645a38f2e69b37f1ffe7@8a01a34（引擎能力边界=auto-ui PLAN-019两Spec 0dc10c47…/f6689bf1…，本仓只沉淀内容消费，不改历史语言仓Spec）；archived=docs/plans/archived/008-…md status:archived（内链按归档父目录修复，提交248018a）；cleaned=fresh wt-guard全4树clean（ag-examples/auto-ui@8209713/auto-lang@98270a4f5/auto-web@f29c7d1）→worktree remove×4+branch -d codex/plan-008-dev（was 8a01a34已landed）+空组rmdir；plan-artifacts/plan-008全删（40465文件约21.6GB，含engine构建target与records）并刷新.retention/policy.json（ag-examples/PLAN-008 cleaned，无具名持有，document路径实证存在）；交付后观察=本仓为内容/示例库，无驻留生产二进制/daemon/web bundle交付面（017/019同例）；019 source-build模式的generator/runner二进制属计划内受控重建，按合同随计划材料消亡，engine-locks/auto-ui-019.json记录其sha/构建方式供本机复建，不冒充历史exe；批量回归due核=本仓无.last-batch-regression.json程序（属auto-lang），008非5倍数，不适用。10/10任务，AC-01..09全部关闭；迁移进度6/21（g11/2d+本波5），净增0。
+
 ## 10. 待澄清事项
 
 | ID | 事项 | owner/关闭动作 |
 |---|---|---|
 | D-01 | 019准确模式、可选world、typed服务、source-build身份及交付 | 上游019 T-02..merge实际冻结；本计划T-01/02只消费实际版本 |
 | D-02 | G06历史OS证据可复用的真实不变性及新源逻辑回放 | T-02逐义务冻结；缺必需证据保持gap，专项真实OS需届时用户授权，不擅自恢复抢焦点 |
-| D-03 | 未迁移G03/G08三维旧runner可用性、历史锁与包烟测闭合 | T-01核实际来源；缺失如实报告，不以本计划自动豁免或冒充原exe |
+| D-03 | 未迁移G03/G08三维旧runner可用性、历史锁与包烟测闭合 | 已核（2026-11-01）：旧exact二进制不在盘，按合同具名gap随包保留内容+历史回执，不冒充、不删除；如需活体三维烟测须用户专项授权复建 |
 | D-04 | AG006并行工具owner与库存可能变化 | T-01/T-04短窗核实际diff、净增0，不接管006或改其未授权AC |
 | D-05 | 独立终审上下文/GPU窗口 | T-06按届时授权交接，缺证据不标reviewed |
 
