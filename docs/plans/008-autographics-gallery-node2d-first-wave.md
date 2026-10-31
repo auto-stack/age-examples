@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-008
-status: drafting
+status: execution_done
 feature_name: AutoGraphics Gallery二维新作者形式首波迁移
 author: [Codex]
 created_at: 2026-10-31
-updated_at: 2026-10-31
+updated_at: 2026-11-01
 plan_revision: 1
-current_step: 0
+current_step: 6
 total_steps: 10
 depends_on: [auto-ui/PLAN-019, ag-examples/PLAN-007]
 supersedes_spec_components: []
@@ -151,12 +151,12 @@ work同树自查→独立上下文final review→merge冻结门，不新建agent
 
 | ID | owner_stage | 依赖 | 操作/产物与验证 | AC | 状态 |
 |---|---|---|---|---|---|
-| T-01 | work | 后续用户启动、019实际交付 | 核source/SDK/工具runner与owner/库存，建唯一ag-008树，固定五入口源/全部变体/36义务 | AC-01 | [ ] |
-| T-02 | work | T-01 | 三类主变体真实消费先证，Plan§9冻结CLI/来源模式/各项映射/OS证据边界/包与保持；不足反馈上游 | AC-01..06 | [ ] |
-| T-03 | work | T-02 go | 编写五入口Auto模块/共享组件/资源与全部变体，固定019工具再生，禁止手写产物 | AC-02/03 | [ ] |
-| T-04 | work | T-03 | 显式子入口source-build/strict来源/Ready/variant/公开launch/catalog/package接入及正反控 | AC-02/05/06 | [ ] |
-| T-05 | work | T-04 | 36义务逐项新链验证与GPU、原额/生命周期/输入边界、旧保持，新回执不复写旧证明 | AC-03/04 | [ ] |
-| T-06 | work | T-05 | 四包A→B主/全部变体、旧3D保持/运行可用性审查、冷再生/坏件恢复/旧工具回归、SD与work移交折入Plan | AC-01..06 | [ ] |
+| T-01 | work | 后续用户启动、019实际交付 | 核source/SDK/工具runner与owner/库存，建唯一ag-008树，固定五入口源/全部变体/36义务 | AC-01 | [x] 2026-11-01：019实际交付核验（archived 10/10；实现8209713非docs源与master逐字节同；两Spec sha 0dc10c47/f6689bf1@c93adb7）；库存12项/21入口快照、AG006仍drafting无活动树；§4九基线指纹逐一相符；建组.wt/ag-008：ag-examples@912bd70分支codex/plan-008-dev + 只读019 consumer auto-ui@8209713 + auto-lang@98270a4f5 + auto-web@f29c7d1（detached，全clean）；受控重建：SDK prepare_sdk --from-snapshot PASS 681文件（engine-root导出）、node2d-lower e5f2ec42（pilot Cargo.lock git-blob 95466ad7=017锁同值）与 runner ea2a6b42（driver Cargo.lock d7738d27=017锁同值），source-build记录D:/autostack/plan-artifacts/plan-008/ag-examples/records/source-build-record.json | AC-01 |
+| T-02 | work | T-01 | 三类主变体真实消费先证，Plan§9冻结CLI/来源模式/各项映射/OS证据边界/包与保持；不足反馈上游 | AC-01..06 | [x] 2026-11-01：三类真实消费先证全绿——13世界（g01×5 scene-2d/g03×3 scene-2d/g06×3 character-2d/g08×2 camera-2d）由固定生成器降低成功；四类公开CLI真跑exit 0且报告绑runner sha；负控：错profile带定位拒绝（scene-2d root must be view-2d only）、篡改world被场景绑定拒绝、再生确定性（两次regen逐字节等且等于提交产物）。合同冻结见§9（CLI/布局/身份/36义务映射/OS证据边界/包决策） | AC-01..06 |
+| T-03 | work | T-02 go | 编写五入口Auto模块/共享组件/资源与全部变体，固定019工具再生，禁止手写产物 | AC-02/03 | [x] 2026-11-01：五入口20个Auto作者模块全部提交（g01-main 7、g03-2d 4、g06共享2d 5——同一walkjump.at Player被两布局经普通use消费、g08 4），几何/颜色/坐标/相机参数=dbb4b75原值；13个generated世界仅由锁定生成器再生（--controls下逐字节等价）；旧scene JSON/脚本字节保留为历史不删 | AC-02/03 |
+| T-04 | work | T-03 | 显式子入口source-build/strict来源/Ready/variant/公开launch/catalog/package接入及正反控 | AC-02/05/06 | [x] 2026-11-01：engine-locks/auto-ui-019.json + 四个example.json显式variants（engine_lock/acceptance_receipt/default/choices）+ tools/gallery_node_authoring.py逐入口注册表（锁pin/choices/embedded api/必需oracle名/receipt名，g06两子入口分收据acceptance-node2d[-b].json）+ gallery.py路由（g11/2d字节冻结构造不动，纯场景choice无behavior、launch按choice选择、包携带019锁/回执/check源/测试）；test_gallery 86全绿（g11回归不受影响） | AC-02/05/06 |
+| T-05 | work | T-04 | 36义务逐项新链验证与GPU、原额/生命周期/输入边界、旧保持，新回执不复写旧证明 | AC-03/04 | [x] 2026-11-01：36义务逐项新链关闭——tools/verify_node2d_basics.py 9组controls全PASS（13世界再生等价/变异敏感/缺模块定位拒绝/错profile拒绝/closure A→B/tamper检出/构建记录绑定/双公开CLI smoke）+ checks/node2d_basics/gallery_runtime.rs 40 oracle全PASS（B01×12经GPU网格类+原布局几何点探针测blend/flip/uncover；B03×6经hierarchy::derive与真跑；B06×10经公开Host输入回放+独立离散f32轨迹oracle含layout-b真掉坑与speed4→5恰30·dt；B08×8经camera_frame/letterbox/capture；V05预算恰30/33rd fault10、20周期生命周期；neg_tampered_world_refused）——五份acceptance-node2d[-b].json落盘，--check-only逐字复验通过；OS探针未启动，D-02边界按§9冻结执行 | AC-03/04 |
+| T-06 | work | T-05 | 四包A→B主/全部变体、旧3D保持/运行可用性审查、冷再生/坏件恢复/旧工具回归、SD与work移交折入Plan | AC-01..06 | [x] 2026-11-01：四包A→B全绿（verify_node2d_basic_packages：manifest逐文件hash无逃逸；A解包validate--all；每入口全部声明变体真实Run绑019 runner；搬B后validate+main Run；closure冷再生逐字节；src/world/锁pin篡改拒→精确还原→复验恢复；019 runner被g03/3d、g08/3d拒）。混合维度诚实：g03/3d与g08/3d内容+历史回执随包保留；旧exact二进制不在盘=D-03具名gap（不冒充、不删除、不以历史passed充本次Run）。tests/test_node_authoring.py 26全绿。SD-01候选docs/specs/auto-graphics/gallery-node2d-basics.md已备 | AC-01..06 |
 | T-07 | review | T-06 | 同树独立final逐36/AC/V/S/SD/遗漏，finding回work，pass列冻结门pending | AC-07 | [ ] |
 | T-08 | merge | T-07 pass | 冻结内容/引擎/身份/输入，定向门或严格复用后合master | AC-08 | [ ] |
 | T-09 | merge | T-08 | 新Spec/来源/迁移计数/归档导航，证据摘要折入Plan，不写外仓Spec/旧账本 | AC-08/09 | [ ] |
@@ -167,6 +167,12 @@ work同树自查→独立上下文final review→merge冻结门，不新建agent
 2026-10-31 / stage: new / plan_id: ag-examples/PLAN-008 / plan_revision: 1 / outcome: blocked（实施硬前置019尚未交付；规划已完成） / next: 019实际交付并获后续启动后work T-01/T-02。本仓独占分配008/下一009；已只读枚举五入口/原变体/36义务和21入口波次。本轮仅计划/设计/导航；无源码/产物/素材、构建/GPU/OS/新agent或实施树，不把旧banner与历史OS绿充作新链证据。
 
 2026-10-31文档预检：0..10节、10任务/9AC/6组V-S/1SD、全部本地Markdown链接、唯一号源、drafting0/10及hard dependency方向通过；五入口确为当前catalog子集，36义务由原12/6/每布局3加4/8逐项展开，未用单banner替验收。临时材料路径及折叠/删除政策符合2026-10-31新规，未创建attachments；git文档diff核验不构成代码/性能/GPU测试或独立复审。
+
+2026-11-01 / stage: work（T-02合同冻结） / plan_id: ag-examples/PLAN-008 / plan_revision: r1 / outcome: pass / 冻结内容如下——(1) CLI：node2d-lower --profile scene-2d|character-2d|camera-2d --entry <project>/src/<entry>.at --out <project>/generated/<variant>（scene-2d无world.at；scene/6+identity.json+closure/）；(2) 布局：g01-main/src、g03-2d/src各自扁平；g06与g08各用唯一共享2d/src项目（g06两布局入口共用同一walkjump.at Player文件——真共享非拷贝，resources.at同文件）；(3) 身份：场景behavior.source绑生成world sha256/bytes；identity.json重复之并带closure清单与roles具名映射；launch按需物化scripts/<sha>.at；旧锁/root 875/002/017与旧回执不动，迁移入口显式选auto-ui-019.json source-build模式（generator/runner二进制sha+workspace Cargo.lock+rustc记录于source-build record；无fallback不冒充旧exe）；(4) 36义务映射：B01-01..12→g01/main回执（GPU网格类+原布局几何点探针：pure-red(-30,10)/pure-blue(8,-8)/overlap六点，映射px=400+wx,py=190-wy实测校准）；B03-01..06→g03/2d；B06-01..06→两布局各3（阶段序列+事件集），B06-07..10+V05→layout-a回执；B08-01..08→g08/2d；oracle名=义务ID；(5) OS证据边界（D-02）：历史--character-check OS探针回执只绑旧字节，本轮不启动任何抢焦点探针；新链以公开Host输入回放关闭同一义务（started/input-right-held/moved-right/jumped/apex-bounded/input-cleared/stopped/completed），并有比旧浅探针更深的独立数值oracle；如未来需真实OS硬件路由证据须专项用户授权；(6) 包与保持：四包按gallery package（019锁+全部回执+check源+测试+过滤catalog）；g03/3d、g08/3d内容与历史回执保留，旧runner缺失=D-03具名gap。
+
+2026-11-01 / stage: work | plan_id: ag-examples/PLAN-008 | plan_revision: r1 | outcome: pass (T-01..T-06 全work任务完成，execution_ready) | worktree_path: D:/autostack/.wt/ag-008/ag-examples | branch: codex/plan-008-dev | base_commit: 912bd706f4fe8e53a9f49950d6c138fb7d1c6187 | code_commit: a7f0d829bf4b0c0be525c17a0a8da9b60abc3fe1 | dependency_revisions: auto-ui 8209713（019实现，detached只读）+ auto-lang 98270a4f5 + auto-web f29c7d1（detached只读，全clean）；SDK 7b987ca8/681（engine-root导出from-snapshot PASS） | task_ids: T-01,T-02,T-03,T-04,T-05,T-06 | evidence: 五入口20模块+13再生世界（commit a7f0d82）；verify_node2d_basics 9 controls+40 oracles全PASS、5收据+--check-only复验；verify_node2d_basic_packages四包全PASS（D-03两gap具名）；gallery validate --all PASS 12/21/6锁；test_node_authoring 26 + test_gallery 86 + test_g11_node2d 18 全绿；source-build record与raw材料D:/autostack/plan-artifacts/plan-008/ag-examples/（merge收尾删除） | blockers: 无（D-03 gap按合同具名保留，不阻交付） | next_responsible_role: review（T-07独立final逐36义务/AC/V/S/SD）。授权沿/goal整链授权。
+
+stage: goal | plan_id: PLAN-008 | plan_revision: r1 | round: 1 | from: drafting | to: work | status: execution_done | outcome: pass | worktree: D:/autostack/.wt/ag-008/ag-examples | commit: a7f0d829bf4b0c0be525c17a0a8da9b60abc3fe1 | next: review
 
 ## 10. 待澄清事项
 
