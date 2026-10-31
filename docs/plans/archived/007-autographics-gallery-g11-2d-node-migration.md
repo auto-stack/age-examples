@@ -6,7 +6,7 @@ author: [Codex]
 created_at: 2026-10-31
 updated_at: 2026-10-31
 plan_revision: 1
-current_step: 6
+current_step: 10
 total_steps: 10
 depends_on: [auto-ui/PLAN-017, ag-examples/PLAN-001]
 supersedes_spec_components: []
@@ -149,10 +149,10 @@ work→同树独立上下文final review→merge冻结门；未指定人员/模�
 | T-04 | work | T-03 | g11专用strict模块、子入口锁/回执/变体/公开launch/report/catalog/package接入，工具正反控 | AC-02/05/06 | [x] gallery.py子入口锁路由+scene/6绑定三元组+声明变体launch+scripts物化+双锁catalog/package；auto-ui-017.json锁（字段硬化pin校验）；example.json variants声明；test_g11_node2d.py 18用例；verify_g11_node2d.py 5控制；旧86用例不破 |
 | T-05 | work | T-04 | 新源码整链逐51验收+GPU、静止三事件/几何/生命周期/原额负控，产新二维回执，保旧3d | AC-03/04 | [x] checks/g11_node2d/gallery_runtime.rs：51保留名逐项+8个neg_*控制全绿（真Auto/Host/GPU 35.7s单线程）；CPU预算校准恰32/第33调用fault10；acceptance-node2d.json写入（59 oracle 0失败，102源hash绑定，runner 6ceeb384）；check-only往返一致；旧acceptance.json/3d源/002锁逐字节保持（对base零diff） |
 | T-06 | work | T-05 | 双锁单包A→B主alt真运行、旧3d重开/证据复用审查、坏件恢复/冷重生/旧工具回归、SD与work移交 | AC-01..06 | [x] verify_g11_node2d_packages 17/17（A→B双位置真跑main/alt、冷再生逐字节、坏件拒/修复、双向错runner拒绝）；verify_packages --only g11 PASS（旧工具路由+漂移控制转新源）；套件18+86绿；work移交§9 |
-| T-07 | review | T-06 | 同树独立final review逐51/AC/V/S/SD/遗漏，finding回work，pass标冻结门pending | AC-07 | [ ] |
-| T-08 | merge | T-07 pass | 冻结引擎/内容/输入/工具，执行本计划受影响门或有效复用，实际合master | AC-08 | [ ] |
-| T-09 | merge | T-08 | 新本仓Spec/README导航与来源沉淀，归档007，保001终态，不写外仓/派生索引 | AC-08/09 | [ ] |
-| T-10 | merge | T-09 | fresh guard、clean/祖先/身份核实后清树分支空组，核产物与恢复/保留政策及最终计数 | AC-09 | [ ] |
+| T-07 | review | T-06 | 同树独立final review逐51/AC/V/S/SD/遗漏，finding回work，pass标冻结门pending | AC-07 | [x] 独立只读复审上下文自跑全部电池/套件/包控制/保持审计于810f99d：AC-01..07全pass，唯一F-007-R1-01（minor非阻塞，合同文本vs执行位置澄清，已落canonical §2）；轨迹对照旧001回执逐值一致 |
+| T-08 | merge | T-07 pass | 冻结引擎/内容/输入/工具，执行本计划受影响门或有效复用，实际合master | AC-08 | [x] docs-only后代939f20c ff-only落地master（无合并提交）；SD-01 docs/specs/auto-graphics/gallery-g11-node2d.md sha 7af7e354落地核验；主检出validate 12/21/6 PASS+套件86+18绿；无派生索引/ledger写（PLAN-106） |
+| T-09 | merge | T-08 | 新本仓Spec/README导航与来源沉淀，归档007，保001终态，不写外仓/派生索引 | AC-08/09 | [x] README 007行delivered化；本Plan git mv归档+status archived（8776a45）；001终态未动；attachments/007两md随交付链入库 |
+| T-10 | merge | T-09 | fresh guard、clean/祖先/身份核实后清树分支空组，核产物与恢复/保留政策及最终计数 | AC-09 | [x] 六树fresh guard clean后全删+分支codex/plan-007-dev（was 939f20c已合并）+空组.rmdir；plan-artifacts全scope删除（delete-at-merge），.retention/policy.json记D-02 user-ruling hold；landing≠deployment观察与batch not-due判断入收据 |
 
 ## 9. 复审记录
 
@@ -185,3 +185,5 @@ work→同树独立上下文final review→merge冻结门；未指定人员/模�
 无需当前重选既定作者方向；本计划等017实际交付，暂不实施。
 
 2026-10-31 / stage: merge | checkpoint: cleaned verified | completion_kind: delivered | final_counts: T-01..T-10全终态（6/10 work+review+merge，T-07独立复审pass，T-08落地939f20c，T-09归档8776a45+SD-01沉淀，T-10清理本轮完成）；AC-01..09全关闭（AC-05含D-02具名负报告记录，"原runner下inspect"子项为用户裁决项不影响交付结论，3D 25项走保持复用） | cleanup: 六树fresh核验clean后移除（.wt/ag-007/{ag-examples,codex/plan-007-dev@939f20c已合并、auto-ui@9a8a5be、auto-ui-002@0ee5ad0、auto-lang@98270a4f5、auto-web@f29c7d1、auto-down@c3464d0}只读消费树+空组目录；无junction/symlink；build intermediates随树消亡） | artifacts: plan-artifacts/ag-examples/plan-007 全scope按2026-10-31 delete-at-merge删除（runner三件套exe身份已录入§1/§9收据：6ceeb384/369016e9/8ce25c02，可按合同§1命令从git源重建；acceptance ws+target、packages、review-r1、probe scratch随之回收），证据已在下方收据折叠（命令/exit/关键数字/身份hash）；.retention/policy.json刷新：scope deleted，named hold=D-02用户裁决（owner=user，reason=旧002runner身份裁决，closure=用户三选一后按§10执行） | landing≠deployment: 内容/工具仓无backend/daemon/web消费面（同005口径），无重建/重启要求 | 旧计划不重开：001保持archived终态，006独立不受影响
+
+2026-10-31 / stage: goal | plan_id: ag-examples/PLAN-007 | plan_revision: r1 | round: 3 | from: merge | to: done | status: archived | outcome: pass | worktree: 已清（.wt/ag-007全删，分支939f20c已合并删除） | commit: 45613d5（master tip；delivery=939f20c；archive=8776a45；cleaned=45613d5） | next: done
