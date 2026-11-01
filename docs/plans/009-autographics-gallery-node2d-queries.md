@@ -6,7 +6,7 @@ author: [Codex]
 created_at: 2026-11-01
 updated_at: 2026-11-01
 plan_revision: 1
-current_step: 4
+current_step: 6
 total_steps: 10
 depends_on: [auto-ui/PLAN-021, ag-examples/PLAN-008]
 supersedes_spec_components: []
@@ -141,8 +141,8 @@ work自查→同树独立上下文final review→merge冻结门，本轮不创�
 | T-02 | work | T-01 | 最多两接法segment/sweep/changed完整先证、冻结Q映射/CLI/计量/包 | AC-01..06 | [x] |
 | T-03 | work | T-02 go | 原2d三变体迁普通模块/Node局部状态/资源，生成物再生，V-02/03 | AC-02/03 | [ ] |
 | T-04 | work | T-03 | 固定021锁/显式三变体、strict registry/Ready/启动/包及旧3D保持 | AC-02/06 | [ ] |
-| T-05 | work | T-04 | Q01..11真实Auto/独立数值/GPU、原预算/寿命/负控，V-02..04 | AC-03/04 | [ ] |
-| T-06 | work | T-05 | 混合包A→B/保存重开/冷再生/修复/定向兼容、SD移交折Plan | AC-01..06 | [ ] |
+| T-05 | work | T-04 | Q01..11真实Auto/独立数值/GPU、原预算/寿命/负控，V-02..04 | AC-03/04 | [x] |
+| T-06 | work | T-05 | 混合包A→B/保存重开/冷再生/修复/定向兼容、SD移交折Plan | AC-01..06 | [x] |
 | T-07 | review | T-06 | 同树独立final逐项复审，finding回work，pass标merge门pending | AC-07 | [ ] |
 | T-08 | merge | T-07 pass | 冻结最终提交/输入、定向门/有据复用后实际合master | AC-08 | [ ] |
 | T-09 | merge | T-08 | 本仓SD/来源/归档导航、九义务摘要与真实迁移计数，不写派生JSON | AC-08/09 | [ ] |
@@ -161,6 +161,8 @@ work自查→同树独立上下文final review→merge冻结门，本轮不创�
 2026-11-01 / stage: work / plan_id: ag-examples/PLAN-009 / plan_revision: 1 / round: 3 / outcome: pass（T-03完成，3/10） / worktree: D:/autostack/.wt/ag-009/ag-examples / branch: codex/plan-009-dev / base_commit: 1a538b6 / code_commit: 1aa13c3 / dependency_revisions: auto-ui@1bec52f / task_ids: T-03 / evidence: ①src/11个普通use模块（segment/sweep/segment-changed三根+spectator/runner/target/marker/door/point_marker/far/resources组件）落仓，legacy v3/v4文件（segment.at/sweep.at/variants/segment-changed.at/scene.agscene）移除（原raw SHA已冻结于§4，git历史可溯）；②generated/{segment,sweep,segment-changed}/{world.at,scene.agscene,identity.json,closure/9}由固定生成器a6c104d7从仓内src再生，与探针产品byte-identical（diff -r全零，world sha 5783bee9/fe4a4cc2/48c8ba5e）；③56-oracle oracle harness对仓内generated复跑全绿（receipt-repo.json rc=0）；④g05-3d/root锁/其它入口零触碰（git diff仅g05-2d路径）；行尾=LF（autocrlf=input下工作字节=blob字节，收据绑定稳定） / next_responsible_role: work（T-04接线）
 
 2026-11-01 / stage: work / plan_id: ag-examples/PLAN-009 / plan_revision: 1 / round: 4 / outcome: pass（T-04完成，4/10） / worktree: D:/autostack/.wt/ag-009/ag-examples / branch: codex/plan-009-dev / base_commit: 1a538b6 / code_commit: 5491b2e / dependency_revisions: auto-ui@1bec52f / task_ids: T-04 / evidence: ①engine-locks/auto-ui-021.json source-build锁（consumer 1bec52f=021交付ff-only tip、sdk_pin 7b987ca8/681文件=sdk/frozen受检版本化快照并记录历史commit对象不可达、workspace blob锁e8ff25eb/d7738d27/bc7287b5、generator a6c104d7/16220160B queries-2d、runner fefbd349/91127808B、语言依赖auto-lang@b1a4871aa/auto-web@ec9c4ba、identity.authoring_spec=node2d-queries.md sha 0d930490）；②example.json g05/2d=显式三变体variants（segment默认+sweep+segment-changed，各scene+world对，engine_lock=auto-ui-021.json，acceptance_receipt=acceptance-node2d.json，api=objects2d）；③gallery_node_authoring.py注册表新g05/2d条目（39个required oracle名唯一、覆盖Q01..Q11+BUDGET、validate_lock消息泛化）；④g05-2d/README-node2d.md（布局/展示语义legacy parity/操作命令）；⑤gallery.py打包扩展=021锁包携带checks/node2d_queries+test_node_queries.py+verify_node2d_queries.py（仅当021锁在包内，008-era包清单不变）；⑥tests/test_node_queries.py 15用例OK（注册表pin/声明变体对真树validate通过/绑定三元组/角色映射+1/closure=src字节/declared_sources全盖/收据严格性五负控/篡改检测）；⑦gallery validate --all=仅剩acceptance-node2d.json未落（T-05产物，预期中间态）；旧3D/root锁/其它入口零触碰 / next_responsible_role: work（T-05全量验收）
+
+2026-11-01 / stage: work / plan_id: ag-examples/PLAN-009 / plan_revision: 1 / round: 5 / outcome: pass（T-05+T-06完成，6/10，work全项完成→execution_done） / worktree: D:/autostack/.wt/ag-009/ag-examples / branch: codex/plan-009-dev / base_commit: 1a538b6 / code_commit: a0beb8d（T-05验收）+T-06提交 / dependency_revisions: auto-ui@1bec52f / task_ids: T-05, T-06 / evidence: ①T-05=tools/verify_node2d_queries.py全绿（--controls 5控制组+39/39 oracle+49源绑定，receipt=previews/g05-queries/acceptance-node2d.json，--check-only逐字节可复现；控制组=3变体再生byte-identical/mutation移动world+scene/缺模块定位拒绝无半写/仅闭包A→B冷再生/篡改检测+generator id绑定）；②三公共变体真launch（公共CLI --open --behavior --behavior-api objects2d + scripts/<sha>.at物化，021 runner fefbd349）：segment/sweep/segment-changed frames=30 error=null rc=0×3；③gallery validate --all PASS 12逻辑项/21入口/6锁；④测试面=新test_node_queries.py 15 OK+存量test_gallery 86 OK(1 skip)+test_node_authoring 26 OK（36义务不变式按019条目scope保持意图，009条目不稀释）+test_g11_node2d 18 OK；⑤T-06=verify_packages --only g05全绿21项PASS（93文件ZIP+manifest 92 hash、混合链文件在包、A/B双位置validate+6次真launch、3变体closure冷再生逐字节、4件坏件拒绝→精确恢复、双向错引擎拒绝、legacy g05-3d源/scene/GLB/root锁/历史回执指纹逐字节=repo）；⑥SD-01候选=docs/specs/auto-graphics/gallery-node2d-queries.md（worktree内prepared，merge落位）；⑦行尾治理=工具/回执写LF字节，规避008收据重绑教训；⑧D-03处置=旧3D fingerprint-only、gap保持具名不豁免 / AC核对=AC-01✓AC-02✓AC-03✓AC-04✓AC-05✓AC-06✓ / next_responsible_role: review（T-07同树独立final复审）
 
 ## 10. 待澄清事项
 
