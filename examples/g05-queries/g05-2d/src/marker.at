@@ -1,0 +1,14 @@
+// Original scene object 3 "hit marker": quad 4x4 at (-100,50), rgba
+// (1.0,1.0,0.1,1.0), visible. Display formulas move it per hit/node/t.
+use resources: g05_marker
+
+node Marker {
+    view-2d {
+        shape2d body {
+            kind: quad
+            size: (4.0, 4.0)
+            position: (-100.0, 50.0)
+            material: resources.g05_marker
+        }
+    }
+}

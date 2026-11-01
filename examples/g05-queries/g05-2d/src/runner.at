@@ -1,0 +1,14 @@
+// Original scene object 1 "actor circle": circle 10x10 at (-40,0), rgba
+// (0.9,0.3,0.2,1.0), visible. Moved by input in the root Life.Tick handler.
+use resources: g05_actor
+
+node Runner {
+    view-2d {
+        shape2d body {
+            kind: circle
+            size: (10.0, 10.0)
+            position: (-40.0, 0.0)
+            material: resources.g05_actor
+        }
+    }
+}

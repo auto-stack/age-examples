@@ -1,0 +1,40 @@
+{
+ "generator": "autographics-node2d-pilot plan021 queries-2d",
+ "api": "autographics.objects2d/1",
+ "user_source_sha256": "fe4a4cc2caed1599a83ead10d6028039f1d7938a2659e2e7c5f745ab5649be9b",
+ "user_source_bytes": 2098,
+  "module:door": "9d17f8f2b5882ddfadcb4b8bb9536fd46da72d21ab545599be3908cfa047ab46",
+  "module:far": "f854f56b726a98d10f65bc6db167e5da7b2cd9f730a777109b40526e25d7c4ce",
+  "module:marker": "77127ddfb2cde191c5736a1085980fc34f2c7e162473cf3b373c5ed7d5d2a117",
+  "module:point_marker": "fcbb0b36b7e757903f8b427fba85470a999dbd88dcfafbc7f544f25352ad1da6",
+  "module:resources": "07e950247b1803b2f117b19b7af7c931b1bdfbbbe5a1129de5a3fe58e80c3e89",
+  "module:runner": "768c6259f6aa922e0b22bba590cdfd8dc5f09a3985d072fea9b6feea6c000102",
+  "module:spectator": "a3a74cf7e89770d5db18c1efec1d80c4cadc681e8b64b112196f8da36e919630",
+  "module:sweep": "b4554cd55c5b092a6d89881117606a8a92a49001f571f4825eae038d3403b348",
+  "module:target": "28cae0e4ac0959e216f932c073048b9505fb2d85b9f7be4d04b9934be8f3d4db",
+ "closure": [
+  {"name": "door", "sha256": "9d17f8f2b5882ddfadcb4b8bb9536fd46da72d21ab545599be3908cfa047ab46", "bytes": 394},
+  {"name": "far", "sha256": "f854f56b726a98d10f65bc6db167e5da7b2cd9f730a777109b40526e25d7c4ce", "bytes": 432},
+  {"name": "marker", "sha256": "77127ddfb2cde191c5736a1085980fc34f2c7e162473cf3b373c5ed7d5d2a117", "bytes": 369},
+  {"name": "point_marker", "sha256": "fcbb0b36b7e757903f8b427fba85470a999dbd88dcfafbc7f544f25352ad1da6", "bytes": 445},
+  {"name": "resources", "sha256": "07e950247b1803b2f117b19b7af7c931b1bdfbbbe5a1129de5a3fe58e80c3e89", "bytes": 679},
+  {"name": "runner", "sha256": "768c6259f6aa922e0b22bba590cdfd8dc5f09a3985d072fea9b6feea6c000102", "bytes": 378},
+  {"name": "spectator", "sha256": "a3a74cf7e89770d5db18c1efec1d80c4cadc681e8b64b112196f8da36e919630", "bytes": 460},
+  {"name": "sweep", "sha256": "b4554cd55c5b092a6d89881117606a8a92a49001f571f4825eae038d3403b348", "bytes": 2625},
+  {"name": "target", "sha256": "28cae0e4ac0959e216f932c073048b9505fb2d85b9f7be4d04b9934be8f3d4db", "bytes": 437}
+ ],
+ "roles": {
+ "character": 1,
+ "character_name": "spectator.body",
+ "solids": [],
+ "camera": 1,
+ "scene_objects": {"spectator.body": 1, "runner.body": 2, "target.body": 3, "marker.body": 4, "door.body": 5, "point_marker.body": 6, "far.body": 7}
+},
+ "provenance": {
+  "product": "sweep",
+  "consumer": "unrecorded (this out dir has no registered flow consumer)",
+  "consumption": "include_str! frozen scene.agscene + world.at; the harness writes world.at to scripts/<sha>.at where <sha> = scene.behavior.source.sha256",
+  "load_verification": "the load path hash-verifies the behavior source closure against the scene-bound sha and rejects a damaged world copy at load (observed: 'behavior source closure identity: <scripts/<sha>.at>')",
+  "world_sha256": "fe4a4cc2caed1599a83ead10d6028039f1d7938a2659e2e7c5f745ab5649be9b"
+ }
+}

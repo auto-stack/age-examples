@@ -1,0 +1,16 @@
+// Original scene object 5 "point marker": quad 4x4 at (-45,-5), rgba
+// (0.2,0.8,1.0,1.0), visible=false in the scene. Displays the hit point and
+// normal through the original formulas.
+use resources: g05_point
+
+node PointMarker {
+    view-2d {
+        shape2d body {
+            kind: quad
+            size: (4.0, 4.0)
+            position: (-45.0, -5.0)
+            material: resources.g05_point
+            visible: false
+        }
+    }
+}

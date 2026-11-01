@@ -1,0 +1,86 @@
+// PLAN-009 g05/2d sweep variant: the original g05-2d/sweep.at (v4,
+// ed2d9fbb...) migrated to the fixed auto-ui PLAN-021 queries-2d authoring
+// form. Original request shape preserved (speed 100, no dt on the requested
+// displacement, clearance 0.02, explicit Auto stop-distance/sign handling,
+// overlap stop, zero-request keeps the legacy marker-update gate, origin
+// snapshot re-read invariance after the actor write).
+use resources: g05_actor, g05_target, g05_marker, g05_door, g05_point, g05_far, g05_char
+use spectator: Spectator
+use runner: Runner
+use target: Target
+use marker: Marker
+use door: Door
+use point_marker: PointMarker
+use far: FarTarget
+
+node SweepLab {
+    model {
+        var speed = 100.0
+        var clearance = 0.02
+    }
+    view-2d {
+        Spectator spectator {
+        }
+        Runner runner {
+        }
+        Target target {
+        }
+        Marker marker {
+        }
+        Door door {
+        }
+        PointMarker point_marker {
+        }
+        FarTarget far {
+        }
+        camera2d cam {
+            target: refs.spectator.actor
+            bounds: (-400.0, -190.0, 400.0, 190.0)
+            view_size: (800.0, 380.0)
+        }
+    }
+    on {
+        Life.Tick(dt) -> {
+            var dx = 0.0
+            if input.space() == 2 {
+                dx = input.x() * .speed
+            }
+            let q = query2d.sweep(refs.runner, 1, dx, 0.0)
+            let hit = q.hit()
+            let node = q.node()
+            let t = q.t()
+            let px = q.origin(0)
+            let nx = q.normal(0)
+            let overlap = q.start_overlap()
+            var move = dx
+            if hit == 1 {
+                move = 0.0
+                if overlap == 0 {
+                    var distance = dx
+                    if distance < 0.0 {
+                        distance = 0.0 - distance
+                    }
+                    distance = distance * t - .clearance
+                    if distance > 0.0 {
+                        move = distance
+                        if dx < 0.0 {
+                            move = 0.0 - distance
+                        }
+                    }
+                }
+            }
+            refs.runner.shift(move, 0.0)
+            let px2 = q.origin(0)
+            var snapshot_ok = 1
+            if px2 != px {
+                snapshot_ok = 0
+            }
+            if dx != 0.0 {
+                refs.marker.place(-100.0 + node * 5.0, 50.0 + t * 10.0)
+                refs.point_marker.place(-150.0 + px, 100.0 + nx * 5.0)
+                refs.marker.show(snapshot_ok)
+                refs.door.show(hit)
+            }
+        }
+    }
+}

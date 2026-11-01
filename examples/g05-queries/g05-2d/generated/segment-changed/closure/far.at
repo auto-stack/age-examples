@@ -1,0 +1,15 @@
+// Original scene object 6 "Far target": quad 10x10 at (50,0), rgba
+// (0.1,0.3,0.5,0.3), visible. Second query candidate (legacy ordinal 5,
+// migrated ordinal 6 through the documented character-row shift).
+use resources: g05_far
+
+node FarTarget {
+    view-2d {
+        shape2d body {
+            kind: quad
+            size: (10.0, 10.0)
+            position: (50.0, 0.0)
+            material: resources.g05_far
+        }
+    }
+}

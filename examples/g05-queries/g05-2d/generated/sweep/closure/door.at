@@ -1,0 +1,15 @@
+// Original scene object 4 "hit door": quad 10x10 at (100,80), rgba
+// (0.1,0.9,0.2,1.0), visible=false in the scene; shown while a query hits.
+use resources: g05_door
+
+node Door {
+    view-2d {
+        shape2d body {
+            kind: quad
+            size: (10.0, 10.0)
+            position: (100.0, 80.0)
+            material: resources.g05_door
+            visible: false
+        }
+    }
+}

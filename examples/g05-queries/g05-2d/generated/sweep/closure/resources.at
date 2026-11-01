@@ -1,0 +1,11 @@
+// PLAN-009 g05/2d migrated resources: the original g05-2d scene colors and
+// per-object sizes (scene.agscene snapshot, PLAN-006 T-01 frozen hashes).
+// Original objects: actor circle 10x10, AABB target circle 40x40, hit marker
+// quad 4x4, hit door quad 10x10, point marker quad 4x4, Far target quad 10x10.
+let g05_actor = material2d.color(0.9, 0.3, 0.2, 1.0)
+let g05_target = material2d.color(0.9, 0.5, 0.2, 1.0)
+let g05_marker = material2d.color(1.0, 1.0, 0.1, 1.0)
+let g05_door = material2d.color(0.1, 0.9, 0.2, 1.0)
+let g05_point = material2d.color(0.2, 0.8, 1.0, 1.0)
+let g05_far = material2d.color(0.1, 0.3, 0.5, 0.3)
+let g05_char = material2d.color(0.5, 0.5, 0.55, 1.0)

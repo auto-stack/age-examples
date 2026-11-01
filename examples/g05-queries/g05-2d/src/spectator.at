@@ -1,0 +1,14 @@
+// PLAN-009 g05/2d camera anchor: the components contract requires exactly one
+// character2d (one-per-Run) and one camera2d targeting refs.<char>.actor.
+// Parked far outside the original corridor so it is never a query candidate
+// and never rendered inside the frozen view.
+use resources: g05_char
+
+node Spectator {
+    view-2d {
+        character2d body {
+            position: (-1000.0, -1000.0)
+            material: resources.g05_char
+        }
+    }
+}
