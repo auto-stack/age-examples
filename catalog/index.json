@@ -1,6 +1,6 @@
 {
  "schema": "ag-examples.catalog/1",
- "title": "AutoGraphics Gallery \u2014 12 items/21 entries; G12 audio ready, HUD pending",
+ "title": "AutoGraphics Gallery — 12 items/22 entries; G12 audio migrated + HUD ready",
  "engine_lock": "engine-lock.json",
  "categories": {
   "public-auto": "Public Auto/scene capability demos",
@@ -216,5 +216,5 @@
    "dimension": "2d"
   }
  ],
- "platform_note": "Verified windows-native-x64; 12 logical IDs / 21 subentries. G12b HUD/full Gallery/AG pending."
+ "platform_note": "Verified windows-native-x64; 12 logical IDs / 22 subentries. G12b delivered on the PLAN-023 engine (audio migrated 7/21 legacy, hud new); full Gallery milestones remain per their own plans."
 }
