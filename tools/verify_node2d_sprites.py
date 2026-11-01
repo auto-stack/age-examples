@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import shutil
@@ -56,6 +57,15 @@ from pathlib import Path
 
 ORACLE_SOURCE = Path(__file__).resolve().parent.parent / "checks" / "node2d_sprites" / "gallery_runtime.rs"
 FIXTURES_SOURCE = Path(__file__).resolve().parent.parent / "checks" / "node2d_sprites" / "fixtures"
+
+_spec = importlib.util.spec_from_file_location(
+    "gallery_node_authoring", Path(__file__).resolve().parent / "gallery_node_authoring.py")
+node_authoring_registry = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(node_authoring_registry)
+
+
+def node_authoring_receipt_name(sid: str) -> str:
+    return node_authoring_registry.receipt_name(sid)
 
 # slug -> (subentry id, project dir, declared worlds)
 ENTRIES: dict[str, dict] = {
@@ -175,8 +185,8 @@ def bound_source_set(examples_root: Path) -> dict[str, str]:
     for slug, spec in ENTRIES.items():
         project = examples_root / "examples" / "g09-sprites-and-frames" / spec["project"]
         out[f"examples/g09-sprites-and-frames/{spec['project']}/README-node2d.md"] = ""
-        for base, recursive in ((project / "src", False), (project / "generated", True)):
-            for p in sorted(base.rglob("*") if recursive else base.glob("*")):
+        for base in (project / "src", project / "generated"):
+            for p in sorted(base.rglob("*")):
                 if p.is_file() and "scripts" not in p.relative_to(examples_root).parts \
                         and "__pycache__" not in p.parts:
                     out[p.relative_to(examples_root).as_posix()] = ""
@@ -504,8 +514,9 @@ def main() -> int:
     by_sub: dict[str, list] = {}
     for o in oracles:
         by_sub.setdefault(o["subentry"], []).append(o)
-    acc_path = examples_root / "previews" / "g09-sprites-and-frames" / "acceptance-node2d-sprites.json"
-    subs: dict[str, dict] = {}
+    # one receipt file per subentry (the g11 strictness shape: each node2d
+    # acceptance file records exactly its own subentry)
+    written = []
     for slug in requested:
         sid = ENTRIES[slug]["sub"]
         rows = by_sub.get(sid, [])
@@ -517,38 +528,41 @@ def main() -> int:
         if missing:
             print(f"{sid}: required oracle names missing: {missing}", file=sys.stderr)
             return 1
-        subs[sid] = {"passed": all(o["passed"] for o in rows),
-                     "oracles": [{"name": o["name"], "passed": o["passed"],
-                                  "detail": o["detail"][:300]} for o in rows],
-                     "sources": sources_map}
-    if args.check_only:
-        if not acc_path.is_file():
-            print(f"shipped acceptance missing: {acc_path}", file=sys.stderr)
-            return 1
-        acc = json.loads(acc_path.read_text(encoding="utf-8"))
-        if acc.get("engine_runner_sha256") != args.runner_sha:
-            print("shipped acceptance runner != --runner-sha", file=sys.stderr)
-            return 1
-        for sid in subs:
+        acc_path = examples_root / "previews" / "g09-sprites-and-frames" / \
+            node_authoring_receipt_name(sid)
+        record = {"passed": all(o["passed"] for o in rows),
+                  "oracles": [{"name": o["name"], "passed": o["passed"],
+                               "detail": o["detail"][:300]} for o in rows],
+                  "sources": sources_map}
+        if args.check_only:
+            if not acc_path.is_file():
+                print(f"shipped acceptance missing: {acc_path}", file=sys.stderr)
+                return 1
+            acc = json.loads(acc_path.read_text(encoding="utf-8"))
+            if acc.get("engine_runner_sha256") != args.runner_sha:
+                print(f"{sid}: shipped acceptance runner != --runner-sha", file=sys.stderr)
+                return 1
             shipped = acc["subentries"].get(sid)
             if not shipped or shipped.get("passed") is not True:
                 print(f"{sid} shipped acceptance missing", file=sys.stderr)
                 return 1
-            if [o["name"] for o in subs[sid]["oracles"]] != \
+            if [o["name"] for o in record["oracles"]] != \
                     [o["name"] for o in shipped.get("oracles", [])]:
                 print(f"{sid}: oracle name set/order drifted", file=sys.stderr)
                 return 1
-            if shipped.get("sources") != subs[sid]["sources"]:
+            if shipped.get("sources") != sources_map:
                 print(f"{sid}: shipped source binding drift", file=sys.stderr)
                 return 1
-        print("check-only: shipped acceptance matches a fresh receipt")
-        return 0
-    acc_path.parent.mkdir(parents=True, exist_ok=True)
-    acc = {"schema": "ag-examples.acceptance/1",
-           "engine_runner_sha256": args.runner_sha,
-           "subentries": subs}
-    acc_path.write_text(json.dumps(acc, indent=1) + "\n", encoding="utf-8")
-    print(f"acceptance written: {acc_path}")
+            print(f"check-only: {sid} shipped acceptance matches a fresh receipt")
+            continue
+        acc_path.parent.mkdir(parents=True, exist_ok=True)
+        acc = {"schema": "ag-examples.acceptance/1",
+               "engine_runner_sha256": args.runner_sha,
+               "subentries": {sid: record}}
+        acc_path.write_text(json.dumps(acc, indent=1) + "\n", encoding="utf-8")
+        written.append(str(acc_path))
+    for w in written:
+        print(f"acceptance written: {w}")
     return 0
 
 

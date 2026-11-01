@@ -613,6 +613,12 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
     license_sources: dict[str, str] = {}
     used_license_sources: set[str] = set()
     if is_g09:
+        # PLAN-010: both g09 entries migrated in place to the delivered
+        # auto-ui/PLAN-022 sprites-2d chain (two subentries, each with the
+        # explicit main/alt declared variants carrying their own 022 lock;
+        # the example-level lock stays the historical 004 consumer exactly
+        # like the g12 pattern); the historical root scene+script files, the
+        # 004 lock and the 002-era receipt stay byte-preserved as history.
         if ex.get("slug") != "g09-sprites-and-frames" or ex.get("engine", {}).get("lock") != G09_LOCK:
             raise GalleryError("g09: slug or selected engine lock drifted")
         if ex.get("capabilities") != ["C09"] or ex.get("category") != "public-auto":
@@ -709,20 +715,42 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
         if not is_regular_beneath(scene, example_dir):
             raise GalleryError(f"{sub['id']}: scene missing or not regular: {sub['scene']}")
         if is_g09:
+            # PLAN-010: both subentries declare their migrated generated-main
+            # defaults; the historical root scene+scripts stay byte-preserved
+            # and the canonical PNG assets stay byte-identical to the
+            # licenses/ originals.
             required = {
-                "g09/atlas": ("atlas", "atlas/scene.agscene", "atlas/main.at"),
-                "g09/character": ("character", "character/scene.agscene", "character/main.at"),
+                "g09/atlas": ("atlas", "atlas/generated/main/scene.agscene",
+                              "atlas/generated/main/world.at",
+                              "95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1"),
+                "g09/character": ("character", "character/generated/main/scene.agscene",
+                                  "character/generated/main/world.at",
+                                  "8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df"),
             }
             want = required.get(sub["id"])
             if want is None or (sub["project"], sub["scene"]) != want[:2]:
                 raise GalleryError(f"g09: subentry declaration drifted for {sub['id']}")
             if sub.get("behavior") != {"script": want[2], "api": "sprites2d"}:
                 raise GalleryError(f"{sub['id']}: public behavior must select sprites2d")
-            project_root = project.resolve()
-            if not is_regular_beneath(project / "main-alt.at", example_dir):
-                raise GalleryError(f"{sub['id']}: alt Auto script missing or not regular")
-            if scene.resolve().parent != project_root:
-                raise GalleryError(f"{sub['id']}: scene must be at the project root")
+            for hist in (f"{sub['project']}/scene.agscene", f"{sub['project']}/main.at",
+                         f"{sub['project']}/main-alt.at"):
+                if not is_regular_beneath(example_dir / hist, example_dir):
+                    raise GalleryError(f"{sub['id']}: historical file missing: {hist}")
+            src_asset = project / "src" / "assets" / (
+                "atlas.png" if sub["id"] == "g09/atlas" else "character.png")
+            root_license = root / "licenses" / f"{want[3]}.LICENSE"
+            if not is_regular_beneath(src_asset, example_dir):
+                raise GalleryError(f"{sub['id']}: canonical src asset missing: {src_asset.name}")
+            gen_assets = project / "generated" / "main" / "assets"
+            gen_blobs = sorted(gen_assets.glob("*.png")) if gen_assets.is_dir() else []
+            if len(gen_blobs) != 1 or sha256_file(gen_blobs[0]) != want[3]:
+                raise GalleryError(f"{sub['id']}: generated product asset identity drifted")
+            if src_asset.read_bytes() != gen_blobs[0].read_bytes():
+                raise GalleryError(f"{sub['id']}: src asset is not the generated product byte")
+            root_lic = root / "licenses" / f"{want[3]}.LICENSE"
+            if not is_regular(root_lic):
+                raise GalleryError(f"{sub['id']}: license provenance missing: {root_lic.name}")
+            used_license_sources.add(f"licenses/{want[3]}.LICENSE")
         if is_g12 and not sub_variants(sub):
             # PLAN-006: every g12 subentry carries its node2d migration; the
             # legacy scene/7 declaration retired with the in-place migration.
@@ -1297,24 +1325,31 @@ def cmd_launch(root: Path, args: argparse.Namespace) -> int:
         # resolves them at <scene dir>/assets/<sha256>.<ext>. Stage the frozen
         # closure asset copies under the loader's canonical blob names - a
         # launch-time copy (gitignored), never committed content.
+        # PLAN-010: sprites-2d products ship the loader-canonical
+        # assets/<sha>.png inside the generated product itself (committed
+        # bytes); the launch only verifies them, never stages or edits.
         if doc.get("assets"):
             closure_assets = scene.parent / "closure" / "assets"
-            if not closure_assets.is_dir():
-                raise GalleryError(
-                    f"{sub['id']}: generated scene declares assets but its closure/assets "
-                    f"copy is missing: {closure_assets}")
-            assets_dir = scene.parent / "assets"
-            assets_dir.mkdir(parents=True, exist_ok=True)
-            for a in doc["assets"]:
-                blob = f"{a.get('sha256', '')}.{a.get('format', '')}"
-                target = assets_dir / blob
-                if target.is_file() and sha256_file(target) == a.get("sha256"):
-                    continue
-                src = closure_assets / a.get("name", blob)
-                if not is_regular(src) or sha256_file(src) != a.get("sha256"):
-                    raise GalleryError(
-                        f"{sub['id']}: closure asset copy missing or drifted: {src.name}")
-                shutil.copyfile(src, target)
+            if closure_assets.is_dir():
+                assets_dir = scene.parent / "assets"
+                assets_dir.mkdir(parents=True, exist_ok=True)
+                for a in doc["assets"]:
+                    blob = f"{a.get('sha256', '')}.{a.get('format', '')}"
+                    target = assets_dir / blob
+                    if target.is_file() and sha256_file(target) == a.get("sha256"):
+                        continue
+                    src = closure_assets / a.get("name", blob)
+                    if not is_regular(src) or sha256_file(src) != a.get("sha256"):
+                        raise GalleryError(
+                            f"{sub['id']}: closure asset copy missing or drifted: {src.name}")
+                    shutil.copyfile(src, target)
+            else:
+                assets_dir = scene.parent / "assets"
+                for a in doc["assets"]:
+                    blob = assets_dir / a.get("name", f"{a.get('sha256', '')}.{a.get('format', '')}")
+                    if not is_regular(blob) or sha256_file(blob) != a.get("sha256"):
+                        raise GalleryError(
+                            f"{sub['id']}: generated product asset missing or drifted: {blob.name}")
     report = Path(args.report).resolve() if args.report else None
     argv = build_launch_argv(engine, scene.resolve(), behavior, args.frames, report)
     print("launch:", " ".join(argv))

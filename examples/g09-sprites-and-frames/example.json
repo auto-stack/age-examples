@@ -16,17 +16,53 @@
   {
    "id": "g09/atlas",
    "project": "atlas",
-   "scene": "atlas/scene.agscene",
+   "scene": "atlas/generated/main/scene.agscene",
    "status": "ready",
-   "behavior": {"script": "atlas/main.at", "api": "sprites2d"}
+   "behavior": {
+    "script": "atlas/generated/main/world.at",
+    "api": "sprites2d"
+   },
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-022.json",
+    "acceptance_receipt": "acceptance-node2d-sprites.json",
+    "default": "main",
+    "choices": {
+     "main": {
+      "scene": "atlas/generated/main/scene.agscene",
+      "behavior": "atlas/generated/main/world.at"
+     },
+     "alt": {
+      "scene": "atlas/generated/main-alt/scene.agscene",
+      "behavior": "atlas/generated/main-alt/world.at"
+     }
+    }
+   }
   },
   {
    "id": "g09/character",
    "project": "character",
-   "scene": "character/scene.agscene",
+   "scene": "character/generated/main/scene.agscene",
    "status": "ready",
-   "behavior": {"script": "character/main.at", "api": "sprites2d"}
+   "behavior": {
+    "script": "character/generated/main/world.at",
+    "api": "sprites2d"
+   },
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-022.json",
+    "acceptance_receipt": "acceptance-node2d-sprites-b.json",
+    "default": "main",
+    "choices": {
+     "main": {
+      "scene": "character/generated/main/scene.agscene",
+      "behavior": "character/generated/main/world.at"
+     },
+     "alt": {
+      "scene": "character/generated/main-alt/scene.agscene",
+      "behavior": "character/generated/main-alt/world.at"
+     }
+    }
+   }
   }
  ],
- "source_of_truth": "docs/plans/attachments/002/work/gallery-g09-contract.md"
+ "source_of_truth": "PLAN-010: both g09 entries on the delivered auto-ui/PLAN-022 sprites-2d source-build chain (typed image2d/frame2d resources, component-local phase/facing/pose models, character2d leaves bound image/frame/flip); historical root scene+script files stay byte-preserved as history."
 }

@@ -29,7 +29,7 @@ The historical `scene.agscene` + `main.at`/`main-alt.at` (root) stay
 byte-preserved as history; the old sprites2d script world is not consumed by
 this entry anymore.
 
-Acceptance: `previews/g09-sprites-and-frames/acceptance-node2d-sprites.json`
+Acceptance: `previews/g09-sprites-and-frames/acceptance-node2d-sprites-b.json`
 (the nine g09/character oracle names verbatim: idle/run/left-right, jump/
 fall/land five-pose selection, five-pose GPU pixels, reused-capture negative,
 collision and follow camera, Pause/Step/Stop/fresh Run, main/alt same motion

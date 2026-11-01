@@ -38,6 +38,42 @@ GENERATOR_SHA256_021 = "a6c104d706d2b4594d6b21318113a17ffd8e5f9ad6ab6ca58e7adee3
 RUNNER_SHA256_021 = "fefbd349ece42d0210f4b7cebd64800abb49920940f0ede57f7bbecfc7f1c4ca"
 SCENE_SCHEMA_021 = "autographics.scene/6"
 EMBEDDED_API_021 = "autographics.objects2d/1"
+# PLAN-010: both g09 entries migrated to the delivered auto-ui/PLAN-022
+# sprites-2d authoring surface (its own source-build lock, receipt and two
+# declared public variants each). Same strictness as the 019/021 entries; the
+# historical root scene/script files stay byte-preserved as history.
+LOCK_022 = "engine-locks/auto-ui-022.json"
+ENGINE_COMMIT_022 = "c6aa63a6bbf3363e0e53ef9538166638cd5dc06d"
+DELIVERY_COMMIT_022 = "c6aa63a6bbf3363e0e53ef9538166638cd5dc06d"
+GENERATOR_SHA256_022 = "32dfb5de8e35ab8d3e9e2e8e12ca6009690b32d433ea4eb0e286ec7da674ab3a"
+RUNNER_SHA256_022 = "4d41e176c5a8243359d821deafe105e27e81e3be5c840ae07f5f75592311f5bc"
+SCHEMA_022 = "autographics.scene/6"
+EMBEDDED_API_022 = "autographics.sprites2d/1"
+# The original 18 G09 acceptance names (checks/g09/gallery_runtime.rs,
+# preserved verbatim) split per subentry; every other acceptance row is a
+# named negative/isolation control and never counts toward the 18.
+A09 = [
+    "atlas_main_frame_flip_left_right",
+    "atlas_transparent_underlay_layer_order",
+    "atlas_half_alpha_cpu_gpu_composite",
+    "atlas_alt_cadence_same_tick",
+    "atlas_flip_negative_control",
+    "atlas_destroy_respawn_default_sprite",
+    "atlas_stale_handle_rejected",
+    "atlas_pause_step_stop_fresh_run",
+    "atlas_alpha_negative_control",
+]
+C09 = [
+    "character_idle_run_left_right",
+    "character_jump_fall_land",
+    "character_pose_gpu_pixels",
+    "character_reused_capture_negative_control",
+    "character_collision_and_camera",
+    "character_pause_step_stop_fresh_run",
+    "character_main_alt_same_motion",
+    "character_wrong_air_run_negative_control",
+    "character_budget_32_pass_33_refused",
+]
 # The nine legacy verify_g05 obligation families (Q01..Q09) plus the added
 # Q10 real-behavior-difference and Q11 public variant routing, closed on the
 # new chain (PLAN-009 §5.3 frozen mapping; OS-probe phases are named pending
@@ -236,6 +272,44 @@ REGISTRY: dict[str, dict] = {
                                 "behavior": "g05-2d/generated/segment-changed/world.at"},
         },
         required_oracles=Q05, projects=["g05-2d"],
+    ),
+    "g09/atlas": _e(
+        lock=LOCK_022,
+        engine_commit=ENGINE_COMMIT_022,
+        delivery_commit=DELIVERY_COMMIT_022,
+        generator_sha256=GENERATOR_SHA256_022,
+        runner_sha256=RUNNER_SHA256_022,
+        scene_schema=SCHEMA_022,
+        embedded_api=EMBEDDED_API_022,
+        behavior={"script": "atlas/generated/main/world.at", "api": "sprites2d"},
+        default="main",
+        choices={
+            "main": {"scene": "atlas/generated/main/scene.agscene",
+                     "behavior": "atlas/generated/main/world.at"},
+            "alt": {"scene": "atlas/generated/main-alt/scene.agscene",
+                    "behavior": "atlas/generated/main-alt/world.at"},
+        },
+        required_oracles=A09, projects=["atlas"],
+        receipt="acceptance-node2d-sprites.json",
+    ),
+    "g09/character": _e(
+        lock=LOCK_022,
+        engine_commit=ENGINE_COMMIT_022,
+        delivery_commit=DELIVERY_COMMIT_022,
+        generator_sha256=GENERATOR_SHA256_022,
+        runner_sha256=RUNNER_SHA256_022,
+        scene_schema=SCHEMA_022,
+        embedded_api=EMBEDDED_API_022,
+        behavior={"script": "character/generated/main/world.at", "api": "sprites2d"},
+        default="main",
+        choices={
+            "main": {"scene": "character/generated/main/scene.agscene",
+                     "behavior": "character/generated/main/world.at"},
+            "alt": {"scene": "character/generated/main-alt/scene.agscene",
+                    "behavior": "character/generated/main-alt/world.at"},
+        },
+        required_oracles=C09, projects=["character"],
+        receipt="acceptance-node2d-sprites-b.json",
     ),
 }
 

@@ -8,7 +8,8 @@ subentries) — twelve logical IDs, twenty-two subentries. Engine
 work never happens here: the AutoGraphics engine is a fixed external
 dependency pinned per item (`engine-lock.json` for G01..G06,
 `engine-locks/plan875.json` for G07/G08, `engine-locks/auto-ui-004.json` for
-G09, `engine-locks/auto-ui-006.json` for G10, `engine-locks/auto-ui-002.json` for G11, and per-subentry `engine-locks/auto-ui-{012,017,019,023}.json`
+the G09 example (history; the migrated g09 subentries select
+`engine-locks/auto-ui-022.json` per subentry), `engine-locks/auto-ui-006.json` for G10, `engine-locks/auto-ui-002.json` for G11, and per-subentry `engine-locks/auto-ui-{012,017,019,022,023}.json`
 for the node-migrated items) and passed explicitly to the
 launcher with `--engine`.
 
@@ -33,7 +34,8 @@ launcher with `--engine`.
 python tools/gallery.py list
 python tools/gallery.py validate --all
 python tools/gallery.py launch g01/main --engine <path\to\autographics-authoring.exe>
-python tools/gallery.py launch g09/atlas --engine <path\to\plan-004-autographics-authoring.exe>
+python tools/gallery.py launch g09/atlas --engine <path\to\plan-022-autographics-authoring.exe>
+python tools/gallery.py launch g09/atlas --variant alt --engine <path\to\plan-022-autographics-authoring.exe>
 python tools/gallery.py launch g10/textures --engine <path\to\plan-006-autographics-authoring.exe>
 python tools/gallery.py package g10 --output out/g10.zip
 ```
@@ -50,8 +52,7 @@ are never emitted by this tool.
 - The static catalog output is a local browsing index, not a WebGPU online run.
 - g04 entries are editor tutorials (capability class E): they demonstrate
   editing tools and are not public Auto script APIs.
-- G09 is delivered as two original `sprites2d` projects (atlas sampling and
-  character frame animation) on the fixed auto-ui/PLAN-004 engine lock. G10 textures/UV and node animation/facing use the fixed auto-ui/PLAN-006 lock. G11 consumes the fixed auto-ui/PLAN-002 delivery
-  (`triggers2d`/`triggers3d`). G12 audio migrates in place to the delivered auto-ui/PLAN-023 components-2d-game chain and the new G12b HUD entry joins it (ag-examples PLAN-006): both subentries are `ready` with live per-entry acceptance receipts (`previews/g12-services/acceptance-node2d{,-hud}.json`, PLAN-023 runner pin) and the single-package A->B battery receipt (`previews/g12-services/package-g12.json`) - the historical scene/7 audio entry, its 012 lock and its 005 receipt stay byte-frozen as history. Migration arithmetic (Plan 006 §5.4 recount on delivery): 7 of the 21 legacy subentries are now node-migrated (g01/main, g03/2d, g06/layout-a, g06/layout-b, g08/2d on the 019 lock; g11/2d on the 017 lock; g12/audio on the 023 lock), the new g12/hud subentry rides the existing g12 logical item, so the delivered registry counts 12 logical items unchanged and 22 entries (net +1).
+- G09 is delivered as two sprite/frame-animation entries migrated in place to the delivered auto-ui/PLAN-022 sprites-2d chain (ag-examples PLAN-010): typed `image2d.png`/`frame2d.at` resources, component-local phase/facing/pose models and `character2d` leaves bound `image:`/`frame:`/`flip:`, each subentry declaring its explicit `main`/`alt` public variants (`tools/gallery.py launch g09/atlas --variant alt ...`). Both subentries are `ready` with live per-entry acceptance receipts (`previews/g09-sprites-and-frames/acceptance-node2d-sprites{,-b}.json`, PLAN-022 runner pin) replaying the original 18 oracle names verbatim; the historical root `scene.agscene` + `main.at`/`main-alt.at`, the 004 example lock and the 002-era receipt stay byte-frozen as history. G10 textures/UV and node animation/facing use the fixed auto-ui/PLAN-006 lock. G11 consumes the fixed auto-ui/PLAN-002 delivery
+  (`triggers2d`/`triggers3d`). G12 audio migrates in place to the delivered auto-ui/PLAN-023 components-2d-game chain and the new G12b HUD entry joins it (ag-examples PLAN-006): both subentries are `ready` with live per-entry acceptance receipts (`previews/g12-services/acceptance-node2d{,-hud}.json`, PLAN-023 runner pin) and the single-package A->B battery receipt (`previews/g12-services/package-g12.json`) - the historical scene/7 audio entry, its 012 lock and its 005 receipt stay byte-frozen as history. Migration arithmetic (Plan 010 §5.4 recount on delivery): 9 of the 22 subentries are now node-migrated (g01/main, g03/2d, g06/layout-a, g06/layout-b, g08/2d on the 019 lock; g11/2d on the 017 lock; g12/audio + g12/hud on the 023 lock; g09/atlas + g09/character on the 022 lock), so the delivered registry counts 12 logical items and 22 entries unchanged (net 0).
 - Not included by design: new engine APIs, real games, browser/online engine,
   remote publishing, asset store/download/package manager.
