@@ -1,0 +1,164 @@
+---
+plan_id: PLAN-009
+status: drafting
+feature_name: AutoGraphics Gallery G05二维查询新Node作者迁移
+author: [Codex]
+created_at: 2026-11-01
+updated_at: 2026-11-01
+plan_revision: 1
+current_step: 0
+total_steps: 10
+depends_on: [auto-ui/PLAN-021, ag-examples/PLAN-008]
+supersedes_spec_components: []
+new_spec_components: [docs/specs/auto-graphics/gallery-node2d-queries.md]
+touched_goals: [GOAL-008]
+affects: [g05-2d, gallery-launch, gallery-validation, gallery-package]
+---
+
+# PLAN-009：G05/2d segment与sweep迁入Node作者形式
+
+## 0. 变更摘要
+
+固定消费[UI021](../../../auto-ui/docs/plans/021-autographics-node2d-queries.md)实际交付，将g05/2d的segment(v3)、sweep(v4)与reach20→10对照改为普通use、node/model/view-2d/on/Life.Tick和具名查询对象/结果。仍一个必需入口，变体不额外计数，原G05/3d不升级。
+
+drafting r1、0/10，仅规划；不建树/生成项目或素材/构建/GPU/OS输入/agent。边界与前置见[分仓设计](../../../auto-ui/docs/design/autographics/node-audio-hud-and-gallery-followups.md)。
+
+## 1. 目标
+
+1. 查询逻辑和actor/marker/door/point-marker绑定在局部Node内聚，可普通use拆文件/helper；作者不写ag_node_at/Run ordinal或手动app回调。
+2. 原segment/sweep的输入/数值/空间/显式clearance/结果快照/实际展示保真，changed产生真实查询差异，不以source hash变了代替行为。
+3. 原九类检查、14阶段/非空trace/保存导出与partial负控逐项迁新源；公开启动可明确选择segment/sweep/changed，完整单项包包含未迁移3D。
+4. 上游固定delivery，内容不补引擎；迁移净增0，不影响当前6/21或其它入口直到实际交付。
+
+非目标：3D查询、角色/新物理、无限射线/三角形精确碰撞、动态solid、G09/G12或引擎/SDK修改、新输入硬件路由/OS抢焦点、完整M2/ACE/AOT/ECS/发布、抬预算/删除旧验收。
+
+## 2. 架构方案
+
+模块工程与typed Node refs→固定021公共prepare→原v3/v4可执行Auto/scene/closure/identity→Gallery显式子入口/变体→公开CLI/Play/真实Host/GPU。业务移动/clearance/marker公式全部Auto；Rust检查器仅输入/读取与独立数值/像素oracle。
+
+拟唯一实施/顺序复审树D:/autostack/.wt/ag-009/ag-examples、codex/plan-009-dev；引擎/SDK同组或scope内只读固定consumer，独占target/report。主检出仅簿记，禁止链接，清理先fresh guard。
+
+## 3. 技术栈
+
+现有examples/g05-queries/{g05-2d,g05-3d}、2d/{segment,sweep}.at与variants/segment-changed.at、tools/verify_examples.py::verify_g05、gallery_node_authoring.py、gallery.py/verify_packages.py及008工具/定向tests。
+
+拟新增g05-2d/src/{segment,sweep,segment-changed,resources,components}.at或等价普通模块、generated/<variant>/、checks/node2d_queries/gallery_runtime.rs、tools/verify_node2d_queries.py、tests/test_node_queries.py和新固定021锁/acceptance-node2d.json。实际路径/CLI/role映射T-02按上游真实交付冻结，当前未创建。
+
+## 4. 需求分析与背景调查
+
+用户2026-11-01授权建立下一轮内容迁移计划，前文明确G05/2d与G09两入口，暂不实施。009认领查询，010认领精灵；无006/010完成前置，也不改变020/021在途合同。021硬等020实际交付，本内容再硬等021，不能追开发tip。
+
+基线ag-examples d88243c、008交付8a01a34并清理c9c672c，12逻辑项/21入口、迁移6/21；auto-ui695ce0b，021仅草案。权威为本仓[首波Spec](../specs/auto-graphics/gallery-node2d-basics.md)、[021合同](../../../auto-ui/docs/plans/021-autographics-node2d-queries.md)、旧[segment](../../../auto-lang/docs/specs/auto-graphics/segment-query-profile.md)/[sweep](../../../auto-lang/docs/specs/auto-graphics/swept-aabb-profile.md)及原G05 README/metadata/源/verify_g05。
+
+原2d源raw SHA：segment.at 02fd3678115c053dcc866c7ab8bd1a3feac897296acb903514de5ccb74aedfd0；sweep.at ed2d9fbbb51f5aa6c5a4f68f722029ca2405743eba6dd7751730035267f14e45；changed 87610d6aebbdd233a3809112d142dbc5a484c2e328f22f7fdf479c34604126de。verify_examples.py SHA00b298188027cc54c564aa508fa1dc1ba2f38505e37696b1300a049f058a2add。现metadata仅默认segment，无README声称的sweep variants字段；本计划补真实公共入口，不虚称旧启动已支持。
+
+## 5. 详细设计
+
+### 5.1 进入与有界先证
+
+T-01核021独立final pass/冻结门/master delivery/Spec/清理、020共享组件接口/SDK7b987ca8的681内容锁和两图锁/实际generator/runner；核006/010/UI相关owner与3D旧锁可供给状态。历史SDK对象不可达只用受检固定副本，不替换tip。
+
+T-02最多两种021支持的组织接法，先证明新segment/sweep/changed三个公开变体→真实Auto查询/marker/GPU，以及保存关开/离线包链。冻结§9语法/profile/CLI/geometry/roles/九义务→新probe映射、14阶段实际观察/独立数值oracle/费用/旧3D保持。无法等价则回021/规划，不在内容仓写lowering或删分母。
+
+### 5.2 源、组织与数值保持
+
+- 查询组件以具名actor/target/marker/door/point-marker引用组织局部model/view-2d/on；声明和helper普通use复用，不复制Godot式全局ID脚本。纯空间查询不强制character2d、跳跃/重力或G11触发器。
+- 原场景全部位置/尺寸/颜色/绘制序、对象可见/parent和target成员按T-01快照保持。ID可由compiler生成，原node结果经identity角色映射与独立oracle对照；保原marker的hit/node/t/point/normal展示语义，不为新ID排序篡改期望。
+- 输入沿旧spatial space/x/y而非Jump；segment每步input×60×dt，reach20；sweep请求input_x×100（原码不乘dt），clearance0.02、Auto显式裁距离/符号，overlap停止，零请求保原marker更新条件。changed只reach20→10，必须有实际结果/展示敏感性。
+- 原finite f32、2D z=0、闭区间/signed-zero/零长/切线/inside/t0、实际nearest和同t Run序、X/Y法线，circle仍AABB；sweep固定朝向world AABB/Minkowski/start-overlap规则不变，不添隐形skin/slide。继承021误差界与GeometryUnavailable/ArithmeticNonFinite具名错误，不能异常当miss。
+- typed结果仍全世界latest slot，不是Node私有永久快照。一次query后读取需保相对顺序，写actor后origin重读仍旧快照；不让呈现绑定重排query/getter/显式set。普通use helper不改变费用或跨callback寿命；错误旧token不能被隐式缓存掩盖。
+
+### 5.3 九项原义务与追加证明
+
+| ID | verify_g05原require族 | 新链关闭条件 |
+|---|---|---|
+| Q01 | segment probe passed | 新源v3真实probe结果/数值完整，非进程exit0冒充 |
+| Q02 | segment phase14 | 14阶段各状态/几何结果完整，不能只写phase=14 |
+| Q03 | segment trace非空 | trace含实际新source身份/查询hit/t/point/normal/节点，独立slab对照 |
+| Q04 | segment SaveAs存在 | 实际导出并新增关开重开真Run，文件存在不是最终关闭条件 |
+| Q05 | sweep probe passed | 新源v4真实有限体积查询/clearance/显示正确 |
+| Q06 | sweep phase14 | 原14阶段与overlap/contact/nohit/原快照等底层义务承接 |
+| Q07 | changed仍合法一致 | reach10真Run，改源不损坏绑定/保存后的项目 |
+| Q08 | changed source hash不同 | 完整源绑定真变，另新增Q10实际hit/t/marker结果差异，不只hash绿 |
+| Q09 | partial必须失败 | 实际缺阶段/partial报告非零拒绝，不能复用旧完整收据 |
+
+Q10为追加实际行为差异，Q11为公开segment/sweep/changed选路正确；负控/新增组件和来源检查另计，不抵扣Q01..09。原一个verify_examples banner不是一项验收；底层所有原数值/窄相位/保存语义按021冻结映射保留。OS输入自动化暂停，新测试通过真实Host输入回放验证新源；历史硬件证明只有路由/依赖确实未变才具名复用，不伪造OS事件。若必需硬件义务无法闭合，保留gap交专项授权，不删项。
+
+### 5.4 预算、严格消费与完整包
+
+原cast8、sweep16、getter/变换/可见写原价与世界共享32不变；完整Tick计入力/移动/所有getter/marker/绑定费用，不能只拿查询本身的13/23草算。T-02真实32/33、初始化/主changed/sweep各分支与原VM/CPU/源码/managed/128节点包络验证，8ms目标分列；超额回规划，不改单位或免费缓存。
+
+公开prepare只从作者src/资源闭包生成；segment/sweep/changed各为显式声明变体与正确v3/v4 mode，不在Gallery字符串替换产物。显式021 source-build锁/actual generator+runner/Cargo锁/toolchain/报告绑定，坏源/漏模块/错profile/过期closure/旧runner/empty/duplicate/partial oracle拒绝。旧root锁、3D源/scene/回执及其它项字节保持。
+
+单G05 ZIP含新2d全部src/变体/生成物/闭包/新锁/工具/acceptance、原3d完整项目/旧锁/历史回执与过滤catalog/manifest。A→B实际2d全部变体Run/SaveAs重开/仅闭包冷再生；坏模块/source/record/lock→拒绝→精确恢复同入口真Run。B不借主检出/target/网络。
+
+旧3D按未改内容/依赖/路由逐项hash与工具兼容检查，不把历史绿称为新3D Run；若受影响公共路径/混合包必须实际legacy inspect/Run但旧exact二进制缺失，T-01/02具名gap并保持必需项未闭，不删3D、不改旧锁或自动豁免。本Plan不负责将3D翻新。
+
+迁移净增0，当前6/21仅在实际交付后增加g05/2d一个（届时按其它已落地计划重算），不因变体增加分母。006/010内容可平行准备，gallery.py/registry/package共享接线与收据刷新必须按owner短窗顺序合并；实际涉及的其它新入口在同基线上兼容，不写他计划target/报告。
+
+### 规范增量
+
+| delta_id | add/modify/retire | docs/specs/... target | before/after rule | rationale | acceptance IDs |
+|---|---|---|---|---|---|
+| SD-01 | add | docs/specs/auto-graphics/gallery-node2d-queries.md | G05/2d旧v3/v4源→固定021新作者三变体/九旧义务＋Q10/11/来源与混合包 | 本仓沉淀实际内容消费，3D旧合同保持 | AC-01..06 |
+
+## 6. 测试设计
+
+拟tools/verify_node2d_queries.py --engine-root <fixed021> --generator <tool> --runner <exe> --build-record <record> --examples-root <A/B> --out <scope> --controls/--check-only、checks/node2d_queries/gallery_runtime.rs、tests/test_node_queries.py及定向共享tests；公共包门扩展--only g05显式新/旧路由。T-02冻结准确命令/非零case/超时，当前未运行。
+
+| V/S | AC / owner_stage / T | 输入→真实路径/范围 | 区分oracle/关闭条件 |
+|---|---|---|---|
+| V-01/S-01 | AC-01/02 work T-01/02/04 | 固定021、use/typed引用与三变体→prepare/registry/launch | Q11 mode/source正确，缺模块/错类型/profile/身份/空partial重复oracle拒绝，不靠文件名识别业务 |
+| V-02/S-02 | AC-03 work T-03/05 | segment原场景14阶段+reach10→真实Auto/Host/GPU/trace | Q01..04/07/08/10独立slab/实际marker像素；hash-only/旧target位置/同t错序负控可区分 |
+| V-03/S-03 | AC-03 work T-03/05 | sweep原请求/overlap/clearance/写actor后重读origin→实际Auto | Q05/06原Minkowski/接触/快照语义，Auto移动与GPU对应，不重复dt或自动slide |
+| V-04/S-04 | AC-04 work T-05 | partial/旧token/32与33/完整Tick/Run-Pause-Step-Stop-fresh | Q09、原额与同callback顺序/旧Run隔离保持；无免费getter/绑定费豁免，OS证据如实 |
+| V-05/S-05 | AC-05 work T-06 | 完整混合包A→B三变体/SaveAs/冷闭包/坏件修复 | 新2d真Auto/GPU与重开后可用，旧3Dclosure/路由/锁完整；必需legacy运行缺失不充绿 |
+| V-06/S-06 | AC-06 work T-04/06 | 共享工具/新Ready/旧3D与其它逻辑项内容指纹/定向旧消费者 | 净增0、原scene/source/素材/锁/历史回执不变，身份和报告实际匹配，无越权升级 |
+
+work自查→同树独立上下文final review→merge冻结门，本轮不创建agent/chat；只测新增/受影响完整定向集与必要负控，无全AG/根Cargo。GPU/窗口重型门机器单实例，OS抢焦点自动化仍暂停。
+
+临时consumer/SDK/target/ZIP/log/PNG唯一D:/autostack/plan-artifacts/plan-009/ag-examples/，开工登记owner/用途/在途；禁止attachments含md。合同/SD/命令exit/证据/移交摘要折Plan§9；merge对账全部实际输出后删自有scope/构建物，仅具名未解决问题按owner/理由/关闭条件登记持有，不覆盖同号外仓scope/派生JSON。
+
+## 7. 验收标准
+
+| ID | owner_stage | 可观察结果 |
+|---|---|---|
+| AC-01 | work | 021/008实际delivery、依赖/身份/资源与有界真实整链先证，不在内容补引擎 |
+| AC-02 | work | 普通use/局部Node/具名refs活源、三公开变体/严格准备启动，V-01 |
+| AC-03 | work | Q01..08/10/11与原14阶段底层数值/展示保真，独立f32/GPU对照，V-02/03 |
+| AC-04 | work | Q09、原额/VM/生命周期/typed结果时序与OS边界准确，V-04 |
+| AC-05 | work | 单完整G05混合包A→B/冷再生/SaveAs重开/坏件恢复，不遗漏3D，V-05 |
+| AC-06 | work | 共享工具定向兼容、旧3D/其它内容/锁/回执保持、净增0，V-06 |
+| AC-07 | review | 独立逐AC/V/S/SD/九旧项/遗漏/格式/warnings复审绑定提交，零未处置finding |
+| AC-08 | merge | 冻结定向门或有据复用、实际合master/本仓Spec/归档导航与准确迁移数 |
+| AC-09 | merge | fresh guard/clean/祖先核后清树分支空组、全路径材料删除/登记、10任务计数准确 |
+
+## 8. 执行步骤
+
+| ID | owner_stage | 依赖 | 操作/产物与验证 | AC | 状态 |
+|---|---|---|---|---|---|
+| T-01 | work | 后续启动、021实际交付 | 核固定consumer/SDK/旧3D供给与owner，建唯一ag-009树/冻结基线 | AC-01 | [ ] |
+| T-02 | work | T-01 | 最多两接法segment/sweep/changed完整先证、冻结Q映射/CLI/计量/包 | AC-01..06 | [ ] |
+| T-03 | work | T-02 go | 原2d三变体迁普通模块/Node局部状态/资源，生成物再生，V-02/03 | AC-02/03 | [ ] |
+| T-04 | work | T-03 | 固定021锁/显式三变体、strict registry/Ready/启动/包及旧3D保持 | AC-02/06 | [ ] |
+| T-05 | work | T-04 | Q01..11真实Auto/独立数值/GPU、原预算/寿命/负控，V-02..04 | AC-03/04 | [ ] |
+| T-06 | work | T-05 | 混合包A→B/保存重开/冷再生/修复/定向兼容、SD移交折Plan | AC-01..06 | [ ] |
+| T-07 | review | T-06 | 同树独立final逐项复审，finding回work，pass标merge门pending | AC-07 | [ ] |
+| T-08 | merge | T-07 pass | 冻结最终提交/输入、定向门/有据复用后实际合master | AC-08 | [ ] |
+| T-09 | merge | T-08 | 本仓SD/来源/归档导航、九义务摘要与真实迁移计数，不写派生JSON | AC-08/09 | [ ] |
+| T-10 | merge | T-09 | fresh guard清树分支空组、输出全对账/删scope/登记与最终计数/hash | AC-09 | [ ] |
+
+## 9. 复审记录
+
+2026-11-01 / stage: new / plan_id: ag-examples/PLAN-009 / plan_revision: 1 / outcome: blocked（021尚未实际交付） / next: 后续用户启动且021交付后T-01/T-02。0/10，仅规划；原九类require已静态枚举，无新源/工具/素材/探针、构建/GPU/OS或agent，未运行新验证。本计划不是原G05旧功能未完成，而是其新作者形式迁移。
+
+2026-11-01规划预检：四合同0..10节、各10任务及work/review/merge归属、006保8AC/其它各9AC、各6组V-S/1SD与drafting0/10通过；新增正文/共同设计32个本地链接可解析，本仓编号独占分配后复扫唯一（UI下一024、AG下一011），依赖无环。G09原18名与G12音频原8名逐字各保留一次，G05原九require族保留；均是静态合同检查，不是新实现/可行性go/独立终审。本轮未创建实施树或提案Spec、未运行新增产品验证。
+
+## 10. 待澄清事项
+
+| ID | 事项 | owner/关闭动作 |
+|---|---|---|
+| D-01 | 021实际typed query/输入/变换时序与准确CLI/身份 | T-01/02按已交付Spec冻结，不追开发tip |
+| D-02 | 原14阶段/marker数字与新具名角色映射、完整Tick成本 | T-02独立oracle先证，不能改原单位/算法或只记source hash |
+| D-03 | 混合包受影响旧3D路径及exact runner可用性 | T-01/02具名核，必需项缺失保持gap，不自动豁免/删入口 |
+| D-04 | 006/010共享registry/package owner与OS边界 | T-01/04按真实diff协调短窗；必需硬件证据缺失另请求专项授权 |

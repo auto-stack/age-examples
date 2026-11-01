@@ -1,119 +1,170 @@
 ---
 plan_id: PLAN-006
 status: drafting
-feature_name: AutoGraphics Gallery G12b事件计数与公共HUD
+feature_name: AutoGraphics Gallery G12b事件HUD与G12新Node作者路线
 author: [Codex]
 created_at: 2026-10-30
-updated_at: 2026-10-30
-plan_revision: 1
+updated_at: 2026-11-01
+plan_revision: 2
 current_step: 0
 total_steps: 10
-depends_on: [auto-ui/PLAN-013, ag-examples/PLAN-005]
-supersedes_spec_components: [docs/specs/auto-graphics/gallery-audio-and-hud.md]
-new_spec_components: []
+depends_on: [auto-ui/PLAN-023, ag-examples/PLAN-005, ag-examples/PLAN-008]
+supersedes_spec_components: []
+new_spec_components: [docs/specs/auto-graphics/gallery-audio-and-hud.md]
 touched_goals: [GOAL-008]
+affects: [g12-audio, g12-hud, gallery-launch, gallery-validation, gallery-package]
 ---
 
-# PLAN-006：Gallery G12b事件计数与公共HUD
+# PLAN-006 r2：G12事件HUD与新Node作者形式
 
 ## 0. 变更摘要
 
-消费013实际HUD交付新增`g12/hud`，真实Auto三物品一次收集/0..3/Playing/Won/Failed、visual/音效/HUD同次接受、新Run复原。G12整项固定升级013，重验audio入口，完整单ZIP包含audio+hud。引擎不在内容仓实现。
+沿原G12b玩法/图声/预算/包验收，改为普通Auto use、node/model/view-2d/on、匿名msg与Life.Start/Life.Tick；不再新增手写app_start/app_update或整数ID业务。新增g12/hud，并将已交付g12/audio一并迁入同一固定引擎的新作者链；保其玩法/素材和全部八项原oracle。
+
+[UI023前置](../../../auto-ui/docs/plans/023-autographics-node2d-audio-and-hud.md)补声音/HUD的Node能力，硬等它实际交付，底层013已交付不等于作者能力齐全。drafting r2、0/10，仅修订规划，不建树/生成源码或资产/运行GPU或音频/agent。分仓边界见[共同设计](../../../auto-ui/docs/design/autographics/node-audio-hud-and-gallery-followups.md)。
 
 ## 1. 目标
 
-新鲜GPU实际字形与真实Auto计数/状态/PCM一致，不用Iced编辑面板/DOM/日志或旧截图代替；坏件/错误身份拒绝、补齐恢复，字体/声音与项目完整离线。内容005后12项21入口增到12项22入口，G10/G12全部必需子入口通过才算矩阵齐备；统一引擎矩阵/发行和全AG/Gallery里程碑仍pending。
+1. 保原一个2D角色、静态平台、三个不同物品真实一次收集/销毁、危险与界外失败、集齐才赢、0..3及Playing/Won/Failed、fresh Enter重开；visual/声音/HUD在原同次逻辑接受规则下验证。
+2. Player局部model/on持走跳，Coin局部持已收集状态，父Node处理计数/结果，HUD组件通过typed属性/事件协作；资源通过symbol与普通use复用，不把全部状态搬回根或由Rust补玩法。
+3. G12整项固定UI023实际delivery：audio入口保持原主/alt玩法与八项验收，hud入口新作者源；完整source/资源/许可/来源与双入口ZIP可离线。
+4. 总库存12项21入口→12项22入口（仅新增HUD）；旧audio是迁移一项，HUD是新增一项，不混淆迁移分母。
 
-非目标：公共HUD/codec/typed packet、生产UI/交互/IME/CJK/深度UI、完整游戏/敌人系统、新平台/网站/远端发布。Rust适配不更新score/胜负或补声音。
+非目标：引擎/SDK实现、G05/G09/G10/3D迁移、字体/声音重新制作、完整敌人游戏、新平台/网站/发布、生产AutoUI/IME/CJK/深度UI、ACE/AOT/ECS/多呈现、调32或削减验收。UI021/022和AG009/010不是本计划功能前置。
 
 ## 2. 架构方案
 
-game state/计分/胜负/声音ordinal/HUD文本由Auto产生；固定引擎只读，checks只投递/观察。正常gallery launch仅公共CLI/Run，GPU HUD在游戏surface，不拿旧Squash Score路径当新公共能力。
+作者模块/组件/具名资源→固定UI023公共准备→scene7/audio2d与scene8/hud2d的生成产物/实际Auto闭包/来源→Gallery明确逐入口模式→公共CLI/Play/Host/GPU/PCM。内容仓只组织项目和验收，不复制lowering/资源decoder，不依据文件名或Rust计分。
 
-唯一实施/顺序复审树拟`D:/autostack/.wt/ag-006/ag-examples`、`codex/plan-006-dev`；013与内容005实际交付后核master创建。主检出簿记，自有consumer/SDK准备/target/报告，禁止链接；Git Bash wt-guard clean后清树，不覆盖其它WIP。
+拟唯一实施/同树顺序复审树D:/autostack/.wt/ag-006/ag-examples、codex/plan-006-dev；只读固定023/SDK consumer与独占target/report。原005交付保持归档，旧audio源/scene/acceptance按历史字节保留；新活源放src/，生成目录独立，不覆盖历史以使旧收据失真。禁止链接，清理先fresh guard。
 
 ## 3. 技术栈
 
-现有tools/gallery、verify_packages、source/license_sources/按项锁机制与G11/G09真Auto/GPU适配；未来005的`examples/g12-services/audio/`及verify_g12a。拟新增同项`hud/{scene.agscene,main.at,main-alt.at,assets/}`、`engine-locks/auto-ui-013.json`、`checks/g12b/gallery_runtime.rs`、`tools/verify_g12b.py`与双入口acceptance。正式API/selector/slot/bundle/TTF/schema取013真实delivery，不预设编号。
+现有examples/g12-services/audio/{main,main-alt}.at、scene/bank/source/许可、checks/g12a/gallery_runtime.rs、tools/verify_g12a.py、gallery.py、gallery_node_authoring.py及008公开准备/验证/包机制。UI013原服务与UI023未来准确接口是引擎所有。
+
+拟新增audio/src/普通共享组件与两个声明变体、audio/generated/，hud/src/及hud/generated/与固定TTF/OFL引用，checks/g12b/gallery_runtime.rs、tools/verify_g12b.py、tests/test_g12_node_authoring.py和显式023锁/双入口新acceptance。路径/命令由T-02按实际023消费合同冻结；本轮未创建任何项目/素材/检查器。
 
 ## 4. 需求分析与背景调查
 
-用户2026-10-30授权G10b及公共声音/HUD后继规划、分仓、暂不实施。本轮只计划/来源/验收合同及引用，不建树、复制/生成资源/scene/Auto、编译/播放/GPU/OS/agent/发布。013和内容005尚未实施，不反向阻塞它们。
+用户2026-11-01授权修订AG006为新语法，必要时另立引擎前置并建立下一轮内容计划，暂不实施；本修订由r1→r2，原AC-01..08/T-01..10 ID保留，新增Node作者与旧audio迁移义务，不删原验收。r1完整正文在Git d88243c:docs/plans/006-autographics-gallery-event-hud.md，rawSHA1f92dfe938afdc29f55529cba982e3484fffd2b3b26f8e81bbdba44a2a7bb9a1；当时从未实施，无可复用新实现证据。
 
-来源与指纹见[附件](attachments/004/planning/followup-baseline.md)，公共提案见[设计](../../../auto-ui/docs/design/autographics/m2-public-audio-and-hud.md)与[UI013](../../../auto-ui/docs/plans/013-autographics-public-hud-and-presentation-state.md)。权威：[G11](../../../auto-lang/docs/specs/auto-graphics/gallery-runtime-objects.md)、[G12矩阵](../../../auto-lang/docs/design/autographics/m2-gallery-and-capability-matrix.md)、[原游戏分母](../../../auto-lang/docs/design/autographics/m2-game-sample-matrix.md)。SD以auto-lang既有知识仓为根，本轮不编辑canonical现状。
+只读基线ag-examples d88243c；005 delivery5996d8f、008 delivery8a01a34/cleanup c9c672c已实际交付，当前12项21入口/迁移6/21。UI0138b1e799与01278632af已交付；020在自己的ui-020树执行，尚未交付，不接管。main无ag-006活动树。023只草案，不能现在以013替代它实施。
+
+权威：[既有G12消费](../../../auto-lang/docs/specs/auto-graphics/gallery-audio-and-hud.md)、[公共HUD](../../../auto-lang/docs/specs/auto-graphics/public-hud.md)、[公共音频](../../../auto-lang/docs/specs/auto-graphics/public-audio.md)、本仓[008消费](../specs/auto-graphics/gallery-node2d-basics.md)与023合同。旧auto-lang Spec作为只读历史来源；新消费知识在本仓，派生JSON/ledger不写。
+
+原audio/main.at SHA570d9daa079ee470b1700987b3143d48da5045c7250b9bed70934e0f9a35b620；checks/g12a/gallery_runtime.rs SHAe2c60275d29604d45cd3730bbe50f2c3716c4478706ff33b38db4e496226f231；gallery_node_authoring.py SHA82270ec084e6655cee833ab1001b1a164fe9b611abcb3c2cadba4226ddba8522。原32注释省列event_pair且原32/33 oracle为独立循环，T-02须实测真实业务全分支，不拿注释/历史passed当本次可行性。
 
 ## 5. 详细设计
 
-T-01硬等013独立review/冻结门/master实际SHA/SDK/两锁/current identity/runner与正式HUD/音频说明，以及内容005交付/共享工具无writer。T-02先写`attachments/006/work/gallery-g12b-contract.md`，冻结输入/Auto状态/触发读取/价格/字形ROI/PCM/viewport/新锁与双入口包，独立consumer公开整链先证；不足回new，不调32或由Rust计分。
+### 5.1 进入门与先证
 
-hud入口为一个2D角色、有限静态平台、三个间距足够的真实实例物品、危险/界外失败区与集齐才赢的目标。每个不同ID首次有效触碰加1并真销毁，stay不重复；HUD依次0/1/2/3及Playing/Won/Failed，jump/coin/必要land cue各一次。胜败后fresh Enter开新Run，计数0、三新实例、角色/相机/ordinal/HUD一起复原，held Enter不连重开。几何N产生→N+1读取沿原语义；在读取那次candidate中计数/销毁/文字/声音共同接受，不额外排队错局。
+T-01硬等023独立final pass/冻结门/master实际delivery、Node声音/HUD Spec/公开消费身份/清理收据；核固定SDK7b987ca8/681内容锁、依赖/工具/runner实际身份和009/010共享工具owner。不能改013/012旧锁容纳任意重建exe；历史对象不可达只用受检固定副本。
 
-移动回调正常每次一个事件，物品布局保证；收集分支读next/pair＋缓存handle/已收集标志，不需无用phase/source getter，例1 snapshot+26 move+1 grounded+1 next+1 pair+1 despawn+1 bundle=32；goal需要phase时不销毁，均须T-02真实校准。这不证明完整游戏并发尖峰已解决；G11同tick多事件/旧代证据只按未变边界复用或有限变体重验，不能删不同ID只一次语义。main-alt合法移动危险或改变收集顺序，实际HUD/PCM/结果须变化，不能只换字面文本。
+T-02最多两种023已支持的组织接法，先完整证明audio原行为与hud最坏收集/失败/重开链，包括图形、文字、真实PCM/native及全部调用成本。冻结本Plan§9准确CLI/profile/schema/组件/四槽/资源、八旧oracle与新HUD义务映射、独立轨迹/字形ROI/PCM和包契约；缺引擎能力回023或独立后继，不在内容仓写parser/宿主玩法/免费getter。未闭合不得标execution_done。
 
-字体只用013冻结的Lilita One原件、完整OFL/RFN与source SHA，不改字体后沿原名发行；bank来源/量化沿内容005。TTF/PNG/bank/cue/许可/制作来源严格绑定，全部计013原8身份/32MiB raw、CPU/GPU各64MiB、disk8文件32MiB；必要资源目标<=1MiB。实际长度/字节hash/atlas账/包大小T-03/06测量，不依赖系统font、缺字补空格或免费字体预算。
+### 5.2 Node组织与原内容保持
 
-HUD位于游戏viewport固定角，不随world camera移动；letterbox/DPI/resize/clip/未知字符拒绝沿013。坏HUD/资源/prepare拒整个candidate且无新错误cue；postaccept设备故障具名Fault保最后接受图/HUD，不承诺撤回声音。Pause冻结、neutral Step仅一次可视tick且静音消费新cue，Resume不补播；Stop回default、fresh Run无旧文字/输入/voice队列。
+- audio入口的Player拥有vy/grounded/air/armed，原Right-only输入、speed2.5、jump4.5、gravity12及原先减gravity再move的顺序保留；旧主/alt仅coin gain1.0→0.5，两个真实Coin位置/圈触发radius0.4/clearance0.002/平台/相机/坐标颜色原值逐项固定。不能趁迁移加Left、改成G09物理或把两币改三币。
+- hud入口按r1三个间距足够的实例物品、有限静态平台、危险/界外/终点，三个不同ID首次有效收集加1并真销毁，stay不重复；未集齐终点不赢，危险/界外Failed，集齐有效终点Won。胜败fresh Enter重开，held不连开，三新实例/计数0/角色相机/ordinal/HUD同局恢复；移动/触发N→N+1沿旧语义。
+- model/view/on优先局部内聚：Player走跳、Coin一次事件/消亡、ScoreHud文字/显隐分别在其Node；父级持全局关卡结果、按typed msg聚合计数。普通use共享资源/组件/helper，同类型Coin状态隔离，根同名哨兵/错误receiver反例。全有状态实例仍≤023继承的8，不把装饰都变为额外状态Node；确切布局/拓扑T-02冻结。
+- 声音由Auto事件选择jump/coin/必要land与gain，全Run一个精确递增ordinal；HUD由Auto生成0/1/2/3、Playing/Won/Failed。通过023公开typed服务/回调末一次收口，不手写旧ag_*数值ID、不按截图或Host分数补文字。bundle/输入/触发getter全部原价。
+- 不要求首次HUD例实现任意动态Node树；依已有有限typed对象/条件销毁端口，销毁不是visible=false，模板仍停泊玩法线外避免静态模板阻挡。HUD是viewport overlay，不是生产UI或world深度文本。
 
-**整项升级显式认领**：G12 engine.lock切至013实际新锁，原auto-ui-012.json保留；audio源/bank/许可字节保持，原所有必需音频oracles在013下新验，005收据保持历史。其它11逻辑项/锁/acceptance不跟升。只扩受检TTF/HUD与对应能力/metadata，不放宽任意codec/font/pin；错runner/partial/源漂移/漏oracle不能Ready。
+### 5.3 原素材、HUD与原验收分母
 
-两入口都通过才在title/notes/static JSON/HTML标audio/HUD ready；G10b须已有delivery，当前inventory12项22入口，不跳过统一引擎矩阵/发行/全AG。单完整G12 ZIP含两个项目/源/TTF/音频/许可/新锁/过滤目录/工具/小型acceptance，固定engine独立带入。隔离A→B两入口真Auto/GPU/PCM、保存关闭重开再Run；坏font/bank/许可/源/锁/slot→拒绝→精确恢复同入口可用，manifest每文件bytes实核，inspect/hash不代图声。
+沿005原bank SHA b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d（90060B、44100Hz stereo PCM16、22504frames），三cue jump[0,7403)/coin[7403,20046)/land[20046,22504)与完整原Ogg/量化audit/CC0来源保持；不重新编码。HUD仅023/013冻结Lilita One 26828B SHA4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa，OFL/RFN4391B SHA31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b，不用系统字体或改名重绘。
+
+每Run恰四槽、各≤32 ASCII32..126/总128；有限anchor/offset/size16..48/rgba/hidden/empty严格受检。游戏viewport内新鲜GPU字形独立于world camera；letterbox/DPI/resize/clip、不覆盖编辑区/条带、坏字符拒绝保持。原8身份32MiB raw、CPU/GPU各64MiB、8文件32MiB/4atlas上限连同预留/残留/外部pin计账，资源目标≤1MiB需实际测量，不是新额度。
+
+八项audio原oracle逐字保留，在新作者链重新闭合，不以其它测试抵扣：
+
+| ID | 原oracle名 | 新链关闭条件 |
+|---|---|---|
+| A01 | scene7_cue_bank_identity | audio仍scene7、原bank/三个cue内容/许可与实际共享PCM身份 |
+| A02 | real_action_cues_one_shot_pcm | 新Auto真实jump/首次coin/land→独立PCM16对照≤2e-5 |
+| A03 | held_and_stay_never_repeats | 原输入/重复停留/已销毁两币不重发 |
+| A04 | native_stream_observed | 本服务真实默认输出stream产生非零PCM；manager存在或frames>0但全零不足 |
+| A05 | pause_step_stop_new_run_lifecycle | SuppressedByStep/不补播/Stop静音与新Run/旧Run拒绝 |
+| A06 | alt_gain_changes_real_pcm | 新作者main/alt仅coin gain变化，实际PCM差异正确 |
+| A07 | cue_rejections_named | 重ordinal/错cue/gain等实际负控具名拒绝 |
+| A08 | charged_calls_32_pass_33_refused | 原边界保留，另新增真实最坏业务分支成本检查 |
+
+原HUD r1义务均保留并具名：H01三不同ID一次收集/0..3；H02未齐不赢/集齐Won/危险与界外Failed；H03真实字形与同次Auto状态/PCM；H04Enter fresh/held不连开/三实例与ordinal复原；H05主alt改变危险位置或收集顺序且实际结果不同；H06viewport/letterbox/DPI/resize/clip；H07preaccept坏件last-good且无新声；H08postaccept设备Fault不重播/不承诺撤PCM；H09Pause/Step/Stop/旧Run与owner；H10完整32/33/资源账；H11双入口离线A→B保存关开/冷再生；H12坏font/bank/license/source/lock/record拒绝→恢复再真Run。新增组件/身份负控另计，不能用同一banner当八项或十二项全过。
+
+### 5.4 预算、消费、保持与包
+
+最坏HUD收集候选1snapshot+26move+1grounded+1next+1pair+1despawn+1bundle=32，goal需phase但不despawn；包括所有Node调度/事件/绑定和收口的实际成本T-02测。audio旧语义可在023公开音频模式由一次有限声音收口等价表达，不能改cue时序/内容或用免费getters。多事件排队/每tick有限处理仍保持原义务，无新完整游戏go结论；UI011 no-go不因此被覆盖。原VM/CPU/时限/源码/managed包络保持，8ms目标/native deadline分列，超额回规划。
+
+整项固定023实际source-build消费；两入口API分别audio2d/hud2d、显式新锁/新acceptance，generator/runner/SDK/锁/工具链/资源许可闭包/报告实际绑定。audio原012锁与005收据和旧文件作历史逐字节保留，不冒用旧绿；其余11逻辑项不升级。只扩023明确支持的TTF/HUD/新作者模式，partial/empty/duplicate/stale/错runner/错variant拒绝，无自动fallback。
+
+单完整G12 ZIP含两个入口的src/全部变体/生成Auto与scene/closure/素材许可/固定锁/受检工具/过滤catalog/manifest；engine可按固定来源独立带入。A解包→validate/两入口全部主alt真实Auto/GPU/PCM→搬B同样运行；SaveAs/关开/新根重开与只持闭包冷再生。实际修改font/bank/license/source/lock/record后拒绝，精确还原同入口再真Run。B不得借主检出/生产者target/系统font/网络。
+
+计数：本计划迁移现有audio一个入口并新增hud一个，净增1入口、不增逻辑项；当前6/21仅在实际交付后按现场重算（其它迁移可先落地），保留原21项迁移账与新增HUD来源，禁止把规划计入完成。
 
 ### 规范增量
 
-| delta_id | add/modify/retire | docs/specs/... target（auto-lang） | before/after rule | rationale | acceptance IDs |
+| delta_id | add/modify/retire | docs/specs/... target | before/after rule | rationale | acceptance IDs |
 |---|---|---|---|---|---|
-| SD-01 | modify | docs/specs/auto-graphics/gallery-audio-and-hud.md | audio ready/HUD pending→固定013双入口/0..3及胜败/事件音效/TTF闭包/新Run与共同包，保012历史 | C12两阶段消费完整 | AC-01..05 |
+| SD-01 | add | docs/specs/auto-graphics/gallery-audio-and-hud.md | 本仓尚无G12消费Spec→023固定Node音频/HUD双入口/原素材/八旧oracle与H01..12/完整包；链接旧auto-lang只读来源 | 归本仓管理新的实际内容知识，不改写旧012历史 | AC-01..05 |
 
 ## 6. 测试设计
 
-T-04/05建立`python tools/verify_g12b.py --engine-root <013-consumer> --runner-sha <lock> --examples-root <root> --out <own-dir> --controls`和`--check-only`，适配verify_g12a及`verify_packages.py --only g12`的013显式路由；T-02先冻结实际参数/exact case/字形和PCM窗口/容差，当前未执行。
+拟tools/verify_g12b.py（覆盖双入口而非只hud）--engine-root <fixed023> --generator <tool> --runner <exe> --build-record <record> --examples-root <A/B> --out <scope> --controls/--check-only，tests/test_g12_node_authoring.py与定向test_gallery/test_node_authoring。现有verify_g12a/checks可抽可复用断言，通过具名来源映射观察生成源，禁止全靠Rust注入旧手写业务替换新Node源。准确命令/非零case数/超时T-02冻结，当前未运行。
 
-| V/S | AC/owner_stage/T | 实际输入→消费者 | 区分oracle/关闭条件 | 边界 |
-|---|---|---|---|---|
-| V-01/S-01 | AC-01/02 work T-01/04 | 013/双入口/固定font-bank/许可/12项22入口，错012runner/坏slot/字形/错锁/漏case | strict源/根许可/能力门拒绝；完整case才Ready，旧项不跟升 | 目录不代图声 |
-| V-02/S-02 | AC-03 work T-03/05 | 0→1→2→3、Playing/Won/Failed、未集齐终点/重复stay/三不同ID/主alt | 新鲜GPU数字/字形与真实Auto状态和PCM同接受步；旧截图/错字/冻结计分/多播负控红还原绿 | 不用日志/Iced label代HUD |
-| V-03/S-03 | AC-03/04 work T-05 | world camera/viewport/resize、preaccept坏HUD/postaccept设备故障、Pause/Step/Stop/Enter/旧Run | 字位独立world；fresh0/三新实例/voice恢复、held不连开、Step静音不积压 | overlay非深度UI/完整游戏 |
-| V-04/S-04 | AC-04 work T-04/06 | 原G12a全部case在013重验、32/33、font/atlas/PCM/warm及旧11项 | audio源不改而新锁验收完整，原额全账/暖不重建，旧项字节不变 | 全AG另里程碑 |
-| V-05/S-05 | AC-05 work T-06 | 双入口完整ZIP隔离A→B、真Run保存关开/图声、坏font-bank许可源锁修复 | B不借生产者/系统font/网络，manifest实核，两入口非0selected且恢复可用 | 固定engine可另带 |
+| V/S | AC / owner_stage / T | 输入→真实路径/范围 | 区分oracle/关闭条件 |
+|---|---|---|---|
+| V-01/S-01 | AC-01/02 work T-01/02/04 | 固定023/两入口/所有use与src变体→公共准备/身份/目录/launch | 正确模式完整来源；错013runner/空partial重复oracle/资源或模块漂移拒绝，旧其它项保持 |
+| V-02/S-02 | AC-03 work T-03/05 | 新HUD真实收集/危险/界外/未齐终点/主alt→Auto/Host/GPU | H01..06独立状态轨迹/字形ROI，错误接收方/错字/旧capture/相机带动HUD负控可区分 |
+| V-03/S-03 | AC-03/04 work T-05 | audio新源主alt/事件/cue/真实native及HUD同接受 | A01..08与H03/05/07/08；独立bank PCM≤2e-5，非零native而非manager自报，重复/非法cue拒绝 |
+| V-04/S-04 | AC-04 work T-02/05 | 完整32/33/资源/Step/Stop/Enter/20短轮/旧Run/pre-post故障 | H04/07..10与A05/08，完整生成Auto计量；合法外部pin不早释，不能以独立循环替代业务峰值 |
+| V-05/S-05 | AC-05 work T-06 | 双入口全主alt单包A→B/冷再生/保存重开/六类坏件修复 | H11/12，B真实Auto/GPU/PCM不借外部；恢复后同入口可用，manifest逐文件bytes/hash |
+| V-06/S-06 | AC-02/04 work T-04/06 | 公共registry/prepare/launch/package写面与未迁移项/旧历史 | 新旧分路严格，旧锁/素材/收据字节保持；定向旧consumer通过，不扩大升级范围 |
 
-同树work自查→独立上下文review→merge冻结门，不新建agent/chat，review pass标merge门pending。新AC正反例完整，旧受影响约1/10可复现抽样；OS抢焦点暂停、GPU/音频设备单实例。raw PCM/PNG/log本地plan-artifacts/ag-examples/plan-006，attachments仅md；公共引擎/SDK只读，不跑根Cargo/全AG。
+work自查→同一权威树独立上下文final review→merge冻结门；本轮不创建agent/chat。只测新增/受影响完整定向集，OS抢焦点暂停，GPU/native单实例，无设备保持gap，不能模拟健康充绿。无全AG/根Cargo门。
 
-复审还需核新改面无未处置新增warning、格式正确、无杂散debug输出；既有SDK警告按原来源单列，不借本内容/服务计划批量修无关路线。实现/内部自查/最终review同树顺序，未指定模型，独立上下文不是另开同步代码树。
+所有临时consumer/SDK/target/PCM/PNG/ZIP/log唯一D:/autostack/plan-artifacts/plan-006/ag-examples/，开工登记owner/用途/在途，不写attachments含md。执行合同/SD/命令exit/证据/移交摘要折入Plan§9；merge对账全部实际输出路径后删自有scope及构建物。仅具名未解决问题按owner/理由/关闭条件登记持有，不保最近5/每exe，不碰同号他仓scope；派生ledger/索引不手写。
 
 ## 7. 验收标准
 
-| ID | owner_stage | 结果 |
+| ID | owner_stage | 可观察结果 |
 |---|---|---|
-| AC-01 | work | 013/内容005实际delivery和T-02完整图声HUD预算先证，不改引擎 |
-| AC-02 | work | 双入口/新锁/TTF-bank来源许可/strict case与源、12项22入口，V-01 |
-| AC-03 | work | 真Auto一次计分/状态、GPU字形/PCM同candidate与viewport/主alt敏感，V-02/03 |
-| AC-04 | work | 生命周期/前后故障/原额、原音频在013重验、其它旧项保持，V-03/04 |
-| AC-05 | work | 双入口单包A→B真图声保存关开与损坏修复/实测字节，V-05 |
-| AC-06 | review | 独立核AC/V/SD/图声/旧入口升级/阶段与遗漏，merge门pending |
-| AC-07 | merge | 固定013和冻结内容门/复用审计过后合本仓，全AG/发行仍pending |
-| AC-08 | merge | SD/ledger/索引/归档、guard clean清唯一树/分支/空组及恢复收据 |
+| AC-01 | work | 023/005/008真实delivery、资源/来源与T-02全链/最坏预算先证；内容不补引擎 |
+| AC-02 | work | 两入口Node活源/use/局部组件/具名资源、新锁/strict身份及12项22入口，V-01/06 |
+| AC-03 | work | 原HUD玩法H01..06/图声状态一致与原audio八oracle逐项新验，不降像素/PCM标准，V-02/03 |
+| AC-04 | work | H07..10原额/生命周期/故障/owner、旧audio保持与其它项兼容，V-03/04/06 |
+| AC-05 | work | 双入口全变体单包A→B/保存关开/冷再生/坏件恢复实核，H11/12，V-05 |
+| AC-06 | review | 同树独立逐AC/V/S/SD/八旧项/H01..12/遗漏/格式/warnings复审，绑定提交，零未处置finding |
+| AC-07 | merge | 冻结实际输入/定向门或有据复用后合本仓，完整游戏/全AG/发行仍pending |
+| AC-08 | merge | 本仓Spec/来源/归档/准确计数沉淀；fresh guard/clean清树分支空组、所有材料对账删除/登记 |
 
 ## 8. 执行步骤
 
-| ID | owner_stage | 依赖 | 操作/产物 | AC | 状态 |
+| ID | owner_stage | 依赖 | 操作/产物与验证 | AC | 状态 |
 |---|---|---|---|---|---|
-| T-01 | work | 用户启动、013/内容005实际delivery | 核consumer/SDK/锁/font/bank/owner，建唯一ag-006树 | AC-01 | [ ] |
-| T-02 | work | T-01 | gallery-g12b-contract先冻结状态/价格/字形ROI/PCM/双入口升级/包，整链先证 | AC-01..04 | [ ] |
-| T-03 | work | T-02通过 | hud项目/Auto/alt/font许可/README，不改audio旧源 | AC-02/03 | [ ] |
-| T-04 | work | T-03 | G12新013锁、TTF/HUD/strict工具/当前双入口acceptance/包路由 | AC-02/04 | [ ] |
-| T-05 | work | T-04 | verify_g12b/checks真Auto/字形/PCM/状态/生命周期/负控 | AC-03/04 | [ ] |
-| T-06 | work | T-05 | 两入口A→B/坏件修复/旧音频新验/预算兼容、提交/SD | AC-01..05 | [ ] |
-| T-07 | review | T-06 | 同树独立final review，merge门pending | AC-06 | [ ] |
-| T-08 | merge | T-07 pass | 冻结定向门/有效复用过后合本仓 | AC-07 | [ ] |
-| T-09 | merge | T-08 | SD/ledger/索引/本仓归档与准确双入口delivery | AC-08 | [ ] |
-| T-10 | merge | T-09 | wt-guard clean清树/分支/空组，保恢复材料 | AC-08 | [ ] |
+| T-01 | work | 后续启动、023实际交付 | 核固定consumer/005/008/SDK/素材及009/010 owner，建唯一ag-006树 | AC-01 | [ ] |
+| T-02 | work | T-01 | 最多两种新作者组织的audio/HUD完整先证，§9冻结玩法/八旧项/H01..12/CLI/计量/包 | AC-01..04 | [ ] |
+| T-03 | work | T-02 go | audio原玩法迁新Node及hud新项目/组件/变体、原素材/许可，不覆盖历史 | AC-02/03 | [ ] |
+| T-04 | work | T-03 | 新023锁/双入口registry与严格来源/Ready/launch/package，V-01/06 | AC-02/04 | [ ] |
+| T-05 | work | T-04 | 八旧项/H01..10真实Auto/字形/PCM/native/生命周期/预算/负控，V-02..04 | AC-03/04 | [ ] |
+| T-06 | work | T-05 | 双入口全变体A→B/修复/冷再生/旧兼容，SD与移交折Plan，V-05/06 | AC-01..05 | [ ] |
+| T-07 | review | T-06 | 同树独立final逐项复审，finding回work，pass后merge门pending | AC-06 | [ ] |
+| T-08 | merge | T-07 pass | 冻结提交/输入与定向门/有效复用，实际合master | AC-07 | [ ] |
+| T-09 | merge | T-08 | 本仓SD/来源/归档导航、audio迁移与HUD新增分开记账，不写派生JSON | AC-08 | [ ] |
+| T-10 | merge | T-09 | fresh guard清树分支空组、实际输出全对账删scope/登记、最终计数/hash | AC-08 | [ ] |
 
 ## 9. 复审记录
 
-2026-10-30 new r1：`stage: new | plan_id: ag-examples/PLAN-006 | plan_revision: 1 | outcome: blocked | next: 等013/内容005实际delivery后用户启动T-01/T-02`。0/10，仅规划；未制作font/bank/项目/运行图声验收。G12整项升013并重验audio显式认领，旧012锁/005历史收据不重写。
+2026-10-30 / stage: new / plan_revision: 1 / outcome: blocked / next: 当时等013/005交付。历史仅规划0/10；原10任务/8AC/五V-S文档预检通过，不是实现或独立终审，完整正文见§4 Git来源。旧r1的013-only手写脚本路线、attachments/md与ledger写入/保材料做法被本r2替代，不再作为当前执行指令；原玩法/阈值/图声/包分母保留。
 
-2026-10-30 文档预检：本批五Plan各0..10节、10个T/8个AC/5个V和S、职责/SD/依赖入口完整，87个本地链接可解析；编号/计数一致、依赖无环。9份固定原始文件与Git对象逐字节一致。仅只读身份/文档检查，未解码/播放/生成bank-font/运行GPU；预计32和式/资源数不是通过证据，此结果非独立final review。
+2026-11-01 / stage: new / plan_id: ag-examples/PLAN-006 / plan_revision: 2 / outcome: blocked（023尚未实际交付） / next: 后续用户启动且023交付后T-01/T-02。用户授权本次修订与前置规划，未授权实施。AC-01..08/T-01..10因新作者/消费依赖与现政策更新，新增旧audio迁移义务，原验收不降；0/10，未生成font/bank/项目/探针或运行图声。
+
+2026-11-01规划预检：四合同0..10节、各10任务及work/review/merge归属、006保8AC/其它各9AC、各6组V-S/1SD与drafting0/10通过；新增正文/共同设计32个本地链接可解析，本仓编号独占分配后复扫唯一（UI下一024、AG下一011），依赖无环。G09原18名与G12音频原8名逐字各保留一次，G05原九require族保留；均是静态合同检查，不是新实现/可行性go/独立终审。本轮未创建实施树或提案Spec、未运行新增产品验证。
 
 ## 10. 待澄清事项
 
-无新增方向问题。013/内容005未交付，正式schema/API/TTF/slot/bundle与故障语义T-01/02核准，不能凭设计和式过门。011/完整游戏不因本内容自动标go；最终统一引擎矩阵/发行/跨端/生产UI仍后继，不预取编号。
+| ID | 事项 | owner/关闭动作 |
+|---|---|---|
+| D-01 | 023准确Node服务/槽/字符串/资源/公开准备与实际delivery | T-01核已交付Spec，T-02冻结，不凭013或草图实施 |
+| D-02 | 三Coin/goal/failure/HUD的有限拓扑与完整callback峰值 | T-02按原≤8实例/32池先证；无法闭合回引擎/规划，不能删事件或提预算 |
+| D-03 | source-build二进制与native设备实际可用性 | T-01/05核真实来源和非零PCM，无设备/错身份具名阻塞，不冒充历史认证 |
+| D-04 | 009/010并行共享工具与库存 | T-01/T-04核owner短窗与实际分母；内容可以独立准备，共享接线顺序落地 |
