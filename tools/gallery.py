@@ -1500,6 +1500,19 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
             if rel not in {arc for _, arc in entries}:
                 entries.append((check_root_relative(root, rel, "package license_source"), rel))
     manifest = {}
+    # PLAN-006 closeout: text entries are normalized to LF at pack time and
+    # every entry gets a pinned mtime, so the package bytes no longer depend
+    # on the checkout's autocrlf state or source mtimes (binary assets --
+    # bank/font/ogg -- stay byte-exact). The zip is reproducible on any
+    # checkout of the same commit.
+    text_suffixes = {".at", ".py", ".json", ".md", ".txt", ".rs", ".toml",
+                     ".yml", ".yaml", ".cfg"}
+    def _pack_blob(src: Path) -> bytes:
+        data = src.read_bytes()
+        if src.suffix.lower() in text_suffixes:
+            data = data.replace(b"\r\n", b"\n")
+        return data
+    pinned = (1980, 1, 1, 0, 0, 0)
     with tempfile.SpooledTemporaryFile(max_size=64 << 20) as spool:
         with zipfile.ZipFile(spool, "w", zipfile.ZIP_DEFLATED) as zf:
             for src, arc in entries:
@@ -1508,8 +1521,9 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
                     raise GalleryError(f"package arcname escapes: {arc}")
                 if arc_norm in manifest:
                     raise GalleryError(f"package duplicate arcname: {arc}")
-                manifest[arc_norm] = sha256_file(src)
-                zf.write(src, arc_norm)
+                blob = _pack_blob(src)
+                manifest[arc_norm] = hashlib.sha256(blob).hexdigest()
+                zf.writestr(zipfile.ZipInfo(arc_norm, date_time=pinned), blob)
             manifest[CATALOG] = hashlib.sha256(catalog_blob).hexdigest()
             # writestr entries default to wall-clock mtimes, which would make
             # the archive bytes non-reproducible; pin them (catalog keeps the
