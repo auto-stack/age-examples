@@ -1,0 +1,20 @@
+// PLAN-011 G03/3d v-parent variant: byte-diff against src/main.at is exactly
+// the historical variants/v-parent.agscene diff - the root group translation
+// moves +2.0 on x (0.5 -> 2.5), so deep_mob world x moves 1.8 -> 3.8 while
+// every other relative relationship stays.
+node Main {
+    view-3d {
+        group3d root_3d {
+            position: (2.5, 0.0, 0.0)
+            player3d leaf_player {
+                position: (0.0, 0.0, 0.0)
+            }
+            group3d child_3d {
+                position: (0.5, 1.0, 0.0)
+                mob3d deep_mob {
+                    position: (0.8, 0.0, 0.0)
+                }
+            }
+        }
+    }
+}
