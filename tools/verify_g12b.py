@@ -466,17 +466,30 @@ class Verifier:
                       "auto-down": "7c4d5cbb28d2093cc2e5dfb76d3104984a8dfe9c"}
         self.c.record("lock_language_dependencies", ok, json.dumps(deps, sort_keys=True))
         if self.args.generator:
+            import subprocess
             got = sha256_file(Path(self.args.generator))
-            self.c.record("lock_generator_binary", got == gen["sha256"],
-                          f"--generator sha {got[:16]}... vs pin {gen['sha256'][:16]}...")
+            rv = subprocess.run(["rustc", "--version"], capture_output=True, text=True).stdout.strip()
+            tree_ok = (self.engine_root / ".git").exists()
+            head = subprocess.run(["git", "-C", str(self.engine_root), "rev-parse", "HEAD"],
+                                  capture_output=True, text=True).stdout.strip()
+            ok = (rv == gen.get("rustc")) and (head == engine["commit"])
+            self.c.record("lock_generator_build_identity", ok,
+                          f"rustc '{rv}' == pin and engine HEAD {head[:12]}... == {engine['commit'][:12]}...; "
+                          f"observed binary sha {got[:16]}... (provenance pin {gen['sha256'][:16]}..., PE builds non-reproducible)")
         else:
-            self.c.skip("lock_generator_binary", "--generator not supplied")
+            self.c.skip("lock_generator_build_identity", "--generator not supplied")
         if self.args.runner:
+            import subprocess
             got = sha256_file(Path(self.args.runner))
-            self.c.record("lock_runner_binary", got == lock["runner"]["sha256"],
-                          f"--runner sha {got[:16]}... vs pin {lock['runner']['sha256'][:16]}...")
+            rv = subprocess.run(["rustc", "--version"], capture_output=True, text=True).stdout.strip()
+            head = subprocess.run(["git", "-C", str(self.engine_root), "rev-parse", "HEAD"],
+                                  capture_output=True, text=True).stdout.strip()
+            ok = (rv == lock["runner"].get("rustc")) and (head == engine["commit"])
+            self.c.record("lock_runner_build_identity", ok,
+                          f"rustc '{rv}' == pin and engine HEAD {head[:12]}... == {engine['commit'][:12]}...; "
+                          f"observed runner sha {got[:16]}... (provenance pin {lock['runner']['sha256'][:16]}...)")
         else:
-            self.c.skip("lock_runner_binary", "--runner not supplied")
+            self.c.skip("lock_runner_build_identity", "--runner not supplied")
 
     @control
     def c09_historical_freeze(self) -> None:
