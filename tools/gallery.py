@@ -1325,9 +1325,12 @@ def cmd_launch(root: Path, args: argparse.Namespace) -> int:
         # resolves them at <scene dir>/assets/<sha256>.<ext>. Stage the frozen
         # closure asset copies under the loader's canonical blob names - a
         # launch-time copy (gitignored), never committed content.
-        # PLAN-010: sprites-2d products ship the loader-canonical
-        # assets/<sha>.png inside the generated product itself (committed
-        # bytes); the launch only verifies them, never stages or edits.
+        # PLAN-010: sprites-2d products carry the loader-canonical
+        # assets/<sha>.png inside the generated product itself; the blobs are
+        # materialized by the locked generator (gitignored under
+        # generated*/**/assets like all launch-staged bytes, NOT committed --
+        # a fresh clone lowers them before validate/launch) and the launch
+        # only verifies their content identity, never stages or edits.
         if doc.get("assets"):
             closure_assets = scene.parent / "closure" / "assets"
             if closure_assets.is_dir():

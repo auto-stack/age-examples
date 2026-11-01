@@ -17,7 +17,10 @@ sprites2d 直写脚本（`atlas/main.at`、`character/main.at` 的 `ag_char_bind
 `character2d` 叶子 `image:`/`frame:`/`flip:` 绑定），`generated/<variant>/`
 （scene/6 + world.at + identity.json + closure/ + assets/<sha>.png）只由
 锁定的 `node2d-lower --profile sprites-2d`（generator sha256 32dfb5de…）
-再生成，手改被 scene/identity/closure 多重绑定拒绝。历史根级
+再生成，手改被 scene/identity/closure 多重绑定拒绝。其中
+`assets/<sha>.png` 是生成器物化的加载器规范布局字节（gitignored，不入
+git；新检出先由锁定生成器再生产物后 validate/launch 才自洽），validate 与
+launch 只核其内容身份、从不改写。历史根级
 `scene.agscene` + `main.at`/`main-alt.at`（计划 §4 冻结的 raw SHA）与
 002 时代回执按原字节成为历史，不再是活入口源；example 级锁保持 004 消费者
 形状不动（g12 同型），两个 subentry 的 `variants.engine_lock` 逐字节选择
