@@ -136,7 +136,8 @@ def battery_g02(b: Battery, ex_dir: Path, scene: Path, out: Path) -> dict:
              run["_exit"] == 0 and run.get("error") is None
              and run.get("runner_sha256") == r.sha)
     red, green = pixel_counts(r.png(run))
-    b.record("O02-g02-red-part-pixels", red > 20, red_px=red,
+    b.record("O02-g02-red-part-pixels", red > 20
+             and run["three"] == FROZEN["g02/main"]["capture"], red_px=red,
              capture_sha256=sha256_file(Path(run["_png"])),
              frozen_capture_sha256=FROZEN["g02/main"]["capture"])
     b.record("O03-g02-green-part-pixels", green > 20, green_px=green)
