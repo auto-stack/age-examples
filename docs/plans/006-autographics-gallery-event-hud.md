@@ -164,6 +164,8 @@ work自查→同一权威树独立上下文final review→merge冻结门；本�
 
 2026-11-01 / stage: goal / round: 1 / to: done / outcome: blocked（用户裁定） / next: user。用户选择"006保持阻塞，到此为止"：023另行交付，本次goal不实施006任何阶段；现场保留（drafting r2、0/10、无树无分支、D-05记录裁定与重启条件）。023实际交付后以同一目标重启即可从T-01续起。
 
+2026-11-01 / stage: goal | plan_id: PLAN-006 | plan_revision: 2 | round: 2 | from: user | to: work | status: drafting→T-01开启 | outcome: pass（D-05解除条件达成） | worktree: none→ag-006组创建中 | commit: - | next: work(T-01/T-02)。023实际交付核验：auto-ui master 32d7a81（13提交ff-only、range-diff 13/13全等）+SD canonical docs/specs/auto-graphics/node2d-audio-and-hud.md sha 0eeb158a@32d7a81+archived 10/10+清理完毕（guard clean、组空、scope删、registry登记）；023交付内容=components-2d-game生成器+Hud2V1准入+一次收口（≤4 cue+4槽，1计费）+真实GPU字形/PCM全oracle矩阵+source-build A→B消费合同——即AG006 T-01/T-02所需的Node声音/HUD作者能力。用户/goal续令"先交付023后回006"已由023合并完成兑现；本goal按D-05重启006执行链。
+
 ## 10. 待澄清事项
 
 | ID | 事项 | owner/关闭动作 |
