@@ -5,7 +5,7 @@
  "engine_commit": "32d7a810dd0d52c8eeba8dcdae0eb51e781c0d18",
  "generator_sha256": "20e5f8c9017eafce4e0d4bed7e2a1ad46446df16ed05c63eb6916fbc9e52ae36",
  "zip": {
-  "sha256": "295f30c4bb37aea847099cef9dc33ca86b0c494ffadd80e5f5e5f1957a3349d8",
+  "sha256": "5b9f305769fd6e6a99ce509936600d2b09b3d41e12eb951e9707c24973623116",
   "files": 106,
   "manifest": {
    "engine-locks/auto-ui-012.json": "5b256200e62332a93b5885c02b23376ba899461a815064ddd6108df5b1893bb2",
@@ -113,7 +113,7 @@
    "examples/g12-services/hud/resources.at": "ac2bc9861a86aeeb7608324334d1c7d3b069998e627fc4f1df8b42733b22d27d",
    "examples/g12-services/hud/zone.at": "d92daf740c1953168da681fbfe7499fb9ae0ca5ed1daaea9c8443fae917f2133",
    "licenses/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.LICENSE": "71c8afaa887b0e28f6adb4cdd6451af45f4f1650263753ce445f54a4779564e4",
-   "catalog/index.json": "7d2650df9a084b3a4eefe029406a9811d4c8dc9f9599dbd4a19252bf261a0990"
+   "catalog/index.json": "aa5c612b10ff8040675f373e3f114f9a2206e899a899a0e991ff68c284641a75"
   },
   "note": "repackaging the producer tree is byte-identical (c14 re-derives this)"
  },
