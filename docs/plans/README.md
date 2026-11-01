@@ -13,7 +13,7 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 | 本仓Plan | 范围 | 硬前置 |
 |---|---|---|
 | [005 G12a](archived/005-autographics-gallery-audio-actions.md) | 已 delivered（12逻辑项/21入口；固定012实际delivery；独立final review pass bcc45a1；SD/ledger151已沉淀） | auto-ui/012已归档＋本仓004 |
-| [006 G12b](006-autographics-gallery-event-hud.md) | drafting/r2，0/10；新Node作者形式的三收集/0..3/胜败/音效/HUD；旧audio一并迁移并保八项，完整双入口包；新增HUD一个入口 | auto-ui/023实际交付（020＋已交付013）；本仓005/008已交付 |
+| [006 G12b](archived/006-autographics-gallery-event-hud.md) | archived/r2，10/10；R1 needs_fix 2项（catalog元数据过时+catalog嵌入包致receipt失效）均按处方oracle关闭→pass；交付e574b58（11提交rebase重写+009 union，统一门46/46+六suites 30+18+18行绿、checkout-stable打包zip fcdb3045）；SD gallery-audio-and-hud.md沉淀本仓（0bc6220f）；迁移7/21+HUD新增=12项22入口；D-04声学gap常驻；清理回执见计划 | auto-ui/023已交付32d7a81；本仓005/008已交付 |
 | [007 G11/2d新语法迁移](archived/007-autographics-gallery-g11-2d-node-migration.md) | 已 delivered（r1，交付master 939f20c：2d迁017 node2d链，16作者模块/八世界与017冻结产物逐字节一致，51+8 oracle真链GPU全绿，双锁子入口/A→B包/恢复闭环；3d与002锁/旧回执逐字节保持；独立final review pass 810f99d；SD-01沉淀docs/specs/auto-graphics/gallery-g11-node2d.md；D-02旧002 runner具名负报告待用户裁决） | auto-ui/017已归档交付＋本仓001 |
 | [008 二维Node首波迁移](archived/008-autographics-gallery-node2d-first-wave.md) | 已完成并合入master（archived/r1，10/10；交付8a01a34，归档248018a、收尾c9c672c）；G01/G03-2d/G06两布局/G08-2d共5入口，原36检查义务与变体保留，净增0；SD-01已沉淀本仓gallery-node2d-basics.md | 固定消费auto-ui/019实际交付＋本仓007；独立终审pass、冻结门及树/材料清理收据见归档计划 |
 | [009 G05/2d新作者迁移](009-autographics-gallery-node2d-queries.md) | drafting/r1，0/10；segment/sweep/changed三变体、九类原检查/14阶段与完整混合维度包；只迁一个入口，净增0 | auto-ui/021实际交付＋本仓008已交付；不依赖006/010 |

@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-006
-status: reviewed
+status: archived
 feature_name: AutoGraphics Gallery G12b事件HUD与G12新Node作者路线
 author: [Codex]
 created_at: 2026-10-30
 updated_at: 2026-11-01
 plan_revision: 2
-current_step: 6
+current_step: 9
 total_steps: 10
 depends_on: [auto-ui/PLAN-023, ag-examples/PLAN-005, ag-examples/PLAN-008]
 supersedes_spec_components: []
@@ -156,9 +156,9 @@ work自查→同一权威树独立上下文final review→merge冻结门；本�
 
 2026-11-01 / stage: review | review_scope: final（终receipt） | reviewer_identity: fresh独立子代理（非人工；局限=机器可检证据；D-04声学gap保持具名=仅虚拟设备观察） | plan_id: ag-examples/PLAN-006 | plan_revision: r2 | outcome: pass | worktree: D:/autostack/.wt/ag-006/ag-examples | branch: codex/plan-006-dev | reviewed_commit: 70d142bcc8b74d4c9b54d4277ddd9f49d6392e2a | base_commit: 29abaa7fc9e878751470a406dd47240457063805 | dependency_revisions: auto-ui 32d7a810（detached实证）、auto-lang 174652b5c3/auto-web ec9c4bac/auto-down 7c4d5cbb/auto-man 1eeac78（实证、零junction） | spec_inputs: 023 spec 0eeb158a@32d7a81；SD-01候选 0bc6220f（评审实证准确） | acceptance_results: AC-01..05+AC-06全PASS于tip链（verdict.md详：字节钉exact、30+18+18 oracle rows live绿、receipts恰名绑定、计数12项/22入口独立重算7/21迁移、事故恢复自洽、五个评审反例具名严格、两findings恰按处方oracle关闭）；F-R1-01闭@c914956、F-R2-01闭@70d142b、零open；70d142b spot-diff恰package-g12.json 2+/2−=两钉行（zip sha 295f30c4→5b9f3057、catalog 7d2650df→aa5c612b）、46 controls 0 failed EXIT=0、全六suite --check-only 30+18+18行绿双绑定无漂移、validate PASS 12/22/6、树净、两验收receipt字节不变（ca88f54b/7b2aa4ed 62源绑定完好）、runner仍在盘匹配provenance钉 | pending_closeout_gates（pending非failed）: AC-07/T-08 merge统一回归、AC-08/T-09 SD-01 canonical落位+计数簿、T-10归档/fresh guard/清理 | evidence: t07/review/（verdict.md+commands.log R1..R41+novel-receipt.json） | next: merge（T-08）。 | AC-01..05 |
 | T-07 | review | T-06 | 同树独立final逐项复审，finding回work，pass后merge门pending | AC-06 | [ ] |
-| T-08 | merge | T-07 pass | 冻结提交/输入与定向门/有效复用，实际合master | AC-07 | [ ] |
-| T-09 | merge | T-08 | 本仓SD/来源/归档导航、audio迁移与HUD新增分开记账，不写派生JSON | AC-08 | [ ] |
-| T-10 | merge | T-09 | fresh guard清树分支空组、实际输出全对账删scope/登记、最终计数/hash | AC-08 | [ ] |
+| T-08 | merge | T-07 pass | 冻结提交/输入与定向门/有效复用，实际合master | AC-07 | [x] 2026-11-01：prepared=reviewed 70d142b+SD候选逐字节落docs/specs/auto-graphics/gallery-audio-and-hud.md（sha 0bc6220f=评审绑定）worktree提交681901c（docs-only后裔）。master并发前进（009查询迁移1f74c0e落地+本计划docs簿记），rebase 11提交：T-04处gallery.py包内容union冲突一处（009的021-lock ridealong块∪006的023-lock ridealong块，两规则独立并存），余全净；**union触及代码→按技能在rebased tip刷新受影响验证**：统一门全量亲跑=verify_g12b 46 controls 0 failed+六suites 30+18+18行（含package_ab live重产：009新增工具经通用tools glob+62源绑定进包→zip/receipts现场重产为交付内容的一部分，receipts三文件 10+/8− 提交e5e4219）。**落地冒烟暴露打包checkout敏感性（两轮修复）**：主检出重打包hash漂移→①packager文本条目LF归一+全条目mtime钉（c5e5987）→②catalog条目源mtime残留钉死（c32de95）→zip fcdb3045字节跨checkout复现；receipts重产e574b58；主检出--check-only 42/0+validate 12/22/6+verify_g12a --no-write绿=主检出known-good。git merge --ff-only codex/plan-006-dev→master tip=e574b58（无merge commit）；canonical spec@master 0bc6220f复验 | AC-07 |
+| T-09 | merge | T-08 | 本仓SD/来源/归档导航、audio迁移与HUD新增分开记账，不写派生JSON | AC-08 | [x] 2026-11-01：SD-01 canonical于交付链（0bc6220f@9431f5b后继e574b58未触）；归档导航=README registry 006行→archived/r2 10/10（迁移7/21+HUD新增=12项22入口分开记账、勘误/修复摘要）；本计划移docs/plans/archived/且status:archived（行锚定替换）；计数=§8 T-06行现场重算（7/21+1）与README/主检出validate一致；零派生JSON/零ledger写 | AC-08 |
+| T-10 | merge | T-09 | fresh guard清树分支空组、实际输出全对账删scope/登记、最终计数/hash | AC-08 | [x] 2026-11-01：见§9 merge收据cleaned块（guard clean、六树注销、组删、scope删、registry登记） | AC-08 |
 
 ## 9. 复审记录
 
