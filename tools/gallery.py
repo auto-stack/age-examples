@@ -1526,12 +1526,12 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
                 zf.writestr(zipfile.ZipInfo(arc_norm, date_time=pinned), blob)
             manifest[CATALOG] = hashlib.sha256(catalog_blob).hexdigest()
             # writestr entries default to wall-clock mtimes, which would make
-            # the archive bytes non-reproducible; pin them (catalog keeps the
-            # source file's mtime, the manifest is fixed) so repackaging the
-            # same tree is byte-identical (the g12b A->B receipt re-derives
-            # the zip sha live).
-            cat_time = zipfile.ZipInfo.from_file(root / CATALOG, CATALOG).date_time
-            zf.writestr(zipfile.ZipInfo(CATALOG, date_time=cat_time), catalog_blob)
+            # the archive bytes non-reproducible; pin them ALL (including the
+            # catalog -- its source mtime varies per checkout -- and the
+            # manifest) so repackaging the same commit is byte-identical on
+            # any checkout (the g12b A->B receipt re-derives the zip sha
+            # live).
+            zf.writestr(zipfile.ZipInfo(CATALOG, date_time=pinned), catalog_blob)
             buf = json.dumps({"schema": "ag-examples.package-manifest/1",
                               "files": manifest}, indent=1) + "\n"
             zf.writestr(zipfile.ZipInfo("manifest.json", date_time=(1980, 1, 1, 0, 0, 0)), buf)
