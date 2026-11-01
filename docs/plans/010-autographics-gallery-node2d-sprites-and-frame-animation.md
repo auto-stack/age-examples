@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-010
-status: execution_done
+status: reviewed
 feature_name: AutoGraphics Gallery G09精灵与角色帧动画新Node作者迁移
 author: [Codex]
 created_at: 2026-11-01
 updated_at: 2026-11-01
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 10
 depends_on: [auto-ui/PLAN-022, ag-examples/PLAN-008]
 supersedes_spec_components: []
@@ -157,7 +157,7 @@ work自查→同树独立上下文final review→merge冻结门，无指定模�
 | T-04 | work | T-03 | 新022锁/strict registry/Ready/来源/启动/包、新旧消费分路 | AC-02/06 | [x] 2026-11-01：engine-locks/auto-ui-022.json（c6aa63a/SDK 681/workspace blob锁/generator 32dfb5de…/runner 4d41e176…/四产品world/scene/identity sha/7具名负控夹具来源）；gallery_node_authoring注册表g09/atlas+character条目（A09/C09逐字清单、main/alt choices、分receipt名）；example.json两subentry迁移声明（example级锁保持004历史、subentry级022、explicit main/alt、receipts分文件）；gallery.py g09重写（022子入口声明+历史字节冻结+许可/资产身份+sprites2d launch assets分支+包scripts-staging排除+022包材料分支），catalog刷新；gallery validate --all PASS（12逻辑项/22入口/锁一致）；四变体公开CLI launch真跑4/4绿（30帧/report runner==pin）。新旧分路：verify_g09.py历史链驱动原样保留（004锁/历史文件字节不动）；旧002回执保留previews/原字节 | AC-02/06 |
 | T-05 | work | T-04 | 全18项新源真实Auto/独立GPU/typed slot/原额/生命周期负控 | AC-03/04 | [x] 2026-11-01：checks/node2d_sprites/gallery_runtime.rs（18原项逐字+pair/runtime-42/v04 20轮owner/v06损坏恢复四具名控制；期望=独立PNG解码×UV×linear-light，不调用被测代码）+ tools/verify_node2d_sprites.py（8控制：4产品字节等值再生/src变异移world+scene/缺模块具名拒绝/错profile具名拒绝/closure A→B/篡改检测/双runner smoke）+ 7具名负控夹具（022 fixtures逐字：flip-0/wrong-air/budget-32/33/pair/slot/runtime-oob）+ tests/test_node_sprites.py 10/10。实测（固定022 consumer+scratch target，单线程GPU）：22 oracle 0失败（18原项逐字全绿+4控制），3轮复跑一致；previews两receipts按subentry分文件落、62文件来源hash绑定；gallery validate强校验 receipts/sources 通过 | AC-03/04 |
 | T-06 | work | T-05 | 双入口四变体A→B/保存重开/冷再生/坏件恢复/定向兼容、SD移交折Plan | AC-01..06 | [x] 2026-11-01：verify_g09_node2d_packages（--only g09显式新路由进verify_packages）A→B全组绿（27 PASS/exit 0，evidence packages2-run.log+package-g09-node2d.json）：单包119文件/逐文件manifest核；A提取validate --all+22 oracle真跑（包独占消费）+四变体公开CLI launch真跑；relocate B同全套（含8控制）；closure+assets冷再生×4字节等值（B不借生产者树）；六类坏件（src .at/生成world/closure模块/生成PNG/CC0许可/022锁runner sha）拒绝→精确恢复→再绿；错误runner与未声明变体拒绝；历史根级文件+002回执指纹逐字节等值（004-era runner不重建，legacy无实际Run主张，gap具名同g05 D-03型）。SD-01落docs/specs/auto-graphics/gallery-node2d-sprites-and-frame-animation.md（仅实测面）。定向兼容：test_gallery 88测试中g09套件7/7绿（g07 fixture CRLF失败为master既有，与本计划无关）；test_node_sprites 10/10；verify_examples/verify_gyb零g09引用不受影响；其它10逻辑项未跟升，净增0（README/目录12项/22入口算术更新） | AC-01..06 |
-| T-07 | review | T-06 | 同树独立final逐18项复审，finding回work，pass标merge门pending | AC-07 | [ ] |
+| T-07 | review | T-06 | 同树独立final逐18项复审，finding回work，pass标merge门pending | AC-07 | [x] 2026-11-01：独立general-purpose子代理final @af94d7c（评审者全新上下文，只读，15组命令78工具调用；RE-VERDICT: pass）。评审者独立复跑：GPU verify_node2d_sprites --check-only exit 0（22 oracle 0失败、双receipts matches fresh、64来源绑定）；18项名逐字三方比对（计划§5.3=两receipts=注册表=历史checks/g09字面）零缺零重零多余；AC-01..06全pass（022锁身份/blob锁/681文件/c6aa63a为auto-ui master祖先；validate --all PASS 12/22；A→B 28 PASS exit 0含zip sha重算；历史hash 6/6+§4三sha；4 world sha==声明==pinned 022参考字节等值；测试7/7+10/10）；范围核查diff全在声明集、无.autoos、verify_g09.py与master逐字节等值；g07既有失败在master复现同因（不属本计划finding）。F-R1-01（P3注释/规格措辞）：生成产物assets为生成器物化gitignored字节而非committed——处置为注释+SD-01措辞修正（零行为变更，4f55618，diff纯注释/文档+validate --all复验PASS），评审者两修正选项取其b；无P1/P2。merge门pending：T-08冻结定向门 | AC-07 |
 | T-08 | merge | T-07 pass | 冻结提交/输入、定向门或有据复用后实际合master | AC-08 | [ ] |
 | T-09 | merge | T-08 | 本仓SD/来源/归档导航、18项摘要与真实迁移计数，不写派生JSON | AC-08/09 | [ ] |
 | T-10 | merge | T-09 | fresh guard清树分支空组、输出全对账/删scope/登记及最终计数/hash | AC-09 | [ ] |
@@ -171,6 +171,10 @@ work自查→同树独立上下文final review→merge冻结门，无指定模�
 2026-11-01 / stage: goal | plan_id: ag-examples/PLAN-010 | plan_revision: r1 | round: 1 | from: start（blocked解除：022已交付） | to: work | status: executing | outcome: pass（T-01/T-02完成，2/10） | worktree: D:/autostack/.wt/ag-010/ag-examples（codex/plan-010-dev@4784d0c；引擎组auto-ui@c6aa63a/auto-lang@b1a4871aa/auto-web@ec9c4bac detached） | commit: 无新提交（本簿记在主检出） | next: work（T-03..T-06继续）。本轮：授权记录入§4；D-01..03关闭；T-01先证+建树、T-02先证+冻结（见§8两行证据）；源建生成器/运行器、11/11再生、6/6负控、11/11冷A→B、GPU flow 22行0失败；四产品已生成且与022参考byte-equal。
 
 2026-11-01 / stage: work | plan_id: ag-examples/PLAN-010 | plan_revision: r1 | outcome: pass（execution_done，6/10） | worktree: D:/autostack/.wt/ag-010/ag-examples | branch: codex/plan-010-dev | base_commit: 4784d0c（master） | code_commit: af94d7c（T-06 part 2；线性T-01..T-06共5实现提交：404be38→707f7f4→d8ad46d→51da4ea→af94d7c） | dependency_revisions: auto-ui@c6aa63a（022交付，detached）、auto-lang@b1a4871aa、auto-web@ec9c4bac、SDK 681（.sdk-source==sdk/frozen逐字节） | task_ids: T-01..T-06 | evidence: ①T-02先证t02-generator-proof.json（11/11字节等值再生、6/6具名负控、11/11冷A→B）+pinned引擎GPU flow 22行0失败50.20s（flow-receipt-pinned-engine.json；注：flow默认artifacts路径为plan-022 scope，证据已复制入plan-010 scope，后续运行未再写入该scope）②T-05 verify_node2d_sprites 3轮全绿（8控制+22 oracle 0失败；acceptance-node2d-sprites{,-b}.json，64文件来源绑定）③T-06 verify_g09_node2d_packages 27 PASS exit 0（packages2-run.log；A/B各22 oracle+4 launch、冷再生×4、六坏件拒/修、2拒绝、历史指纹）④gallery validate --all PASS 12项/22入口、8次公开launch绿、test_gallery g09 7/7+test_node_sprites 10/10 | blockers: 无（观察：test_gallery g07 standalone fixture测试在master上同样失败——检出态CRLF产物，与本计划无关，不接管） | next_responsible_role: review（T-07同树独立final；merge冻结定向门=T-08）。修复循环计数：work↔review 0轮。scratch：D:/autostack/plan-artifacts/plan-010/ag-examples/（README登记；merge删自有scope）
+
+2026-11-01 / stage: review | review_scope: final | reviewer_identity: 独立general-purpose子代理上下文（全新会话，只读，非实现会话；limitation：非独立人类/模型角色，判定重建自工件+独立复跑而非实现者摘要——limitation同022先例） | plan_id: ag-examples/PLAN-010 | plan_revision: r1 | outcome: pass | worktree_path: D:/autostack/.wt/ag-010/ag-examples | branch: codex/plan-010-dev | reviewed_commit: af94d7c | base_commit: 4784d0c | dependency_revisions: auto-ui@c6aa63a、auto-lang@b1a4871aa、auto-web@ec9c4bac、SDK 681 | spec_inputs: SD-01候选docs/specs/auto-graphics/gallery-node2d-sprites-and-frame-animation.md@af94d7c + 022 canonical spec f997bae6… + 原G09 oracle源9d7ce602… | acceptance_results: AC-01..06独立复跑全pass（评审者自跑GPU check-only exit 0、22 oracle 0失败、18名逐字三方零差、A→B 28 PASS、历史hash 6/6、4 world sha==pinned 022参考、测试7/7+10/10、g07既有失败master同因复现）；F-R1-01（P3注释/规格措辞，assets为生成器物化gitignored非committed）→处置：注释+SD-01措辞修正4f55618（纯注释/文档零行为变更，worktree复验validate --all PASS）——pass绑定的交付基线=4f55618（=af94d7c+该非语义修正）；pending_closeout_gates: merge冻结定向门（T-08） | findings: 无未处置（F-R1-01已closed） | evidence: 评审者报告全文折本行及T-07行（15组命令/78调用） | next: merge（T-08..T-10）。
+
+2026-11-01 / stage: goal | plan_id: ag-examples/PLAN-010 | plan_revision: r1 | round: 2 | from: work | to: review | status: reviewed | outcome: pass | worktree: D:/autostack/.wt/ag-010/ag-examples | commit: 4f55618（评审后非语义修正；被审内容=af94d7c+该修正） | next: merge（T-08 冻结定向门→合master、T-09 SD/归档、T-10 清理）。评审小结：独立final RE-VERDICT pass、0 P1/P2、1 P3已closed；工作计数work↔review 0轮修复（<3帽）。
 
 ## 10. 待澄清事项
 
