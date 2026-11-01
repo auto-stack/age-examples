@@ -98,8 +98,10 @@ def run_controls(generator: Path, examples_root: Path, tmp: Path) -> list[str]:
     ok: list[str] = []
     project = examples_root / "examples" / SLUG / PROJECT
     # 1) regeneration byte-equality for every frozen world.
+    # the 021 generator binds the output directory name as identity.json
+    # "product"; regeneration must reuse the frozen product names.
     for world in WORLDS:
-        out = tmp / f"regen-{world}"
+        out = tmp / "regen" / world
         r = lower(generator, project / "src" / f"{world}.at", out)
         if r.returncode != 0:
             raise SystemExit(f"lower failed for {world}: {r.stdout.decode()}\n{r.stderr.decode()}")
@@ -108,7 +110,8 @@ def run_controls(generator: Path, examples_root: Path, tmp: Path) -> list[str]:
             raise SystemExit(f"regeneration drift for {world}: {drift}")
     ok.append(f"regeneration: {len(WORLDS)} worlds byte-identical (world/scene/identity/closure)")
     # 2) mutation sensitivity: a reach change must move world (and its binding).
-    mutated = tmp / "mutated-src"
+    mutated = tmp / "mutated" / "segment"
+    mutated.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(project / "src", mutated)
     seg_text = (mutated / "segment.at").read_text(encoding="utf-8")
     assert "var reach = 20.0" in seg_text
@@ -124,10 +127,11 @@ def run_controls(generator: Path, examples_root: Path, tmp: Path) -> list[str]:
         raise SystemExit("mutation did not move the scene")
     ok.append("mutation: source edit moves world+scene (no frozen-output substitution)")
     # 3) missing-module diagnostic: positioned rejection, no partial output.
-    broken = tmp / "broken-src"
+    broken = tmp / "broken" / "segment"
+    broken.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(project / "src", broken)
     (broken / "far.at").unlink()
-    out = tmp / "broken-out"
+    out = tmp / "broken-out" / "segment"
     r = lower(generator, broken / "segment.at", out)
     if r.returncode == 0:
         raise SystemExit("missing module must fail")
@@ -137,11 +141,11 @@ def run_controls(generator: Path, examples_root: Path, tmp: Path) -> list[str]:
         raise SystemExit("half-written output after rejection")
     ok.append("diagnostics: missing module positioned rejection, no partial output")
     # 4) closure-only regeneration (A→B precheck) for segment.
-    b_dir = tmp / "closure-only-src"
-    b_dir.mkdir()
+    b_dir = tmp / "closure-only" / "segment"
+    b_dir.mkdir(parents=True, exist_ok=True)
     for f in (project / "generated" / "segment" / "closure").glob("*.at"):
         shutil.copyfile(f, b_dir / f.name)
-    out = tmp / "regen-closure-only"
+    out = tmp / "regen-closure-only" / "segment"
     r = lower(generator, b_dir / "segment.at", out)
     if r.returncode != 0:
         raise SystemExit(f"closure-only lower failed: {r.stderr.decode()}")
@@ -170,10 +174,12 @@ def run_controls(generator: Path, examples_root: Path, tmp: Path) -> list[str]:
 
 
 def declared_sources(examples_root: Path) -> dict[str, str]:
-    expected = node_authoring.declared_sources(examples_root / "examples" / SLUG, None)
+    example_dir = examples_root / "examples" / SLUG
+    ex = json.loads((example_dir / "example.json").read_text(encoding="utf-8"))
+    expected = node_authoring.declared_sources(example_dir, ex)
     out = {}
     for rel in sorted(expected):
-        p = examples_root / rel
+        p = example_dir / rel
         if not p.is_file():
             raise SystemExit(f"declared source missing: {rel}")
         out[rel] = sha256_file(p)

@@ -183,9 +183,16 @@ def build_tree(root: Path) -> None:
 class RegistryShapeTest(unittest.TestCase):
     def test_36_obligations_covered_across_subentries(self):
         total = set()
+        # The exact 008 obligation shape is asserted over the 019-era entries;
+        # later plans (PLAN-009 g05/2d on the 021 chain) grow the registry with
+        # their own required-oracle sets and must not dilute this invariant.
         for sid, spec in node_authoring.REGISTRY.items():
             self.assertTrue(spec["required_oracles"], sid)
-            total |= spec["required_oracles"]
+            if spec["lock"] == node_authoring.LOCK_019:
+                total |= spec["required_oracles"]
+        for sid, spec in node_authoring.REGISTRY.items():
+            if spec["lock"] != node_authoring.LOCK_019:
+                self.assertTrue(spec["required_oracles"], sid)
         b01 = {n for n in total if n.startswith("B01-")}
         b03 = {n for n in total if n.startswith("B03-")}
         b06 = {n for n in total if n.startswith("B06-")}

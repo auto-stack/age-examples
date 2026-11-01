@@ -107,7 +107,7 @@ class IdentityAndSources(unittest.TestCase):
         rs = (ROOT / "checks" / "node2d_queries" / "gallery_runtime.rs").read_text(encoding="utf-8")
         marker = 'const ORIGINAL_OBJECTS: &str = r#"'
         self.assertIn(marker, rs)
-        embedded = json.loads(rs.split(marker, 1)[1].split('"#;', 1)[0])
+        embedded = json.loads(rs.split(marker, 1)[1].split('"#;', 1)[0])["objects"]
         for variant in ("segment", "sweep", "segment-changed"):
             scene = load(EX / "g05-2d" / "generated" / variant / "scene.agscene")
             self.assertEqual(scene["behavior"]["api"], "autographics.objects2d/1")

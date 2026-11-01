@@ -125,14 +125,14 @@ fn val_eq(a: &serde_json::Value, b: &serde_json::Value) -> bool {
 /// The generated scenes must reproduce these value-for-value (kind /
 /// translation / scale / rgba / visible / parent) after the prepended
 /// character row.
-const ORIGINAL_OBJECTS: &str = r#"[
+const ORIGINAL_OBJECTS: &str = r#"{"objects": [
  {"kind": "circle", "translation": [-40.0, 0.0, 0.0], "scale": [10.0, 10.0, 1.0], "rgba": [0.9, 0.3, 0.2, 1.0], "visible": true,  "parent": null},
  {"kind": "circle", "translation": [0.0, 0.0, 0.0],   "scale": [40.0, 40.0, 1.0], "rgba": [0.9, 0.5, 0.2, 1.0], "visible": true,  "parent": null},
  {"kind": "quad",   "translation": [-100.0, 50.0, 0.0], "scale": [4.0, 4.0, 1.0], "rgba": [1.0, 1.0, 0.1, 1.0], "visible": true,  "parent": null},
  {"kind": "quad",   "translation": [100.0, 80.0, 0.0],  "scale": [10.0, 10.0, 1.0], "rgba": [0.1, 0.9, 0.2, 1.0], "visible": false, "parent": null},
  {"kind": "quad",   "translation": [-45.0, -5.0, 0.0],  "scale": [4.0, 4.0, 1.0], "rgba": [0.2, 0.8, 1.0, 1.0], "visible": false, "parent": null},
  {"kind": "quad",   "translation": [50.0, 0.0, 0.0],    "scale": [10.0, 10.0, 1.0], "rgba": [0.1, 0.3, 0.5, 0.3], "visible": true,  "parent": null}
-]"#;
+]}"#;
 
 fn fidelity_oracle(variant: &str, scene_text: &str) -> Result<(), String> {
     let orig: serde_json::Value = serde_json::from_str(ORIGINAL_OBJECTS)
@@ -1158,7 +1158,8 @@ fn probe_all() -> Result<(), Box<dyn std::error::Error>> {
     // Source binding: every authored module, generated output, the node2d
     // README and the example metadata (the strict declared-source set;
     // launch-time scripts/ materialization never enters the receipt).
-    let ex_root = examples_root().join("examples/g05-queries/g05-2d");
+    let ex_dir = examples_root().join("examples/g05-queries");
+    let ex_root = ex_dir.join("g05-2d");
     let mut sources = serde_json::Map::new();
     let mut queue = vec![ex_root.join("src"), ex_root.join("generated")];
     while let Some(dir) = queue.pop() {
@@ -1170,22 +1171,25 @@ fn probe_all() -> Result<(), Box<dyn std::error::Error>> {
                 queue.push(p);
             } else if !p.components().any(|c| c.as_os_str() == "scripts") {
                 let rel = p
-                    .strip_prefix(&examples_root())
-                    .expect("path beneath the examples root")
+                    .strip_prefix(&ex_dir)
+                    .expect("path beneath the example directory")
+                    .display()
                     .to_string()
                     .replace('\\', "/");
                 sources.insert(
-                    serde_json::Value::String(rel.clone()),
-                    serde_json::Value::String(sha256_hex_file(&examples_root().join(&rel))),
+                    rel.clone(),
+                    serde_json::Value::String(sha256_hex_file(&ex_dir.join(&rel))),
                 );
             }
         }
     }
     sources.insert(
-        serde_json::Value::String("examples/g05-queries/example.json".to_string()),
-        serde_json::Value::String(sha256_hex_file(
-            &examples_root().join("examples/g05-queries/example.json"),
-        )),
+        "example.json".to_string(),
+        serde_json::Value::String(sha256_hex_file(&ex_dir.join("example.json"))),
+    );
+    sources.insert(
+        "g05-2d/README-node2d.md".to_string(),
+        serde_json::Value::String(sha256_hex_file(&ex_root.join("README-node2d.md"))),
     );
     let receipt = serde_json::json!({
         "schema": "ag-examples.acceptance/1",
@@ -1196,7 +1200,7 @@ fn probe_all() -> Result<(), Box<dyn std::error::Error>> {
             "sources": sources,
         }},
     });
-    let out = envp("G05Q_RECEIPT");
+    let out = envp("G05Q2_RECEIPT");
     std::fs::write(&out, serde_json::to_string_pretty(&receipt).unwrap() + "\n").expect("receipt");
     println!("receipt: {} oracles, {} failed -> {}", oracles.len(), failed.len(), out.display());
     for o in &oracles {

@@ -1,0 +1,257 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "fefbd349ece42d0210f4b7cebd64800abb49920940f0ede57f7bbecfc7f1c4ca",
+ "subentries": {
+  "g05/2d": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "V01-identity-chain",
+     "passed": true,
+     "detail": "generator/api/source-sha/closure-9/roles bound: gen autographics-node2d-pilot plan021 queries-2d api autographics.objects2d/1 sha_match true closure 9 runner_body Some(2)"
+    },
+    {
+     "name": "V01-scene-fidelity",
+     "passed": true,
+     "detail": "all three variants reproduce the original 6 objects (kind/translation/scale/rgba/visible/parent) after the prepended character row"
+    },
+    {
+     "name": "Q11-mode-routing",
+     "passed": true,
+     "detail": "segment->v3 cast (reach 20), sweep->v4 sweep, changed->v3 cast (reach 10); distinct declared roots"
+    },
+    {
+     "name": "Q01-segment-start-green",
+     "passed": true,
+     "detail": "start status 0"
+    },
+    {
+     "name": "BUDGET-segment-credits",
+     "passed": true,
+     "detail": "13 spatial credits at every one of 120 ticks; VM guards steps 3334 slices 4; tick wall cold 746us, steady avg 764us max 909us (8000us host cap)"
+    },
+    {
+     "name": "BUDGET-host-cap",
+     "passed": true,
+     "detail": "steady wall max 909us < 8000us (cold first tick 746us), steps 3334 < 100000, slices 4 <= 120"
+    },
+    {
+     "name": "Q01-boundary-t1",
+     "passed": true,
+     "detail": "oracle start pose: hit 1 node 2 t 1 px -20 nx -1 (closed-interval end face)"
+    },
+    {
+     "name": "Q01-display-start",
+     "passed": true,
+     "detail": "start display marker (-90,60), point (-170,95), door 1, marker vis 1 vs oracle (-90,60,-170,95,1,1)"
+    },
+    {
+     "name": "Q03-trace-checkpoints",
+     "passed": true,
+     "detail": "12 non-empty trace checkpoints (hit/node/t/point/normal) oracle-matched along the walk (boundary t1, t0, inside, miss, far takeover); first mismatch: none"
+    },
+    {
+     "name": "Q01-walk-green",
+     "passed": true,
+     "detail": "120 walked ticks green with input; segment chain state preserved"
+    },
+    {
+     "name": "Q01-vertical-input",
+     "passed": true,
+     "detail": "walked up to y=25: oracle miss (hit 0), marker y 60 matches miss t 1"
+    },
+    {
+     "name": "Q08-changed-source-differs",
+     "passed": true,
+     "detail": "world sha 5783bee976bc0ed9dbccd68ce0f893178236a855e8f6d3f01873cc5143566866 != changed 48c8ba5ecd4b136380c8b0f5fe99cebdbb80ecfb92f3b1b498c238e48fc75f09; identity source bindings differ"
+    },
+    {
+     "name": "Q08-same-scene",
+     "passed": true,
+     "detail": "same scene geometry (7 rows)"
+    },
+    {
+     "name": "Q07-changed-green",
+     "passed": true,
+     "detail": "both variants tick green (status 0, 0)"
+    },
+    {
+     "name": "Q10-changed-behavior-differs",
+     "passed": true,
+     "detail": "reach20 marker x -90 (hit t=1) vs reach10 -105 (miss node -1); door 1 vs 0"
+    },
+    {
+     "name": "Q05-zero-request",
+     "passed": true,
+     "detail": "dx=0 miss: status 0, credits 23 (sweep 16 + 7 getters), marker stays declared, door hidden"
+    },
+    {
+     "name": "Q05-sweep-step",
+     "passed": true,
+     "detail": "7 approach ticks oracle-checked (displacement convergence + origin snapshot re-read invariance after the actor write, 23 credits each); first mismatch: none"
+    },
+    {
+     "name": "Q05-sweep-stop",
+     "passed": true,
+     "detail": "converged stop -25.02 at face - clearance (Minkowski half 5, clearance 0.02)"
+    },
+    {
+     "name": "Q05-no-penetration",
+     "passed": true,
+     "detail": "no penetration after stop"
+    },
+    {
+     "name": "Q05-away-full-travel",
+     "passed": true,
+     "detail": "away full move -140"
+    },
+    {
+     "name": "Q06-overlap-t0",
+     "passed": true,
+     "detail": "dx=0 overlapping: blocked at declared position"
+    },
+    {
+     "name": "Q06-overlap-oracle",
+     "passed": true,
+     "detail": "oracle overlap: hit 1 t 0 overlap 1 normal 0"
+    },
+    {
+     "name": "Q06-overlap-blocks-travel",
+     "passed": true,
+     "detail": "dx=100 while overlapping: still blocked (t0)"
+    },
+    {
+     "name": "Q09-stale-named-13",
+     "passed": true,
+     "detail": "stale token status 13 (want 13)"
+    },
+    {
+     "name": "Q09-wrong-kind-named-13",
+     "passed": true,
+     "detail": "wrong-kind status 13 (want 13)"
+    },
+    {
+     "name": "Q09-33rd-charge-sticky-10",
+     "passed": true,
+     "detail": "33rd charge status 10 then sticky 10 (want 10/10)"
+    },
+    {
+     "name": "Q09-damaged-reject-restore",
+     "passed": true,
+     "detail": "intact run ok true; damaged rejected true (\"behavior source closure identity: \\\\\\\\?\\\\C:\\\\Users\\\\zhaop\\\\AppData\\\\Local\\\\Temp\\\\agx-g05q-probe\\\\43964-damaged\\\\scripts\\\\5783bee976bc0ed9dbccd68ce0f893178236a855e8f6d3f01873cc5143566866.at\"); restored run ok true; chain advances true (runner [-39.0, 0.0, 0"
+    },
+    {
+     "name": "Q04-export-reopen-green",
+     "passed": true,
+     "detail": "exported product re-opened and ran green; chain advances true (runner [-39.0, 0.0, 0.0])"
+    },
+    {
+     "name": "Q02-render-settle-notick",
+     "passed": true,
+     "detail": "render-only settle: run green, door still hidden (no tick advanced)"
+    },
+    {
+     "name": "Q02-single-step",
+     "passed": true,
+     "detail": "one Step advances exactly one tick: runner [-39.0, 0.0, 0.0]"
+    },
+    {
+     "name": "Q01-gpu-display-classes",
+     "passed": true,
+     "detail": "after one tick: marker yellow 1, door green 6, point cyan 0 (legacy: never shown), runner red 5, target orange 79 px samples"
+    },
+    {
+     "name": "Q01-gpu-marker-position",
+     "passed": true,
+     "detail": "marker center (310.0,130.0) ~ (310,130)"
+    },
+    {
+     "name": "Q02-pause-zero-advance",
+     "passed": true,
+     "detail": "paused frames advance nothing"
+    },
+    {
+     "name": "Q02-fresh-rounds",
+     "passed": true,
+     "detail": "20 Stop/fresh rounds: runner back at -39, door re-hidden then reopened green"
+    },
+    {
+     "name": "Q08-gpu-changed-differs",
+     "passed": true,
+     "detail": "reach10 renders its miss marker"
+    },
+    {
+     "name": "Q10-gpu-changed-marker-shift",
+     "passed": true,
+     "detail": "reach10 marker center x 294.0 ~ 295 (-105 world) vs reach20 310 (-90 world): 15px real display difference"
+    },
+    {
+     "name": "Q08-gpu-same-pose",
+     "passed": true,
+     "detail": "same scene, same pose"
+    },
+    {
+     "name": "Q06-gpu-sweep-stop",
+     "passed": true,
+     "detail": "runner stopped at [-25.02, 0.0, 0.0] before target face (-20): visible world gap; target static at [0.0, 0.0, 0.0]"
+    },
+    {
+     "name": "Q06-gpu-classes",
+     "passed": true,
+     "detail": "runner and target both rendered while stopped"
+    }
+   ],
+   "sources": {
+    "g05-2d/generated/sweep/identity.json": "ee9d6fc97033cbdb3590b648dff1cbff3d1a602623d0f9dbc889e5b7523e6412",
+    "g05-2d/generated/sweep/scene.agscene": "0bba498176836ebd551cca346d88b991697f907e224b714947ffc435ea570f9d",
+    "g05-2d/generated/sweep/world.at": "fe4a4cc2caed1599a83ead10d6028039f1d7938a2659e2e7c5f745ab5649be9b",
+    "g05-2d/generated/sweep/closure/door.at": "9d17f8f2b5882ddfadcb4b8bb9536fd46da72d21ab545599be3908cfa047ab46",
+    "g05-2d/generated/sweep/closure/far.at": "f854f56b726a98d10f65bc6db167e5da7b2cd9f730a777109b40526e25d7c4ce",
+    "g05-2d/generated/sweep/closure/marker.at": "77127ddfb2cde191c5736a1085980fc34f2c7e162473cf3b373c5ed7d5d2a117",
+    "g05-2d/generated/sweep/closure/point_marker.at": "fcbb0b36b7e757903f8b427fba85470a999dbd88dcfafbc7f544f25352ad1da6",
+    "g05-2d/generated/sweep/closure/resources.at": "07e950247b1803b2f117b19b7af7c931b1bdfbbbe5a1129de5a3fe58e80c3e89",
+    "g05-2d/generated/sweep/closure/runner.at": "768c6259f6aa922e0b22bba590cdfd8dc5f09a3985d072fea9b6feea6c000102",
+    "g05-2d/generated/sweep/closure/spectator.at": "a3a74cf7e89770d5db18c1efec1d80c4cadc681e8b64b112196f8da36e919630",
+    "g05-2d/generated/sweep/closure/sweep.at": "b4554cd55c5b092a6d89881117606a8a92a49001f571f4825eae038d3403b348",
+    "g05-2d/generated/sweep/closure/target.at": "28cae0e4ac0959e216f932c073048b9505fb2d85b9f7be4d04b9934be8f3d4db",
+    "g05-2d/generated/segment-changed/identity.json": "0f53cee1d7e838b84516c420114290e74016a315207e96f6909cc4f6162a7d5a",
+    "g05-2d/generated/segment-changed/scene.agscene": "da420e25abb68e5286853e6e327b49d90a91d258efd084a5c058dfe3b966dde1",
+    "g05-2d/generated/segment-changed/world.at": "48c8ba5ecd4b136380c8b0f5fe99cebdbb80ecfb92f3b1b498c238e48fc75f09",
+    "g05-2d/generated/segment-changed/closure/door.at": "9d17f8f2b5882ddfadcb4b8bb9536fd46da72d21ab545599be3908cfa047ab46",
+    "g05-2d/generated/segment-changed/closure/far.at": "f854f56b726a98d10f65bc6db167e5da7b2cd9f730a777109b40526e25d7c4ce",
+    "g05-2d/generated/segment-changed/closure/marker.at": "77127ddfb2cde191c5736a1085980fc34f2c7e162473cf3b373c5ed7d5d2a117",
+    "g05-2d/generated/segment-changed/closure/point_marker.at": "fcbb0b36b7e757903f8b427fba85470a999dbd88dcfafbc7f544f25352ad1da6",
+    "g05-2d/generated/segment-changed/closure/resources.at": "07e950247b1803b2f117b19b7af7c931b1bdfbbbe5a1129de5a3fe58e80c3e89",
+    "g05-2d/generated/segment-changed/closure/runner.at": "768c6259f6aa922e0b22bba590cdfd8dc5f09a3985d072fea9b6feea6c000102",
+    "g05-2d/generated/segment-changed/closure/segment-changed.at": "3a6866e5438e23386a7998f1582f1bfe445b82a7e064abc182deb620630898ad",
+    "g05-2d/generated/segment-changed/closure/spectator.at": "a3a74cf7e89770d5db18c1efec1d80c4cadc681e8b64b112196f8da36e919630",
+    "g05-2d/generated/segment-changed/closure/target.at": "28cae0e4ac0959e216f932c073048b9505fb2d85b9f7be4d04b9934be8f3d4db",
+    "g05-2d/generated/segment/identity.json": "254d8ff62794c00dba5f56ba94ccec3bb334ceec84d5ec412bb601470b7ddfd6",
+    "g05-2d/generated/segment/scene.agscene": "c904cfec14c7f26c23eae89e669e17f02f092e003db57e73626a5e1b85774b22",
+    "g05-2d/generated/segment/world.at": "5783bee976bc0ed9dbccd68ce0f893178236a855e8f6d3f01873cc5143566866",
+    "g05-2d/generated/segment/closure/door.at": "9d17f8f2b5882ddfadcb4b8bb9536fd46da72d21ab545599be3908cfa047ab46",
+    "g05-2d/generated/segment/closure/far.at": "f854f56b726a98d10f65bc6db167e5da7b2cd9f730a777109b40526e25d7c4ce",
+    "g05-2d/generated/segment/closure/marker.at": "77127ddfb2cde191c5736a1085980fc34f2c7e162473cf3b373c5ed7d5d2a117",
+    "g05-2d/generated/segment/closure/point_marker.at": "fcbb0b36b7e757903f8b427fba85470a999dbd88dcfafbc7f544f25352ad1da6",
+    "g05-2d/generated/segment/closure/resources.at": "07e950247b1803b2f117b19b7af7c931b1bdfbbbe5a1129de5a3fe58e80c3e89",
+    "g05-2d/generated/segment/closure/runner.at": "768c6259f6aa922e0b22bba590cdfd8dc5f09a3985d072fea9b6feea6c000102",
+    "g05-2d/generated/segment/closure/segment.at": "d07af0bce47f7e559a5154e4baa784a0583e1ad729ac437ba00f1eb3b7c9be2f",
+    "g05-2d/generated/segment/closure/spectator.at": "a3a74cf7e89770d5db18c1efec1d80c4cadc681e8b64b112196f8da36e919630",
+    "g05-2d/generated/segment/closure/target.at": "28cae0e4ac0959e216f932c073048b9505fb2d85b9f7be4d04b9934be8f3d4db",
+    "g05-2d/src/door.at": "9d17f8f2b5882ddfadcb4b8bb9536fd46da72d21ab545599be3908cfa047ab46",
+    "g05-2d/src/far.at": "f854f56b726a98d10f65bc6db167e5da7b2cd9f730a777109b40526e25d7c4ce",
+    "g05-2d/src/marker.at": "77127ddfb2cde191c5736a1085980fc34f2c7e162473cf3b373c5ed7d5d2a117",
+    "g05-2d/src/point_marker.at": "fcbb0b36b7e757903f8b427fba85470a999dbd88dcfafbc7f544f25352ad1da6",
+    "g05-2d/src/resources.at": "07e950247b1803b2f117b19b7af7c931b1bdfbbbe5a1129de5a3fe58e80c3e89",
+    "g05-2d/src/runner.at": "768c6259f6aa922e0b22bba590cdfd8dc5f09a3985d072fea9b6feea6c000102",
+    "g05-2d/src/segment-changed.at": "3a6866e5438e23386a7998f1582f1bfe445b82a7e064abc182deb620630898ad",
+    "g05-2d/src/segment.at": "d07af0bce47f7e559a5154e4baa784a0583e1ad729ac437ba00f1eb3b7c9be2f",
+    "g05-2d/src/spectator.at": "a3a74cf7e89770d5db18c1efec1d80c4cadc681e8b64b112196f8da36e919630",
+    "g05-2d/src/sweep.at": "b4554cd55c5b092a6d89881117606a8a92a49001f571f4825eae038d3403b348",
+    "g05-2d/src/target.at": "28cae0e4ac0959e216f932c073048b9505fb2d85b9f7be4d04b9934be8f3d4db",
+    "example.json": "ce2ab25bd2617b50eaaba5acf69b550fe22542b5af2356693595c136f54a9179",
+    "g05-2d/README-node2d.md": "fa8c90677c9b0895ec6fefdde46a4abe4947f85783e4d87208173837d0a0d493"
+   }
+  }
+ }
+}
