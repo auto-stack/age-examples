@@ -196,6 +196,22 @@ O3D_G03 = [
     "O10-g03-hidden-capture-differs",
     "O11-g03-document-unchanged-stop-restore",
 ]
+# The g02 MIT license record is frozen content (asset provenance + MIT text);
+# its bytes are pinned so a tampered license file is a named refusal
+# (PLAN-011 §5.4 bad-part family), not merely an existence check.
+LICENSE_027_G02_GLB = "fbcc886ee064764eba8b5b3d2b69fea01e623046bc5929e56e227d4b4a6d73fa"
+
+G02_GLB_SHA = "42c9da673fc67ccb0c65d4b337608834efd28a499f7e460866dcfc5ff2a0c671"
+
+
+def license_pin_drift(sid: str, digest: str, lic: Path) -> bool:
+    """True when a pinned license record's bytes drifted (PLAN-011 §5.4
+    bad-part family: a tampered license file is a named refusal, not merely
+    a missing-file check). Only asset digests with a recorded pin are
+    content-checked."""
+    if sid == "g02/main" and digest == G02_GLB_SHA:
+        return _sha256_file(lic) != LICENSE_027_G02_GLB
+    return False
 
 
 def _e(lock=LOCK_019, engine_commit=ENGINE_COMMIT, delivery_commit=DELIVERY_COMMIT,
@@ -613,6 +629,9 @@ def validate_choice(example_dir: Path, sub: dict, name: str, choice: dict) -> No
             lic = example_dir.parents[1] / "licenses" / f"{digest}.LICENSE"
             if not _is_regular_beneath(lic, example_dir.parents[1]):
                 raise NodeAuthoringError(f"{label}: license missing: licenses/{digest}.LICENSE")
+            if license_pin_drift(sid, digest, lic):
+                raise NodeAuthoringError(
+                    f"{label}: license content drift: licenses/{digest[:12]}…LICENSE")
         return
     if not isinstance(behavior, dict) or behavior.get("api") != spec["embedded_api"]:
         raise NodeAuthoringError(f"{label}: node2d scene must embed {spec['embedded_api']}")

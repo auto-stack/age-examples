@@ -54,7 +54,7 @@
    ],
    "passed": true,
    "sources": {
-    "example.json": "0acd8241ebea34fbd01d650b84a7ee002cca23d992752eba91540f21a0df20b6",
+    "example.json": "038c2610bf08a3d13c382e9b3fce486bb399cf63d35db1b2c3a00ede0e1b1829",
     "g02-main/README-node3d.md": "6fc5050705d27816ddf1a544eac68f5d3f770f228d95fb49a4b8ebaf98998081",
     "g02-main/generated/main/assets/42c9da673fc67ccb0c65d4b337608834efd28a499f7e460866dcfc5ff2a0c671.glb": "42c9da673fc67ccb0c65d4b337608834efd28a499f7e460866dcfc5ff2a0c671",
     "g02-main/generated/main/closure/main.at": "7ace9687fa243ce81218eac2d6e67e0b8fc01559cbfd3135675c0186dc6a2477",

@@ -79,11 +79,12 @@ def verify(repo: Path, engine: Path, generator: Path, out: Path) -> tuple[bool, 
     def note(msg: str) -> None:
         print("PASS " + msg)
 
-    def node3d_check(root: Path, label: str, controls: bool) -> None:
+    def node3d_check(root: Path, label: str, slug: str, controls: bool) -> None:
         cmd = [sys.executable, root / "tools" / "verify_node3d_basics.py",
                "--engine", str(engine),
                "--generator", str(generator),
                "--examples-root", str(root / "examples"),
+               "--only-slug", slug,
                "--out", str(out / f"verify-{label}")]
         if controls:
             cmd.append("--controls")
@@ -121,6 +122,9 @@ def verify(repo: Path, engine: Path, generator: Path, out: Path) -> tuple[bool, 
     if base.exists():
         shutil.rmtree(base)
     base.mkdir(parents=True)
+    for gid, *_ in ITEMS:
+        # cmd_package refuses to overwrite; every battery run is fresh.
+        (out / f"{gid}.zip").unlink(missing_ok=True)
 
     for gid, slug, variants, history_rels in ITEMS:
         # 1) package from the source tree.
@@ -204,7 +208,7 @@ def verify(repo: Path, engine: Path, generator: Path, out: Path) -> tuple[bool, 
                  f"here, no legacy Run claimed)")
 
         # 5) real acceptance + variant launches from A.
-        node3d_check(a, f"{gid}-A", controls=False)
+        node3d_check(a, f"{gid}-A", slug, controls=False)
         for sid, variant in variants:
             variant_launch(a, f"{gid}-A", sid, variant)
 
@@ -220,7 +224,7 @@ def verify(repo: Path, engine: Path, generator: Path, out: Path) -> tuple[bool, 
             note(f"{gid}: B validate --all PASS after relocation")
         if fingerprints(b) != marks_a:
             fail(f"{gid}: relocation drifted historical fingerprints")
-        node3d_check(b, f"{gid}-B", controls=True)
+        node3d_check(b, f"{gid}-B", slug, controls=True)
         for sid, variant in variants:
             variant_launch(b, f"{gid}-B", sid, variant)
 

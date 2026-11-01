@@ -46,6 +46,17 @@ ve = importlib.util.module_from_spec(_spec2)
 _spec2.loader.exec_module(ve)
 
 TARGETS = (("g02-glb", "g02/main"), ("g03-hierarchy", "g03/3d"))
+
+
+def targets_for(examples_root: Path, only_slug: str | None) -> list:
+    """All declared targets, restricted to --only-slug; a single-example root
+    (a package B tree) never invents the missing sibling example."""
+    targets = [(slug, sid) for slug, sid in TARGETS
+               if only_slug in (None, slug)
+               and (examples_root / slug / "example.json").is_file()]
+    if not targets:
+        raise SystemExit("no requested example present under --examples-root")
+    return targets
 RECEIPT_NAME = "acceptance-node3d.json"
 # Frozen independent expectations, recorded from the original PLAN-877 chain
 # render observations (previews/<slug>/acceptance.json) and re-proven
@@ -305,7 +316,7 @@ def controls(b: Battery, slug: str, sid: str, ex_dir: Path, ex: dict,
 
 def verify(root: Path, engine: Path, generator: Path, out: Path,
            examples_root: Path | None, controls_on: bool, check_only: bool,
-           lifecycle_rounds: int) -> tuple[bool, list[str]]:
+           lifecycle_rounds: int, only_slug: str | None = None) -> tuple[bool, list[str]]:
     ok = True
     failures: list[str] = []
     runner_sha = sha256_file(engine)
@@ -318,7 +329,7 @@ def verify(root: Path, engine: Path, generator: Path, out: Path,
     examples_root = examples_root or (root / "examples")
     root = examples_root.parent
 
-    for slug, sid in TARGETS:
+    for slug, sid in targets_for(examples_root, only_slug):
         ex_dir = examples_root / slug
         ex = json.loads((ex_dir / "example.json").read_text(encoding="utf-8"))
         sub = next(s for s in ex["subentries"] if s["id"] == sid)
@@ -375,9 +386,16 @@ def verify(root: Path, engine: Path, generator: Path, out: Path,
             acc = root / "previews" / slug / RECEIPT_NAME
             committed = json.loads(acc.read_text(encoding="utf-8"))
             rec = committed["subentries"][sid]
-            expected = {rel: sha256_file(ex_dir / rel) for rel in rec["sources"]}
-            if expected != rec["sources"]:
-                b.failures.append(f"{sid}: committed receipt source drift at check-only root")
+            # same scope rule as gallery.py: example.json is shared metadata;
+            # its whole-file hash is not a per-sub gate on registered receipts
+            checked = {rel: h for rel, h in rec["sources"].items()
+                       if rel != "example.json"}
+            expected = {rel: sha256_file(ex_dir / rel) for rel in checked}
+            if expected != checked:
+                drifted = sorted(k for k in checked
+                                 if sha256_file(ex_dir / k) != checked[k])
+                b.failures.append(f"{sid}: committed receipt source drift at "
+                                  f"check-only root: {drifted[:4]}")
         if b.failures:
             ok = False
             failures.extend(b.failures)
@@ -390,6 +408,8 @@ def main() -> int:
     ap.add_argument("--generator", required=True)
     ap.add_argument("--examples-root", default=None,
                     help="alternate examples/ root (package B-location runs)")
+    ap.add_argument("--only-slug", default=None,
+                    help="restrict to one example slug (package single-example roots)")
     ap.add_argument("--out", default=None, help="evidence dir")
     ap.add_argument("--controls", action="store_true",
                     help="run the named negative battery (cylinder substitution, "
@@ -415,7 +435,7 @@ def main() -> int:
         examples_root = None
     ok, failures = verify(root, engine, generator, out, examples_root,
                           args.controls, args.check_only,
-                          args.lifecycle_rounds)
+                          args.lifecycle_rounds, args.only_slug)
     if ok:
         print("PASS verify_node3d_basics: eleven obligations"
               + (" + negative battery" if args.controls else "")

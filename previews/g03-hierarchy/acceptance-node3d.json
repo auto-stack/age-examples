@@ -77,7 +77,7 @@
    ],
    "passed": true,
    "sources": {
-    "example.json": "c21bfd375daf054a1695c84c96ca13cb927c520b19e03a6c99cd06d25d6cf2af",
+    "example.json": "c52d6d9419e21ed1d6532dc07e33f16a99e84f0934b3841445e540cdb3fb594d",
     "g03-3d/README-node3d.md": "fc9906833d318cd72c97b46fce47e81c6c8a83f9fce5b96c6936dca67cb2bc67",
     "g03-3d/generated/main/closure/main.at": "eed5aea374df443101878dcf7b41024e739bd470364b3c667e7a2c309e068954",
     "g03-3d/generated/main/identity.json": "560eae0f460c6453d3e025ee66d35dfe8ed5b8a3875c460509574db5ca3a1e3e",

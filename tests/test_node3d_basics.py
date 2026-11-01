@@ -292,6 +292,24 @@ class ChoiceTest(unittest.TestCase):
         with self.assertRaises(node_authoring.NodeAuthoringError):
             node_authoring.validate_choice(self.ex_dir, self.sub, "main", self.choice)
 
+    def test_license_content_drift_rejected(self):
+        # The content pin is bound to the real g02 GLB digest (the fixture
+        # ships its own asset), so the guard is exercised directly; an
+        # unlicensed fixture asset still refuses via the existence check.
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            lic = Path(td) / "x.LICENSE"
+            lic.write_text("tampered\n", encoding="utf-8")
+            self.assertTrue(node_authoring.license_pin_drift(
+                "g02/main", node_authoring.G02_GLB_SHA, lic))
+            self.assertFalse(node_authoring.license_pin_drift(
+                "g02/main", GLB_SHA, lic))
+            self.assertFalse(node_authoring.license_pin_drift(
+                "g03/3d", node_authoring.G02_GLB_SHA, lic))
+        (self.root / "licenses" / f"{GLB_SHA}.LICENSE").unlink()
+        with self.assertRaises(node_authoring.NodeAuthoringError):
+            node_authoring.validate_choice(self.ex_dir, self.sub, "main", self.choice)
+
     def test_identity_must_declare_scene_asset(self):
         p = self.ex_dir / "g02-main/generated/main/identity.json"
         ident = json.loads(p.read_text(encoding="utf-8"))
