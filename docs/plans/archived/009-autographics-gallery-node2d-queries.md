@@ -6,7 +6,7 @@ author: [Codex]
 created_at: 2026-11-01
 updated_at: 2026-11-01
 plan_revision: 1
-current_step: 6
+current_step: 10
 total_steps: 10
 depends_on: [auto-ui/PLAN-021, ag-examples/PLAN-008]
 supersedes_spec_components: []
@@ -146,7 +146,7 @@ work自查→同树独立上下文final review→merge冻结门，本轮不创�
 | T-07 | review | T-06 | 同树独立final逐项复审，finding回work，pass标merge门pending | AC-07 | [x] |
 | T-08 | merge | T-07 pass | 冻结最终提交/输入、定向门/有据复用后实际合master | AC-08 | [x] |
 | T-09 | merge | T-08 | 本仓SD/来源/归档导航、九义务摘要与真实迁移计数，不写派生JSON | AC-08/09 | [x] |
-| T-10 | merge | T-09 | fresh guard清树分支空组、输出全对账/删scope/登记与最终计数/hash | AC-09 | [ ] |
+| T-10 | merge | T-09 | fresh guard清树分支空组、输出全对账/删scope/登记与最终计数/hash | AC-09 | [x] |
 
 ## 9. 复审记录
 
@@ -178,3 +178,5 @@ work自查→同树独立上下文final review→merge冻结门，本轮不创�
 2026-11-01 / stage: merge / plan_id: ag-examples/PLAN-009:r1 / outcome: pass（进行中→archived 前各检查点如下） / worktree: D:/autostack/.wt/ag-009/ag-examples / branch: codex/plan-009-dev / prepared: 复审基线3a58eb9+docs修复后裔4178c44（diff恰两docs文件，implementation/依赖零变化，declared_sources 49个不含两修复文件）；canonical Spec候选已随T-06在worktree提交 / rebase: master前进（6d289ab并发plan-006 docs，仅006计划文件，与分支零文件交集）；rebase后旧→新映射 1aa13c3→d9437ee、5491b2e→a039891、a0beb8d→1f4a661、9ec1ae9→dab9b57、3a58eb9→eedd9f7、4178c44→062081d，git range-diff 6/6全等（安全重写证明）；rebased tip复验=gallery validate PASS+verify --check-only fresh receipt匹配（LF行尾治理生效，无008式hash重绑） / landed: 主检出 git merge --ff-only codex/plan-009-dev → master tip=062081d（无merge commit） / canonical_verified: docs/specs/auto-graphics/gallery-node2d-queries.md sha256 60e0f1513a0b4f4a76f9cc0561a635a6c4215017780e185c658fe24877603015 @ 062081d（SD-01评审绑定候选逐字落位） / 落主smoke: gallery validate --all PASS 12逻辑项/21入口/6锁、test_node_queries 15 OK / next: archived→cleaned
 
 2026-11-01 / stage: merge / plan_id: ag-examples/PLAN-009:r1 / outcome: pass（archived） / archived: 本文件git mv至docs/plans/archived/009-autographics-gallery-node2d-queries.md，status:archived，内链按归档父目录+1深度修复（../../specs/、../../../../auto-ui|auto-lang/）；SD-01=docs/specs/auto-graphics/gallery-node2d-queries.md已随062081d落位canonical（sha 60e0f151…）；九义务摘要=§7映射表+spec §1（Q01..Q09原族+Q10/Q11，OS阶段具名pending）；真实迁移计数=12逻辑项/21入口不变（净增0），Node作者形式迁移进度6/21→7/21（g11/2d+008五入口+本计划g05/2d）；registry/.retention刷新与plan-artifacts删除见cleaned收据；不写派生JSON（PLAN-106） / next: cleaned（T-10）
+
+2026-11-01 / stage: merge / plan_id: ag-examples/PLAN-009:r1 / outcome: pass / consolidated: PLAN-009:r1 全检查点实证——prepared=复审基线3a58eb9+docs后裔4178c44（源绑定零变化）；landed=rebase 6/6 range-diff全等→ff-only master tip 062081d无merge commit，落主smoke=validate PASS 12/21/6+test_node_queries 15 OK；canonical_verified=docs/specs/auto-graphics/gallery-node2d-queries.md sha256 60e0f1513a0b4f4a76f9cc0561a635a6c4215017780e185c658fe24877603015@062081d（SD-01评审绑定候选逐字落位；引擎能力边界=auto-ui PLAN-021 node2d-queries.md 0d930490，本仓只沉淀内容消费）；archived=docs/plans/archived/009-…md status:archived（内链按归档深度修复，git mv+提交）；cleaned=四树fresh wt-guard全clean（ag-examples/auto-ui@1bec52f/auto-lang@b1a4871aa/auto-web@ec9c4ba）→worktree remove×4（三依赖树各自repo注销）+branch -d codex/plan-009-dev（was 062081d已landed）+空组ag-009 rmdir+worktree list余2项（本仓主检出+他会话ag-006组）；plan-artifacts/plan-009全删（delete-at-merge 2026-10-31：探针/验收/包门证据已折入本文件§9，generator/runner二进制属计划内受控重建随scope消亡，engine-locks/auto-ui-021.json记录其sha/构建方式供本机复建）并刷新.retention/policy.json（ag-examples/plan-009 deleted，唯一具名hold=D-03旧exact runner缺失，owner=user，closure条件记录在案）；registry 009行=archived/deleted无未决holds；交付后观察=本仓为内容/示例库，无驻留生产二进制/daemon/web bundle交付面（008同例），021 source-build模式generator/runner按锁记录受控重建；批量回归due核=本仓无.last-batch-regression.json程序（属auto-lang），009非5倍数，不适用。10任务10/10完成，AC-01..09全关（AC-08=落master+Spec+归档+计数，AC-09=fresh guard/清树/全对账），交付commit 062081d；迁移进度7/21（g11/2d+008五入口+本计划g05/2d），净增0（12逻辑项/21入口不变）；OS探针阶段=D-04具名pending（专项授权，不删项）。
