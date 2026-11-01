@@ -1,0 +1,51 @@
+// PLAN-006 T-02 Entry B Player: the 023 frozen walk-jump body (reference
+// constants: Right/Left differential axis at speed 4.0, grounded-edge jump
+// vy 8.0, gravity 20 subtracted before the move, clearance 0.002, grounded
+// read from that move) plus the idle-turn gate handler - Entry B allows
+// LEFT motion (the out-of-bounds fail walks off the left island edge).
+node Player(px: float, py: float, tint: Material2D) {
+    model {
+        var vy = 0.0
+        var grounded = 0
+        var halt = 0
+    }
+    msg {
+        Idle(int)
+    }
+    view-2d {
+        character2d body {
+            position: (px, py)
+            material: tint
+        }
+    }
+    on {
+        Life.Tick(dt) -> {
+            let jp = input.pressed(Jump)
+            if jp == 1 {
+                if .grounded == 1 {
+                    .vy = 8.0
+                }
+            }
+            .vy = .vy - 20.0 * dt
+            var axis = 0
+            if .halt == 1 {
+                .halt = 0
+            } else {
+                axis = input.axis(Left, Right)
+            }
+            let dx = axis * 4.0 * dt
+            let q = refs.body.move_and_slide((dx, .vy * dt))
+            .grounded = refs.body.grounded(q)
+            if .grounded == 1 {
+                .vy = 0.0
+            }
+        }
+        .Idle(n) -> {
+            if n == 1 {
+                .halt = 1
+            } else {
+                .halt = 0
+            }
+        }
+    }
+}

@@ -1,0 +1,34 @@
+{
+ "generator": "autographics-node2d-pilot plan023 components-2d-game",
+ "api": "autographics.hud2d/1",
+ "user_source_sha256": "313cf12719294aa497d6c7e382692903c5aa7e1e389d9c1555223537f206ffb5",
+ "user_source_bytes": 7493,
+  "module:coin": "82de82b647a1c1f2606057c50c82d9ab7fb9c980a981e2edff922ddcd902b441",
+  "module:main": "80215e83e9eea9a8980e86be22518033e5b955bd115338d6f3ac922847039934",
+  "module:player": "dbbf509dda609347fbe911cbe9415206fe3b38b04b766b66ab81eb442ca2bfd6",
+  "module:resources": "ac2bc9861a86aeeb7608324334d1c7d3b069998e627fc4f1df8b42733b22d27d",
+  "module:zone": "d92daf740c1953168da681fbfe7499fb9ae0ca5ed1daaea9c8443fae917f2133",
+ "closure": [
+  {"name": "coin", "sha256": "82de82b647a1c1f2606057c50c82d9ab7fb9c980a981e2edff922ddcd902b441", "bytes": 871},
+  {"name": "main", "sha256": "80215e83e9eea9a8980e86be22518033e5b955bd115338d6f3ac922847039934", "bytes": 8783},
+  {"name": "player", "sha256": "dbbf509dda609347fbe911cbe9415206fe3b38b04b766b66ab81eb442ca2bfd6", "bytes": 1431},
+  {"name": "resources", "sha256": "ac2bc9861a86aeeb7608324334d1c7d3b069998e627fc4f1df8b42733b22d27d", "bytes": 1120},
+  {"name": "zone", "sha256": "d92daf740c1953168da681fbfe7499fb9ae0ca5ed1daaea9c8443fae917f2133", "bytes": 825},
+  {"name": "asset:b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav", "sha256": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d", "bytes": 90060},
+  {"name": "asset:lilita_one_regular.ttf", "sha256": "4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa", "bytes": 26828},
+  {"name": "asset:license.txt", "sha256": "31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b", "bytes": 4391}
+ ],
+ "roles": {
+ "character": 1,
+ "character_name": "player.body",
+ "solids": [{"id": 2, "name": "island"}, {"id": 3, "name": "step"}, {"id": 4, "name": "roof"}],
+ "camera": 1,
+ "scene_objects": {"player.body": 1, "island": 2, "step": 3, "roof": 4, "g1_template": 5, "g2_template": 6, "g3_template": 7, "hazard_template": 8, "pad_template": 9, "void_template": 10}
+},
+ "provenance": {
+  "product": "generated-alt",
+  "consumer": "unrecorded (this out dir has no registered flow consumer)",
+  "consumption": "include_str! frozen scene.agscene + world.at; the harness writes world.at to scripts/<sha>.at where <sha> = scene.behavior.source.sha256",
+  "world_sha256": "313cf12719294aa497d6c7e382692903c5aa7e1e389d9c1555223537f206ffb5"
+ }
+}

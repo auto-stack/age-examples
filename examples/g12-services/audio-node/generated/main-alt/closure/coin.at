@@ -1,0 +1,29 @@
+// PLAN-006 T-02 Entry A Coin: the 023 frozen Coin shape (020 component
+// semantics) with TWO instances (the original entry has exactly two real
+// coins, CoinA/CoinB - NOT three). Local once-state alive (1 = waiting);
+// the typed Collect event handler is idempotent via the alive guard, and
+// the generated collect branch really despawns the slot, so a stay can
+// never repeat the cue (original main.at: k0/k1 keys + ag_object_despawn).
+node Coin(cx: float, cy: float, geo: Mesh2D, tint: Material2D) {
+    model {
+        var alive = 1
+    }
+    msg {
+        Collect(int)
+    }
+    view-2d {
+        shape2d disc {
+            mesh: .geo
+            position: (.cx, .cy)
+            material: .tint
+            visible: .alive
+        }
+    }
+    on {
+        .Collect(n) -> {
+            if .alive == 1 {
+                .alive = 0
+            }
+        }
+    }
+}

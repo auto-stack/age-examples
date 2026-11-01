@@ -1,0 +1,21 @@
+// PLAN-006 T-02 Entry B (hud) resources: finite level geometry. All static
+// leaves are solid for the frozen character sweep (023 F-6), which the level
+// uses deliberately: the roof makes the step corridor jump-proof, so the
+// pad can only be reached after coin 3 (the corridor gate) - the structural
+// reason the measured 33-credit pad-overlap fault (t05_game_budget) can
+// never fire in this level.
+let coin_mesh = mesh2d.circle(0.6)
+let coin_tint = material2d.color(0.95, 0.85, 0.2, 1.0)
+let char_orange = material2d.color(0.9, 0.5, 0.25, 1.0)
+let island_color = material2d.color(0.45, 0.45, 0.45, 1.0)
+let island_mesh = mesh2d.quad(24.0, 1.0)
+let step_color = material2d.color(0.55, 0.55, 0.6, 1.0)
+let step_mesh = mesh2d.quad(3.0, 0.5)
+let roof_color = material2d.color(0.4, 0.4, 0.5, 1.0)
+let roof_mesh = mesh2d.quad(3.8, 0.95)
+let hazard_color = material2d.color(0.8, 0.2, 0.15, 1.0)
+let hazard_mesh = mesh2d.quad(0.8, 0.6)
+let pad_color = material2d.color(0.9, 0.8, 0.3, 1.0)
+let pad_mesh = mesh2d.quad(2.0, 1.0)
+let void_color = material2d.color(0.1, 0.1, 0.1, 1.0)
+let void_mesh = mesh2d.quad(60.0, 2.0)

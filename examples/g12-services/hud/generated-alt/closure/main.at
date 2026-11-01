@@ -1,0 +1,258 @@
+// PLAN-006 T-03 Entry B ALT (hud main-alt): the H05 alt of the G12b HUD
+// entry per Plan 006 §5.3 - "main/alt change hazard position or collect
+// order with different real outcomes". This alt differs from
+// examples/g12-services/hud/main.at ONLY in the hazard instance position
+// (7.5, 0.3) -> (3.5, 0.3): the on-line spike moves BEFORE the first coin.
+// Same input policy, different real outcomes: a walk that collects g1 at
+// x~4.6 in main instead walks into the alt hazard at x~3.1 and latches
+// Failed at an earlier tick and a different x (the trajectory-difference
+// oracle closes in T-05); both hazards stay equally jumpable (same box
+// 0.8x0.6 on flat ground), so the alt remains a complete, winnable level.
+//
+// Everything else is byte-identical authoring to hud/main.at (same level
+// geometry, corridor gate, pad rule, coins g1/g2/g3, HUD slots, cue table,
+// restart/term spelling); the player/coin/zone/resources modules are shared
+// byte-for-byte. The generated world therefore differs from the main world
+// only in the hazard instance transform; the roof-corridor structural gate
+// (goal unreachable before the set completes) is unchanged.
+//
+// Level geometry (finite static leaves are solid for the frozen sweep):
+//   island  x [-4, 20] top y=0          (the finite ground)
+//   hazard  x [3.1, 3.9] y [0, 0.6]     ALT position (main: x [7.1, 7.9]):
+//                                       on-line spike before coin g1
+//   step    x [15, 18] y [0.5, 1.0]     wall at ground level
+//   roof    x [14.6, 18.4] y [2.05, 3.0] makes the step corridor
+//                                       jump-proof (apex 2.1 < any clear)
+//   g3      circle r 1.3 at (16.65, 1.5) fills the step corridor: every path
+//                                       onto/past the step collects it
+//   pad     x [18.8, 20.8] y [0, 1]     only reachable after g3 -> the
+//                                       33-credit pad-overlap fault measured
+//                                       in t05_game_budget can never fire
+//   void    y [-4, -2] across the level  walked/fallen off either island
+//                                       edge = out-of-bounds Failed
+// Coins g1 (5, 0.8) and g2 (10, 0.8) sit on the walk line; g3 (16.65, 1.5)
+// sits inside the corridor above the step.
+//
+// Restart (Plan §5.2 "fresh Enter"): the root reads the consumable Enter
+// pressed edge ONLY while state != 0 and latches .restart = 1 - held Enter
+// cannot re-trigger (edge consumed once, restart already latched). The
+// delivered restart mechanism is a fresh Run (stop/fresh start): the model
+// rebuilds (count 0, three coins alive, ordinals restart, HUD "0"/"Playing",
+// character/camera re-bound) - T-05/T-06 lifecycle semantics; the probe
+// proves the AUTO-side contract (edge + latch + held immunity) and the
+// fresh-Run restore shape end to end. A same-Run in-place reset is NOT
+// expressible on the delivered engine (despawned tokens cannot revive;
+// r_ord regression is named fault 52 / mixer ordinal identity) - named in
+// the T-02 freeze draft as the restart-semantics boundary.
+use resources: coin_mesh, coin_tint, char_orange, island_color, island_mesh, step_color, step_mesh, roof_color, roof_mesh, hazard_color, hazard_mesh, pad_color, pad_mesh, void_color, void_mesh
+use player: Player
+use coin: Coin
+use zone: Zone
+
+node Main {
+    model {
+        var count = 0
+        var state = 0
+        var restart = 0
+        // Terminal-tick guard: the latch tick itself must NOT read Enter
+        // (the root block runs after game_events in the same main_lifetick,
+        // where state just flipped; reading there would add a 33rd credit
+        // exactly on the goal latch tick = named fault 10). term=1 marks
+        // "state was already terminal before this tick".
+        var term = 0
+    }
+    game2d {
+        audio {
+            bank: "assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav"
+            font: "assets/lilita_one_regular.ttf"
+            license: "assets/license.txt"
+        }
+        cue coin {
+            span: (0, 7403)
+            gain: 1.0
+        }
+        cue win {
+            span: (7403, 20046)
+            gain: 1.0
+        }
+        cue fail {
+            span: (20046, 22504)
+            gain: 1.0
+        }
+        hud {
+            slot 0 {
+                anchor: 0
+                offset: (8.0, 8.0)
+                size: 32.0
+                rgba: (1.0, 1.0, 1.0, 1.0)
+                text: "count"
+                init: "0"
+            }
+            slot 1 {
+                anchor: 1
+                offset: (8.0, 8.0)
+                size: 32.0
+                rgba: (1.0, 1.0, 1.0, 1.0)
+                text: "state"
+                init: "Playing"
+            }
+            text count {
+                0: "0"
+                1: "1"
+                2: "2"
+                default: "3"
+            }
+            text state {
+                1: "Won"
+                2: "Failed"
+                default: "Playing"
+            }
+        }
+        trigger g1_hit {
+            shape: circle
+            radius: 0.9
+            target: "g1"
+            event: "Collect"
+            on: "collect"
+            guard: "alive"
+            cue: "coin"
+            full_at: 3
+            full_cue: "win"
+        }
+        trigger g2_hit {
+            shape: circle
+            radius: 0.9
+            target: "g2"
+            event: "Collect"
+            on: "collect"
+            guard: "alive"
+            cue: "coin"
+            full_at: 3
+            full_cue: "win"
+        }
+        trigger g3_hit {
+            shape: circle
+            radius: 1.3
+            target: "g3"
+            event: "Collect"
+            on: "collect"
+            guard: "alive"
+            cue: "coin"
+            full_at: 3
+            full_cue: "win"
+        }
+        trigger hazard_hit {
+            shape: box
+            target: "hazard"
+            event: "Enter"
+            on: "fail"
+            value: 2
+            cue: "fail"
+        }
+        trigger void_hit {
+            shape: box
+            target: "void"
+            event: "Enter"
+            on: "fail"
+            value: 2
+            cue: "fail"
+        }
+        trigger pad_enter {
+            shape: box
+            target: "pad"
+            event: "Enter"
+            on: "goal"
+            when_count: 3
+            phase: 1
+            value: 1
+            cue: "win"
+        }
+    }
+    view-2d {
+        Coin g1 {
+            cx: 5.0
+            cy: 0.8
+            geo: resources.coin_mesh
+            tint: resources.coin_tint
+        }
+        Coin g2 {
+            cx: 10.0
+            cy: 0.8
+            geo: resources.coin_mesh
+            tint: resources.coin_tint
+        }
+        Coin g3 {
+            cx: 16.65
+            cy: 1.5
+            geo: resources.coin_mesh
+            tint: resources.coin_tint
+        }
+        Player player {
+            px: 0.5
+            py: 0.5
+            tint: resources.char_orange
+        }
+        Zone hazard {
+            zx: 3.5
+            zy: 0.3
+            vis0: 1
+            geo: resources.hazard_mesh
+            tint: resources.hazard_color
+        }
+        Zone pad {
+            zx: 19.8
+            zy: 0.5
+            vis0: 1
+            geo: resources.pad_mesh
+            tint: resources.pad_color
+        }
+        Zone void {
+            zx: 8.0
+            zy: -3.0
+            vis0: 1
+            geo: resources.void_mesh
+            tint: resources.void_color
+        }
+        solid2d island {
+            position: (8.0, -0.5)
+            mesh: resources.island_mesh
+            material: resources.island_color
+        }
+        solid2d step {
+            position: (16.5, 0.75)
+            mesh: resources.step_mesh
+            material: resources.step_color
+        }
+        solid2d roof {
+            position: (16.5, 2.525)
+            mesh: resources.roof_mesh
+            material: resources.roof_color
+        }
+        camera2d cam {
+            target: refs.player.actor
+            bounds: (0.0, -8.0, 24.0, 8.0)
+            view_size: (24.0, 16.0)
+        }
+    }
+    on {
+        Life.Tick(dt) -> {
+            // Idle-turn gate (F-6), reference wiring.
+            if .gate == 1 {
+                .gate = 0
+                player.Idle(1)
+            }
+            // Fresh-Enter restart intent (see header): consumable pressed
+            // edge, read only from the first tick AFTER a terminal latch
+            // (term guards the latch tick itself), latched once.
+            if .state != 0 {
+                if .term == 0 {
+                    .term = 1
+                } else {
+                    if input.pressed(Enter) == 1 {
+                        .restart = 1
+                    }
+                }
+            }
+        }
+    }
+}

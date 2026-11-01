@@ -1,0 +1,32 @@
+// PLAN-006 T-02 Entry B Zone: the 023 frozen runtime-instance region shape
+// (walk-through: the sweep only ever overlaps non-solid runtime instances).
+// One definition, three instances: hazard (on-line spike), pad (goal), void
+// (out-of-bounds pit below the island edges).
+node Zone(zx: float, zy: float, vis0: int, geo: Mesh2D, tint: Material2D) {
+    model {
+        var alive = 1
+        var vis = .vis0
+        var ticks = 0
+    }
+    msg {
+        Enter(int)
+    }
+    view-2d {
+        shape2d box {
+            mesh: .geo
+            position: (.zx, .zy)
+            material: .tint
+            visible: .vis
+        }
+    }
+    on {
+        Life.Tick(dt) -> {
+            .ticks = .ticks + 1
+        }
+        .Enter(n) -> {
+            if .alive == 1 {
+                .alive = 0
+            }
+        }
+    }
+}

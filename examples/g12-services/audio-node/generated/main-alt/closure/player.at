@@ -1,0 +1,89 @@
+// PLAN-006 T-02 Entry A Player: the ORIGINAL g12-audio walk/jump body with
+// every frozen constant preserved exactly (main.at @ 570d9daa):
+//   - Right-only input at speed 2.5 (original reads the held Right bit only;
+//     the 023 frozen input.axis(Left, Right) differential is clamped to the
+//     non-negative side, so Left can never move the character),
+//   - grounded-edge jump vy = 4.5 (original: armed(==1 always) + pressed
+//     edge + previous-tick grounded g0; .grounded here IS that previous-tick
+//     value because it is written after the move),
+//   - gravity 12 subtracted BEFORE the move (original order),
+//   - move_and_slide clearance 0.002, grounded read from THAT move,
+//   - grounded -> vy = 0; airborne ticks counted in .air; a landing after
+//     air > 0 fires exactly one land cue (original: air>0 -> s2, air=0).
+// The idle-turn gate (023 F-6) keeps event ticks inside the 32-credit pool:
+// the root dispatches Idle(1) on a latch tick and the two held reads are
+// skipped that turn; the pressed edge and the physics chain still run.
+// Cue emission: the 023 trigger table covers region events only (the
+// closed collect|fail|goal kinds), and handler-scope plain calls are
+// validated against the module's own helper fns - so the jump and land cues
+// (input/grounded edge events in the original) are emitted through module
+// pooled helper fns whose bodies carry the generated closeout call
+// game_cue(c) verbatim: the handler calls the sibling helper (named,
+// validated, renamed to player_* by the frozen lowering), the pooled body
+// is emitted verbatim by the frozen pooled-fn pass, and game_cue resolves
+// against the generated closeout skeleton at world compile - single
+// ordinal series, <=2 pending, one ag_present2d per callback, 0 credits
+// per call (the bundle itself bills the 1 closeout credit).
+fn cue_jump() {
+    game_cue(0)
+}
+fn cue_land() {
+    game_cue(2)
+}
+node Player(px: float, py: float, tint: Material2D) {
+    model {
+        var vy = 0.0
+        var grounded = 0
+        var halt = 0
+        var air = 0
+    }
+    msg {
+        Idle(int)
+    }
+    view-2d {
+        character2d body {
+            position: (px, py)
+            material: tint
+        }
+    }
+    on {
+        Life.Tick(dt) -> {
+            let jp = input.pressed(Jump)
+            if jp == 1 {
+                if .grounded == 1 {
+                    .vy = 4.5
+                    cue_jump()
+                }
+            }
+            .vy = .vy - 12.0 * dt
+            var axis = 0
+            if .halt == 1 {
+                .halt = 0
+            } else {
+                axis = input.axis(Left, Right)
+                if axis < 0 {
+                    axis = 0
+                }
+            }
+            let dx = axis * 2.5 * dt
+            let q = refs.body.move_and_slide((dx, .vy * dt))
+            .grounded = refs.body.grounded(q)
+            if .grounded == 1 {
+                if .air > 0 {
+                    cue_land()
+                }
+                .air = 0
+                .vy = 0.0
+            } else {
+                .air = .air + 1
+            }
+        }
+        .Idle(n) -> {
+            if n == 1 {
+                .halt = 1
+            } else {
+                .halt = 0
+            }
+        }
+    }
+}
