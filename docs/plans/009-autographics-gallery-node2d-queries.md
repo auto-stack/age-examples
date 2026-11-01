@@ -143,7 +143,7 @@ work自查→同树独立上下文final review→merge冻结门，本轮不创�
 | T-04 | work | T-03 | 固定021锁/显式三变体、strict registry/Ready/启动/包及旧3D保持 | AC-02/06 | [x] |
 | T-05 | work | T-04 | Q01..11真实Auto/独立数值/GPU、原预算/寿命/负控，V-02..04 | AC-03/04 | [x] |
 | T-06 | work | T-05 | 混合包A→B/保存重开/冷再生/修复/定向兼容、SD移交折Plan | AC-01..06 | [x] |
-| T-07 | review | T-06 | 同树独立final逐项复审，finding回work，pass标merge门pending | AC-07 | [ ] |
+| T-07 | review | T-06 | 同树独立final逐项复审，finding回work，pass标merge门pending | AC-07 | [x] |
 | T-08 | merge | T-07 pass | 冻结最终提交/输入、定向门/有据复用后实际合master | AC-08 | [ ] |
 | T-09 | merge | T-08 | 本仓SD/来源/归档导航、九义务摘要与真实迁移计数，不写派生JSON | AC-08/09 | [ ] |
 | T-10 | merge | T-09 | fresh guard清树分支空组、输出全对账/删scope/登记与最终计数/hash | AC-09 | [ ] |
@@ -172,3 +172,5 @@ work自查→同树独立上下文final review→merge冻结门，本轮不创�
 | D-02 | 原14阶段/marker数字与新具名角色映射、完整Tick成本 | 已闭合：T-02实测冻结（序数+1映射、marker公式值-90/-105与GPU 310/294实测、13/23计费、VM 3334/4、稳态<1ms<8ms帽）；14阶段OS部分具名pending |
 | D-03 | 混合包受影响旧3D路径及exact runner可用性 | T-01具名核：旧exact runner（root锁pin 498ce814…）本机不存在（仅open-g11-2d遗留39a8e27b不匹配）；T-02冻结受影响路径清单，必需legacy实际Run缺失保持gap，不自动豁免/删入口 |
 | D-04 | 006/010共享registry/package owner与OS边界 | T-01/04按真实diff协调短窗；必需硬件证据缺失另请求专项授权 |
+
+2026-11-01 / stage: review / review_scope: final / reviewer_identity: 独立general-purpose子代理（本会话派生的新上下文，未参与实现；限制=同宿主模型，裁决从工件与自跑证据重构而非执行者摘要） / plan_id: ag-examples/PLAN-009 / plan_revision: 1 / outcome: pass（3 minor findings当场回work修复并复验） / worktree_path: D:/autostack/.wt/ag-009/ag-examples / branch: codex/plan-009-dev / reviewed_commit: 3a58eb9（修复提交4178c44 docs-only） / base_commit: 1a538b6 / dependency_revisions: auto-ui@1bec52f（spec sha 0d930490复验） / spec_inputs: docs/specs/auto-graphics/gallery-node2d-queries.md候选（评审绑定）+auto-ui node2d-queries.md 0d930490 / acceptance_results: AC-01..07全pass（AC-07=本评审）；评审者自跑=三变体再生byte-identical（含identity.json product字段）、verify --check-only 39/39 rc=0、validate --all PASS 12/21/6、测试86+26+18+15 OK、包门21 PASS（经git archive只读副本运行，worktree零写入）；基线核=HEAD 3a58eb9 clean、diff恰为16声明面、g05-3d/root锁/catalog/其它previews diff空、基线4 raw SHA复验匹配 / pending_closeout_gates: 落地后统一门（merge所属：ff-only落master后landing观察/归档/清理，本仓无驻留生产二进制交付面） / findings: R1-01(minor,README把OS pending记在回执而回执无pending标记)→已改引plan/spec并声明回执不主张；R1-02(minor,spec引用T-02点值而T-05 run avg差1us)→改为逐run出处+<8000us合同断言显式；R1-03(minor,§8 T-03/T-04框未勾)→已勾；三修复后复验=diff仅两docs文件、declared_sources 49个不含README.md/spec、validate PASS、test_node_queries 15 OK / evidence: 评审全文锚定于收据行；评审输出目录=plan-artifacts/plan-009/ag-examples/review-out/（瞬态） / next: merge（T-08）
