@@ -11,3 +11,10 @@ examples/**/generated*/**/scripts/
 # blob names); never committed content - the committed assets live at the
 # project root and in each product's closure/assets.
 examples/**/generated*/**/assets/
+# PLAN-010: the sprites-2d generated products' assets ARE the committed
+# product bytes (upstream auto-ui PLAN-022 commits its reference products the
+# same way); only the g09 product PNGs are excepted from the scene/8
+# launch-materialization rule above, so a fresh checkout validates and
+# launches self-contained.
+!examples/g09-sprites-and-frames/atlas/generated/**/assets/*.png
+!examples/g09-sprites-and-frames/character/generated/**/assets/*.png
