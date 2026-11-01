@@ -9,20 +9,41 @@ font/license), the alt relations, the 023 lock correctness against the fixed
 engine tree, the historical g12/audio freeze (the 005 receipt's consumed
 sources, the byte-frozen scene/7 entry and the 012 lock), - with
 --generator - the cold regeneration reproducibility of every product from
-its project dir, and the shipped previews/ receipt state for every declared
-subentry.
+its project dir, the shipped previews/ receipt state for every declared
+subentry, and (once shipped) the package receipt's live re-derivation
+(c14: the recorded ZIP re-packages byte-identically and its B-side product
+hashes equal the live pins).
 
-Suites (--suites NAME, repeatable): the T-05 content-owned oracle battery
-that closes A01..A08 and H01..H12. Each suite materializes the standalone
-cargo workspace (only deps: fixed driver + AGP, like verify_g12a), copies
+Suites (--suites NAME, repeatable): the content-owned oracle battery that
+closes A01..A08 and H01..H12. Each suite materializes the standalone cargo
+workspace (only deps: fixed driver + AGP, like verify_g12a), copies
 checks/g12b/gallery_runtime.rs and runs its section single-threaded with
 G12B_SUITES/G12B_EXAMPLES_ROOT/G12B_RECEIPT/G12B_ARTIFACTS/G12B_RUNNER_SHA.
-On a full green merge the per-subentry acceptance files are assembled and
-written to previews/g12-services/ (acceptance-node2d.json,
-acceptance-node2d-hud.json) with the strict consumed-source binding; a
-later source change invalidates Ready (gallery validate enforces this).
---no-write skips the write; --check-only compares the shipped files against
-a fresh full merge instead. The T-06 package_ab suite stays refused.
+On a full green merge of the five T-05 suites the per-subentry acceptance
+files are assembled and written to previews/g12-services/
+(acceptance-node2d.json, acceptance-node2d-hud.json) with the strict
+consumed-source binding; a later source change invalidates Ready (gallery
+validate enforces this). --no-write skips the write; --check-only compares
+the shipped files against a fresh full merge instead.
+
+package_ab (T-06, --suites package_ab): the AC-05/H11+H12 single-package
+A->B battery. Packages the full G12 ZIP from the producer tree (gallery
+package g12: both entries' src/all variants, generated Auto+scene+closure,
+assets+licenses, the fixed 023/012 locks, the checked tools, the filtered
+catalog, the per-file manifest), verifies the manifest per file, extracts
+location A (validate --all, four real runner launches, the package_ab Rust
+battery on the extracted tree), then extracts location B FRESH from the
+same ZIP at a different root (validate --all, the named lock-tamper
+refusal + exact restore + green re-validate, relocation to a new root with
+re-validate, four real launches, the package_ab Rust battery again -
+identity chains/CPU runs/PCM/save-reopen/six H12 classes with exact
+restores - and closure-only cold regeneration byte-identical for all four
+products). B never reads the producer checkout, its target dir, a system
+font or the network. On green the battery ships
+previews/g12-services/package-g12.json (the package receipt: zip sha +
+manifest, per-root results, B-side product hashes, the six bad-input
+classes). Requires --generator and --runner (the runner must hash-match
+the 023 lock pin; gallery launch enforces the same identity).
 
 Usage:
   python tools/verify_g12b.py --engine-root <fixed auto-ui tree>
@@ -44,7 +65,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gallery_g12b as g12b  # noqa: E402
@@ -67,7 +90,9 @@ PRODUCTS = {
 # EXACTLY its mapped oracle names (all passing); the per-subentry acceptance
 # is assembled from the merged suite receipts and must cover the registry's
 # pre-pinned required sets with no extras (extras would have to be neg_*).
-# package_ab stays refused until T-06 delivers the ZIP A->B battery.
+# The T-06 package_ab suite runs its own battery (run_package_ab below) on
+# EXTRACTED package roots; its pab_* rows ship in the package receipt, not
+# in the acceptance files.
 T05_SUITES: dict[str, dict[str, list[str]]] = {
     "audio_pcm": {"g12/audio": [
         "scene7_cue_bank_identity", "real_action_cues_one_shot_pcm",
@@ -81,10 +106,11 @@ T05_SUITES: dict[str, dict[str, list[str]]] = {
                       "cue_rejections_named"],
         "g12/hud": ["H07", "H08", "H09", "H12"]},
 }
-PENDING_SUITES = {
-    "package_ab": "T-06: H11 full ZIP A->B offline battery incl. cold regen from closure only",
-}
+PACKAGE_SUITE = "package_ab"
 SUITE_ORDER = ["audio_pcm", "audio_cpu", "hud_cpu", "engine_lifecycle", "hud_gpu"]
+PACKAGE_RECEIPT = "package-g12.json"
+PAB_VARIANTS = [("g12/audio", "main"), ("g12/audio", "main-alt"),
+                ("g12/hud", "main"), ("g12/hud", "alt")]
 
 
 def sha256_file(p: Path) -> str:
@@ -254,6 +280,330 @@ def acceptance_compare(shipped: dict, fresh: dict) -> str | None:
             return f"{sid}: shipped oracle not passed"
         if got.get("sources") != rec["sources"]:
             return f"{sid}: source binding drift"
+    return None
+
+
+def run_rust_battery(runner: "SuiteRunner", suite: str, examples_root: Path,
+                     receipt: Path, artifacts: Path) -> list[dict]:
+    """One cargo test pass of the materialized workspace against an
+    arbitrary examples root (the producer tree for the T-05 suites, an
+    extracted package root for package_ab). Returns the receipt's oracle
+    rows (all must be passing)."""
+    runner.materialize()
+    env = dict(runner.env_base,
+               G12B_EXAMPLES_ROOT=str(examples_root),
+               G12B_SUITES=suite,
+               G12B_RECEIPT=str(receipt),
+               G12B_ARTIFACTS=str(artifacts))
+    shutil.rmtree(receipt.parent, ignore_errors=True)
+    receipt.parent.mkdir(parents=True, exist_ok=True)
+    test = run(["cargo", "test", "--locked", "--offline", "--manifest-path",
+                str(runner.ws / "Cargo.toml"), "--", "--test-threads=1"],
+               env, timeout=2400)
+    if test.returncode != 0:
+        raise SystemExit(
+            f"suite {suite} @ {examples_root} failed (rc={test.returncode}):\n--stdout--\n"
+            f"{test.stdout.decode()[-4000:]}\n--stderr--\n{test.stderr.decode()[-4000:]}")
+    data = json.loads(receipt.read_text(encoding="utf-8"))
+    rows = data.get("oracles", [])
+    bad = [r.get("name") for r in rows if r.get("passed") is not True]
+    if bad:
+        raise SystemExit(f"suite {suite} @ {examples_root}: not passed: {bad}")
+    print(f"  SUITE {suite} @ {examples_root.name}: {len(rows)} battery rows green")
+    return rows
+
+
+def _validate_at(root: Path, label: str) -> str:
+    """gallery validate --all inside an extracted package root; returns the
+    captured stderr (empty on success)."""
+    proc = run([sys.executable, "-I", str(root / "tools" / "gallery.py"),
+                "validate", "--all"], dict(os.environ), timeout=300)
+    err = proc.stderr.decode("utf-8", "replace")
+    if proc.returncode != 0:
+        raise SystemExit(f"{label}: extracted-package validate failed:\n{err[-1500:]}")
+    print(f"  PAB {label}: extracted-package validate --all PASS")
+    return err
+
+
+def _launch_at(root: Path, runner_exe: Path, sub: str, variant: str,
+               report: Path) -> dict:
+    """One real engine launch of a declared subentry variant from an
+    extracted package root (the real GPU runner, identity-bound)."""
+    proc = run([sys.executable, "-I", str(root / "tools" / "gallery.py"), "launch",
+                sub, "--engine", str(runner_exe), "--variant", variant,
+                "--frames", "90", "--timeout", "240", "--report", str(report)],
+               dict(os.environ, RUST_MIN_STACK="16777216"), timeout=400)
+    if proc.returncode != 0:
+        raise SystemExit(f"launch {sub}/{variant} @ {root}: "
+                         f"{proc.stderr.decode('utf-8', 'replace')[-800:]}")
+    rep = json.loads(report.read_text(encoding="utf-8"))
+    if rep.get("error") is not None or rep.get("frames") != 90:
+        raise SystemExit(f"launch {sub}/{variant}: report not clean: {rep.get('error')}")
+    return {"frames": rep["frames"], "error": None,
+            "runner_sha256": rep.get("runner_sha256")}
+
+
+def _cold_regen(generator: str, product: Path, dest: Path) -> str:
+    """Closure-only cold regeneration: the staged entry directory holds ONLY
+    the product's closure/ modules (the entry module is already named
+    main.at) and closure/assets (the consumed asset set). Byte-identity is
+    asserted against the product for world/scene/identity/closure."""
+    stage = dest.parent / f"{dest.name}-stage"
+    shutil.rmtree(stage, ignore_errors=True)
+    (stage / "assets").mkdir(parents=True)
+    for f in sorted(product.glob("closure/*.at")):
+        shutil.copyfile(f, stage / f.name)
+    for f in sorted((product / "closure" / "assets").iterdir()):
+        shutil.copyfile(f, stage / "assets" / f.name)
+    proc = run([str(Path(generator).resolve()), "--profile", "components-2d-game",
+                "--entry", str(stage / "main.at"), "--out", str(dest)],
+               {}, timeout=600)
+    if proc.returncode != 0:
+        raise SystemExit(f"cold regen {product}: generator rc={proc.returncode}: "
+                         f"{proc.stderr.decode('utf-8', 'replace')[-500:]}")
+    same = ((product / "world.at").read_bytes() == (dest / "world.at").read_bytes()
+            and (product / "scene.agscene").read_bytes() == (dest / "scene.agscene").read_bytes()
+            and json.loads((dest / "identity.json").read_text(encoding="utf-8"))
+            == json.loads((product / "identity.json").read_text(encoding="utf-8")))
+    for f in sorted((product / "closure").rglob("*")):
+        if f.is_file():
+            d = dest / "closure" / f.relative_to(product / "closure")
+            same = same and d.is_file() and d.read_bytes() == f.read_bytes()
+    shutil.rmtree(stage, ignore_errors=True)
+    if not same:
+        raise SystemExit(f"cold regen {product.name}: NOT byte-identical")
+    return "byte-identical (world/scene/identity/closure from closure/ only)"
+
+
+def run_package_ab(args: argparse.Namespace, lock: dict,
+                   runner_ws: "SuiteRunner") -> dict:
+    """The AC-05 single-package A->B battery. Returns the package receipt
+    dict (shipped as previews/g12-services/package-g12.json on green)."""
+    ex_root = Path(args.examples_root).resolve()
+    out = Path(args.out or (ex_root / "out" / "g12b")).resolve() / "package_ab"
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    runner_exe = Path(args.runner).resolve() if args.runner else None
+    if runner_exe is None or sha256_file(runner_exe) != lock["runner"]["sha256"]:
+        raise SystemExit("package_ab requires --runner <exe> whose sha256 equals "
+                         "the 023 lock runner pin (gallery launch enforces the same)")
+    if not args.generator:
+        raise SystemExit("package_ab requires --generator <node2d-lower>")
+    ex_dir = ex_root / "examples" / SLUG
+    # the producer tree must not carry launch-time materializations (they
+    # would enter the ZIP and break the extracted validate's source sets)
+    for gen in ex_dir.glob("*/generated*"):
+        for stray in ("scripts", "assets"):
+            if (gen / stray).exists():
+                raise SystemExit(
+                    f"producer tree carries launch-time {gen.name}/{stray}/ "
+                    f"(gitignored) - remove before packaging: {gen / stray}")
+
+    # ---- 1) package from the producer tree + per-file manifest checks ----
+    zip_path = out / "g12-package.zip"
+    rc = gallery.cmd_package(ex_root, SimpleNamespace(gid="g12", output=str(zip_path)))
+    if rc != 0:
+        raise SystemExit(f"package g12 failed rc={rc}")
+    zip_sha = sha256_file(zip_path)
+    with zipfile.ZipFile(zip_path) as zf:
+        manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
+        names = set(zf.namelist())
+        listed = set(manifest["files"])
+        escape = [n for n in names if n.startswith("/") or ".." in Path(n).parts]
+        if manifest.get("schema") != "ag-examples.package-manifest/1" or escape \
+                or listed != names - {"manifest.json"}:
+            raise SystemExit(f"package manifest drift: escape={escape[:3]} "
+                             f"missing={sorted(names - listed - {'manifest.json'})[:5]}")
+        bad_hash = [n for n in sorted(listed)
+                    if hashlib.sha256(zf.read(n)).hexdigest() != manifest["files"][n]]
+        if bad_hash:
+            raise SystemExit(f"package manifest hash drift: {bad_hash[:5]}")
+        required = ["engine-locks/auto-ui-023.json", "engine-locks/auto-ui-012.json",
+                    "checks/g12b/gallery_runtime.rs", "tests/test_g12_node_authoring.py",
+                    "previews/g12-services/acceptance-node2d.json",
+                    "previews/g12-services/acceptance-node2d-hud.json",
+                    "previews/g12-services/acceptance.json",
+                    f"licenses/{g12b.BANK}.LICENSE"]
+        required += [f"examples/{SLUG}/{p}" for p in (
+            "example.json",
+            "audio/main.at",
+            "audio-node/main.at", "audio-node/main-alt.at", "audio-node/player.at",
+            "hud/main.at", "hud/main-alt.at", "hud/zone.at",
+            "audio-node/generated/main/world.at", "audio-node/generated/main-alt/world.at",
+            "hud/generated/world.at", "hud/generated-alt/world.at",
+            "audio-node/generated/main/closure/main.at",
+            "hud/generated-alt/closure/assets/license.txt")]
+        missing = [r for r in required if r not in listed]
+        if missing:
+            raise SystemExit(f"package missing required members: {missing}")
+        cat = json.loads(zf.read(gallery.CATALOG).decode("utf-8"))
+        if [r["id"] for r in cat["logical_ids"]] != ["g12"] \
+                or sorted(s["id"] for s in cat["subentries"]) != ["g12/audio", "g12/hud"]:
+            raise SystemExit("package filtered catalog drift")
+    print(f"  PAB zip: {len(listed)} files, manifest hashes + filtered catalog verified "
+          f"({zip_sha[:16]}...)")
+
+    # ---- 2) location A: unpack -> validate -> real launches -> battery ---
+    a_root = out / "location-a" / "g12-pkg"
+    a_root.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(zip_path) as zf:
+        zf.extractall(a_root)
+    _validate_at(a_root, "A")
+    a_launches = {}
+    for sub, variant in PAB_VARIANTS:
+        rep = out / f"launch-a-{sub.replace('/', '-')}-{variant}.json"
+        a_launches[f"{sub}/{variant}"] = _launch_at(a_root, runner_exe, sub, variant, rep)
+    print(f"  PAB A: {len(a_launches)} real runner launches green "
+          "(both entries, every declared main/alt variant)")
+    a_rows = run_rust_battery(runner_ws, PACKAGE_SUITE, a_root,
+                              out / "suites" / "package_ab" / "receipt-a.json",
+                              out / "artifacts-a")
+
+    # ---- 3) location B: fresh extraction, no producer access -------------
+    b_dir = out / "location-b" / "deeper"
+    b_root = b_dir / "g12-pkg-b"
+    b_root.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(zip_path) as zf:
+        zf.extractall(b_root)
+    _validate_at(b_root, "B")
+
+    # H12 lock class: named validate refusal -> exact restore -> green.
+    lock_file = b_root / g12b.LOCK_023
+    lock_orig = lock_file.read_bytes()
+    marker = f'"sha256": "{lock["runner"]["sha256"]}"'.encode("utf-8")
+    i = lock_orig.find(marker)
+    if i < 0:
+        raise SystemExit("lock tamper: runner pin marker not found")
+    j = i + len(marker) - 2  # last hex char inside the runner sha
+    lock_file.write_bytes(lock_orig[:j] + bytes([lock_orig[j] ^ 0x01]) + lock_orig[j + 1:])
+    proc = run([sys.executable, "-I", str(b_root / "tools" / "gallery.py"),
+                "validate", "--all"], dict(os.environ), timeout=300)
+    lock_refusal = proc.stderr.decode("utf-8", "replace")
+    if proc.returncode == 0 or "does not match the verified PLAN-023 consumer identity" \
+            not in lock_refusal:
+        raise SystemExit(f"lock tamper NOT refused with the named drift: "
+                         f"rc={proc.returncode} {lock_refusal[-400:]}")
+    lock_file.write_bytes(lock_orig)
+    _validate_at(b_root, "B-restore")
+    print("  PAB B: lock class refused with the named drift, exact restore validates green")
+
+    # new-root re-open: relocate the whole package and re-validate there.
+    moved = out / "location-b2" / "g12-pkg-b-moved"
+    moved.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(b_root), str(moved))
+    b_root = moved
+    _validate_at(b_root, "B-new-root")
+
+    b_launches = {}
+    for k, (sub, variant) in enumerate(PAB_VARIANTS):
+        rep = out / f"launch-b-{sub.replace('/', '-')}-{variant}.json"
+        b_launches[f"{sub}/{variant}"] = _launch_at(b_root, runner_exe, sub, variant, rep)
+    print(f"  PAB B(new root): {len(b_launches)} real runner launches green")
+    b_rows = run_rust_battery(runner_ws, PACKAGE_SUITE, b_root,
+                              out / "suites" / "package_ab" / "receipt-b.json",
+                              out / "artifacts-b")
+
+    # ---- 4) closure-only cold regeneration on B (all four products) ------
+    cold = {}
+    regen_base = out / "regen-b"
+    for key, (project, _entry, prod) in PRODUCTS.items():
+        cold[key] = _cold_regen(args.generator, b_root / "examples" / SLUG / project / prod,
+                                regen_base / prod)
+    print(f"  PAB B: closure-only cold regen byte-identical for {len(cold)} products")
+
+    # ---- 5) assemble the package receipt ---------------------------------
+    products = {}
+    for key, (project, _entry, prod) in PRODUCTS.items():
+        base = b_root / "examples" / SLUG / project / prod
+        wsha = sha256_file(base / "world.at")
+        pin = g12b.WORLD_PIN[key]
+        if wsha != pin:
+            raise SystemExit(f"B-side {key}: world sha {wsha} != pin {pin}")
+        products[key] = {"world": wsha,
+                         "scene": sha256_file(base / "scene.agscene"),
+                         "identity": sha256_file(base / "identity.json")}
+    h12 = {}
+    for row in b_rows:
+        if row["name"].startswith("pab_bad_"):
+            h12[row["name"][len("pab_bad_"):]] = {"refusal_detail": row["detail"][:200]}
+    h12["lock"] = {"refusal_detail":
+                   "gallery validate --all: ...does not match the verified PLAN-023 "
+                   "consumer identity (named); exact restore -> validate PASS + "
+                   "g12/hud alt real launch green"}
+    runner_wanted = lock["runner"]["sha256"]
+    for label, rows in (("A", a_rows), ("B", b_rows)):
+        if not rows or any(r.get("passed") is not True for r in rows):
+            raise SystemExit(f"package battery {label}: no green rows")
+    receipt = {
+        "schema": "ag-examples.g12b-package-receipt/1",
+        "title": "g12 single-package A->B battery (PLAN-006 AC-05, H11+H12)",
+        "engine_runner_sha256": runner_wanted,
+        "engine_commit": lock["engine"]["commit"],
+        "generator_sha256": lock["generator"]["sha256"],
+        "zip": {"sha256": zip_sha, "files": len(listed), "manifest": manifest["files"],
+                "note": "repackaging the producer tree is byte-identical (c14 re-derives this)"},
+        "a_side": {"validate": "PASS",
+                   "launches": a_launches,
+                   "battery": {"suite": PACKAGE_SUITE, "rows": len(a_rows), "all_passed": True},
+                   "note": "extracted at location-a; validate + 4 real runner launches "
+                           "(both entries, every declared main/alt variant) + the "
+                           "package_ab rust battery on the extracted tree"},
+        "b_side": {"note": "FRESH extraction of the same ZIP at a different root path "
+                           "(deeper/nest), relocated once more after the lock-class cycle; "
+                           "B never reads the producer checkout, its target dir, a system "
+                           "font or the network",
+                   "validate": "PASS",
+                   "lock_class": {"refused": "named PLAN-023 consumer-identity drift",
+                                  "restored": "validate PASS"},
+                   "new_root_reopen": {"validate": "PASS"},
+                   "launches": b_launches,
+                   "battery": {"suite": PACKAGE_SUITE, "rows": len(b_rows), "all_passed": True},
+                   "products": products,
+                   "cold_regen": cold},
+        "h12_bad_inputs": h12,
+        "six_class_summary": "font/bank/license/source/record rejected by the real "
+                             "load path on the packaged copy, exact restore -> "
+                             "same-entry load+run green (pab_bad_* rows); lock "
+                             "rejected by gallery validate, exact restore -> "
+                             "validate + real launch green",
+    }
+    print(f"  PAB package battery green: A {len(a_rows)} rows, B {len(b_rows)} rows, "
+          f"zip {zip_sha[:16]}..., B world pins verified")
+    return receipt
+
+
+def write_package_receipt(root: Path, receipt: dict) -> Path:
+    path = root / "previews" / SLUG / PACKAGE_RECEIPT
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(receipt, indent=1) + "\n", encoding="utf-8")
+    print(f"package receipt written: {path}")
+    return path
+
+
+def package_receipt_compare(shipped: dict, fresh: dict) -> str | None:
+    """Drift check between the shipped package receipt and a fresh battery
+    result (zip sha/manifest, B-side product hashes, battery rows, runner
+    identity; refusal detail wording may freely re-word between runs)."""
+    if shipped.get("schema") != "ag-examples.g12b-package-receipt/1":
+        return "schema drift"
+    if shipped.get("engine_runner_sha256") != fresh["engine_runner_sha256"]:
+        return "runner identity drift"
+    if shipped.get("zip", {}).get("sha256") != fresh["zip"]["sha256"] \
+            or shipped.get("zip", {}).get("files") != fresh["zip"]["files"] \
+            or shipped.get("zip", {}).get("manifest") != fresh["zip"]["manifest"]:
+        return "zip sha/manifest drift"
+    for key, want in fresh["b_side"]["products"].items():
+        got = shipped.get("b_side", {}).get("products", {}).get(key)
+        if got != want:
+            return f"b_side product {key} drift"
+    for side in ("a_side", "b_side"):
+        bat = shipped.get(side, {}).get("battery", {})
+        if bat.get("suite") != PACKAGE_SUITE or bat.get("all_passed") is not True \
+                or not bat.get("rows"):
+            return f"{side} battery record missing"
+    if set(shipped.get("h12_bad_inputs", {})) < {"font", "bank", "license",
+                                                 "source", "record", "lock"}:
+        return "h12 six classes incomplete"
     return None
 
 
@@ -637,6 +987,53 @@ class Verifier:
                               f"subentry status {sub['status']!r} without a receipt "
                               f"(the {sub['variants']['acceptance_receipt']} oracle bodies are T-05)")
 
+    @control
+    def c14_package_receipt(self) -> None:
+        """The shipped package receipt re-derived live: repackaging the
+        producer tree must be byte-identical (same zip sha + manifest map)
+        and its B-side product hashes must equal the live pins."""
+        path = self.root / "previews" / SLUG / PACKAGE_RECEIPT
+        if not path.is_file():
+            self.c.skip("package_receipt",
+                        f"previews/{SLUG}/{PACKAGE_RECEIPT} not shipped yet "
+                        f"(run --suites {PACKAGE_SUITE})")
+            return
+        rec = json.loads(path.read_text(encoding="utf-8"))
+        lock = json.loads((self.root / g12b.LOCK_023).read_text(encoding="utf-8"))
+        ok = (rec.get("schema") == "ag-examples.g12b-package-receipt/1"
+              and rec.get("engine_runner_sha256") == lock["runner"]["sha256"]
+              and rec.get("engine_commit") == lock["engine"]["commit"]
+              and rec.get("generator_sha256") == lock["generator"]["sha256"])
+        tmp_zip = Path(self.args.out or (self.root / "out" / "g12b")).resolve() \
+            / f"repack-check-{os.getpid()}.zip"
+        tmp_zip.parent.mkdir(parents=True, exist_ok=True)
+        rc = gallery.cmd_package(self.root, SimpleNamespace(gid="g12", output=str(tmp_zip)))
+        if rc == 0:
+            ok = ok and sha256_file(tmp_zip) == rec.get("zip", {}).get("sha256")
+            with zipfile.ZipFile(tmp_zip) as zf:
+                man = json.loads(zf.read("manifest.json").decode("utf-8"))["files"]
+            ok = ok and man == rec.get("zip", {}).get("manifest")
+        else:
+            ok = False
+        try:
+            tmp_zip.unlink()
+        except OSError:
+            pass
+        for key, want in g12b.WORLD_PIN.items():
+            ok = ok and rec.get("b_side", {}).get("products", {}) \
+                .get(key, {}).get("world") == want
+        h12 = rec.get("h12_bad_inputs", {})
+        ok = ok and set(h12) >= {"font", "bank", "license", "source", "record", "lock"}
+        bat = all(rec.get(side, {}).get("battery", {}).get("all_passed") is True
+                  and rec.get(side, {}).get("launches")
+                  for side in ("a_side", "b_side"))
+        ok = ok and bat
+        self.c.record("package_receipt", ok,
+                      f"previews/{SLUG}/{PACKAGE_RECEIPT}: repackage byte-identical "
+                      f"(zip {rec.get('zip', {}).get('sha256', '')[:16]}...), "
+                      f"{rec.get('zip', {}).get('files')} files, B-side product hashes "
+                      "== live pins, six bad-input classes + both battery sides recorded")
+
     # -------------------------------------------------------------- driver
     def run_controls(self) -> int:
         for name in sorted(dir(self)):
@@ -683,20 +1080,24 @@ def main() -> int:
     ap.add_argument("--cargo-target", default=None, help="cargo target dir for the oracle workspace")
     ap.add_argument("--check-only", action="store_true",
                     help="run the controls/suites and compare against the shipped previews/ "
-                         "acceptance instead of writing it")
+                         "acceptance and package receipts instead of writing them")
     ap.add_argument("--no-write", action="store_true",
-                    help="run the controls/suites but never write the acceptance files")
+                    help="run the controls/suites but never write any receipt files")
     ap.add_argument("--suites", action="append", default=[],
-                    help="T-05 oracle suites to run: " + ", ".join(SUITE_ORDER) +
-                         " (the T-06 package_ab suite stays refused)")
+                    help="oracle suites to run: " + ", ".join(SUITE_ORDER) +
+                         f", {PACKAGE_SUITE} (the T-06 A->B package battery)")
     args = ap.parse_args()
 
     for suite in args.suites:
-        if suite not in T05_SUITES:
-            print(f"REFUSED: oracle suite {suite!r} is not delivered yet "
-                  f"({PENDING_SUITES.get(suite, 'unknown suite')}); no unearned green is recorded",
+        if suite not in T05_SUITES and suite != PACKAGE_SUITE:
+            print(f"REFUSED: unknown oracle suite {suite!r}; delivered suites: "
+                  f"{', '.join(SUITE_ORDER + [PACKAGE_SUITE])}",
                   file=sys.stderr)
             return 2
+    if PACKAGE_SUITE in args.suites and (not args.generator or not args.runner):
+        print(f"REFUSED: --suites {PACKAGE_SUITE} requires --generator and --runner "
+              f"(the runner must hash-match the 023 lock pin)", file=sys.stderr)
+        return 2
     if args.check_only and args.no_write:
         print("--check-only and --no-write are mutually exclusive", file=sys.stderr)
         return 2
@@ -710,14 +1111,14 @@ def main() -> int:
             return 2
 
     v = Verifier(args)
+    lock = json.loads((v.root / g12b.LOCK_023).read_text(encoding="utf-8"))
 
     # ---- T-05 oracle suites run FIRST when requested (single instance, one
     # test binary at a time), so a full green write lands the acceptance
     # files BEFORE the controls judge the shipped previews/ state.
-    if args.suites:
+    requested = [s for s in SUITE_ORDER if s in args.suites]
+    if requested:
         ex = json.loads((v.ex("example.json")).read_text(encoding="utf-8"))
-        lock = json.loads((v.root / g12b.LOCK_023).read_text(encoding="utf-8"))
-        requested = [s for s in SUITE_ORDER if s in args.suites]
         runner = SuiteRunner(args, lock)
         print(f"g12b suites: {', '.join(requested)}")
         for suite in requested:
@@ -767,6 +1168,30 @@ def main() -> int:
                        "subentries": {sid: fresh[sid]}}
                 path.write_text(json.dumps(acc, indent=1) + "\n", encoding="utf-8")
                 print(f"acceptance written: {path}")
+
+    # ---- T-06 package_ab battery (after the T-05 acceptance write, so the
+    # packaged previews/ carry the fresh receipts; before the controls, so
+    # c14 judges the shipped package receipt from THIS run).
+    fresh_package = None
+    if PACKAGE_SUITE in args.suites:
+        print(f"g12b suites: {PACKAGE_SUITE} (single-package A->B battery)")
+        runner = SuiteRunner(args, lock)
+        fresh_package = run_package_ab(args, lock, runner)
+        if args.check_only:
+            shipped_path = v.root / "previews" / SLUG / PACKAGE_RECEIPT
+            if not shipped_path.is_file():
+                print(f"check-only: shipped {PACKAGE_RECEIPT} missing", file=sys.stderr)
+                return 1
+            drift = package_receipt_compare(
+                json.loads(shipped_path.read_text(encoding="utf-8")), fresh_package)
+            if drift:
+                print(f"  DRIFT package receipt: {drift}", file=sys.stderr)
+                return 1
+            print("check-only: shipped package receipt matches a fresh battery")
+        elif args.no_write:
+            print("no-write: package battery green; receipt not written")
+        else:
+            write_package_receipt(v.root, fresh_package)
 
     rc = v.run_controls()
     if rc != 0 or not args.suites:

@@ -1,0 +1,238 @@
+{
+ "schema": "ag-examples.g12b-package-receipt/1",
+ "title": "g12 single-package A->B battery (PLAN-006 AC-05, H11+H12)",
+ "engine_runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8",
+ "engine_commit": "32d7a810dd0d52c8eeba8dcdae0eb51e781c0d18",
+ "generator_sha256": "20e5f8c9017eafce4e0d4bed7e2a1ad46446df16ed05c63eb6916fbc9e52ae36",
+ "zip": {
+  "sha256": "295f30c4bb37aea847099cef9dc33ca86b0c494ffadd80e5f5e5f1957a3349d8",
+  "files": 106,
+  "manifest": {
+   "engine-locks/auto-ui-012.json": "5b256200e62332a93b5885c02b23376ba899461a815064ddd6108df5b1893bb2",
+   "README.md": "6f44500958970d901e455ec7f7a72d0ad241fdecc483e955b18d2b4f6840530e",
+   "tools/gallery.py": "071f95ea3cfdff82e486292b5ae351b1d48599b6cd6fa76f5de2a4dfb911d81f",
+   "tools/gallery_g10a.py": "954968996cafc97cce9085ff4d61855af015ed43f2f079c94ec86ec70e4050a1",
+   "tools/gallery_g10b.py": "f6b7ef622279166229527d92803e99e3e19278904f098efaca8ea9692167c693",
+   "tools/gallery_g12b.py": "9bfb0cf638cfa0ff0e7a7d67b9e40816a9484b714c55d35866e08d59d22134cf",
+   "tools/gallery_node_authoring.py": "82270ec084e6655cee833ab1001b1a164fe9b611abcb3c2cadba4226ddba8522",
+   "tools/generate_g10b.py": "770f7eee007f54b30a3569238788961f15887a2cb90781aaa9823ae5de3e542d",
+   "tools/verify_examples.py": "00b298188027cc54c564aa508fa1dc1ba2f38505e37696b1300a049f058a2add",
+   "tools/verify_g09.py": "4fef6b9bed62da82da47a837dcc12ea62108e911d214374060fce87554029c47",
+   "tools/verify_g10.py": "82df7e48f27258eb6d6e78d0a2e6cc67b24a2215a1905d6b336f27188444e825",
+   "tools/verify_g10a.py": "3175124f786048068c16cc19cd4787c4ac5feef7d3e7dd9068f4faf26122f220",
+   "tools/verify_g10a_packages.py": "6b238a83c1624c2ce07c36d8c58d312d374414b2050ad4e9ea73880bb8ae1551",
+   "tools/verify_g10b.py": "e6e0953c160f061ad21caa943479c1261cd8939266d3098d70d251d28bf6e797",
+   "tools/verify_g10b_packages.py": "5e34efab5fe01d2d172408a691e6b838dad89331ba1508db689682ccd9e15093",
+   "tools/verify_g11.py": "0e2351c6ff88652aa0d0687fd64d91e40d673277b32a45f38f5210a994c360c3",
+   "tools/verify_g11_node2d.py": "3b63f605ec32e965e5cfb2f2704202050301ebd996d2fa4fbedef52d8eed99b0",
+   "tools/verify_g11_node2d_packages.py": "78130335603637cf8753963369f5087f6d4c0e8c363615848862357e5e3adc71",
+   "tools/verify_g12a.py": "a5ad9ec522a81c0306fcbe2fb8caf2ac42bce0f8841f144a8a950b5821fef4cf",
+   "tools/verify_g12b.py": "69ba792e1ece388d2f927c8d6c63aaa088c3f8493cd4ea1422d877395f8a24fc",
+   "tools/verify_gyb.py": "d1bbf64c588c87c4b14048ec88d50bd4109edde59ac4b6522fb344c3b57a8acd",
+   "tools/verify_node2d_basic_packages.py": "6dcb1d2fd15c9582f0665f06691a96e351d6e0fefbca844925315f79e2462828",
+   "tools/verify_node2d_basics.py": "fe20b9151be1cd291c92f4e127b4e3704ba5ff596c2198c9fa692e0d2ced1e55",
+   "tools/verify_packages.py": "3fe456f7772895696e1607550cc45f6f74ffdd423934831b24bc490f8f0f7174",
+   "previews/g12-services/acceptance.json": "170f199c34748284a9b15279ba37b702fd1dc9b4ccebff3083a04d3eaa03ba09",
+   "tests/test_gallery.py": "81b1bc82e72c3e0025d2a962707bdc616388c9d4f9043b81a01e168ecbef8db8",
+   "engine-locks/auto-ui-023.json": "919bed7b556fa5c6195f5f695b26950379682a0650c7e6dd99d7a6c3c0f533d7",
+   "previews/g12-services/acceptance-node2d.json": "ca88f54bc556c2961ea1d35bb20cfd6f920a9285e86742e0cfaeed52a3314f91",
+   "previews/g12-services/acceptance-node2d-hud.json": "7b2aa4edb8f479d01e6f6ea9b788fd1c2c83fdc2f8e42e56b56093e529d1dd92",
+   "checks/g12b/gallery_runtime.rs": "c9a78e676b3aaf7f9edafd48ab85a338d6c36656aa604508c5ac69d1a8dcfee8",
+   "tests/test_g12_node_authoring.py": "9b7de122e663b76847674d5ada5d9df48044b54ad2882346ab8f5839ef8f2de6",
+   "examples/g12-services/audio/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
+   "examples/g12-services/audio/bank-audit.json": "1618035eba869cb18dd6ca7ea94bc791f09529bb6c1071da9b91f19238691b82",
+   "examples/g12-services/audio/main-alt.at": "6979cb8c4f664c99695ab1ab487b59623db4ea2832519ebb88e755f0f9f470ac",
+   "examples/g12-services/audio/main.at": "570d9daa079ee470b1700987b3143d48da5045c7250b9bed70934e0f9a35b620",
+   "examples/g12-services/audio/README.md": "4782705ad4e93417bbe8ba795d4cdba95e0e901685702f263deb3b1221070113",
+   "examples/g12-services/audio/scene.agscene": "e9b5b79bd2256a8b50847ab5cbbf674d8fa3acab21fde89fb1054a240b852a78",
+   "examples/g12-services/audio/SOURCE-LICENSE.md": "f755bf8f21002f8d5baedaf75564141d363971f3f7bc8c4062956b0b15a6f04f",
+   "examples/g12-services/audio/SOURCE-README.md": "d8f51d172d58e62d289105a5a1561e02e54cccc4c6d1215472169bc50ff2f91f",
+   "examples/g12-services/audio/sources/coin.ogg": "df55e931e6b78e5aecc015922e873a0e8bfa4e97cfb19abc64149d54afe89216",
+   "examples/g12-services/audio/sources/jump.ogg": "f090c16689e9ec04c4bef80bfcbf68bc4b63ab4ce29f7fbb5cee05a5641d5694",
+   "examples/g12-services/audio/sources/land.ogg": "145a1c17125dc4d344ac135bc5073e35ea12e19700ca30ee6e1e477010b4dca0",
+   "examples/g12-services/audio-node/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
+   "examples/g12-services/audio-node/assets/bank-license.txt": "71c8afaa887b0e28f6adb4cdd6451af45f4f1650263753ce445f54a4779564e4",
+   "examples/g12-services/audio-node/assets/license.txt": "31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b",
+   "examples/g12-services/audio-node/assets/lilita_one_regular.ttf": "4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa",
+   "examples/g12-services/audio-node/coin.at": "82de82b647a1c1f2606057c50c82d9ab7fb9c980a981e2edff922ddcd902b441",
+   "examples/g12-services/audio-node/generated/main/closure/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
+   "examples/g12-services/audio-node/generated/main/closure/assets/license.txt": "31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b",
+   "examples/g12-services/audio-node/generated/main/closure/assets/lilita_one_regular.ttf": "4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa",
+   "examples/g12-services/audio-node/generated/main/closure/coin.at": "82de82b647a1c1f2606057c50c82d9ab7fb9c980a981e2edff922ddcd902b441",
+   "examples/g12-services/audio-node/generated/main/closure/main.at": "16a4faa6b6080b29866c22a0d37d9a172751bbe02e3a572e443cf02f82a81d5b",
+   "examples/g12-services/audio-node/generated/main/closure/player.at": "5fa4aca598dfaa1abe482566daf0047e3ebb6423bb3fa54d84bfc441927d07c7",
+   "examples/g12-services/audio-node/generated/main/closure/resources.at": "c5ec30bef21645232dc676608111fbfc65ed2a60022bbf92a1e2d957b1d9182a",
+   "examples/g12-services/audio-node/generated/main/identity.json": "8678a6188a67ded4cee12e2e67b8e333ad9d66f281ce752bad4f3b7a4c918163",
+   "examples/g12-services/audio-node/generated/main/scene.agscene": "959fca91e37fb3911e5df4ed69dba6fad1bfcfdffd98f9bbc276a603588ba20a",
+   "examples/g12-services/audio-node/generated/main/world.at": "42456729313eb1e5fca7af7a2a4d4028b682f298cfac1fc9c987597a969caaa7",
+   "examples/g12-services/audio-node/generated/main-alt/closure/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
+   "examples/g12-services/audio-node/generated/main-alt/closure/assets/license.txt": "31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b",
+   "examples/g12-services/audio-node/generated/main-alt/closure/assets/lilita_one_regular.ttf": "4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa",
+   "examples/g12-services/audio-node/generated/main-alt/closure/coin.at": "82de82b647a1c1f2606057c50c82d9ab7fb9c980a981e2edff922ddcd902b441",
+   "examples/g12-services/audio-node/generated/main-alt/closure/main.at": "1e6ed3af5887f32c7e879a172bcd08f6d7a028c6b1175b312edec51908648bad",
+   "examples/g12-services/audio-node/generated/main-alt/closure/player.at": "5fa4aca598dfaa1abe482566daf0047e3ebb6423bb3fa54d84bfc441927d07c7",
+   "examples/g12-services/audio-node/generated/main-alt/closure/resources.at": "c5ec30bef21645232dc676608111fbfc65ed2a60022bbf92a1e2d957b1d9182a",
+   "examples/g12-services/audio-node/generated/main-alt/identity.json": "2a7f6740eb5b810f96b247a3c8d4328fe8e41f351dfed30a565c6c49a3e26ba7",
+   "examples/g12-services/audio-node/generated/main-alt/scene.agscene": "7621d9de675807be65b61db1d3431035a7727038641d1b547732dda7e8e83898",
+   "examples/g12-services/audio-node/generated/main-alt/world.at": "42456729313eb1e5fca7af7a2a4d4028b682f298cfac1fc9c987597a969caaa7",
+   "examples/g12-services/audio-node/main-alt.at": "1e6ed3af5887f32c7e879a172bcd08f6d7a028c6b1175b312edec51908648bad",
+   "examples/g12-services/audio-node/main.at": "16a4faa6b6080b29866c22a0d37d9a172751bbe02e3a572e443cf02f82a81d5b",
+   "examples/g12-services/audio-node/player.at": "5fa4aca598dfaa1abe482566daf0047e3ebb6423bb3fa54d84bfc441927d07c7",
+   "examples/g12-services/audio-node/resources.at": "c5ec30bef21645232dc676608111fbfc65ed2a60022bbf92a1e2d957b1d9182a",
+   "examples/g12-services/example.json": "8454efe779c4a66e161d41ef35c3029ca02695abce8e0fc47462e061873db50f",
+   "examples/g12-services/hud/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
+   "examples/g12-services/hud/assets/bank-license.txt": "71c8afaa887b0e28f6adb4cdd6451af45f4f1650263753ce445f54a4779564e4",
+   "examples/g12-services/hud/assets/license.txt": "31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b",
+   "examples/g12-services/hud/assets/lilita_one_regular.ttf": "4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa",
+   "examples/g12-services/hud/coin.at": "82de82b647a1c1f2606057c50c82d9ab7fb9c980a981e2edff922ddcd902b441",
+   "examples/g12-services/hud/generated/closure/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
+   "examples/g12-services/hud/generated/closure/assets/license.txt": "31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b",
+   "examples/g12-services/hud/generated/closure/assets/lilita_one_regular.ttf": "4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa",
+   "examples/g12-services/hud/generated/closure/coin.at": "82de82b647a1c1f2606057c50c82d9ab7fb9c980a981e2edff922ddcd902b441",
+   "examples/g12-services/hud/generated/closure/main.at": "06541b110ea296266ccd0da25d455aafd3c79948e6ecd1d3cad00f35d3b33e54",
+   "examples/g12-services/hud/generated/closure/player.at": "dbbf509dda609347fbe911cbe9415206fe3b38b04b766b66ab81eb442ca2bfd6",
+   "examples/g12-services/hud/generated/closure/resources.at": "ac2bc9861a86aeeb7608324334d1c7d3b069998e627fc4f1df8b42733b22d27d",
+   "examples/g12-services/hud/generated/closure/zone.at": "d92daf740c1953168da681fbfe7499fb9ae0ca5ed1daaea9c8443fae917f2133",
+   "examples/g12-services/hud/generated/identity.json": "7a922da2637538af3f79328d7655dcede7b4b60a6f3a942546954322a3f518aa",
+   "examples/g12-services/hud/generated/scene.agscene": "765d86dfa82ef26286105390e756026a6b6cd015ab8bf538f823a8ada411161d",
+   "examples/g12-services/hud/generated/world.at": "9b301b24a40e452341285e5806bbb32cf724d761fefd70b483a06d36d07bc001",
+   "examples/g12-services/hud/generated-alt/closure/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
+   "examples/g12-services/hud/generated-alt/closure/assets/license.txt": "31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b",
+   "examples/g12-services/hud/generated-alt/closure/assets/lilita_one_regular.ttf": "4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa",
+   "examples/g12-services/hud/generated-alt/closure/coin.at": "82de82b647a1c1f2606057c50c82d9ab7fb9c980a981e2edff922ddcd902b441",
+   "examples/g12-services/hud/generated-alt/closure/main.at": "80215e83e9eea9a8980e86be22518033e5b955bd115338d6f3ac922847039934",
+   "examples/g12-services/hud/generated-alt/closure/player.at": "dbbf509dda609347fbe911cbe9415206fe3b38b04b766b66ab81eb442ca2bfd6",
+   "examples/g12-services/hud/generated-alt/closure/resources.at": "ac2bc9861a86aeeb7608324334d1c7d3b069998e627fc4f1df8b42733b22d27d",
+   "examples/g12-services/hud/generated-alt/closure/zone.at": "d92daf740c1953168da681fbfe7499fb9ae0ca5ed1daaea9c8443fae917f2133",
+   "examples/g12-services/hud/generated-alt/identity.json": "789ff1f0a1b49c0edab6e99579b70de1b17d018eabb89d5080c8264e1a0ab6d6",
+   "examples/g12-services/hud/generated-alt/scene.agscene": "f67158f77dd0587782d7633ee3ecc9c7e05ce59728cf52bb12398818939226d5",
+   "examples/g12-services/hud/generated-alt/world.at": "313cf12719294aa497d6c7e382692903c5aa7e1e389d9c1555223537f206ffb5",
+   "examples/g12-services/hud/main-alt.at": "80215e83e9eea9a8980e86be22518033e5b955bd115338d6f3ac922847039934",
+   "examples/g12-services/hud/main.at": "06541b110ea296266ccd0da25d455aafd3c79948e6ecd1d3cad00f35d3b33e54",
+   "examples/g12-services/hud/player.at": "dbbf509dda609347fbe911cbe9415206fe3b38b04b766b66ab81eb442ca2bfd6",
+   "examples/g12-services/hud/resources.at": "ac2bc9861a86aeeb7608324334d1c7d3b069998e627fc4f1df8b42733b22d27d",
+   "examples/g12-services/hud/zone.at": "d92daf740c1953168da681fbfe7499fb9ae0ca5ed1daaea9c8443fae917f2133",
+   "licenses/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.LICENSE": "71c8afaa887b0e28f6adb4cdd6451af45f4f1650263753ce445f54a4779564e4",
+   "catalog/index.json": "7d2650df9a084b3a4eefe029406a9811d4c8dc9f9599dbd4a19252bf261a0990"
+  },
+  "note": "repackaging the producer tree is byte-identical (c14 re-derives this)"
+ },
+ "a_side": {
+  "validate": "PASS",
+  "launches": {
+   "g12/audio/main": {
+    "frames": 90,
+    "error": null,
+    "runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
+   },
+   "g12/audio/main-alt": {
+    "frames": 90,
+    "error": null,
+    "runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
+   },
+   "g12/hud/main": {
+    "frames": 90,
+    "error": null,
+    "runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
+   },
+   "g12/hud/alt": {
+    "frames": 90,
+    "error": null,
+    "runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
+   }
+  },
+  "battery": {
+   "suite": "package_ab",
+   "rows": 18,
+   "all_passed": true
+  },
+  "note": "extracted at location-a; validate + 4 real runner launches (both entries, every declared main/alt variant) + the package_ab rust battery on the extracted tree"
+ },
+ "b_side": {
+  "note": "FRESH extraction of the same ZIP at a different root path (deeper/nest), relocated once more after the lock-class cycle; B never reads the producer checkout, its target dir, a system font or the network",
+  "validate": "PASS",
+  "lock_class": {
+   "refused": "named PLAN-023 consumer-identity drift",
+   "restored": "validate PASS"
+  },
+  "new_root_reopen": {
+   "validate": "PASS"
+  },
+  "launches": {
+   "g12/audio/main": {
+    "frames": 90,
+    "error": null,
+    "runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
+   },
+   "g12/audio/main-alt": {
+    "frames": 90,
+    "error": null,
+    "runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
+   },
+   "g12/hud/main": {
+    "frames": 90,
+    "error": null,
+    "runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
+   },
+   "g12/hud/alt": {
+    "frames": 90,
+    "error": null,
+    "runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
+   }
+  },
+  "battery": {
+   "suite": "package_ab",
+   "rows": 18,
+   "all_passed": true
+  },
+  "products": {
+   "audio-main": {
+    "world": "42456729313eb1e5fca7af7a2a4d4028b682f298cfac1fc9c987597a969caaa7",
+    "scene": "959fca91e37fb3911e5df4ed69dba6fad1bfcfdffd98f9bbc276a603588ba20a",
+    "identity": "8678a6188a67ded4cee12e2e67b8e333ad9d66f281ce752bad4f3b7a4c918163"
+   },
+   "audio-alt": {
+    "world": "42456729313eb1e5fca7af7a2a4d4028b682f298cfac1fc9c987597a969caaa7",
+    "scene": "7621d9de675807be65b61db1d3431035a7727038641d1b547732dda7e8e83898",
+    "identity": "2a7f6740eb5b810f96b247a3c8d4328fe8e41f351dfed30a565c6c49a3e26ba7"
+   },
+   "hud-main": {
+    "world": "9b301b24a40e452341285e5806bbb32cf724d761fefd70b483a06d36d07bc001",
+    "scene": "765d86dfa82ef26286105390e756026a6b6cd015ab8bf538f823a8ada411161d",
+    "identity": "7a922da2637538af3f79328d7655dcede7b4b60a6f3a942546954322a3f518aa"
+   },
+   "hud-alt": {
+    "world": "313cf12719294aa497d6c7e382692903c5aa7e1e389d9c1555223537f206ffb5",
+    "scene": "f67158f77dd0587782d7633ee3ecc9c7e05ce59728cf52bb12398818939226d5",
+    "identity": "789ff1f0a1b49c0edab6e99579b70de1b17d018eabb89d5080c8264e1a0ab6d6"
+   }
+  },
+  "cold_regen": {
+   "audio-main": "byte-identical (world/scene/identity/closure from closure/ only)",
+   "audio-alt": "byte-identical (world/scene/identity/closure from closure/ only)",
+   "hud-main": "byte-identical (world/scene/identity/closure from closure/ only)",
+   "hud-alt": "byte-identical (world/scene/identity/closure from closure/ only)"
+  }
+ },
+ "h12_bad_inputs": {
+  "source": {
+   "refusal_detail": "bad source rejected by the real load path ('\"behavior source closure identity: \\\\\\\\?\\\\D:\\\\autostack\\\\plan-artifacts\\\\plan-006\\\\ag-exam'), exact restore -> same-entry load+run green"
+  },
+  "font": {
+   "refusal_detail": "bad font rejected ('\"hud_invalid: fixed font bytes\"'), exact restore -> same-entry load+run green"
+  },
+  "bank": {
+   "refusal_detail": "bad bank rejected ('\"audio_invalid: declared hash/length\"'), exact restore -> same-entry load+run green"
+  },
+  "license": {
+   "refusal_detail": "bad license rejected ('\"hud_invalid: font license identity\"'), exact restore -> same-entry load+run green"
+  },
+  "record": {
+   "refusal_detail": "bad record (byte_length drift) rejected ('\"behavior source closure identity: \\\\\\\\?\\\\D:\\\\autostack\\\\plan-artifacts\\\\plan-006\\\\ag-exam'), exact restore (scene bytes == shipped bytes) -> same-entry load+"
+  },
+  "lock": {
+   "refusal_detail": "gallery validate --all: ...does not match the verified PLAN-023 consumer identity (named); exact restore -> validate PASS + g12/hud alt real launch green"
+  }
+ },
+ "six_class_summary": "font/bank/license/source/record rejected by the real load path on the packaged copy, exact restore -> same-entry load+run green (pab_bad_* rows); lock rejected by gallery validate, exact restore -> validate + real launch green"
+}

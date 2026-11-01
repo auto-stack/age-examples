@@ -35,10 +35,20 @@
 //!               H12 six bad-input classes;
 //! - hud_gpu:    H03 real glyphs + same-tick state/PCM rows, H06 viewport-
 //!               anchored HUD overlay (anchor edges fixed under a real
-//!               camera sweep, win and fail paths).
+//!               camera sweep, win and fail paths);
+//! - package_ab: the T-06 dual-entry offline ZIP A->B battery body, run by
+//!               the driver ONCE PER EXTRACTED PACKAGE ROOT (location A and
+//!               freshly extracted location B) via G12B_EXAMPLES_ROOT: all
+//!               four products' identity chains, real CPU runs of every
+//!               entry/variant, real PCM vs the independent bank oracle,
+//!               save-as/close/reopen x2/new-root reopen, and the H12
+//!               source/font/bank/license/record bad-input classes with
+//!               exact restores. Rows are named pab_* (battery evidence,
+//!               NOT part of the acceptance oracle sets).
 //! Oracle names are the registry's pre-pinned sets (8 legacy names for
-//! g12/audio, H01..H12 for g12/hud); any extra receipt oracle must be a
-//! named negative control (neg_*).
+//! g12/audio, H01..H12 for g12/hud) plus the package battery's pab_* rows
+//! in their own receipts; any extra ACCEPTANCE oracle must be a named
+//! negative control (neg_*).
 //!
 //! Runs single-threaded on a dedicated 64 MiB stack:
 //! cargo test --locked --offline -- --test-threads=1
@@ -1581,7 +1591,7 @@ let alt_world = world_string("hud-alt");
             detail.push_str(&format!("{key} (world {}) ", &wsha[..8]));
         }
         oracle!(HUD, "H11", all_ok,
-            "closure-only cold loads on all four products: closure/ modules match identity.json hashes byte-for-byte and each product loads+runs green from the complete cold input (scene + scripts/<sha>.at + closure assets): {detail}- the full dual-entry offline ZIP A->B battery (--examples-root A/B, save/close/reopen, cold regen from closure only) is the T-06 package_ab suite and is NOT claimed here");
+            "closure-only cold loads on all four products: closure/ modules match identity.json hashes byte-for-byte and each product loads+runs green from the complete cold input (scene + scripts/<sha>.at + closure assets): {detail}- the full dual-entry offline ZIP A->B battery (package at A, fresh extraction at B, save/close/reopen, new-root reopen, cold regen from closure only, six bad-input classes) is delivered by the T-06 package_ab suite and ships as previews/g12-services/package-g12.json");
     }
     Ok(())
 }
@@ -2548,6 +2558,365 @@ fn hud_gpu_suite() -> Result<(), String> {
     Ok(())
 }
 
+// ====================================================== suite: package_ab ==
+
+/// Frozen product world pins (the 023 lock identity.products rows) — the
+/// package battery re-asserts them ON the extracted copies.
+const PAB_PINS: [(&str, &str); 4] = [
+    (
+        "audio-main",
+        "42456729313eb1e5fca7af7a2a4d4028b682f298cfac1fc9c987597a969caaa7",
+    ),
+    (
+        "audio-alt",
+        "42456729313eb1e5fca7af7a2a4d4028b682f298cfac1fc9c987597a969caaa7",
+    ),
+    (
+        "hud-main",
+        "9b301b24a40e452341285e5806bbb32cf724d761fefd70b483a06d36d07bc001",
+    ),
+    (
+        "hud-alt",
+        "313cf12719294aa497d6c7e382692903c5aa7e1e389d9c1555223537f206ffb5",
+    ),
+];
+
+fn pab_sid(key: &str) -> &'static str {
+    if key.starts_with("audio") {
+        AUDIO
+    } else {
+        HUD
+    }
+}
+
+fn copy_dir_all(src: &Path, dst: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(dst)?;
+    for entry in std::fs::read_dir(src)? {
+        let entry = entry?;
+        let ty = entry.file_type()?;
+        let target = dst.join(entry.file_name());
+        if ty.is_dir() {
+            copy_dir_all(&entry.path(), &target)?;
+        } else {
+            std::fs::copy(entry.path(), &target)?;
+        }
+    }
+    Ok(())
+}
+
+/// T-06 package_ab — the dual-entry offline ZIP A->B battery body, run by
+/// tools/verify_g12b.py with G12B_EXAMPLES_ROOT pointed at an EXTRACTED g12
+/// package root (location A and, freshly extracted from the same ZIP,
+/// location B at a different root path; B never reads the producer checkout,
+/// its target dir, a system font or the network — every byte this body
+/// consumes comes from the ambient root). Every row is a pab_* battery row:
+/// they are deliberately NOT part of the registry's per-subentry acceptance
+/// oracle sets — the battery evidence ships as the package receipt, not the
+/// acceptance files. The machinery is the T-05 suite machinery unchanged;
+/// only the root it reads moves, which is exactly the claim under test
+/// (H11: unpack -> validate -> all entries/variants real runs -> save/close/
+/// reopen/new-root -> closure-only cold inputs; H12: bad source/font/bank/
+/// license/record rejected by the real load path, restored exactly, same
+/// entry green again — the lock class is refused at the gallery validate
+/// layer by the Python driver).
+fn package_ab_suite() -> Result<(), String> {
+    // ---- 1) identity chains complete on THIS root (all four products) ----
+    {
+        for (key, pin) in PAB_PINS {
+            let world = read_world(key);
+            let wsha = sha_hex(&world);
+            let (_, project, dir) = PRODUCTS.iter().find(|p| p.0 == key).expect("product key");
+            let doc: serde_json::Value =
+                serde_json::from_str(&read_scene(key)).expect("scene json");
+            let ident: serde_json::Value = serde_json::from_slice(
+                &read(&format!("examples/g12-services/{project}/{dir}/identity.json")),
+            )
+            .expect("identity json");
+            let ok = doc["schema"] == "autographics.scene/8"
+                && doc["behavior"]["source"]["sha256"] == wsha.as_str()
+                && doc["behavior"]["source"]["byte_length"].as_u64() == Some(world.len() as u64)
+                && ident["user_source_sha256"] == wsha.as_str()
+                && ident["user_source_bytes"].as_u64() == Some(world.len() as u64)
+                && ident["provenance"]["world_sha256"] == wsha.as_str()
+                && wsha == pin;
+            oracle!(pab_sid(key), &format!("pab_identity_{key}"), ok,
+                "identity chain complete on the extracted root: world sha {} == scene-bound source == identity.json == provenance == the 023 lock product pin",
+                &pin[..16]);
+        }
+    }
+
+    // ---- 2) real CPU runs: every entry, every main/alt variant -----------
+    {
+        // audio main/alt (byte-identical worlds): the plain walk collects
+        // both coins at the frozen ticks with the pinned request gain 0.5.
+        for key in ["audio-main", "audio-alt"] {
+            let world = world_string(key);
+            let rows = scene_rows(&read_scene(key));
+            let mut s = cpu_session(&world, &format!("t06-pab-{key}.at"), 1, &rows);
+            let (_t0, caps) = capture_walk(&mut s, &format!("t06-pab-{key}"));
+            let ok = caps.len() == 2
+                && caps[0].0 == 91
+                && caps[0].1 == vec![(1, 1, 0.5)]
+                && caps[1].0 == 164
+                && caps[1].1 == vec![(2, 1, 0.5)]
+                && sget(&mut s, "get_r_ord") == 2
+                && sget(&mut s, "get_r_count") == 2
+                && sget(&mut s, "get_ca_alive") == 0
+                && sget(&mut s, "get_cb_alive") == 0;
+            oracle!(AUDIO, &format!("pab_real_run_{key}"), ok,
+                "real Auto run on the extracted copy: settle, coin collects at t=91/164 (closeout rows (1,coin,0.5)/(2,coin,0.5), ordinals 1..2, both coins really despawned)");
+        }
+        // hud main: first collect at the frozen tick 51.
+        {
+            let world = world_string("hud-main");
+            let rows = scene_rows(&read_scene("hud-main"));
+            let mut s = cpu_session(&world, "t06-pab-hud-main.at", 1, &rows);
+            let t0 = ssettle(&mut s, "t06-pab-hud-main");
+            let mut t = t0;
+            let t1 = swalk_to_count(&mut s, "t06-pab-hud-main", &mut t, 1, 300);
+            let ok = t1 == 51
+                && saud(&mut s) == vec![(1, 0)]
+                && sget(&mut s, "get_r_ord") == 1
+                && sget(&mut s, "get_g1_alive") == 0
+                && shud(&mut s, 0) == "1"
+                && shud(&mut s, 1) == "Playing";
+            oracle!(HUD, "pab_real_run_hud-main", ok,
+                "real Auto run on the extracted copy: first different-id collect at t=51 (coin (1,coin) ordinal 1, real despawn, HUD '1'/'Playing')");
+        }
+        // hud alt: the IDENTICAL input hits the moved hazard BEFORE any coin.
+        {
+            let world = world_string("hud-alt");
+            let rows = scene_rows(&read_scene("hud-alt"));
+            let mut s = cpu_session(&world, "t06-pab-hud-alt.at", 1, &rows);
+            let t0 = ssettle(&mut s, "t06-pab-hud-alt");
+            let mut t = t0;
+            let mut tfail = 0;
+            while t < t0 + 300 {
+                t += 1;
+                assert_eq!(stick(&mut s, t, 2, 0), 0, "alt walk tick {t}");
+                if !saud(&mut s).is_empty() {
+                    tfail = t;
+                    break;
+                }
+            }
+            let ok = tfail > 0
+                && tfail < 51
+                && saud(&mut s) == vec![(1, 2)]
+                && sget(&mut s, "get_r_count") == 0
+                && sget(&mut s, "get_hazard_alive") == 0
+                && shud(&mut s, 0) == "0"
+                && shud(&mut s, 1) == "Failed"
+                && sget(&mut s, "get_r_ord") == 1;
+            oracle!(HUD, "pab_real_run_hud-alt", ok,
+                "real Auto run on the extracted alt copy: the same plain walk hits the relocated hazard at t={tfail} (< 51, before any coin) — Failed latched with count 0, single fail buzz (1,fail) ordinal 1, hazard consumed");
+        }
+    }
+
+    // ---- 3) real PCM vs the independent bank oracle ----------------------
+    {
+        let staged = stage_product("audio-main");
+        let (d, r) = load_staged(&staged);
+        let cues = cues_of(&d, &r);
+        let (raw, _frames) = bank_oracle(&r);
+        let mut lsbs = [0i64; 3];
+        for cue in 0..3usize {
+            let rendered = render_one(&cues, cue, 0.5);
+            lsbs[cue] = max_abs_delta_i16(&rendered, &raw, AUDIO_SPANS[cue].0, 0.5);
+        }
+        oracle!(AUDIO, "pab_pcm_audio-main", lsbs == [0, 0, 0],
+            "jump/coin/land rendered from the extracted copy bit-exact vs the independent PCM16 bank oracle at request 0.5 x cue gain 1.0 (LSB deltas {}/{}/{})",
+            lsbs[0], lsbs[1], lsbs[2]);
+
+        let alt_staged = stage_product("audio-alt");
+        let (d_alt, r_alt) = load_staged(&alt_staged);
+        let cues_alt = cues_of(&d_alt, &r_alt);
+        let main_coin = render_one(&cues, 1, 0.5);
+        let alt_coin = render_one(&cues_alt, 1, 0.5);
+        let ratio = peak_of(&alt_coin) / peak_of(&main_coin);
+        let (_raw_alt, frames_alt) = bank_oracle(&r_alt);
+        let expected_alt: Vec<[f32; 2]> = frames_alt[AUDIO_SPANS[1].0..AUDIO_SPANS[1].1]
+            .iter()
+            .map(|f| [f[0] * 0.25, f[1] * 0.25])
+            .collect();
+        let alt_delta = max_abs_delta(&alt_coin, &expected_alt);
+        oracle!(AUDIO, "pab_pcm_audio-alt", alt_delta <= TOLERANCE,
+            "alt coin rendered from the extracted copy = bank slice x 0.25 (request 0.5 x declared cue gain 0.5): max_abs_f32_delta {alt_delta:.3e} (<= 2e-5)");
+        oracle!(AUDIO, "pab_pcm_alt_coin_ratio", (ratio - 0.5).abs() < 1.0e-6,
+            "the frozen A06 gain ratio survives the package round-trip: alt/main rendered coin amplitude = {ratio:.9} (tolerance 1e-6)");
+    }
+
+    // ---- 4) save-as / close / reopen x2 / new-root reopen -----------------
+    // SaveAs = write the on-disk project form (scene + the bound world
+    // materialized at scripts/<sha>.at + the loader's blob assets) to a new
+    // directory — the same materialization a real launch performs; close =
+    // drop every handle; reopen = independent loads of the saved copy;
+    // new-root = relocate the saved copy to a fresh deeper root and load.
+    {
+        for key in ["audio-main", "hud-main"] {
+            let world = read_world(key);
+            let wsha = sha_hex(&world);
+            let saved = stage_product(key);
+            let scene_bytes = std::fs::read(saved.join("scene.agscene")).expect("scene");
+            let green = |dir: &Path, tag: &str| -> bool {
+                let (d, _r, code, _) =
+                    match Storage::load_project(&dir.join("scene.agscene"), &Registry::new()) {
+                        Ok(v) => v,
+                        Err(_) => return false,
+                    };
+                let code = match code {
+                    Some(c) => c,
+                    None => return false,
+                };
+                if code.identity().sha256 != wsha || d.schema != "autographics.scene/8" {
+                    return false;
+                }
+                match SourceSnapshot::from_bytes_for(
+                    Path::new(&format!("{tag}.at")),
+                    world.clone(),
+                    Api::Hud2V1,
+                ) {
+                    Ok(snap) => match Session::new(&snap.source) {
+                        Ok(mut s) => s.call("main", &[], ResultKind::Unit).is_ok(),
+                        Err(_) => false,
+                    },
+                    Err(_) => false,
+                }
+            };
+            let mut ok = green(&saved, "pab-save");
+            for i in 1..=2 {
+                ok = ok && green(&saved, &format!("pab-reopen{i}"));
+            }
+            let new_root = env_root("G12B_ARTIFACTS").join(format!("{key}-pab-newroot/a/b/c"));
+            let _ = std::fs::remove_dir_all(env_root("G12B_ARTIFACTS").join(format!("{key}-pab-newroot")));
+            let moved = new_root.join("proj");
+            copy_dir_all(&saved, &moved).expect("new-root copy");
+            ok = ok && green(&moved, "pab-new-root");
+            // the saved bytes never drifted across the reopen rounds
+            ok = ok
+                && std::fs::read(saved.join("scene.agscene")).expect("scene after") == scene_bytes
+                && sha_hex(&std::fs::read(saved.join("scripts").join(format!("{wsha}.at")))
+                    .expect("script after")) == wsha;
+            oracle!(pab_sid(key), &format!("pab_save_reopen_{key}"), ok,
+                "save-as (scene + scripts/<sha>.at + blob assets) -> close -> reopen x2 -> new-root reopen (deeper relocation): every load binds the same world sha {} and runs green; saved bytes never drift",
+                &wsha[..12]);
+        }
+    }
+
+    // ---- 5) bad-input classes (H12) on THIS root's copies -----------------
+    // source/font/bank/license/record mutate a staged copy of the hud-main
+    // product IN PLACE, expect the named load rejection, then restore the
+    // exact original bytes and run the same entry green again. The lock
+    // class is the sixth: it is refused by gallery validate at the package
+    // level (the driver asserts the named refusal + restore there).
+    {
+        let dir = stage_product("hud-main");
+        let script = dir.join("scripts").join(format!(
+            "9b301b24a40e452341285e5806bbb32cf724d761fefd70b483a06d36d07bc001.at"
+        ));
+        let font = dir.join("assets").join(format!("{FONT_SHA}.ttf"));
+        let bank = dir.join("assets").join(format!("{BANK_SHA}.wav"));
+        let scene_path = dir.join("scene.agscene");
+        let scene_orig = std::fs::read(&scene_path).expect("scene bytes");
+        let world = read_world("hud-main");
+        let wsha = sha_hex(&world);
+
+        let load_err = |tag: &str| -> String {
+            Storage::load_project(&dir.join("scene.agscene"), &Registry::new())
+                .err()
+                .map(|e| format!("{e:?}"))
+                .unwrap_or_else(|| format!("{tag}: UNEXPECTED LOAD SUCCESS"))
+        };
+        let green = |tag: &str| -> bool {
+            match Storage::load_project(&dir.join("scene.agscene"), &Registry::new()) {
+                Ok((_d, _r, Some(code), _)) => {
+                    code.identity().sha256 == wsha
+                        && match SourceSnapshot::from_bytes_for(
+                            Path::new(&format!("{tag}.at")),
+                            world.clone(),
+                            Api::Hud2V1,
+                        ) {
+                            Ok(snap) => match Session::new(&snap.source) {
+                                Ok(mut s) => s.call("main", &[], ResultKind::Unit).is_ok(),
+                                Err(_) => false,
+                            },
+                            Err(_) => false,
+                        }
+                }
+                _ => false,
+            }
+        };
+
+        // class 1: bad source — corrupt the bound script copy.
+        let orig = std::fs::read(&script).expect("script bytes");
+        let mut bad = orig.clone();
+        bad[4096] ^= 0xff;
+        std::fs::write(&script, &bad).expect("write bad source");
+        let err1 = load_err("bad-source");
+        std::fs::write(&script, &orig).expect("restore source");
+        let g1 = green("pab-bad1");
+        oracle!(HUD, "pab_bad_source",
+            err1.contains("behavior source closure identity") && g1,
+            "bad source rejected by the real load path ('{}'), exact restore -> same-entry load+run green", clip(&err1, 90));
+
+        // class 2: bad font — corrupt a ttf byte.
+        let orig = std::fs::read(&font).expect("font bytes");
+        let mut bad = orig.clone();
+        bad[4096] ^= 0xff;
+        std::fs::write(&font, &bad).expect("write bad font");
+        let err2 = load_err("bad-font");
+        std::fs::write(&font, &orig).expect("restore font");
+        let g2 = green("pab-bad2");
+        oracle!(HUD, "pab_bad_font", err2.contains("hud_invalid: fixed font bytes") && g2,
+            "bad font rejected ('{}'), exact restore -> same-entry load+run green", clip(&err2, 90));
+
+        // class 3: bad bank — corrupt a wav byte.
+        let orig = std::fs::read(&bank).expect("bank bytes");
+        let mut bad = orig.clone();
+        bad[100] ^= 0xff;
+        std::fs::write(&bank, &bad).expect("write bad bank");
+        let err3 = load_err("bad-bank");
+        std::fs::write(&bank, &orig).expect("restore bank");
+        let g3 = green("pab-bad3");
+        oracle!(HUD, "pab_bad_bank", err3.contains("audio_invalid: declared hash/length") && g3,
+            "bad bank rejected ('{}'), exact restore -> same-entry load+run green", clip(&err3, 90));
+
+        // class 4: bad license — empty the embedded license record.
+        let mut doc: serde_json::Value =
+            serde_json::from_slice(&scene_orig).expect("scene json");
+        doc["hud"]["license"] = serde_json::Value::String(String::new());
+        std::fs::write(&scene_path, serde_json::to_vec(&doc).expect("reserialize"))
+            .expect("write bad license");
+        let err4 = load_err("bad-license");
+        std::fs::write(&scene_path, &scene_orig).expect("restore license");
+        let g4 = green("pab-bad4");
+        oracle!(HUD, "pab_bad_license", err4.contains("hud_invalid: font license identity") && g4,
+            "bad license rejected ('{}'), exact restore -> same-entry load+run green", clip(&err4, 90));
+
+        // class 5: bad record — byte_length drift in the scene-bound record.
+        let bad_len = serde_json::to_vec(&{
+            let mut d: serde_json::Value = serde_json::from_slice(&scene_orig).unwrap();
+            let len = d["behavior"]["source"]["byte_length"].as_u64().unwrap();
+            d["behavior"]["source"]["byte_length"] = serde_json::Value::from(len + 1);
+            d
+        })
+        .expect("reserialize");
+        std::fs::write(&scene_path, &bad_len).expect("write bad record");
+        let err5 = load_err("bad-record");
+        std::fs::write(&scene_path, &scene_orig).expect("restore record");
+        let g5 = green("pab-bad5");
+        oracle!(HUD, "pab_bad_record",
+            err5.contains("behavior source closure identity") && g5 && std::fs::read(&scene_path).expect("final") == scene_orig,
+            "bad record (byte_length drift) rejected ('{}'), exact restore (scene bytes == shipped bytes) -> same-entry load+run green",
+            clip(&err5, 90));
+    }
+    Ok(())
+}
+
+/// UTF-8-safe prefix clip for error text in oracle details.
+fn clip(s: &str, n: usize) -> String {
+    s.chars().take(n).collect()
+}
+
 // ------------------------------------------------------------------ main --
 
 #[test]
@@ -2592,11 +2961,7 @@ fn run_all() {
                     bodies.push(("engine_lifecycle", Box::new(engine_lifecycle_suite)))
                 }
                 "hud_gpu" => bodies.push(("hud_gpu", Box::new(hud_gpu_suite))),
-                "package_ab" => failures.push(
-                    "package_ab: T-06 scope (the dual-entry offline ZIP A->B battery) is not \
-                     delivered yet; no unearned green is recorded"
-                        .to_string(),
-                ),
+                "package_ab" => bodies.push(("package_ab", Box::new(package_ab_suite))),
                 other => failures.push(format!("unknown suite {other:?}")),
             }
         }

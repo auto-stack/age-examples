@@ -1,13 +1,15 @@
-# ag-examples — AutoGraphics Gallery (GY-A + GY-B + G09 + G10 + G11)
+# ag-examples — AutoGraphics Gallery (GY-A + GY-B + G09 + G10 + G11 + G12)
 
 Local content repository for the AutoGraphics gallery examples: the six basic
 examples (G01..G06, ten subentries), the character/camera pair (G07/G08,
 four subentries), G11 runtime objects (two subentries), and G09 sprites and
-frame animation (two subentries), plus G10 textured models/UV and node animation/facing (two subentries) — eleven logical IDs, twenty subentries. Engine
+frame animation (two subentries), plus G10 textured models/UV and node animation/facing (two subentries) and G12 real-action audio + HUD (two
+subentries) — twelve logical IDs, twenty-two subentries. Engine
 work never happens here: the AutoGraphics engine is a fixed external
 dependency pinned per item (`engine-lock.json` for G01..G06,
 `engine-locks/plan875.json` for G07/G08, `engine-locks/auto-ui-004.json` for
-G09, `engine-locks/auto-ui-006.json` for G10, and `engine-locks/auto-ui-002.json` for G11) and passed explicitly to the
+G09, `engine-locks/auto-ui-006.json` for G10, `engine-locks/auto-ui-002.json` for G11, and per-subentry `engine-locks/auto-ui-{012,017,019,023}.json`
+for the node-migrated items) and passed explicitly to the
 launcher with `--engine`.
 
 ## Layout
@@ -50,6 +52,6 @@ are never emitted by this tool.
   editing tools and are not public Auto script APIs.
 - G09 is delivered as two original `sprites2d` projects (atlas sampling and
   character frame animation) on the fixed auto-ui/PLAN-004 engine lock. G10 textures/UV and node animation/facing use the fixed auto-ui/PLAN-006 lock. G11 consumes the fixed auto-ui/PLAN-002 delivery
-  (`triggers2d`/`triggers3d`). G12 audio migrates in place to the delivered auto-ui/PLAN-023 components-2d-game chain and the new G12b HUD entry joins it (ag-examples PLAN-006; acceptance receipts pending T-05, the subentries carry `blocked` status until then) - the historical scene/7 audio entry, its 012 lock and its 005 receipt stay byte-frozen as history.
+  (`triggers2d`/`triggers3d`). G12 audio migrates in place to the delivered auto-ui/PLAN-023 components-2d-game chain and the new G12b HUD entry joins it (ag-examples PLAN-006): both subentries are `ready` with live per-entry acceptance receipts (`previews/g12-services/acceptance-node2d{,-hud}.json`, PLAN-023 runner pin) and the single-package A->B battery receipt (`previews/g12-services/package-g12.json`) - the historical scene/7 audio entry, its 012 lock and its 005 receipt stay byte-frozen as history. Migration arithmetic (Plan 006 §5.4 recount on delivery): 7 of the 21 legacy subentries are now node-migrated (g01/main, g03/2d, g06/layout-a, g06/layout-b, g08/2d on the 019 lock; g11/2d on the 017 lock; g12/audio on the 023 lock), the new g12/hud subentry rides the existing g12 logical item, so the delivered registry counts 12 logical items unchanged and 22 entries (net +1).
 - Not included by design: new engine APIs, real games, browser/online engine,
   remote publishing, asset store/download/package manager.
