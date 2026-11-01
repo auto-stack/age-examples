@@ -8,20 +8,20 @@
 
 G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](archived/004-autographics-gallery-node-animation-and-facing.md)现已交付内容（a279797；独立R2通过），G10整项固定006并重验textures，当前为11逻辑项/20入口。原四clip/真实Auto输入/phase/yaw与双入口完整包通过；SD/ledger146已沉淀。归档清理以004最终收据为准；G12/首12项/全Gallery及全AG仍pending，声音/HUD消费由005/006认领。
 
-## 已规划的直接后继（本轮未实施）
+## 直接后继与迁移状态
 
 | 本仓Plan | 范围 | 硬前置 |
 |---|---|---|
 | [005 G12a](archived/005-autographics-gallery-audio-actions.md) | 已 delivered（12逻辑项/21入口；固定012实际delivery；独立final review pass bcc45a1；SD/ledger151已沉淀） | auto-ui/012已归档＋本仓004 |
 | [006 G12b](006-autographics-gallery-event-hud.md) | 0..3/胜败/音效与HUD；G12整项升013，重验audio，完整包 | auto-ui/013实际delivery＋本仓005 |
 | [007 G11/2d新语法迁移](archived/007-autographics-gallery-g11-2d-node-migration.md) | 已 delivered（r1，交付master 939f20c：2d迁017 node2d链，16作者模块/八世界与017冻结产物逐字节一致，51+8 oracle真链GPU全绿，双锁子入口/A→B包/恢复闭环；3d与002锁/旧回执逐字节保持；独立final review pass 810f99d；SD-01沉淀docs/specs/auto-graphics/gallery-g11-node2d.md；D-02旧002 runner具名负报告待用户裁决） | auto-ui/017已归档交付＋本仓001 |
-| [008 二维Node首波迁移](008-autographics-gallery-node2d-first-wave.md) | G01/G03-2d/G06两布局/G08-2d共5入口；保36检查义务与全部原变体、混合维度包，净增0 | auto-ui/019实际交付＋本仓007；drafting/r1，0/10，仅规划 |
+| [008 二维Node首波迁移](archived/008-autographics-gallery-node2d-first-wave.md) | 已完成并合入master（archived/r1，10/10；交付8a01a34，归档248018a、收尾c9c672c）；G01/G03-2d/G06两布局/G08-2d共5入口，原36检查义务与变体保留，净增0；SD-01已沉淀本仓gallery-node2d-basics.md | 固定消费auto-ui/019实际交付＋本仓007；独立终审pass、冻结门及树/材料清理收据见归档计划 |
 
 引擎能力分别见[UI012声音](../../../auto-ui/docs/plans/012-autographics-public-audio-and-accepted-cues.md)、[UI013 HUD](../../../auto-ui/docs/plans/013-autographics-public-hud-and-presentation-state.md)。004/005均已交付（005交付master 5996d8f：g12/audio单入口，真实Auto动作/一次cue、混音PCM对照独立直读、native流、32/33边界、A→B双址runtime；SD/ledger151已沉淀auto-lang）；后继内容006及上游HUD的实际状态以各自Plan为准，完整源/资源/原额/验收边界见[共同规划输入](attachments/004/planning/followup-baseline.md)，不消费引擎tip或复用旧runner报告冒充通过。
 
 017引擎能力与007内容迁移分仓管理，详见[二维迁移基线/原51项清单](attachments/007/planning/g11-2d-baseline.md)。007不等待006；二者共享Gallery工具按owner短窗协调，不重复新建G11逻辑项或升级3d引擎。
 
-全量新作者形式迁移见[21入口分波设计](../../../auto-ui/docs/design/autographics/gallery-node-authoring-migration.md)。当前仅g11/2d完成迁移（1/21），008交付五入口后才是6/21；查询、3D、精灵/纹理/动画、声音/HUD与编辑器教程后继按能力分别立合同，不预取编号。AG006新增HUD未计入21入口，后续按实际新作者能力显式修订原合同，不重复立HUD内容计划。
+全量新作者形式迁移见[21入口分波设计](../../../auto-ui/docs/design/autographics/gallery-node-authoring-migration.md)。截至2026-11-01，AG007与AG008均已完成并合并：已迁移6/21入口（g11/2d、g01/main、g03/2d、g06/layout-a、g06/layout-b、g08/2d），涉及5个逻辑项，剩余15入口；Gallery总量仍为12逻辑项/21入口，迁移净增0。AG008固定消费019，不追后续引擎开发tip；查询、3D、精灵/纹理/动画、声音/HUD与编辑器教程后继按能力分别立合同，不预取编号。AG006新增HUD未计入21入口，后续按实际新作者能力显式修订原合同，不重复立HUD内容计划。
 
 下一份本地新号为009，取号时重新核`.next-id`及活动/归档最大号；外仓legacy不计。
 
