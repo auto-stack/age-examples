@@ -6,7 +6,7 @@ author: [Codex]
 created_at: 2026-10-30
 updated_at: 2026-11-01
 plan_revision: 2
-current_step: 0
+current_step: 1
 total_steps: 10
 depends_on: [auto-ui/PLAN-023, ag-examples/PLAN-005, ag-examples/PLAN-008]
 supersedes_spec_components: []
@@ -141,7 +141,7 @@ work自查→同一权威树独立上下文final review→merge冻结门；本�
 
 | ID | owner_stage | 依赖 | 操作/产物与验证 | AC | 状态 |
 |---|---|---|---|---|---|
-| T-01 | work | 后续启动、023实际交付 | 核固定consumer/005/008/SDK/素材及009/010 owner，建唯一ag-006树 | AC-01 | [ ] |
+| T-01 | work | 后续启动、023实际交付 | 核固定consumer/005/008/SDK/素材及009/010 owner，建唯一ag-006树 | AC-01 | [x] 2026-11-01：023实际交付核验（master 32d7a81 ff-only祖先、SD canonical node2d-audio-and-hud.md sha 0eeb158a@32d7a81、archived 10/10、清理完毕guard clean+组空+scope删+registry登记）——components-2d-game生成器/Hud2V1一次收口（≤4 cue+4槽1计费）/真实GPU字形/PCM逐位/A→B消费合同全交付。005 delivery 5996d8f、008 8a01a34+cleanup c9c672c均在当前master祖先链（merge-base实证）。素材冻结核验：audio bank assets/b0b740dc….wav sha前缀相符、main.at=570d9daa（§4逐字）、checks/g12a/gallery_runtime.rs=e2c60275（§4逐字）、tools/gallery_node_authoring.py=82270ec0（§4逐字）、verify_g12a.py=a5ad9ec5（新观察）；HUD字体Lilita One 4444c236在023 samples/public_hud/fonts逐字相符（OFL license.txt同在）。009/010仍drafting且.wt无ag-009/ag-010树（.wt仅edit-029/lang-905/lang-906/os-052/ui-022他会话）→G12b内容窗口归006。ag-006组建成：ag-examples@29abaa7分支codex/plan-006-dev（无链接状态clean）+只读固定引擎auto-ui@32d7a81（detached；023交付tip）。scratch登记plan-artifacts/plan-006/ag-examples/README.md | AC-01 |
 | T-02 | work | T-01 | 最多两种新作者组织的audio/HUD完整先证，§9冻结玩法/八旧项/H01..12/CLI/计量/包 | AC-01..04 | [ ] |
 | T-03 | work | T-02 go | audio原玩法迁新Node及hud新项目/组件/变体、原素材/许可，不覆盖历史 | AC-02/03 | [ ] |
 | T-04 | work | T-03 | 新023锁/双入口registry与严格来源/Ready/launch/package，V-01/06 | AC-02/04 | [ ] |
