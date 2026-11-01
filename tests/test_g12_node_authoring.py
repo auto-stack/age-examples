@@ -59,7 +59,10 @@ class G12bRealTreeTest(unittest.TestCase):
             self.assertEqual(sub["variants"]["engine_lock"], g12b.LOCK_023)
             self.assertEqual(sorted(sub["variants"]["choices"]),
                              ["alt", "main"] if sub is hud else ["main", "main-alt"])
-        self.assertIn("blocked", audio["status"])
+        # both subentries carry live receipts since T-05 (the T-04-era
+        # 'blocked' placeholder flipped when the oracle battery landed)
+        self.assertEqual(audio["status"], "ready")
+        self.assertEqual(hud["status"], "ready")
 
     def test_registry_validates_against_real_lock(self):
         lock = g12b.validate_lock(REAL, "g12/audio")
@@ -88,6 +91,27 @@ class G12bRealTreeTest(unittest.TestCase):
         for rel in expected:
             self.assertFalse(rel.replace("\\", "/").split("/")[-2:] == ["generated", "scripts"]
                              or "/scripts/" in rel, rel)
+
+    def test_declared_sources_stable_across_launch_materialization(self):
+        """The launch-time blob assets (generated*/assets/<sha>.<ext>, a
+        derived copy of the committed closure/assets byte) never enter the
+        declared source set, so repeated launches + re-validates from one
+        extracted package root stay green (the A->B battery shape)."""
+        ex = real_example()
+        base = REAL / "examples" / "g12-services"
+        before = g12b.declared_sources(base, ex)
+        with tempfile.TemporaryDirectory() as td:
+            dst = Path(td) / "g12-services"
+            shutil.copytree(base, dst)
+            for rel in ("audio-node/generated/main/assets/x.ttf",
+                        "audio-node/generated/main-alt/assets/x.wav",
+                        "hud/generated/assets/x.ttf",
+                        "hud/generated-alt/assets/x.wav"):
+                p = dst / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(b"launch-time blob")
+            after = g12b.declared_sources(dst, ex)
+        self.assertEqual(before, after)
 
 
 class G12bTamperControlsTest(unittest.TestCase):

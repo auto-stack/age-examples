@@ -1,6 +1,6 @@
 {
  "schema": "ag-examples.acceptance/1",
- "engine_runner_sha256": "f8856ae20629c23c289ac0a25ec24c7425b5e2977777ec450ffe6f7c35f63bcd",
+ "engine_runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8",
  "subentries": {
   "g12/hud": {
    "passed": true,
@@ -33,7 +33,7 @@
     {
      "name": "H11",
      "passed": true,
-     "detail": "closure-only cold loads on all four products: closure/ modules match identity.json hashes byte-for-byte and each product loads+runs green from the complete cold input (scene + scripts/<sha>.at + closure assets): audio-main (world 42456729) audio-alt (world 42456729) hud-main (world 9b301b24) hud-alt (world 313cf127) - the full dual-entry offline ZIP A->B battery (--examples-root A/B, save/close/re"
+     "detail": "closure-only cold loads on all four products: closure/ modules match identity.json hashes byte-for-byte and each product loads+runs green from the complete cold input (scene + scripts/<sha>.at + closure assets): audio-main (world 42456729) audio-alt (world 42456729) hud-main (world 9b301b24) hud-alt (world 313cf127) - the full dual-entry offline ZIP A->B battery (package at A, fresh extraction at "
     },
     {
      "name": "H07",
@@ -53,7 +53,7 @@
     {
      "name": "H12",
      "passed": true,
-     "detail": "six bad-input classes rejected with NAMED rejections against the migrated hud assets, each followed by an exact restore that loads and runs green: bad source '\"behavior source closure identity: \\\\\\\\?\\\\D:\\\\autostack\\\\plan-artifacts\\\\plan-006\\\\ag-examples\\\\t05\\\\final\\\\artifacts\\\\engine_lifecycle\\\\hud-main\\\\scripts\\\\9b301b24a40e452341285e5806bbb32cf724d761fefd70b483a06d36d07bc001.at\"', bad font '\"hud"
+     "detail": "six bad-input classes rejected with NAMED rejections against the migrated hud assets, each followed by an exact restore that loads and runs green: bad source '\"behavior source closure identity: \\\\\\\\?\\\\D:\\\\autostack\\\\plan-artifacts\\\\plan-006\\\\ag-examples\\\\t06\\\\out\\\\artifacts\\\\engine_lifecycle\\\\hud-main\\\\scripts\\\\9b301b24a40e452341285e5806bbb32cf724d761fefd70b483a06d36d07bc001.at\"', bad font '\"hud_i"
     },
     {
      "name": "H03",

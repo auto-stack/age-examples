@@ -36,8 +36,8 @@ DELIVERY_COMMIT = "32d7a810dd0d52c8eeba8dcdae0eb51e781c0d18"
 SDK_PIN = "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467"
 SDK_FILES = 681
 SDK_LOCAL_PACKAGES = 17
-GENERATOR_SHA256 = "8c5ef1605aefd244d7eccb83ba867ebf074e1ddd5a99445b6d26be919fd81539"
-RUNNER_SHA256 = "f8856ae20629c23c289ac0a25ec24c7425b5e2977777ec450ffe6f7c35f63bcd"
+GENERATOR_SHA256 = "20e5f8c9017eafce4e0d4bed7e2a1ad46446df16ed05c63eb6916fbc9e52ae36"
+RUNNER_SHA256 = "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
 SCENE_SCHEMA = "autographics.scene/8"
 EMBEDDED_API = "autographics.hud2d/1"
 VARIANTS_KEYS = {"engine_lock", "acceptance_receipt", "default", "choices"}
@@ -525,7 +525,12 @@ def declared_sources(example_dir: Path, ex: dict) -> set[str]:
     """The strict example-relative source set a g12b acceptance record must
     bind: the example metadata plus every committed file of the registered
     projects (authored modules, assets, generated products). Launch-time
-    materialization (scripts/<sha>.at) never enters the receipt."""
+    materialization never enters the receipt: scripts/<sha>.at next to a
+    generated scene, and the scene/8 blob assets (<sha256>.<ext>) the loader
+    resolves at generated*/assets/ (derived byte-copies of the committed
+    closure/assets files, re-staged by every launch). Excluding the latter
+    keeps the declared set stable across repeated launches and re-validates
+    from one extracted package root (the A->B battery)."""
     expected: set[str] = {"example.json"}
     for sub in ex["subentries"]:
         spec = REGISTRY.get(sub["id"])
@@ -537,8 +542,21 @@ def declared_sources(example_dir: Path, ex: dict) -> set[str]:
                 raise G12bError(
                     f"{sub['id']}: declared g12b project dir missing: {project}")
             for p in sorted(base.rglob("*")):
-                if p.is_file() and _is_regular(p) and \
-                        "scripts" not in p.relative_to(example_dir).parts and \
-                        "__pycache__" not in p.parts:
-                    expected.add(p.relative_to(example_dir).as_posix())
+                if not (p.is_file() and _is_regular(p)):
+                    continue
+                parts = p.relative_to(example_dir).parts
+                if "scripts" in parts or "__pycache__" in parts:
+                    continue
+                # the launch-time blob-asset dir sits directly under the
+                # generated scene dir: <project>/generated/assets/,
+                # <project>/generated-*/assets/ or
+                # <project>/generated/<product>/assets/. The committed
+                # closure copies live one level deeper (.../closure/assets/)
+                # and the project originals at <project>/assets/ - both stay
+                # declared.
+                if len(parts) >= 4 and parts[-2] == "assets" and (
+                        parts[-3] == "generated" or parts[-3].startswith("generated-")
+                        or (parts[-4] == "generated" and parts[-3] != "closure")):
+                    continue
+                expected.add(p.relative_to(example_dir).as_posix())
     return expected
