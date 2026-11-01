@@ -162,6 +162,8 @@ work自查→同一权威树独立上下文final review→merge冻结门；本�
 
 2026-11-01 / stage: goal / plan_id: PLAN-006 / plan_revision: 2 / round: 1 / from: start / to: user / status: drafting / outcome: blocked / worktree: none / commit: - / next: user。/goal"完成计划006"为本链授权（work/review/有界修复/merge），但T-01硬门未开：实测auto-ui/PLAN-023仍drafting r1、0/10（main 9e347d3、无archived/023分支/023树，.wt仅edit-029/lang-904/os-052），无冲突relay运行；依D-01不得凭013或草图实施，故本轮零实施写入。解除条件见§10 D-05。
 
+2026-11-01 / stage: goal / round: 1 / to: done / outcome: blocked（用户裁定） / next: user。用户选择"006保持阻塞，到此为止"：023另行交付，本次goal不实施006任何阶段；现场保留（drafting r2、0/10、无树无分支、D-05记录裁定与重启条件）。023实际交付后以同一目标重启即可从T-01续起。
+
 ## 10. 待澄清事项
 
 | ID | 事项 | owner/关闭动作 |
@@ -170,4 +172,4 @@ work自查→同一权威树独立上下文final review→merge冻结门；本�
 | D-02 | 三Coin/goal/failure/HUD的有限拓扑与完整callback峰值 | T-02按原≤8实例/32池先证；无法闭合回引擎/规划，不能删事件或提预算 |
 | D-03 | source-build二进制与native设备实际可用性 | T-01/05核真实来源和非零PCM，无设备/错身份具名阻塞，不冒充历史认证 |
 | D-04 | 009/010并行共享工具与库存 | T-01/T-04核owner短窗与实际分母；内容可以独立准备，共享接线顺序落地 |
-| D-05 | T-01硬门：023仍drafting r1 0/10未交付，006无法开工（D-01禁止凭013/草图实施） | 用户决定：授权先交付auto-ui/PLAN-023（work→review→merge，另立goal）后回到本计划T-01；或023另行交付后再启动006。绕开023属改目标/验收，须用户明示 |
+| D-05 | T-01硬门：023仍drafting r1 0/10未交付，006无法开工（D-01禁止凭013/草图实施） | 2026-11-01用户裁定：006保持阻塞，023另行交付；交付后以同一目标重启本goal即从T-01/T-02续起（§9 round1 receipt 476534c为准）。绕开023属改目标/验收，须用户明示 |
