@@ -219,13 +219,27 @@ def verify(repo: Path, engine: Path, generator: Path, engine_root: Path,
     for sid, variant in VARIANTS:
         variant_launch(b, "B", sid, variant)
 
-    # 7) cold regeneration from the shipped closure/+assets alone (fixed generator).
+    # 7) cold regeneration from the shipped closure/+assets alone (fixed
+    # generator): B holds only the closure copy + asset bytes (the declared
+    # path restored via identity) — no producer tree.
     for project in PROJECTS:
         for variant in ("main", "main-alt"):
             gen = b / "examples" / SLUG / project / "generated" / variant
+            cold = out / "cold-b" / f"{project}-{variant}"
+            shutil.rmtree(cold, ignore_errors=True)
+            (cold / "assets").mkdir(parents=True)
+            for cf in (gen / "closure").iterdir():
+                shutil.copyfile(cf, cold / cf.name)
+            identity = json.loads((gen / "identity.json").read_text(encoding="utf-8"))
+            declared = {a["sha256"]: a.get("declared", a["sha256"] + ".png")
+                        for a in identity.get("assets", [])}
+            for af in (gen / "assets").iterdir():
+                stem = af.name[:-4] if af.name.endswith(".png") else af.name
+                (cold / "assets" / Path(declared.get(stem, af.name)).name).write_bytes(
+                    af.read_bytes())
             regen = out / "regen-closure-only" / f"{project}-{variant}"
             r = run([generator, "--profile", "sprites-2d", "--entry",
-                     str(gen / "closure" / f"{variant}.at"),
+                     str(cold / f"{variant}.at"),
                      "--out", str(regen)], timeout=1800)
             if r.returncode != 0:
                 fail(f"cold regen {project}/{variant} failed: {r.stderr.decode()[-300:]}")
