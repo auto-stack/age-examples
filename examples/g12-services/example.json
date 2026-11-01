@@ -16,7 +16,7 @@
    "id": "g12/audio",
    "project": "audio-node",
    "scene": "audio-node/generated/main/scene.agscene",
-   "status": "blocked",
+   "status": "ready",
    "behavior": {"script": "audio-node/generated/main/world.at", "api": "hud2d"},
    "variants": {
     "engine_lock": "engine-locks/auto-ui-023.json",
@@ -27,13 +27,13 @@
      "main-alt": {"scene": "audio-node/generated/main-alt/scene.agscene", "behavior": "audio-node/generated/main-alt/world.at"}
     }
    },
-   "notes": "audio migrated in place (PLAN-006 T-03/T-04) to the components-2d-game chain: original walk/jump/two-coin semantics with the eight A-oracles re-closing on the new products; acceptance receipt lands with T-05. The historical scene/7 form (audio/ project, 012 lock, 005 receipt) stays byte-frozen as history and is never double-counted"
+   "notes": "audio migrated in place (PLAN-006 T-03/T-04) to the components-2d-game chain: original walk/jump/two-coin semantics with the eight A-oracles re-closing on the new products; acceptance receipt landed (T-05). The historical scene/7 form (audio/ project, 012 lock, 005 receipt) stays byte-frozen as history and is never double-counted"
   },
   {
    "id": "g12/hud",
    "project": "hud",
    "scene": "hud/generated/scene.agscene",
-   "status": "blocked",
+   "status": "ready",
    "behavior": {"script": "hud/generated/world.at", "api": "hud2d"},
    "variants": {
     "engine_lock": "engine-locks/auto-ui-023.json",
@@ -44,7 +44,7 @@
      "alt": {"scene": "hud/generated-alt/scene.agscene", "behavior": "hud/generated-alt/world.at"}
     }
    },
-   "notes": "new G12b HUD entry (PLAN-006): three different-id coins first-valid-collected with real despawn, hazard/void Failed, corridor-gated goal Won at the full set, fresh-Enter restart; H01..H12 acceptance receipt lands with T-05; alt moves the hazard in front of the first coin so the same input policy yields different real outcomes (H05)"
+   "notes": "new G12b HUD entry (PLAN-006): three different-id coins first-valid-collected with real despawn, hazard/void Failed, corridor-gated goal Won at the full set, fresh-Enter restart; H01..H12 acceptance receipt landed (T-05); alt moves the hazard in front of the first coin so the same input policy yields different real outcomes (H05)"
   }
  ],
  "source_of_truth": "docs/plans/006-autographics-gallery-event-hud.md"

@@ -1,0 +1,115 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "f8856ae20629c23c289ac0a25ec24c7425b5e2977777ec450ffe6f7c35f63bcd",
+ "subentries": {
+  "g12/audio": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "scene7_cue_bank_identity",
+     "passed": true,
+     "detail": "scene/8 carries the original bank identity: cue table jump [0,7403) / coin [7403,20046) / land [20046,22504) at gain 1.0 (id = declaration index = original emit id); one shared bank Arc 44100 Hz x 22504 frames; bank bytes == the historical bank file b0b740dc49e5; embedded HUD font license == the original OFL source 31d45880a38d"
+    },
+    {
+     "name": "real_action_cues_one_shot_pcm",
+     "passed": true,
+     "detail": "real Auto walk trace on the product chain: settle=1; jump+coin ONE bundle at t=91 (rows (1,coin),(2,jump)); land cue at t=134; coin2 at t=164; ordinals 1..4 strictly increasing; state stays 0 (the original has no win); bundle ticks [91, 134, 164]"
+    },
+    {
+     "name": "alt_gain_changes_real_pcm",
+     "passed": true,
+     "detail": "main/alt worlds byte-identical; alt coin rendered slice x 0.25 (request 0.5 x cue 0.5); amplitude ratio alt/main coin = 0.500000000 (tolerance 1e-6); jump/land renders byte-identical across the products"
+    },
+    {
+     "name": "held_and_stay_never_repeats",
+     "passed": true,
+     "detail": "held/stay never re-fires on the product chain: first collect t=91 (ordinal 1, real despawn); 10 stay ticks in the dead circle + 80 recross-left ticks all silent (r_np 0, count pinned); fresh collect of cb at t=254 with ordinal 2 \u2014 ordinal 1 never reused"
+    },
+    {
+     "name": "charged_calls_32_pass_33_refused",
+     "passed": true,
+     "detail": "32/33 on the migrated entry: every business tick of the full walk script green (walk/collect/land shapes saturate exactly 32); +1 every tick faults named 10 at t=1 (latching); walk-only 30 exact with +2 at the pool green and +3 faulting; +1 on cue ticks faults exactly at the first collect t=91; naive ungated (halt gate removed) also faults exactly at 91"
+    },
+    {
+     "name": "native_stream_observed",
+     "passed": true,
+     "detail": "real default-device stream observed consuming the generated chain: device '\u626c\u58f0\u5668 (ToDesk Virtual Audio)' rate 44100 ch 2 (F32), nonzero submitted frames 970, 970 written this observation, ring match Some((\"head\", 0, 970)) at tolerance, deadline misses 0; STANDING NAMED GAP (Plan D-04, verbatim): the observed device is a remote-desktop VIRTUAL speaker \u2014 the observation covers samples submitted into t"
+    },
+    {
+     "name": "pause_step_stop_new_run_lifecycle",
+     "passed": true,
+     "detail": "fresh-Run restart restore on the product world (content side): Run 1 collects both coins (ordinals 1..2, both despawned); the fresh Run (id 2) rebuilds count/state/ord/np to 0 with both coins alive and its first collect is ordinal 1 (no old-Run leakage; run1 t2=164, run2 first=91)"
+    },
+    {
+     "name": "cue_rejections_named",
+     "passed": true,
+     "detail": "named rejections on the migrated chain: unknown-cue closeout faults exactly 53 at the first collect t=91 (preaccept, latching); out-of-domain request gain faults exactly 54 at the same tick; mixer rejections against the product cue table all named audio_invalid \u2014 unknown cue Err(\"audio_invalid: cue identity\"), repeated ordinal Err(\"audio_invalid: ordinal\"), stale-run packet Err(\"audio_invalid: pac"
+    }
+   ],
+   "sources": {
+    "audio-node/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
+    "audio-node/assets/bank-license.txt": "71c8afaa887b0e28f6adb4cdd6451af45f4f1650263753ce445f54a4779564e4",
+    "audio-node/assets/license.txt": "31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b",
+    "audio-node/assets/lilita_one_regular.ttf": "4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa",
+    "audio-node/coin.at": "82de82b647a1c1f2606057c50c82d9ab7fb9c980a981e2edff922ddcd902b441",
+    "audio-node/generated/main-alt/closure/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
+    "audio-node/generated/main-alt/closure/assets/license.txt": "31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b",
+    "audio-node/generated/main-alt/closure/assets/lilita_one_regular.ttf": "4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa",
+    "audio-node/generated/main-alt/closure/coin.at": "82de82b647a1c1f2606057c50c82d9ab7fb9c980a981e2edff922ddcd902b441",
+    "audio-node/generated/main-alt/closure/main.at": "1e6ed3af5887f32c7e879a172bcd08f6d7a028c6b1175b312edec51908648bad",
+    "audio-node/generated/main-alt/closure/player.at": "5fa4aca598dfaa1abe482566daf0047e3ebb6423bb3fa54d84bfc441927d07c7",
+    "audio-node/generated/main-alt/closure/resources.at": "c5ec30bef21645232dc676608111fbfc65ed2a60022bbf92a1e2d957b1d9182a",
+    "audio-node/generated/main-alt/identity.json": "2a7f6740eb5b810f96b247a3c8d4328fe8e41f351dfed30a565c6c49a3e26ba7",
+    "audio-node/generated/main-alt/scene.agscene": "7621d9de675807be65b61db1d3431035a7727038641d1b547732dda7e8e83898",
+    "audio-node/generated/main-alt/world.at": "42456729313eb1e5fca7af7a2a4d4028b682f298cfac1fc9c987597a969caaa7",
+    "audio-node/generated/main/closure/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
+    "audio-node/generated/main/closure/assets/license.txt": "31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b",
+    "audio-node/generated/main/closure/assets/lilita_one_regular.ttf": "4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa",
+    "audio-node/generated/main/closure/coin.at": "82de82b647a1c1f2606057c50c82d9ab7fb9c980a981e2edff922ddcd902b441",
+    "audio-node/generated/main/closure/main.at": "16a4faa6b6080b29866c22a0d37d9a172751bbe02e3a572e443cf02f82a81d5b",
+    "audio-node/generated/main/closure/player.at": "5fa4aca598dfaa1abe482566daf0047e3ebb6423bb3fa54d84bfc441927d07c7",
+    "audio-node/generated/main/closure/resources.at": "c5ec30bef21645232dc676608111fbfc65ed2a60022bbf92a1e2d957b1d9182a",
+    "audio-node/generated/main/identity.json": "8678a6188a67ded4cee12e2e67b8e333ad9d66f281ce752bad4f3b7a4c918163",
+    "audio-node/generated/main/scene.agscene": "959fca91e37fb3911e5df4ed69dba6fad1bfcfdffd98f9bbc276a603588ba20a",
+    "audio-node/generated/main/world.at": "42456729313eb1e5fca7af7a2a4d4028b682f298cfac1fc9c987597a969caaa7",
+    "audio-node/main-alt.at": "1e6ed3af5887f32c7e879a172bcd08f6d7a028c6b1175b312edec51908648bad",
+    "audio-node/main.at": "16a4faa6b6080b29866c22a0d37d9a172751bbe02e3a572e443cf02f82a81d5b",
+    "audio-node/player.at": "5fa4aca598dfaa1abe482566daf0047e3ebb6423bb3fa54d84bfc441927d07c7",
+    "audio-node/resources.at": "c5ec30bef21645232dc676608111fbfc65ed2a60022bbf92a1e2d957b1d9182a",
+    "example.json": "8454efe779c4a66e161d41ef35c3029ca02695abce8e0fc47462e061873db50f",
+    "hud/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
+    "hud/assets/bank-license.txt": "71c8afaa887b0e28f6adb4cdd6451af45f4f1650263753ce445f54a4779564e4",
+    "hud/assets/license.txt": "31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b",
+    "hud/assets/lilita_one_regular.ttf": "4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa",
+    "hud/coin.at": "82de82b647a1c1f2606057c50c82d9ab7fb9c980a981e2edff922ddcd902b441",
+    "hud/generated-alt/closure/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
+    "hud/generated-alt/closure/assets/license.txt": "31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b",
+    "hud/generated-alt/closure/assets/lilita_one_regular.ttf": "4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa",
+    "hud/generated-alt/closure/coin.at": "82de82b647a1c1f2606057c50c82d9ab7fb9c980a981e2edff922ddcd902b441",
+    "hud/generated-alt/closure/main.at": "80215e83e9eea9a8980e86be22518033e5b955bd115338d6f3ac922847039934",
+    "hud/generated-alt/closure/player.at": "dbbf509dda609347fbe911cbe9415206fe3b38b04b766b66ab81eb442ca2bfd6",
+    "hud/generated-alt/closure/resources.at": "ac2bc9861a86aeeb7608324334d1c7d3b069998e627fc4f1df8b42733b22d27d",
+    "hud/generated-alt/closure/zone.at": "d92daf740c1953168da681fbfe7499fb9ae0ca5ed1daaea9c8443fae917f2133",
+    "hud/generated-alt/identity.json": "789ff1f0a1b49c0edab6e99579b70de1b17d018eabb89d5080c8264e1a0ab6d6",
+    "hud/generated-alt/scene.agscene": "f67158f77dd0587782d7633ee3ecc9c7e05ce59728cf52bb12398818939226d5",
+    "hud/generated-alt/world.at": "313cf12719294aa497d6c7e382692903c5aa7e1e389d9c1555223537f206ffb5",
+    "hud/generated/closure/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
+    "hud/generated/closure/assets/license.txt": "31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b",
+    "hud/generated/closure/assets/lilita_one_regular.ttf": "4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa",
+    "hud/generated/closure/coin.at": "82de82b647a1c1f2606057c50c82d9ab7fb9c980a981e2edff922ddcd902b441",
+    "hud/generated/closure/main.at": "06541b110ea296266ccd0da25d455aafd3c79948e6ecd1d3cad00f35d3b33e54",
+    "hud/generated/closure/player.at": "dbbf509dda609347fbe911cbe9415206fe3b38b04b766b66ab81eb442ca2bfd6",
+    "hud/generated/closure/resources.at": "ac2bc9861a86aeeb7608324334d1c7d3b069998e627fc4f1df8b42733b22d27d",
+    "hud/generated/closure/zone.at": "d92daf740c1953168da681fbfe7499fb9ae0ca5ed1daaea9c8443fae917f2133",
+    "hud/generated/identity.json": "7a922da2637538af3f79328d7655dcede7b4b60a6f3a942546954322a3f518aa",
+    "hud/generated/scene.agscene": "765d86dfa82ef26286105390e756026a6b6cd015ab8bf538f823a8ada411161d",
+    "hud/generated/world.at": "9b301b24a40e452341285e5806bbb32cf724d761fefd70b483a06d36d07bc001",
+    "hud/main-alt.at": "80215e83e9eea9a8980e86be22518033e5b955bd115338d6f3ac922847039934",
+    "hud/main.at": "06541b110ea296266ccd0da25d455aafd3c79948e6ecd1d3cad00f35d3b33e54",
+    "hud/player.at": "dbbf509dda609347fbe911cbe9415206fe3b38b04b766b66ab81eb442ca2bfd6",
+    "hud/resources.at": "ac2bc9861a86aeeb7608324334d1c7d3b069998e627fc4f1df8b42733b22d27d",
+    "hud/zone.at": "d92daf740c1953168da681fbfe7499fb9ae0ca5ed1daaea9c8443fae917f2133"
+   }
+  }
+ }
+}
