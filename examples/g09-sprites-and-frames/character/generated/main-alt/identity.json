@@ -1,0 +1,31 @@
+{
+ "generator": "autographics-node2d-pilot plan022 sprites-2d",
+ "api": "autographics.sprites2d/1",
+ "user_source_sha256": "da6c96b8f837ab66ea42bed80dab779a5ae7d0f2ecf0bed2c903bdbc8b2490e5",
+ "user_source_bytes": 3484,
+  "module:main-alt": "c9e737abcbbb9275c05a76ba0c2eb0caf7c2eb9d97aeaf98ab4c496aa8650dbe",
+  "module:player_alt": "76774d0e771d4a245e7c1f5d4402ce21575fd404b622aa9142863bda6db71cff",
+  "module:resources": "41c6bc1c54c8392eb5dbe7226c3348499a964db2c45f3aabc7129aaaf969a856",
+ "closure": [
+  {"name": "main-alt", "sha256": "c9e737abcbbb9275c05a76ba0c2eb0caf7c2eb9d97aeaf98ab4c496aa8650dbe", "bytes": 1022},
+  {"name": "player_alt", "sha256": "76774d0e771d4a245e7c1f5d4402ce21575fd404b622aa9142863bda6db71cff", "bytes": 1890},
+  {"name": "resources", "sha256": "41c6bc1c54c8392eb5dbe7226c3348499a964db2c45f3aabc7129aaaf969a856", "bytes": 911}
+ ],
+ "roles": {
+ "character": 0,
+ "character_name": "player",
+ "solids": [{"id": 1, "name": "floor"}, {"id": 2, "name": "east_wall"}, {"id": 3, "name": "low_platform"}],
+ "camera": 1,
+ "scene_objects": {"floor": 1, "east_wall": 2, "low_platform": 3, "player.body": 4}
+},
+ "assets": [
+   {"sha256": "8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df", "file": "8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df.png", "declared": "assets/character.png"}
+ ],
+ "provenance": {
+  "product": "main-alt",
+  "consumer": "unrecorded (this out dir has no registered flow consumer)",
+  "consumption": "include_str! frozen scene.agscene + world.at; the harness writes the project (scene + assets/<sha>.png) under target and loads via Storage::load_project; variants feed scripts/<sha>.at",
+  "load_verification": "the load path hash-verifies behavior source and every assets/<sha>.png against the scene manifest; damaged copies are rejected at load",
+  "world_sha256": "da6c96b8f837ab66ea42bed80dab779a5ae7d0f2ecf0bed2c903bdbc8b2490e5"
+ }
+}

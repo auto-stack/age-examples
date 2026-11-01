@@ -1,0 +1,31 @@
+{
+ "generator": "autographics-node2d-pilot plan022 sprites-2d",
+ "api": "autographics.sprites2d/1",
+ "user_source_sha256": "efb688c27464802fa1c8f7d0c3d9b8a6570e6478c7b1e1fdee35cf2ba62b18a3",
+ "user_source_bytes": 2243,
+  "module:atlas_sprite_alt": "5fb70af8eb616e8650cc0af1956013a4a8398f2207c4ff65a6bca52efd57f44e",
+  "module:main-alt": "e4c350cbbd19a15f699b11889f32ffec684a0536c185526207c34897a957b686",
+  "module:resources": "fcc4105cd90274fec3a6c25a488775765c00ab213f8c9d6816d035c8b7ef926d",
+ "closure": [
+  {"name": "atlas_sprite_alt", "sha256": "5fb70af8eb616e8650cc0af1956013a4a8398f2207c4ff65a6bca52efd57f44e", "bytes": 1031},
+  {"name": "main-alt", "sha256": "e4c350cbbd19a15f699b11889f32ffec684a0536c185526207c34897a957b686", "bytes": 872},
+  {"name": "resources", "sha256": "fcc4105cd90274fec3a6c25a488775765c00ab213f8c9d6816d035c8b7ef926d", "bytes": 780}
+ ],
+ "roles": {
+ "character": 0,
+ "character_name": "hero",
+ "solids": [{"id": 3, "name": "floor"}],
+ "camera": 1,
+ "scene_objects": {"underlay": 1, "hero.body": 2, "floor": 3}
+},
+ "assets": [
+   {"sha256": "95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1", "file": "95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1.png", "declared": "assets/atlas.png"}
+ ],
+ "provenance": {
+  "product": "main-alt",
+  "consumer": "unrecorded (this out dir has no registered flow consumer)",
+  "consumption": "include_str! frozen scene.agscene + world.at; the harness writes the project (scene + assets/<sha>.png) under target and loads via Storage::load_project; variants feed scripts/<sha>.at",
+  "load_verification": "the load path hash-verifies behavior source and every assets/<sha>.png against the scene manifest; damaged copies are rejected at load",
+  "world_sha256": "efb688c27464802fa1c8f7d0c3d9b8a6570e6478c7b1e1fdee35cf2ba62b18a3"
+ }
+}
