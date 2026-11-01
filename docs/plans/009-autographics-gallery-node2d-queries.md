@@ -6,7 +6,7 @@ author: [Codex]
 created_at: 2026-11-01
 updated_at: 2026-11-01
 plan_revision: 1
-current_step: 0
+current_step: 1
 total_steps: 10
 depends_on: [auto-ui/PLAN-021, ag-examples/PLAN-008]
 supersedes_spec_components: []
@@ -137,7 +137,7 @@ work自查→同树独立上下文final review→merge冻结门，本轮不创�
 
 | ID | owner_stage | 依赖 | 操作/产物与验证 | AC | 状态 |
 |---|---|---|---|---|---|
-| T-01 | work | 后续启动、021实际交付 | 核固定consumer/SDK/旧3D供给与owner，建唯一ag-009树/冻结基线 | AC-01 | [ ] |
+| T-01 | work | 后续启动、021实际交付 | 核固定consumer/SDK/旧3D供给与owner，建唯一ag-009树/冻结基线 | AC-01 | [x] |
 | T-02 | work | T-01 | 最多两接法segment/sweep/changed完整先证、冻结Q映射/CLI/计量/包 | AC-01..06 | [ ] |
 | T-03 | work | T-02 go | 原2d三变体迁普通模块/Node局部状态/资源，生成物再生，V-02/03 | AC-02/03 | [ ] |
 | T-04 | work | T-03 | 固定021锁/显式三变体、strict registry/Ready/启动/包及旧3D保持 | AC-02/06 | [ ] |
@@ -154,11 +154,13 @@ work自查→同树独立上下文final review→merge冻结门，本轮不创�
 
 2026-11-01规划预检：四合同0..10节、各10任务及work/review/merge归属、006保8AC/其它各9AC、各6组V-S/1SD与drafting0/10通过；新增正文/共同设计32个本地链接可解析，本仓编号独占分配后复扫唯一（UI下一024、AG下一011），依赖无环。G09原18名与G12音频原8名逐字各保留一次，G05原九require族保留；均是静态合同检查，不是新实现/可行性go/独立终审。本轮未创建实施树或提案Spec、未运行新增产品验证。
 
+2026-11-01 / stage: work / plan_id: ag-examples/PLAN-009 / plan_revision: 1 / round: 1 / outcome: pass（T-01完成，1/10） / worktree: D:/autostack/.wt/ag-009/ag-examples / branch: codex/plan-009-dev / base_commit: 1a538b6（master） / code_commit: 无实现（仅树建立与簿记） / dependency_revisions: auto-ui@1bec52f（021交付ff-only落master tip，detached固定consumer，docs/specs/auto-graphics/node2d-queries.md sha256 0d930490…与021 merge收据逐字一致）、auto-lang@b1a4871aa（021时代构建pin，master祖先） / task_ids: T-01 / evidence: ①021交付核=archived/021-…md §9 merge pass收据（landed 1bec52f无merge commit、canonical spec逐字、cleaned c65a018、10/10、AC-01..09关）；②008交付核=archived/008-…md（master 8a01a34、archived 248018a、cleaned c9c672c、净增0）；③冻结基线复验=本仓1a538b6四raw SHA全匹配§4（segment 02fd3678/sweep ed2d9fbb/changed 87610d6a/verify_examples 00b29818）；`python tools/gallery.py validate --all` PASS 12逻辑项/21入口/6锁；④旧3D供给=g05-3d源/scene/资产与root engine-lock.json（plan875 8b12632d、sdk_pin 7b987ca8/681）字节原样；⑤owner=006在.wt/ag-006他会话（1/10）、010 drafting无树、UI022 ui-022组；共享gallery.py/catalog接线按D-04合并短窗协调；⑥供给链=固定consumer树内node2d-lower --profile queries-2d（pilot独立workspace，组内auto-lang sibling解析）+driver prepare_sdk（.sdk-source自git对象生成）→cargo build --locked --offline --bin autographics-authoring（driver README §prepare） / blockers: D-03具名核结论=旧exact runner（root锁pin 498ce814）本机不存在（全plan-artifacts/各worktree仅open-g11-2d遗留39a8e27b不匹配）；若混合包必需legacy实际Run则保持gap不豁免，T-02冻结受影响路径清单 / next_responsible_role: work（T-02有界先证）
+
 ## 10. 待澄清事项
 
 | ID | 事项 | owner/关闭动作 |
 |---|---|---|
 | D-01 | 021实际typed query/输入/变换时序与准确CLI/身份 | T-01/02按已交付Spec冻结，不追开发tip |
 | D-02 | 原14阶段/marker数字与新具名角色映射、完整Tick成本 | T-02独立oracle先证，不能改原单位/算法或只记source hash |
-| D-03 | 混合包受影响旧3D路径及exact runner可用性 | T-01/02具名核，必需项缺失保持gap，不自动豁免/删入口 |
+| D-03 | 混合包受影响旧3D路径及exact runner可用性 | T-01具名核：旧exact runner（root锁pin 498ce814…）本机不存在（仅open-g11-2d遗留39a8e27b不匹配）；T-02冻结受影响路径清单，必需legacy实际Run缺失保持gap，不自动豁免/删入口 |
 | D-04 | 006/010共享registry/package owner与OS边界 | T-01/04按真实diff协调短窗；必需硬件证据缺失另请求专项授权 |
