@@ -1,6 +1,6 @@
 ---
 plan_id: PLAN-006
-status: drafting
+status: reviewed
 feature_name: AutoGraphics Gallery G12b事件HUD与G12新Node作者路线
 author: [Codex]
 created_at: 2026-10-30
