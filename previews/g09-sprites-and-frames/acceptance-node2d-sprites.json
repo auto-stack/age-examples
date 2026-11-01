@@ -1,0 +1,192 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "4d41e176c5a8243359d821deafe105e27e81e3be5c840ae07f5f75592311f5bc",
+ "subentries": {
+  "g09/atlas": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "atlas_main_frame_flip_left_right",
+     "passed": true,
+     "detail": "initial=([0, 0, 32, 32], false); frame=[32, 0, 32, 32] flip=true; left=[28, 176, 204, 255]; right=[246, 104, 32, 255]"
+    },
+    {
+     "name": "atlas_transparent_underlay_layer_order",
+     "passed": true,
+     "detail": "transparent source border reveals the black underlay, sample=[0, 0, 0, 255]"
+    },
+    {
+     "name": "atlas_half_alpha_cpu_gpu_composite",
+     "passed": true,
+     "detail": "source=[255, 255, 255, 128]; independent linear-light composite=[188, 188, 188, 255]; GPU=[188, 188, 188, 255]"
+    },
+    {
+     "name": "atlas_alt_cadence_same_tick",
+     "passed": true,
+     "detail": "same tick=2 alt frame=[64, 0, 32, 32] flip=true; left=[132, 56, 214, 255]; right=[224, 52, 126, 255]"
+    },
+    {
+     "name": "atlas_flip_negative_control",
+     "passed": true,
+     "detail": "fixed flip=0 control must reverse the accepted left/right color oracle: [246, 104, 32, 255]/[28, 176, 204, 255]"
+    },
+    {
+     "name": "atlas_destroy_respawn_default_sprite",
+     "passed": true,
+     "detail": "slot generation1 visual=Visual { asset: \"sha256:95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1\", frame: [64, 0, 32, 32], flip: true }; generation2=2 default=Visual { asset: \"sha256:95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1\", frame: [0, 0, 32, 32], flip: false"
+    },
+    {
+     "name": "atlas_stale_handle_rejected",
+     "passed": true,
+     "detail": "old-generation write error=\"<memory:a4314ca3c48af2e1324b8b4c8c7fde2259d971a75e5feec981782d3f21f78d68>.at [output/app_update; SDK supplied no mapped line]: API version/error code=33 node=-1 argument=0 APIError\"; last accepted tick=2; slot=Some(Visual { asset: \"sha256:95a08525ebe48c2423f04ecb810596510"
+    },
+    {
+     "name": "atlas_pause_step_stop_fresh_run",
+     "passed": true,
+     "detail": "paused tick 0->0; neutral Step=1; Stop scene default=Some(([0, 0, 32, 32], false)); reopened new Run tick0/default=true"
+    },
+    {
+     "name": "atlas_alpha_negative_control",
+     "passed": true,
+     "detail": "mutated source alpha=255; GPU=[255, 255, 255, 255]; original CPU expectation=[188, 188, 188, 255]"
+    }
+   ],
+   "sources": {
+    "atlas/README-node2d.md": "e47b046bd88e4622dee52d2d2a58e111bfcf845b18fda4b73f5cb895d8372f88",
+    "atlas/generated/main-alt/assets/95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1.png": "95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1",
+    "atlas/generated/main-alt/closure/atlas_sprite_alt.at": "5fb70af8eb616e8650cc0af1956013a4a8398f2207c4ff65a6bca52efd57f44e",
+    "atlas/generated/main-alt/closure/main-alt.at": "e4c350cbbd19a15f699b11889f32ffec684a0536c185526207c34897a957b686",
+    "atlas/generated/main-alt/closure/resources.at": "fcc4105cd90274fec3a6c25a488775765c00ab213f8c9d6816d035c8b7ef926d",
+    "atlas/generated/main-alt/identity.json": "5469e589bd558804e8a52e33355cd07ece29c2a82bc26b9692bc2a10ac4199d3",
+    "atlas/generated/main-alt/scene.agscene": "b18ee3b414dd6f097519763d056c94a97bd09e833bf8f903de9dbefb67afa4ec",
+    "atlas/generated/main-alt/world.at": "efb688c27464802fa1c8f7d0c3d9b8a6570e6478c7b1e1fdee35cf2ba62b18a3",
+    "atlas/generated/main/assets/95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1.png": "95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1",
+    "atlas/generated/main/closure/atlas_sprite.at": "8fce5ec1ec4ef495e1348bae302e9adbad1d01a335dc870dbc166c5657083c37",
+    "atlas/generated/main/closure/main.at": "80e8ab3518c2e4742242b9ffc54bf8d9c567fa800723e9d9393cb5cee60fff27",
+    "atlas/generated/main/closure/resources.at": "fcc4105cd90274fec3a6c25a488775765c00ab213f8c9d6816d035c8b7ef926d",
+    "atlas/generated/main/identity.json": "da010761c5bf685f2e8721a1649e255f5f9caf9bb23dedba883b09f10f41cad3",
+    "atlas/generated/main/scene.agscene": "838b31081ea50a3a92f0b09b3b5bbfebd8d7794af84109d40c866bbca3c6713c",
+    "atlas/generated/main/world.at": "7145d97868abea634e8d52f03285b671dba0b413582c1d6c614fd62e60ee9724",
+    "atlas/src/atlas_sprite.at": "8fce5ec1ec4ef495e1348bae302e9adbad1d01a335dc870dbc166c5657083c37",
+    "atlas/src/atlas_sprite_alt.at": "5fb70af8eb616e8650cc0af1956013a4a8398f2207c4ff65a6bca52efd57f44e",
+    "atlas/src/main-alt.at": "e4c350cbbd19a15f699b11889f32ffec684a0536c185526207c34897a957b686",
+    "atlas/src/main.at": "80e8ab3518c2e4742242b9ffc54bf8d9c567fa800723e9d9393cb5cee60fff27",
+    "atlas/src/resources.at": "fcc4105cd90274fec3a6c25a488775765c00ab213f8c9d6816d035c8b7ef926d",
+    "character/README-node2d.md": "9d2ea1541ac7299979cba75ef7f90fe28c035c1326bb83298ea814fe03b0a3ab",
+    "character/generated/main-alt/assets/8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df.png": "8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df",
+    "character/generated/main-alt/closure/main-alt.at": "c9e737abcbbb9275c05a76ba0c2eb0caf7c2eb9d97aeaf98ab4c496aa8650dbe",
+    "character/generated/main-alt/closure/player_alt.at": "76774d0e771d4a245e7c1f5d4402ce21575fd404b622aa9142863bda6db71cff",
+    "character/generated/main-alt/closure/resources.at": "41c6bc1c54c8392eb5dbe7226c3348499a964db2c45f3aabc7129aaaf969a856",
+    "character/generated/main-alt/identity.json": "55a49ba511f8e1288fe8e6e0f43b748f484a7f565839b1c786cb90f77a0fc995",
+    "character/generated/main-alt/scene.agscene": "0f4fad22806c6e2019e5b7c1e6d4897419c6f9fe9db8b798685d5d52213ba562",
+    "character/generated/main-alt/world.at": "da6c96b8f837ab66ea42bed80dab779a5ae7d0f2ecf0bed2c903bdbc8b2490e5",
+    "character/generated/main/assets/8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df.png": "8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df",
+    "character/generated/main/closure/main.at": "09bdca533e64f27ccdc63baab601d74f9a4d6fbdd214f83acfc2348aab96e166",
+    "character/generated/main/closure/player.at": "bb31707cbd3ab749d593a06b290917bab8ec4b30fd3a7ea458ff137dc87c3839",
+    "character/generated/main/closure/resources.at": "41c6bc1c54c8392eb5dbe7226c3348499a964db2c45f3aabc7129aaaf969a856",
+    "character/generated/main/identity.json": "e7c7541b1e7c264044fd308a7ad79659ce0e4fa2edccd3a66f1e288c52eb8b7b",
+    "character/generated/main/scene.agscene": "3c709b5a3cb9851e0c1c716327997519fd076024fb7ba5179f8fa1e27c8cff40",
+    "character/generated/main/world.at": "b9b0685674dc6c4c70340e4fba37972175580123b9103accafdd4c3f44f2ba34",
+    "character/src/main-alt.at": "c9e737abcbbb9275c05a76ba0c2eb0caf7c2eb9d97aeaf98ab4c496aa8650dbe",
+    "character/src/main.at": "09bdca533e64f27ccdc63baab601d74f9a4d6fbdd214f83acfc2348aab96e166",
+    "character/src/player.at": "bb31707cbd3ab749d593a06b290917bab8ec4b30fd3a7ea458ff137dc87c3839",
+    "character/src/player_alt.at": "76774d0e771d4a245e7c1f5d4402ce21575fd404b622aa9142863bda6db71cff",
+    "character/src/resources.at": "41c6bc1c54c8392eb5dbe7226c3348499a964db2c45f3aabc7129aaaf969a856",
+    "example.json": "2221ad49a29328e0d9faf959dc745c5c94116b9457562b1c2f04ca1b367076a4"
+   }
+  },
+  "g09/character": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "character_idle_run_left_right",
+     "passed": true,
+     "detail": "idle=([0, 0, 32, 32], false, [2.0, 0.0, 0.0], 1); right1=([64, 0, 32, 32], false, [2.0333333, 0.0, 0.0], 2); right2=([32, 0, 32, 32], false, [2.0666666, 0.0, 0.0], 3); left=([64, 0, 32, 32], true, [2.0333333, 0.0, 0.0], 4); idle-again=([0, 0, 32, 32], true, [2.0333333, 0.0, 0.0], 5); paused tick=1"
+    },
+    {
+     "name": "character_jump_fall_land",
+     "passed": true,
+     "detail": "jump=([96, 0, 32, 32], false, [2.0666666, 0.083333336, 0.0], 6); fall=([128, 0, 32, 32], false, [2.0666666, 1.4291661, 0.0], 40); landed=([0, 0, 32, 32], false, [2.0666666, 0.0019999966, 0.0], 73)"
+    },
+    {
+     "name": "character_pose_gpu_pixels",
+     "passed": true,
+     "detail": "idle: points=[(16, 9), (19, 9), (16, 18), (8, 20), (23, 20)]; actual=[[255, 223, 160, 255], [22, 31, 55, 255], [255, 126, 72, 255], [22, 31, 55, 255], [22, 31, 55, 255]]; expected=[[255, 223, 160, 255], [22, 31, 55, 255], [255, 126, 72, 255], [22, 31, 55, 255], [22, 31, 55, 255]]; background=[39, 48"
+    },
+    {
+     "name": "character_reused_capture_negative_control",
+     "passed": true,
+     "detail": "previous idle GPU sample reused as run-a must mismatch: points=[(16, 9), (19, 9), (16, 18), (25, 18), (8, 20)]; actual=[[255, 223, 160, 255], [22, 31, 55, 255], [255, 126, 72, 255], [39, 48, 56, 255], [22, 31, 55, 255]]; expected=[[255, 223, 160, 255], [22, 31, 55, 255], [255, 126, 72, 255], [22, 31"
+    },
+    {
+     "name": "character_collision_and_camera",
+     "passed": true,
+     "detail": "follow screen=Vec2(213.16666, 190.0); rightward movement stopped at x=3.50000, platform begins at 3.9"
+    },
+    {
+     "name": "character_pause_step_stop_fresh_run",
+     "passed": true,
+     "detail": "neutral Step/paused tick=([0, 0, 32, 32], false, [2.0, 0.0, 0.0], 1)/1; saved default=([0, 0, 32, 32], false); reopened tick0/default=true"
+    },
+    {
+     "name": "character_main_alt_same_motion",
+     "passed": true,
+     "detail": "main=[([64, 0, 32, 32], false, [2.0333333, 0.0, 0.0]), ([32, 0, 32, 32], false, [2.0666666, 0.0, 0.0]), ([64, 0, 32, 32], false, [2.1, 0.0, 0.0])]; alt=[([64, 0, 32, 32], false, [2.0333333, 0.0, 0.0]), ([64, 0, 32, 32], false, [2.0666666, 0.0, 0.0]), ([32, 0, 32, 32], false, [2.1, 0.0, 0.0])]"
+    },
+    {
+     "name": "character_wrong_air_run_negative_control",
+     "passed": true,
+     "detail": "intentional run-pose-on-jump mutation is rejected by the GPU pixel oracle: frame=([32, 0, 32, 32], false); points=[(16, 9), (19, 9), (16, 18), (3, 8), (28, 8)]; actual=[[255, 223, 160, 255], [22, 31, 55, 255], [255, 126, 72, 255], [39, 48, 56, 255], [39, 48, 56, 255]]; expected=[[255, 223, 160, 255]"
+    },
+    {
+     "name": "character_budget_32_pass_33_refused",
+     "passed": true,
+     "detail": "32-credit error=\"\"; 33-credit error=\"<memory:74856de83dff346acddeb82f282cffdf795a511255c1d334278411bd005cb97b>.at [output/app_update; SDK supplied no mapped line]: API version/error code=10 node=-1 argument=0 QueryBudget\""
+    }
+   ],
+   "sources": {
+    "atlas/README-node2d.md": "e47b046bd88e4622dee52d2d2a58e111bfcf845b18fda4b73f5cb895d8372f88",
+    "atlas/generated/main-alt/assets/95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1.png": "95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1",
+    "atlas/generated/main-alt/closure/atlas_sprite_alt.at": "5fb70af8eb616e8650cc0af1956013a4a8398f2207c4ff65a6bca52efd57f44e",
+    "atlas/generated/main-alt/closure/main-alt.at": "e4c350cbbd19a15f699b11889f32ffec684a0536c185526207c34897a957b686",
+    "atlas/generated/main-alt/closure/resources.at": "fcc4105cd90274fec3a6c25a488775765c00ab213f8c9d6816d035c8b7ef926d",
+    "atlas/generated/main-alt/identity.json": "5469e589bd558804e8a52e33355cd07ece29c2a82bc26b9692bc2a10ac4199d3",
+    "atlas/generated/main-alt/scene.agscene": "b18ee3b414dd6f097519763d056c94a97bd09e833bf8f903de9dbefb67afa4ec",
+    "atlas/generated/main-alt/world.at": "efb688c27464802fa1c8f7d0c3d9b8a6570e6478c7b1e1fdee35cf2ba62b18a3",
+    "atlas/generated/main/assets/95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1.png": "95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1",
+    "atlas/generated/main/closure/atlas_sprite.at": "8fce5ec1ec4ef495e1348bae302e9adbad1d01a335dc870dbc166c5657083c37",
+    "atlas/generated/main/closure/main.at": "80e8ab3518c2e4742242b9ffc54bf8d9c567fa800723e9d9393cb5cee60fff27",
+    "atlas/generated/main/closure/resources.at": "fcc4105cd90274fec3a6c25a488775765c00ab213f8c9d6816d035c8b7ef926d",
+    "atlas/generated/main/identity.json": "da010761c5bf685f2e8721a1649e255f5f9caf9bb23dedba883b09f10f41cad3",
+    "atlas/generated/main/scene.agscene": "838b31081ea50a3a92f0b09b3b5bbfebd8d7794af84109d40c866bbca3c6713c",
+    "atlas/generated/main/world.at": "7145d97868abea634e8d52f03285b671dba0b413582c1d6c614fd62e60ee9724",
+    "atlas/src/atlas_sprite.at": "8fce5ec1ec4ef495e1348bae302e9adbad1d01a335dc870dbc166c5657083c37",
+    "atlas/src/atlas_sprite_alt.at": "5fb70af8eb616e8650cc0af1956013a4a8398f2207c4ff65a6bca52efd57f44e",
+    "atlas/src/main-alt.at": "e4c350cbbd19a15f699b11889f32ffec684a0536c185526207c34897a957b686",
+    "atlas/src/main.at": "80e8ab3518c2e4742242b9ffc54bf8d9c567fa800723e9d9393cb5cee60fff27",
+    "atlas/src/resources.at": "fcc4105cd90274fec3a6c25a488775765c00ab213f8c9d6816d035c8b7ef926d",
+    "character/README-node2d.md": "9d2ea1541ac7299979cba75ef7f90fe28c035c1326bb83298ea814fe03b0a3ab",
+    "character/generated/main-alt/assets/8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df.png": "8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df",
+    "character/generated/main-alt/closure/main-alt.at": "c9e737abcbbb9275c05a76ba0c2eb0caf7c2eb9d97aeaf98ab4c496aa8650dbe",
+    "character/generated/main-alt/closure/player_alt.at": "76774d0e771d4a245e7c1f5d4402ce21575fd404b622aa9142863bda6db71cff",
+    "character/generated/main-alt/closure/resources.at": "41c6bc1c54c8392eb5dbe7226c3348499a964db2c45f3aabc7129aaaf969a856",
+    "character/generated/main-alt/identity.json": "55a49ba511f8e1288fe8e6e0f43b748f484a7f565839b1c786cb90f77a0fc995",
+    "character/generated/main-alt/scene.agscene": "0f4fad22806c6e2019e5b7c1e6d4897419c6f9fe9db8b798685d5d52213ba562",
+    "character/generated/main-alt/world.at": "da6c96b8f837ab66ea42bed80dab779a5ae7d0f2ecf0bed2c903bdbc8b2490e5",
+    "character/generated/main/assets/8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df.png": "8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df",
+    "character/generated/main/closure/main.at": "09bdca533e64f27ccdc63baab601d74f9a4d6fbdd214f83acfc2348aab96e166",
+    "character/generated/main/closure/player.at": "bb31707cbd3ab749d593a06b290917bab8ec4b30fd3a7ea458ff137dc87c3839",
+    "character/generated/main/closure/resources.at": "41c6bc1c54c8392eb5dbe7226c3348499a964db2c45f3aabc7129aaaf969a856",
+    "character/generated/main/identity.json": "e7c7541b1e7c264044fd308a7ad79659ce0e4fa2edccd3a66f1e288c52eb8b7b",
+    "character/generated/main/scene.agscene": "3c709b5a3cb9851e0c1c716327997519fd076024fb7ba5179f8fa1e27c8cff40",
+    "character/generated/main/world.at": "b9b0685674dc6c4c70340e4fba37972175580123b9103accafdd4c3f44f2ba34",
+    "character/src/main-alt.at": "c9e737abcbbb9275c05a76ba0c2eb0caf7c2eb9d97aeaf98ab4c496aa8650dbe",
+    "character/src/main.at": "09bdca533e64f27ccdc63baab601d74f9a4d6fbdd214f83acfc2348aab96e166",
+    "character/src/player.at": "bb31707cbd3ab749d593a06b290917bab8ec4b30fd3a7ea458ff137dc87c3839",
+    "character/src/player_alt.at": "76774d0e771d4a245e7c1f5d4402ce21575fd404b622aa9142863bda6db71cff",
+    "character/src/resources.at": "41c6bc1c54c8392eb5dbe7226c3348499a964db2c45f3aabc7129aaaf969a856",
+    "example.json": "2221ad49a29328e0d9faf959dc745c5c94116b9457562b1c2f04ca1b367076a4"
+   }
+  }
+ }
+}
