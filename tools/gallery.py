@@ -1415,6 +1415,19 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
                 entries.append((path, path.relative_to(root).as_posix()))
         if (tests_init / "test_node_authoring.py").is_file():
             entries.append((tests_init / "test_node_authoring.py", "tests/test_node_authoring.py"))
+        # PLAN-009: a package carrying the 021 queries-2d lock also carries the
+        # queries acceptance oracle, its unit tests and the verify tool, so the
+        # extracted package verifies standalone.
+        if "engine-locks/auto-ui-021.json" in plan008_locks:
+            qchecks = root / "checks" / "node2d_queries"
+            if qchecks.is_dir():
+                for path in iter_files(qchecks):
+                    entries.append((path, path.relative_to(root).as_posix()))
+            if (tests_init / "test_node_queries.py").is_file():
+                entries.append((tests_init / "test_node_queries.py", "tests/test_node_queries.py"))
+            if (root / "tools" / "verify_node2d_queries.py").is_file():
+                entries.append((root / "tools" / "verify_node2d_queries.py",
+                                "tools/verify_node2d_queries.py"))
     for path in iter_files(example_dir):
         entries.append((path, f"examples/{slug}/{path.relative_to(example_dir).as_posix()}"))
     for sha in sorted(assets):

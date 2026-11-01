@@ -27,6 +27,62 @@ SDK_PIN = "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467"
 GENERATOR_SHA256 = "e5f2ec421bb7d807ed16abbe818b3808cad4024c6e6ff97bfbf6de9043b7e3da"
 RUNNER_SHA256 = "ea2a6b42b78042904efd271d2d389886b4f6a1cb1199c15b7b9d56f19b488e97"
 SCENE_SCHEMA = "autographics.scene/6"
+# PLAN-009: g05/2d migrated to the delivered auto-ui/PLAN-021 queries-2d
+# authoring surface (its own source-build lock, receipt and three declared
+# public variants). Same strictness as the 019 entries; the legacy g05/3d
+# subentry keeps the root lock and its byte-preserved historical receipt.
+LOCK_021 = "engine-locks/auto-ui-021.json"
+ENGINE_COMMIT_021 = "1bec52f473d32d81e7a6a7c51c180bb9dc64d105"
+DELIVERY_COMMIT_021 = "1bec52f473d32d81e7a6a7c51c180bb9dc64d105"
+GENERATOR_SHA256_021 = "a6c104d706d2b4594d6b21318113a17ffd8e5f9ad6ab6ca58e7adee307df3acb"
+RUNNER_SHA256_021 = "fefbd349ece42d0210f4b7cebd64800abb49920940f0ede57f7bbecfc7f1c4ca"
+SCENE_SCHEMA_021 = "autographics.scene/6"
+EMBEDDED_API_021 = "autographics.objects2d/1"
+# The nine legacy verify_g05 obligation families (Q01..Q09) plus the added
+# Q10 real-behavior-difference and Q11 public variant routing, closed on the
+# new chain (PLAN-009 §5.3 frozen mapping; OS-probe phases are named pending
+# in the Q02 oracle details, never silently dropped).
+Q05 = [
+    "V01-identity-chain",
+    "V01-scene-fidelity",
+    "Q11-mode-routing",
+    "Q01-segment-start-green",
+    "Q01-boundary-t1",
+    "Q01-display-start",
+    "Q01-walk-green",
+    "Q01-vertical-input",
+    "Q01-gpu-display-classes",
+    "Q01-gpu-marker-position",
+    "Q02-render-settle-notick",
+    "Q02-single-step",
+    "Q02-pause-zero-advance",
+    "Q02-fresh-rounds",
+    "Q03-trace-checkpoints",
+    "Q04-export-reopen-green",
+    "Q05-zero-request",
+    "Q05-sweep-step",
+    "Q05-sweep-stop",
+    "Q05-no-penetration",
+    "Q05-away-full-travel",
+    "Q06-overlap-t0",
+    "Q06-overlap-oracle",
+    "Q06-overlap-blocks-travel",
+    "Q06-gpu-sweep-stop",
+    "Q06-gpu-classes",
+    "Q07-changed-green",
+    "Q08-changed-source-differs",
+    "Q08-same-scene",
+    "Q08-gpu-changed-differs",
+    "Q08-gpu-same-pose",
+    "Q09-stale-named-13",
+    "Q09-wrong-kind-named-13",
+    "Q09-33rd-charge-sticky-10",
+    "Q09-damaged-reject-restore",
+    "Q10-changed-behavior-differs",
+    "Q10-gpu-changed-marker-shift",
+    "BUDGET-segment-credits",
+    "BUDGET-host-cap",
+]
 VARIANTS_KEYS = {"engine_lock", "acceptance_receipt", "default", "choices"}
 
 B01 = [
@@ -160,6 +216,26 @@ REGISTRY: dict[str, dict] = {
                     "behavior": "2d/generated/main-alt/world.at"},
         },
         required_oracles=B08, projects=["2d"],
+    ),
+    "g05/2d": _e(
+        lock=LOCK_021,
+        engine_commit=ENGINE_COMMIT_021,
+        delivery_commit=DELIVERY_COMMIT_021,
+        generator_sha256=GENERATOR_SHA256_021,
+        runner_sha256=RUNNER_SHA256_021,
+        scene_schema=SCENE_SCHEMA_021,
+        embedded_api=EMBEDDED_API_021,
+        behavior={"script": "g05-2d/generated/segment/world.at", "api": "objects2d"},
+        default="segment",
+        choices={
+            "segment": {"scene": "g05-2d/generated/segment/scene.agscene",
+                        "behavior": "g05-2d/generated/segment/world.at"},
+            "sweep": {"scene": "g05-2d/generated/sweep/scene.agscene",
+                      "behavior": "g05-2d/generated/sweep/world.at"},
+            "segment-changed": {"scene": "g05-2d/generated/segment-changed/scene.agscene",
+                                "behavior": "g05-2d/generated/segment-changed/world.at"},
+        },
+        required_oracles=Q05, projects=["g05-2d"],
     ),
 }
 
@@ -296,7 +372,7 @@ def validate_lock(root: Path, subentry_id: str) -> dict:
             or generator.get("binary") != spec["generator"]["binary"]
             or runner.get("sha256") != spec["runner_sha256"]):
         raise NodeAuthoringError(
-            f"{subentry_id}: {lock_rel} does not match the verified PLAN-019 consumer identity")
+            f"{subentry_id}: {lock_rel} does not match the verified node-authoring consumer identity")
     return lock
 
 

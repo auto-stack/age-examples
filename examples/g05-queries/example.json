@@ -14,11 +14,30 @@
   {
    "id": "g05/2d",
    "project": "g05-2d",
-   "scene": "g05-2d/scene.agscene",
+   "scene": "g05-2d/generated/segment/scene.agscene",
    "status": "ready",
    "behavior": {
-    "script": "g05-2d/segment.at",
-    "api": "v3"
+    "script": "g05-2d/generated/segment/world.at",
+    "api": "objects2d"
+   },
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-021.json",
+    "acceptance_receipt": "acceptance-node2d.json",
+    "default": "segment",
+    "choices": {
+     "segment": {
+      "scene": "g05-2d/generated/segment/scene.agscene",
+      "behavior": "g05-2d/generated/segment/world.at"
+     },
+     "sweep": {
+      "scene": "g05-2d/generated/sweep/scene.agscene",
+      "behavior": "g05-2d/generated/sweep/world.at"
+     },
+     "segment-changed": {
+      "scene": "g05-2d/generated/segment-changed/scene.agscene",
+      "behavior": "g05-2d/generated/segment-changed/world.at"
+     }
+    }
    }
   },
   {
