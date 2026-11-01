@@ -178,6 +178,8 @@ work自查→同树独立上下文final review→merge冻结门，无指定模�
 
 2026-11-01 / stage: goal | plan_id: ag-examples/PLAN-010 | plan_revision: r1 | round: 2 | from: work | to: review | status: reviewed | outcome: pass | worktree: D:/autostack/.wt/ag-010/ag-examples | commit: 4f55618（评审后非语义修正；被审内容=af94d7c+该修正） | next: merge（T-08 冻结定向门→合master、T-09 SD/归档、T-10 清理）。评审小结：独立final RE-VERDICT pass、0 P1/P2、1 P3已closed；工作计数work↔review 0轮修复（<3帽）。
 
+2026-11-02 / stage: goal | plan_id: ag-examples/PLAN-010 | plan_revision: r1 | round: 3 | from: merge（续） | to: done | status: archived | outcome: pass（验证+路由轮，零阶段写入；本簿记一笔在主检出） | worktree: 无（四树已清） | commit: 交付8bfddca已在master（ff祖先实证） | next: done。完成审计（全部对盘实证，非凭收据）：①merge pass r1在案（§9两条merge收据）＋8bfddca为master唯一分支祖先（git merge-base --is-ancestor通过），ff线性史②canonical spec docs/specs/auto-graphics/gallery-node2d-sprites-and-frame-animation.md sha256实测3124342bd7e34f0a5d49a8b9a9658acd20b2673bff550cdeba6ca7128ccd2b5a==收据@8bfddca值③本文件archived/下status:archived（d4bbc70入库）＋README 010表行archived/r1 10/10④worktree list仅主检出、无codex/plan-010-dev分支、.wt/ag-010组目录与plan-artifacts/plan-010均不存在⑤主检出净（status空）。观察（不接管）：README第27行迁移路线叙述段（"010在途…9个为新作者形式"）系他会话4b9c708（011规划）所写、早于本计划交付，与表行不一致——非本计划收尾物，留011轮维护；本计划零代码WIP、无待决门。
+
 ## 10. 待澄清事项
 
 | ID | 事项 | owner/关闭动作 |
