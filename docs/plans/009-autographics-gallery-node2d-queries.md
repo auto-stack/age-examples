@@ -139,8 +139,8 @@ work自查→同树独立上下文final review→merge冻结门，本轮不创�
 |---|---|---|---|---|---|
 | T-01 | work | 后续启动、021实际交付 | 核固定consumer/SDK/旧3D供给与owner，建唯一ag-009树/冻结基线 | AC-01 | [x] |
 | T-02 | work | T-01 | 最多两接法segment/sweep/changed完整先证、冻结Q映射/CLI/计量/包 | AC-01..06 | [x] |
-| T-03 | work | T-02 go | 原2d三变体迁普通模块/Node局部状态/资源，生成物再生，V-02/03 | AC-02/03 | [ ] |
-| T-04 | work | T-03 | 固定021锁/显式三变体、strict registry/Ready/启动/包及旧3D保持 | AC-02/06 | [ ] |
+| T-03 | work | T-02 go | 原2d三变体迁普通模块/Node局部状态/资源，生成物再生，V-02/03 | AC-02/03 | [x] |
+| T-04 | work | T-03 | 固定021锁/显式三变体、strict registry/Ready/启动/包及旧3D保持 | AC-02/06 | [x] |
 | T-05 | work | T-04 | Q01..11真实Auto/独立数值/GPU、原预算/寿命/负控，V-02..04 | AC-03/04 | [x] |
 | T-06 | work | T-05 | 混合包A→B/保存重开/冷再生/修复/定向兼容、SD移交折Plan | AC-01..06 | [x] |
 | T-07 | review | T-06 | 同树独立final逐项复审，finding回work，pass标merge门pending | AC-07 | [ ] |
