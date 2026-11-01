@@ -983,15 +983,17 @@ class TriggerProfileRoutingTest(unittest.TestCase):
         with self.assertRaisesRegex(gallery.GalleryError, "source drift"):
             validate(root)
 
-    def test_real_repository_catalog_is_eleven_items_twenty_subentries(self):
+    def test_real_repository_catalog_is_twelve_items_twenty_two_subentries(self):
         real = Path(__file__).resolve().parents[1]
         catalog = gallery.load_catalog(real)
         self.assertEqual(len(catalog["logical_ids"]), 12)
-        self.assertEqual(len(catalog["subentries"]), 21)
+        # PLAN-006: audio migrates in place (no inventory double-count) and
+        # the new hud entry joins: 21 -> 22 subentries.
+        self.assertEqual(len(catalog["subentries"]), 22)
         self.assertEqual([r["id"] for r in catalog["logical_ids"]], [
             "g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g10", "g11", "g12"])
         self.assertEqual({s["id"] for s in catalog["subentries"]
-                          if s["id"].startswith("g12/")}, {"g12/audio"})
+                          if s["id"].startswith("g12/")}, {"g12/audio", "g12/hud"})
         self.assertEqual({s["id"] for s in catalog["subentries"]
                           if s["id"].startswith("g09/")}, {"g09/atlas", "g09/character"})
         self.assertEqual({s["id"] for s in catalog["subentries"]
@@ -1319,12 +1321,36 @@ class AudioProfileRoutingTest(unittest.TestCase):
             write_json(root / "previews" / "g12-services" / "acceptance.json", acceptance)
         return root, bank_sha
 
+    def validate_audio_scene(self, root, bank_sha, *, license_ok=True):
+        """PLAN-006 moved the g12 example onto the migrated node2d registry,
+        so the legacy scene/7 audio strictness is exercised one level below
+        the example: the same validate_scene branch (allow_audio=True) that
+        the historical form's validation path runs, called directly."""
+        example_dir = root / "examples" / "g12-services"
+        scene_path = example_dir / "audio" / "scene.agscene"
+        sub = {"id": "g12/audio", "project": "audio", "scene": "audio/scene.agscene",
+               "status": "blocked"}
+        lic_rel = f"licenses/{bank_sha}.LICENSE"
+        if license_ok:
+            sources = {lic_rel: gallery.sha256_file(root / lic_rel)}
+        else:
+            sources = {"licenses/placeholder.LICENSE": "0" * 64}
+        used: set[str] = set()
+        gallery.validate_scene(example_dir, sub, scene_path, root, allow_audio=True,
+                               license_sources=sources, used_license_sources=used)
+        return used
+
     def test_audio_profile_values_accepted(self):
         self.assertIn("audio2d", gallery.VALID_APIS)
+        self.assertIn("hud2d", gallery.VALID_APIS)
         self.assertIn("autographics.scene/7", gallery.VALID_SCENES)
+
+    def test_legacy_g12_shape_refused_by_migration(self):
+        # PLAN-006: the in-place migration is one-way; a legacy-shaped g12
+        # example (historical subentry set) is refused by name.
         root, _ = self.build_g12_tree()
-        examples = validate(root)
-        self.assertEqual([ex["id"] for ex in examples], ["g12"])
+        with self.assertRaisesRegex(gallery.GalleryError, "exactly the migrated g12/audio"):
+            validate(root)
 
     def test_scene7_without_cues_rejected(self):
         root, sha = self.build_g12_tree()
@@ -1333,7 +1359,7 @@ class AudioProfileRoutingTest(unittest.TestCase):
         (root / "examples" / "g12-services" / "audio" / "scene.agscene").write_text(
             json.dumps(scene), encoding="utf-8")
         with self.assertRaisesRegex(gallery.GalleryError, "explicit cues array"):
-            validate(root)
+            self.validate_audio_scene(root, sha)
 
     def test_cue_span_outside_frames_rejected(self):
         root, sha = self.build_g12_tree()
@@ -1342,32 +1368,32 @@ class AudioProfileRoutingTest(unittest.TestCase):
         (root / "examples" / "g12-services" / "audio" / "scene.agscene").write_text(
             json.dumps(scene), encoding="utf-8")
         with self.assertRaisesRegex(gallery.GalleryError, "span outside the declared frames"):
-            validate(root)
+            self.validate_audio_scene(root, sha)
 
     def test_wav_header_rate_drift_rejected(self):
-        root, _ = self.build_g12_tree(frames=4)
+        root, sha = self.build_g12_tree(frames=4)
         scene_path = root / "examples" / "g12-services" / "audio" / "scene.agscene"
         scene = json.loads(scene_path.read_text(encoding="utf-8"))
         scene["assets"][0]["audio"]["rate"] = 48000
         scene_path.write_text(json.dumps(scene), encoding="utf-8")
         with self.assertRaisesRegex(gallery.GalleryError, "rate/channels drift"):
-            validate(root)
+            self.validate_audio_scene(root, sha)
 
     def test_wav_frames_drift_rejected(self):
-        root, _ = self.build_g12_tree(frames=4)
+        root, sha = self.build_g12_tree(frames=4)
         scene_path = root / "examples" / "g12-services" / "audio" / "scene.agscene"
         scene = json.loads(scene_path.read_text(encoding="utf-8"))
         scene["assets"][0]["audio"]["frames"] = 5
         scene_path.write_text(json.dumps(scene), encoding="utf-8")
         with self.assertRaisesRegex(gallery.GalleryError, "frames 4 != declared 5"):
-            validate(root)
+            self.validate_audio_scene(root, sha)
 
     def test_ogg_masquerade_rejected(self):
         # a declared .ogg whose bytes are a PCM16 RIFF is refused on container
         # identity before anything downstream trusts it
-        root, _ = self.build_g12_tree(declared_format="ogg")
+        root, sha = self.build_g12_tree(declared_format="ogg")
         with self.assertRaisesRegex(gallery.GalleryError, "is not an Ogg container"):
-            validate(root)
+            self.validate_audio_scene(root, sha)
 
     def test_bank_hash_drift_rejected(self):
         blob = wav_fixture(4)
@@ -1377,21 +1403,34 @@ class AudioProfileRoutingTest(unittest.TestCase):
         (root / "examples" / "g12-services" / "audio" / "assets" / (sha + ".wav")).write_bytes(
             bytes(blob2))
         with self.assertRaisesRegex(gallery.GalleryError, "audio asset hash mismatch"):
-            validate(root)
+            self.validate_audio_scene(root, sha)
+
+    def test_scene_license_binding_required(self):
+        root, sha = self.build_g12_tree()
+        with self.assertRaisesRegex(gallery.GalleryError, "license missing"):
+            self.validate_audio_scene(root, sha, license_ok=False)
+
+    def test_scene_license_ledger_consumed(self):
+        root, sha = self.build_g12_tree()
+        used = self.validate_audio_scene(root, sha)
+        self.assertEqual(used, {f"licenses/{sha}.LICENSE"})
 
     def test_license_missing_rejected(self):
+        # the example-level license_sources binding stays enforced (the bank
+        # license is still consumed by the migrated node projects)
         root, _ = self.build_g12_tree(license_sources=False)
         with self.assertRaisesRegex(gallery.GalleryError, "license missing"):
             validate(root)
 
-    def test_hud_pending_wording_required(self):
+    def test_g12_subentries_require_the_node2d_migration(self):
         root, _ = self.build_g12_tree()
         ex_path = root / "examples" / "g12-services" / "example.json"
         ex = json.loads(ex_path.read_text(encoding="utf-8"))
-        ex["subentries"][0]["notes"] = "audio ready"
-        ex["title"] = "G12a fixture"
+        ex["subentries"].append({"id": "g12/hud", "project": "hud",
+                                 "scene": "hud/scene.agscene", "status": "blocked",
+                                 "notes": "fixture"})
         ex_path.write_text(json.dumps(ex), encoding="utf-8")
-        with self.assertRaisesRegex(gallery.GalleryError, "HUD is pending"):
+        with self.assertRaisesRegex(gallery.GalleryError, "node2d variants migration"):
             validate(root)
 
     def test_second_subentry_rejected(self):
@@ -1401,17 +1440,11 @@ class AudioProfileRoutingTest(unittest.TestCase):
         ex["subentries"].append({"id": "g12/hud", "project": "hud",
                                  "scene": "hud/scene.agscene", "status": "blocked",
                                  "notes": "fake"})
+        ex["subentries"].append({"id": "g12/extra", "project": "x",
+                                 "scene": "x/scene.agscene", "status": "blocked",
+                                 "notes": "fake"})
         ex_path.write_text(json.dumps(ex), encoding="utf-8")
-        with self.assertRaisesRegex(gallery.GalleryError, "exactly the g12/audio"):
-            validate(root)
-
-    def test_wrong_api_rejected(self):
-        root, _ = self.build_g12_tree()
-        ex_path = root / "examples" / "g12-services" / "example.json"
-        ex = json.loads(ex_path.read_text(encoding="utf-8"))
-        ex["subentries"][0]["behavior"]["api"] = "sprites2d"
-        ex_path.write_text(json.dumps(ex), encoding="utf-8")
-        with self.assertRaisesRegex(gallery.GalleryError, "must select audio2d"):
+        with self.assertRaisesRegex(gallery.GalleryError, "exactly the migrated g12/audio"):
             validate(root)
 
     def test_lock_identity_drift_rejected(self):
@@ -1420,18 +1453,16 @@ class AudioProfileRoutingTest(unittest.TestCase):
                                     "does not match the verified PLAN-012 consumer"):
             validate(root)
 
-    def test_ready_requires_the_full_oracle_set(self):
-        sha = hashlib.sha256(wav_fixture(4)).hexdigest()
-        lic_sha = hashlib.sha256(b"fixture CC0").hexdigest()
-        acc = acceptance_data("g12/audio", runner=G12_RUNNER,
-                              sources={"audio/scene.agscene": sha,
-                                       "audio/main.at": "f" * 64,
-                                       "audio/main-alt.at": "e" * 64},
-                              oracles=[{"name": "smoke", "passed": True}])
-        acc["license_sources"] = {"licenses/" + sha + ".LICENSE": lic_sha}
-        root, _ = self.build_g12_tree(acceptance=acc)
-        with self.assertRaisesRegex(gallery.GalleryError, "missing required oracle"):
-            validate(root)
+    def test_migrated_required_oracle_names_preserved(self):
+        # the eight legacy oracle names are preserved verbatim on the new
+        # chain (Plan 006 §5.3): they are the migrated g12/audio receipt
+        # contract; the hud entry pins the H01..H12 obligation ids.
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+        import gallery_g12b
+        self.assertEqual(gallery.G12_REQUIRED_ORACLES["g12/audio"],
+                         set(gallery_g12b.AUDIO_REQUIRED_ORACLES))
+        self.assertEqual(gallery_g12b.HUD_REQUIRED_ORACLES,
+                         {f"H{i:02d}" for i in range(1, 13)})
 
 
 

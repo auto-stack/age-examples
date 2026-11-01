@@ -5,4 +5,9 @@ out/
 previews/_work/
 # PLAN-007: launch-time materialization of the generated world bytes next to
 # a scene/6 project (scripts/<world-sha>.at); never committed content.
-examples/**/generated/**/scripts/
+examples/**/generated*/**/scripts/
+# PLAN-006: launch-time materialization of the closure assets next to a
+# generated scene/8 project (assets/<sha256>.<ext>, the loader's canonical
+# blob names); never committed content - the committed assets live at the
+# project root and in each product's closure/assets.
+examples/**/generated*/**/assets/

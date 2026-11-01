@@ -49,7 +49,7 @@ are never emitted by this tool.
 - g04 entries are editor tutorials (capability class E): they demonstrate
   editing tools and are not public Auto script APIs.
 - G09 is delivered as two original `sprites2d` projects (atlas sampling and
-  character frame animation) on the fixed auto-ui/PLAN-004 engine lock. G10 textures/UV and node animation/facing use the fixed auto-ui/PLAN-006 lock. G12 remains pending. G11 consumes the fixed auto-ui/PLAN-002 delivery
-  (`triggers2d`/`triggers3d`); the first twelve gallery items are not complete.
+  character frame animation) on the fixed auto-ui/PLAN-004 engine lock. G10 textures/UV and node animation/facing use the fixed auto-ui/PLAN-006 lock. G11 consumes the fixed auto-ui/PLAN-002 delivery
+  (`triggers2d`/`triggers3d`). G12 audio migrates in place to the delivered auto-ui/PLAN-023 components-2d-game chain and the new G12b HUD entry joins it (ag-examples PLAN-006; acceptance receipts pending T-05, the subentries carry `blocked` status until then) - the historical scene/7 audio entry, its 012 lock and its 005 receipt stay byte-frozen as history.
 - Not included by design: new engine APIs, real games, browser/online engine,
   remote publishing, asset store/download/package manager.

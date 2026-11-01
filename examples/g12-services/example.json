@@ -1,7 +1,7 @@
 {
  "id": "g12",
  "slug": "g12-services",
- "title": "G12a real actions and one-shot audio (PLAN-012 consumer); G12b HUD pending",
+ "title": "G12 real actions, one-shot audio and HUD (auto-ui PLAN-023 consumer; PLAN-006)",
  "category": "public-auto",
  "capabilities": ["C12"],
  "engine": {
@@ -14,12 +14,38 @@
  "subentries": [
   {
    "id": "g12/audio",
-   "project": "audio",
-   "scene": "audio/scene.agscene",
-   "status": "ready",
-   "behavior": {"script": "audio/main.at", "api": "audio2d"},
-   "notes": "audio ready on the frozen auto-ui PLAN-012 delivery; G12b HUD is a separate pending plan (ag-examples PLAN-006) and no HUD entry is declared here"
+   "project": "audio-node",
+   "scene": "audio-node/generated/main/scene.agscene",
+   "status": "blocked",
+   "behavior": {"script": "audio-node/generated/main/world.at", "api": "hud2d"},
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-023.json",
+    "acceptance_receipt": "acceptance-node2d.json",
+    "default": "main",
+    "choices": {
+     "main": {"scene": "audio-node/generated/main/scene.agscene", "behavior": "audio-node/generated/main/world.at"},
+     "main-alt": {"scene": "audio-node/generated/main-alt/scene.agscene", "behavior": "audio-node/generated/main-alt/world.at"}
+    }
+   },
+   "notes": "audio migrated in place (PLAN-006 T-03/T-04) to the components-2d-game chain: original walk/jump/two-coin semantics with the eight A-oracles re-closing on the new products; acceptance receipt lands with T-05. The historical scene/7 form (audio/ project, 012 lock, 005 receipt) stays byte-frozen as history and is never double-counted"
+  },
+  {
+   "id": "g12/hud",
+   "project": "hud",
+   "scene": "hud/generated/scene.agscene",
+   "status": "blocked",
+   "behavior": {"script": "hud/generated/world.at", "api": "hud2d"},
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-023.json",
+    "acceptance_receipt": "acceptance-node2d-hud.json",
+    "default": "main",
+    "choices": {
+     "main": {"scene": "hud/generated/scene.agscene", "behavior": "hud/generated/world.at"},
+     "alt": {"scene": "hud/generated-alt/scene.agscene", "behavior": "hud/generated-alt/world.at"}
+    }
+   },
+   "notes": "new G12b HUD entry (PLAN-006): three different-id coins first-valid-collected with real despawn, hazard/void Failed, corridor-gated goal Won at the full set, fresh-Enter restart; H01..H12 acceptance receipt lands with T-05; alt moves the hazard in front of the first coin so the same input policy yields different real outcomes (H05)"
   }
  ],
- "source_of_truth": "docs/plans/attachments/005/work/gallery-g12a-contract.md"
+ "source_of_truth": "docs/plans/006-autographics-gallery-event-hud.md"
 }

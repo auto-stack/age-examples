@@ -1,6 +1,6 @@
 {
  "schema": "ag-examples.catalog/1",
- "title": "AutoGraphics Gallery — 12 items/21 entries; G12 audio ready, HUD pending",
+ "title": "AutoGraphics Gallery \u2014 12 items/21 entries; G12 audio ready, HUD pending",
  "engine_lock": "engine-lock.json",
  "categories": {
   "public-auto": "Public Auto/scene capability demos",
@@ -98,7 +98,7 @@
   {
    "id": "g12",
    "slug": "g12-services",
-   "title": "G12a real actions and one-shot audio (audio ready; G12b HUD pending)",
+   "title": "G12 real actions, one-shot audio and HUD (2d on the PLAN-023 node2d chain; PLAN-006)",
    "capabilities": [
     "C12"
    ]
@@ -207,6 +207,11 @@
   },
   {
    "id": "g12/audio",
+   "category": "public-auto",
+   "dimension": "2d"
+  },
+  {
+   "id": "g12/hud",
    "category": "public-auto",
    "dimension": "2d"
   }

@@ -32,6 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gallery_node_authoring as node_authoring  # PLAN-008: generalized node2d routing
+import gallery_g12b as g12b  # PLAN-006: g12/audio migration + g12/hud (components-2d-game)
 
 ENGINE_LOCK = "engine-lock.json"
 ROOT_LOCK = "engine-lock.json"  # the legacy global lock (g01..g06 keep pointing here)
@@ -39,7 +40,7 @@ CATALOG = "catalog/index.json"
 VALID_SCENES = {"autographics.scene/2", "autographics.scene/3", "autographics.scene/4",
                 "autographics.scene/5", "autographics.scene/7"}
 VALID_APIS = {"v1", "v2", "v3", "v4", "v5", "character", "character3d", "camera2d", "camera3d",
-              "triggers2d", "triggers3d", "sprites2d", "audio2d"}
+              "triggers2d", "triggers3d", "sprites2d", "audio2d", "hud2d"}
 VALID_STATUS = {"ready", "blocked", "research"}
 EXAMPLE_KEYS = {"id", "slug", "title", "category", "capabilities", "engine", "subentries", "source_of_truth"}
 SUBENTRY_KEYS = {"id", "project", "scene", "status", "behavior", "launch", "notes", "variants"}
@@ -676,8 +677,14 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
         raise GalleryError(f"{name}: subentries must be a non-empty list")
     if is_g09 and len(ex["subentries"]) != 2:
         raise GalleryError("g09: both required subentries must be declared")
-    if is_g12 and len(ex["subentries"]) != 1:
-        raise GalleryError("g12: exactly the g12/audio subentry must be declared (no HUD placeholder)")
+    if is_g12:
+        # PLAN-006: g12/audio migrates in place to its node2d (scene/8) form
+        # and g12/hud joins as the new entry: exactly two subentries, both
+        # declaring their own 023 lock (the 12-item / 22-entry inventory; the
+        # historical g12/audio files, 012 lock and 005 receipt stay byte-frozen
+        # as history and are never double-counted as a separate entry).
+        if {s["id"] for s in ex["subentries"]} != {"g12/audio", "g12/hud"}:
+            raise GalleryError("g12: exactly the migrated g12/audio + new g12/hud subentries must be declared")
     catalog_subs = {row["id"] for row in catalog["subentries"] if row["id"].startswith(ex["id"] + "/")}
     seen = set()
     for sub in ex["subentries"]:
@@ -716,22 +723,11 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
                 raise GalleryError(f"{sub['id']}: alt Auto script missing or not regular")
             if scene.resolve().parent != project_root:
                 raise GalleryError(f"{sub['id']}: scene must be at the project root")
-        if is_g12:
-            if sub["id"] != "g12/audio" or (sub["project"], sub["scene"]) != ("audio", "audio/scene.agscene"):
-                raise GalleryError(f"g12: subentry declaration drifted for {sub['id']}")
-            if sub.get("behavior") != {"script": "audio/main.at", "api": "audio2d"}:
-                raise GalleryError(f"{sub['id']}: public behavior must select audio2d")
-            project_root = project.resolve()
-            if not is_regular_beneath(project / "main-alt.at", example_dir):
-                raise GalleryError(f"{sub['id']}: alt Auto script missing or not regular")
-            if scene.resolve().parent != project_root:
-                raise GalleryError(f"{sub['id']}: scene must be at the project root")
-            for doc in (project / "README.md", example_dir / "example.json"):
-                if not is_regular_beneath(doc, example_dir):
-                    raise GalleryError(f"{sub['id']}: {doc.name} missing or not regular")
-            combined = (ex.get("title", "") + " " + str(sub.get("notes", ""))).lower()
-            if "hud" not in combined or "pending" not in combined:
-                raise GalleryError(f"{sub['id']}: title/notes must state that G12b HUD is pending")
+        if is_g12 and not sub_variants(sub):
+            # PLAN-006: every g12 subentry carries its node2d migration; the
+            # legacy scene/7 declaration retired with the in-place migration.
+            raise GalleryError(
+                f"{sub['id']}: g12 subentries must declare their node2d variants migration")
         if sub_variants(sub):
             if is_g11 and sub["id"] == "g11/2d":
                 if sub["project"] != "2d" or sub["scene"] != "2d/generated/main/scene.agscene" \
@@ -740,6 +736,11 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
                 choices = validate_node2d_variants(example_dir, sub)
                 for cname, choice in sorted(choices.items()):
                     validate_node2d_choice(example_dir, sub, cname, choice)
+            elif g12b.is_registered(sub["id"]):
+                # PLAN-006: the g12b components-2d-game contract (same
+                # strictness as the g11/008 shape, per-entry byte-pinned
+                # registry incl. the scene/8 media + cue-table pins).
+                used_license_sources |= g12b.validate_sub(example_dir, root, sub)
             elif node_authoring.is_registered(sub["id"]):
                 # PLAN-008: the generalized node-authoring contract (same
                 # strictness as the g11 shape, per-entry byte-pinned registry).
@@ -1111,9 +1112,14 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
                     raise GalleryError(f"{ex['slug']}: {sid} acceptance source drift: {rel} "
                                        f"(source changed since the run — re-verify before Ready)")
     if strict:
-        # Historical node2d records stay in the legacy receipt untouched
-        # (PLAN-007 byte preservation); anything else stale is rejected.
-        node2d_ids = {s["id"] for s in node2d}
+        # Historical records stay in the legacy receipt untouched (PLAN-007
+        # byte preservation); anything else stale is rejected. A subentry that
+        # has DECLARED its node2d migration (variants) justifies its
+        # historical legacy record as history even before its own receipt is
+        # Ready (PLAN-006 in-place migration): the record stays byte-frozen
+        # and is never counted as new green.
+        node2d_ids = {s["id"] for s in node2d} \
+            | {s["id"] for s in ex["subentries"] if sub_variants(s)}
         stale = sorted(set(records) - set(ready) - node2d_ids)
         if stale:
             raise GalleryError(f"{ex['slug']}: acceptance records without ready subentries: {stale}")
@@ -1123,7 +1129,9 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
     for sub in node2d:
         sid = sub["id"]
         variants = sub_variants(sub)
-        registered = node_authoring.is_registered(sid)
+        registered_008 = node_authoring.is_registered(sid)
+        registered_g12b = g12b.is_registered(sid)
+        registered = registered_008 or registered_g12b
         sub_lock = lock_for_subentry(root, ex, sub)
         npath = root / "previews" / ex["slug"] / variants["acceptance_receipt"]
         if not is_regular(npath):
@@ -1148,7 +1156,9 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
             raise GalleryError(f"{ex['slug']}: {sid} node2d oracle names must be non-empty strings")
         if len(names) != len(set(names)):
             raise GalleryError(f"{ex['slug']}: {sid} duplicate node2d oracle names")
-        if registered:
+        if registered_g12b:
+            g12b.check_receipt_record(sid, rec, nacc.get("engine_runner_sha256"), npinned)
+        elif registered_008:
             node_authoring.check_receipt_record(sid, rec, nacc.get("engine_runner_sha256"), npinned)
         else:
             missing = G11_NODE2D_REQUIRED_ORACLES.get(sid, set()) - set(names)
@@ -1165,8 +1175,12 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
         sources = rec.get("sources")
         if example_dir is None:
             example_dir = root / "examples" / ex["slug"]
-        expected = node_authoring.declared_sources(example_dir, ex) if registered \
-            else node2d_declared_sources(example_dir, ex)
+        if registered_g12b:
+            expected = g12b.declared_sources(example_dir, ex)
+        elif registered_008:
+            expected = node_authoring.declared_sources(example_dir, ex)
+        else:
+            expected = node2d_declared_sources(example_dir, ex)
         if not isinstance(sources, dict) or set(sources) != expected:
             raise GalleryError(f"{ex['slug']}: {sid} node2d source set incomplete or unexpected; "
                                f"missing={sorted(expected - set(sources or {}))}, "
@@ -1279,6 +1293,28 @@ def cmd_launch(root: Path, args: argparse.Namespace) -> int:
             if not target.is_file() or sha256_file(target) != sha:
                 scripts.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(behavior["script_resolved"], target)
+        # PLAN-006: scene/8 products also declare bank/font assets; the loader
+        # resolves them at <scene dir>/assets/<sha256>.<ext>. Stage the frozen
+        # closure asset copies under the loader's canonical blob names - a
+        # launch-time copy (gitignored), never committed content.
+        if doc.get("assets"):
+            closure_assets = scene.parent / "closure" / "assets"
+            if not closure_assets.is_dir():
+                raise GalleryError(
+                    f"{sub['id']}: generated scene declares assets but its closure/assets "
+                    f"copy is missing: {closure_assets}")
+            assets_dir = scene.parent / "assets"
+            assets_dir.mkdir(parents=True, exist_ok=True)
+            for a in doc["assets"]:
+                blob = f"{a.get('sha256', '')}.{a.get('format', '')}"
+                target = assets_dir / blob
+                if target.is_file() and sha256_file(target) == a.get("sha256"):
+                    continue
+                src = closure_assets / a.get("name", blob)
+                if not is_regular(src) or sha256_file(src) != a.get("sha256"):
+                    raise GalleryError(
+                        f"{sub['id']}: closure asset copy missing or drifted: {src.name}")
+                shutil.copyfile(src, target)
     report = Path(args.report).resolve() if args.report else None
     argv = build_launch_argv(engine, scene.resolve(), behavior, args.frames, report)
     print("launch:", " ".join(argv))
@@ -1426,10 +1462,39 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
                     entries.append((path, path.relative_to(root).as_posix()))
             if (tests_init / "test_node_queries.py").is_file():
                 entries.append((tests_init / "test_node_queries.py", "tests/test_node_queries.py"))
+    plan023_locks = sorted({s["variants"]["engine_lock"] for s in ex["subentries"]
+                            if s.get("variants") and g12b.is_registered(s["id"])})
+    if plan023_locks:
+        # PLAN-006: the g12b package carries the 023 lock, its live per-entry
+        # node2d receipts, the acceptance check source and the g12b unit
+        # tests, so the extracted package verifies standalone.
+        for rel in plan023_locks:
+            entries.append((root / rel, rel))
+        for s in ex["subentries"]:
+            if s.get("variants") and g12b.is_registered(s["id"]):
+                rel = f"previews/{slug}/{s['variants']['acceptance_receipt']}"
+                if (root / rel).is_file():
+                    entries.append((root / rel, rel))
+        checks_base = root / "checks" / "g12b"
+        if checks_base.is_dir():
+            for path in iter_files(checks_base):
+                entries.append((path, path.relative_to(root).as_posix()))
+        if (tests_init / "test_g12_node_authoring.py").is_file():
+            entries.append((tests_init / "test_g12_node_authoring.py", "tests/test_g12_node_authoring.py"))
     for path in iter_files(example_dir):
         entries.append((path, f"examples/{slug}/{path.relative_to(example_dir).as_posix()}"))
     for sha in sorted(assets):
-        entries.append((root / "licenses" / f"{sha}.LICENSE", f"licenses/{sha}.LICENSE"))
+        lic = root / "licenses" / f"{sha}.LICENSE"
+        if lic.is_file():
+            entries.append((lic, f"licenses/{sha}.LICENSE"))
+        elif sha == g12b.FONT:
+            # PLAN-006: the HUD font's OFL/RFN license rides inside the g12b
+            # projects themselves (embedded in every scene/8 and copied to
+            # each project's assets/license.txt - gallery validation pins
+            # those bytes), so no root licenses/ file exists or is needed.
+            continue
+        else:
+            raise GalleryError(f"package: license missing for asset {sha}")
     if ex["id"] in ("g10", "g12"):
         for rel in ex["license_sources"]:
             if rel not in {arc for _, arc in entries}:

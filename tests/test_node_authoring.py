@@ -402,7 +402,9 @@ class GalleryIntegrationTest(unittest.TestCase):
         catalog = gallery.load_catalog(root)
         examples = gallery.load_examples(root, catalog)
         self.assertEqual(len(catalog["logical_ids"]), 12)
-        self.assertEqual(sum(len(ex["subentries"]) for ex in examples), 21)
+        # PLAN-006: the g12 migration adds exactly the hud entry (audio
+        # migrates in place): 21 -> 22 subentries.
+        self.assertEqual(sum(len(ex["subentries"]) for ex in examples), 22)
 
 
 if __name__ == "__main__":
