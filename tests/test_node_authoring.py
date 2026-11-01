@@ -391,8 +391,11 @@ class GalleryIntegrationTest(unittest.TestCase):
     def test_gallery_routes_registered_subentries(self):
         self.assertTrue(node_authoring.is_registered("g01/main"))
         self.assertTrue(node_authoring.is_registered("g06/layout-b"))
+        # PLAN-011: the two 3D entries joined the registry on the 027 lock.
+        self.assertTrue(node_authoring.is_registered("g02/main"))
+        self.assertTrue(node_authoring.is_registered("g03/3d"))
         self.assertFalse(node_authoring.is_registered("g11/2d"))
-        self.assertFalse(node_authoring.is_registered("g02/main"))
+        self.assertFalse(node_authoring.is_registered("g04/main"))
 
     def test_gallery_loads_real_tree_with_receipts(self):
         # The structural load of the REAL tree (with the shipped receipts)

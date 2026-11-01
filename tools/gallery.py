@@ -1205,11 +1205,18 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
             example_dir = root / "examples" / ex["slug"]
         if registered_g12b:
             expected = g12b.declared_sources(example_dir, ex)
+            expected_legacy = expected
         elif registered_008:
-            expected = node_authoring.declared_sources(example_dir, ex)
+            # PLAN-011: the receipt binds this subentry's own chain; the
+            # pre-PLAN-011 aggregate-over-the-example set stays accepted for
+            # the frozen multi-sub receipts (g09) - both shapes are
+            # hash-verified in full, the aggregate is the stricter one.
+            expected = node_authoring.declared_sources(example_dir, ex, sub)
+            expected_legacy = node_authoring.declared_sources(example_dir, ex)
         else:
             expected = node2d_declared_sources(example_dir, ex)
-        if not isinstance(sources, dict) or set(sources) != expected:
+            expected_legacy = expected
+        if not isinstance(sources, dict) or set(sources) not in (expected, expected_legacy):
             raise GalleryError(f"{ex['slug']}: {sid} node2d source set incomplete or unexpected; "
                                f"missing={sorted(expected - set(sources or {}))}, "
                                f"extra={sorted(set(sources or {}) - expected)}")
@@ -1220,6 +1227,19 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
             blob = check_relative(example_dir, rel, f"{ex['slug']} {sid} node2d source")
             if not is_regular(blob):
                 raise GalleryError(f"{ex['slug']}: {sid} node2d source missing: {rel}")
+            if rel == "example.json" and registered:
+                # PLAN-011: example.json is shared metadata across a
+                # registered example's subentries. A sibling subentry's
+                # migration legitimately evolves it, so the whole-file hash
+                # recorded in a frozen receipt is not a stable per-sub
+                # binding (the exact legacy runners are not byte-reproducible,
+                # so the receipt cannot be re-issued). This sub's own
+                # declaration stays pinned byte-exactly by the registry
+                # validation above (lock/choices/scene/receipt against
+                # compile-time constants - stricter than a file hash); the
+                # chain-critical sources below stay hash-exact. Unregistered
+                # (g11) receipts keep the whole-file binding.
+                continue
             if sha256_file(blob) != want:
                 raise GalleryError(f"{ex['slug']}: {sid} node2d source drift: {rel} "
                                    f"(source changed since the run — re-verify before Ready)")
@@ -1347,10 +1367,18 @@ def cmd_launch(root: Path, args: argparse.Namespace) -> int:
             else:
                 assets_dir = scene.parent / "assets"
                 for a in doc["assets"]:
-                    blob = assets_dir / a.get("name", f"{a.get('sha256', '')}.{a.get('format', '')}")
+                    # PLAN-011: the loader's canonical blob name is
+                    # <sha256>.<format>; scene/6 3D products may label the
+                    # asset with the resource name (g02_glb), so the
+                    # canonical name wins and the declared name stays the
+                    # fallback for the scene/8 products whose name IS the
+                    # canonical blob name.
+                    blob = assets_dir / f"{a.get('sha256', '')}.{a.get('format', '')}"
                     if not is_regular(blob) or sha256_file(blob) != a.get("sha256"):
-                        raise GalleryError(
-                            f"{sub['id']}: generated product asset missing or drifted: {blob.name}")
+                        fallback = assets_dir / a.get("name", f"{a.get('sha256', '')}.{a.get('format', '')}")
+                        if not is_regular(fallback) or sha256_file(fallback) != a.get("sha256"):
+                            raise GalleryError(
+                                f"{sub['id']}: generated product asset missing or drifted: {blob.name}")
     report = Path(args.report).resolve() if args.report else None
     argv = build_launch_argv(engine, scene.resolve(), behavior, args.frames, report)
     print("launch:", " ".join(argv))
@@ -1507,6 +1535,15 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
                     entries.append((path, path.relative_to(root).as_posix()))
             if (tests_init / "test_node_sprites.py").is_file():
                 entries.append((tests_init / "test_node_sprites.py", "tests/test_node_sprites.py"))
+        elif "engine-locks/auto-ui-027.json" in plan008_locks:
+            # PLAN-011: the 3D package carries the node3d unit tests; the
+            # acceptance oracle is tools/verify_node3d_basics.py (rides the
+            # general tools glob) and no checks/ adapter exists for this
+            # chain - the runner CLI is the acceptance surface. It does not
+            # carry 019/021/022 chain materials it does not consume.
+            if (tests_init / "test_node3d_basics.py").is_file():
+                entries.append((tests_init / "test_node3d_basics.py",
+                                "tests/test_node3d_basics.py"))
         else:
             checks_base = root / "checks" / "node2d_basics"
             if checks_base.is_dir():

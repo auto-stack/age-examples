@@ -36,9 +36,25 @@
   {
    "id": "g03/3d",
    "project": "g03-3d",
-   "scene": "g03-3d/scene.agscene",
-   "status": "ready"
+   "scene": "g03-3d/generated/main/scene.agscene",
+   "status": "ready",
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-027.json",
+    "acceptance_receipt": "acceptance-node3d.json",
+    "default": "main",
+    "choices": {
+     "main": {
+      "scene": "g03-3d/generated/main/scene.agscene"
+     },
+     "v-parent": {
+      "scene": "g03-3d/generated/v-parent/scene.agscene"
+     },
+     "v-hidden": {
+      "scene": "g03-3d/generated/v-hidden/scene.agscene"
+     }
+    }
+   }
   }
  ],
- "source_of_truth": "PLAN-008: g03/2d on the delivered auto-ui/PLAN-019 node2d source-build chain (scene-2d, behavior=null); g03/3d keeps the legacy PLAN-877 chain unchanged. Historical g03-2d scene JSON stays byte-preserved as history."
+ "source_of_truth": "PLAN-008/PLAN-011: g03/2d on the delivered auto-ui/PLAN-019 node2d source-build chain (scene-2d, behavior=null, fixed 019 lock unchanged); g03/3d on the delivered auto-ui/PLAN-027 components-3d-runtime source-build chain (scene-3d, behavior=null, player3d/mob3d named built-in visuals). Authored modules live at g03-3d/src/ with generated products under g03-3d/generated/. Historical scene JSON stays byte-preserved as history."
 }

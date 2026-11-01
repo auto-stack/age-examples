@@ -1,0 +1,104 @@
+{
+ "engine_runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95",
+ "generator_sha256": "9de516dcc288f9aa98ae746890a9635dd25f71775a82c8d71b8a1654dde99431",
+ "schema": "ag-examples.acceptance/1",
+ "subentries": {
+  "g03/3d": {
+   "oracles": [
+    {
+     "name": "O06-g03-deep-world-chain-sum",
+     "passed": true,
+     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95",
+     "world": [
+      1.7999999523162842,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "name": "O07-g03-parent-move-moves-descendant",
+     "passed": true,
+     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+    },
+    {
+     "name": "O08-g03-ancestor-hidden",
+     "passed": true,
+     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+    },
+    {
+     "name": "O09-g03-base-and-hidden-runs-pass",
+     "passed": true,
+     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+    },
+    {
+     "capture_hidden_sha256": "a534281a869b76aecd3c6120eee130891c3f658a82b7e16bf177a79bb9fe9f3c",
+     "capture_sha256": "c40572b7e74fb2aa79354c14f3eb3c816050df70718dd2a7c48d1d66ce664661",
+     "name": "O10-g03-hidden-capture-differs",
+     "passed": true,
+     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+    },
+    {
+     "name": "O11-g03-document-unchanged-stop-restore",
+     "passed": true,
+     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+    },
+    {
+     "name": "neg_lifecycle-drift-refused",
+     "passed": true,
+     "rounds": 20,
+     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+    },
+    {
+     "capture_sha256": "8ad74300adc68739aefe12aa58e9599f53c370646efd941a6260d7ed96dc89cd",
+     "name": "neg_cylinder-substitution-refused",
+     "passed": true,
+     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+    },
+    {
+     "name": "neg_stale-capture-sensitivity",
+     "passed": true,
+     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+    },
+    {
+     "name": "neg_cold-regen-main-byte-identity",
+     "passed": true,
+     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+    },
+    {
+     "name": "neg_cold-regen-v-hidden-byte-identity",
+     "passed": true,
+     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+    },
+    {
+     "name": "neg_cold-regen-v-parent-byte-identity",
+     "passed": true,
+     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+    }
+   ],
+   "passed": true,
+   "sources": {
+    "example.json": "c21bfd375daf054a1695c84c96ca13cb927c520b19e03a6c99cd06d25d6cf2af",
+    "g03-3d/README-node3d.md": "fc9906833d318cd72c97b46fce47e81c6c8a83f9fce5b96c6936dca67cb2bc67",
+    "g03-3d/generated/main/closure/main.at": "eed5aea374df443101878dcf7b41024e739bd470364b3c667e7a2c309e068954",
+    "g03-3d/generated/main/identity.json": "560eae0f460c6453d3e025ee66d35dfe8ed5b8a3875c460509574db5ca3a1e3e",
+    "g03-3d/generated/main/scene.agscene": "43b33e3e8b3b0ae650d6c30f54b0c175e6d48b9590df889a20794c511d21f7e7",
+    "g03-3d/generated/v-hidden/closure/main.at": "bce82b837337d05cadfb0b6823d100cde0f05d8b139299753976af0e3608b423",
+    "g03-3d/generated/v-hidden/identity.json": "19a06b12b5fab78c4cb9fbf6f05304c202de3c2de784548494d0d0e0c71810ca",
+    "g03-3d/generated/v-hidden/scene.agscene": "f1e4bbed091e566d0dd9befe74b619483260764916168926ce10ad6fc90b1b3b",
+    "g03-3d/generated/v-parent/closure/main.at": "f3727d7548c074ee1e1ad529e8b92804223c184c7c52412ba18854c0d8fde749",
+    "g03-3d/generated/v-parent/identity.json": "6d2292b77219efaba7a2dbda3c6bb19838e3ea50892121a81e08206f1b4b7cda",
+    "g03-3d/generated/v-parent/scene.agscene": "3a652069520d35447a32ddf3b9e928ce6b13a9a3a4c2255113aebfedbf5c764b",
+    "g03-3d/src/main.at": "eed5aea374df443101878dcf7b41024e739bd470364b3c667e7a2c309e068954",
+    "g03-3d/src/v-hidden.at": "bce82b837337d05cadfb0b6823d100cde0f05d8b139299753976af0e3608b423",
+    "g03-3d/src/v-parent.at": "f3727d7548c074ee1e1ad529e8b92804223c184c7c52412ba18854c0d8fde749"
+   }
+  }
+ },
+ "summary": {
+  "g03_3d": {
+   "capture_hidden_sha256": "a534281a869b76aecd3c6120eee130891c3f658a82b7e16bf177a79bb9fe9f3c",
+   "capture_sha256": "c40572b7e74fb2aa79354c14f3eb3c816050df70718dd2a7c48d1d66ce664661"
+  },
+  "slug": "g03-hierarchy"
+ }
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "ag-examples.engine-lock/1",
+  "engine": {
+    "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-027 delivery f3dea0d)",
+    "commit": "f3dea0d81ea981898568fd695a0d3949b791aacf",
+    "delivery_commit": "f3dea0d81ea981898568fd695a0d3949b791aacf",
+    "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
+    "sdk_files": 681,
+    "sdk_local_packages": 17,
+    "workspace_locks": {
+      "autographics-auto-driver/Cargo.lock": "21471d7f1df799ad82cd1e2e1414c6aaee741487",
+      "autographics-node2d-pilot/Cargo.lock": "88df9136ba261eff5dc5b16bd863e338cc90d242",
+      "autographics-prototype/Cargo.lock": "bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6"
+    }
+  },
+  "generator": {
+    "binary": "node2d-lower",
+    "profile": "components-3d-runtime",
+    "sha256": "9de516dcc288f9aa98ae746890a9635dd25f71775a82c8d71b8a1654dde99431",
+    "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot; CARGO_TARGET_DIR outside the engine tree)",
+    "language_dependencies": {
+      "auto-lang": "367258e7ac3b90aa51fd90cc2d4b4e148522e011",
+      "auto-web": "ec9c4bac90fed62e6b651df7789153149e8a9473"
+    },
+    "regeneration_control": "any used src module change invalidates Ready; regeneration must be byte-identical via this generator only (--profile components-3d-runtime --entry <dir>/main.at --out <dir>). The g03/3d variants are lowered from staged entry directories whose main.at is a byte-copy of the authored src/<variant>.at (the entry module stem feeds closure names; world bytes are unaffected). Pure static products have no world.at: identity provenance.world_sha256 records the lowered source sha of the scene document instead. identity.json regenerates byte-identical modulo the provenance.product out-dir label (the recorded PLAN-006 convention).",
+    "consumer_verified": [
+      "PLAN-011 T-02: generator rebuilt from the pinned auto-ui delivery f3dea0d (deps auto-lang 367258e7ac / auto-web ec9c4bac above) in an independent scratch target dir; all five probe products (g02, g03 main/v-parent/v-hidden, cylinder-substitution negative) generated and verified",
+      "PLAN-011 T-03: the committed g02-main/generated/main and g03-3d/generated/{main,v-parent,v-hidden} products regenerate byte-identical from the committed src modules (scene.agscene/closure/assets fully; identity.json modulo provenance.product)",
+      "PLAN-011 T-03: eleven-oracle battery on the committed products all green - g02 red/green 55/55 equal to the PLAN-877 historical counts, g03 base/hidden GPU captures byte-equal to the historical chain (c40572b7/a534281a), tampered GLB refused then restored rerun green"
+    ],
+    "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+    "sha256_note": "identity = engine commit + dependency commits + rustc, not PE bytes"
+  },
+  "platform": {
+    "os": "windows-x64",
+    "profile": "native-research",
+    "window": "1200x800-logical",
+    "stack": {"main": 33554432, "worker": 16777216}
+  },
+  "runner": {
+    "binary": "autographics-authoring",
+    "sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95",
+    "build": "cargo build --locked --offline --bin autographics-authoring (in experimental/autographics-auto-driver after tools/prepare_sdk.py --from-snapshot; CARGO_TARGET_DIR outside the engine tree)",
+    "consumer_verified": [
+      "PLAN-011 T-02/T-03: --inspect world oracles (deep_mob 1.8/1.0/0.0 1e-3, v-parent 3.8, v-hidden ancestor-hidden AND), bounded 90-frame runs of g02 + g03 base/hidden, red/green pixel thresholds, document equality and tamper refusal all pass via the public CLI (--report/--open/--frames/--inspect) with RUST_MIN_STACK=16777216"
+    ],
+    "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)"
+  },
+  "identity": {
+    "delivery_plan": "auto-ui PLAN-027 (3D character/runtime-camera Node wiring incl. named built-in visuals player3d/mob3d)",
+    "authoring_spec": "docs/specs/auto-graphics/node3d-character-and-runtime-camera.md (auto-ui)",
+    "authoring_spec_sha256": "95a86660dfa15a09206baac45d8901a9f515fbe871cbdc676a210afed14ff621",
+    "final_review": "auto-ui PLAN-027 independent R1 pass bound to 188c948 (rebased f3dea0d); archived 10/10 with cleanup verified 2026-11-02",
+    "products": {
+      "g02/main": {
+        "main": {
+          "world_sha256": null,
+          "scene_sha256": "01f8275bc5186280839cc0b3e79d49c0bac7b2eac7df71496bf2e2ddd7443346",
+          "identity_sha256": "d79a2a177b50c8370f226dfe446c89b468963524c8463f565e02fad45b4cac86"
+        }
+      },
+      "g03/3d": {
+        "main": {
+          "world_sha256": null,
+          "scene_sha256": "43b33e3e8b3b0ae650d6c30f54b0c175e6d48b9590df889a20794c511d21f7e7",
+          "identity_sha256": "560eae0f460c6453d3e025ee66d35dfe8ed5b8a3875c460509574db5ca3a1e3e"
+        },
+        "v-parent": {
+          "world_sha256": null,
+          "scene_sha256": "3a652069520d35447a32ddf3b9e928ce6b13a9a3a4c2255113aebfedbf5c764b",
+          "identity_sha256": "6d2292b77219efaba7a2dbda3c6bb19838e3ea50892121a81e08206f1b4b7cda"
+        },
+        "v-hidden": {
+          "world_sha256": null,
+          "scene_sha256": "f1e4bbed091e566d0dd9befe74b619483260764916168926ce10ad6fc90b1b3b",
+          "identity_sha256": "19a06b12b5fab78c4cb9fbf6f05304c202de3c2de784548494d0d0e0c71810ca"
+        }
+      }
+    },
+    "products_note": "pure static products: behavior null (no world.at, world_sha256 null); scene/6 + identity.json + closure/<modules>.at + hash-named assets/<sha>.glb (g02 only). The g02 GLB is the original 42c9da67 bytes (1528B, MIT, licenses/<sha>.LICENSE); the g03 player3d/mob3d meshes come from the driver's warm-uploaded engine closure (player.glb 05d8588e/52392B, mob.glb 8a82adb5/63828B), never re-encoded content-side."
+  },
+  "engine_path_policy": "Users pass the engine binary explicitly via --engine <path>; this file records relocatable identity only and never stores producer absolute paths."
+}

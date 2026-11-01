@@ -21,7 +21,7 @@ launcher with `--engine`.
 - `examples/<slug>/` — one directory per logical ID: `README.md`, `example.json`,
   one project directory per subentry (`scene.agscene` + optional scripts/assets).
 - `tools/gallery.py` — list / validate / catalog / launch / package.
-- `tools/verify_gyb.py`, `tools/verify_g11.py`, `tools/verify_g09.py`, `tools/verify_g10a.py`, `tools/verify_g10b.py` —
+- `tools/verify_gyb.py`, `tools/verify_g11.py`, `tools/verify_g09.py`, `tools/verify_g10a.py`, `tools/verify_g10b.py`, `tools/verify_node3d_basics.py` —
   windowless acceptance drivers for their item's public loader → real Auto →
   Host → GPU oracles.
 - `tests/test_gallery.py` — structural and identity negative controls.

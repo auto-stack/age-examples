@@ -169,13 +169,40 @@ B08 = [
     "B08-07-alt-config-projection",
     "B08-08-alt-letterbox-differs",
 ]
+# PLAN-011: g02/main and g03/3d migrated to the delivered auto-ui/PLAN-027
+# components-3d-runtime authoring surface (its own source-build lock,
+# receipt and declared public variants; single profile for both entries -
+# the runtime profile keeps every 024 static capability incl. model3d, so
+# D-02 closes with one lock). The original eleven PLAN-877 obligations
+# (O01..O11, PLAN-011 §5.3 frozen mapping) are preserved verbatim per
+# subentry; every other acceptance row must be a named negative control.
+LOCK_027 = "engine-locks/auto-ui-027.json"
+ENGINE_COMMIT_027 = "f3dea0d81ea981898568fd695a0d3949b791aacf"
+DELIVERY_COMMIT_027 = "f3dea0d81ea981898568fd695a0d3949b791aacf"
+GENERATOR_SHA256_027 = "9de516dcc288f9aa98ae746890a9635dd25f71775a82c8d71b8a1654dde99431"
+RUNNER_SHA256_027 = "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+O3D_G02 = [
+    "O01-g02-bounded-run-passed",
+    "O02-g02-red-part-pixels",
+    "O03-g02-green-part-pixels",
+    "O04-g02-inspect-document-equality",
+    "O05-g02-tampered-glb-refused-restored",
+]
+O3D_G03 = [
+    "O06-g03-deep-world-chain-sum",
+    "O07-g03-parent-move-moves-descendant",
+    "O08-g03-ancestor-hidden",
+    "O09-g03-base-and-hidden-runs-pass",
+    "O10-g03-hidden-capture-differs",
+    "O11-g03-document-unchanged-stop-restore",
+]
 
 
 def _e(lock=LOCK_019, engine_commit=ENGINE_COMMIT, delivery_commit=DELIVERY_COMMIT,
        generator_sha256=GENERATOR_SHA256, runner_sha256=RUNNER_SHA256,
        scene_schema=SCENE_SCHEMA, embedded_api=None, behavior=None,
        default=None, choices=None, required_oracles=None, projects=None,
-       receipt="acceptance-node2d.json"):
+       receipt="acceptance-node2d.json", readme="README-node2d.md"):
     return {
         "lock": lock,
         "engine_commit": engine_commit,
@@ -193,6 +220,7 @@ def _e(lock=LOCK_019, engine_commit=ENGINE_COMMIT, delivery_commit=DELIVERY_COMM
         "required_oracles": set(required_oracles or ()),
         "projects": list(projects or ()),
         "receipt": receipt,
+        "readme": readme,
     }
 
 
@@ -311,6 +339,39 @@ REGISTRY: dict[str, dict] = {
         required_oracles=C09, projects=["character"],
         receipt="acceptance-node2d-sprites-b.json",
     ),
+    # PLAN-011: the two 3D entries on the delivered auto-ui/PLAN-027
+    # components-3d-runtime chain. Pure static scenes (behavior=null, no
+    # user VM/character/camera); g02 binds the original GLB as a typed
+    # Model3D resource, g03/3d maps the original Kind::Player/Mob through
+    # named player3d/mob3d leaves under explicit group3d parents.
+    "g02/main": _e(
+        lock=LOCK_027,
+        engine_commit=ENGINE_COMMIT_027,
+        delivery_commit=DELIVERY_COMMIT_027,
+        generator_sha256=GENERATOR_SHA256_027,
+        runner_sha256=RUNNER_SHA256_027,
+        embedded_api=None, behavior=None, default="main",
+        choices={
+            "main": {"scene": "g02-main/generated/main/scene.agscene"},
+        },
+        required_oracles=O3D_G02, projects=["g02-main"],
+        receipt="acceptance-node3d.json", readme="README-node3d.md",
+    ),
+    "g03/3d": _e(
+        lock=LOCK_027,
+        engine_commit=ENGINE_COMMIT_027,
+        delivery_commit=DELIVERY_COMMIT_027,
+        generator_sha256=GENERATOR_SHA256_027,
+        runner_sha256=RUNNER_SHA256_027,
+        embedded_api=None, behavior=None, default="main",
+        choices={
+            "main": {"scene": "g03-3d/generated/main/scene.agscene"},
+            "v-parent": {"scene": "g03-3d/generated/v-parent/scene.agscene"},
+            "v-hidden": {"scene": "g03-3d/generated/v-hidden/scene.agscene"},
+        },
+        required_oracles=O3D_G03, projects=["g03-3d"],
+        receipt="acceptance-node3d.json", readme="README-node3d.md",
+    ),
 }
 
 
@@ -334,18 +395,26 @@ def receipt_name(subentry_id: str) -> str:
     return REGISTRY[subentry_id].get("receipt", "acceptance-node2d.json")
 
 
-def declared_sources(example_dir: Path, ex: dict) -> set[str]:
+def declared_sources(example_dir: Path, ex: dict, sub: dict | None = None) -> set[str]:
     """The strict example-relative source set a node2d acceptance record must
     bind: every authored module, every generated output file, the per-project
-    node2d README and the example metadata (the PLAN-007 rule evaluated over
-    the registry's projects)."""
+    authoring README (README-node2d.md, or the registry entry's declared
+    name for later waves such as the PLAN-011 node3d entries) and the example
+    metadata (the PLAN-007 rule evaluated over the registry's projects).
+    With `sub` the set covers that subentry's own projects only - each
+    registered subentry's receipt binds its own chain (PLAN-011: the g03
+    example carries two independent registered subentries on different
+    locks; the aggregate over the whole example would corrupt the frozen
+    g03/2d binding)."""
     expected: set[str] = {"example.json"}
-    for sub in ex["subentries"]:
-        spec = REGISTRY.get(sub["id"])
-        if spec is None or not sub.get("variants"):
+    for row in ex["subentries"]:
+        spec = REGISTRY.get(row["id"])
+        if spec is None or not row.get("variants"):
+            continue
+        if sub is not None and row["id"] != sub["id"]:
             continue
         for project in spec["projects"]:
-            expected.add(f"{project}/README-node2d.md")
+            expected.add(f"{project}/{spec.get('readme', 'README-node2d.md')}")
             for pattern_dir in (example_dir / project / "src", example_dir / project / "generated"):
                 if not pattern_dir.is_dir():
                     raise NodeAuthoringError(
@@ -517,6 +586,33 @@ def validate_choice(example_dir: Path, sub: dict, name: str, choice: dict) -> No
     if spec["embedded_api"] is None:
         if behavior is not None:
             raise NodeAuthoringError(f"{label}: pure-scene entry must embed behavior=null")
+        # PLAN-011: a pure scene/6 product may still carry loader assets
+        # (the g02 Model3D GLB). Same binding the legacy validate_scene GLB
+        # path enforces: exact field set, byte_length, content hash and the
+        # root license record; the loader resolves <scene dir>/assets/
+        # <sha256>.<format> (identity.assets file names repeat it).
+        for a in doc.get("assets") or []:
+            if a.get("format") != "glb" or set(a) != {"format", "sha256", "byte_length", "name"}:
+                raise NodeAuthoringError(f"{label}: GLB asset fields/format not allowed here")
+            digest = a.get("sha256")
+            if not isinstance(digest, str) or len(digest) != 64 or \
+                    any(c not in "0123456789abcdef" for c in digest):
+                raise NodeAuthoringError(f"{label}: invalid GLB asset SHA-256")
+            blob = scene.parent / "assets" / f"{digest}.glb"
+            if not _is_regular_beneath(blob, example_dir):
+                raise NodeAuthoringError(f"{label}: asset file missing: assets/{digest}.glb")
+            if blob.stat().st_size != a.get("byte_length"):
+                raise NodeAuthoringError(f"{label}: asset byte_length drift for {digest[:12]}…")
+            if _sha256_file(blob) != digest:
+                raise NodeAuthoringError(f"{label}: asset hash mismatch: assets/{digest[:12]}…")
+            ident = _load_json(scene.parent / "identity.json", f"{label} identity")
+            declared_files = {row.get("file") for row in ident.get("assets") or []}
+            if f"{digest}.glb" not in declared_files:
+                raise NodeAuthoringError(
+                    f"{label}: identity.json does not declare the scene asset {digest[:12]}…")
+            lic = example_dir.parents[1] / "licenses" / f"{digest}.LICENSE"
+            if not _is_regular_beneath(lic, example_dir.parents[1]):
+                raise NodeAuthoringError(f"{label}: license missing: licenses/{digest}.LICENSE")
         return
     if not isinstance(behavior, dict) or behavior.get("api") != spec["embedded_api"]:
         raise NodeAuthoringError(f"{label}: node2d scene must embed {spec['embedded_api']}")

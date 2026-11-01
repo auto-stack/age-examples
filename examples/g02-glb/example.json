@@ -14,9 +14,19 @@
   {
    "id": "g02/main",
    "project": "g02-main",
-   "scene": "g02-main/scene.agscene",
-   "status": "ready"
+   "scene": "g02-main/generated/main/scene.agscene",
+   "status": "ready",
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-027.json",
+    "acceptance_receipt": "acceptance-node3d.json",
+    "default": "main",
+    "choices": {
+     "main": {
+      "scene": "g02-main/generated/main/scene.agscene"
+     }
+    }
+   }
   }
  ],
- "source_of_truth": "PLAN-877 attachments/877/work/gallery-contract.md"
+ "source_of_truth": "PLAN-011: g02/main on the delivered auto-ui/PLAN-027 components-3d-runtime source-build chain (scene-3d, behavior=null); the authored modules live at g02-main/src/ and the generated scene/6 product at g02-main/generated/main/. The historical PLAN-877 scene.agscene stays byte-preserved as history."
 }

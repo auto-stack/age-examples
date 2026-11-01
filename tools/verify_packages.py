@@ -59,6 +59,13 @@ _ap.add_argument("--g09-generator", default=None,
                  help="fixed node2d-lower binary for the g09 sprites closure regeneration controls")
 _ap.add_argument("--g09-evidence", default=None,
                  help="persistent G09 A/B receipts directory (defaults to out/g09-node2d-packages)")
+_ap.add_argument("--engine-node3d", default=None,
+                 help="auto-ui-027 runner (node3d inspect/run identity); required to "
+                      "cover g02/g03 instead of silently skipping them")
+_ap.add_argument("--node3d-generator", default=None,
+                 help="fixed node2d-lower binary for the node3d cold-regeneration controls")
+_ap.add_argument("--node3d-evidence", default=None,
+                 help="persistent node3d A/B receipts directory (defaults to out/node3d-packages)")
 _ap.add_argument("--only", default=None,
                  help="comma-separated logical ids to cover (default: every item)")
 _ap.add_argument("--engine-root", default=None,
@@ -97,6 +104,9 @@ ENGINE_G12_ROOT = pathlib.Path(_args.engine_g12_root).resolve() if _args.engine_
 OUT = REPO / "out"
 G12_EVIDENCE = pathlib.Path(_args.g12_evidence).resolve() if _args.g12_evidence else OUT / "g12-package-validation"
 G09_EVIDENCE = pathlib.Path(_args.g09_evidence).resolve() if _args.g09_evidence else OUT / "g09-node2d-packages"
+ENGINE_NODE3D = pathlib.Path(_args.engine_node3d).resolve() if _args.engine_node3d else None
+NODE3D_GENERATOR = pathlib.Path(_args.node3d_generator).resolve() if _args.node3d_generator else None
+NODE3D_EVIDENCE = pathlib.Path(_args.node3d_evidence).resolve() if _args.node3d_evidence else OUT / "node3d-packages"
 
 # PLAN-001: g11 joined the strict-lock items; selecting a runner by item lock
 # keeps 861/875/002 engines from crossing over.
@@ -275,7 +285,16 @@ def main():
                   "(the sprites closure regeneration controls must not be skipped silently)",
                   file=sys.stderr)
             return 2
-    if any(gid not in ("g09", "g10", "g11", "g12", "g05") for gid in selected) and ENGINE is None:
+    if ("g02" in selected or "g03" in selected):
+        if ENGINE_NODE3D is None or not ENGINE_NODE3D.is_file():
+            print("refusing: g02/g03 selected but --engine-node3d was not supplied "
+                  "(the 027 node3d runner must not be skipped silently)", file=sys.stderr)
+            return 2
+        if NODE3D_GENERATOR is None or not NODE3D_GENERATOR.is_file():
+            print("refusing: g02/g03 selected but --node3d-generator was not supplied "
+                  "(the cold-regeneration controls must not be skipped silently)", file=sys.stderr)
+            return 2
+    if any(gid not in ("g09", "g10", "g11", "g12", "g05", "g02", "g03") for gid in selected) and ENGINE is None:
         print("refusing: an 861 engine positional argument is required for selected non-G09 items", file=sys.stderr)
         return 2
 
@@ -333,6 +352,28 @@ def main():
                 print(f" - {f}", file=sys.stderr)
             return 1
         selected = tuple(gid for gid in selected if gid != "g09")
+        if not selected:
+            print("ALL PACKAGES: offline A->B relocation, identity, tamper refusal PASS")
+            return 0
+    if "g02" in selected or "g03" in selected:
+        # PLAN-011: both 3D entries are migrated to the delivered
+        # auto-ui/PLAN-027 components-3d-runtime chain; the package route is
+        # the dedicated node3d module (eleven-oracle acceptance x2 per
+        # package, declared public variants, cold closure regeneration, and
+        # bad-part refusals + repairs, historical fingerprints). The legacy
+        # 861 runner path is retired for these items.
+        import verify_node3d_basics_packages
+        try:
+            ok, node3d_failures = verify_node3d_basics_packages.verify(
+                REPO, ENGINE_NODE3D, NODE3D_GENERATOR, NODE3D_EVIDENCE)
+        except (gallery.GalleryError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
+            print(f"FAIL node3d package: {exc}", file=sys.stderr)
+            return 1
+        if not ok:
+            for f in node3d_failures:
+                print(f" - {f}", file=sys.stderr)
+            return 1
+        selected = tuple(gid for gid in selected if gid not in ("g02", "g03"))
         if not selected:
             print("ALL PACKAGES: offline A->B relocation, identity, tamper refusal PASS")
             return 0
