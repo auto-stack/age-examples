@@ -1,6 +1,6 @@
 ---
 plan_id: PLAN-009
-status: drafting
+status: reviewed
 feature_name: AutoGraphics Gallery G05二维查询新Node作者迁移
 author: [Codex]
 created_at: 2026-11-01
