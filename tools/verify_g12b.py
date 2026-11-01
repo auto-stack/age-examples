@@ -1,21 +1,28 @@
 #!/usr/bin/env python3
 """PLAN-006 G12b acceptance driver.
 
-T-04 scope: the non-GPU controls. Every control runs without a GPU and
-without the engine runner: the migrated/new entry registry and its byte
-pins, the four generated products' identity chains and closure manifests,
-the scene/8 media contracts (bank identity, cue tables, HUD font/license),
-the alt relations, the 023 lock correctness against the fixed engine tree,
-the historical g12/audio freeze (the 005 receipt's consumed sources, the
-byte-frozen scene/7 entry and the 012 lock) and - with --generator - the
-cold regeneration reproducibility of every product from its project dir.
+Controls (default): the byte-pin and contract checks. Every control runs
+without a GPU and without the engine runner: the migrated/new entry registry
+and its byte pins, the four generated products' identity chains and closure
+manifests, the scene/8 media contracts (bank identity, cue tables, HUD
+font/license), the alt relations, the 023 lock correctness against the fixed
+engine tree, the historical g12/audio freeze (the 005 receipt's consumed
+sources, the byte-frozen scene/7 entry and the 012 lock), - with
+--generator - the cold regeneration reproducibility of every product from
+its project dir, and the shipped previews/ receipt state for every declared
+subentry.
 
-T-05 adds the oracle suites on top of this driver: the standalone cargo
-workspace materialization (only deps: fixed driver + AGP, like verify_g12a),
-copying checks/g12b/gallery_runtime.rs and running it single-threaded with
-G12B_EXAMPLES_ROOT/G12B_RECEIPT/G12B_ARTIFACTS/G12B_RUNNER_SHA. The suite
-names are reserved here and refused until their bodies land - nothing is
-silently skipped and no unearned green is recorded.
+Suites (--suites NAME, repeatable): the T-05 content-owned oracle battery
+that closes A01..A08 and H01..H12. Each suite materializes the standalone
+cargo workspace (only deps: fixed driver + AGP, like verify_g12a), copies
+checks/g12b/gallery_runtime.rs and runs its section single-threaded with
+G12B_SUITES/G12B_EXAMPLES_ROOT/G12B_RECEIPT/G12B_ARTIFACTS/G12B_RUNNER_SHA.
+On a full green merge the per-subentry acceptance files are assembled and
+written to previews/g12-services/ (acceptance-node2d.json,
+acceptance-node2d-hud.json) with the strict consumed-source binding; a
+later source change invalidates Ready (gallery validate enforces this).
+--no-write skips the write; --check-only compares the shipped files against
+a fresh full merge instead. The T-06 package_ab suite stays refused.
 
 Usage:
   python tools/verify_g12b.py --engine-root <fixed auto-ui tree>
@@ -23,15 +30,16 @@ Usage:
                               [--runner <autographics-authoring>]
                               [--build-record <record.json>]
                               [--examples-root DIR] [--out DIR]
-                              [--check-only] [--suites NAME]...
+                              [--check-only | --no-write] [--suites NAME]...
 
-Exit 0 iff every enabled control passed.
+Exit 0 iff every enabled control and suite passed.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -53,16 +61,30 @@ PRODUCTS = {
     "hud-alt": ("hud", "main-alt.at", "generated-alt"),
 }
 
-# Reserved T-05/T-06 oracle suites. A suite requested on the CLI is refused
-# by name until its body is delivered - never skipped silently.
-PENDING_SUITES = {
-    "audio_pcm": "T-05: A02/A06 real-action one-shot PCM oracles over the migrated audio products",
-    "audio_cpu": "T-05: A03/A08 held-stay and 32/33 budget oracles over the migrated audio products",
-    "hud_cpu": "T-05: H01/H02/H04/H05/H10 session oracles over the hud products (incl. alt trajectory diff)",
-    "hud_gpu": "T-05: H03/H06 glyph/viewport oracles over the hud products",
-    "engine_lifecycle": "T-05: A04/A05/A07 + H07/H08/H09/H12 engine-owned mechanics re-runs vs final products",
-    "package_ab": "T-06: H11 ZIP A->B offline battery incl. cold regen from closure only",
+# T-05 oracle suites (delivered): each materializes the standalone cargo
+# workspace, copies checks/g12b/gallery_runtime.rs and runs its section
+# single-threaded with G12B_SUITES=<name>. A suite's receipt must carry
+# EXACTLY its mapped oracle names (all passing); the per-subentry acceptance
+# is assembled from the merged suite receipts and must cover the registry's
+# pre-pinned required sets with no extras (extras would have to be neg_*).
+# package_ab stays refused until T-06 delivers the ZIP A->B battery.
+T05_SUITES: dict[str, dict[str, list[str]]] = {
+    "audio_pcm": {"g12/audio": [
+        "scene7_cue_bank_identity", "real_action_cues_one_shot_pcm",
+        "alt_gain_changes_real_pcm"]},
+    "audio_cpu": {"g12/audio": [
+        "held_and_stay_never_repeats", "charged_calls_32_pass_33_refused"]},
+    "hud_cpu": {"g12/hud": ["H01", "H02", "H04", "H05", "H10", "H11"]},
+    "hud_gpu": {"g12/hud": ["H03", "H06"]},
+    "engine_lifecycle": {
+        "g12/audio": ["native_stream_observed", "pause_step_stop_new_run_lifecycle",
+                      "cue_rejections_named"],
+        "g12/hud": ["H07", "H08", "H09", "H12"]},
 }
+PENDING_SUITES = {
+    "package_ab": "T-06: H11 full ZIP A->B offline battery incl. cold regen from closure only",
+}
+SUITE_ORDER = ["audio_pcm", "audio_cpu", "hud_cpu", "engine_lifecycle", "hud_gpu"]
 
 
 def sha256_file(p: Path) -> str:
@@ -71,6 +93,168 @@ def sha256_file(p: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+CARGO_TOML = """[package]
+name = "g12b-acceptance"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+autographics-auto-driver = {{ path = {engine_root!r} }}
+agp = {{ path = {agp_root!r} }}
+serde_json = "1"
+
+[profile.dev]
+debug = 0
+"""
+
+
+def run(cmd: list[str], env: dict, timeout: int) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, env=env, capture_output=True, timeout=timeout)
+
+
+class SuiteRunner:
+    """Materializes the T-05 oracle workspace (only deps: the fixed driver +
+    AGP, like verify_g12a) and runs the requested checks/g12b suites against
+    the ACTUAL example files. The engine source is never modified."""
+
+    def __init__(self, args: argparse.Namespace, lock: dict) -> None:
+        self.args = args
+        self.root = Path(args.examples_root).resolve()
+        self.engine_root = Path(args.engine_root).resolve()
+        self.lock = lock
+        out = Path(args.out or (self.root / "out" / "g12b")).resolve()
+        self.out = out
+        self.ws = out / "ws"
+        runner_sha = lock["runner"]["sha256"]
+        self.env_base = dict(os.environ,
+                             G12B_EXAMPLES_ROOT=str(self.root),
+                             G12B_RUNNER_SHA=runner_sha,
+                             RUST_MIN_STACK="16777216",
+                             CARGO_TARGET_DIR=str(
+                                 Path(args.cargo_target).resolve()
+                                 if args.cargo_target else out / "target"))
+        self._materialized = False
+
+    def materialize(self) -> None:
+        if self._materialized:
+            return
+        driver = self.engine_root / "experimental" / "autographics-auto-driver"
+        agp_root = self.engine_root / "experimental" / "autographics-prototype"
+        if not driver.is_dir() or not agp_root.is_dir():
+            raise SystemExit("--engine-root must expose experimental/autographics-auto-driver "
+                             "and autographics-prototype")
+        shutil.rmtree(self.ws, ignore_errors=True)
+        (self.ws / "tests").mkdir(parents=True)
+        (self.ws / "Cargo.toml").write_text(
+            CARGO_TOML.format(engine_root=str(driver), agp_root=str(agp_root)),
+            encoding="utf-8")
+        shutil.copyfile(Path(__file__).resolve().parent.parent / "checks" / "g12b"
+                        / "gallery_runtime.rs", self.ws / "tests" / "gallery_runtime.rs")
+        gen = run(["cargo", "generate-lockfile", "--offline", "--manifest-path",
+                   str(self.ws / "Cargo.toml")], self.env_base, timeout=300)
+        if gen.returncode != 0:
+            raise SystemExit(f"generate-lockfile failed: {gen.stderr.decode()[-800:]}")
+        self._materialized = True
+
+    def run_suite(self, suite: str) -> dict:
+        self.materialize()
+        receipt_path = self.out / "suites" / suite / "receipt.json"
+        env = dict(self.env_base,
+                   G12B_SUITES=suite,
+                   G12B_RECEIPT=str(receipt_path),
+                   G12B_ARTIFACTS=str(self.out / "artifacts" / suite))
+        shutil.rmtree(receipt_path.parent, ignore_errors=True)
+        test = run(["cargo", "test", "--locked", "--offline", "--manifest-path",
+                    str(self.ws / "Cargo.toml"), "--", "--test-threads=1"],
+                   env, timeout=2400)
+        if test.returncode != 0:
+            raise SystemExit(
+                f"suite {suite} failed (rc={test.returncode}):\n--stdout--\n"
+                f"{test.stdout.decode()[-4000:]}\n--stderr--\n{test.stderr.decode()[-4000:]}")
+        data = json.loads(receipt_path.read_text(encoding="utf-8"))
+        if data.get("scope") != "t05-suites" or data.get("suites") != [suite]:
+            raise SystemExit(f"suite {suite}: unexpected receipt scope {data.get('scope')!r}")
+        want = T05_SUITES[suite]
+        rows = data.get("oracles", [])
+        by_sub: dict[str, list] = {}
+        for row in rows:
+            if row.get("passed") is not True:
+                raise SystemExit(f"suite {suite}: oracle {row.get('name')!r} not passed")
+            by_sub.setdefault(row.get("subentry"), []).append(row["name"])
+        for sid, names in want.items():
+            got = [n for n in by_sub.get(sid, []) if n in names]
+            missing = sorted(set(names) - set(got))
+            unexpected = sorted(set(by_sub.get(sid, [])) - set(names))
+            if missing or unexpected:
+                raise SystemExit(
+                    f"suite {suite}/{sid}: oracle coverage drift; missing={missing}, "
+                    f"unexpected={unexpected}")
+        print(f"  SUITE {suite}: {len(rows)} oracle rows green "
+              f"({', '.join(f'{sid}:{len(v)}' for sid, v in want.items())})")
+        return data
+
+
+def assemble_acceptance(runner: SuiteRunner, suites_run: list[str],
+                        ex: dict) -> tuple[dict[str, dict], dict[str, set[str]]]:
+    """Merge the suite receipts into per-subentry acceptance records with the
+    strict consumed-source binding. Returns (records, missing) where missing
+    maps each subentry to the registry-required oracle names not covered by
+    the requested suite set (a partial suite run reports them; a full write
+    requires them empty)."""
+    ex_dir = runner.root / "examples" / SLUG
+    sources = {rel: sha256_file(ex_dir / rel)
+               for rel in sorted(g12b.declared_sources(ex_dir, ex))}
+    merged: dict[str, dict] = {}
+    wanted: dict[str, set[str]] = {}
+    for suite in suites_run:
+        data = runner.out / "suites" / suite / "receipt.json"
+        for sid, names in T05_SUITES[suite].items():
+            wanted.setdefault(sid, set()).update(names)
+            rec = merged.setdefault(sid, {"passed": True, "oracles": [], "_seen": set()})
+            rows = json.loads(data.read_text(encoding="utf-8"))["oracles"]
+            for row in rows:
+                if row.get("subentry") != sid or row["name"] in rec["_seen"]:
+                    continue
+                if row["name"] in names:
+                    rec["_seen"].add(row["name"])
+                    rec["oracles"].append({"name": row["name"], "passed": row["passed"],
+                                           "detail": row["detail"][:400]})
+    out: dict[str, dict] = {}
+    missing: dict[str, set[str]] = {}
+    for sid, rec in merged.items():
+        names = {o["name"] for o in rec["oracles"]}
+        if names != wanted[sid]:
+            raise SystemExit(
+                f"{sid}: suite-map coverage drift; mapped={sorted(wanted[sid])}, "
+                f"got={sorted(names)} (extras must be neg_* or the suite map is wrong)")
+        missing[sid] = g12b.required_oracles(sid) - names
+        out[sid] = {"passed": True, "oracles": rec["oracles"], "sources": sources}
+    return out, missing
+
+
+def acceptance_compare(shipped: dict, fresh: dict) -> str | None:
+    """Drift check between the shipped acceptance and a fresh full merge
+    (names/passed/sources/runner identity; oracle details may freely
+    re-word between runs)."""
+    if shipped.get("schema") != "ag-examples.acceptance/1":
+        return "schema drift"
+    if shipped.get("engine_runner_sha256") != fresh.get("_runner"):
+        return "runner identity drift"
+    for sid, rec in fresh.items():
+        if sid.startswith("_"):
+            continue
+        got = shipped.get("subentries", {}).get(sid)
+        if not got or got.get("passed") is not True:
+            return f"{sid}: shipped record missing/not passed"
+        if [o["name"] for o in got.get("oracles", [])] != [o["name"] for o in rec["oracles"]]:
+            return f"{sid}: oracle name set/order drift"
+        if any(o.get("passed") is not True for o in got.get("oracles", [])):
+            return f"{sid}: shipped oracle not passed"
+        if got.get("sources") != rec["sources"]:
+            return f"{sid}: source binding drift"
+    return None
 
 
 class Controls:
@@ -427,9 +611,13 @@ class Verifier:
                     rec = acc.get("subentries", {}).get(sid, {})
                     g12b.check_receipt_record(sid, rec, acc.get("engine_runner_sha256"),
                                               lock["runner"]["sha256"])
-                    ok = rec.get("sources") == declared
+                    sources = rec.get("sources")
+                    ok = isinstance(sources, dict) and set(sources) == declared and all(
+                        sha256_file(self.ex_dir / rel) == want
+                        for rel, want in sources.items())
                 self.c.record(f"shipped_receipt_{sid.replace('/', '_')}", ok,
-                              f"ready subentry with a passing {receipt.name} bound to {len(declared)} sources")
+                              f"ready subentry with a passing {receipt.name} bound to "
+                              f"{len(declared)} source hashes (re-verified against the live files)")
             else:
                 ok = not receipt.is_file()
                 self.c.record(f"shipped_receipt_{sid.replace('/', '_')}", ok,
@@ -479,18 +667,25 @@ def main() -> int:
     ap.add_argument("--examples-root", default=str(here),
                     help="repo root or extracted package root (A/B for the T-06 battery)")
     ap.add_argument("--out", default=None, help="artifacts dir (default <examples-root>/out/g12b)")
-    ap.add_argument("--cargo-target", default=None,
-                    help="reserved for the T-05 oracle workspace (accepted, unused at T-04)")
+    ap.add_argument("--cargo-target", default=None, help="cargo target dir for the oracle workspace")
     ap.add_argument("--check-only", action="store_true",
-                    help="run the controls and assert the shipped previews/ receipt state")
+                    help="run the controls/suites and compare against the shipped previews/ "
+                         "acceptance instead of writing it")
+    ap.add_argument("--no-write", action="store_true",
+                    help="run the controls/suites but never write the acceptance files")
     ap.add_argument("--suites", action="append", default=[],
-                    help="reserved T-05/T-06 oracle suite names (refused until delivered)")
+                    help="T-05 oracle suites to run: " + ", ".join(SUITE_ORDER) +
+                         " (the T-06 package_ab suite stays refused)")
     args = ap.parse_args()
 
     for suite in args.suites:
-        print(f"REFUSED: oracle suite {suite!r} is not delivered yet "
-              f"({PENDING_SUITES.get(suite, 'unknown suite')}); no unearned green is recorded",
-              file=sys.stderr)
+        if suite not in T05_SUITES:
+            print(f"REFUSED: oracle suite {suite!r} is not delivered yet "
+                  f"({PENDING_SUITES.get(suite, 'unknown suite')}); no unearned green is recorded",
+                  file=sys.stderr)
+            return 2
+    if args.check_only and args.no_write:
+        print("--check-only and --no-write are mutually exclusive", file=sys.stderr)
         return 2
     engine_root = Path(args.engine_root).resolve()
     for rel in ("docs/specs/auto-graphics/node2d-audio-and-hud.md",
@@ -502,7 +697,68 @@ def main() -> int:
             return 2
 
     v = Verifier(args)
-    return v.run_controls()
+
+    # ---- T-05 oracle suites run FIRST when requested (single instance, one
+    # test binary at a time), so a full green write lands the acceptance
+    # files BEFORE the controls judge the shipped previews/ state.
+    if args.suites:
+        ex = json.loads((v.ex("example.json")).read_text(encoding="utf-8"))
+        lock = json.loads((v.root / g12b.LOCK_023).read_text(encoding="utf-8"))
+        requested = [s for s in SUITE_ORDER if s in args.suites]
+        runner = SuiteRunner(args, lock)
+        print(f"g12b suites: {', '.join(requested)}")
+        for suite in requested:
+            runner.run_suite(suite)
+        fresh, missing = assemble_acceptance(runner, requested, ex)
+        fresh["_runner"] = lock["runner"]["sha256"]
+        for sid, miss in sorted(missing.items()):
+            if miss:
+                print(f"  PARTIAL {sid}: {len(miss)} required oracle(s) not in this suite set: "
+                      f"{sorted(miss)}", file=sys.stderr)
+
+        previews = v.root / "previews" / SLUG
+        paths = {sid: previews / g12b.receipt_name(sid)
+                 for sid in fresh if not sid.startswith("_")}
+        complete = all(not m for m in missing.values()) and set(missing) == set(g12b.REGISTRY)
+        if args.check_only:
+            if not complete:
+                print("check-only requires the FULL suite set (all subentries fully covered)",
+                      file=sys.stderr)
+                return 1
+            drift = []
+            for sid, path in paths.items():
+                if not path.is_file():
+                    drift.append(f"{sid}: shipped {path.name} missing")
+                    continue
+                # each shipped file records exactly its own subentry
+                d = acceptance_compare(json.loads(path.read_text(encoding="utf-8")),
+                                       {"_runner": fresh["_runner"], sid: fresh[sid]})
+                if d:
+                    drift.append(f"{sid}: {d}")
+            if drift:
+                for d in drift:
+                    print(f"  DRIFT {d}", file=sys.stderr)
+                return 1
+            print("check-only: shipped acceptance files match a fresh full merge")
+        elif args.no_write:
+            print("no-write: suites green; acceptance not written")
+        elif not complete:
+            print("refusing to write a partial acceptance: run the full suite set "
+                  "(audio_pcm audio_cpu hud_cpu engine_lifecycle hud_gpu)", file=sys.stderr)
+            return 1
+        else:
+            previews.mkdir(parents=True, exist_ok=True)
+            for sid, path in paths.items():
+                acc = {"schema": "ag-examples.acceptance/1",
+                       "engine_runner_sha256": lock["runner"]["sha256"],
+                       "subentries": {sid: fresh[sid]}}
+                path.write_text(json.dumps(acc, indent=1) + "\n", encoding="utf-8")
+                print(f"acceptance written: {path}")
+
+    rc = v.run_controls()
+    if rc != 0 or not args.suites:
+        return rc
+    return 0
 
 
 if __name__ == "__main__":
