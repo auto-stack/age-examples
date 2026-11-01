@@ -66,8 +66,10 @@ oracle）：
   错锁引擎具名拒绝。
 - BUDGET = segment 13 空间计费/tick（cast 8+5 getter）、sweep 23/tick
   （sweep 16+6 getter+origin 重读）×120 tick 精确；VM 守护原额实测 steps
-  3334<100000、slices 4≤120；整 tick 墙钟稳态 avg≈734-763us max 951-969us
-  <8000us 宿主帧帽（冷启 tick 722-898us 分列报告）；变换/可见写/绑定费沿
+  3334<100000、slices 4≤120；整 tick 墙钟逐 run 实测记录于验收收据（T-02 探针
+  run 稳态 avg≈734-763us max≈951-969us 冷启 722-898us；T-05 交付 run 稳态 avg
+  764us max 909us 冷启 746us——点值随 run 记录，非合同断言）；合同断言为
+  稳态 max<8000us 宿主帧帽，各 run 均满足；变换/可见写/绑定费沿
   原价，无免费缓存。
 
 ## 2. 准入与身份

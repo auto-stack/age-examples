@@ -29,7 +29,9 @@
   (stale/wrong-kind tokens, the 33rd charged credit, damaged closure
   rejection). The legacy `acceptance.json` keeps justifying `g05/3d` and the
   historical 2d record; the OS-probe phases of the legacy 14-phase segment
-  checker are named pending in the new receipt (OS input automation paused).
+  checker are named pending in the delivery plan (docs/plans, 009 §9/§10) and
+  the content spec (docs/specs/auto-graphics/gallery-node2d-queries.md) —
+  OS input automation stays paused, no receipt claims them as run.
 - Supports: finite AABB segment/sweep, nearest hit, closed-interval
   boundaries, start overlap, no-hit, contact with clearance. Rejects/does
   not claim: infinite rays, triangle-exact mesh picking, full physics,
