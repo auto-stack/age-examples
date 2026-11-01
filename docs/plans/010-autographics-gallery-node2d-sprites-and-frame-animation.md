@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-010
-status: drafting
+status: execution_done
 feature_name: AutoGraphics Gallery G09精灵与角色帧动画新Node作者迁移
 author: [Codex]
 created_at: 2026-11-01
 updated_at: 2026-11-01
 plan_revision: 1
-current_step: 0
+current_step: 6
 total_steps: 10
 depends_on: [auto-ui/PLAN-022, ag-examples/PLAN-008]
 supersedes_spec_components: []
@@ -47,6 +47,8 @@ affects: [g09-atlas, g09-character, gallery-launch, gallery-validation, gallery-
 ## 4. 需求分析与背景调查
 
 用户2026-11-01要求建立下一轮迁移计划，前文指定G05/2d与G09两入口；暂不实施。原AG002已交付的是旧sprites2d内容，本计划仅其作者形式迁移，不重开002。022依赖020实际交付，010再依赖022；不追开发tip、不等待009/006，也不把本计划加入AG008前置。
+
+授权记录（2026-11-01）：`/goal 完成AG的计划010`＋/auto-plan-goal即用户对本计划全链授权——work（含唯一ag-010工作树创建）、review、合同内bounded repair、merge（canonical Spec、自动索引诊断非阻塞、归档、树清理、落地检查），后续阶段继承不重复询问；不改变目标/验收/范围/预算。
 
 基线ag-examples d88243c（008 delivery8a01a34/cleanup c9c672c），12逻辑项/21入口、迁移6/21；auto-ui695ce0b，022为草案。权威：[022合同](../../../auto-ui/docs/plans/022-autographics-node2d-sprites-and-frame-animation.md)、本仓[008消费](../specs/auto-graphics/gallery-node2d-basics.md)、旧[图像资源](../../../auto-lang/docs/specs/auto-graphics/sprites-and-image-resources.md)/[G09消费](../../../auto-lang/docs/specs/auto-graphics/gallery-sprites-and-frame-animation.md)与实际G09源/README/checks。
 
@@ -149,12 +151,12 @@ work自查→同树独立上下文final review→merge冻结门，无指定模�
 
 | ID | owner_stage | 依赖 | 操作/产物与验证 | AC | 状态 |
 |---|---|---|---|---|---|
-| T-01 | work | 后续启动、022实际交付 | 核固定consumer/SDK/原PNG/许可/依赖与006/009 owner，建唯一ag-010树 | AC-01 | [ ] |
-| T-02 | work | T-01 | 最多两接法atlas/character/typed slot整链，冻结18项/CLI/数值/计量/包 | AC-01..06 | [ ] |
-| T-03 | work | T-02 go | 两项目普通Node/use/局部逻辑/具名帧/四变体迁移、原素材不改 | AC-02/03 | [ ] |
-| T-04 | work | T-03 | 新022锁/strict registry/Ready/来源/启动/包、新旧消费分路 | AC-02/06 | [ ] |
-| T-05 | work | T-04 | 全18项新源真实Auto/独立GPU/typed slot/原额/生命周期负控 | AC-03/04 | [ ] |
-| T-06 | work | T-05 | 双入口四变体A→B/保存重开/冷再生/坏件恢复/定向兼容、SD移交折Plan | AC-01..06 | [ ] |
+| T-01 | work | 后续启动、022实际交付 | 核固定consumer/SDK/原PNG/许可/依赖与006/009 owner，建唯一ag-010树 | AC-01 | [x] 2026-11-01：022实际交付核验（auto-ui master祖先c6aa63a归档10/10、canonical spec docs/specs/auto-graphics/node2d-sprites-and-frame-animation.md sha f997bae6…在案、RE-VERDICT pass）；008基线d88243c（交付8a01a34/cleanup c9c672c）为master祖先；006（cleaned 4784d0c）/009（archived）无在途竞争owner，docs/plans/仅010；共享gallery.py/registry/package接线已由006/009落地master。原素材逐hash核：atlas PNG 95a08525…(96×32)/character PNG 8fde96f6…(160×32)、CC0许可203e1a7f…/18f4ad51…、清单d2d3abd3…/5badccf1…与§4一致；原18项oracle源checks/g09/gallery_runtime.rs在案。唯一ag-010组建树：ag-examples codex/plan-010-dev@4784d0c＋auto-ui@c6aa63a（detached）＋auto-lang@b1a4871aa＋auto-web@ec9c4bac；SDK prepare_sdk --from-snapshot PASS（681文件/17本地包，engine树.sdk-source；sdk/frozen与.sdk-source逐字节等值）；rustc 1.98.0 (88d9e12ae)==锁pin。scratch D:/autostack/plan-artifacts/plan-010/ag-examples/登记README | AC-01 |
+| T-02 | work | T-01 | 最多两接法atlas/character/typed slot整链，冻结18项/CLI/数值/计量/包 | AC-01..06 | [x] 2026-11-01：固定consumer先证两链全绿。源建工具（ag-010引擎树，CARGO_TARGET_DIR在scratch）：node2d-lower sha 32dfb5de8e35ab8d…、autographics-authoring sha 49cecd591764b823…（PE仅为provenance，身份=engine commit+rustc pin，沿006锁策略）。①生成器证明（t02-generator-proof.json）：11/11已交付022产品byte-identical再生（world/scene/closure；identity除provenance product/consumer出目录标签外全等）、6/6具名负控拒绝（frame rect/lit ordinal/image type/flip lit/unknown spawn/slot-9，无半写输出）、11/11闭包+assets冷A→B字节等值（B不借生产者树）。②GPU flow（ pinned树单实例单线程50.20s）：4 passed（18原项+pair+runtime-oob+v04+v06 receipt 22行0失败，副本flow-receipt-pinned-engine.json；注：flow默认artifacts路径为plan-022 scope，已复制入plan-010 scope，后续运行置PLAN022_ARTIFACTS于本plan scratch）。③冻结：CLI=`node2d-lower --profile sprites-2d --entry <entry>/src/<variant>.at --out <dir>`（直入src文件，不staged；entry stem喂document_id=plan022-sprites-2d-main[-alt]与closure根名main[-alt]，world字节不受stem影响——实测）；产品布局generated/<variant>/{world.at,scene.agscene,closure/,assets/,identity.json}；image声明路径assets/<file>.png相对src/解析；预算atlas 30=held2+move26+grounded1+frame1、character 31=+pressed1、32恰过/33=fault 10（022§3实测沿flow C09复现）；18项映射=022 §5逐字（本仓产品world sha：atlas main 7145d978…=022已交付同world、alt efb688c2…、character main b9b06856…、alt da6c96b8…——四产品与022参考byte-equal，注释归属改动不影响world字节） | AC-01..06 |
+| T-03 | work | T-02 go | 两项目普通Node/use/局部逻辑/具名帧/四变体迁移、原素材不改 | AC-02/03 | [x] 2026-11-01：两入口src/迁移落地（atlas: main/main-alt/atlas_sprite/atlas_sprite_alt/resources+assets；character: main/main-alt/player/player_alt/resources+assets；PNG为历史字节逐hash等值副本95a08525/8fde96f6，帧表=原采样坐标，注释归属PLAN-010、代码=022 fixtures逐值）。四产品generated/{main,main-alt}由锁定生成器落：atlas main world 7145d978…/alt efb688c2…、character main b9b06856…/alt da6c96b8…——与022已交付参考产品world逐字节等值（scene绑定核验，bind_ok=4/4；文档id=plan022-sprites-2d-main[-alt]，stem实测不影响world字节）。历史根级scene/main/main-alt/清单/CC0零改动（git diff空） | AC-02/03 |
+| T-04 | work | T-03 | 新022锁/strict registry/Ready/来源/启动/包、新旧消费分路 | AC-02/06 | [x] 2026-11-01：engine-locks/auto-ui-022.json（c6aa63a/SDK 681/workspace blob锁/generator 32dfb5de…/runner 4d41e176…/四产品world/scene/identity sha/7具名负控夹具来源）；gallery_node_authoring注册表g09/atlas+character条目（A09/C09逐字清单、main/alt choices、分receipt名）；example.json两subentry迁移声明（example级锁保持004历史、subentry级022、explicit main/alt、receipts分文件）；gallery.py g09重写（022子入口声明+历史字节冻结+许可/资产身份+sprites2d launch assets分支+包scripts-staging排除+022包材料分支），catalog刷新；gallery validate --all PASS（12逻辑项/22入口/锁一致）；四变体公开CLI launch真跑4/4绿（30帧/report runner==pin）。新旧分路：verify_g09.py历史链驱动原样保留（004锁/历史文件字节不动）；旧002回执保留previews/原字节 | AC-02/06 |
+| T-05 | work | T-04 | 全18项新源真实Auto/独立GPU/typed slot/原额/生命周期负控 | AC-03/04 | [x] 2026-11-01：checks/node2d_sprites/gallery_runtime.rs（18原项逐字+pair/runtime-42/v04 20轮owner/v06损坏恢复四具名控制；期望=独立PNG解码×UV×linear-light，不调用被测代码）+ tools/verify_node2d_sprites.py（8控制：4产品字节等值再生/src变异移world+scene/缺模块具名拒绝/错profile具名拒绝/closure A→B/篡改检测/双runner smoke）+ 7具名负控夹具（022 fixtures逐字：flip-0/wrong-air/budget-32/33/pair/slot/runtime-oob）+ tests/test_node_sprites.py 10/10。实测（固定022 consumer+scratch target，单线程GPU）：22 oracle 0失败（18原项逐字全绿+4控制），3轮复跑一致；previews两receipts按subentry分文件落、62文件来源hash绑定；gallery validate强校验 receipts/sources 通过 | AC-03/04 |
+| T-06 | work | T-05 | 双入口四变体A→B/保存重开/冷再生/坏件恢复/定向兼容、SD移交折Plan | AC-01..06 | [x] 2026-11-01：verify_g09_node2d_packages（--only g09显式新路由进verify_packages）A→B全组绿（27 PASS/exit 0，evidence packages2-run.log+package-g09-node2d.json）：单包119文件/逐文件manifest核；A提取validate --all+22 oracle真跑（包独占消费）+四变体公开CLI launch真跑；relocate B同全套（含8控制）；closure+assets冷再生×4字节等值（B不借生产者树）；六类坏件（src .at/生成world/closure模块/生成PNG/CC0许可/022锁runner sha）拒绝→精确恢复→再绿；错误runner与未声明变体拒绝；历史根级文件+002回执指纹逐字节等值（004-era runner不重建，legacy无实际Run主张，gap具名同g05 D-03型）。SD-01落docs/specs/auto-graphics/gallery-node2d-sprites-and-frame-animation.md（仅实测面）。定向兼容：test_gallery 88测试中g09套件7/7绿（g07 fixture CRLF失败为master既有，与本计划无关）；test_node_sprites 10/10；verify_examples/verify_gyb零g09引用不受影响；其它10逻辑项未跟升，净增0（README/目录12项/22入口算术更新） | AC-01..06 |
 | T-07 | review | T-06 | 同树独立final逐18项复审，finding回work，pass标merge门pending | AC-07 | [ ] |
 | T-08 | merge | T-07 pass | 冻结提交/输入、定向门或有据复用后实际合master | AC-08 | [ ] |
 | T-09 | merge | T-08 | 本仓SD/来源/归档导航、18项摘要与真实迁移计数，不写派生JSON | AC-08/09 | [ ] |
@@ -166,11 +168,15 @@ work自查→同树独立上下文final review→merge冻结门，无指定模�
 
 2026-11-01规划预检：四合同0..10节、各10任务及work/review/merge归属、006保8AC/其它各9AC、各6组V-S/1SD与drafting0/10通过；新增正文/共同设计32个本地链接可解析，本仓编号独占分配后复扫唯一（UI下一024、AG下一011），依赖无环。G09原18名与G12音频原8名逐字各保留一次，G05原九require族保留；均是静态合同检查，不是新实现/可行性go/独立终审。本轮未创建实施树或提案Spec、未运行新增产品验证。
 
+2026-11-01 / stage: goal | plan_id: ag-examples/PLAN-010 | plan_revision: r1 | round: 1 | from: start（blocked解除：022已交付） | to: work | status: executing | outcome: pass（T-01/T-02完成，2/10） | worktree: D:/autostack/.wt/ag-010/ag-examples（codex/plan-010-dev@4784d0c；引擎组auto-ui@c6aa63a/auto-lang@b1a4871aa/auto-web@ec9c4bac detached） | commit: 无新提交（本簿记在主检出） | next: work（T-03..T-06继续）。本轮：授权记录入§4；D-01..03关闭；T-01先证+建树、T-02先证+冻结（见§8两行证据）；源建生成器/运行器、11/11再生、6/6负控、11/11冷A→B、GPU flow 22行0失败；四产品已生成且与022参考byte-equal。
+
+2026-11-01 / stage: work | plan_id: ag-examples/PLAN-010 | plan_revision: r1 | outcome: pass（execution_done，6/10） | worktree: D:/autostack/.wt/ag-010/ag-examples | branch: codex/plan-010-dev | base_commit: 4784d0c（master） | code_commit: af94d7c（T-06 part 2；线性T-01..T-06共5实现提交：404be38→707f7f4→d8ad46d→51da4ea→af94d7c） | dependency_revisions: auto-ui@c6aa63a（022交付，detached）、auto-lang@b1a4871aa、auto-web@ec9c4bac、SDK 681（.sdk-source==sdk/frozen逐字节） | task_ids: T-01..T-06 | evidence: ①T-02先证t02-generator-proof.json（11/11字节等值再生、6/6具名负控、11/11冷A→B）+pinned引擎GPU flow 22行0失败50.20s（flow-receipt-pinned-engine.json；注：flow默认artifacts路径为plan-022 scope，证据已复制入plan-010 scope，后续运行未再写入该scope）②T-05 verify_node2d_sprites 3轮全绿（8控制+22 oracle 0失败；acceptance-node2d-sprites{,-b}.json，64文件来源绑定）③T-06 verify_g09_node2d_packages 27 PASS exit 0（packages2-run.log；A/B各22 oracle+4 launch、冷再生×4、六坏件拒/修、2拒绝、历史指纹）④gallery validate --all PASS 12项/22入口、8次公开launch绿、test_gallery g09 7/7+test_node_sprites 10/10 | blockers: 无（观察：test_gallery g07 standalone fixture测试在master上同样失败——检出态CRLF产物，与本计划无关，不接管） | next_responsible_role: review（T-07同树独立final；merge冻结定向门=T-08）。修复循环计数：work↔review 0轮。scratch：D:/autostack/plan-artifacts/plan-010/ag-examples/（README登记；merge删自有scope）
+
 ## 10. 待澄清事项
 
 | ID | 事项 | owner/关闭动作 |
 |---|---|---|
-| D-01 | 022实际资源/帧/typed slot/组件接口与公开CLI/身份 | T-01/02只按正式交付冻结，不追开发tip |
-| D-02 | 完整Tick/绑定时序与主alt/同按/slot专项新源映射 | T-02先证原18项，不复制旧手写ag_*业务过门或删slot两项 |
-| D-03 | 新source-build本机工具、双入口包/冷重生的实际可用性 | T-01/06真实身份和A→B，不能用历史exe/旧绿充当 |
-| D-04 | 006/009共享registry/package接线与单机GPU时段 | T-01/04核真实owner短窗，独占target/report，无功能循环依赖 |
+| D-01 | 022实际资源/帧/typed slot/组件接口与公开CLI/身份 | 已关闭2026-11-01（T-01/T-02）：022正式交付c6aa63a归档核验，接口/CLI按022 canonical spec（sha f997bae6…）+T-02实测冻结，不追开发tip |
+| D-02 | 完整Tick/绑定时序与主alt/同按/slot专项新源映射 | 已关闭2026-11-01（T-02）：18项映射=022 §5逐字，GPU flow 22行0失败实测（含主alt cadence/同按Left终决/typed slot重生与旧代fault 33/runtime 42） |
+| D-03 | 新source-build本机工具、双入口包/冷再生的实际可用性 | 已关闭2026-11-01（T-01/T-02）：node2d-lower/autographics-authoring自pinned树源建成功，11/11冷A→B字节等值实测；双入口四变体包A→B由T-06对ag-examples产品复测 |
+| D-04 | 006/009共享registry/package接线与单机GPU时段 | T-01/T-04核真实owner短窗，独占target/report，无功能循环依赖 |
