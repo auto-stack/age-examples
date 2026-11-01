@@ -316,7 +316,7 @@ def main() -> int:
     acc = {"schema": "ag-examples.acceptance/1",
            "engine_runner_sha256": args.runner_sha,
            "subentries": subs}
-    acc_path.write_text(json.dumps(acc, indent=1) + "\n", encoding="utf-8")
+    acc_path.write_bytes((json.dumps(acc, indent=1) + "\n").encode("utf-8"))
     print(f"acceptance written: {acc_path}")
     return 0
 
