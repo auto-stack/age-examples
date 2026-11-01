@@ -25,6 +25,11 @@ spec = importlib.util.spec_from_file_location("gallery", TOOLS / "gallery.py")
 gallery = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gallery)
 
+spec_na = importlib.util.spec_from_file_location("gallery_node_authoring",
+                                                 TOOLS / "gallery_node_authoring.py")
+node_authoring = importlib.util.module_from_spec(spec_na)
+spec_na.loader.exec_module(node_authoring)
+
 RUNNER_SHA = "a" * 64
 SECOND_RUNNER = "e" * 64  # the plan875-style lock pins a different runner
 SCENE_MINIMAL = {
@@ -651,11 +656,36 @@ class SpriteProfileRoutingTest(unittest.TestCase):
         shutil.copyfile(real / "README.md", self.root / "README.md")
         (self.root / gallery.G09_LOCK).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(real / gallery.G09_LOCK, self.root / gallery.G09_LOCK)
+        # PLAN-010: the migrated subentries select the 022 lock per subentry;
+        # the fixture ships it alongside the historical 004 example lock.
+        shutil.copyfile(real / "engine-locks/auto-ui-022.json",
+                        self.root / "engine-locks/auto-ui-022.json")
+        # the shipped per-entry receipts + historical receipt travel with the
+        # fixture (validate reads them for ready subentries; the package test
+        # asserts they ride along)
+        for name in ("acceptance-node2d-sprites.json",
+                     "acceptance-node2d-sprites-b.json", "acceptance.json"):
+            src = real / "previews" / "g09-sprites-and-frames" / name
+            if src.is_file():
+                dst = self.root / "previews" / "g09-sprites-and-frames" / name
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, dst)
+        checks = real / "checks" / "node2d_sprites"
+        if checks.is_dir():
+            for path in checks.rglob("*"):
+                if path.is_file():
+                    dst = self.root / "checks" / "node2d_sprites" / path.relative_to(checks)
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(path, dst)
         for license_path in (real / "licenses").glob("95a08525*.LICENSE"):
             (self.root / "licenses").mkdir(parents=True, exist_ok=True)
             shutil.copyfile(license_path, self.root / "licenses" / license_path.name)
         for license_path in (real / "licenses").glob("8fde96f6*.LICENSE"):
             shutil.copyfile(license_path, self.root / "licenses" / license_path.name)
+        tests_dir = self.root / "tests"
+        tests_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(real / "tests" / "test_node_sprites.py",
+                        tests_dir / "test_node_sprites.py")
         write_json(self.root / "catalog" / "index.json", {
             "schema": "ag-examples.catalog/1", "title": "fixture",
             "engine_lock": "engine-lock.json", "categories": {"public-auto": "x"},
@@ -669,35 +699,24 @@ class SpriteProfileRoutingTest(unittest.TestCase):
         })
         return self.root
 
-    def write_acceptance(self, *, oracles: list | None = None) -> None:
-        example_dir = self.root / "examples" / "g09-sprites-and-frames"
-        records = {}
-        for sid, project, generator in (
-            ("g09/atlas", "atlas", "generate_atlas.py"),
-            ("g09/character", "character", "generate_character.py"),
-        ):
-            source_paths = [
-                f"{project}/scene.agscene", f"{project}/main.at", f"{project}/main-alt.at",
-                f"{project}/asset-manifest.json",
-                f"{project}/assets/" + next((example_dir / project / "assets").glob("*.png")).name,
-                f"source/{generator}", "source/png_writer.py", "example.json",
-            ]
-            records[sid] = {
-                "passed": True,
-                "oracles": oracles if oracles is not None else [
-                    {"name": name, "passed": True} for name in sorted(gallery.G09_REQUIRED_ORACLES[sid])
-                ],
-                "sources": {rel: gallery.sha256_file(example_dir / rel) for rel in source_paths},
-            }
-        write_json(self.root / "previews" / "g09-sprites-and-frames" / "acceptance.json", {
-            "schema": "ag-examples.acceptance/1",
-            "engine_runner_sha256": gallery.G09_RUNNER_SHA256,
-            "license_sources": json.loads((example_dir / "example.json").read_text(
-                encoding="utf-8"))["license_sources"],
-            "subentries": records,
-        })
+    def mark_ready(self) -> None:
+        example_path = self.root / "examples" / "g09-sprites-and-frames" / "example.json"
+        example = json.loads(example_path.read_text(encoding="utf-8"))
+        for sub in example["subentries"]:
+            sub["status"] = "ready"
+        write_json(example_path, example)
+        # the shipped receipts bind the exact example.json bytes; rebind them
+        # to the fixture's rewritten file (the negative cases below tamper
+        # OTHER receipt fields)
+        new_hash = gallery.sha256_file(example_path)
+        for name in ("acceptance-node2d-sprites.json", "acceptance-node2d-sprites-b.json"):
+            receipt_path = self.root / "previews" / "g09-sprites-and-frames" / name
+            receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+            for record in receipt["subentries"].values():
+                record["sources"]["example.json"] = new_hash
+            write_json(receipt_path, receipt)
 
-    def test_g09_scene5_png_and_public_sprites2d_route_pass(self):
+    def test_g09_migrated_variants_route_pass(self):
         root = self.build_g09_tree()
         examples = validate(root)
         self.assertEqual([s["id"] for s in examples[0]["subentries"]],
@@ -705,6 +724,12 @@ class SpriteProfileRoutingTest(unittest.TestCase):
         self.assertEqual([s["behavior"]["api"] for s in examples[0]["subentries"]],
                          ["sprites2d", "sprites2d"])
         self.assertEqual(examples[0]["engine"]["lock"], gallery.G09_LOCK)
+        for sub in examples[0]["subentries"]:
+            self.assertEqual(sub["variants"]["engine_lock"],
+                             "engine-locks/auto-ui-022.json")
+            self.assertEqual(sorted(sub["variants"]["choices"]), ["alt", "main"])
+            self.assertEqual(sub["scene"],
+                             f"{sub['project']}/generated/main/scene.agscene")
 
     def test_png_preflight_accepts_rgb_and_rgba_and_rejects_unsupported_inputs(self):
         rgba = gallery.inspect_png(png_fixture(), "fixture")
@@ -721,29 +746,27 @@ class SpriteProfileRoutingTest(unittest.TestCase):
             with self.subTest(message=message), self.assertRaisesRegex(gallery.GalleryError, message):
                 gallery.inspect_png(payload, "fixture")
 
-    def test_wrong_png_bytes_and_wrong_scene_frame_are_rejected(self):
+    def test_wrong_png_bytes_and_generated_product_tamper_are_rejected(self):
+        # the migrated chain binds every consumed byte: a flipped generated
+        # product PNG trips the asset identity pin, a flipped generated world
+        # trips the node2d sources map.
         root = self.build_g09_tree()
-        png = next((root / "examples/g09-sprites-and-frames/atlas/assets").glob("*.png"))
-        blob = bytearray(png.read_bytes())
+        blob_path = root / ("examples/g09-sprites-and-frames/atlas/generated/main/assets/"
+                            "95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1.png")
+        blob = bytearray(blob_path.read_bytes())
         blob[-10] ^= 1
-        png.write_bytes(bytes(blob))
-        with self.assertRaisesRegex(gallery.GalleryError, "PNG asset hash mismatch"):
+        blob_path.write_bytes(bytes(blob))
+        with self.assertRaisesRegex(gallery.GalleryError,
+                                    "generated product asset identity drifted"):
             validate(root)
 
         root = self.build_g09_tree()
-        scene_path = root / "examples/g09-sprites-and-frames/atlas/scene.agscene"
-        scene = json.loads(scene_path.read_text(encoding="utf-8"))
-        next(obj for obj in scene["objects"] if obj["id"] == 1)["sprite"]["frame"] = [96, 0, 32, 32]
-        write_json(scene_path, scene)
-        with self.assertRaisesRegex(gallery.GalleryError, "outside PNG dimensions"):
-            validate(root)
-
-        root = self.build_g09_tree()
-        scene_path = root / "examples/g09-sprites-and-frames/atlas/scene.agscene"
-        scene = json.loads(scene_path.read_text(encoding="utf-8"))
-        next(obj for obj in scene["objects"] if obj["id"] == 1)["sprite"]["frame"] = [1, 0, 31, 32]
-        write_json(scene_path, scene)
-        with self.assertRaisesRegex(gallery.GalleryError, "declared atlas cell"):
+        blob_path = root / "examples/g09-sprites-and-frames/atlas/generated/main/world.at"
+        blob = bytearray(blob_path.read_bytes())
+        blob[-10] ^= 1
+        blob_path.write_bytes(bytes(blob))
+        with self.assertRaisesRegex(gallery.node_authoring.NodeAuthoringError,
+                                    "do not match the scene-bound source"):
             validate(root)
 
     def test_g09_requires_exact_license_sources_and_rejects_license_drift(self):
@@ -792,41 +815,41 @@ class SpriteProfileRoutingTest(unittest.TestCase):
         with self.assertRaisesRegex(gallery.GalleryError, "verified PLAN-004 consumer"):
             validate(root)
 
-    def test_g09_ready_requires_nonempty_passing_oracles_and_sources(self):
+    def test_g09_ready_requires_the_per_entry_node2d_receipts(self):
+        # ready without the node2d receipt files is refused
         root = self.build_g09_tree()
-        ex_path = root / "examples/g09-sprites-and-frames/example.json"
-        ex = json.loads(ex_path.read_text(encoding="utf-8"))
-        for sub in ex["subentries"]:
-            sub["status"] = "ready"
-        write_json(ex_path, ex)
-        self.write_acceptance(oracles=[])
-        with self.assertRaisesRegex(gallery.GalleryError, "empty oracles"):
+        self.mark_ready()
+        (root / "previews/g09-sprites-and-frames/acceptance-node2d-sprites.json").unlink()
+        with self.assertRaisesRegex(gallery.GalleryError, "marked ready without"):
             validate(root)
 
+        # the shipped receipts justify ready
         root = self.build_g09_tree()
-        ex_path = root / "examples/g09-sprites-and-frames/example.json"
-        ex = json.loads(ex_path.read_text(encoding="utf-8"))
-        for sub in ex["subentries"]:
-            sub["status"] = "ready"
-        write_json(ex_path, ex)
-        self.write_acceptance()
+        self.mark_ready()
         validate(root)
 
+        # a receipt missing one required oracle name is refused
         root = self.build_g09_tree()
-        ex_path = root / "examples/g09-sprites-and-frames/example.json"
-        ex = json.loads(ex_path.read_text(encoding="utf-8"))
-        for sub in ex["subentries"]:
-            sub["status"] = "ready"
-        write_json(ex_path, ex)
-        self.write_acceptance()
-        acceptance_path = root / "previews/g09-sprites-and-frames/acceptance.json"
-        acceptance = json.loads(acceptance_path.read_text(encoding="utf-8"))
-        acceptance["subentries"]["g09/atlas"]["oracles"].pop()
-        write_json(acceptance_path, acceptance)
-        with self.assertRaisesRegex(gallery.GalleryError, "missing required oracle"):
+        self.mark_ready()
+        receipt_path = root / "previews/g09-sprites-and-frames/acceptance-node2d-sprites.json"
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        receipt["subentries"]["g09/atlas"]["oracles"].pop()
+        write_json(receipt_path, receipt)
+        with self.assertRaisesRegex(gallery.node_authoring.NodeAuthoringError,
+                                    "missing required oracle"):
             validate(root)
 
-    def test_g09_package_contains_one_lock_both_pngs_and_each_license(self):
+        # a receipt whose runner identity is not the 022 lock pin is refused
+        root = self.build_g09_tree()
+        self.mark_ready()
+        receipt_path = root / "previews/g09-sprites-and-frames/acceptance-node2d-sprites.json"
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        receipt["engine_runner_sha256"] = "0" * 64
+        write_json(receipt_path, receipt)
+        with self.assertRaisesRegex(gallery.GalleryError, "runner identity"):
+            validate(root)
+
+    def test_g09_package_contains_both_locks_sprites_chain_and_each_license(self):
         root = self.build_g09_tree()
         cache = root / "examples/g09-sprites-and-frames/source/__pycache__"
         cache.mkdir(parents=True, exist_ok=True)
@@ -836,12 +859,25 @@ class SpriteProfileRoutingTest(unittest.TestCase):
         extracted = self.tmp / "g09-extracted"
         with zipfile.ZipFile(out) as zf:
             names = set(zf.namelist())
+            # the historical example lock AND the migrated subentry lock
             self.assertIn(gallery.G09_LOCK, names)
+            self.assertIn("engine-locks/auto-ui-022.json", names)
             self.assertNotIn("engine-lock.json", names)
+            # the live per-entry node2d receipts + historical receipt ride along
+            self.assertIn("previews/g09-sprites-and-frames/acceptance-node2d-sprites.json", names)
+            self.assertIn("previews/g09-sprites-and-frames/acceptance-node2d-sprites-b.json", names)
+            self.assertIn("previews/g09-sprites-and-frames/acceptance.json", names)
+            # the sprites acceptance oracle + committed negative fixtures
+            self.assertIn("checks/node2d_sprites/gallery_runtime.rs", names)
+            self.assertIn("checks/node2d_sprites/fixtures/atlas-slot/src/slot_driver.at", names)
+            self.assertIn("tools/verify_node2d_sprites.py", names)
+            self.assertIn("tests/test_node_sprites.py", names)
             self.assertIn("licenses/95a08525ebe48c2423f04ecb8105965109c5a1c6b55fb6d15c154f3338a5bbb1.LICENSE", names)
             self.assertIn("licenses/8fde96f66bf875ec06cfe7058348cd572c469413381e8204b1cd5973058998df.LICENSE", names)
+            # historical PNGs (2) + src declared assets (2) + four generated
+            # products (4)
             self.assertEqual(len([n for n in names if n.startswith("examples/g09-sprites-and-frames/")
-                                 and n.endswith(".png")]), 2)
+                                 and n.endswith(".png")]), 8)
             self.assertFalse(any("__pycache__" in n or n.endswith(".pyc") for n in names))
             manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
             for arc, digest in manifest["files"].items():

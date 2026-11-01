@@ -49,12 +49,16 @@ _ap.add_argument("--engine-g11-node2d", default=None,
                  help="auto-ui-017 runner (g11/2d node2d chain); required to "
                       "cover g11 since PLAN-007")
 _ap.add_argument("--engine-g09", default=None,
-                 help="PLAN-004 sprites2d runner (g09 inspect identity); required to "
-                      "cover g09 instead of silently skipping it")
+                 help="auto-ui-022 sprites-2d runner (autographics-authoring); required to "
+                      "cover the migrated g09 instead of silently skipping it")
 _ap.add_argument("--engine-g09-root", default=None,
-                 help="fixed PLAN-004 consumer workspaces used for real Auto/GPU G09 runs")
+                 help="fixed PLAN-022 consumer root (auto-ui checkout containing "
+                      "experimental/autographics-auto-driver + -prototype) used for the "
+                      "real sprites acceptance runs")
+_ap.add_argument("--g09-generator", default=None,
+                 help="fixed node2d-lower binary for the g09 sprites closure regeneration controls")
 _ap.add_argument("--g09-evidence", default=None,
-                 help="persistent G09 A/B receipts directory (defaults to out/g09-package-validation)")
+                 help="persistent G09 A/B receipts directory (defaults to out/g09-node2d-packages)")
 _ap.add_argument("--only", default=None,
                  help="comma-separated logical ids to cover (default: every item)")
 _ap.add_argument("--engine-root", default=None,
@@ -86,11 +90,13 @@ ENGINE_G05 = pathlib.Path(_args.engine_g05).resolve() if _args.engine_g05 else N
 G05_GENERATOR = pathlib.Path(_args.g05_generator).resolve() if _args.g05_generator else None
 ENGINE_G09 = pathlib.Path(_args.engine_g09).resolve() if _args.engine_g09 else None
 ENGINE_G09_ROOT = pathlib.Path(_args.engine_g09_root).resolve() if _args.engine_g09_root else None
+G09_GENERATOR = pathlib.Path(_args.g09_generator).resolve() if _args.g09_generator else None
 ENGINE_ROOT = pathlib.Path(_args.engine_root).resolve() if _args.engine_root else None
 ENGINE_G12 = pathlib.Path(_args.engine_g12).resolve() if _args.engine_g12 else None
 ENGINE_G12_ROOT = pathlib.Path(_args.engine_g12_root).resolve() if _args.engine_g12_root else None
 OUT = REPO / "out"
 G12_EVIDENCE = pathlib.Path(_args.g12_evidence).resolve() if _args.g12_evidence else OUT / "g12-package-validation"
+G09_EVIDENCE = pathlib.Path(_args.g09_evidence).resolve() if _args.g09_evidence else OUT / "g09-node2d-packages"
 
 # PLAN-001: g11 joined the strict-lock items; selecting a runner by item lock
 # keeps 861/875/002 engines from crossing over.
@@ -122,52 +128,6 @@ def engine_for(gid):
 
 def validate_tree(root, label):
     return run([sys.executable, root / "tools" / "gallery.py", "validate", "--all"])
-
-
-def run_g09_runtime(root, label, runner_sha, target_dir):
-    evidence = G09_EVIDENCE / label
-    evidence.mkdir(parents=True, exist_ok=True)
-    cmd = [sys.executable, root / "tools" / "verify_g09.py",
-           "--engine-root", ENGINE_G09_ROOT,
-           "--runner", ENGINE_G09,
-           "--runner-sha", runner_sha,
-           "--examples-root", root,
-           "--out", evidence / "run",
-           "--cargo-target", target_dir,
-           "--harness-root", G09_EVIDENCE / "harness",
-           "--no-write"]
-    result = run(cmd, timeout=2400)
-    output = result.stdout.decode("utf-8", "replace")
-    error = result.stderr.decode("utf-8", "replace")
-    (evidence / "runtime.stdout.txt").write_text(output, encoding="utf-8")
-    (evidence / "runtime.stderr.txt").write_text(error, encoding="utf-8")
-    if result.returncode == 0:
-        receipt = evidence / "run" / "receipt.json"
-        if not receipt.is_file():
-            return False, f"{label}: runtime verifier exited 0 without a receipt"
-        shutil.copyfile(receipt, evidence / "receipt.json")
-        data = json.loads(receipt.read_text(encoding="utf-8"))
-        rows = data.get("oracles", [])
-        expected = sum(len(names) for names in gallery.G09_REQUIRED_ORACLES.values())
-        counts = {sid: sum(row.get("subentry") == sid for row in rows)
-                  for sid in gallery.G09_REQUIRED_ORACLES}
-        expected_counts = {sid: len(names) for sid, names in gallery.G09_REQUIRED_ORACLES.items()}
-        if (len(rows) != expected or counts != expected_counts
-                or any(row.get("passed") is not True for row in rows)):
-            return False, (f"{label}: runtime receipt oracle coverage drifted; "
-                           f"expected={expected_counts}, actual={counts}, rows={len(rows)}")
-        return True, f"{label}: real Auto/GPU {len(rows)} required oracles; receipt {evidence / 'receipt.json'}"
-    failed = []
-    receipt = evidence / "run" / "receipt.json"
-    if receipt.is_file():
-        try:
-            data = json.loads(receipt.read_text(encoding="utf-8"))
-            failed = [f"{row.get('subentry')}/{row.get('name')}: {row.get('detail')}"
-                      for row in data.get("oracles", []) if row.get("passed") is not True]
-        except (OSError, json.JSONDecodeError):
-            pass
-    detail = "; ".join(failed) if failed else (output[-1200:] or error[-1200:])
-    return False, f"{label}: real Auto/GPU runtime failed (rc={result.returncode}): {detail}"
 
 
 def prepare_g12_harness():
@@ -232,18 +192,6 @@ def run_g12_runtime(root, label, runner_sha, target_dir):
             pass
     detail = "; ".join(failed) if failed else (output[-1200:] or error[-1200:])
     return False, f"{label}: real Auto/audio runtime failed (rc={result.returncode}): {detail}"
-
-
-def prepare_g09_harness():
-    source = REPO / "checks" / "g09" / "gallery_runtime.rs"
-    if not source.is_file():
-        raise FileNotFoundError(f"G09 acceptance harness source is missing: {source}")
-    dest = G09_EVIDENCE / "harness" / "checks" / "g09" / "gallery_runtime.rs"
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(source, dest)
-    digest = hashlib.sha256(dest.read_bytes()).hexdigest()
-    (G09_EVIDENCE / "harness" / "source.sha256").write_text(digest + "  checks/g09/gallery_runtime.rs\n",
-                                                            encoding="utf-8")
 
 
 def validation_rejects_and_repairs(root, path, mutated, label, failures):
@@ -318,8 +266,14 @@ def main():
         if ENGINE_G09 is None:
             print("refusing: --engine-g09 was not supplied for G09 runtime verification", file=sys.stderr)
             return 2
-        if ENGINE_G09_ROOT is None or not ENGINE_G09_ROOT.is_dir():
-            print("refusing: --engine-g09-root must name the fixed PLAN-004 consumer workspaces", file=sys.stderr)
+        if ENGINE_G09_ROOT is None or not (ENGINE_G09_ROOT / "experimental" / "autographics-auto-driver").is_dir():
+            print("refusing: --engine-g09-root must name the fixed PLAN-022 consumer root "
+                  "(auto-ui checkout containing experimental/autographics-auto-driver)", file=sys.stderr)
+            return 2
+        if G09_GENERATOR is None or not G09_GENERATOR.is_file():
+            print("refusing: --g09-generator must name the fixed node2d-lower binary "
+                  "(the sprites closure regeneration controls must not be skipped silently)",
+                  file=sys.stderr)
             return 2
     if any(gid not in ("g09", "g10", "g11", "g12", "g05") for gid in selected) and ENGINE is None:
         print("refusing: an 861 engine positional argument is required for selected non-G09 items", file=sys.stderr)
@@ -361,13 +315,28 @@ def main():
         if not selected:
             print("ALL PACKAGES: offline A->B relocation, identity, tamper refusal PASS")
             return 0
-    failures = []
     if "g09" in selected:
+        # PLAN-010: both g09 subentries are migrated to the delivered
+        # auto-ui/PLAN-022 sprites-2d chain; the package route is the
+        # dedicated sprites module (22-oracle acceptance x2, four public
+        # variants, cold closure regeneration, bad-part refusals + repairs,
+        # historical fingerprints). The legacy 004 runner path is retired.
+        import verify_g09_node2d_packages
         try:
-            prepare_g09_harness()
-        except OSError as exc:
-            print(f"refusing: {exc}", file=sys.stderr)
-            return 2
+            ok, g09_failures = verify_g09_node2d_packages.verify(
+                REPO, ENGINE_G09, G09_GENERATOR, ENGINE_G09_ROOT, G09_EVIDENCE)
+        except (gallery.GalleryError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
+            print(f"FAIL G09 package: {exc}", file=sys.stderr)
+            return 1
+        if not ok:
+            for f in g09_failures:
+                print(f" - {f}", file=sys.stderr)
+            return 1
+        selected = tuple(gid for gid in selected if gid != "g09")
+        if not selected:
+            print("ALL PACKAGES: offline A->B relocation, identity, tamper refusal PASS")
+            return 0
+    failures = []
     if "g12" in selected:
         try:
             prepare_g12_harness()
@@ -427,13 +396,6 @@ def main():
             if not scenes:
                 failures.append(f"{gid}: no scenes in package")
                 ok = False
-            if gid == "g09":
-                lock = json.loads((a / "engine-locks" / "auto-ui-004.json").read_text(encoding="utf-8"))
-                runtime_ok, message = run_g09_runtime(a, "A", lock["runner"]["sha256"], G09_EVIDENCE / "target")
-                print(("PASS " if runtime_ok else "FAIL ") + message)
-                ok = ok and runtime_ok
-                if not runtime_ok:
-                    failures.append(message)
             # relocate: move the whole tree to a different path
             b_parent = base / "deeper" / "location-b"
             b_parent.mkdir(parents=True, exist_ok=True)
@@ -457,13 +419,6 @@ def main():
                 if doc["hash"] != hashes_a[str(scene.relative_to(b))]:
                     failures.append(f"{gid}: relocation hash drift {scene.name}")
                     ok = False
-            if gid == "g09":
-                lock = json.loads((b / "engine-locks" / "auto-ui-004.json").read_text(encoding="utf-8"))
-                runtime_ok, message = run_g09_runtime(b, "B", lock["runner"]["sha256"], G09_EVIDENCE / "target")
-                print(("PASS " if runtime_ok else "FAIL ") + message)
-                ok = ok and runtime_ok
-                if not runtime_ok:
-                    failures.append(message)
             # tamper: corrupt the asset in a copy of B
             if gid in ("g02", "g05"):
                 t = base / f"{gid}-tampered"
@@ -479,16 +434,13 @@ def main():
                     ok = False
             # PLAN-880: new-lock items carry strict source bindings — a single
             # flipped behavior byte must fail gallery validate, and restoring
-            # the byte must heal it (zero-engine negative).
-            if gid in NEW_LOCK_ITEMS and (gid != "g09" or
-                                          any(sub.get("status") == "ready" for sub in
-                                              json.loads((b / "examples/g09-sprites-and-frames/example.json")
-                                                         .read_text(encoding="utf-8"))["subentries"])):
+            # the byte must heal it (zero-engine negative). (PLAN-010: g09 is
+            # routed to the dedicated sprites module and never reaches this
+            # generic loop.)
+            if gid in NEW_LOCK_ITEMS:
                 t = base / f"{gid}-tampered-src"
                 shutil.copytree(b, t)
-                if gid == "g09":
-                    script = next(t.glob("examples/*/atlas/main.at"))
-                elif gid == "g11":
+                if gid == "g11":
                     # PLAN-007: the consumed node2d source, not the historical
                     # 001 file, must be the drift control
                     script = next(t.glob("examples/*/2d/src/main.at"))

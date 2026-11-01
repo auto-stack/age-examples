@@ -1398,10 +1398,24 @@ def cmd_launch(root: Path, args: argparse.Namespace) -> int:
     return code if not report else (0 if code == 0 else 1)
 
 
+def is_launch_staging(path: Path) -> bool:
+    """Launch-time staging layout: scripts/<sha>.at (and nothing else) under a
+    generated product dir — gitignored, never committed or packaged."""
+    parts = path.parts
+    for i, part in enumerate(parts):
+        if part == "scripts":
+            return any(p.startswith("generated") for p in parts[:i])
+    return False
+
+
 def iter_files(base: Path) -> list[Path]:
     out = []
     for path in sorted(base.rglob("*")):
         if path.is_dir():
+            continue
+        if is_launch_staging(path):
+            # launch-time copy of the generated world/asset blobs
+            # (gitignored, PLAN-007 contract §4); never packaged content
             continue
         if not is_regular(path):
             raise GalleryError(f"non-regular file refused: {path}")
@@ -1470,7 +1484,7 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
     plan008_locks = sorted({s["variants"]["engine_lock"] for s in ex["subentries"]
                             if s.get("variants") and node_authoring.is_registered(s["id"])})
     if plan008_locks:
-        # PLAN-008: a migrated package carries the 019 source-build lock, its
+        # PLAN-008: a migrated package carries its source-build lock(s), the
         # live node2d receipt(s), the acceptance check source and the node2d
         # unit tests, so the extracted package verifies standalone.
         for rel in plan008_locks:
@@ -1480,12 +1494,25 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
                 rel = f"previews/{slug}/{s['variants']['acceptance_receipt']}"
                 if (root / rel).is_file():
                     entries.append((root / rel, rel))
-        checks_base = root / "checks" / "node2d_basics"
-        if checks_base.is_dir():
-            for path in iter_files(checks_base):
-                entries.append((path, path.relative_to(root).as_posix()))
-        if (tests_init / "test_node_authoring.py").is_file():
-            entries.append((tests_init / "test_node_authoring.py", "tests/test_node_authoring.py"))
+        if "engine-locks/auto-ui-022.json" in plan008_locks:
+            # PLAN-010: the g09 sprites-2d package carries the sprites
+            # acceptance oracle with its committed negative fixtures and the
+            # sprites unit tests (tools/*.py ride along through the general
+            # tools glob); it does not carry 019/021 chain materials it does
+            # not consume.
+            schecks = root / "checks" / "node2d_sprites"
+            if schecks.is_dir():
+                for path in iter_files(schecks):
+                    entries.append((path, path.relative_to(root).as_posix()))
+            if (tests_init / "test_node_sprites.py").is_file():
+                entries.append((tests_init / "test_node_sprites.py", "tests/test_node_sprites.py"))
+        else:
+            checks_base = root / "checks" / "node2d_basics"
+            if checks_base.is_dir():
+                for path in iter_files(checks_base):
+                    entries.append((path, path.relative_to(root).as_posix()))
+            if (tests_init / "test_node_authoring.py").is_file():
+                entries.append((tests_init / "test_node_authoring.py", "tests/test_node_authoring.py"))
         # PLAN-009: a package carrying the 021 queries-2d lock also carries the
         # queries acceptance oracle and its unit tests (tools/*.py ride along
         # through the general tools glob), so the extracted package verifies
