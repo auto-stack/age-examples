@@ -38,6 +38,10 @@ _ap.add_argument("engine", nargs="?", default=None,
                  help="861 runner (g01..g06 inspect identity; optional for --only g09)")
 _ap.add_argument("engine_b", nargs="?", default=None,
                  help="plan875 runner (g07/g08 inspect identity)")
+_ap.add_argument("--engine-g05", default=None,
+                 help="auto-ui-021 runner (autographics-authoring) for the g05/2d query variants")
+_ap.add_argument("--g05-generator", default=None,
+                 help="fixed node2d-lower binary for g05 closure regeneration controls")
 _ap.add_argument("--engine-g11", default=None,
                  help="auto-ui-002 runner (g11 legacy inspect identity); required to "
                       "cover g11 instead of silently skipping it")
@@ -78,6 +82,8 @@ ENGINE = pathlib.Path(_args.engine).resolve() if _args.engine else None
 ENGINE_B = pathlib.Path(_args.engine_b).resolve() if _args.engine_b else None
 ENGINE_G11 = pathlib.Path(_args.engine_g11).resolve() if _args.engine_g11 else None
 ENGINE_G11_NODE2D = pathlib.Path(_args.engine_g11_node2d).resolve() if _args.engine_g11_node2d else None
+ENGINE_G05 = pathlib.Path(_args.engine_g05).resolve() if _args.engine_g05 else None
+G05_GENERATOR = pathlib.Path(_args.g05_generator).resolve() if _args.g05_generator else None
 ENGINE_G09 = pathlib.Path(_args.engine_g09).resolve() if _args.engine_g09 else None
 ENGINE_G09_ROOT = pathlib.Path(_args.engine_g09_root).resolve() if _args.engine_g09_root else None
 ENGINE_ROOT = pathlib.Path(_args.engine_root).resolve() if _args.engine_root else None
@@ -295,6 +301,14 @@ def main():
         print("refusing: g12 selected but --engine-g12 was not supplied "
               "(g12 must not be skipped silently)", file=sys.stderr)
         return 2
+    if "g05" in selected and (ENGINE_G05 is None or not ENGINE_G05.is_file()):
+        print("refusing: g05 selected but --engine-g05 was not supplied "
+              "(the 021 queries runner must not be skipped silently)", file=sys.stderr)
+        return 2
+    if "g05" in selected and (G05_GENERATOR is None or not G05_GENERATOR.is_file()):
+        print("refusing: g05 selected but --g05-generator was not supplied "
+              "(closure regeneration controls must not be skipped silently)", file=sys.stderr)
+        return 2
     if "g12" in selected and (ENGINE_G12_ROOT is None or not ENGINE_G12_ROOT.is_dir()):
         print("refusing: --engine-g12-root must name the fixed auto-ui PLAN-012 consumer root "
               "for real G12a audio runs", file=sys.stderr)
@@ -307,7 +321,7 @@ def main():
         if ENGINE_G09_ROOT is None or not ENGINE_G09_ROOT.is_dir():
             print("refusing: --engine-g09-root must name the fixed PLAN-004 consumer workspaces", file=sys.stderr)
             return 2
-    if any(gid not in ("g09", "g10", "g11", "g12") for gid in selected) and ENGINE is None:
+    if any(gid not in ("g09", "g10", "g11", "g12", "g05") for gid in selected) and ENGINE is None:
         print("refusing: an 861 engine positional argument is required for selected non-G09 items", file=sys.stderr)
         return 2
 
@@ -329,6 +343,23 @@ def main():
             return 1
         selected = tuple(gid for gid in selected if gid != "g10")
         if not selected:
+            return 0
+    if "g05" in selected:
+        import verify_g05_packages
+        try:
+            ok, failures = verify_g05_packages.verify(
+                REPO, ENGINE_G05, G05_GENERATOR,
+                _args.g05_evidence_dir if hasattr(_args, "g05_evidence_dir") else (OUT / "g05-package-validation"))
+        except (gallery.GalleryError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
+            print(f"FAIL G05 package: {exc}", file=sys.stderr)
+            return 1
+        if not ok:
+            for f in failures:
+                print(f" - {f}", file=sys.stderr)
+            return 1
+        selected = tuple(gid for gid in selected if gid != "g05")
+        if not selected:
+            print("ALL PACKAGES: offline A->B relocation, identity, tamper refusal PASS")
             return 0
     failures = []
     if "g09" in selected:
