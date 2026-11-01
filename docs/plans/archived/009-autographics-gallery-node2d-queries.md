@@ -1,6 +1,6 @@
 ---
 plan_id: PLAN-009
-status: reviewed
+status: archived
 feature_name: AutoGraphics Gallery G05二维查询新Node作者迁移
 author: [Codex]
 created_at: 2026-11-01
@@ -19,9 +19,9 @@ affects: [g05-2d, gallery-launch, gallery-validation, gallery-package]
 
 ## 0. 变更摘要
 
-固定消费[UI021](../../../auto-ui/docs/plans/021-autographics-node2d-queries.md)实际交付，将g05/2d的segment(v3)、sweep(v4)与reach20→10对照改为普通use、node/model/view-2d/on/Life.Tick和具名查询对象/结果。仍一个必需入口，变体不额外计数，原G05/3d不升级。
+固定消费[UI021](../../../../auto-ui/docs/plans/021-autographics-node2d-queries.md)实际交付，将g05/2d的segment(v3)、sweep(v4)与reach20→10对照改为普通use、node/model/view-2d/on/Life.Tick和具名查询对象/结果。仍一个必需入口，变体不额外计数，原G05/3d不升级。
 
-drafting r1、0/10，仅规划；不建树/生成项目或素材/构建/GPU/OS输入/agent。边界与前置见[分仓设计](../../../auto-ui/docs/design/autographics/node-audio-hud-and-gallery-followups.md)。
+drafting r1、0/10，仅规划；不建树/生成项目或素材/构建/GPU/OS输入/agent。边界与前置见[分仓设计](../../../../auto-ui/docs/design/autographics/node-audio-hud-and-gallery-followups.md)。
 
 ## 1. 目标
 
@@ -48,7 +48,7 @@ drafting r1、0/10，仅规划；不建树/生成项目或素材/构建/GPU/OS�
 
 用户2026-11-01授权建立下一轮内容迁移计划，前文明确G05/2d与G09两入口，暂不实施。009认领查询，010认领精灵；无006/010完成前置，也不改变020/021在途合同。021硬等020实际交付，本内容再硬等021，不能追开发tip。
 
-基线ag-examples d88243c、008交付8a01a34并清理c9c672c，12逻辑项/21入口、迁移6/21；auto-ui695ce0b，021仅草案。权威为本仓[首波Spec](../specs/auto-graphics/gallery-node2d-basics.md)、[021合同](../../../auto-ui/docs/plans/021-autographics-node2d-queries.md)、旧[segment](../../../auto-lang/docs/specs/auto-graphics/segment-query-profile.md)/[sweep](../../../auto-lang/docs/specs/auto-graphics/swept-aabb-profile.md)及原G05 README/metadata/源/verify_g05。
+基线ag-examples d88243c、008交付8a01a34并清理c9c672c，12逻辑项/21入口、迁移6/21；auto-ui695ce0b，021仅草案。权威为本仓[首波Spec](../../specs/auto-graphics/gallery-node2d-basics.md)、[021合同](../../../../auto-ui/docs/plans/021-autographics-node2d-queries.md)、旧[segment](../../../../auto-lang/docs/specs/auto-graphics/segment-query-profile.md)/[sweep](../../../../auto-lang/docs/specs/auto-graphics/swept-aabb-profile.md)及原G05 README/metadata/源/verify_g05。
 
 原2d源raw SHA：segment.at 02fd3678115c053dcc866c7ab8bd1a3feac897296acb903514de5ccb74aedfd0；sweep.at ed2d9fbbb51f5aa6c5a4f68f722029ca2405743eba6dd7751730035267f14e45；changed 87610d6aebbdd233a3809112d142dbc5a484c2e328f22f7fdf479c34604126de。verify_examples.py SHA00b298188027cc54c564aa508fa1dc1ba2f38505e37696b1300a049f058a2add。现metadata仅默认segment，无README声称的sweep variants字段；本计划补真实公共入口，不虚称旧启动已支持。
 
@@ -145,7 +145,7 @@ work自查→同树独立上下文final review→merge冻结门，本轮不创�
 | T-06 | work | T-05 | 混合包A→B/保存重开/冷再生/修复/定向兼容、SD移交折Plan | AC-01..06 | [x] |
 | T-07 | review | T-06 | 同树独立final逐项复审，finding回work，pass标merge门pending | AC-07 | [x] |
 | T-08 | merge | T-07 pass | 冻结最终提交/输入、定向门/有据复用后实际合master | AC-08 | [x] |
-| T-09 | merge | T-08 | 本仓SD/来源/归档导航、九义务摘要与真实迁移计数，不写派生JSON | AC-08/09 | [ ] |
+| T-09 | merge | T-08 | 本仓SD/来源/归档导航、九义务摘要与真实迁移计数，不写派生JSON | AC-08/09 | [x] |
 | T-10 | merge | T-09 | fresh guard清树分支空组、输出全对账/删scope/登记与最终计数/hash | AC-09 | [ ] |
 
 ## 9. 复审记录
@@ -176,3 +176,5 @@ work自查→同树独立上下文final review→merge冻结门，本轮不创�
 2026-11-01 / stage: review / review_scope: final / reviewer_identity: 独立general-purpose子代理（本会话派生的新上下文，未参与实现；限制=同宿主模型，裁决从工件与自跑证据重构而非执行者摘要） / plan_id: ag-examples/PLAN-009 / plan_revision: 1 / outcome: pass（3 minor findings当场回work修复并复验） / worktree_path: D:/autostack/.wt/ag-009/ag-examples / branch: codex/plan-009-dev / reviewed_commit: 3a58eb9（修复提交4178c44 docs-only） / base_commit: 1a538b6 / dependency_revisions: auto-ui@1bec52f（spec sha 0d930490复验） / spec_inputs: docs/specs/auto-graphics/gallery-node2d-queries.md候选（评审绑定）+auto-ui node2d-queries.md 0d930490 / acceptance_results: AC-01..07全pass（AC-07=本评审）；评审者自跑=三变体再生byte-identical（含identity.json product字段）、verify --check-only 39/39 rc=0、validate --all PASS 12/21/6、测试86+26+18+15 OK、包门21 PASS（经git archive只读副本运行，worktree零写入）；基线核=HEAD 3a58eb9 clean、diff恰为16声明面、g05-3d/root锁/catalog/其它previews diff空、基线4 raw SHA复验匹配 / pending_closeout_gates: 落地后统一门（merge所属：ff-only落master后landing观察/归档/清理，本仓无驻留生产二进制交付面） / findings: R1-01(minor,README把OS pending记在回执而回执无pending标记)→已改引plan/spec并声明回执不主张；R1-02(minor,spec引用T-02点值而T-05 run avg差1us)→改为逐run出处+<8000us合同断言显式；R1-03(minor,§8 T-03/T-04框未勾)→已勾；三修复后复验=diff仅两docs文件、declared_sources 49个不含README.md/spec、validate PASS、test_node_queries 15 OK / evidence: 评审全文锚定于收据行；评审输出目录=plan-artifacts/plan-009/ag-examples/review-out/（瞬态） / next: merge（T-08）
 
 2026-11-01 / stage: merge / plan_id: ag-examples/PLAN-009:r1 / outcome: pass（进行中→archived 前各检查点如下） / worktree: D:/autostack/.wt/ag-009/ag-examples / branch: codex/plan-009-dev / prepared: 复审基线3a58eb9+docs修复后裔4178c44（diff恰两docs文件，implementation/依赖零变化，declared_sources 49个不含两修复文件）；canonical Spec候选已随T-06在worktree提交 / rebase: master前进（6d289ab并发plan-006 docs，仅006计划文件，与分支零文件交集）；rebase后旧→新映射 1aa13c3→d9437ee、5491b2e→a039891、a0beb8d→1f4a661、9ec1ae9→dab9b57、3a58eb9→eedd9f7、4178c44→062081d，git range-diff 6/6全等（安全重写证明）；rebased tip复验=gallery validate PASS+verify --check-only fresh receipt匹配（LF行尾治理生效，无008式hash重绑） / landed: 主检出 git merge --ff-only codex/plan-009-dev → master tip=062081d（无merge commit） / canonical_verified: docs/specs/auto-graphics/gallery-node2d-queries.md sha256 60e0f1513a0b4f4a76f9cc0561a635a6c4215017780e185c658fe24877603015 @ 062081d（SD-01评审绑定候选逐字落位） / 落主smoke: gallery validate --all PASS 12逻辑项/21入口/6锁、test_node_queries 15 OK / next: archived→cleaned
+
+2026-11-01 / stage: merge / plan_id: ag-examples/PLAN-009:r1 / outcome: pass（archived） / archived: 本文件git mv至docs/plans/archived/009-autographics-gallery-node2d-queries.md，status:archived，内链按归档父目录+1深度修复（../../specs/、../../../../auto-ui|auto-lang/）；SD-01=docs/specs/auto-graphics/gallery-node2d-queries.md已随062081d落位canonical（sha 60e0f151…）；九义务摘要=§7映射表+spec §1（Q01..Q09原族+Q10/Q11，OS阶段具名pending）；真实迁移计数=12逻辑项/21入口不变（净增0），Node作者形式迁移进度6/21→7/21（g11/2d+008五入口+本计划g05/2d）；registry/.retention刷新与plan-artifacts删除见cleaned收据；不写派生JSON（PLAN-106） / next: cleaned（T-10）
