@@ -168,6 +168,8 @@ main/main-alt公开选择，geometry/triple/oldgen/stale等原专项必须用新
 
 2026-11-02 / stage: work | plan_id: ag-examples/PLAN-013 | plan_revision: 2 | outcome: pass（execution_done，工作拥有AC-01..06全关；AC-07 final/AC-08..09 merge门保持pending，owner=review/merge） | worktree: D:/autostack/.wt/ag-013/ag-examples | branch: codex/plan-013-dev | base_commit: 8311118 | code_commit: 7724b76（T-02先证+T-03内容落地，53文件）→4d4aec4（T-04/05/06锁/registry/验证器/收据/双维包电池，11文件） | dependency_revisions: auto-ui=804d7303（030交付，detached只读+构建产物）、auto-lang=835816fa3、SDK .sdk-source 681文件pin 7b987ca8（--verify-only PASS）、rustc/cargo 1.98.0、generator node2d-lower 05ab69b8、runner autographics-authoring afa154ee | task_ids: T-01..T-06 | evidence: D-01用户解除→独立上下文final证据补齐（auto-ui c29e84cf归档§9+README:36）；内容侧25名GPU电池6/6于内容产品（82.77s）；validate --all PASS 12项/22入口；node3d收据28 oracles 0 failed+controls+20轮lifecycle；双维包A→B全绿（GPU电池×2+坏件修复×6面）；test_g11_node3d 17 OK+受影响套件复绿（唯一error=g07-fixture基线已报，pristine复现）；冻结文档t02-proof/T-02-freeze.md；语义边界如实记录：g11/2d冻结收据之example.json整文件绑定经registered-sibling规则放行（registry对声明逐常量钉死；精确017工具已清+§5.5禁重建钉故收据不可重发；全例扫描仅g11命中），2D链101源hash仍逐次重验 | blockers: 无 | next_responsible_role: review（同权威树codex/plan-013-dev @ 4d4aec4独立上下文final，review_scope: final）
 
+2026-11-02 / stage: goal | plan_id: ag-examples/PLAN-013 | plan_revision: 2 | round: 2 | from: work | to: review | status: execution_done(6/10) | outcome: pass | worktree: D:/autostack/.wt/ag-013/ag-examples | commit: 树7724b76+4d4aec4；master簿记adedbce+a0a24d8 | next: review
+
 ## 10. 待澄清事项
 
 | ID | 事项 | owner/关闭动作 |
