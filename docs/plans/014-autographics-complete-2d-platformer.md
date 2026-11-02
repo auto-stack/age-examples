@@ -1,6 +1,6 @@
 ---
 plan_id: PLAN-014
-status: drafting
+status: reviewed
 feature_name: AutoGraphics完整2D平台游戏
 author: [Codex]
 created_at: 2026-11-02
@@ -19,7 +19,7 @@ affects: [game2d, public-launch, resources, offline-package]
 
 ## 0. 变更摘要
 
-在ag-examples/games/platformer-2d交付同一个真实Auto程序，完成原G2-01..09、玩法/精灵/声音/HUD、编辑保存及离线搬迁；引擎由auto-ui/032供应，Demo在ag-examples独立推进。executing r2、6/10（T-01..06 work完成，execution_done待review）。正式身份ag-examples/PLAN-014、简称AG-014；原G2-001仅留来源指引，不是第二份活动合同。
+在ag-examples/games/platformer-2d交付同一个真实Auto程序，完成原G2-01..09、玩法/精灵/声音/HUD、编辑保存及离线搬迁；引擎由auto-ui/032供应，Demo在ag-examples独立推进。reviewed r2、6/10（T-01..06 work完成，T-07独立final pass绑定abbf78f，待merge T-08..10）。正式身份ag-examples/PLAN-014、简称AG-014；原G2-001仅留来源指引，不是第二份活动合同。
 
 [本仓游戏设计](../design/g2-game-contract.md)与[Demo/游戏组织](../design/games-and-demos.md)与[三线路线](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)。frontmatter依赖032是T-05完整接线硬门；T-01..04可以独立准备，不要求引擎先交付。准备不等于游戏已可运行，不能追032开发tip或复用其引擎夹具当正式游戏。
 
@@ -162,6 +162,9 @@ ZIP含全部作者/生成物/锁/工具入口/运行依赖/资源manifest/许可
 
 
 2026-11-03 / stage: work | plan_id: ag-examples/PLAN-014 | plan_revision: 2 | outcome: pass（execution_done） | worktree: D:/autostack/.wt/ag-014/ag-examples | branch: codex/plan-014-dev | base_commit: ffc3bd8 | code_commit: 7c8ef84（ffd1b9a游戏+生成物+oracle、33b8956工具硬化+SD候选、7c8ef84打包证明） | dependency_revisions: auto-ui a8c04d22（.wt/ag-014/auto-ui detached只读；SDK .sdk-source由sdk/frozen冷物化681 PASS）、auto-lang 835816fa3（.wt/ag-014/auto-lang detached只读） | task_ids: T-01..T-06全部[x]（current_step 6/10；T-07..T-10=review/merge未动） | evidence: 游戏以8模块普通Auto程序交付（8状态Node、无Rust玩法、无作者数字绑定、无私有运行入口）；engine-locks/auto-ui-032.json三钉+a8c04d22 canonical spec sha ffbb5752…核；verify_game2d --controls全绿（冷再生字节一致/静态负控/注释独立/骨架pin/6具名变异分歧/oracle电池8/8：VM胜路线+32池预算钉walk=31、collect+1恰首次收集、败线、Won冻结、Enter请求；真Host GPU帧/flip/HUD字形/敌巡逻/相机夹位揭示/PCM真mixer逐位/fresh Run复位+6实例复原/坏件恢复；公开启动--inspect closure_verified）；package_game2d --controls A→B全绿（ZIP 7708文件/64.8MB→18.7MB sha e8f0d686…，B无生产者树冷建生成器95.7s/冷再生字节一致/SDK冷物化/冷建runner/公开启动/胜败路线/坏件拒收恢复）；SD候选docs/specs/games/platformer-2d.md（worktree内，merge落位）；gallery validate --all PASS；scope=D:/autostack/plan-artifacts/plan-014/ag-examples/ | blockers: 无 | next_responsible_role: review（T-07同树独立上下文final，绑定7c8ef84/plan_revision 2；逐AC/源码diff/SD/遗漏workaround/告警审查） | named_limitations: 人工窗口走查/OS级声学观测未自动化（D-04缺证具名，真实输入路径=Host play管线证据）；20轮owner/churn沿UI032 profile无关play套件既有证据不重跑
+
+
+2026-11-03 / stage: review | review_scope: final | reviewer_identity/limitations: 独立子代理上下文（与实现会话分离；未伪造模型/会话ID）；限制如实记录——A→B全流程未重跑（沿package11收据+zip sha核对，审查者判断可信）；SDK pin提交对象不可达（plan已载，内容身份经快照+runner字节钉）；SaveAs游戏侧无独立证据（R-01） | plan_id: ag-examples/PLAN-014 | plan_revision: 2 | outcome: pass | worktree_path: D:/autostack/.wt/ag-014/ag-examples | branch: codex/plan-014-dev | reviewed_commit: abbf78f（初轮7c8ef84 pass，R-02/03/04闭环补丁后bounded复审pass，绑定更新） | base_commit: ffc3bd8 | dependency_revisions: auto-ui a8c04d22（.wt/ag-014/auto-ui detached只读）、auto-lang 835816fa3（.wt/ag-014/auto-lang detached只读） | spec_inputs: worktree docs/specs/games/platformer-2d.md（SD-01候选；裁定：批准T-09落位canonical；R-02声音注记/R-04数字修正后逐claim有据） | acceptance_results: AC-01..06全部pass（审查者自证：双二进制sha对锁、canonical spec sha ffbb5752核、SDK快照681文件、5资产字节等值受检原件、atlas配方字节复现、16冻结关卡值抽查源+SoA/scene、oracle批判性审读——tick计legs/精确7行ledger/PCM逐位/6变异真实分歧/预算钉walk=31/collect=32精确复现、自跑verify_game2d --controls exit 0约28分钟+绿幅精确、公开启动closure_verified 14对象、gallery validate PASS 12/22、22入口锁与现有Demo零影响）；AC-07=本审查pass | pending_closeout_gates: T-08实合master+定向门/证据复用核、T-09 SD-01 canonical落位+来源核+归档导航（含R-01 merge收据指针：UI032 T-06沿023/025 profile无关play套件之SaveAs/Document证据，不冒称游戏侧覆盖）、T-10 fresh guard清树/对账/最终hash登记 | findings: R-02/R-03/R-04已闭环（abbf78f，复审确认无代码/oracle/产物变化）；R-01低（AC-05保存关开/SaveAs游戏侧无独立证据，沿引擎侧play套件，merge收据具名指针）；R-05 info（oracle 6条cosmetic警告逐一审读无断言弱化）；R-06 info（同Tick三币/竞争在冻结地图不可达且32池钉会具名拒绝，沿引擎public_2d_composition_api负控） | evidence: 审查收据D:/autostack/plan-artifacts/plan-014/ag-examples/review/final-review.md（§8 bounded re-review addendum，初轮+复审全记录） | next: merge（T-08..T-10）
 
 ## 10. 待澄清事项
 
