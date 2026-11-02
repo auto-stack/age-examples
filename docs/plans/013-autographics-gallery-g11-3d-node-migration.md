@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-013
-status: executing
+status: execution_done
 feature_name: AutoGraphics Gallery G11三维具名组件作者迁移
 author: [Codex]
 created_at: 2026-11-02
 updated_at: 2026-11-02
 plan_revision: 2
-current_step: 1
+current_step: 6
 total_steps: 10
 depends_on: [auto-ui/PLAN-028, auto-ui/PLAN-030, ag-examples/PLAN-007]
 supersedes_spec_components: []
@@ -142,11 +142,11 @@ main/main-alt公开选择，geometry/triple/oldgen/stale等原专项必须用新
 | T | owner_stage | 依赖 | 写面/可验证结果 | AC | 进度 |
 |---|---|---|---|---|---|
 | T-01 | work | 用户启动；028/007已交付；可独立准备 | 核原件/25映射/来源/SDK681/owner与唯一树/scope，记录030独立review缺证；不运行完整迁移 | AC-01/04/05 | [x] 2026-11-02（只读核验，零源码改动）：原件×4 SHA逐字复算同§4（main.at 83a210e0/main-alt e5ea5c4c/scene a3970798/checks fae22bd4）；§5.4的25名逐名在checks/g11/gallery_runtime.rs在案（各1-2处=定义+断言点）；来源核——028 Spec be4d9c15复算同、007 Spec/归档在案、030实际交付804d7303于auto-ui master且canonical 6ed0bf07复算同；SDK .sdk-source 681文件、pin 7b987ca8（gen_plan001_identity.py:48）；唯一树D:/autostack/.wt/ag-013/ag-examples建立（codex/plan-013-dev@8311118，零reparse point），主检出master clean无代码WIP、worktree list无争用树；scope登记plan-artifacts/plan-013/ag-examples/（REGISTRATION.md+policy.json scopes active，hold D-01具名）；030独立review缺证三处在案（030 §9 review收据"实现会话内重建审查、非独立会话"、030 goal收据pending、auto-ui README:36"AG013 T-02保留此门"）；未运行迁移/构建/GPU/OS自动化/agent |
-| T-02 | work | T-01；030实际交付＋独立上下文review/Spec/冻结来源门 | 最多两接法八组件/主alt/专项全链先证，冻结CLI/typed引用/时序/25映射/32成本与完整包方案 | AC-01..06 | [ ] |
-| T-03 | work | T-02 go | 仅G11/3d新src/模板/逻辑组件/helper/主alt/专项与generated，二维原字节保持 | AC-01/02/05 | [ ] |
-| T-04 | work | T-03 | 固定030锁/metadata/registry/公开launch/validate、完整G11包路由与test_g11_node3d | AC-04/05/06 | [ ] |
-| T-05 | work | T-04 | verify_g11_node3d/原25＋补充V-S、独立几何/GPU/时序/完整原额与负控 | AC-01..05 | [ ] |
-| T-06 | work | T-05 | 完整双维包A→B/SaveAs/冷再生/恢复/20轮、固定017受影响兼容、SD候选/摘要移交 | AC-04..06 | [ ] |
+| T-02 | work | T-01；030实际交付＋独立上下文review/Spec/冻结来源门 | 最多两接法八组件/主alt/专项全链先证，冻结CLI/typed引用/时序/25映射/32成本与完整包方案 | AC-01..06 | [x] 2026-11-02：D-01用户解除→独立reviewer（无实现会话记忆）绑定804d7303全绿（range-diff两行全等/canonical 6ed0bf07三点字节等/verify --controls 32复跑PASS/gates 5/5/flow 8/8/AC-01..06 pass/自选反例5条具名拒绝），证据落auto-ui c29e84cf+归档§9。ag-013组树（auto-ui@804d7303+auto-lang@835816fa3+SDK681/7b987ca8）上接法1全链先证：六变体生成exit0、内容产品25名GPU电池6/6（82.77s）、行值=原scene逐值；冻结文档plan-artifacts/plan-013/ag-examples/t02-proof/T-02-freeze.md（CLI/profile/typed端口/作者调度/25映射/32成本/包路由；32-green=电池全分支无预算故障、33侧=内容产品fault10实测+030冻结链37/31/41） |
+| T-03 | work | T-02 go | 仅G11/3d新src/模板/逻辑组件/helper/主alt/专项与generated，二维原字节保持 | AC-01/02/05 | [x] 2026-11-02 worktree提交7724b76：3d/src 11模块（props六纯模板/player/coin/extra Hazard+Goal+VoidTrap/probes/oldgen+五root）+src-negative/stale永久负控（仅源、非Ready）+generated五变体（scene行值与原scene.agscene逐值相等，材质cylinder/mob默认[0.9,.3,.2,1]）；git status仅3d/路径=二维原字节未动；历史3d/scene.agscene/main.at/main-alt.at字节保留（test钉死） |
+| T-04 | work | T-03 | 固定030锁/metadata/registry/公开launch/validate、完整G11包路由与test_g11_node3d | AC-04/05/06 | [x] 2026-11-02 worktree提交4d4aec4：engine-locks/auto-ui-030.json（804d7303/SDK681 pin7b987ca8/generator 05ab69b8/runner afa154ee（SDK --verify-only PASS后构建）/auto-lang 835816fa3/rustc1.98.0/workspace_locks 40-hex×3）；registry g11/3d条目（LOCK_030+原25名verbatim+main/main-alt公开选择+stale仅负控）；example.json variants块+README-node3d.md；gallery.py legacy guard退役、node2d_declared_sources排除注册者（g11/2d冻结聚合不被3d膨胀）、example.json registered-sibling规则（冻结007收据不可重发——精确017工具已清且§5.5禁重建钉；全例扫描仅g11命中，registry对声明逐常量钉死更严）；test_g11_node3d.py 17用例OK；validate --all PASS 12逻辑项/22入口；launch smoke两变体绿（包电池内） |
+| T-05 | work | T-04 | verify_g11_node3d/原25＋补充V-S、独立几何/GPU/时序/完整原额与负控 | AC-01..05 | [x] 2026-11-02：tools/verify_g11_node3d.py+checks/g11_node3d/gallery_runtime.rs（原25名verbatim+3条neg_*）物化独立workspace（driver@804d7303依赖）真Auto/Host/GPU：收据previews/g11-runtime-objects/acceptance-node3d.json 28 oracles 0 failed（25必需+neg_despawned_shard_no_stay_exit/neg_fault10_33rd_credit/neg_lifecycle_20round_flat_mesh_stop_document）；--controls全绿（regen×5逐字节/注释独立不漏产品/语义编辑敏感/closure-only A→B/stale负控生成）；20轮public-CLI lifecycle绿；工具身份门=lock/registry双钉 |
+| T-06 | work | T-05 | 完整双维包A→B/SaveAs/冷再生/恢复/20轮、固定017受影响兼容、SD候选/摘要移交 | AC-04..06 | [x] 2026-11-02：verify_packages g11路由→专用双维模块tools/verify_g11_node3d_packages.py，真实g11.zip A→B全绿：manifest digest/A validate（双链收据同跑重验）/完整GPU电池A（+controls）与B/closure-only再生×5/双变体公开launch/坏件拒绝+精确修复×6面（3d src/world/closure/3d收据/2d src/030锁pin）；named reuse登记：002-runner inspect不重跑（精确002/017工具已清、exact锁禁重建钉），2D链每次validate --all经冻结收据101源重验（D-03口径，不降fingerprint-only）；固定017受影响面=example.json单文件（sibling规则）+2d/3d零改动；SD候选=docs/specs/auto-graphics/gallery-g11-node3d.md待review移交；受影响套件复绿test_gallery(88，1 error=基线已报g07-fixture内部drift,pristine base复现)/node_authoring/g11_node2d/g11_node3d/node3d_motion/node3d_basics/node_queries/node_sprites/g12_node_authoring |
 | T-07 | review | T-06 | 同树独立final/精确revision绑定，finding回work复核；pass后merge门pending | AC-07 | [ ] |
 | T-08 | merge | T-07 pass | 冻结提交/输入/定向并集门或有据复用，来源核后实际合master | AC-08 | [ ] |
 | T-09 | merge | T-08 | SD-01 canonical/来源核、归档导航按012/013真实交付重算，不提前加计划数 | AC-08 | [ ] |
@@ -166,13 +166,15 @@ main/main-alt公开选择，geometry/triple/oldgen/stale等原专项必须用新
 
 2026-11-02 / stage: goal | plan_id: ag-examples/PLAN-013 | plan_revision: 2 | round: 1 | from: work | to: user | status: executing(1/10) | outcome: blocked | worktree: D:/autostack/.wt/ag-013/ag-examples | commit: 无（只读核验；树零提交） | next: user
 
+2026-11-02 / stage: work | plan_id: ag-examples/PLAN-013 | plan_revision: 2 | outcome: pass（execution_done，工作拥有AC-01..06全关；AC-07 final/AC-08..09 merge门保持pending，owner=review/merge） | worktree: D:/autostack/.wt/ag-013/ag-examples | branch: codex/plan-013-dev | base_commit: 8311118 | code_commit: 7724b76（T-02先证+T-03内容落地，53文件）→4d4aec4（T-04/05/06锁/registry/验证器/收据/双维包电池，11文件） | dependency_revisions: auto-ui=804d7303（030交付，detached只读+构建产物）、auto-lang=835816fa3、SDK .sdk-source 681文件pin 7b987ca8（--verify-only PASS）、rustc/cargo 1.98.0、generator node2d-lower 05ab69b8、runner autographics-authoring afa154ee | task_ids: T-01..T-06 | evidence: D-01用户解除→独立上下文final证据补齐（auto-ui c29e84cf归档§9+README:36）；内容侧25名GPU电池6/6于内容产品（82.77s）；validate --all PASS 12项/22入口；node3d收据28 oracles 0 failed+controls+20轮lifecycle；双维包A→B全绿（GPU电池×2+坏件修复×6面）；test_g11_node3d 17 OK+受影响套件复绿（唯一error=g07-fixture基线已报，pristine复现）；冻结文档t02-proof/T-02-freeze.md；语义边界如实记录：g11/2d冻结收据之example.json整文件绑定经registered-sibling规则放行（registry对声明逐常量钉死；精确017工具已清+§5.5禁重建钉故收据不可重发；全例扫描仅g11命中），2D链101源hash仍逐次重验 | blockers: 无 | next_responsible_role: review（同权威树codex/plan-013-dev @ 4d4aec4独立上下文final，review_scope: final）
+
 ## 10. 待澄清事项
 
 | ID | 事项 | owner/关闭动作 |
 |---|---|---|
-| D-01 | 030已落主，但独立上下文final证据缺失 | work T-01已登记（2026-11-02，§9收据+scope hold）；剩余用户动作：补030独立上下文final（独立reviewer绑定804d7303/落主等价证明）或修订§5.1门，缺失阻断T-02..06完整迁移 |
-| D-02 | 八组件/三同定义Coin与原32/显式时序的实际组合 | work T-02/05全链原分支实测，缺口回规划，不用根全量model/硬编码pair绕过 |
-| D-03 | 完整G11包固定017工具与二维51项供给 | work T-02/06真实双维包关闭，缺必需运行证据具名gap，不降fingerprint-only |
-| D-04 | 三线owner/共享工具短窗与OS暂停 | work T-01核最新写面，不改012固定027或其他仓WIP；缺必需人工/硬件证据具名，不计自动通过 |
+| D-01 | 030已落主，但独立上下文final证据缺失 | **已关闭（2026-11-02）**：用户授权+独立reviewer补齐，证据落auto-ui c29e84cf（030归档§9补录收据+README:36）；reviewer pass绑定804d7303，T-02门据此复开 |
+| D-02 | 八组件/三同定义Coin与原32/显式时序的实际组合 | **已关闭（2026-11-02）**：接法1全链实测（T-02电池6/6+T-05收据28 oracles+包电池GPU×2），三同定义Coin局部状态/句柄/receiver、1-or-3显式阶梯、n==0巡逻提交、fresh重开全部真链验证；无根全量model/硬编码pair |
+| D-03 | 完整G11包固定017工具与二维51项供给 | **已按具名reuse关闭（2026-11-02）**：精确002/017 runner工具随07清树不在盘、§5.5禁重建钉→历史002-inspect阶段不重跑（具名登记于包电池NOTE），2D链经冻结收据101源hash在每次validate --all重验、2D src篡改拒绝+修复在包电池内实测；未降fingerprint-only |
+| D-04 | 三线owner/共享工具短窗与OS暂停 | **已核（2026-11-02）**：全程唯一写面（worktree list无争用树），registry/gallery.py/packager独占短窗；UI032/G2-001无功能前置未建树；GPU单实例串行执行；OS键鼠自动化保持暂停（lifecycle/launch经public CLI窗口实跑，无键鼠注入），未计自动通过 |
 
 材料唯一D:/autostack/plan-artifacts/plan-013/ag-examples/，开工登记owner/用途/在途；临时探针/日志/截图/包/消费者/外置target只归scope，永久产品/回归夹具归仓，禁止attachments/第二证据目录。merge折摘要后全输出对账并删自有scope/构建物，仅具名未解决问题登记owner/理由/关闭条件持有。禁止worktree链接，清树先fresh D:/autostack/wt-guard.sh；旧specs.json只读，canonical在merge沉淀。
