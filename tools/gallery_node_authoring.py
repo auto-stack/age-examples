@@ -202,6 +202,51 @@ O3D_G03 = [
 LICENSE_027_G02_GLB = "fbcc886ee064764eba8b5b3d2b69fea01e623046bc5929e56e227d4b4a6d73fa"
 
 G02_GLB_SHA = "42c9da673fc67ccb0c65d4b337608834efd28a499f7e460866dcfc5ff2a0c671"
+# PLAN-012: g07/layout-a, g07/layout-b and g08/3d migrate to the delivered
+# auto-ui/PLAN-027 components-3d-runtime authoring surface on the ag-012
+# REBUILD of the frozen 027 tools (same engine/delivery/deps/rustc identity as
+# LOCK_027; PE bytes differ per the 023 sha256_note because the build
+# location differs - see engine-locks/auto-ui-027-r2.json rebuild_provenance).
+# The g02/g03 receipts stay bound to the frozen first build; the old exact
+# lock is untouched. The original 24 PLAN-880 acceptance names (checks/gyb/
+# gallery_runtime.rs, preserved verbatim) split per subentry; every other
+# acceptance row must be a named negative control (neg_*) beyond the frozen
+# neg_world_axis_source_distinguished.
+LOCK_027_R2 = "engine-locks/auto-ui-027-r2.json"
+GENERATOR_SHA256_027_R2 = "5449f125d28925bb8b9ebb1e0ae29e5ecf8c0b27aaa007c68095475ef570d08f"
+RUNNER_SHA256_027_R2 = "84f141a3aacf834f462298732da5064fe8ec75f31c1144efe231ae2669b36437"
+EMBEDDED_API_027_CHARACTER = "autographics.character3d/1"
+EMBEDDED_API_027_CAMERA = "autographics.runtime_camera3d/1"
+G07_A = [
+    "import_layout_a",
+    "forward_moves_on_z",
+    "supported_on_ground",
+    "windowless_png",
+    "frozen_input_still",
+    "speed4_to_5_sensitive",
+    "diagonal_normalized",
+    "x_wall_stops",
+    "jump_edge_once",
+]
+G07_B = [
+    "import_layout_b",
+    "pit_fall_divergence",
+]
+G08_3D = [
+    "orbit_config_from_source",
+    "vp_identity_tick0",
+    "forward_and_copublished_vp",
+    "yaw90_viewport",
+    "world_motion_rotates_with_orbit",
+    "orbit_changes_pixels",
+    "paused_zoom_dropped",
+    "zoom_clamps_at_ceiling",
+    "stop_restores_document",
+    "restart_at_original_position",
+    "alt_projection_config",
+    "alt_vp_ortho",
+    "neg_world_axis_source_distinguished",
+]
 
 
 def license_pin_drift(sid: str, digest: str, lic: Path) -> bool:
@@ -386,6 +431,66 @@ REGISTRY: dict[str, dict] = {
             "v-hidden": {"scene": "g03-3d/generated/v-hidden/scene.agscene"},
         },
         required_oracles=O3D_G03, projects=["g03-3d"],
+        receipt="acceptance-node3d.json", readme="README-node3d.md",
+    ),
+    # PLAN-012: the two G07 layouts and the G08/3d entry on the delivered
+    # auto-ui/PLAN-027 components-3d-runtime chain (ag-012 rebuild lock).
+    # Script profiles like the 019 entries: a sub-level behavior plus
+    # per-choice scene+behavior pairs whose world bytes must match the
+    # scene-embedded source binding exactly. G07 keeps the fixed basis (no
+    # runtime camera); g08/3d carries the root camera3d orbit configuration.
+    "g07/layout-a": _e(
+        lock=LOCK_027_R2,
+        engine_commit=ENGINE_COMMIT_027,
+        delivery_commit=DELIVERY_COMMIT_027,
+        generator_sha256=GENERATOR_SHA256_027_R2,
+        runner_sha256=RUNNER_SHA256_027_R2,
+        embedded_api=EMBEDDED_API_027_CHARACTER,
+        behavior={"script": "layout-a/generated/main/world.at", "api": "character3d"},
+        default="main",
+        choices={
+            "main": {"scene": "layout-a/generated/main/scene.agscene",
+                     "behavior": "layout-a/generated/main/world.at"},
+            "main-fast": {"scene": "layout-a/generated/main-fast/scene.agscene",
+                          "behavior": "layout-a/generated/main-fast/world.at"},
+        },
+        required_oracles=G07_A, projects=["layout-a"],
+        receipt="acceptance-node3d.json", readme="README-node3d.md",
+    ),
+    "g07/layout-b": _e(
+        lock=LOCK_027_R2,
+        engine_commit=ENGINE_COMMIT_027,
+        delivery_commit=DELIVERY_COMMIT_027,
+        generator_sha256=GENERATOR_SHA256_027_R2,
+        runner_sha256=RUNNER_SHA256_027_R2,
+        embedded_api=EMBEDDED_API_027_CHARACTER,
+        behavior={"script": "layout-b/generated/main/world.at", "api": "character3d"},
+        default="main",
+        choices={
+            "main": {"scene": "layout-b/generated/main/scene.agscene",
+                     "behavior": "layout-b/generated/main/world.at"},
+            "main-fast": {"scene": "layout-b/generated/main-fast/scene.agscene",
+                          "behavior": "layout-b/generated/main-fast/world.at"},
+        },
+        required_oracles=G07_B, projects=["layout-b"],
+        receipt="acceptance-node3d-b.json", readme="README-node3d.md",
+    ),
+    "g08/3d": _e(
+        lock=LOCK_027_R2,
+        engine_commit=ENGINE_COMMIT_027,
+        delivery_commit=DELIVERY_COMMIT_027,
+        generator_sha256=GENERATOR_SHA256_027_R2,
+        runner_sha256=RUNNER_SHA256_027_R2,
+        embedded_api=EMBEDDED_API_027_CAMERA,
+        behavior={"script": "3d/generated/main/world.at", "api": "camera3d"},
+        default="main",
+        choices={
+            "main": {"scene": "3d/generated/main/scene.agscene",
+                     "behavior": "3d/generated/main/world.at"},
+            "main-alt": {"scene": "3d/generated/main-alt/scene.agscene",
+                         "behavior": "3d/generated/main-alt/world.at"},
+        },
+        required_oracles=G08_3D, projects=["3d"],
         receipt="acceptance-node3d.json", readme="README-node3d.md",
     ),
 }

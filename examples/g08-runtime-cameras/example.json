@@ -1,7 +1,7 @@
 {
  "id": "g08",
  "slug": "g08-runtime-cameras",
- "title": "Runtime follow/orbit cameras with co-published motion (plan875 consumer)",
+ "title": "Runtime follow/orbit cameras with co-published motion (plan875 consumer; 3d on the PLAN-012 node3d authoring chain, 2d on the frozen 019 chain)",
  "category": "public-auto",
  "capabilities": [
   "C08"
@@ -39,13 +39,28 @@
   {
    "id": "g08/3d",
    "project": "3d",
-   "scene": "3d/scene.agscene",
+   "scene": "3d/generated/main/scene.agscene",
    "status": "ready",
    "behavior": {
-    "script": "3d/main.at",
+    "script": "3d/generated/main/world.at",
     "api": "camera3d"
+   },
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-027-r2.json",
+    "acceptance_receipt": "acceptance-node3d.json",
+    "default": "main",
+    "choices": {
+     "main": {
+      "scene": "3d/generated/main/scene.agscene",
+      "behavior": "3d/generated/main/world.at"
+     },
+     "main-alt": {
+      "scene": "3d/generated/main-alt/scene.agscene",
+      "behavior": "3d/generated/main-alt/world.at"
+     }
+    }
    }
   }
  ],
- "source_of_truth": "PLAN-008: g08/2d on the delivered auto-ui/PLAN-019 node2d source-build chain (camera-2d, explicit declared camera2d); g08/3d keeps the legacy PLAN-875 chain unchanged. Historical 2d scene+script files stay byte-preserved as history."
+ "source_of_truth": "PLAN-008: g08/2d on the delivered auto-ui/PLAN-019 node2d source-build chain (camera-2d, explicit declared camera2d) - unchanged by later plans; PLAN-012: g08/3d migrated to the delivered auto-ui/PLAN-027 components-3d-runtime source-build chain (runtime_camera3d, ag-012 rebuild lock auto-ui-027-r2), authored modules at 3d/src/ with generated products under 3d/generated/. Historical 2d and 3d scene+script files stay byte-preserved as history."
 }

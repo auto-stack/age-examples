@@ -1,0 +1,63 @@
+{
+  "schema": "ag-examples.engine-lock/1",
+  "engine": {
+    "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-027 delivery f3dea0d)",
+    "commit": "f3dea0d81ea981898568fd695a0d3949b791aacf",
+    "delivery_commit": "f3dea0d81ea981898568fd695a0d3949b791aacf",
+    "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
+    "sdk_files": 681,
+    "sdk_local_packages": 17,
+    "workspace_locks": {
+      "autographics-auto-driver/Cargo.lock": "5d6bb297826e8d70f90b2c7177b741488051155e",
+      "autographics-node2d-pilot/Cargo.lock": "11188d19a94c4e1402925d5b468f1aff656debef",
+      "autographics-prototype/Cargo.lock": "c3df168e7234b8bfa876dfbab8afa71af8773d1d"
+    },
+    "workspace_locks_note": "first 40 hex of the sha256 (40-hex blob convention), measured on the PLAN-012 ag-012 group read-only sibling trees at the commits above; informational identity, validate_lock gates the commit/sdk/generator/runner pins"
+  },
+  "generator": {
+    "binary": "node2d-lower",
+    "profile": "components-3d-runtime",
+    "sha256": "5449f125d28925bb8b9ebb1e0ae29e5ecf8c0b27aaa007c68095475ef570d08f",
+    "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot of the pinned auto-ui tree; CARGO_TARGET_DIR outside the engine tree)",
+    "language_dependencies": {
+      "auto-lang": "367258e7ac3b90aa51fd90cc2d4b4e148522e011",
+      "auto-web": "ec9c4bac90fed62e6b651df7789153149e8a9473"
+    },
+    "regeneration_control": "any used src module change invalidates Ready; regeneration must be byte-identical via this generator only (--profile components-3d-runtime --entry <dir>/<stem>.at --out <dir>); the entry file stem feeds the closure entry-module name and the document_id suffix (plan027-components-3d-runtime-<stem>). Sources and products are LF; identity.json regenerates byte-identical modulo the provenance.product out-dir label.",
+    "rebuild_provenance": "PLAN-012 T-02 rebuild of the SAME frozen source identity as engine-locks/auto-ui-027.json (the PLAN-011 ag-011 build, generator 9de516dc/runner 3e57049f): engine commit, dependency commits, SDK pin and rustc identical; PE bytes differ because embedded source/target paths differ per build location (the 023 sha256_note rule: identity = commits + rustc, not PE bytes). The old exact lock stays byte-frozen for the g02/g03 receipts; this lock pins the ag-012 rebuild for the PLAN-012 entries only.",
+    "consumer_verified": [
+      "PLAN-012 T-02: generator built from the pinned auto-ui delivery f3dea0d (deps auto-lang 367258e7a / auto-web ec9c4ba, rustc 1.98.0 88d9e12ae) in the plan-artifacts scratch target dir; six probe products (g07a/g07a-fast/g07b/g07b-fast/g08/g08-alt) generated, identity/closure verified, public CLI 90-frame runs green",
+      "PLAN-012 T-02: Host-level probe (21 checks) green on the probe products: G07 walk/support/speed-sensitivity/pit-fall/jump-edge, G08 orbit config + tick0 VP glam identity + co-published VP walk + yaw90 + motion rotation + zoom clamp + stop/fresh + alt ortho VP + world-axis negative control",
+      "PLAN-012 T-03: the committed g07/layout-a, g07/layout-b and g08/3d products regenerate byte-identical from the committed src modules (scene/world/closure fully; identity.json modulo provenance.product)"
+    ],
+    "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+    "sha256_note": "identity = engine commit + dependency commits + rustc, not PE bytes"
+  },
+  "platform": {
+    "os": "windows-x64",
+    "profile": "native-research",
+    "window": "1200x800-logical",
+    "stack": {
+      "main": 33554432,
+      "worker": 16777216
+    }
+  },
+  "runner": {
+    "binary": "autographics-authoring",
+    "sha256": "84f141a3aacf834f462298732da5064fe8ec75f31c1144efe231ae2669b36437",
+    "build": "cargo build --locked --offline --bin autographics-authoring (in experimental/autographics-auto-driver after tools/prepare_sdk.py --from-snapshot; CARGO_TARGET_DIR outside the engine tree)",
+    "rebuild_provenance": "see generator.rebuild_provenance - same frozen source identity as the 027 lock's runner 3e57049f, ag-012 rebuild",
+    "consumer_verified": [
+      "PLAN-012 T-02: --report/--open/--frames public runs green on all six probe products; Host-level probe (input/camera events, VP identity, stop/fresh) green through Storage::load_project + start_selected_play"
+    ],
+    "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)"
+  },
+  "identity": {
+    "delivery_plan": "auto-ui PLAN-027 (3D character/runtime-camera Node wiring) - same frozen delivery as engine-locks/auto-ui-027.json, ag-012 rebuild",
+    "authoring_spec": "docs/specs/auto-graphics/node3d-character-and-runtime-camera.md (auto-ui)",
+    "authoring_spec_sha256": "95a86660dfa15a09206baac45d8901a9f515fbe871cbdc676a210afed14ff621",
+    "final_review": "auto-ui PLAN-027 independent R1 pass bound to 188c948 (rebased f3dea0d); archived 10/10 with cleanup verified 2026-11-02",
+    "products_note": "filled after the PLAN-012 T-05 acceptance runs: per-variant world/scene/identity sha256 of the committed generated products"
+  },
+  "engine_path_policy": "Users pass the engine binary explicitly via --engine <path>; this file records relocatable identity only and never stores producer absolute paths."
+}

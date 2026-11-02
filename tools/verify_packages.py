@@ -66,6 +66,18 @@ _ap.add_argument("--node3d-generator", default=None,
                  help="fixed node2d-lower binary for the node3d cold-regeneration controls")
 _ap.add_argument("--node3d-evidence", default=None,
                  help="persistent node3d A/B receipts directory (defaults to out/node3d-packages)")
+_ap.add_argument("--engine-node3d-motion", default=None,
+                 help="auto-ui-027-r2 runner (autographics-authoring); required to "
+                      "cover g07/g08 instead of silently skipping them since PLAN-012")
+_ap.add_argument("--node3d-motion-generator", default=None,
+                 help="fixed node2d-lower binary (027-r2 rebuild) for the motion "
+                      "cold-regeneration controls")
+_ap.add_argument("--node3d-motion-root", default=None,
+                 help="pinned auto-ui checkout (containing experimental/autographics-"
+                      "auto-driver + -prototype) for the motion adapter runs")
+_ap.add_argument("--node3d-motion-evidence", default=None,
+                 help="persistent motion A/B receipts directory (defaults to "
+                      "out/node3d-motion-packages)")
 _ap.add_argument("--only", default=None,
                  help="comma-separated logical ids to cover (default: every item)")
 _ap.add_argument("--engine-root", default=None,
@@ -107,6 +119,10 @@ G09_EVIDENCE = pathlib.Path(_args.g09_evidence).resolve() if _args.g09_evidence 
 ENGINE_NODE3D = pathlib.Path(_args.engine_node3d).resolve() if _args.engine_node3d else None
 NODE3D_GENERATOR = pathlib.Path(_args.node3d_generator).resolve() if _args.node3d_generator else None
 NODE3D_EVIDENCE = pathlib.Path(_args.node3d_evidence).resolve() if _args.node3d_evidence else OUT / "node3d-packages"
+ENGINE_NODE3D_MOTION = pathlib.Path(_args.engine_node3d_motion).resolve() if _args.engine_node3d_motion else None
+NODE3D_MOTION_GENERATOR = pathlib.Path(_args.node3d_motion_generator).resolve() if _args.node3d_motion_generator else None
+NODE3D_MOTION_ROOT = pathlib.Path(_args.node3d_motion_root).resolve() if _args.node3d_motion_root else None
+NODE3D_MOTION_EVIDENCE = pathlib.Path(_args.node3d_motion_evidence).resolve() if _args.node3d_motion_evidence else OUT / "node3d-motion-packages"
 
 # PLAN-001: g11 joined the strict-lock items; selecting a runner by item lock
 # keeps 861/875/002 engines from crossing over.
@@ -294,6 +310,22 @@ def main():
             print("refusing: g02/g03 selected but --node3d-generator was not supplied "
                   "(the cold-regeneration controls must not be skipped silently)", file=sys.stderr)
             return 2
+    if ("g07" in selected or "g08" in selected):
+        if ENGINE_NODE3D_MOTION is None or not ENGINE_NODE3D_MOTION.is_file():
+            print("refusing: g07/g08 selected but --engine-node3d-motion was not "
+                  "supplied (the 027-r2 motion runner must not be skipped silently)",
+                  file=sys.stderr)
+            return 2
+        if NODE3D_MOTION_GENERATOR is None or not NODE3D_MOTION_GENERATOR.is_file():
+            print("refusing: g07/g08 selected but --node3d-motion-generator was not "
+                  "supplied (the cold-regeneration controls must not be skipped "
+                  "silently)", file=sys.stderr)
+            return 2
+        if NODE3D_MOTION_ROOT is None or not NODE3D_MOTION_ROOT.is_dir():
+            print("refusing: g07/g08 selected but --node3d-motion-root was not "
+                  "supplied (the motion adapter engine root must not be skipped "
+                  "silently)", file=sys.stderr)
+            return 2
     if any(gid not in ("g09", "g10", "g11", "g12", "g05", "g02", "g03") for gid in selected) and ENGINE is None:
         print("refusing: an 861 engine positional argument is required for selected non-G09 items", file=sys.stderr)
         return 2
@@ -374,6 +406,31 @@ def main():
                 print(f" - {f}", file=sys.stderr)
             return 1
         selected = tuple(gid for gid in selected if gid not in ("g02", "g03"))
+        if not selected:
+            print("ALL PACKAGES: offline A->B relocation, identity, tamper refusal PASS")
+            return 0
+    if "g07" in selected or "g08" in selected:
+        # PLAN-012: the two motion items are migrated to the delivered
+        # auto-ui/PLAN-027 components-3d-runtime chain (ag-012 rebuild); the
+        # package route is the dedicated motion module (24-oracle acceptance
+        # x2 per package, declared public variants, cold closure
+        # regeneration, bad-part refusals + repairs, historical
+        # fingerprints). The legacy 861/plan875 runner path is retired for
+        # these items; g08 keeps its byte-frozen 019 2d chain inside the
+        # package (directed 019 battery only with --engine-019-style tools).
+        import verify_node3d_motion_packages
+        try:
+            ok, motion_failures = verify_node3d_motion_packages.verify(
+                REPO, ENGINE_NODE3D_MOTION, NODE3D_MOTION_GENERATOR,
+                NODE3D_MOTION_ROOT, NODE3D_MOTION_EVIDENCE)
+        except (gallery.GalleryError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
+            print(f"FAIL node3d motion package: {exc}", file=sys.stderr)
+            return 1
+        if not ok:
+            for f in motion_failures:
+                print(" -", f, file=sys.stderr)
+            return 1
+        selected = tuple(gid for gid in selected if gid not in ("g07", "g08"))
         if not selected:
             print("ALL PACKAGES: offline A->B relocation, identity, tamper refusal PASS")
             return 0

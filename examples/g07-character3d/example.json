@@ -1,9 +1,11 @@
 {
  "id": "g07",
  "slug": "g07-character3d",
- "title": "3D character run/jump, fixed direction basis (plan875 consumer)",
+ "title": "3D character run/jump, fixed direction basis (plan875 consumer; layouts on the PLAN-012 node3d authoring chain)",
  "category": "public-auto",
- "capabilities": ["C07"],
+ "capabilities": [
+  "C07"
+ ],
  "engine": {
   "lock": "engine-locks/plan875.json",
   "profile": "windows-native-x64"
@@ -12,23 +14,53 @@
   {
    "id": "g07/layout-a",
    "project": "layout-a",
-   "scene": "layout-a/scene.agscene",
+   "scene": "layout-a/generated/main/scene.agscene",
    "status": "ready",
    "behavior": {
-    "script": "layout-a/main.at",
+    "script": "layout-a/generated/main/world.at",
     "api": "character3d"
+   },
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-027-r2.json",
+    "acceptance_receipt": "acceptance-node3d.json",
+    "default": "main",
+    "choices": {
+     "main": {
+      "scene": "layout-a/generated/main/scene.agscene",
+      "behavior": "layout-a/generated/main/world.at"
+     },
+     "main-fast": {
+      "scene": "layout-a/generated/main-fast/scene.agscene",
+      "behavior": "layout-a/generated/main-fast/world.at"
+     }
+    }
    }
   },
   {
    "id": "g07/layout-b",
    "project": "layout-b",
-   "scene": "layout-b/scene.agscene",
+   "scene": "layout-b/generated/main/scene.agscene",
    "status": "ready",
    "behavior": {
-    "script": "layout-b/main.at",
+    "script": "layout-b/generated/main/world.at",
     "api": "character3d"
+   },
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-027-r2.json",
+    "acceptance_receipt": "acceptance-node3d-b.json",
+    "default": "main",
+    "choices": {
+     "main": {
+      "scene": "layout-b/generated/main/scene.agscene",
+      "behavior": "layout-b/generated/main/world.at"
+     },
+     "main-fast": {
+      "scene": "layout-b/generated/main-fast/scene.agscene",
+      "behavior": "layout-b/generated/main-fast/world.at"
+     }
+    }
    }
   }
  ],
- "source_of_truth": "PLAN-880 attachments/880/work/gallery-contract.md"
+ "source_of_truth": "PLAN-880 attachments/880/work/gallery-contract.md (legacy chain and historical records); PLAN-012: both layouts migrated to the delivered auto-ui/PLAN-027 components-3d-runtime source-build chain (character3d, ag-012 rebuild lock auto-ui-027-r2). Authored modules live at layout-a/src/ and layout-b/src/ with generated products under generated/. The historical scene JSON + main.at/main-fast.at files stay byte-preserved as history."
 }
