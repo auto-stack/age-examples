@@ -779,10 +779,10 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
                 raise GalleryError(
                     f"{sub['id']}: variants declaration only supported for node2d subentries")
             continue
-        if is_g11 and sub["id"] == "g11/3d":
-            if sub["project"] != "3d" or sub["scene"] != "3d/scene.agscene" \
-                    or sub.get("behavior") != {"script": "3d/main.at", "api": "triggers3d"}:
-                raise GalleryError(f"{sub['id']}: legacy 3d subentry declaration drifted")
+        # PLAN-013: g11/3d is migrated to the components-3d-bindings registry
+        # (variants branch above); the legacy declaration guard is retired
+        # with the migration. The historical 3d scene/main.at/main-alt.at
+        # files stay byte-preserved in-project as history.
         validate_scene(example_dir, sub, scene, root, allow_png=is_g09,
                        allow_audio=is_g12,
                        license_sources=license_sources, used_license_sources=used_license_sources)
@@ -999,8 +999,11 @@ def validate_scene(example_dir: Path, sub: dict, scene: Path, root: Path, *,
 def node2d_declared_sources(example_dir: Path, ex: dict) -> set[str]:
     """The strict example-relative source set a node2d acceptance record must
     bind: every authored module, every generated output file, the example
-    metadata and the node2d README."""
-    subs = [s for s in ex["subentries"] if sub_variants(s)]
+    metadata and the node2d README. Registered node-authoring subentries are
+    excluded - their own per-sub receipts bind their own chains (PLAN-013:
+    the migrated g11/3d must not inflate the frozen g11/2d aggregate)."""
+    subs = [s for s in ex["subentries"] if sub_variants(s)
+            and not node_authoring.is_registered(s["id"])]
     expected: set[str] = {"example.json"}
     for sub in subs:
         project = sub["project"]
@@ -1227,7 +1230,9 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
             blob = check_relative(example_dir, rel, f"{ex['slug']} {sid} node2d source")
             if not is_regular(blob):
                 raise GalleryError(f"{ex['slug']}: {sid} node2d source missing: {rel}")
-            if rel == "example.json" and registered:
+            has_registered_sibling = any(node_authoring.is_registered(s["id"])
+                                         for s in ex["subentries"])
+            if rel == "example.json" and (registered or has_registered_sibling):
                 # PLAN-011: example.json is shared metadata across a
                 # registered example's subentries. A sibling subentry's
                 # migration legitimately evolves it, so the whole-file hash
@@ -1237,8 +1242,15 @@ def validate_acceptance(root: Path, ex: dict, lock: dict, example_dir: Path | No
                 # declaration stays pinned byte-exactly by the registry
                 # validation above (lock/choices/scene/receipt against
                 # compile-time constants - stricter than a file hash); the
-                # chain-critical sources below stay hash-exact. Unregistered
-                # (g11) receipts keep the whole-file binding.
+                # chain-critical sources below stay hash-exact. PLAN-013
+                # extends the same rule to a legacy receipt whose example
+                # gained a registered sibling (g11/2d beside the migrated
+                # g11/3d): the sibling's declaration is registry-pinned and
+                # the frozen 017 receipt stays byte-identical (the exact 017
+                # tools are gone and 旧exact锁保持严格 forbids rebuild pins,
+                # so re-issuance is impossible by contract). A legacy
+                # receipt without a registered sibling keeps the whole-file
+                # binding.
                 continue
             if sha256_file(blob) != want:
                 raise GalleryError(f"{ex['slug']}: {sid} node2d source drift: {rel} "
@@ -1568,6 +1580,20 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
                 if bchecks.is_dir():
                     for path in iter_files(bchecks):
                         entries.append((path, path.relative_to(root).as_posix()))
+        elif "engine-locks/auto-ui-030.json" in plan008_locks:
+            # PLAN-013: the g11/3d package carries the components-3d-bindings
+            # acceptance adapter (checks/g11_node3d, materialized by
+            # tools/verify_g11_node3d.py through the general tools glob) and
+            # its unit tests. The 2d chain materials ride the g11 block
+            # above (017 lock + live node2d receipt + checks/g11_node2d +
+            # test_g11_node2d.py).
+            n3checks = root / "checks" / "g11_node3d"
+            if n3checks.is_dir():
+                for path in iter_files(n3checks):
+                    entries.append((path, path.relative_to(root).as_posix()))
+            if (tests_init / "test_g11_node3d.py").is_file():
+                entries.append((tests_init / "test_g11_node3d.py",
+                                "tests/test_g11_node3d.py"))
         else:
             checks_base = root / "checks" / "node2d_basics"
             if checks_base.is_dir():

@@ -247,6 +247,44 @@ G08_3D = [
     "alt_vp_ortho",
     "neg_world_axis_source_distinguished",
 ]
+# PLAN-013: g11/3d migrates to the delivered auto-ui/PLAN-030
+# components-3d-bindings authoring surface (delivery 804d7303, independent
+# review evidence supplemented 2026-11-02). The original 25-item battery
+# (§5.4, checks/g11/gallery_runtime.rs names) runs verbatim; extras must be
+# neg_* or supplementary V-S rows.
+LOCK_030 = "engine-locks/auto-ui-030.json"
+ENGINE_COMMIT_030 = "804d7303c128fa215722979cf52e2f1f76c35aff"
+DELIVERY_COMMIT_030 = "804d7303c128fa215722979cf52e2f1f76c35aff"
+GENERATOR_SHA256_030 = "05ab69b81abd826119b6c0b1ce96f4a76e2bc670d2c6edfd9102f527c7776fd8"
+RUNNER_SHA256_030 = "afa154ee0f50f9b859f51813c2f25c67eea02f92b9c14521a183ddf4aaaebd6b"
+EMBEDDED_API_030_BINDINGS = "autographics.triggers3d/1"
+G11_3D = [
+    "import_three_templates",
+    "three_distinct_shard_templates",
+    "start_without_fault",
+    "tick0_six_pairs_bound",
+    "tick0_six_instances",
+    "orbit_camera_from_source",
+    "walk_collects_three_and_wins",
+    "three_distinct_ids_each_once",
+    "windowless_png_three",
+    "alt_fails_at_hazard",
+    "failed_state_freezes_motion",
+    "restart_new_run_tick0",
+    "restart_rebirths_items",
+    "orbit_changes_pixels",
+    "camera_relative_walk_rotates_world_direction",
+    "camera_relative_walk_reaches_the_void_zone",
+    "sphere_corner_outside_does_not_trigger",
+    "sphere_tangent_hits",
+    "aabb_and_sphere_are_distinguishable",
+    "same_tick_three_engine_block",
+    "same_tick_three_counted_once_each",
+    "old_generation_never_auto_reattaches",
+    "explicit_rebind_enters_new_generation",
+    "same_slot_new_generation_identity",
+    "stale_handle_operation_is_rejected",
+]
 
 
 def license_pin_drift(sid: str, digest: str, lic: Path) -> bool:
@@ -491,6 +529,37 @@ REGISTRY: dict[str, dict] = {
                          "behavior": "3d/generated/main-alt/world.at"},
         },
         required_oracles=G08_3D, projects=["3d"],
+        receipt="acceptance-node3d.json", readme="README-node3d.md",
+    ),
+    # PLAN-013: g11/3d migrates to the delivered auto-ui/PLAN-030
+    # components-3d-bindings authoring surface (delivery 804d7303;
+    # independent-context final review supplemented 2026-11-02, auto-ui
+    # c29e84cf, AG013 D-01 unblock). The original 25-item G11/3d oracle
+    # battery (checks/g11/gallery_runtime.rs names, PLAN-013 §5.4) runs
+    # verbatim as the required set; every other receipt row must be a named
+    # negative control (neg_*) or a supplementary V-S row. main/main-alt are
+    # the declared public choices; the specialist author sources
+    # (triple/geometry/oldgen) verify from real generated sources through
+    # the acceptance adapter, and src-negative/stale stays a source-only
+    # permanent negative fixture (never a Ready choice). Historical legacy
+    # files (3d/scene.agscene, 3d/main.at, 3d/main-alt.at) stay
+    # byte-preserved as history.
+    "g11/3d": _e(
+        lock=LOCK_030,
+        engine_commit=ENGINE_COMMIT_030,
+        delivery_commit=DELIVERY_COMMIT_030,
+        generator_sha256=GENERATOR_SHA256_030,
+        runner_sha256=RUNNER_SHA256_030,
+        embedded_api=EMBEDDED_API_030_BINDINGS,
+        behavior={"script": "3d/generated/main/world.at", "api": "triggers3d"},
+        default="main",
+        choices={
+            "main": {"scene": "3d/generated/main/scene.agscene",
+                     "behavior": "3d/generated/main/world.at"},
+            "main-alt": {"scene": "3d/generated/main-alt/scene.agscene",
+                         "behavior": "3d/generated/main-alt/world.at"},
+        },
+        required_oracles=G11_3D, projects=["3d"],
         receipt="acceptance-node3d.json", readme="README-node3d.md",
     ),
 }

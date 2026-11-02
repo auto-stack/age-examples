@@ -78,6 +78,18 @@ _ap.add_argument("--node3d-motion-root", default=None,
 _ap.add_argument("--node3d-motion-evidence", default=None,
                  help="persistent motion A/B receipts directory (defaults to "
                       "out/node3d-motion-packages)")
+_ap.add_argument("--engine-g11-node3d", default=None,
+                 help="auto-ui-030 runner (autographics-authoring); required to "
+                      "cover the g11/3d chain since PLAN-013")
+_ap.add_argument("--g11-node3d-generator", default=None,
+                 help="fixed node2d-lower binary (030 build) for the g11/3d "
+                      "cold-regeneration controls")
+_ap.add_argument("--g11-node3d-root", default=None,
+                 help="pinned auto-ui checkout (containing experimental/autographics-"
+                      "auto-driver + -prototype) for the g11/3d adapter runs")
+_ap.add_argument("--g11-node3d-evidence", default=None,
+                 help="persistent g11 A/B receipts directory (defaults to "
+                      "out/g11-node3d-packages)")
 _ap.add_argument("--only", default=None,
                  help="comma-separated logical ids to cover (default: every item)")
 _ap.add_argument("--engine-root", default=None,
@@ -123,6 +135,10 @@ ENGINE_NODE3D_MOTION = pathlib.Path(_args.engine_node3d_motion).resolve() if _ar
 NODE3D_MOTION_GENERATOR = pathlib.Path(_args.node3d_motion_generator).resolve() if _args.node3d_motion_generator else None
 NODE3D_MOTION_ROOT = pathlib.Path(_args.node3d_motion_root).resolve() if _args.node3d_motion_root else None
 NODE3D_MOTION_EVIDENCE = pathlib.Path(_args.node3d_motion_evidence).resolve() if _args.node3d_motion_evidence else OUT / "node3d-motion-packages"
+ENGINE_G11_NODE3D = pathlib.Path(_args.engine_g11_node3d).resolve() if _args.engine_g11_node3d else None
+G11_NODE3D_GENERATOR = pathlib.Path(_args.g11_node3d_generator).resolve() if _args.g11_node3d_generator else None
+G11_NODE3D_ROOT = pathlib.Path(_args.g11_node3d_root).resolve() if _args.g11_node3d_root else None
+G11_NODE3D_EVIDENCE = pathlib.Path(_args.g11_node3d_evidence).resolve() if _args.g11_node3d_evidence else OUT / "g11-node3d-packages"
 
 # PLAN-001: g11 joined the strict-lock items; selecting a runner by item lock
 # keeps 861/875/002 engines from crossing over.
@@ -260,12 +276,17 @@ def main():
         if not ENGINE_G09.is_file():
             print(f"engine-g09 missing: {ENGINE_G09}", file=sys.stderr)
             return 2
-    if "g11" in selected and ENGINE_G11 is None:
-        print("refusing: g11 selected but --engine-g11 was not supplied "
-              "(g11 must not be skipped silently)", file=sys.stderr)
-    if "g11" in selected and ENGINE_G11_NODE2D is None:
-        print("refusing: g11 selected but --engine-g11-node2d was not supplied "
-              "(the PLAN-007 node2d chain must not be skipped silently)", file=sys.stderr)
+    # PLAN-013: g11 routes to the dedicated dual-dimension module
+    # (verify_g11_node3d_packages); the legacy 002-runner inspect requirements
+    # are retired with that route (the exact 002/017 runners are absent after
+    # their plans' cleanups and 旧exact锁保持严格 forbids rebuild pins; the
+    # frozen node2d receipt re-verifies through validate --all instead).
+    if "g11" in selected and (ENGINE_G11_NODE3D is None or G11_NODE3D_GENERATOR is None
+                              or G11_NODE3D_ROOT is None):
+        print("refusing: g11 selected but the PLAN-013 node3d tools "
+              "(--engine-g11-node3d/--g11-node3d-generator/--g11-node3d-root) "
+              "were not supplied (the 030 chain must not be skipped silently)",
+              file=sys.stderr)
         return 2
     if "g09" in selected and ENGINE_G09 is None:
         print("refusing: g09 selected but --engine-g09 was not supplied "
@@ -431,6 +452,30 @@ def main():
                 print(" -", f, file=sys.stderr)
             return 1
         selected = tuple(gid for gid in selected if gid not in ("g07", "g08"))
+        if not selected:
+            print("ALL PACKAGES: offline A->B relocation, identity, tamper refusal PASS")
+            return 0
+    if "g11" in selected:
+        # PLAN-013: g11 is the dual-dimension package (the byte-frozen
+        # PLAN-007 node2d chain + the migrated PLAN-030
+        # components-3d-bindings chain); the package route is the dedicated
+        # g11 module (manifest digests, validate x2 over both receipts, the
+        # full original-25 GPU battery in A and B, closure-only
+        # regeneration, public-CLI launches for both declared variants, and
+        # the bad-part refuse+repair family over both chains).
+        import verify_g11_node3d_packages
+        try:
+            ok, g11_failures = verify_g11_node3d_packages.verify(
+                REPO, ENGINE_G11_NODE3D, G11_NODE3D_GENERATOR,
+                G11_NODE3D_ROOT, G11_NODE3D_EVIDENCE)
+        except (gallery.GalleryError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
+            print(f"FAIL g11 package: {exc}", file=sys.stderr)
+            return 1
+        if not ok:
+            for f in g11_failures:
+                print(" -", f, file=sys.stderr)
+            return 1
+        selected = tuple(gid for gid in selected if gid != "g11")
         if not selected:
             print("ALL PACKAGES: offline A->B relocation, identity, tamper refusal PASS")
             return 0

@@ -1,9 +1,11 @@
 {
  "id": "g11",
  "slug": "g11-runtime-objects",
- "title": "Runtime object identity, finite trigger collection and audited rounds (2d on the PLAN-017 node2d chain, 3d legacy PLAN-001 consumer)",
+ "title": "Runtime object identity, finite trigger collection and audited rounds (2d on the PLAN-017 node2d chain, 3d on the PLAN-030 components-3d-bindings chain)",
  "category": "public-auto",
- "capabilities": ["C11"],
+ "capabilities": [
+  "C11"
+ ],
  "engine": {
   "lock": "engine-locks/auto-ui-002.json",
   "profile": "windows-native-x64"
@@ -37,13 +39,28 @@
   {
    "id": "g11/3d",
    "project": "3d",
-   "scene": "3d/scene.agscene",
+   "scene": "3d/generated/main/scene.agscene",
    "status": "ready",
    "behavior": {
-    "script": "3d/main.at",
+    "script": "3d/generated/main/world.at",
     "api": "triggers3d"
+   },
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-030.json",
+    "acceptance_receipt": "acceptance-node3d.json",
+    "default": "main",
+    "choices": {
+     "main": {
+      "scene": "3d/generated/main/scene.agscene",
+      "behavior": "3d/generated/main/world.at"
+     },
+     "main-alt": {
+      "scene": "3d/generated/main-alt/scene.agscene",
+      "behavior": "3d/generated/main-alt/world.at"
+     }
+    }
    }
   }
  ],
- "source_of_truth": "PLAN-007 attachments/007/work/gallery-g11-node2d-contract.md (g11/2d node2d chain); PLAN-001 attachments/001/work/gallery-g11-contract.md (g11/3d legacy chain and historical 2d)"
+ "source_of_truth": "PLAN-007 attachments/007/work/gallery-g11-node2d-contract.md (g11/2d node2d chain); PLAN-013 docs/plans/013-autographics-gallery-g11-3d-node-migration.md (g11/3d components-3d-bindings chain; historical 2d/3d roots byte-preserved in-project)"
 }

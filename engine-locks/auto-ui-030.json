@@ -1,0 +1,58 @@
+{
+ "schema": "ag-examples.engine-lock/1",
+ "engine": {
+  "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-030 delivery 804d7303; independent-context final review supplemented 2026-11-02, auto-ui c29e84cf)",
+  "commit": "804d7303c128fa215722979cf52e2f1f76c35aff",
+  "delivery_commit": "804d7303c128fa215722979cf52e2f1f76c35aff",
+  "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
+  "sdk_files": 681,
+  "sdk_local_packages": 17,
+  "workspace_locks": {
+   "autographics-auto-driver/Cargo.lock": "5d6bb297826e8d70f90b2c7177b741488051155e",
+   "autographics-node2d-pilot/Cargo.lock": "d3802b3ba3c77ba8caf746c52d63948fd872f7cd",
+   "autographics-prototype/Cargo.lock": "c3df168e7234b8bfa876dfbab8afa71af8773d1d"
+  },
+  "workspace_locks_note": "first 40 hex of the sha256 (40-hex blob convention), measured on the PLAN-013 ag-013 group read-only sibling tree (auto-ui detached at the delivery commit); informational identity, validate_lock gates the commit/sdk/generator/runner pins"
+ },
+ "generator": {
+  "binary": "node2d-lower",
+  "profile": "components-3d-bindings",
+  "sha256": "05ab69b81abd826119b6c0b1ce96f4a76e2bc670d2c6edfd9102f527c7776fd8",
+  "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot of the pinned auto-ui tree; CARGO_TARGET_DIR outside the engine tree)",
+  "language_dependencies": {
+   "auto-lang": "835816fa3986290826de225a4321acdbb88caf8b"
+  },
+  "regeneration_control": "any used src module change invalidates Ready; regeneration must be byte-identical via this generator only (--profile components-3d-bindings --entry <dir>/<stem>.at --out <dir>); the entry file stem feeds the closure entry-module name and the document_id suffix (plan030-components-3d-bindings-<stem>). Sources and products are LF; identity.json regenerates byte-identical modulo the provenance.product out-dir label.",
+  "rebuild_provenance": "PLAN-013 T-02 first build of the 030 tools on the ag-013 group sibling tree (auto-ui detached at delivery 804d7303, deps auto-lang 835816fa3, rustc 1.98.0 88d9e12ae): PE bytes are this build location's (023 sha256_note: identity = commits + rustc, not PE bytes); the same source identity built in any other location must regenerate all committed products byte-identically.",
+  "consumer_verified": [
+   "PLAN-013 T-02: six content products generated (g11/3d src main/main-alt/main-triple/main-geometry/main-oldgen + stale negative), identity/closure verified; generated scene rows byte-match the original 3d scene.agscene values (kind/translation/scale/rgba/visible)",
+   "PLAN-013 T-02: full original-25 oracle battery green on the CONTENT products through real Auto/Host/GPU (materialized adapter, 6 tests, 82.77s, --test-threads=1): walk collect-3 win, alt hazard failure, freeze, accepted restart tick0 + rebirth, orbit camera family, same-tick triple block, geometry corner/tangent/aabb, oldgen generations, stale named rejection, fault-10 budget spot, 20-round flat mesh + stop document restore"
+  ],
+  "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+  "sha256_note": "identity = engine commit + dependency commits + rustc, not PE bytes"
+ },
+ "platform": {
+  "os": "windows-x64",
+  "profile": "native-research",
+  "window": "1200x800-logical",
+  "stack": {
+   "main": 33554432,
+   "worker": 16777216
+  }
+ },
+ "runner": {
+  "binary": "autographics-authoring",
+  "sha256": "afa154ee0f50f9b859f51813c2f25c67eea02f92b9c14521a183ddf4aaaebd6b",
+  "build": "cargo build --locked --offline --bin autographics-authoring (in experimental/autographics-auto-driver after tools/prepare_sdk.py --verify-only PASS 681 files/17 packages; CARGO_TARGET_DIR outside the engine tree)",
+  "rebuild_provenance": "same frozen source identity as the generator row - SDK snapshot pin 7b987ca8/681 files, rustc 1.98.0; PE bytes are this build location's (023 sha256_note)",
+  "consumer_verified": [
+   "PLAN-013 T-02: the driver Host battery (same runtime the runner fronts) ran the full original-25 on the content products green",
+   "PLAN-013 T-04: public CLI --report/--open/--frames runs green on the committed g11/3d products through the gallery launch staging layout"
+  ],
+  "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)"
+ },
+ "acceptance": {
+  "note": "the g11/3d chain keeps the original 25-item oracle battery verbatim (checks/g11/gallery_runtime.rs names, §5.4); every extra receipt oracle is a named negative control (neg_*) or a supplementary V-S row, never a replacement",
+  "receipt": "previews/g11-runtime-objects/acceptance-node3d.json"
+ }
+}
