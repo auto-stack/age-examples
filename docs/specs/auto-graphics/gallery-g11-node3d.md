@@ -1,7 +1,7 @@
 # Gallery G11/3d 三维具名引用与局部组件作者形式（ag-examples PLAN-013）
 
-Status: candidate（ag-examples PLAN-013 r2 实施完成待合入；交付提交由 merge
-落位后置 delivered。只描述实际交付并在本仓验证的内容消费，不声称任何未实现
+Status: delivered by ag-examples PLAN-013 r2（交付提交 b48b304，master ff-only；
+归档收据见 docs/plans/archived/013-autographics-gallery-g11-3d-node-migration.md。只描述实际交付并在本仓验证的内容消费，不声称任何未实现
 的引擎能力；引擎侧能力定义见 auto-ui 仓 `node3d-symbolic-component-bindings`
 Spec（交付 804d7303，Spec sha 6ed0bf07…；独立上下文 final review 证据
 2026-11-02 补录，auto-ui c29e84cf），本仓是其固定内容消费者。）

@@ -1,6 +1,6 @@
 ---
 plan_id: PLAN-013
-status: reviewed
+status: archived
 feature_name: AutoGraphics Gallery G11三维具名组件作者迁移
 author: [Codex]
 created_at: 2026-11-02
