@@ -1,4 +1,4 @@
-# ag-examples — AutoGraphics Gallery (GY-A + GY-B + G09 + G10 + G11 + G12)
+# ag-examples — AutoGraphics Demos and Games
 
 Local content repository for the AutoGraphics gallery examples: the six basic
 examples (G01..G06, ten subentries), the character/camera pair (G07/G08,
@@ -12,6 +12,16 @@ the G09 example (history; the migrated g09 subentries select
 `engine-locks/auto-ui-022.json` per subentry), `engine-locks/auto-ui-006.json` for G10, `engine-locks/auto-ui-002.json` for G11, and per-subentry `engine-locks/auto-ui-{012,017,019,022,023}.json`
 for the node-migrated items) and passed explicitly to the
 launcher with `--engine`.
+
+## Complete games
+
+This repository also owns complete game projects under `games/`, separate from
+capability demos under `examples/`. The [AG-014 plan](docs/plans/014-autographics-complete-2d-platformer.md)
+(originally G2-001) prepares `games/platformer-2d/`; game implementation has not
+started. Each game keeps its own engine lock, resources, public launch and offline
+package closure. Shared tools/assets must be included in the package; other demo
+directories are not implicit runtime dependencies. Games do not change the Gallery
+12-item/22-subentry denominator. See the [content organization design](docs/design/games-and-demos.md).
 
 ## Layout
 
