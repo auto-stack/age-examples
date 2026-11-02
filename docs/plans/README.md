@@ -20,7 +20,7 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 | [010 G09两入口新作者迁移](archived/010-autographics-gallery-node2d-sprites-and-frame-animation.md) | archived/r1，10/10；交付8bfddca，独立final/原18oracle/包A→B27项/Spec与清理齐；原收据计数9/22保历史，当前源码清单16/22，迁移净增0 | auto-ui/022实际交付c6aa63a＋本仓008已交付；不依赖006/009 |
 | [011 G02/G03三维新作者迁移](archived/011-autographics-gallery-node3d-basics.md) | archived/r1，10/10；交付f35236dc，独立final/原十一义务与几何保真/完整双包/归档清理齐；SD gallery-node3d-basics.md sha676ceb1a；旧收据11/22保历史，当前16/22，净增0 | 固定已交付UI027 f3dea0d；G03/2d仍019，主线落地身份与清理见归档 |
 | [012 G07/G08三维角色相机迁移](archived/012-autographics-gallery-node3d-character-and-cameras.md) | archived/r1，10/10；交付05f1b498，原24项/六变体/完整G07/G08包、独立final/Spec/归档清理齐；三入口已迁，当前全仓16/22 | 固定UI027 f3dea0d；原模型/参数/锁保持，不自动跟升030/032 |
-| [013 G11/3d具名组件迁移](013-autographics-gallery-g11-3d-node-migration.md) | drafting/r2，0/10；本批Demo线，保原25、三同定义Coin局部状态与完整双维包；暂不实施 | T-01原件/映射/包准备可与UI032/G2-001并行；T-02核030实际804d7303及独立上下文review（当前同会话自审证据不满足），不追tip |
+| [013 G11/3d具名组件迁移](013-autographics-gallery-g11-3d-node-migration.md) | executing/r2，1/10；本批Demo线，保原25、三同定义Coin局部状态与完整双维包；T-01准备完成（唯一树.wt/ag-013建立、scope登记），T-02阻塞于D-01（030独立上下文final证据缺失） | T-01原件/映射/包/SDK/owner核验已闭；T-02核030实际804d7303及独立上下文review（当前同会话自审证据不满足，三处在案），补证或修订§5.1门后继续；不追tip |
 
 引擎能力分别见[UI012声音](../../../auto-ui/docs/plans/archived/012-autographics-public-audio-and-accepted-cues.md)、[UI013 HUD](../../../auto-ui/docs/plans/archived/013-autographics-public-hud-and-presentation-state.md)。004/005均已交付（005交付master 5996d8f：g12/audio单入口，真实Auto动作/一次cue、混音PCM对照独立直读、native流、32/33边界、A→B双址runtime；SD/ledger151已沉淀auto-lang）；后继内容006及上游HUD的实际状态以各自Plan为准，完整源/资源/原额/验收边界见[共同规划输入](attachments/004/planning/followup-baseline.md)，不消费引擎tip或复用旧runner报告冒充通过。
 

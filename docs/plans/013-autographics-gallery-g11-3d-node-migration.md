@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-013
-status: drafting
+status: executing
 feature_name: AutoGraphics Gallery G11三维具名组件作者迁移
 author: [Codex]
 created_at: 2026-11-02
 updated_at: 2026-11-02
 plan_revision: 2
-current_step: 0
+current_step: 1
 total_steps: 10
 depends_on: [auto-ui/PLAN-028, auto-ui/PLAN-030, ag-examples/PLAN-007]
 supersedes_spec_components: []
@@ -55,6 +55,8 @@ auto-ui当前030已实际落主804d7303，canonical node3d-symbolic-component-bi
 权威：[G11内容原规则](../../../auto-lang/docs/specs/auto-graphics/gallery-runtime-objects.md)、[对象](../../../auto-lang/docs/specs/auto-graphics/runtime-objects.md)、[触发新局](../../../auto-lang/docs/specs/auto-graphics/runtime-triggers-and-rounds.md)、本仓[007二维消费](../specs/auto-graphics/gallery-g11-node2d.md)、[028](../../../auto-ui/docs/specs/auto-graphics/node3d-instances-triggers-and-rounds.md)、[030归档合同](../../../auto-ui/docs/plans/archived/030-autographics-node3d-symbolic-component-bindings.md)及[030 Spec](../../../auto-ui/docs/specs/auto-graphics/node3d-symbolic-component-bindings.md)。
 
 原SHA256：checks/g11/gallery_runtime.rs=fae22bd4cdc2e3071e7c35004d75b4976b8a5bc158715be7b914993fecc9f90f；3d/main.at=83a210e0802255db93fed64e4b966c690153297a4bdffd5b65520b73df52f75d；main-alt.at=e5ea5c4cec89554028bfca677b71b06ed246ccfc561c8c3a1adfacfed1f3abc3；scene.agscene=a397079839ffc5d621be30d0a8d7c2a685d82e94fa2943340ad87242b02776fa。旧二维完整source/锁/回执与原全部诊断source变体T-01逐文件冻结。
+
+2026-11-02用户`/goal 完成计划013`授权整链：work（含唯一树创建）→review→有界修复→merge，按本合同§5.1门与§8任务执行；不改变目标/AC/预算/仓集，T-02门与D-01保留。
 
 ## 5. 详细设计
 
@@ -139,7 +141,7 @@ main/main-alt公开选择，geometry/triple/oldgen/stale等原专项必须用新
 
 | T | owner_stage | 依赖 | 写面/可验证结果 | AC | 进度 |
 |---|---|---|---|---|---|
-| T-01 | work | 用户启动；028/007已交付；可独立准备 | 核原件/25映射/来源/SDK681/owner与唯一树/scope，记录030独立review缺证；不运行完整迁移 | AC-01/04/05 | [ ] |
+| T-01 | work | 用户启动；028/007已交付；可独立准备 | 核原件/25映射/来源/SDK681/owner与唯一树/scope，记录030独立review缺证；不运行完整迁移 | AC-01/04/05 | [x] 2026-11-02（只读核验，零源码改动）：原件×4 SHA逐字复算同§4（main.at 83a210e0/main-alt e5ea5c4c/scene a3970798/checks fae22bd4）；§5.4的25名逐名在checks/g11/gallery_runtime.rs在案（各1-2处=定义+断言点）；来源核——028 Spec be4d9c15复算同、007 Spec/归档在案、030实际交付804d7303于auto-ui master且canonical 6ed0bf07复算同；SDK .sdk-source 681文件、pin 7b987ca8（gen_plan001_identity.py:48）；唯一树D:/autostack/.wt/ag-013/ag-examples建立（codex/plan-013-dev@8311118，零reparse point），主检出master clean无代码WIP、worktree list无争用树；scope登记plan-artifacts/plan-013/ag-examples/（REGISTRATION.md+policy.json scopes active，hold D-01具名）；030独立review缺证三处在案（030 §9 review收据"实现会话内重建审查、非独立会话"、030 goal收据pending、auto-ui README:36"AG013 T-02保留此门"）；未运行迁移/构建/GPU/OS自动化/agent |
 | T-02 | work | T-01；030实际交付＋独立上下文review/Spec/冻结来源门 | 最多两接法八组件/主alt/专项全链先证，冻结CLI/typed引用/时序/25映射/32成本与完整包方案 | AC-01..06 | [ ] |
 | T-03 | work | T-02 go | 仅G11/3d新src/模板/逻辑组件/helper/主alt/专项与generated，二维原字节保持 | AC-01/02/05 | [ ] |
 | T-04 | work | T-03 | 固定030锁/metadata/registry/公开launch/validate、完整G11包路由与test_g11_node3d | AC-04/05/06 | [ ] |
@@ -160,11 +162,15 @@ main/main-alt公开选择，geometry/triple/oldgen/stale等原专项必须用新
 
 2026-11-02三线规划静态预检：三合同均0..10节、10T/9AC/6V-S/1SD，work6/review1/merge3、drafting0/10与阶段门一致；AG013原25名及顺序逐字保持，G2原九项/原几何与预算不减。241个当前管理文档本地链接经核（含历史归档定位修正）；本轮新增引用无断链。活动/归档编号唯一，UI next033（031为其他owner已保留号）、AG next014、游戏next002。metadata实际生成路径16/22，`python tools/gallery.py validate --all`退出0、12逻辑项/22入口/许可一致；022/025/030 canonical SHA与引用一致。未创建三计划实施树、提案canonical Spec、游戏源/素材/探针/构建/GPU/agent。以上仅规划/目录验证，不是实际新链可行性go、游戏运行验收或独立final。
 
+2026-11-02 / stage: work | plan_id: ag-examples/PLAN-013 | plan_revision: 2 | outcome: blocked（T-01完成；T-02门闭——030独立上下文final证据缺失） | worktree: D:/autostack/.wt/ag-013/ag-examples | branch: codex/plan-013-dev | base_commit: 8311118 | code_commit: 无（T-01只读核验+建树/scope登记，树零提交） | dependency_revisions: auto-ui=804d7303（030实际交付，只读）、028 Spec be4d9c15、SDK .sdk-source 681文件/pin 7b987ca8 | task_ids: T-01 | evidence: 见§8 T-01行（原件×4 SHA同/25名在案/来源核/SDK681/唯一树+scope登记/030缺证三处；未运行迁移构建GPU agent） | blockers: D-01（T-02硬门：需030独立上下文final证据，绑定精确revision与落主等价证明；本合同§5.1不重开030、不擅自执行review） | next_responsible_role: user（补030独立review证据或修订§5.1门）
+
+2026-11-02 / stage: goal | plan_id: ag-examples/PLAN-013 | plan_revision: 2 | round: 1 | from: work | to: user | status: executing(1/10) | outcome: blocked | worktree: D:/autostack/.wt/ag-013/ag-examples | commit: 无（只读核验；树零提交） | next: user
+
 ## 10. 待澄清事项
 
 | ID | 事项 | owner/关闭动作 |
 |---|---|---|
-| D-01 | 030已落主，但独立上下文final证据缺失 | work T-01登记；T-02核不同上下文/精确revision与交付等价、实际Spec/工具/冻结清理后固定source，缺失阻断完整迁移 |
+| D-01 | 030已落主，但独立上下文final证据缺失 | work T-01已登记（2026-11-02，§9收据+scope hold）；剩余用户动作：补030独立上下文final（独立reviewer绑定804d7303/落主等价证明）或修订§5.1门，缺失阻断T-02..06完整迁移 |
 | D-02 | 八组件/三同定义Coin与原32/显式时序的实际组合 | work T-02/05全链原分支实测，缺口回规划，不用根全量model/硬编码pair绕过 |
 | D-03 | 完整G11包固定017工具与二维51项供给 | work T-02/06真实双维包关闭，缺必需运行证据具名gap，不降fingerprint-only |
 | D-04 | 三线owner/共享工具短窗与OS暂停 | work T-01核最新写面，不改012固定027或其他仓WIP；缺必需人工/硬件证据具名，不计自动通过 |
