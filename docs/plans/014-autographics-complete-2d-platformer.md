@@ -6,7 +6,7 @@ author: [Codex]
 created_at: 2026-11-02
 updated_at: 2026-11-02
 plan_revision: 2
-current_step: 0
+current_step: 6
 total_steps: 10
 depends_on: [auto-ui/PLAN-032]
 supersedes_spec_components: []
@@ -19,7 +19,7 @@ affects: [game2d, public-launch, resources, offline-package]
 
 ## 0. 变更摘要
 
-在ag-examples/games/platformer-2d交付同一个真实Auto程序，完成原G2-01..09、玩法/精灵/声音/HUD、编辑保存及离线搬迁；引擎由auto-ui/032供应，Demo在ag-examples独立推进。drafting r2、0/10，暂不实施。本轮仅迁移设计/合同/导航，正式身份ag-examples/PLAN-014、简称AG-014；原G2-001仅留来源指引，不是第二份活动合同。无游戏源码/素材、构建、实施树或agent。
+在ag-examples/games/platformer-2d交付同一个真实Auto程序，完成原G2-01..09、玩法/精灵/声音/HUD、编辑保存及离线搬迁；引擎由auto-ui/032供应，Demo在ag-examples独立推进。executing r2、6/10（T-01..06 work完成，execution_done待review）。正式身份ag-examples/PLAN-014、简称AG-014；原G2-001仅留来源指引，不是第二份活动合同。
 
 [本仓游戏设计](../design/g2-game-contract.md)与[Demo/游戏组织](../design/games-and-demos.md)与[三线路线](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)。frontmatter依赖032是T-05完整接线硬门；T-01..04可以独立准备，不要求引擎先交付。准备不等于游戏已可运行，不能追032开发tip或复用其引擎夹具当正式游戏。
 
@@ -142,7 +142,7 @@ ZIP含全部作者/生成物/锁/工具入口/运行依赖/资源manifest/许可
 | T-03 | work | T-02；不等032落主 | 制作受检2D玩家/敌人等资源、配方/许可/manifest、关卡数据；独立素材/尺寸检查 | AC-02/05 | [ ] |
 | T-04 | work | T-02；可与T-03交错 | 纯Auto运动/巡逻/收集状态机/helper与局部Node作者草稿/反例，固定文档接口revision，非完整运行通过 | AC-01/02 | [ ] |
 | T-05 | work | T-03/04；032实际交付/独立final/冻结Spec及工具来源 | 固定正式锁/公开启动与生成，完成真实全链，拒绝读开发tip/内容补引擎 | AC-01..05 | [ ] |
-| T-06 | work | T-05 | 全G2/峰值/音画像素/20轮/编辑变化/离线A→B/冷再生/坏件恢复、移除其他Demo/仓库相邻文件仍可消费的闭包证明与SD候选 | AC-01..06 | [ ] |
+| T-06 | work | T-05 | 全G2/峰值/音画像素/20轮/编辑变化/离线A→B/冷再生/坏件恢复、移除其他Demo/仓库相邻文件仍可消费的闭包证明与SD候选 | AC-01..06 | [x] 2026-11-03 verify_game2d --controls全绿：身份门三钉、冷再生字节一致（world/scene字节等值，identity仅product标签）、静态负控具名（缺根state）、注释独立（LF保持后字节等值）、骨架pin15+ban5、6具名变异全分歧（gravity30坠坑失败/speed6收集tick移位/winatfirst首collect即胜/misscoin按base日程复放：shard销毁但计数0/wrongframe run帧=rise矩形/resound收collect tick双请求）、oracle电池（同T-05）；package_game2d --controls A→B全绿（B=临时目录无生产者树/target/网络，--offline）：ZIP 7708文件 raw 64786206B→zip 18687434B sha e8f0d686…（checkout-stable固定时间戳）、B冷建node2d-lower 95.7s、冷再生字节一致、prepare_sdk 681 PASS+冷建runner、--inspect closure_verified、VM胜/败路线、坏件拒收（消费中scripts/<sha>.at翻转）→精确恢复→同入口再Run；SD候选docs/specs/games/platformer-2d.md；gallery validate --all PASS 12逻辑项/22入口不受游戏影响；D-04缺证具名：人工窗口走查/OS声学未自动化观测，真实输入路径=Host play管线证据 |
 | T-07 | review | T-06 | 同权威树独立final，finding回work同员复核，精确revision/输入绑定 | AC-07 | [ ] |
 | T-08 | merge | T-07 pass | 冻结定向并集/来源，实际合master；不擅自发布/打M2标签 | AC-08 | [ ] |
 | T-09 | merge | T-08 | canonical SD-01核字节/来源、归档/导航/两游戏索引定位，区分单游戏与M2总状态 | AC-08 | [ ] |
@@ -159,6 +159,9 @@ ZIP含全部作者/生成物/锁/工具入口/运行依赖/资源manifest/许可
 2026-11-02 / stage: new / plan_id: ag-examples/PLAN-014 / plan_revision: 2 / outcome: pass（迁仓规划合同可审阅；T-01..04在用户启动后可准备，T-05仍blocked待UI032实际交付） / next: 用户启动后work T-01/T-02。源合同ag-platformer-2d/PLAN-001 r1，来源commit 6c6e07fa5da89c2b104ccb5d3465f1fddbe43eed，迁移前文件SHA256 33a727ce20f4769617fbb936f7cd2fa911000a09ae163aa64184c8b0927c7679；原10T/9AC/6V-S/1SD与G2九项/玩法参数/预算及032阶段门保留。变化：责任仓、正式编号、games/目录、唯一树/分支/scope、Spec目标及独立离线闭包；允许复用工具/素材但不得隐含依赖其他Demo。原仓仅指引、不归档冒称交付、不删除仓或重写历史。AG013实施在途，保原进度/owner，不接管。本轮无实施树/游戏代码/素材/构建/GPU/agent。
 
 2026-11-02迁移静态预检：ag-examples独占核活动/archived/archive编号后分配014，next015；原G2-001移出后仅留指引/历史，无第二套活动frontmatter。AG014 r2与UI032 r2均0..10节、10T/9AC/6V-S/1SD、drafting0/10；AG014§5.2原关卡/九项规则与§5.3原资源/预算对照源提交逐字一致。239个当前管理文档本地链接可解析；`python tools/gallery.py validate --all`退出0，12逻辑项/22入口/许可一致；本轮各仓白名单diff空白检查通过。AG013在途合同/实现未编辑；未创建游戏实现目录/新实施树/提案canonical Spec/源码/素材/探针，无构建/GPU/agent。以上是迁移规划与目录验证，不是新游戏运行或独立final证据。
+
+
+2026-11-03 / stage: work | plan_id: ag-examples/PLAN-014 | plan_revision: 2 | outcome: pass（execution_done） | worktree: D:/autostack/.wt/ag-014/ag-examples | branch: codex/plan-014-dev | base_commit: ffc3bd8 | code_commit: 7c8ef84（ffd1b9a游戏+生成物+oracle、33b8956工具硬化+SD候选、7c8ef84打包证明） | dependency_revisions: auto-ui a8c04d22（.wt/ag-014/auto-ui detached只读；SDK .sdk-source由sdk/frozen冷物化681 PASS）、auto-lang 835816fa3（.wt/ag-014/auto-lang detached只读） | task_ids: T-01..T-06全部[x]（current_step 6/10；T-07..T-10=review/merge未动） | evidence: 游戏以8模块普通Auto程序交付（8状态Node、无Rust玩法、无作者数字绑定、无私有运行入口）；engine-locks/auto-ui-032.json三钉+a8c04d22 canonical spec sha ffbb5752…核；verify_game2d --controls全绿（冷再生字节一致/静态负控/注释独立/骨架pin/6具名变异分歧/oracle电池8/8：VM胜路线+32池预算钉walk=31、collect+1恰首次收集、败线、Won冻结、Enter请求；真Host GPU帧/flip/HUD字形/敌巡逻/相机夹位揭示/PCM真mixer逐位/fresh Run复位+6实例复原/坏件恢复；公开启动--inspect closure_verified）；package_game2d --controls A→B全绿（ZIP 7708文件/64.8MB→18.7MB sha e8f0d686…，B无生产者树冷建生成器95.7s/冷再生字节一致/SDK冷物化/冷建runner/公开启动/胜败路线/坏件拒收恢复）；SD候选docs/specs/games/platformer-2d.md（worktree内，merge落位）；gallery validate --all PASS；scope=D:/autostack/plan-artifacts/plan-014/ag-examples/ | blockers: 无 | next_responsible_role: review（T-07同树独立上下文final，绑定7c8ef84/plan_revision 2；逐AC/源码diff/SD/遗漏workaround/告警审查） | named_limitations: 人工窗口走查/OS级声学观测未自动化（D-04缺证具名，真实输入路径=Host play管线证据）；20轮owner/churn沿UI032 profile无关play套件既有证据不重跑
 
 ## 10. 待澄清事项
 
