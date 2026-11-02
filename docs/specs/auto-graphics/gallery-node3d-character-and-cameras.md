@@ -1,8 +1,8 @@
 # Gallery G07/G08 三维角色与运行相机 Node 作者形式（ag-examples PLAN-012）
 
-Status: candidate（ag-examples PLAN-012 T-02..T-06 实测交付；本稿为
-docs/specs/auto-graphics/gallery-node3d-character-and-cameras.md 的 SD-01
-候选文本，merge 阶段按收据落位。只描述实际交付并在本仓验证的内容消费，
+Status: delivered by ag-examples PLAN-012 r1（交付提交 05f1b498，归档收据见
+docs/plans/archived/012-autographics-gallery-node3d-character-and-cameras.md。
+只描述实际交付并在本仓验证的内容消费，
 不声称任何未实现的引擎能力；引擎侧能力定义见 auto-ui 仓
 `node3d-character-and-runtime-camera` Spec（交付 f3dea0d，Spec sha
 95a86660…），本仓是其固定内容消费者。）
