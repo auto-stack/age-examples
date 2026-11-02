@@ -178,6 +178,9 @@ ZIP含全部作者/生成物/锁/工具入口/运行依赖/资源manifest/许可
 - cleaned：fresh wt-guard clean（无reparse point）→删worktree D:/autostack/.wt/ag-014/ag-examples、分支codex/plan-014-dev（was c141df8）、只读依赖树.wt/ag-014/auto-ui（a8c04d22，.sdk-source随删）与.wt/ag-014/auto-lang（835816fa3）、空组目录ag-014；plan-artifacts/plan-014 scope折叠后删除（审查收据review/final-review.md、package-proof.json、verify/oracle/landing日志、target-engine/target-pilot构建物全部随删；durable记录已全部折入本Plan与previews/platformer-2d/acceptance.json）；registry刷新（deleted-at-merge，无holds）；删除核验：git worktree list无ag-014、.wt与plan-artifacts均无plan-014残留
 - 最终对账：T-01..T-10全[x]、10/10，frontmatter archived；canonical spec在主（f10f5260…）；交付commit c141df8=master tip（线性史，无merge commit）；游戏交付不冒称M2全部完成（3D游戏未开工，M2统一版本另按原分母核验）
 
+
+2026-11-03 / stage: goal | plan_id: PLAN-014 | plan_revision: r2 | round: 1 | from: work | to: done | status: archived | outcome: pass | worktree: 已删（D:/autostack/.wt/ag-014/ 组清空） | commit: 交付 c141df8（master tip线性史；归档docs 7ae52d2、收据ed01e77） | final: PLAN-014 r2 交付完成——canonical docs/specs/games/platformer-2d.md（f10f5260…）在主；归档 docs/plans/archived/ 同名文件（archived，10/10）；worktree/分支/依赖树/组目录/plan-artifacts scope 全部删除（registry: deleted-at-merge，无 holds）；R-01具名指针在merge收据；无遗留 merge-owned 门；单游戏交付不冒称M2全部完成
+
 ## 10. 待澄清事项
 
 | ID | 事项 | owner/关闭动作 |
