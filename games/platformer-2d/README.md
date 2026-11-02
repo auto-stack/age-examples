@@ -28,7 +28,10 @@ python games/platformer-2d/tools/verify_game2d.py --controls \
   --generator <node2d-lower.exe> \
   --engine-root <pinned auto-ui experimental dir>
 
-# 公开启动（真实Host加载项目并渲染一帧，闭包校验）
+# 公开启动（真实Host加载项目并渲染一帧，闭包校验）。首次需先物化
+# 启动blob（scripts/<world-sha>.at 与 assets/<sha>.<ext>，gitignore约定，
+# 提交字节在 src/assets 与 closure/assets）
+python games/platformer-2d/tools/verify_game2d.py --materialize
 <autographics-authoring.exe> --inspect games/platformer-2d/generated/platformer/scene.agscene
 ```
 

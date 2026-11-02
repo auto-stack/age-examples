@@ -23,3 +23,9 @@ examples/**/generated*/**/assets/
 # upstream-022 product-assets convention): a fresh checkout must validate
 # and launch the generated scene/6 project self-contained.
 !examples/g02-glb/g02-main/generated/**/assets/*.glb
+# PLAN-014: launch-time materialization for the games/ tree (same convention
+# as examples/**/generated*/**: scripts/<world-sha>.at and assets/<sha>.<ext>
+# are the loader's canonical blob names; never committed content - the
+# committed bytes live in src/assets and each product's closure/assets).
+games/**/generated/**/scripts/
+games/**/generated/**/assets/

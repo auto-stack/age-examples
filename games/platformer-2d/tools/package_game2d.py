@@ -154,13 +154,13 @@ def run(cmd: list, cwd: Path | None = None, timeout: int = 3600, env: dict | Non
     return r
 
 
-def controls(zpath: Path, engine_root: Path, lang_root: Path,
-             generator: Path | None, engine: Path | None) -> dict:
+def controls(zpath: Path, engine_root: Path, lang_root: Path) -> dict:
     with tempfile.TemporaryDirectory(prefix="game2d-b-") as td:
         b = Path(td) / "B"
         with zipfile.ZipFile(zpath) as z:
             z.extractall(b)
-        stage = b / "package"
+        # archive entries are relative to the package root
+        stage = b
         game = stage
         env = {"CARGO_TARGET_DIR": str(b / "target")}
         pilot = stage / "engine/auto-ui/experimental/autographics-node2d-pilot"
@@ -168,12 +168,9 @@ def controls(zpath: Path, engine_root: Path, lang_root: Path,
 
         # 1. cold-build the generator from B's source closure
         t0 = os.times()
-        if generator is not None:
-            gen = generator
-        else:
-            run(["cargo", "build", "--locked", "--offline", "--bin", "node2d-lower"],
-                cwd=pilot, env=env)
-            gen = b / "target/debug/node2d-lower.exe"
+        run(["cargo", "build", "--locked", "--offline", "--bin", "node2d-lower"],
+            cwd=pilot, env=env)
+        gen = b / "target/debug/node2d-lower.exe"
         build_gen_seconds = os.times() - t0
 
         # 2. cold-regenerate the world from the shipped src; byte-identity
@@ -185,13 +182,15 @@ def controls(zpath: Path, engine_root: Path, lang_root: Path,
                 f"B cold regeneration differs: {name}"
 
         # 3. SDK cold materialization + runner build from B's closure
-        if engine is not None:
-            runner = engine
-        else:
-            run(["python", "tools/prepare_sdk.py", "--from-snapshot"], cwd=driver, env=env)
-            run(["cargo", "build", "--locked", "--offline", "--bin",
-                 "autographics-authoring"], cwd=driver, env=env)
-            runner = b / "target/debug/autographics-authoring.exe"
+        run(["python", "tools/prepare_sdk.py", "--from-snapshot"], cwd=driver, env=env)
+        run(["cargo", "build", "--locked", "--offline", "--bin",
+             "autographics-authoring"], cwd=driver, env=env)
+        runner = b / "target/debug/autographics-authoring.exe"
+
+        # 3b. B materializes its own launch blobs (scripts/<sha>.at and
+        # assets/<sha>.<ext>); the package never relies on A's copies
+        run([sys.executable, str(game / "tools/verify_game2d.py"), "--materialize",
+             "--game-root", str(game)], env=env)
 
         # 4. public launch: closure-verified inspect on B's committed scene
         insp = run([str(runner), "--inspect", str(game / "generated/platformer/scene.agscene")],
@@ -240,7 +239,7 @@ def controls(zpath: Path, engine_root: Path, lang_root: Path,
         return {
             "b_cold_generator_build": "green",
             "b_cold_regeneration": "byte-identical",
-            "b_sdk_prepare_and_runner_build": "green" if engine is None else "prebuilt-at-A",
+            "b_sdk_prepare_and_runner_build": "green",
             "b_public_launch_inspect": "closure_verified true",
             "b_win_route_and_fail_routes": "green",
             "b_damaged_refusal_and_restore": "green",
@@ -254,8 +253,6 @@ def main() -> int:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--engine-root", type=Path)
     ap.add_argument("--lang-root", type=Path)
-    ap.add_argument("--generator", type=Path)
-    ap.add_argument("--engine", type=Path)
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     engine_root = (args.engine_root or Path("D:/autostack/.wt/ag-014/auto-ui")).resolve()
@@ -264,7 +261,7 @@ def main() -> int:
     print(f"package: {zpath}")
     print(json.dumps(sizes, indent=1))
     if args.controls:
-        proof = controls(zpath, engine_root, lang_root, args.generator, args.engine)
+        proof = controls(zpath, engine_root, lang_root)
         print(json.dumps(proof, indent=1))
         receipt_path = args.out / "package-proof.json"
         receipt_path.write_text(json.dumps({"sizes": sizes, "proof": proof}, indent=1),

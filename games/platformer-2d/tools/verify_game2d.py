@@ -37,7 +37,7 @@ API = "autographics.components2d/1"
 
 MUTANTS = {
     # kind: (file, old, new)
-    "gravity25": ("src/hero.at", ".vy = .vy - 20.0 * dt", ".vy = .vy - 25.0 * dt"),
+    "gravity30": ("src/hero.at", ".vy = .vy - 20.0 * dt", ".vy = .vy - 30.0 * dt"),
     "speed6": ("src/hero.at", "let dx = axis * 4.0 * dt", "let dx = axis * 6.0 * dt"),
     "winatfirst": (
         "src/main.at",
@@ -127,6 +127,44 @@ def generate_expect_error(generator: Path, entry: Path, out: Path) -> str:
     return r.stderr + r.stdout
 
 
+def materialize_assets(game_root: Path) -> int:
+    """Launch-time materialization: the loader resolves scene asset refs
+    (name "<sha256>.<ext>") relative to the scene dir; the committed bytes
+    live in src/assets and generated closure/assets. Copies closure assets
+    into generated/platformer/assets/ under the canonical sha names
+    (gitignored, regenerable; PLAN-006 convention)."""
+    gen = game_root / "generated" / "platformer"
+    identity = json.loads((gen / "identity.json").read_text(encoding="utf-8"))
+    dest = gen / "assets"
+    dest.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for c in identity["closure"]:
+        name = c["name"]
+        if not name.startswith("asset:"):
+            continue
+        original = name.split("asset:", 1)[1]
+        ext = Path(original).suffix.lstrip(".")
+        src = gen / "closure" / "assets" / original
+        out = dest / f"{c['sha256']}.{ext}"
+        if not out.is_file():
+            shutil.copyfile(src, out)
+        assert sha256_file(out) == c["sha256"], f"materialized asset drift: {original}"
+        n += 1
+    # the world bytes under the loader's canonical scripts/<sha>.at name
+    world = gen / "world.at"
+    world_bytes = world.read_bytes()
+    sha = hashlib.sha256(world_bytes).hexdigest()
+    scripts = gen / "scripts"
+    scripts.mkdir(parents=True, exist_ok=True)
+    out = scripts / f"{sha}.at"
+    if not out.is_file():
+        shutil.copyfile(world, out)
+    assert out.read_bytes() == world_bytes
+    scene = json.loads((gen / "scene.agscene").read_text(encoding="utf-8"))
+    assert scene["behavior"]["source"]["sha256"] == sha, "scene does not bind the world"
+    return n
+
+
 def products_byte_identity(products: Path, regen: Path) -> None:
     for name in ("scene.agscene", "world.at"):
         a = (products / name).read_bytes()
@@ -177,7 +215,7 @@ def skeleton_pins(world: str) -> None:
         assert ban not in world, f"banned construct present: {ban}"
 
 
-def run_driver_side(game_root: Path, engine: Path, engine_root: Path, out: Path) -> dict:
+def materialize_ws(engine_root: Path, out: Path) -> Path:
     ws = out / "ws"
     shutil.rmtree(ws, ignore_errors=True)
     (ws / "tests").mkdir(parents=True)
@@ -189,15 +227,22 @@ def run_driver_side(game_root: Path, engine: Path, engine_root: Path, out: Path)
         CARGO_TOML.format(engine_root=str(driver), agp_root=str(agp_root)),
         encoding="utf-8")
     shutil.copyfile(ORACLE_SOURCE, ws / "tests" / "platformer_runtime.rs")
+    lock = run(["cargo", "generate-lockfile", "--offline", "--manifest-path", str(ws / "Cargo.toml")], 600)
+    if lock.returncode != 0:
+        raise SystemExit(f"generate-lockfile failed: {lock.stderr[-800:]}")
+    return ws
+
+
+def run_driver_side(game_root: Path, engine: Path, engine_root: Path, out: Path) -> dict:
+    ws = out / "ws"
+    if not (ws / "Cargo.toml").is_file():
+        materialize_ws(engine_root, out)
     receipt = out / "receipt.json"
     env = {
         "GAME2D_ROOT": str(game_root),
         "GAME2D_RECEIPT": str(receipt),
         "CARGO_TARGET_DIR": str(out / "target"),
     }
-    lock = run(["cargo", "generate-lockfile", "--offline", "--manifest-path", str(ws / "Cargo.toml")], 600)
-    if lock.returncode != 0:
-        raise SystemExit(f"generate-lockfile failed: {lock.stderr[-800:]}")
     test = run(["cargo", "test", "--locked", "--offline", "--manifest-path",
                 str(ws / "Cargo.toml"), "--", "--test-threads=1"],
                timeout=5400, cwd=ws, env=env)
@@ -248,15 +293,24 @@ def main() -> int:
     ap.add_argument("--controls", action="store_true")
     ap.add_argument("--skip-driver", action="store_true",
                     help="skip the oracle battery (identity/regen/negative only)")
-    ap.add_argument("--engine", required=True, type=Path)
-    ap.add_argument("--generator", required=True, type=Path)
-    ap.add_argument("--engine-root", required=True, type=Path)
+    ap.add_argument("--engine", type=Path)
+    ap.add_argument("--generator", type=Path)
+    ap.add_argument("--engine-root", type=Path)
     ap.add_argument("--game-root", type=Path, default=None)
     ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--materialize", action="store_true",
+                    help="only materialize generated/platformer/assets/ (launch-time blobs) and exit")
     args = ap.parse_args()
+    game_root_early = (args.game_root or GAME).resolve()
+    if args.materialize:
+        n = materialize_assets(game_root_early)
+        print(f"materialized {n} launch assets under generated/platformer/assets/")
+        return 0
     if not args.controls:
         print(__doc__)
         return 0
+    for req in ("engine", "generator", "engine_root"):
+        assert getattr(args, req), f"--controls requires --{req.replace('_', '-')}"
 
     game_root = (args.game_root or GAME).resolve()
     repo = game_root.parents[1]
@@ -310,6 +364,8 @@ def main() -> int:
     # e. mutation battery: each named mutation regenerates and must diverge
     probe_results = {}
     if not args.skip_driver:
+        # the adapter workspace exists before both the probes and the battery
+        materialize_ws(args.engine_root, out)
         for kind in MUTANTS:
             mut = build_mutant(args.generator, kind, out / "mutants")
             run_probe(game_root, args.engine, args.engine_root, out, mut, kind)

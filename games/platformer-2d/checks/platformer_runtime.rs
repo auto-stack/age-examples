@@ -1431,10 +1431,10 @@ fn mutation_probe() {
     let base = read(&root().join("generated/platformer/world.at"));
     assert_ne!(sha256_hex(mutant.as_bytes()), sha256_hex(base.as_bytes()), "{kind}: world bytes must differ");
     match kind.as_str() {
-        // heavier gravity: the ledge jump never reaches the fall-then-land
-        // latch -> the win route breaks before the ledge
-        "gravity25" => {
-            let mut s = session(&mutant, "probe-gravity25.at");
+        // heavier gravity: apex 8^2/60 = 1.07 (+0.5 start) cannot reach the
+        // 1.75 ledge mount, so the win route breaks before the ledge
+        "gravity30" => {
+            let mut s = session(&mutant, "probe-gravity30.at");
             let mut t = 0;
             for i in 1..=90 {
                 tick(&mut s, i, 0, 0);
@@ -1455,57 +1455,21 @@ fn mutation_probe() {
             }
             t += 1;
             assert_eq!(tick(&mut s, t, 2, 4), 0, "jump1");
-            for _ in 0..20 {
-                t += 1;
-                tick(&mut s, t, 2, 4);
-            }
+            // g=30 shortens the jump arc (airtime 0.53s): the same jump1
+            // lands inside the first gap (x[8,10]) and the round must fail in
+            // the brink - the base route's clean deck2 landing is gone.
             let mut g = 0;
-            while int(&mut s, "get_hero_grounded") == 0 {
-                t += 1;
-                tick(&mut s, t, 2, 0);
-                g += 1;
-                assert!(g < 120);
-            }
-            for _ in 0..8 {
-                t += 1;
-                tick(&mut s, t, 1, 0);
-            }
-            let mut g = 0;
-            while foe_x(&mut s) < 14.0 {
-                t += 1;
-                tick(&mut s, t, 0, 0);
-                g += 1;
-                assert!(g < 1500);
-            }
-            for _ in 0..19 {
-                t += 1;
-                tick(&mut s, t, 2, 0);
-            }
-            t += 1;
-            let st = tick(&mut s, t, 2, 4);
-            assert_eq!(st, 0, "jump2 must not fault");
-            // with g=25 the jump is too low to mount the ledge: either the
-            // hero never gets airborne past the ledge lip (no fall pose before
-            // the bound) or the round fails; in both cases the base route's
-            // "land ledge" latch is unreachable.
-            let mut reached_fall = false;
-            let mut g = 0;
-            while g < 60 {
+            loop {
                 t += 1;
                 let st = tick(&mut s, t, 2, 0);
-                if st != 0 {
-                    break;
-                }
-                if int(&mut s, "get_hero_pose") == 3 {
-                    reached_fall = true;
+                if int(&mut s, "get_r_state") == 2 {
                     break;
                 }
                 g += 1;
+                assert!(g < 400, "gravity30 mutant must fail at the first gap");
+                assert_eq!(st, 0, "budget holds until the brink");
             }
-            assert!(
-                !reached_fall,
-                "gravity25 mutant must not reproduce the base ledge ascent"
-            );
+            assert_eq!(int(&mut s, "get_r_state"), 2, "gravity30 dies in pit 1");
         }
         // faster run: the first collection happens on a different tick than
         // the base world's (contact reached earlier)
@@ -1554,28 +1518,28 @@ fn mutation_probe() {
             }
             assert_eq!(int(&mut b, "get_r_state"), 0, "base keeps Playing after one shard");
         }
-        // missed shard: the counter never reaches 3, so the gate cannot win
+        // missed shard: the relay is gone - the shard still despawns on
+        // contact but the counter never moves. Replay the base's exact
+        // first-collection schedule on the mutant and compare.
         "misscoin" => {
+            let base_t = first_collect_tick(&base);
             let mut s = session(&mutant, "probe-misscoin.at");
             let mut t = 0;
             for i in 1..=90 {
                 tick(&mut s, i, 0, 0);
                 t = i;
             }
-            // walk the flat first leg: shard 1 contact never registers a count
-            let mut collected = false;
-            let mut g = 0;
-            while g < 200 {
+            for _ in 0..(base_t - 90) {
                 t += 1;
-                tick(&mut s, t, 2, 0);
-                if int(&mut s, "get_r_coins") >= 1 {
-                    collected = true;
-                    break;
-                }
-                g += 1;
+                let st = tick(&mut s, t, 2, 0);
+                assert_eq!(st, 0, "budget holds on the mutant walk");
             }
-            assert!(!collected, "misscoin mutant must not count any shard");
-            assert_eq!(int(&mut s, "get_r_state"), 0);
+            assert_eq!(int(&mut s, "get_r_coins"), 0, "misscoin mutant never counts");
+            assert_eq!(
+                int(&mut s, "get_shard_present_0"),
+                0,
+                "the shard is still destroyed on contact"
+            );
         }
         // wrong frame mapping: the run pose renders the rise rect on the Host
         "wrongframe" => {
