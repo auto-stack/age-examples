@@ -1,0 +1,43 @@
+{
+ "schema": "ag-examples.engine-lock/1",
+ "engine": {
+  "repository": "auto-ui (ag-examples/games/platformer-2d consumer of auto-ui/PLAN-032 delivery a8c04d22; independent-context final review pass 2026-11-02 bound to c98aeec7/r2, landed as a8c04d22)",
+  "commit": "a8c04d221f9e3b25a38cc7885a747a67c0960e09",
+  "delivery_commit": "a8c04d221f9e3b25a38cc7885a747a67c0960e09",
+  "canonical_spec": "docs/specs/auto-graphics/node2d-full-game-composition.md",
+  "canonical_spec_sha256": "ffbb5752a7d17e8dd59941457172cfa8419440957701a9a88ed464b989ce2ae9",
+  "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
+  "sdk_files": 681,
+  "sdk_local_packages": 17,
+  "workspace_locks": {
+   "autographics-auto-driver/Cargo.lock": "5d6bb297826e8d70f90b2c7177b741488051155e",
+   "autographics-node2d-pilot/Cargo.lock": "d3802b3ba3c77ba8caf746c52d63948fd872f7cd"
+  },
+  "workspace_locks_note": "first 40 hex of the sha256 (40-hex blob convention), measured on the ag-014 group read-only sibling tree (auto-ui detached at the delivery commit); informational identity, verify_game2d gates the commit/sdk/generator/runner pins"
+ },
+ "generator": {
+  "binary": "node2d-lower",
+  "profile": "components-2d-runtime",
+  "sha256": "da3de31a20f7b934b6676d68722cf0c0fe4d1cf9056df9017a23455f3d085ed1",
+  "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot of the pinned auto-ui tree; CARGO_TARGET_DIR outside the engine tree)",
+  "language_dependencies": {
+   "auto-lang": "835816fa3986290826de225a4321acdbb88caf8b"
+  },
+  "regeneration_control": "any used src module change invalidates the products; regeneration must be byte-identical via this generator only (--profile components-2d-runtime --entry <dir>/main.at --out <dir>); sources and products are LF; identity.json regenerates byte-identical modulo the provenance.product out-dir label",
+  "rebuild_provenance": "PLAN-014 T-05 first build of the 032 tools on the ag-014 group sibling tree (auto-ui detached at delivery a8c04d22, deps auto-lang 835816fa3, SDK .sdk-source cold-materialized from sdk/frozen 681): PE bytes are this build location's (identity = commits + rustc, not PE bytes); the same source identity built in any other location must regenerate all committed products byte-identically",
+  "consumer_verified": [
+   "PLAN-014 T-05: platformer-2d products generated (src main.at entry, 8 modules + 4 assets closure), identity/closure verified",
+   "PLAN-014 T-05/T-06: full oracle battery green on the CONTENT products through real Auto/Host/GPU/PCM (VM win route + 32-pool budget pins, fail routes, fresh-Enter restart, frames/flip/HUD glyphs/foe patrol/camera clamp/PCM bit-exact, damaged recovery), six named mutation probes diverge"
+  ]
+ },
+ "runner": {
+  "binary": "autographics-authoring",
+  "sha256": "2bf7cb0cbc3505cd61b63108182bf73ec7c007634dc0d00a905d996364597e56",
+  "build": "cargo build --locked --offline --bin autographics-authoring (in experimental/autographics-auto-driver of the pinned auto-ui tree after prepare_sdk --from-snapshot; CARGO_TARGET_DIR outside the engine tree)",
+  "consumer_verified": [
+   "PLAN-014 T-05: prepare_sdk --from-snapshot PASS 681 files / 17 local packages on the ag-014 sibling tree",
+   "PLAN-014 T-05: the oracle materialized adapter (deps = pinned driver + AGP) runs the game battery single-threaded green"
+  ]
+ },
+ "engine_path_policy": "Users pass the engine binaries explicitly via --engine/--generator/--engine-root; this file records relocatable identity only and never stores producer absolute paths."
+}

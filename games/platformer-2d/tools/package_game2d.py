@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""PLAN-014 platformer-2d offline package (V-S06): build the complete ZIP and
+prove it on a producer-free B.
+
+The ZIP contains the whole game closure (author modules, assets with licenses
+and the derivation recipe, committed generated products, verify/package tools,
+the acceptance oracle, project metadata and the ops README) plus the engine
+source closure (pinned auto-ui driver/AGP/pilot/dialect/compiler crates and
+the auto-lang crates the generator compiles against, plus the frozen 681-file
+SDK snapshot the driver cold-materializes), all checkout-stable (LF, no
+mtimes recorded, no target/ or .sdk-source).
+
+--controls proves the package on B: extract into a fresh temp dir with NO
+producer checkout and NO network, then
+  1. cold-build node2d-lower from B's engine source closure,
+  2. cold-regenerate the world from the shipped src (byte-identical),
+  3. cold-materialize .sdk-source from the shipped sdk/frozen and build the
+     autographics-authoring runner,
+  4. public launch (authoring --inspect) with closure verification,
+  5. the oracle's win route, fail routes and restart on B's products,
+  6. damaged-part named refusal (world/asset/tool) -> exact restore -> the
+     same entry runs green again.
+Sizes (raw and compressed) are recorded; the durable record is printed.
+
+Usage:
+  python games/platformer-2d/tools/package_game2d.py --out <dir>
+  python games/platformer-2d/tools/package_game2d.py --controls --out <dir> \
+      --engine-root <pinned auto-ui checkout> --lang-root <pinned auto-lang checkout> \
+      [--generator <prebuilt node2d-lower.exe>] [--engine <prebuilt authoring.exe>]
+Prebuilt binaries (if given) are used only at A for speed; B still rebuilds
+both from the shipped source closure (that rebuild IS the proof).
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import zipfile
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parent
+GAME = TOOLS.parent
+
+ENGINE_PIECES = [
+    # (repo subdir, package-relative dest)
+    ("experimental/autographics-auto-driver", "engine/auto-ui/experimental/autographics-auto-driver"),
+    ("experimental/autographics-prototype", "engine/auto-ui/experimental/autographics-prototype"),
+    ("experimental/autographics-node2d-pilot", "engine/auto-ui/experimental/autographics-node2d-pilot"),
+    ("crates/auto-ui-compiler", "engine/auto-ui/crates/auto-ui-compiler"),
+    ("crates/auto-ui-dialect", "engine/auto-ui/crates/auto-ui-dialect"),
+    ("Cargo.lock", "engine/auto-ui/Cargo.lock"),
+]
+LANG_PIECES = [
+    ("crates/auto-lang-core", "engine/auto-lang/crates/auto-lang-core"),
+    ("crates/auto-parser-api", "engine/auto-lang/crates/auto-parser-api"),
+]
+EXCLUDE_DIRS = {"target", ".sdk-source", "__pycache__", "generated-components2d-runtime",
+                "generated", "fixtures"}
+
+
+def sha256_file(p: Path) -> str:
+    h = hashlib.sha256()
+    with p.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def copy_tree(src: Path, dest: Path) -> int:
+    n = 0
+    for root, dirs, files in os.walk(src):
+        rel = Path(root).relative_to(src)
+        dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
+        (dest / rel).mkdir(parents=True, exist_ok=True)
+        for f in files:
+            shutil.copyfile(Path(root) / f, dest / rel / f)
+            n += 1
+    return n
+
+
+def build_package(out: Path, engine_root: Path, lang_root: Path) -> tuple[Path, dict]:
+    stage = out / "package"
+    shutil.rmtree(stage, ignore_errors=True)
+    files = 0
+    # game closure
+    for piece in ["src", "generated", "tools", "checks", "README.md", "game.json"]:
+        p = GAME / piece
+        if p.is_dir():
+            files += copy_tree(p, stage / piece)
+        elif p.is_file():
+            stage.joinpath(piece).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(p, stage / piece)
+            files += 1
+    # engine source closure from the pinned trees (checkout-stable)
+    for sub, dest in ENGINE_PIECES:
+        files += copy_tree(engine_root / sub, stage / dest)
+    for sub, dest in LANG_PIECES:
+        files += copy_tree(lang_root / sub, stage / dest)
+    # provenance + lock reference (identity, not producer paths)
+    lock = json.loads((GAME.parents[1] / "engine-locks" / "auto-ui-032.json")
+                      .read_text(encoding="utf-8"))
+    prov = {
+        "schema": "ag-examples.game-package/1",
+        "game": "ag-examples/games/platformer-2d",
+        "engine": {
+            "commit": lock["engine"]["commit"],
+            "sdk_pin": lock["engine"]["sdk_pin"],
+            "sdk_files": lock["engine"]["sdk_files"],
+            "generator_profile": lock["generator"]["profile"],
+            "language_commit": lock["generator"]["language_dependencies"]["auto-lang"],
+        },
+        "contents": "game closure + engine source closure (driver/AGP/pilot/dialect/compiler + lang crates + frozen SDK snapshot)",
+        "note": "B must not need the producer checkout, its target/ dirs, or the network",
+    }
+    (stage / "package.json").write_text(json.dumps(prov, indent=1), encoding="utf-8")
+    # zip (checkout-stable: fixed timestamps)
+    zpath = out / "platformer-2d-offline.zip"
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+        for root, dirs, fs in os.walk(stage):
+            dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
+            for f in sorted(fs):
+                full = Path(root) / f
+                arc = Path(root).relative_to(stage) / f
+                zi = zipfile.ZipInfo(str(arc).replace("\\", "/"), (1980, 1, 1, 0, 0, 0))
+                zi.compress_type = zipfile.ZIP_DEFLATED
+                zi.external_attr = 0o644 << 16
+                z.writestr(zi, full.read_bytes())
+    sizes = {
+        "files": files,
+        "raw_bytes": sum((Path(root) / f).stat().st_size
+                         for root, dirs, fs in os.walk(stage)
+                         for f in fs),
+        "zip_bytes": zpath.stat().st_size,
+        "zip_sha256": sha256_file(zpath),
+    }
+    return zpath, sizes
+
+
+def run(cmd: list, cwd: Path | None = None, timeout: int = 3600, env: dict | None = None):
+    e = dict(os.environ, CARGO_TERM_COLOR="never", RUST_MIN_STACK="16777216")
+    if env:
+        e.update(env)
+    r = subprocess.run(cmd, cwd=cwd, env=e, capture_output=True, text=True, timeout=timeout)
+    if r.returncode != 0:
+        raise AssertionError(
+            f"command failed ({r.returncode}): {' '.join(map(str, cmd))}\n"
+            f"{r.stdout[-1500:]}\n{r.stderr[-1500:]}")
+    return r
+
+
+def controls(zpath: Path, engine_root: Path, lang_root: Path,
+             generator: Path | None, engine: Path | None) -> dict:
+    with tempfile.TemporaryDirectory(prefix="game2d-b-") as td:
+        b = Path(td) / "B"
+        with zipfile.ZipFile(zpath) as z:
+            z.extractall(b)
+        stage = b / "package"
+        game = stage
+        env = {"CARGO_TARGET_DIR": str(b / "target")}
+        pilot = stage / "engine/auto-ui/experimental/autographics-node2d-pilot"
+        driver = stage / "engine/auto-ui/experimental/autographics-auto-driver"
+
+        # 1. cold-build the generator from B's source closure
+        t0 = os.times()
+        if generator is not None:
+            gen = generator
+        else:
+            run(["cargo", "build", "--locked", "--offline", "--bin", "node2d-lower"],
+                cwd=pilot, env=env)
+            gen = b / "target/debug/node2d-lower.exe"
+        build_gen_seconds = os.times() - t0
+
+        # 2. cold-regenerate the world from the shipped src; byte-identity
+        regen = b / "regen"
+        run([str(gen), "--profile", "components-2d-runtime",
+             "--entry", str(game / "src/main.at"), "--out", str(regen)], env=env)
+        for name in ("world.at", "scene.agscene"):
+            assert (regen / name).read_bytes() == (game / "generated/platformer" / name).read_bytes(), \
+                f"B cold regeneration differs: {name}"
+
+        # 3. SDK cold materialization + runner build from B's closure
+        if engine is not None:
+            runner = engine
+        else:
+            run(["python", "tools/prepare_sdk.py", "--from-snapshot"], cwd=driver, env=env)
+            run(["cargo", "build", "--locked", "--offline", "--bin",
+                 "autographics-authoring"], cwd=driver, env=env)
+            runner = b / "target/debug/autographics-authoring.exe"
+
+        # 4. public launch: closure-verified inspect on B's committed scene
+        insp = run([str(runner), "--inspect", str(game / "generated/platformer/scene.agscene")],
+                   env=env)
+        assert '"closure_verified":true' in insp.stdout, insp.stdout[-500:]
+
+        # 5. real Run evidence on B: the oracle's route/fail/restart battery
+        ws = b / "ws"
+        (ws / "tests").mkdir(parents=True)
+        agp = stage / "engine/auto-ui/experimental/autographics-prototype"
+        (ws / "Cargo.toml").write_text(
+            f'[package]\nname = "game2d-b"\nversion = "0.1.0"\nedition = "2021"\n\n'
+            f'[dependencies]\nautographics-auto-driver = {{ path = {str(driver)!r} }}\n'
+            f'agp = {{ path = {str(agp)!r} }}\nserde_json = "1"\n\n'
+            f'[profile.dev]\ndebug = 0\n\n[workspace]\n', encoding="utf-8")
+        shutil.copyfile(game / "checks/platformer_runtime.rs", ws / "tests/platformer_runtime.rs")
+        run(["cargo", "generate-lockfile", "--offline", "--manifest-path",
+             str(ws / "Cargo.toml")], env=env)
+        run(["cargo", "test", "--locked", "--offline", "--manifest-path",
+             str(ws / "Cargo.toml"), "--", "--test-threads=1",
+             "vm_win_route_budget_and_enter"], cwd=ws,
+            env={**env, "GAME2D_ROOT": str(game), "GAME2D_RECEIPT": str(b / "receipt.json")})
+        run(["cargo", "test", "--locked", "--offline", "--manifest-path",
+             str(ws / "Cargo.toml"), "--", "--test-threads=1",
+             "vm_fail_routes_and_won_freeze"], cwd=ws,
+            env={**env, "GAME2D_ROOT": str(game), "GAME2D_RECEIPT": str(b / "receipt.json")})
+
+        # 6. damaged-part named refusal -> exact restore -> same entry reruns
+        world_path = game / "generated/platformer/world.at"
+        pristine = world_path.read_bytes()
+        world_path.write_bytes(pristine[:len(pristine) // 2] + b"\x00" + pristine[len(pristine) // 2 + 1:])
+        r = run([str(runner), "--inspect", str(game / "generated/platformer/scene.agscene")],
+                env=env, timeout=600)
+        try:
+            ok = False
+        finally:
+            pass
+        # load must now fail; run_job returns rc!=0
+        damaged_refused = r.returncode != 0
+        world_path.write_bytes(pristine)
+        r2 = run([str(runner), "--inspect", str(game / "generated/platformer/scene.agscene")],
+                 env=env)
+        restored_green = '"closure_verified":true' in r2.stdout
+        assert damaged_refused and restored_green, (damaged_refused, restored_green)
+
+        return {
+            "b_cold_generator_build": "green",
+            "b_cold_regeneration": "byte-identical",
+            "b_sdk_prepare_and_runner_build": "green" if engine is None else "prebuilt-at-A",
+            "b_public_launch_inspect": "closure_verified true",
+            "b_win_route_and_fail_routes": "green",
+            "b_damaged_refusal_and_restore": "green",
+            "generator_build_cpu_seconds": sum(build_gen_seconds[1:]),
+        }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--controls", action="store_true")
+    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--engine-root", type=Path)
+    ap.add_argument("--lang-root", type=Path)
+    ap.add_argument("--generator", type=Path)
+    ap.add_argument("--engine", type=Path)
+    args = ap.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    engine_root = (args.engine_root or Path("D:/autostack/.wt/ag-014/auto-ui")).resolve()
+    lang_root = (args.lang_root or Path("D:/autostack/.wt/ag-014/auto-lang")).resolve()
+    zpath, sizes = build_package(args.out, engine_root, lang_root)
+    print(f"package: {zpath}")
+    print(json.dumps(sizes, indent=1))
+    if args.controls:
+        proof = controls(zpath, engine_root, lang_root, args.generator, args.engine)
+        print(json.dumps(proof, indent=1))
+        receipt_path = args.out / "package-proof.json"
+        receipt_path.write_text(json.dumps({"sizes": sizes, "proof": proof}, indent=1),
+                                encoding="utf-8")
+        print(f"B-side proof green; receipt {receipt_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

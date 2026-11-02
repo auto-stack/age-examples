@@ -1,0 +1,73 @@
+// platformer-2d Hero: the authored body on the components2d surface. The
+// frozen profile fields `pose` (0 idle/1 run/2 rise/3 fall) and `facing`
+// (1 right / -1 left) are read by the generated frame closeout. Pure local
+// helpers decode the generated input snapshot word (held L/R in bits 0/1,
+// pressed Jump at bit 8) and pick the pose, so the handler stays declarative.
+node Hero(bx: float, by: float, tint: Material2D) {
+    model {
+        var vy = 0.0
+        var grounded = 0
+        var pose = 0
+        var facing = 1
+    }
+    view-2d {
+        character2d form {
+            position: (bx, by)
+            material: .tint
+        }
+    }
+    on {
+        Life.Tick(dt) -> {
+            let snap = input.snapshot()
+            let axis = snap_axis(snap)
+            if snap_jump(snap) == 1 {
+                if .grounded == 1 {
+                    .vy = 8.0
+                    sfx.play("leap", 1.0)
+                }
+            }
+            .vy = .vy - 20.0 * dt
+            let dx = axis * 4.0 * dt
+            let q = refs.form.move_and_slide((dx, .vy * dt))
+            .grounded = refs.form.grounded(q)
+            if .grounded == 1 {
+                .vy = 0.0
+            }
+            if axis > 0 {
+                .facing = 1
+            }
+            if axis < 0 {
+                .facing = -1
+            }
+            .pose = pose_for(.grounded, .vy, axis)
+        }
+    }
+}
+
+// held Left = bit 0, held Right = bit 1 of the snapshot word.
+fn snap_axis(snap int) int {
+    let held = snap - ((snap / 64) * 64)
+    let hr = (held / 2) - ((held / 4) * 2)
+    let hl = held - ((held / 2) * 2)
+    return hr - hl
+}
+
+// pressed Jump = bit 8 of the snapshot word (64*4).
+fn snap_jump(snap int) int {
+    let pr = snap / 64
+    return (pr / 4) - ((pr / 8) * 2)
+}
+
+// grounded runs (axis != 0) or idles; airborne rises while vy > 0, falls after.
+fn pose_for(grounded int, vy float, axis int) int {
+    if grounded == 1 {
+        if axis != 0 {
+            return 1
+        }
+        return 0
+    }
+    if vy > 0.0 {
+        return 2
+    }
+    return 3
+}

@@ -1,0 +1,27 @@
+{
+ "schema": "ag-examples.game/1",
+ "id": "platformer-2d",
+ "plan": "ag-examples/PLAN-014",
+ "title": "完整2D平台游戏（原G2-001）",
+ "entry": "src/main.at",
+ "generated": "generated/platformer",
+ "engine": {
+  "lock": "engine-locks/auto-ui-032.json",
+  "generator_profile": "components-2d-runtime",
+  "api": "autographics.components2d/1"
+ },
+ "verify": {
+  "controls": "python games/platformer-2d/tools/verify_game2d.py --controls --engine <autographics-authoring.exe> --generator <node2d-lower.exe> --engine-root <pinned auto-ui experimental dir>",
+  "oracle": "checks/platformer_runtime.rs",
+  "receipt": "previews/platformer-2d/acceptance.json"
+ },
+ "package": {
+  "tool": "python games/platformer-2d/tools/package_game2d.py --controls --out <dir> --engine-root <pinned auto-ui> --lang-root <pinned auto-lang>",
+  "artifact": "platformer-2d-offline.zip"
+ },
+ "notes": [
+  "独立公共项目：普通use/node/model/view-2d/msg/on/Life.Tick表达全部玩法，无Rust业务、无私有运行入口",
+  "8状态Node（Game+Hero+Crawler+3×Shard+Gate+Brink），原G2-01..09固定关卡/参数在同程序内成立",
+  "不属于Gallery 22入口锁；游戏与Demo互不计入对方验收分母"
+ ]
+}

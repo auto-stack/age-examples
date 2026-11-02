@@ -1,0 +1,25 @@
+// platformer-2d Crawler: the foe the hero must avoid. Its continuous patrol
+// motion is GENERATED from the components2d `patrol` row (Playing-state ticks
+// move this instance's handle once per callback); the handler only relays the
+// contact upward - the root decides the round outcome.
+node Crawler(wx: float, wy: float, geo: Mesh2D, tint: Material2D) {
+    model {
+        var live = 1
+    }
+    msg {
+        Wound(int)
+    }
+    view-2d {
+        shape2d body {
+            mesh: .geo
+            position: (.wx, .wy)
+            material: .tint
+            visible: .live
+        }
+    }
+    on {
+        .Wound(ph) -> {
+            emit .Perished(ph)
+        }
+    }
+}

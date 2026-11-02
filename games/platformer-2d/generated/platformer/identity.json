@@ -1,0 +1,41 @@
+{
+ "generator": "autographics-node2d-pilot plan032 components-2d-runtime",
+ "api": "autographics.components2d/1",
+ "user_source_sha256": "7ddd3891e656f563b28705a7b0ea938ad0cd41a70d5ad22c34843bbccb2d6025",
+ "user_source_bytes": 8372,
+  "module:brink": "676f86ba5aa73f7c3bbc1a7fdd35480003d0f62cb2f1365dc40ea6c962a2da6e",
+  "module:crawler": "e2b89d0c3d02f13be97725e89641798a5f2166d3025bed3178b5babb0a687214",
+  "module:gate": "8e53c816847ed75eb8fe8b79edfcbc6f0f6550c7a2971f0d40af619424df2f90",
+  "module:hero": "8eb8fa0acc78b1181edb0fba65ced58d04fa750a4326551ca0bf3ebf1d29e364",
+  "module:main": "01b1ce4d34e6cf6874f6ac4d19560c49496b8a1e2d1ebcbf6afdee2d057a17ef",
+  "module:resources": "16c557a630ed6661087cf564a8534971eb92dd7752b279c58758c72ad1612f8e",
+  "module:shard": "c50bd09a841cf7e270247c4432d49c47f8d1a48aa192a14dea6f8b82ca5cfd3e",
+  "module:textkit": "b570f507fe1748b7a7d11d6448e59df58a7f89e090cac0aad58bb0a323333514",
+ "closure": [
+  {"name": "brink", "sha256": "676f86ba5aa73f7c3bbc1a7fdd35480003d0f62cb2f1365dc40ea6c962a2da6e", "bytes": 591},
+  {"name": "crawler", "sha256": "e2b89d0c3d02f13be97725e89641798a5f2166d3025bed3178b5babb0a687214", "bytes": 679},
+  {"name": "gate", "sha256": "8e53c816847ed75eb8fe8b79edfcbc6f0f6550c7a2971f0d40af619424df2f90", "bytes": 525},
+  {"name": "hero", "sha256": "8eb8fa0acc78b1181edb0fba65ced58d04fa750a4326551ca0bf3ebf1d29e364", "bytes": 2073},
+  {"name": "main", "sha256": "01b1ce4d34e6cf6874f6ac4d19560c49496b8a1e2d1ebcbf6afdee2d057a17ef", "bytes": 6221},
+  {"name": "resources", "sha256": "16c557a630ed6661087cf564a8534971eb92dd7752b279c58758c72ad1612f8e", "bytes": 1229},
+  {"name": "shard", "sha256": "c50bd09a841cf7e270247c4432d49c47f8d1a48aa192a14dea6f8b82ca5cfd3e", "bytes": 852},
+  {"name": "textkit", "sha256": "b570f507fe1748b7a7d11d6448e59df58a7f89e090cac0aad58bb0a323333514", "bytes": 445},
+  {"name": "asset:jbl-sfx.wav", "sha256": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d", "bytes": 90060},
+  {"name": "asset:LilitaOne-Regular.ttf", "sha256": "4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa", "bytes": 26828},
+  {"name": "asset:LICENSE-LilitaOne.txt", "sha256": "31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b", "bytes": 4391},
+  {"name": "asset:23ae4032f5ddaabb505d46023029ba854399e362192717ec33c131c9476fd03c.png", "sha256": "23ae4032f5ddaabb505d46023029ba854399e362192717ec33c131c9476fd03c", "bytes": 464}
+ ],
+ "roles": {
+ "character": 1,
+ "character_name": "hero.form",
+ "solids": [{"id": 2, "name": "deck1"}, {"id": 3, "name": "deck2"}, {"id": 4, "name": "deck3"}, {"id": 5, "name": "ledge"}, {"id": 6, "name": "rimL"}, {"id": 7, "name": "rimR"}, {"id": 8, "name": "cap"}],
+ "camera": 1,
+ "scene_objects": {"hero.form": 1, "deck1": 2, "deck2": 3, "deck3": 4, "ledge": 5, "rimL": 6, "rimR": 7, "cap": 8, "shardA_template": 9, "shardB_template": 10, "shardC_template": 11, "foe_template": 12, "gate_template": 13, "brink_template": 14}
+},
+ "provenance": {
+  "product": "platformer",
+  "consumer": "unrecorded (this out dir has no registered flow consumer)",
+  "consumption": "include_str! frozen scene.agscene + world.at; the harness writes world.at to scripts/<sha>.at where <sha> = scene.behavior.source.sha256",
+  "world_sha256": "7ddd3891e656f563b28705a7b0ea938ad0cd41a70d5ad22c34843bbccb2d6025"
+ }
+}

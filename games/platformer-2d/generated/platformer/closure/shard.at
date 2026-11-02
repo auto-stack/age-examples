@@ -1,0 +1,30 @@
+// platformer-2d Shard: one collectible definition, three instances. The Grab
+// trigger forward is idempotent via the `present` guard; the destruction is
+// the author's own obj.despawn (single-element despawn batch, 1 credit,
+// unchanged objects-identity validation) - the visual hides AND the pooled
+// object dies, never merely a visibility trick.
+node Shard(cx: float, cy: float, geo: Mesh2D, tint: Material2D) {
+    model {
+        var present = 1
+    }
+    msg {
+        Grab(int)
+    }
+    view-2d {
+        shape2d disc {
+            mesh: .geo
+            position: (.cx, .cy)
+            material: .tint
+            visible: .present
+        }
+    }
+    on {
+        .Grab(ph) -> {
+            if .present == 1 {
+                .present = 0
+                obj.despawn(.handle)
+                emit .Got(1)
+            }
+        }
+    }
+}

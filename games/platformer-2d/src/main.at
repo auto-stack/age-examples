@@ -1,0 +1,229 @@
+// platformer-2d root module (ag-examples/PLAN-014): the complete 2D platform
+// game as one ordinary Auto program. The root owns the round state under the
+// profile-frozen `state` name (0=Playing/1=Won/2=Failed; the generated
+// patrol gate and end-state Enter read it) and the collect counter `coins`.
+// The generated skeleton owns: the per-callback input snapshot store, the
+// whole-tick event snapshot poll (pair -> receiver with the author guard),
+// the foe patrol, the end-state Enter round request, and the kind=0 closing
+// bundle (pose frame + flip + <=4 sounds + the four HUD slots).
+use resources: deck_mesh, deck_tint, deck_far_mesh, ledge_mesh, ledge_tint, rim_mesh, rim_tint, cap_mesh, shard_mesh, shard_tint, hero_tint, foe_mesh, foe_tint, gate_mesh, gate_tint, brink_mesh, brink_tint
+use hero: Hero
+use shard: Shard
+use crawler: Crawler
+use gate: Gate
+use brink: Brink
+use textkit: hud_coins_glyphs
+use textkit: hud_phase_glyphs
+
+node Game {
+    model {
+        var state = 0
+        var coins = 0
+    }
+    msg {
+        Got(int)
+        Reached(int)
+        Perished(int)
+    }
+    components2d {
+        audio {
+            bank: "assets/jbl-sfx.wav"
+            font: "assets/LilitaOne-Regular.ttf"
+            license: "assets/LICENSE-LilitaOne.txt"
+        }
+        cue pickup {
+            span: (0, 7403)
+            gain: 1.0
+        }
+        cue fanfare {
+            span: (7403, 20046)
+            gain: 1.0
+        }
+        cue defeat {
+            span: (20046, 22504)
+            gain: 1.0
+        }
+        cue leap {
+            span: (0, 7403)
+            gain: 1.0
+        }
+        hud {
+            slot 0 {
+                owner: "Game"
+                anchor: 0
+                offset: (8.0, 8.0)
+                size: 32.0
+                rgba: (1.0, 1.0, 1.0, 1.0)
+                text_fn: "hud_coins_glyphs"
+                text_field: "coins"
+                init: "0"
+            }
+            slot 1 {
+                owner: "Game"
+                anchor: 1
+                offset: (8.0, 8.0)
+                size: 32.0
+                rgba: (1.0, 1.0, 1.0, 1.0)
+                text_fn: "hud_phase_glyphs"
+                text_field: "state"
+                init: "Playing"
+            }
+        }
+        trigger shard_a {
+            shape: circle
+            radius: 0.5
+            target: "shardA"
+            event: "Grab"
+            guard: "present"
+        }
+        trigger shard_b {
+            shape: circle
+            radius: 0.5
+            target: "shardB"
+            event: "Grab"
+            guard: "present"
+        }
+        trigger shard_c {
+            shape: circle
+            radius: 0.5
+            target: "shardC"
+            event: "Grab"
+            guard: "present"
+        }
+        trigger foe_wound {
+            shape: box
+            target: "foe"
+            event: "Wound"
+        }
+        trigger gate_touch {
+            shape: circle
+            radius: 0.5
+            target: "gate"
+            event: "Touch"
+        }
+        trigger brink_plummet {
+            shape: box
+            target: "brink"
+            event: "Plummet"
+        }
+        patrol {
+            node: "foe"
+            range: (11.0, 17.0)
+            at_y: 0.5
+            speed: 1.0
+        }
+        atlas {
+            asset: "assets/hero-atlas.png"
+            frame_size: (32, 32)
+            idle: (0, 0)
+            run: (32, 0)
+            rise: (64, 0)
+            fall: (96, 0)
+        }
+    }
+    view-2d {
+        Shard shardA {
+            cx: 4.0
+            cy: 1.0
+            geo: resources.shard_mesh
+            tint: resources.shard_tint
+        }
+        Shard shardB {
+            cx: 13.0
+            cy: 2.25
+            geo: resources.shard_mesh
+            tint: resources.shard_tint
+        }
+        Shard shardC {
+            cx: 24.0
+            cy: 1.0
+            geo: resources.shard_mesh
+            tint: resources.shard_tint
+        }
+        Hero hero {
+            bx: 2.0
+            by: 1.0
+            tint: resources.hero_tint
+        }
+        Crawler foe {
+            wx: 11.0
+            wy: 0.5
+            geo: resources.foe_mesh
+            tint: resources.foe_tint
+        }
+        Gate gate {
+            gx: 28.0
+            gy: 1.0
+            geo: resources.gate_mesh
+            tint: resources.gate_tint
+        }
+        Brink brink {
+            zx: 14.0
+            zy: -3.25
+            geo: resources.brink_mesh
+            tint: resources.brink_tint
+        }
+        solid2d deck1 {
+            position: (4.0, -0.5)
+            mesh: resources.deck_mesh
+            material: resources.deck_tint
+        }
+        solid2d deck2 {
+            position: (14.0, -0.5)
+            mesh: resources.deck_mesh
+            material: resources.deck_tint
+        }
+        solid2d deck3 {
+            position: (25.0, -0.5)
+            mesh: resources.deck_far_mesh
+            material: resources.deck_tint
+        }
+        solid2d ledge {
+            position: (13.5, 1.125)
+            mesh: resources.ledge_mesh
+            material: resources.ledge_tint
+        }
+        solid2d rimL {
+            position: (-0.2, 3.0)
+            mesh: resources.rim_mesh
+            material: resources.rim_tint
+        }
+        solid2d rimR {
+            position: (30.2, 3.0)
+            mesh: resources.rim_mesh
+            material: resources.rim_tint
+        }
+        solid2d cap {
+            position: (15.0, 10.2)
+            mesh: resources.cap_mesh
+            material: resources.rim_tint
+        }
+        camera2d cam {
+            target: refs.hero.actor
+            bounds: (0.0, -4.0, 30.0, 12.0)
+            view_size: (12.0, 8.0)
+        }
+    }
+    on {
+        .Got(ph) -> {
+            .coins = .coins + 1
+            sfx.play("pickup", 1.0)
+        }
+        .Reached(ph) -> {
+            if .state == 0 {
+                if .coins == 3 {
+                    if ph == 1 {
+                        .state = 1
+                        sfx.play("fanfare", 1.0)
+                    }
+                }
+            }
+        }
+        .Perished(ph) -> {
+            if .state == 0 {
+                .state = 2
+                sfx.play("defeat", 1.0)
+            }
+        }
+    }
+}

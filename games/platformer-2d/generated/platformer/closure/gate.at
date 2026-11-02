@@ -1,0 +1,23 @@
+// platformer-2d Gate: the reach relay. The root owns the unmet-goal rule
+// (reaching with fewer than all shards collected does not win).
+node Gate(gx: float, gy: float, geo: Mesh2D, tint: Material2D) {
+    model {
+        var live = 1
+    }
+    msg {
+        Touch(int)
+    }
+    view-2d {
+        shape2d banner {
+            mesh: .geo
+            position: (.gx, .gy)
+            material: .tint
+            visible: .live
+        }
+    }
+    on {
+        .Touch(ph) -> {
+            emit .Reached(ph)
+        }
+    }
+}

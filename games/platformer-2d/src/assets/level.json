@@ -1,0 +1,33 @@
+{
+ "schema": "ag-examples.game-level/1",
+ "game": "ag-examples/games/platformer-2d",
+ "note": "The frozen original-G2 level contract (ag-examples PLAN-014 section 5.2). The verifier cross-checks the generated scene rows against these numbers; authoring must not deviate.",
+ "tick_dt": 0.016666668,
+ "bounds": { "x": [0, 30], "y": [-4, 12] },
+ "spawn": [2.0, 1.0],
+ "hero_half": [0.4, 0.5],
+ "physics": { "speed": 4.0, "gravity": 20.0, "jump": 8.0, "clearance": 0.002 },
+ "solids": [
+  { "id": "deck1", "rect": [0, -1, 8, 0], "size": [8.0, 1.0], "center": [4.0, -0.5] },
+  { "id": "deck2", "rect": [10, -1, 18, 0], "size": [8.0, 1.0], "center": [14.0, -0.5] },
+  { "id": "deck3", "rect": [20, -1, 30, 0], "size": [10.0, 1.0], "center": [25.0, -0.5] },
+  { "id": "ledge", "rect": [12, 1, 15, 1.25], "size": [3.0, 0.25], "center": [13.5, 1.125] },
+  { "id": "rimL", "center": [-0.2, 3.0], "size": [0.4, 14.0] },
+  { "id": "rimR", "center": [30.2, 3.0], "size": [0.4, 14.0] },
+  { "id": "cap", "center": [15.0, 10.2], "size": [30.8, 0.4] }
+ ],
+ "entities": {
+  "shards": [[4.0, 1.0], [13.0, 2.25], [24.0, 1.0]],
+  "shard_radius": 0.5,
+  "foe": { "from": 11.0, "to": 17.0, "at_y": 0.5, "speed": 1.0, "size": [0.9, 0.9] },
+  "gate": { "center": [28.0, 1.0], "radius": 0.5 },
+  "brink": { "center": [14.0, -3.25], "size": [12.0, 0.5], "fail_y": -3.0 }
+ },
+ "camera": { "view_size": [12.0, 8.0], "clamp": [0.0, -4.0, 30.0, 12.0] },
+ "rules": {
+  "win": "reach the gate with all 3 shards collected",
+  "fail": "foe contact or y <= -3",
+  "restart": "fresh Enter (pressed N) in an ended round rebuilds a new Run",
+  "hud": "slot0 = collected count n/3, slot1 = Playing/Won/Failed"
+ }
+}

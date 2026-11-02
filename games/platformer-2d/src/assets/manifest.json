@@ -1,0 +1,71 @@
+{
+ "schema": "ag-examples.game-assets/1",
+ "game": "ag-examples/games/platformer-2d",
+ "note": "Every consumed asset with its origin, license, size and derivation. The components2d closure materializes the audio-bank/font/license/atlas bytes; this manifest is the provenance record the verifier cross-checks.",
+ "assets": [
+  {
+   "name": "hero-atlas.png",
+   "role": "character sprite atlas",
+   "origin": "original art for this game (tools/make_atlas.py, the shipped derivation recipe; deterministic bytes, no third-party source)",
+   "license": "authored for ag-examples/PLAN-014, no external restriction",
+   "path": "src/assets/hero-atlas.png",
+   "byte_length": 464,
+   "sha256": "23ae4032f5ddaabb505d46023029ba854399e362192717ec33c131c9476fd03c",
+   "pixel_size": [128, 32],
+   "decoded_memory_bytes": 16384,
+   "frames": {
+    "frame_size": [32, 32],
+    "idle": [0, 0],
+    "run": [32, 0],
+    "rise": [64, 0],
+    "fall": [96, 0]
+   },
+   "recipe": "tools/make_atlas.py"
+  },
+  {
+   "name": "jbl-sfx.wav",
+   "role": "sound bank (pickup / fanfare / defeat / leap cue spans)",
+   "origin": "shared checked AutoGraphics sound bank, byte-identical copy of examples/g12-services/hud/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav (CC0, derivation license in LICENSE-sfx.txt)",
+   "license": "CC0 / project derivation note (LICENSE-sfx.txt)",
+   "path": "src/assets/jbl-sfx.wav",
+   "byte_length": 90060,
+   "sha256": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
+   "format": "RIFF PCM 44100Hz 2ch 16-bit",
+   "frames": 22504,
+   "decoded_memory_bytes": 180240,
+   "cue_spans": {
+    "pickup": [0, 7403],
+    "fanfare": [7403, 20046],
+    "defeat": [20046, 22504],
+    "leap": [0, 7403]
+   }
+  },
+  {
+   "name": "LilitaOne-Regular.ttf",
+   "role": "HUD font",
+   "origin": "Lilita One, byte-identical copy of examples/g12-services/hud/assets/lilita_one_regular.ttf",
+   "license": "SIL Open Font License 1.1 with RFN (LICENSE-LilitaOne.txt)",
+   "path": "src/assets/LilitaOne-Regular.ttf",
+   "byte_length": 26828,
+   "sha256": "4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa"
+  },
+  {
+   "name": "LICENSE-LilitaOne.txt",
+   "role": "font license text consumed by the components2d audio block",
+   "origin": "byte-identical copy of examples/g12-services/hud/assets/license.txt",
+   "license": "n/a (license text itself)",
+   "path": "src/assets/LICENSE-LilitaOne.txt",
+   "byte_length": 4391,
+   "sha256": "31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b"
+  },
+  {
+   "name": "LICENSE-sfx.txt",
+   "role": "sound bank derivation license, shipped with the package",
+   "origin": "byte-identical copy of examples/g12-services/hud/assets/bank-license.txt",
+   "license": "n/a (license text itself)",
+   "path": "src/assets/LICENSE-sfx.txt",
+   "byte_length": 909,
+   "sha256": "71c8afaa887b0e28f6adb4cdd6451af45f4f1650263753ce445f54a4779564e4"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+Asset: three-cue-bank.wav (SHA-256 b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d)
+Origin: derived for ag-examples PLAN-005 from the unmodified Kenney
+"Starter-Kit-3D-Platformer" sound sources at commit
+3fa8a04b1c01ab23db43123d4ce814a34c3fc7f0 (sounds/jump.ogg, sounds/coin.ogg,
+sounds/land.ogg), using the frozen auto-ui PLAN-012 derivation recipe
+(samples/public_audio, examples/build_public_audio_samples.rs): channel
+duplicate to stereo, PCM16 quantization, no resampling and no amplitude
+editing; per-source hashes, frame counts and quantization errors are recorded
+in examples/g12-services/audio/bank-audit.json.
+License: CC0 1.0 Universal (the original README declares all art and sound
+assets CC0; see SOURCE-README.md retained beside the sources). The upstream
+code license (MIT) covers Kenney code only and is retained in
+SOURCE-LICENSE.md; no code is included in this repository.

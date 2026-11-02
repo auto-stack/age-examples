@@ -1,0 +1,24 @@
+// platformer-2d Brink: the hidden lower-bound zone (the y=-3 level rule).
+// Hidden shapes never cancel triggers; the relay is upward like every other
+// row and the root freezes the round as Failed.
+node Brink(zx: float, zy: float, geo: Mesh2D, tint: Material2D) {
+    model {
+        var live = 0
+    }
+    msg {
+        Plummet(int)
+    }
+    view-2d {
+        shape2d zone {
+            mesh: .geo
+            position: (.zx, .zy)
+            material: .tint
+            visible: .live
+        }
+    }
+    on {
+        .Plummet(ph) -> {
+            emit .Perished(ph)
+        }
+    }
+}
