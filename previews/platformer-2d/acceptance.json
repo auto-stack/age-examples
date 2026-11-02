@@ -9,10 +9,23 @@
   "sha256": "da3de31a20f7b934b6676d68722cf0c0fe4d1cf9056df9017a23455f3d085ed1"
  },
  "mutation_probes": {
-  "skipped": true
+  "gravity30": "diverged-as-named",
+  "misscoin": "diverged-as-named",
+  "resound": "diverged-as-named",
+  "speed6": "diverged-as-named",
+  "winatfirst": "diverged-as-named",
+  "wrongframe": "diverged-as-named"
  },
  "oracle": {
-  "skipped": "driver battery skipped by flag"
+  "atlas": {
+   "h": 32,
+   "sha256": "23ae4032f5ddaabb505d46023029ba854399e362192717ec33c131c9476fd03c",
+   "w": 128
+  },
+  "cues": 4,
+  "rows": 14,
+  "scene_api": "autographics.components2d/1",
+  "world_sha256": "7ddd3891e656f563b28705a7b0ea938ad0cd41a70d5ad22c34843bbccb2d6025"
  },
  "regeneration": "byte-identical (world.at + scene.agscene; identity modulo product label)",
  "runner": {
