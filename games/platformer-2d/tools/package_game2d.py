@@ -41,6 +41,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import zipfile
 from pathlib import Path
 
@@ -57,8 +58,18 @@ ENGINE_PIECES = [
     ("Cargo.lock", "engine/auto-ui/Cargo.lock"),
 ]
 LANG_PIECES = [
-    ("crates/auto-lang-core", "engine/auto-lang/crates/auto-lang-core"),
-    ("crates/auto-parser-api", "engine/auto-lang/crates/auto-parser-api"),
+    # the generator compiles against the auto-lang WORKSPACE (explicit member
+    # list in the root manifest), so the closure carries the root manifests
+    # plus the whole crates/ tree at the pinned commit
+    ("Cargo.toml", "engine/auto-lang/Cargo.toml"),
+    ("Cargo.lock", "engine/auto-lang/Cargo.lock"),
+    ("crates", "engine/auto-lang/crates"),
+    # vendor/autodown-test-parser is a workspace member (path dep of
+    # auto-test-case); .cargo/config.toml carries the build profile parity
+    ("vendor", "engine/auto-lang/vendor"),
+    (".cargo", "engine/auto-lang/.cargo"),
+    # auto-lang-core embeds stdlib/assembly-providers.json via include_str!
+    ("stdlib", "engine/auto-lang/stdlib"),
 ]
 EXCLUDE_DIRS = {"target", ".sdk-source", "__pycache__", "generated-components2d-runtime",
                 "generated", "fixtures"}
@@ -74,9 +85,18 @@ def sha256_file(p: Path) -> str:
 
 def copy_tree(src: Path, dest: Path) -> int:
     n = 0
+    if src.is_file():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dest)
+        return 1
+    top = True
     for root, dirs, files in os.walk(src):
         rel = Path(root).relative_to(src)
-        dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
+        # the exclusion list applies only at the piece root: deeper dirs with
+        # those names are real source content (e.g. crates/*/src/generated)
+        if top:
+            dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
+        top = False
         (dest / rel).mkdir(parents=True, exist_ok=True)
         for f in files:
             shutil.copyfile(Path(root) / f, dest / rel / f)
@@ -123,7 +143,8 @@ def build_package(out: Path, engine_root: Path, lang_root: Path) -> tuple[Path, 
     zpath = out / "platformer-2d-offline.zip"
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for root, dirs, fs in os.walk(stage):
-            dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
+            # the stage is already curated; only transients are skipped
+            dirs[:] = [d for d in dirs if d not in {"__pycache__"}]
             for f in sorted(fs):
                 full = Path(root) / f
                 arc = Path(root).relative_to(stage) / f
@@ -135,7 +156,8 @@ def build_package(out: Path, engine_root: Path, lang_root: Path) -> tuple[Path, 
         "files": files,
         "raw_bytes": sum((Path(root) / f).stat().st_size
                          for root, dirs, fs in os.walk(stage)
-                         for f in fs),
+                         for f in fs
+                         if "__pycache__" not in root),
         "zip_bytes": zpath.stat().st_size,
         "zip_sha256": sha256_file(zpath),
     }
@@ -167,11 +189,11 @@ def controls(zpath: Path, engine_root: Path, lang_root: Path) -> dict:
         driver = stage / "engine/auto-ui/experimental/autographics-auto-driver"
 
         # 1. cold-build the generator from B's source closure
-        t0 = os.times()
+        t0 = time.monotonic()
         run(["cargo", "build", "--locked", "--offline", "--bin", "node2d-lower"],
             cwd=pilot, env=env)
         gen = b / "target/debug/node2d-lower.exe"
-        build_gen_seconds = os.times() - t0
+        build_gen_seconds = time.monotonic() - t0
 
         # 2. cold-regenerate the world from the shipped src; byte-identity
         regen = b / "regen"
@@ -219,18 +241,23 @@ def controls(zpath: Path, engine_root: Path, lang_root: Path) -> dict:
             env={**env, "GAME2D_ROOT": str(game), "GAME2D_RECEIPT": str(b / "receipt.json")})
 
         # 6. damaged-part named refusal -> exact restore -> same entry reruns
+        # (the loader's canonical input is the materialized scripts/<sha>.at)
         world_path = game / "generated/platformer/world.at"
-        pristine = world_path.read_bytes()
-        world_path.write_bytes(pristine[:len(pristine) // 2] + b"\x00" + pristine[len(pristine) // 2 + 1:])
-        r = run([str(runner), "--inspect", str(game / "generated/platformer/scene.agscene")],
-                env=env, timeout=600)
-        try:
-            ok = False
-        finally:
-            pass
-        # load must now fail; run_job returns rc!=0
-        damaged_refused = r.returncode != 0
-        world_path.write_bytes(pristine)
+        script_path = next((game / "generated/platformer/scripts").glob("*.at"))
+        pristine_w = world_path.read_bytes()
+        pristine_s = script_path.read_bytes()
+        assert pristine_w == pristine_s, "materialized script diverges from the product"
+        for target in (world_path, script_path):
+            data = target.read_bytes()
+            target.write_bytes(data[:len(data) // 2] + bytes([data[len(data) // 2] ^ 0x01])
+                               + data[len(data) // 2 + 1:])
+        damaged = subprocess.run(
+            [str(runner), "--inspect", str(game / "generated/platformer/scene.agscene")],
+            cwd=game, env={**os.environ, "CARGO_TERM_COLOR": "never"},
+            capture_output=True, text=True, timeout=600)
+        damaged_refused = damaged.returncode != 0
+        world_path.write_bytes(pristine_w)
+        script_path.write_bytes(pristine_s)
         r2 = run([str(runner), "--inspect", str(game / "generated/platformer/scene.agscene")],
                  env=env)
         restored_green = '"closure_verified":true' in r2.stdout
@@ -243,7 +270,7 @@ def controls(zpath: Path, engine_root: Path, lang_root: Path) -> dict:
             "b_public_launch_inspect": "closure_verified true",
             "b_win_route_and_fail_routes": "green",
             "b_damaged_refusal_and_restore": "green",
-            "generator_build_cpu_seconds": sum(build_gen_seconds[1:]),
+            "generator_build_seconds": round(build_gen_seconds, 1),
         }
 
 
