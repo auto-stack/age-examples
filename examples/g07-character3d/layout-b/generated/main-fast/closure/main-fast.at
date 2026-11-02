@@ -1,0 +1,42 @@
+// PLAN-012 G07 layout-b fast twin entry: the original PLAN-874 pit sample
+// (character + ground + wall as static AABB solids) on the delivered
+// auto-ui/PLAN-027 components-3d-runtime chain, as the declared speed twin of
+// src/main.at: the ONLY difference from main is the character module
+// (characterfast.at, speed 5.0 - the original single-value source edit kept
+// as a twin module because node parameters do not lower into model/on scope
+// on the delivered generator). Scene fidelity map against
+// the historical layout-b/scene.agscene (kept byte-preserved as history):
+//   object 1 "Character" cylinder (0,0.5,0) scale (0.4,0.5,0.4)
+//        -> Character hero (character3d body; runs as the scene's last row)
+//   object 2 "Ground"   cylinder (0,-0.5,0)  scale (10,0.5,12) solid
+//        -> cylinder3d ground  solid: true
+//   object 3 "Pit Floor"  cylinder (0,-6.5,0) scale (10,0.5,4) solid
+//        -> cylinder3d pit     solid: true
+//   object 4 "Wall"     cylinder (6,1.5,4)   scale (0.1,1.5,4) solid
+//        -> cylinder3d wall    solid: true
+// Same geometry/solids; document row order is root leaves first, the
+// character body leaf last (the new chain's stable id assignment). No
+// runtime camera: G07 keeps the fixed basis F=(0,0,-1) R=(1,0,0) and the
+// author formula moves on mx/mz directly.
+use characterfast: CharacterFast
+
+node Main {
+    view-3d {
+        CharacterFast hero {}
+        cylinder3d ground {
+            position: (0.0, -0.5, 4.0)
+            scale: (10.0, 0.5, 4.0)
+            solid: true
+        }
+        cylinder3d pit {
+            position: (0.0, -6.5, 0.0)
+            scale: (10.0, 0.5, 4.0)
+            solid: true
+        }
+        cylinder3d wall {
+            position: (6.0, 1.5, 4.0)
+            scale: (0.1, 1.5, 4.0)
+            solid: true
+        }
+    }
+}

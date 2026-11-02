@@ -1,0 +1,72 @@
+// PLAN-012 G08/3d character definition (wiring B twin module, alt): the author owns the original PLAN-875 camera-relative
+// formula verbatim - jp/grounded -> gravity -> four held -> mx/mz -> diagonal
+// normalize (first n) -> host camera basis composition wx/wz -> face update
+// on the world direction (x0.70710678) -> dx/dz scaled by n again -> move3d
+// -> grounded clears vy. camera3d reads are the zero-charge basis getters of
+// the Run camera configured by the entry's root camera3d block. Alt
+// physics: speed 5, jump 7, gravity 18 - the original main-alt.at values
+// (never a lens-only edit).
+node CharacterAlt() {
+    character3d {}
+    model {
+        var speed = 5.0
+        var jump = 7.0
+        var gravity = 18.0
+        var vy = 0.0
+        var grounded = 0
+        var face_x = 0.0
+        var face_z = -1.0
+    }
+    view-3d {
+        cylinder3d body {
+            position: (0.0, 0.5, 0.0)
+            scale: (0.4, 0.5, 0.4)
+        }
+    }
+    on {
+        Life.Tick(dt) -> {
+            let jp = input.pressed(Jump)
+            if jp == 1 {
+                if .grounded == 1 {
+                    .vy = .jump
+                }
+            }
+            .vy = .vy - .gravity * dt
+            let hr = input.held(Right)
+            let hl = input.held(Left)
+            let hf = input.held(Forward)
+            let hb = input.held(Back)
+            var mx = hr - hl
+            var mz = hb - hf
+            var n = 1.0
+            if mx != 0 {
+                if mz != 0 {
+                    n = 0.70710678
+                }
+            }
+            mx = mx * n
+            mz = mz * n
+            let fx = camera3d.forward_x()
+            let fz = camera3d.forward_z()
+            let rx = camera3d.right_x()
+            let rz = camera3d.right_z()
+            let wx = fx * mz + rx * mx
+            let wz = fz * mz + rz * mx
+            if wx != 0.0 {
+                .face_x = wx * 0.70710678
+                .face_z = wz * 0.70710678
+            }
+            if wz != 0.0 {
+                .face_x = wx * 0.70710678
+                .face_z = wz * 0.70710678
+            }
+            let dx = wx * n * .speed * dt
+            let dz = wz * n * .speed * dt
+            let q = refs.body.move3d(dx, .vy * dt, dz)
+            .grounded = refs.body.grounded(q)
+            if .grounded == 1 {
+                .vy = 0.0
+            }
+        }
+    }
+}

@@ -1,0 +1,30 @@
+{
+ "generator": "autographics-node2d-pilot plan027 components-3d-runtime",
+ "api": "autographics.character3d/1",
+ "user_source_sha256": "60efbd806c8bc9cafb715c73749a5cdda694bc3c0e1728d4a0e7cc47ecae98db",
+ "user_source_bytes": 2653,
+  "module:characterfast": "f488a0a1ecb1d23754d124e0b42f3c70e57c933b549693b69b90a8fa31228021",
+  "module:main-fast": "8e15f4782acc2f9b52ad85a220ddb9f4375d14297ae86ac11546cf2679a462dd",
+ "closure": [
+  {"name": "characterfast", "sha256": "f488a0a1ecb1d23754d124e0b42f3c70e57c933b549693b69b90a8fa31228021", "bytes": 2097},
+  {"name": "main-fast", "sha256": "8e15f4782acc2f9b52ad85a220ddb9f4375d14297ae86ac11546cf2679a462dd", "bytes": 1826}
+ ],
+ "roles": {
+ "scene_rows": {
+  "Main/hero/body": 3,
+  "ground": 0,
+  "pit": 1,
+  "wall": 2
+ }
+},
+ "assets": [
+
+ ],
+ "provenance": {
+  "product": "main-fast",
+  "consumer": "unrecorded (this out dir has no registered flow consumer)",
+  "consumption": "include_str! frozen scene.agscene + world.at + assets/<sha>.glb; the harness writes the project (scene + assets) under target and loads via Storage::load_project; variants feed scripts/<sha>.at where <sha> = scene.behavior.source.sha256",
+  "load_verification": "the load path hash-verifies the behavior source and every assets/<sha>.glb against the scene manifest; GLB geometry admission runs in the driver preflight decoder before allocation",
+  "world_sha256": "60efbd806c8bc9cafb715c73749a5cdda694bc3c0e1728d4a0e7cc47ecae98db"
+ }
+}

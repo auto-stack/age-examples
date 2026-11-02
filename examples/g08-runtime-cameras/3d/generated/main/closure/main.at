@@ -1,0 +1,46 @@
+// PLAN-012 G08/3d author entry: the original PLAN-875 orbit-camera sample on
+// the delivered auto-ui/PLAN-027 components-3d-runtime chain. Scene fidelity
+// map against the historical 3d/scene.agscene (kept byte-preserved):
+//   object 1 "Character"     cylinder (0,0.5,0)  scale (0.4,0.5,0.4)
+//        -> Character hero (character3d body; runs as the scene's last row)
+//   object 2 "Ground"        cylinder (0,-0.5,0) scale (10,0.5,12)  solid
+//        -> cylinder3d ground solid: true
+//   object 3 "Wall"          cylinder (6,1.5,0)  scale (0.1,1.5,12) solid
+//        -> cylinder3d wall  solid: true
+//   object 4 "LandmarkEast"  cylinder (4,1,-4)   scale (0.5,1,0.5)
+//        -> cylinder3d east
+//   object 5 "LandmarkWest"  cylinder (-4,1,4)   scale (0.5,1,0.5)
+//        -> cylinder3d west
+// Root camera3d: distance 8, pitch 45, perspective - the original
+// ag_camera_orbit_3d(1, 8.0, 45.0, 0, 0.0) values; the Run camera targets
+// the single bound character.
+use character: Character
+
+node Main {
+    camera3d {
+        distance: 8.0
+        pitch: 45.0
+        projection: perspective
+    }
+    view-3d {
+        Character hero {}
+        cylinder3d ground {
+            position: (0.0, -0.5, 0.0)
+            scale: (10.0, 0.5, 12.0)
+            solid: true
+        }
+        cylinder3d wall {
+            position: (6.0, 1.5, 0.0)
+            scale: (0.1, 1.5, 12.0)
+            solid: true
+        }
+        cylinder3d east {
+            position: (4.0, 1.0, -4.0)
+            scale: (0.5, 1.0, 0.5)
+        }
+        cylinder3d west {
+            position: (-4.0, 1.0, 4.0)
+            scale: (0.5, 1.0, 0.5)
+        }
+    }
+}

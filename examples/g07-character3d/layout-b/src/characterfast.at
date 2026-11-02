@@ -1,0 +1,67 @@
+// PLAN-012 G07 character definition (wiring B twin module): the author owns
+// the full controller formula exactly as the original PLAN-874 sample
+// (jp/grounded -> gravity -> four held -> mx/mz -> diagonal normalize -> face
+// update on the local basis -> move3d -> grounded clears vy); the compiler
+// only maps the declared character3d binding, the six-action input table and
+// the refs.body character service. Layout-a/main-fast physics: speed 5, jump 8,
+// gravity 20 (the original single-value source edit kept as a twin module
+// because node parameters do not lower into model/on scope on the delivered
+// generator).
+node CharacterFast() {
+    character3d {}
+    model {
+        var speed = 5.0
+        var jump = 8.0
+        var gravity = 20.0
+        var vy = 0.0
+        var grounded = 0
+        var face_x = 0.0
+        var face_z = -1.0
+    }
+    view-3d {
+        cylinder3d body {
+            position: (0.0, 0.5, 0.0)
+            scale: (0.4, 0.5, 0.4)
+        }
+    }
+    on {
+        Life.Tick(dt) -> {
+            let jp = input.pressed(Jump)
+            if jp == 1 {
+                if .grounded == 1 {
+                    .vy = .jump
+                }
+            }
+            .vy = .vy - .gravity * dt
+            let hr = input.held(Right)
+            let hl = input.held(Left)
+            let hf = input.held(Forward)
+            let hb = input.held(Back)
+            var mx = hr - hl
+            var mz = hb - hf
+            var n = 1.0
+            if mx != 0 {
+                if mz != 0 {
+                    n = 0.70710678
+                }
+            }
+            mx = mx * n
+            mz = mz * n
+            if mx != 0 {
+                .face_x = mx
+                .face_z = mz
+            }
+            if mz != 0 {
+                .face_x = mx
+                .face_z = mz
+            }
+            let dx = mx * .speed * dt
+            let dz = mz * .speed * dt
+            let q = refs.body.move3d(dx, .vy * dt, dz)
+            .grounded = refs.body.grounded(q)
+            if .grounded == 1 {
+                .vy = 0.0
+            }
+        }
+    }
+}
