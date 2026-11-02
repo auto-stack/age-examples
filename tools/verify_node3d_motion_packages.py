@@ -280,6 +280,31 @@ def verify(repo: Path, engine: Path, generator: Path, engine_root: Path, out: Pa
                 throw = out / "g08-2d-throwaway"
                 shutil.rmtree(throw, ignore_errors=True)
                 shutil.copytree(b, throw)
+                # The frozen 2d adapter's receipt bookkeeping (bound_sources)
+                # unconditionally hashes the four 019-chain projects; the g08
+                # package carries only its own. Stage the sibling binding
+                # files from the same repo checkout - hash bookkeeping only,
+                # the g08/2d oracle INPUTS all come from the package itself.
+                for slug2, proj2 in (("g01-shapes", "g01-main"),
+                                     ("g03-hierarchy", "g03-2d"),
+                                     ("g06-character2d", "2d")):
+                    src_base = repo / "examples" / slug2 / proj2
+                    dst_base = throw / "examples" / slug2 / proj2
+                    for name in ("README-node2d.md",):
+                        if (src_base / name).is_file():
+                            dst_base.mkdir(parents=True, exist_ok=True)
+                            shutil.copyfile(src_base / name, dst_base / name)
+                    for sub2 in ("src", "generated"):
+                        sdir = src_base / sub2
+                        if not sdir.is_dir():
+                            continue
+                        for f in sdir.rglob("*"):
+                            if not f.is_file() or "scripts" in f.parts                                     or "__pycache__" in f.parts:
+                                continue
+                            rel = f.relative_to(sdir)
+                            dst = dst_base / sub2 / rel
+                            dst.parent.mkdir(parents=True, exist_ok=True)
+                            shutil.copyfile(f, dst)
                 cmd = [sys.executable, throw / "tools" / "verify_node2d_basics.py",
                        "--engine-root", str(engine_root_019),
                        "--generator", str(generator),

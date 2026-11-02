@@ -1544,6 +1544,30 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
             if (tests_init / "test_node3d_basics.py").is_file():
                 entries.append((tests_init / "test_node3d_basics.py",
                                 "tests/test_node3d_basics.py"))
+        elif "engine-locks/auto-ui-027-r2.json" in plan008_locks:
+            # PLAN-012: the motion package carries the node3d motion
+            # acceptance adapter (checks/node3d_motion, materialized by
+            # tools/verify_node3d_motion.py through the general tools glob)
+            # and its unit tests. A g08 package additionally carries the
+            # byte-frozen 019 lock + receipt through the generic loops above
+            # (the 2d subentry is registered on its own lock) - its chain
+            # materials are not re-run by this package's 027-r2 battery.
+            mchecks = root / "checks" / "node3d_motion"
+            if mchecks.is_dir():
+                for path in iter_files(mchecks):
+                    entries.append((path, path.relative_to(root).as_posix()))
+            if (tests_init / "test_node3d_motion.py").is_file():
+                entries.append((tests_init / "test_node3d_motion.py",
+                                "tests/test_node3d_motion.py"))
+            if "engine-locks/auto-ui-019.json" in plan008_locks:
+                # PLAN-012: a g08 package keeps its byte-frozen 019 2d chain
+                # verifiable standalone - the directed B08 battery (run with
+                # the pinned 019 tools) materializes the frozen 2d adapter,
+                # so the check source rides along.
+                bchecks = root / "checks" / "node2d_basics"
+                if bchecks.is_dir():
+                    for path in iter_files(bchecks):
+                        entries.append((path, path.relative_to(root).as_posix()))
         else:
             checks_base = root / "checks" / "node2d_basics"
             if checks_base.is_dir():
