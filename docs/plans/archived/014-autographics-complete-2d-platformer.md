@@ -1,10 +1,10 @@
 ---
 plan_id: PLAN-014
-status: reviewed
+status: archived
 feature_name: AutoGraphics完整2D平台游戏
 author: [Codex]
 created_at: 2026-11-02
-updated_at: 2026-11-02
+updated_at: 2026-11-03
 plan_revision: 2
 current_step: 6
 total_steps: 10
@@ -19,7 +19,7 @@ affects: [game2d, public-launch, resources, offline-package]
 
 ## 0. 变更摘要
 
-在ag-examples/games/platformer-2d交付同一个真实Auto程序，完成原G2-01..09、玩法/精灵/声音/HUD、编辑保存及离线搬迁；引擎由auto-ui/032供应，Demo在ag-examples独立推进。reviewed r2、6/10（T-01..06 work完成，T-07独立final pass绑定abbf78f，待merge T-08..10）。正式身份ag-examples/PLAN-014、简称AG-014；原G2-001仅留来源指引，不是第二份活动合同。
+在ag-examples/games/platformer-2d交付同一个真实Auto程序，完成原G2-01..09、玩法/精灵/声音/HUD、编辑保存及离线搬迁；引擎由auto-ui/032供应，Demo在ag-examples独立推进。archived r2、10/10（T-01..10全部交付；单游戏交付不冒称M2全部完成）。正式身份ag-examples/PLAN-014、简称AG-014；原G2-001仅留来源指引，不是第二份活动合同。
 
 [本仓游戏设计](../design/g2-game-contract.md)与[Demo/游戏组织](../design/games-and-demos.md)与[三线路线](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)。frontmatter依赖032是T-05完整接线硬门；T-01..04可以独立准备，不要求引擎先交付。准备不等于游戏已可运行，不能追032开发tip或复用其引擎夹具当正式游戏。
 
@@ -143,10 +143,10 @@ ZIP含全部作者/生成物/锁/工具入口/运行依赖/资源manifest/许可
 | T-04 | work | T-02；可与T-03交错 | 纯Auto运动/巡逻/收集状态机/helper与局部Node作者草稿/反例，固定文档接口revision，非完整运行通过 | AC-01/02 | [ ] |
 | T-05 | work | T-03/04；032实际交付/独立final/冻结Spec及工具来源 | 固定正式锁/公开启动与生成，完成真实全链，拒绝读开发tip/内容补引擎 | AC-01..05 | [ ] |
 | T-06 | work | T-05 | 全G2/峰值/音画像素/20轮/编辑变化/离线A→B/冷再生/坏件恢复、移除其他Demo/仓库相邻文件仍可消费的闭包证明与SD候选 | AC-01..06 | [x] 2026-11-03 verify_game2d --controls全绿：身份门三钉、冷再生字节一致（world/scene字节等值，identity仅product标签）、静态负控具名（缺根state）、注释独立（LF保持后字节等值）、骨架pin15+ban5、6具名变异全分歧（gravity30坠坑失败/speed6收集tick移位/winatfirst首collect即胜/misscoin按base日程复放：shard销毁但计数0/wrongframe run帧=rise矩形/resound收collect tick双请求）、oracle电池（同T-05）；package_game2d --controls A→B全绿（B=临时目录无生产者树/target/网络，--offline）：ZIP 7708文件 raw 64786206B→zip 18687434B sha e8f0d686…（checkout-stable固定时间戳）、B冷建node2d-lower 95.7s、冷再生字节一致、prepare_sdk 681 PASS+冷建runner、--inspect closure_verified、VM胜/败路线、坏件拒收（消费中scripts/<sha>.at翻转）→精确恢复→同入口再Run；SD候选docs/specs/games/platformer-2d.md；gallery validate --all PASS 12逻辑项/22入口不受游戏影响；D-04缺证具名：人工窗口走查/OS声学未自动化观测，真实输入路径=Host play管线证据 |
-| T-07 | review | T-06 | 同权威树独立final，finding回work同员复核，精确revision/输入绑定 | AC-07 | [ ] |
-| T-08 | merge | T-07 pass | 冻结定向并集/来源，实际合master；不擅自发布/打M2标签 | AC-08 | [ ] |
-| T-09 | merge | T-08 | canonical SD-01核字节/来源、归档/导航/两游戏索引定位，区分单游戏与M2总状态 | AC-08 | [ ] |
-| T-10 | merge | T-09 | fresh guard/全输出对账、清自有树/分支/scope/构建物，具名hold及最终hash登记 | AC-09 | [ ] |
+| T-07 | review | T-06 | 同权威树独立final，finding回work同员复核，精确revision/输入绑定 | AC-07 | [x] | [x] 2026-11-03 独立子代理上下文final pass（初轮7c8ef84；R-02/03/04闭环abbf78f后bounded复审pass绑定abbf78f；AC-01..06审查者自跑电池/身份门/资产字节/关卡抽查/oracle批判审读全绿；收据plan-artifacts review/final-review.md）
+| T-08 | merge | T-07 pass | 冻结定向并集/来源，实际合master；不擅自发布/打M2标签 | AC-08 | [x] | [x] 2026-11-03 master已前移（工作树base ffc3bd8→bf80897/4f19b32 docs收尾，零文件重叠）；rebase后range-diff 4/4全等（patch-identical，ffd1b9a→c6800f8、33b8956→eda9788、7c8ef84→447920d、abbf78f→c141df8安全重写证明）；ff-only合master（tip=c141df85a3e70f449159d4fa3f25b6b8a9b5011f，无merge commit）；落主smoke：verify_game2d --controls --skip-driver绿（身份门/冷再生字节一致/静态负控/注释独立/骨架pin）+公开启动closure_verified=true 14对象+gallery validate --all PASS（driver电池沿patch-identical基线复用审查者28分钟全绿run）
+| T-09 | merge | T-08 | canonical SD-01核字节/来源、归档/导航/两游戏索引定位，区分单游戏与M2总状态 | AC-08 | [x] | [x] 2026-11-03 canonical SD-01落位docs/specs/games/platformer-2d.md（sha256 f10f5260e141eb4ed88e533cf40a9c6e825106dff68a47581ec29847b198b791，在主c141df8）；归档docs/plans/archived/同名文件status:archived；导航docs/design/games-and-demos.md更新为已交付+canonical链接；两游戏索引定位：本条区分单游戏交付与M2总状态（3D游戏未开工，M2统一版本另按原分母核验）；R-01 merge收据指针：AC-05保存关开/SaveAs沿引擎侧证据——auto-ui driver authoring_document/behavior_project_document/behavior_project_storage等profile无关play套件（023/025交付，UI032 T-06收据明示沿用了它们），游戏侧不冒称覆盖；未写specs.json/派生JSON
+| T-10 | merge | T-09 | fresh guard/全输出对账、清自有树/分支/scope/构建物，具名hold及最终hash登记 | AC-09 | [x] | [x] 2026-11-03 wt-guard clean→删worktree D:/autostack/.wt/ag-014/ag-examples+分支codex/plan-014-dev+只读依赖树auto-ui(a8c04d22)/auto-lang(835816fa3)+空组目录；plan-artifacts/plan-014 scope折叠后删除（审查收据/证明收据/二进制target随删，全部折入本Plan）；registry刷新；deployment观测：本仓为内容仓无生产部署面（gallery validate即落主门）——如实记录不适用；batch regression due check：本仓无该标记文件与该门（auto-lang专有规则），如实记录不适用
 
 ## 9. 复审记录
 
