@@ -1,0 +1,166 @@
+---
+plan_id: PLAN-013
+status: drafting
+feature_name: AutoGraphics Gallery G11三维具名组件作者迁移
+author: [Codex]
+created_at: 2026-11-02
+updated_at: 2026-11-02
+plan_revision: 1
+current_step: 0
+total_steps: 10
+depends_on: [auto-ui/PLAN-028, auto-ui/PLAN-030, ag-examples/PLAN-007]
+supersedes_spec_components: []
+new_spec_components: [docs/specs/auto-graphics/gallery-g11-node3d.md]
+touched_goals: [GOAL-008]
+affects: [g11-3d, gallery-launch, gallery-validation, gallery-package]
+---
+
+# PLAN-013：G11/3d迁入具名引用与局部组件作者形式
+
+## 0. 变更摘要
+
+仅迁移g11/3d一个既有入口：普通use、node/model/view-3d/msg/on/Life、030具名slot/template/pair/Actor引用和普通局部逻辑组件，保主alt/专项源变体、原三件收集/危险/终点/相机越界/冻结/重开、25项旧oracle和完整G11双维包。净增0。
+
+[共同设计](../../../auto-ui/docs/design/autographics/node3d-symbolic-bindings-and-g11-migration.md)。drafting r1、0/10，暂不实施。028已交付，030尚未交付；完整新组件迁移硬等030实际交付，不直接复制028数值pair分派夹具冒充收口。不建树/源码/探针/资产、不构建/跑GPU/OS自动化、不创建agent或接管AG012。
+
+## 1. 目标
+
+1. Player持运动，三同定义Coin各持句柄/一次收集状态，Hazard持巡逻，根持关卡计数/结果和显式调度；普通use复用纯模板/组件/helper，不根全量model或Player包办所有玩法。
+2. 作者不写数字slot/pair/scene ID，不抄roles索引或自制字符串拼接绑定；引用由030公共symbol/typed参数解析，三模板原Mob缩放/材质保持。
+3. 原G11/3d25项与主alt/几何/三件同tick/重绑旧代全部走新源链，新增局部状态/receiver/改名重排/完整预算反例，不减验收。
+4. 保G11/2d固定017的原源/八世界变体/锁/回执及适用旧验收；完整单项G11包两维真Run、A→B/保存重开/仅闭包再生/坏件恢复。
+
+非目标：引擎/SDK实现修改、G11/2d升级到新引擎或重开007、G07/G08或其他项迁移、改玩法/模型/公式/预算、声音/HUD/新物理、多角色/动态Node拓扑/跨场景、3D查询/纹理动画/编辑器教程、ACE/AOT/ECS/跨端、完整M2交付。object3d纯模板不称带model/on，逻辑组件与对象寿命分开。
+
+## 2. 架构方案
+
+普通模块/局部逻辑Node＋纯视觉模板→固定030公开名义引用/参数/020 receiver→真实生成Auto/scene/identity/closure→Gallery按子入口source-build/prepare/launch→既有Triggers3V1/Host/GPU。业务/有限事件读取与巡逻提交由作者明确组织，不用内容侧编译器/Rust脚本或引擎自动Idle。
+
+拟唯一实施/同树顺序复审树D:/autostack/.wt/ag-013/ag-examples，codex/plan-013-dev；本轮未创建。引擎/语言/SDK消费树固定只读，target/报告独占。AG012已核executing/r1、1/10及唯一ag-012树、owner T-01/固定f3dea0d消费记录；开工再核最新owner，不重复建树/接管。两计划无功能前置，共享registry/gallery.py/packager短窗串行，GPU/窗口重型门机器单实例。
+
+## 3. 技术栈
+
+已核examples/g11-runtime-objects/{example.json,3d/main.at,3d/main-alt.at,3d/scene.agscene,2d/src/,2d/generated/}、checks/g11/gallery_runtime.rs、tools/{verify_g11,verify_g11_node2d,gallery,gallery_node_authoring,verify_packages}.py（准确旧工具名T-01核实）；上游028 fixtures/components3d-events/{g11-main,g11-alt,g11-triple,g11-geometry,g11-oldgen,g11-stale,sensor}/与新030合同。
+
+拟新增3d/src/组件/纯模板/helper/main/main-alt、generated/<variant>/、固定030锁/新acceptance、tools/verify_g11_node3d.py、checks/g11_node3d/gallery_runtime.rs、tests/test_g11_node3d.py及新作者专项正负源夹具（均新路径，T-02冻结实际布局/CLI）。不新造运行时/模型/decoder，不把临时探针或包放项目里。
+
+## 4. 需求分析与背景调查
+
+用户2026-11-02要求规划028完成/AG012在途后的下一阶段，沿分仓/原预算验收/暂不实施边界。本轮只合同/号源/设计/导航，允许先整理内容合同，不实施或联系agent，不修订AG012合同/消费版本。
+
+基线ag-examples82b881e36d09bbcf75c537bca7cc2ca659e62f6d；011实际delivery f35236dc90c385cc4c506967dc7499b8cb131e59、独立final/冻结/归档/清理齐，canonical gallery-node3d-basics.md SHA676ceb1a5ed9bb747d69627698b8101319773972a81e3990818135275b37742c。当前metadata活源清单13/22（原21迁12＋HUD新增1），剩9；011/010旧回执11/22或9/22保历史，以当前源重算，不提前计AG012/013。
+
+auto-ui基线01f99fdc；028实际delivery ebac1cd且归档/清理，Spec SHAbe4d9c152871c70c19d3524237521f81e3cde0d3da956325e2bf7cf3119e540d。新030是作者绑定收口草案，没有交付SHA，不能预测tip。028当前只能字符串spawn/bind、本定义subject与数字pair分派；新三同定义Coin/具名引用/跨NodeActor要求需要030，这是本合同明确前置，不在内容仓放常量0..5或复制028夹具后声称完整组件化。
+
+权威：[G11内容原规则](../../../auto-lang/docs/specs/auto-graphics/gallery-runtime-objects.md)、[对象](../../../auto-lang/docs/specs/auto-graphics/runtime-objects.md)、[触发新局](../../../auto-lang/docs/specs/auto-graphics/runtime-triggers-and-rounds.md)、本仓[007二维消费](../specs/auto-graphics/gallery-g11-node2d.md)、[028](../../../auto-ui/docs/specs/auto-graphics/node3d-instances-triggers-and-rounds.md)、[030合同](../../../auto-ui/docs/plans/030-autographics-node3d-symbolic-component-bindings.md)。
+
+原SHA256：checks/g11/gallery_runtime.rs=fae22bd4cdc2e3071e7c35004d75b4976b8a5bc158715be7b914993fecc9f90f；3d/main.at=83a210e0802255db93fed64e4b966c690153297a4bdffd5b65520b73df52f75d；main-alt.at=e5ea5c4cec89554028bfca677b71b06ed246ccfc561c8c3a1adfacfed1f3abc3；scene.agscene=a397079839ffc5d621be30d0a8d7c2a685d82e94fa2943340ad87242b02776fa。旧二维完整source/锁/回执与原全部诊断source变体T-01逐文件冻结。
+
+## 5. 详细设计
+
+### 5.1 进入与有界先证
+
+完整T-01门：030实际交付/Spec/独立final/冻结/归档清理与028来源核实；SDK7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467/681内容锁、generator与driver两图依赖/锁/toolchain/实际工具。历史对象缺失只用受检固定副本，不换SDK或任意当前runner。开工再核012 owner与共享写面，才建本计划唯一树/材料scope。
+
+若另获启动但030未交付，仅允许只读整理原件/25映射、核028供给；不把准备记T-01全完，不进行完整内容写入/运行迁移。T-02最多两种030已交付接法，八状态Node、主alt/全部专项源→生成/prepare→真实Auto/Host/GPU→完整包先证；冻结准确CLI/profile/typed端口/作者调度/原25映射/每分支费用/包路由。缺能力或超额带实际反例回规划，不在内容仓补引擎、少读事件或用截图替代。
+
+### 5.2 作者组织与局部性
+
+root布局、具名slot/pair池和关卡bag/result；Player局部运动；同定义Coin参数分别为Slot/Template/Pair/Actor与原出生坐标，持自身handle/collected和消息处理；Hazard持hy/hdir与提交；Goal/Void持自己的触发反应。纯Ground/模板不占有状态槽，一根+Player+三Coin+Hazard+Goal+Void在八状态节点包络内。object3d只定义静态视觉/scale，复用同一个原模型资源，不把模板误称可有model/on。
+
+root通过030公开引用参数和020子msg/祖先emit组织业务，不知道引擎数字pair/slot/scene ID，不自制generator/roles常量或按生成顺序猜句柄。Coin销毁的是运行对象，固定Node局部状态寿命仍到Run结束；再次Collect不会对过期handle误写，fresh Run重置状态/引用。模板/参数只读、三实例状态/receiver隔离，两个父路径专项证明不串。
+
+保原显式顺序：Playing时采一次Right、用camera.right_x/z按speed*dt移动，回报moved；有限读上一Tick事件（moving一条、idle最多三条），向具名Coin/危险/目标分派；首next==0才提交Saw当前位置，但hy/hdir每步仍按原规则推进；终局才读新鲜Restart请求round。不能根先Tick导致Player迟一拍/同Tick重复推进，不能Rust自动计分/Idle/隐含跳过巡逻。便捷phase绑定若调用getter须真实计费，未绑定phase不得免费或神秘丢弃。
+
+### 5.3 原内容、模板与主alt
+
+原八行视觉/物理关系保持：Character cylinder、Ground cylinder、三Mob模板、Saw/Beacon/Void cylinder；三Mob scale分别.5/.6/.7、固定材质[.9,.3,.2,1]，模板park隐藏且不进入solid。保编辑Character=(3,1,-3)而Start配置期y=.5，Ground(15,-1.1,-3)/scale(40,1,2)。六实例/六pair为三AABB物品、sphere半径.5的Saw、AABB终点/越界；物品x8/10/12、Saw x9、Beacon x16、Void z=-8，其他坐标/scale/yaw/pitch/visibility沿原文件逐值固定，不换圆柱或靠颜色区分三件。
+
+main speed2、hy/hbase2.4、初始hdir.05；alt speed2.6、hy/hbase.9、初始hdir.08，越hbase±.2后的折返幅度仍原±.05。相机yaw0/distance8/pitch45/perspective，90°后同Right走-z，能到z<-6的Void。保只有集齐三件才胜、危险/越界失败、终局冻结、新鲜Enter产生accepted新Run/重生/旧局隔离，held不连开、Paused/Step不消费round，Stop原编辑Document恢复。
+
+main/main-alt公开选择，geometry/triple/oldgen/stale等原专项必须用新作者入口表达并从真实生成源验；预期故障stale等放永久负控夹具，不作为Ready正常入口。原字符串注入Rust harness只作历史oracle输入，不当新作者源通过。旧G11/2d保持固定017的全部src/generated/八世界、主alt公开选择、锁/回执字节，不顺手改模板或身份。
+
+### 5.4 原25项oracle（逐名全部承接）
+
+`import_three_templates`、`three_distinct_shard_templates`、`start_without_fault`、`tick0_six_pairs_bound`、`tick0_six_instances`、`orbit_camera_from_source`、`walk_collects_three_and_wins`、`three_distinct_ids_each_once`、`windowless_png_three`、`alt_fails_at_hazard`、`failed_state_freezes_motion`、`restart_new_run_tick0`、`restart_rebirths_items`、`orbit_changes_pixels`、`camera_relative_walk_rotates_world_direction`、`camera_relative_walk_reaches_the_void_zone`、`sphere_corner_outside_does_not_trigger`、`sphere_tangent_hits`、`aabb_and_sphere_are_distinguishable`、`same_tick_three_engine_block`、`same_tick_three_counted_once_each`、`old_generation_never_auto_reattaches`、`explicit_rebind_enters_new_generation`、`same_slot_new_generation_identity`、`stale_handle_operation_is_rejected`。
+
+按实际checks逐名冻结原阈值/轨迹/步数与条件，25不是全76；其余51属旧二维。新增局部Coin/双父receiver/具名引用改名重排/八状态/早目标/phase/预算/来源反例另列，不抵扣旧25。引用重排不承诺物理ID不变，按identity解到正确逻辑对象；pair池重排仍沿新注册顺序，不能用“重排等价”抹掉显式事件次序。
+
+### 5.5 原额与来源/完整包
+
+全Node共享32credits/callback，move26/held1/next1/pair1/despawn1=30只是原移动草算；phase/source/所有typed分派/参数/额外getter都实际计量。保原作者moving读一/idle最多三与n==0巡逻提交，不自动停输入/少投递凑预算。无事件/单收集/三静止件/未齐终点/胜败/Restart/原alt逐分支实测32内，第33计费10、33 lifecycle写37、旧代33。
+
+保8状态Node、8slot/8pair、120base+8reserved=128、512潜在mesh（隐藏live也计）、代次不回绕、原源码256/96/352KiB、1000steps/2ms slice、100000steps/120resumes/250ms callback、init30s/tick2s/8ms pump、GLB/资源8身份32MiB raw/CPU-GPU各64MiB与原owner边界。不因模块拆分各给一池，不缩压力样本，准备/冷编译/执行/清理分列。
+
+三维新锁绑定030实际delivery（当前未知，不能预填）、SDK681/依赖锁/toolchain/参数、真实generator/runner hash、模块/模板资源许可/生成world-scene-roles-closure与具名oracle集合。旧017/002 exact锁保持严格，不用任意exe/字面SHA/旧报告冒充新消费；二进制重建与原认证身份区别记录。
+
+完整单项G11 ZIP包含二维全部原作者/生成物/变体与固定017、三维新主alt/全部专项作者夹具和030锁、必要工具/资源许可/收据/过滤catalog/manifest；沿006/010/011已有LF与checkout-stable/真实产品闭包，不制造mtime敏感或漏gitignore资产。A→B不借生产者源/target/网络，两维主alt与必需专项真Run/GPU、SaveAs关开newRun、仅闭包冷再生逐字一致；helper/world/license/lock/record坏件具名拒绝→精确恢复→同入口再Run。缺017必需运行工具/证据具名gap，不自动降fingerprint-only、不只打3d包。
+
+### 规范增量
+
+| delta_id | add/modify/retire | docs/specs/... target | before/after rule | rationale | acceptance IDs |
+|---|---|---|---|---|---|
+| SD-01 | add | docs/specs/auto-graphics/gallery-g11-node3d.md | 旧G11三维直接脚本→具名引用/普通模块/局部逻辑组件与固定030消费、原25项/原额/完整双维包；二维固定017不变 | 作者体验和内容接受独立于引擎夹具，保持原玩法与来源 | AC-01..06/08 |
+
+## 6. 测试设计
+
+新工具/夹具T-03..06建立执行，非当前通过。无用户指定实现/内部/final人选；开工核owner，同权威树顺序、final独立上下文，internal pass不代final；本合同不授权创建agent。
+
+| ID/AC/owner_stage | 不变量/合法与非法输入/状态 | 实际入口/区分oracle/边界 |
+|---|---|---|
+| V-S01 / AC-01/02 / work | 三同定义Coin各symbol/状态/句柄、逻辑Node无伪几何、两个父receiver；错scope/kind/抄索引非法 | 新test_g11_node3d→固定030 generator/identity/closure与真Auto局部值，改名重排跟正确目标，错误具名拒绝无半写 |
+| V-S02 / AC-02/03 / work | 原25＋主alt/专项全链、三scale/Start/早目标/冻结/相机轨迹 | 新verify_g11_node3d→真Host/Auto/GPU＋独立AABB/sphere/f32/句柄/VP/像素，错误几何/旧capture/只改hash变异真失败 |
+| V-S03 / AC-03/04 / work | event N→callback N+1、显式推进分派/巡逻提交、所有原32分支；额外getter/双推进/迟Tick非法 | 真实生成Auto调用/VM与Host事件轨迹，原序/32pass33fault10/写帽37、原包络，不能靠边界循环或自报success |
+| V-S04 / AC-03/05 / work | 新鲜Enter/held/Pause/Step/fresh/旧Run/重绑/20轮、失败候选 | 原Host事件/真GPU与新作者入口，Run/tick0/局部重置/对象代/相机/last-good/Stop原Document-Undo；不冒称OS键鼠实跑 |
+| V-S05 / AC-04/05 / work | 三维固定030来源、二维固定017字节/原观察；错锁/工具/模块/partial收据 | gallery prepare/validate/launch＋新测试/旧007受影响验证，真实身份闭环、错源拒绝；不放宽旧exact |
+| V-S06 / AC-05/06 / work | 完整G11两维包A→B/保存重开/仅闭包再生/坏件恢复 | verify_packages新增三维路由＋固定新验收（T-04/05建立），B无生产者路径/网络、两维主alt/专项真Run/GPU、恢复同入口再Run、owner平坦；非全AG/跨端 |
+
+已有定位入口：`python tools/gallery.py validate --all`、`python tools/verify_g11.py --help`（旧76项检查，不直接当新链验收）。新`python tools/verify_g11_node3d.py --controls`、`python -m unittest discover -s tests -p test_g11_node3d.py`、`python tools/verify_packages.py --only g11`加固定017/030工具和独占scope输出参数；新工具/三维包路由尚不存在，T-02冻结准确CLI、T-04/05实现。期望25逐名/新增反例全绿、错输入真拒绝、无partial；不把提案命令记已通过。
+
+共享工具按真实diff补test_gallery/test_node_authoring/G11_node2d等受影响case和完整包原二维51观察，不跑全AG/OS教程。GPU/窗口单实例，OS键鼠/焦点自动化继续暂停；缺必需证据具名gap。冻结提交/输入并集或有据复用有效证据，实际执行/条件排除/未执行与各阶段耗时分列。
+
+## 7. 验收标准
+
+| AC | owner_stage | 可观察关闭条件 | 验证 |
+|---|---|---|---|
+| AC-01 | work | 三维活源为普通use/Node/局部model/msg/on/typed引用，无数字slot/pair/scene ID、自制generator或业务app回调 | V-S01 |
+| AC-02 | work | 三同定义Coin局部状态/句柄/receiver与Player/Hazard/根职责正确，原模板/Start/主alt/25项全部新链保持 | V-S01/02 |
+| AC-03 | work | 原显式事件/运动/巡逻/重开时序及原32/八状态/对象资源VM包络保持，独立数值/GPU与全部负控真触发 | V-S02..04 |
+| AC-04 | work | 公开主alt/专项验证和严格030 actual source-build/SDK/工具/闭包/收据互绑，错源拒绝 | V-S03/05 |
+| AC-05 | work | 二维固定017完整源/八世界/锁/回执及适用51项保持，其他入口不跟升，无内容侧引擎补丁/exact放宽 | V-S04..06 |
+| AC-06 | work | 完整双维G11包A→B/全部必需变体/SaveAs/冷再生/坏件恢复/20轮，SD候选和缺证边界移交 | V-S04/06 |
+| AC-07 | review | 同树独立final逐AC/实际diff/SD/告警/遗漏延期workaround审查，finding回work复核pass，绑定revision/输入 | T-07 |
+| AC-08 | merge | 冻结定向门/来源核后实际合主，SD-01 canonical核字节/来源、归档/导航按真实入口计数，净增0 | T-08/09 |
+| AC-09 | merge | fresh guard清树/分支/空组，全部实际输出对账/摘要折Plan/删scope构建物与具名hold/最终hash登记 | T-10 |
+
+## 8. 执行步骤
+
+| T | owner_stage | 依赖 | 写面/可验证结果 | AC | 进度 |
+|---|---|---|---|---|---|
+| T-01 | work | 用户启动；028/030实际交付；007已交付 | 核原件/来源/SDK681/owner与唯一树/scope；只读提前准备不冒充门完成 | AC-01/04/05 | [ ] |
+| T-02 | work | T-01 | 最多两接法八组件/主alt/专项全链先证，冻结CLI/typed引用/时序/25映射/32成本与完整包方案 | AC-01..06 | [ ] |
+| T-03 | work | T-02 go | 仅G11/3d新src/模板/逻辑组件/helper/主alt/专项与generated，二维原字节保持 | AC-01/02/05 | [ ] |
+| T-04 | work | T-03 | 固定030锁/metadata/registry/公开launch/validate、完整G11包路由与test_g11_node3d | AC-04/05/06 | [ ] |
+| T-05 | work | T-04 | verify_g11_node3d/原25＋补充V-S、独立几何/GPU/时序/完整原额与负控 | AC-01..05 | [ ] |
+| T-06 | work | T-05 | 完整双维包A→B/SaveAs/冷再生/恢复/20轮、固定017受影响兼容、SD候选/摘要移交 | AC-04..06 | [ ] |
+| T-07 | review | T-06 | 同树独立final/精确revision绑定，finding回work复核；pass后merge门pending | AC-07 | [ ] |
+| T-08 | merge | T-07 pass | 冻结提交/输入/定向并集门或有据复用，来源核后实际合master | AC-08 | [ ] |
+| T-09 | merge | T-08 | SD-01 canonical/来源核、归档导航按012/013真实交付重算，不提前加计划数 | AC-08 | [ ] |
+| T-10 | merge | T-09 | fresh guard清树/分支/空组，全输出对账/删scope构建物/登记最终收据 | AC-09 | [ ] |
+
+## 9. 复审记录
+
+2026-11-02 / stage: new / plan_id: ag-examples/PLAN-013 / plan_revision: 1 / outcome: blocked（完整实施前置030尚未实际交付；合同可审阅） / next: 用户启动且030实际交付后work T-01/T-02；另获启动可做§5.1限定只读原件/25映射整理。0/10。已核028交付及有限字符串/序号/subject边界，原G11二十五项和组件化目标均保留；不把028夹具直接当内容完成。无实施树/源码/资产/探针/提案Spec、构建/GPU/OS自动化。
+
+2026-11-02规划静态预检：两合同0..10节、各10任务/9AC/6补充验证/1SD、work6/review1/merge3归属与drafting0/10通过；48个新增/修改本地链接可解析，依赖无环。两合同原G11三维25名逐字各保留一次，028实际Spec/实现与G11原源SHA复核匹配；本地独占取号030/013且活动/归档复扫唯一，未预取后继号。当前metadata活源13/22（原21迁12＋HUD新增1），`python tools/gallery.py validate --all` PASS 12逻辑项/22入口、许可一致。已见AG012 executing/r1、1/10、唯一ag-012树及owner T-01/固定027消费记录，不改其合同/实现。以上是静态规划/目录验证，非新链可行性go/运行验收/独立final；未建实施树/源码/探针/资产/提案Spec，未构建或跑GPU/OS自动化。
+
+## 10. 待澄清事项
+
+| ID | 事项 | owner/关闭动作 |
+|---|---|---|
+| D-01 | 030实际symbol/跨Node参数/逻辑Node/CLI交付 | work T-01核final/落主/Spec/冻结清理并固定实际source，缺失阻断完整实施 |
+| D-02 | 八组件/三同定义Coin与原32/显式时序的实际组合 | work T-02/05全链原分支实测，缺口回规划，不用根全量model/硬编码pair绕过 |
+| D-03 | 完整G11包固定017工具与二维51项供给 | work T-02/06真实双维包关闭，缺必需运行证据具名gap，不降fingerprint-only |
+| D-04 | AG012实际owner/树与共享工具、OS暂停 | work T-01核最新记录/短窗，不接管012/改其固定027；缺硬件证据专项另授权 |
+
+材料唯一D:/autostack/plan-artifacts/plan-013/ag-examples/，开工登记owner/用途/在途；临时探针/日志/截图/包/消费者/外置target只归scope，永久产品/回归夹具归仓，禁止attachments/第二证据目录。merge折摘要后全输出对账并删自有scope/构建物，仅具名未解决问题登记owner/理由/关闭条件持有。禁止worktree链接，清树先fresh D:/autostack/wt-guard.sh；旧specs.json只读，canonical在merge沉淀。
