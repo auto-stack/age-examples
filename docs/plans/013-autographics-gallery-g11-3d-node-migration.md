@@ -5,7 +5,7 @@ feature_name: AutoGraphics Gallery G11三维具名组件作者迁移
 author: [Codex]
 created_at: 2026-11-02
 updated_at: 2026-11-02
-plan_revision: 1
+plan_revision: 2
 current_step: 0
 total_steps: 10
 depends_on: [auto-ui/PLAN-028, auto-ui/PLAN-030, ag-examples/PLAN-007]
@@ -21,7 +21,7 @@ affects: [g11-3d, gallery-launch, gallery-validation, gallery-package]
 
 仅迁移g11/3d一个既有入口：普通use、node/model/view-3d/msg/on/Life、030具名slot/template/pair/Actor引用和普通局部逻辑组件，保主alt/专项源变体、原三件收集/危险/终点/相机越界/冻结/重开、25项旧oracle和完整G11双维包。净增0。
 
-[共同设计](../../../auto-ui/docs/design/autographics/node3d-symbolic-bindings-and-g11-migration.md)。drafting r1、0/10，暂不实施。028已交付，030尚未交付；完整新组件迁移硬等030实际交付，不直接复制028数值pair分派夹具冒充收口。不建树/源码/探针/资产、不构建/跑GPU/OS自动化、不创建agent或接管AG012。
+[共同设计](../../../auto-ui/docs/design/autographics/node3d-symbolic-bindings-and-g11-migration.md)与[三线新路线](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)。drafting r2、0/10，暂不实施。028已交付；030已落主804d7303，但final记录明确同实现会话重建、非独立会话，独立复审证据尚缺。T-01原件/25映射/包与来源准备可与UI032/G2-001并行；T-02完整迁移必须先核030实际交付及补齐不同上下文、绑定交付的独立review，不拿028数字pair夹具或030归档状态代门。本轮不建树/源码/探针/资产、不构建/跑GPU/OS自动化、不创建agent。
 
 ## 1. 目标
 
@@ -36,7 +36,7 @@ affects: [g11-3d, gallery-launch, gallery-validation, gallery-package]
 
 普通模块/局部逻辑Node＋纯视觉模板→固定030公开名义引用/参数/020 receiver→真实生成Auto/scene/identity/closure→Gallery按子入口source-build/prepare/launch→既有Triggers3V1/Host/GPU。业务/有限事件读取与巡逻提交由作者明确组织，不用内容侧编译器/Rust脚本或引擎自动Idle。
 
-拟唯一实施/同树顺序复审树D:/autostack/.wt/ag-013/ag-examples，codex/plan-013-dev；本轮未创建。引擎/语言/SDK消费树固定只读，target/报告独占。AG012已核executing/r1、1/10及唯一ag-012树、owner T-01/固定f3dea0d消费记录；开工再核最新owner，不重复建树/接管。两计划无功能前置，共享registry/gallery.py/packager短窗串行，GPU/窗口重型门机器单实例。
+拟唯一实施/同树顺序复审树D:/autostack/.wt/ag-013/ag-examples，codex/plan-013-dev；本轮未创建。引擎/语言/SDK消费树固定只读，target/报告独占。AG012已实际交付05f1b498并归档清理，原三入口/24项保持、固定027；不改其内容或消费锁。与UI032/G2-001无功能前置，各自独立权威树/target/scope，registry/gallery.py/packager仍按实际owner短窗串行，GPU/窗口/音频重型门机器单实例。
 
 ## 3. 技术栈
 
@@ -46,13 +46,13 @@ affects: [g11-3d, gallery-launch, gallery-validation, gallery-package]
 
 ## 4. 需求分析与背景调查
 
-用户2026-11-02要求规划028完成/AG012在途后的下一阶段，沿分仓/原预算验收/暂不实施边界。本轮只合同/号源/设计/导航，允许先整理内容合同，不实施或联系agent，不修订AG012合同/消费版本。
+用户2026-11-02进一步批准2D引擎＋完整2D游戏＋Demo三线并行。r2将本计划作为Demo线复用，允许T-01独立准备、T-02保持完整迁移门；原25/所有AC与预算不减。本轮只合同/设计/导航，不实施或联系agent，不修订AG012归档合同/消费版本。
 
-基线ag-examples82b881e36d09bbcf75c537bca7cc2ca659e62f6d；011实际delivery f35236dc90c385cc4c506967dc7499b8cb131e59、独立final/冻结/归档/清理齐，canonical gallery-node3d-basics.md SHA676ceb1a5ed9bb747d69627698b8101319773972a81e3990818135275b37742c。当前metadata活源清单13/22（原21迁12＋HUD新增1），剩9；011/010旧回执11/22或9/22保历史，以当前源重算，不提前计AG012/013。
+2026-11-02最新核验ag-examples dc1ee53；011交付f35236dc、012交付05f1b498e739eb5f6291f324191b2da94e5cc573，两者独立final/实际合入/Spec/归档清理齐。当前metadata活源16/22，剩六入口；旧13/22与14/22等回执保历史，按实际src/generated逐入口计，不把013未交付预加。
 
-auto-ui基线01f99fdc；028实际delivery ebac1cd且归档/清理，Spec SHAbe4d9c152871c70c19d3524237521f81e3cde0d3da956325e2bf7cf3119e540d。新030是作者绑定收口草案，没有交付SHA，不能预测tip。028当前只能字符串spawn/bind、本定义subject与数字pair分派；新三同定义Coin/具名引用/跨NodeActor要求需要030，这是本合同明确前置，不在内容仓放常量0..5或复制028夹具后声称完整组件化。
+auto-ui当前030已实际落主804d7303，canonical node3d-symbolic-component-bindings.md SHA256 6ed0bf070de48c3fae4ff8c1687dca9d67c8645010aef5783e49ca14b3352e18；028仍固定ebac1cd、Spec SHAbe4d9c152871c70c19d3524237521f81e3cde0d3da956325e2bf7cf3119e540d。030归档记录明确reviewer为“实现会话内重建审查、非独立会话”，不能按导航“独立final”字样放行。本Plan不重开030归档、不擅自执行review，T-02前须有独立上下文/精确revision证据；周期批门另为due/user-pending，不报告已通过。完整新作者接线仍依赖030，不回退028常量0..5拼接。
 
-权威：[G11内容原规则](../../../auto-lang/docs/specs/auto-graphics/gallery-runtime-objects.md)、[对象](../../../auto-lang/docs/specs/auto-graphics/runtime-objects.md)、[触发新局](../../../auto-lang/docs/specs/auto-graphics/runtime-triggers-and-rounds.md)、本仓[007二维消费](../specs/auto-graphics/gallery-g11-node2d.md)、[028](../../../auto-ui/docs/specs/auto-graphics/node3d-instances-triggers-and-rounds.md)、[030合同](../../../auto-ui/docs/plans/030-autographics-node3d-symbolic-component-bindings.md)。
+权威：[G11内容原规则](../../../auto-lang/docs/specs/auto-graphics/gallery-runtime-objects.md)、[对象](../../../auto-lang/docs/specs/auto-graphics/runtime-objects.md)、[触发新局](../../../auto-lang/docs/specs/auto-graphics/runtime-triggers-and-rounds.md)、本仓[007二维消费](../specs/auto-graphics/gallery-g11-node2d.md)、[028](../../../auto-ui/docs/specs/auto-graphics/node3d-instances-triggers-and-rounds.md)、[030归档合同](../../../auto-ui/docs/plans/archived/030-autographics-node3d-symbolic-component-bindings.md)及[030 Spec](../../../auto-ui/docs/specs/auto-graphics/node3d-symbolic-component-bindings.md)。
 
 原SHA256：checks/g11/gallery_runtime.rs=fae22bd4cdc2e3071e7c35004d75b4976b8a5bc158715be7b914993fecc9f90f；3d/main.at=83a210e0802255db93fed64e4b966c690153297a4bdffd5b65520b73df52f75d；main-alt.at=e5ea5c4cec89554028bfca677b71b06ed246ccfc561c8c3a1adfacfed1f3abc3；scene.agscene=a397079839ffc5d621be30d0a8d7c2a685d82e94fa2943340ad87242b02776fa。旧二维完整source/锁/回执与原全部诊断source变体T-01逐文件冻结。
 
@@ -60,9 +60,11 @@ auto-ui基线01f99fdc；028实际delivery ebac1cd且归档/清理，Spec SHAbe4d
 
 ### 5.1 进入与有界先证
 
-完整T-01门：030实际交付/Spec/独立final/冻结/归档清理与028来源核实；SDK7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467/681内容锁、generator与driver两图依赖/锁/toolchain/实际工具。历史对象缺失只用受检固定副本，不换SDK或任意当前runner。开工再核012 owner与共享写面，才建本计划唯一树/材料scope。
+T-01准备门：用户启动后核已交付028/007、原件/25映射、SDK7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467/681内容锁、包和工具两图来源及实际owner，创建唯一树/材料scope并登记准备范围。不等UI032/G2-001；030独立review未齐仍可完成T-01准备，但不运行完整新组件迁移或计新链验收通过。
 
-若另获启动但030未交付，仅允许只读整理原件/25映射、核028供给；不把准备记T-01全完，不进行完整内容写入/运行迁移。T-02最多两种030已交付接法，八状态Node、主alt/全部专项源→生成/prepare→真实Auto/Host/GPU→完整包先证；冻结准确CLI/profile/typed端口/作者调度/原25映射/每分支费用/包路由。缺能力或超额带实际反例回规划，不在内容仓补引擎、少读事件或用截图替代。
+T-02硬门：核030实际delivery804d7303、canonical Spec/工具来源、冻结/清理记录，且补齐不同实现上下文的独立final，绑定reviewed revision与落主等价证明/必要定向门。当前缺的是独立证据，不能以同会话自检/归档/旧banner替代。历史SDK对象缺失只用受检固定副本，不换当前SDK或任意runner；缺必需来源停门。
+
+门齐后T-02最多两种030已交付接法，八状态Node、主alt/全部专项源→生成/prepare→真实Auto/Host/GPU→完整包先证；冻结准确CLI/profile/typed端口/作者调度/原25映射/每分支费用/包路由。缺能力或超额带实际反例回规划，不在内容仓补引擎、少读事件或用截图替代。三线可并行准备，不意味着越过上游交付/独立review门。
 
 ### 5.2 作者组织与局部性
 
@@ -92,7 +94,7 @@ main/main-alt公开选择，geometry/triple/oldgen/stale等原专项必须用新
 
 保8状态Node、8slot/8pair、120base+8reserved=128、512潜在mesh（隐藏live也计）、代次不回绕、原源码256/96/352KiB、1000steps/2ms slice、100000steps/120resumes/250ms callback、init30s/tick2s/8ms pump、GLB/资源8身份32MiB raw/CPU-GPU各64MiB与原owner边界。不因模块拆分各给一池，不缩压力样本，准备/冷编译/执行/清理分列。
 
-三维新锁绑定030实际delivery（当前未知，不能预填）、SDK681/依赖锁/toolchain/参数、真实generator/runner hash、模块/模板资源许可/生成world-scene-roles-closure与具名oracle集合。旧017/002 exact锁保持严格，不用任意exe/字面SHA/旧报告冒充新消费；二进制重建与原认证身份区别记录。
+三维新锁绑定030实际delivery804d7303（T-02核完整SHA/独立review与工具身份后写正式锁）、SDK681/依赖锁/toolchain/参数、真实generator/runner hash、模块/模板资源许可/生成world-scene-roles-closure与具名oracle集合。旧017/002 exact锁保持严格，不用任意exe/字面SHA/旧报告冒充新消费；二进制重建与原认证身份区别记录。
 
 完整单项G11 ZIP包含二维全部原作者/生成物/变体与固定017、三维新主alt/全部专项作者夹具和030锁、必要工具/资源许可/收据/过滤catalog/manifest；沿006/010/011已有LF与checkout-stable/真实产品闭包，不制造mtime敏感或漏gitignore资产。A→B不借生产者源/target/网络，两维主alt与必需专项真Run/GPU、SaveAs关开newRun、仅闭包冷再生逐字一致；helper/world/license/lock/record坏件具名拒绝→精确恢复→同入口再Run。缺017必需运行工具/证据具名gap，不自动降fingerprint-only、不只打3d包。
 
@@ -137,8 +139,8 @@ main/main-alt公开选择，geometry/triple/oldgen/stale等原专项必须用新
 
 | T | owner_stage | 依赖 | 写面/可验证结果 | AC | 进度 |
 |---|---|---|---|---|---|
-| T-01 | work | 用户启动；028/030实际交付；007已交付 | 核原件/来源/SDK681/owner与唯一树/scope；只读提前准备不冒充门完成 | AC-01/04/05 | [ ] |
-| T-02 | work | T-01 | 最多两接法八组件/主alt/专项全链先证，冻结CLI/typed引用/时序/25映射/32成本与完整包方案 | AC-01..06 | [ ] |
+| T-01 | work | 用户启动；028/007已交付；可独立准备 | 核原件/25映射/来源/SDK681/owner与唯一树/scope，记录030独立review缺证；不运行完整迁移 | AC-01/04/05 | [ ] |
+| T-02 | work | T-01；030实际交付＋独立上下文review/Spec/冻结来源门 | 最多两接法八组件/主alt/专项全链先证，冻结CLI/typed引用/时序/25映射/32成本与完整包方案 | AC-01..06 | [ ] |
 | T-03 | work | T-02 go | 仅G11/3d新src/模板/逻辑组件/helper/主alt/专项与generated，二维原字节保持 | AC-01/02/05 | [ ] |
 | T-04 | work | T-03 | 固定030锁/metadata/registry/公开launch/validate、完整G11包路由与test_g11_node3d | AC-04/05/06 | [ ] |
 | T-05 | work | T-04 | verify_g11_node3d/原25＋补充V-S、独立几何/GPU/时序/完整原额与负控 | AC-01..05 | [ ] |
@@ -154,13 +156,17 @@ main/main-alt公开选择，geometry/triple/oldgen/stale等原专项必须用新
 
 2026-11-02规划静态预检：两合同0..10节、各10任务/9AC/6补充验证/1SD、work6/review1/merge3归属与drafting0/10通过；48个新增/修改本地链接可解析，依赖无环。两合同原G11三维25名逐字各保留一次，028实际Spec/实现与G11原源SHA复核匹配；本地独占取号030/013且活动/归档复扫唯一，未预取后继号。当前metadata活源13/22（原21迁12＋HUD新增1），`python tools/gallery.py validate --all` PASS 12逻辑项/22入口、许可一致。已见AG012 executing/r1、1/10、唯一ag-012树及owner T-01/固定027消费记录，不改其合同/实现。以上是静态规划/目录验证，非新链可行性go/运行验收/独立final；未建实施树/源码/探针/资产/提案Spec，未构建或跑GPU/OS自动化。
 
+2026-11-02 / stage: new / plan_id: ag-examples/PLAN-013 / plan_revision: 2 / outcome: pass（r2合同可审阅；用户启动后可work T-01准备），blocked（T-02完整迁移待030独立上下文final证据） / next: work T-01；T-02先核§5.1门。修订保原25名/9AC/10T/6V-S/1SD、二维017锁及全部预算，当前16/22不预加013。030已有真实delivery/Spec，但同会话自审不称独立final；不重开归档030或自动复审。无实施树/源码/素材/构建/GPU/agent。
+
+2026-11-02三线规划静态预检：三合同均0..10节、10T/9AC/6V-S/1SD，work6/review1/merge3、drafting0/10与阶段门一致；AG013原25名及顺序逐字保持，G2原九项/原几何与预算不减。241个当前管理文档本地链接经核（含历史归档定位修正）；本轮新增引用无断链。活动/归档编号唯一，UI next033（031为其他owner已保留号）、AG next014、游戏next002。metadata实际生成路径16/22，`python tools/gallery.py validate --all`退出0、12逻辑项/22入口/许可一致；022/025/030 canonical SHA与引用一致。未创建三计划实施树、提案canonical Spec、游戏源/素材/探针/构建/GPU/agent。以上仅规划/目录验证，不是实际新链可行性go、游戏运行验收或独立final。
+
 ## 10. 待澄清事项
 
 | ID | 事项 | owner/关闭动作 |
 |---|---|---|
-| D-01 | 030实际symbol/跨Node参数/逻辑Node/CLI交付 | work T-01核final/落主/Spec/冻结清理并固定实际source，缺失阻断完整实施 |
+| D-01 | 030已落主，但独立上下文final证据缺失 | work T-01登记；T-02核不同上下文/精确revision与交付等价、实际Spec/工具/冻结清理后固定source，缺失阻断完整迁移 |
 | D-02 | 八组件/三同定义Coin与原32/显式时序的实际组合 | work T-02/05全链原分支实测，缺口回规划，不用根全量model/硬编码pair绕过 |
 | D-03 | 完整G11包固定017工具与二维51项供给 | work T-02/06真实双维包关闭，缺必需运行证据具名gap，不降fingerprint-only |
-| D-04 | AG012实际owner/树与共享工具、OS暂停 | work T-01核最新记录/短窗，不接管012/改其固定027；缺硬件证据专项另授权 |
+| D-04 | 三线owner/共享工具短窗与OS暂停 | work T-01核最新写面，不改012固定027或其他仓WIP；缺必需人工/硬件证据具名，不计自动通过 |
 
 材料唯一D:/autostack/plan-artifacts/plan-013/ag-examples/，开工登记owner/用途/在途；临时探针/日志/截图/包/消费者/外置target只归scope，永久产品/回归夹具归仓，禁止attachments/第二证据目录。merge折摘要后全输出对账并删自有scope/构建物，仅具名未解决问题登记owner/理由/关闭条件持有。禁止worktree链接，清树先fresh D:/autostack/wt-guard.sh；旧specs.json只读，canonical在merge沉淀。
