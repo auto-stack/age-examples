@@ -31,8 +31,9 @@
    "byte_length": 90060,
    "sha256": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
    "format": "RIFF PCM 44100Hz 2ch 16-bit",
+   "decoded_accounting": "22504 frames x 2ch x f32 = 180032 bytes",
    "frames": 22504,
-   "decoded_memory_bytes": 180240,
+   "decoded_memory_bytes": 180032,
    "cue_spans": {
     "pickup": [0, 7403],
     "fanfare": [7403, 20046],
