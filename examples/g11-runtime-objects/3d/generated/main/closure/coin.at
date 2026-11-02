@@ -1,0 +1,30 @@
+// PLAN-013 G11/3d Coin: one definition, three instances (Slot/Template/
+// Pair/Actor each bound by name, plus the original birth coordinates as
+// plain parameters), each with its own instance handle and one-shot collect
+// state as local model fields. The spawned shard comes from the instance's
+// own TemplateRef3D symbol; no view-3d: a logical state node needs no extra
+// visible leaf. Collection is dispatched by the root (named pair ->
+// .Collect); the coin despawns its own run object and reports through the
+// bound on_collected root event. The despawned object is the run object —
+// the fixed Node local state lives until the Run ends, so a stale handle is
+// never re-written and a fresh Run resets state/refs (original semantics).
+node Coin(slot: SlotRef3D, template: TemplateRef3D, pair: PairRef3D, target: ActorRef3D, on_collected: msg, px: float, py: float, pz: float) {
+    model {
+        var h = 0
+        var taken = 0
+    }
+    msg { Collect }
+    on {
+        Life.Start -> {
+            .h = spawn(.slot, .template, .px, .py, .pz)
+            bind(.pair, .target.body, aabb, 0.0, .h)
+        }
+        .Collect -> {
+            if .taken == 0 {
+                .taken = 1
+                object.despawn(.h)
+                emit .on_collected()
+            }
+        }
+    }
+}

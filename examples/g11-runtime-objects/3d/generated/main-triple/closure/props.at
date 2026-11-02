@@ -1,0 +1,44 @@
+// PLAN-013 G11/3d content templates: the six parked visual rows of the
+// original scene (declaration order = template document id order, preserving
+// the original numeric template identity through the named mapping). The
+// three Shard Mob templates keep the original scales 0.5/0.6/0.7 and the
+// fixed cylinder/mob default material (0.9, 0.3, 0.2, 1.0) — identical to
+// the original scene.agscene rows byte-for-byte in the generated product.
+// Parked at x=-30, hidden, and never solid: templates are pure static
+// visuals (object3d), no state slots, no model/on surface.
+node ShardA {
+    object3d { }
+    view-3d { mob3d shard { position: (-30.0, 1.0, -3.0)
+                            visible: false
+                            scale: (0.5, 0.5, 0.5) } }
+}
+node ShardB {
+    object3d { }
+    view-3d { mob3d shard { position: (-30.0, 1.0, -3.0)
+                            visible: false
+                            scale: (0.6, 0.6, 0.6) } }
+}
+node ShardC {
+    object3d { }
+    view-3d { mob3d shard { position: (-30.0, 1.0, -3.0)
+                            visible: false
+                            scale: (0.7, 0.7, 0.7) } }
+}
+node Saw {
+    object3d { }
+    view-3d { cylinder3d saw { position: (-30.0, 2.4, -3.0)
+                               visible: false
+                               scale: (0.5, 0.5, 0.5) } }
+}
+node Beacon {
+    object3d { }
+    view-3d { cylinder3d beacon { position: (-30.0, 1.0, -3.0)
+                                  visible: false
+                                  scale: (0.5, 1.2, 0.5) } }
+}
+node VoidZone {
+    object3d { }
+    view-3d { cylinder3d void { position: (-30.0, 1.0, -3.0)
+                                visible: false
+                                scale: (1.0, 1.5, 1.0) } }
+}

@@ -1,0 +1,51 @@
+// PLAN-013 G11/3d stale NEGATIVE fixture (permanent negative control): the original generation
+// world generated but NOT a Ready public entry (permanent negative control per
+// contract §5.3). Tick 3 despawns, tick 4 respawns into the same slot, tick
+// 5 operates the STALE handle — the runtime must reject it by name
+// (stale_handle_operation_is_rejected); the play error is the expected
+// outcome of this fixture.
+use player: Player
+use oldgen: OldgenCoin
+use props: ShardA, ShardB
+
+node Main {
+    model {
+        var tick = 0
+    }
+    msg { Moved }
+    view-3d {
+        cylinder3d ground {
+            position: (15.0, -1.1, -3.0)
+            scale: (40.0, 1.0, 2.0)
+            solid: true
+        }
+        Player hero {
+            speed: 2.0
+            moved_report: .Moved
+        }
+        OldgenCoin oc {
+            slot: objects3d.item_a
+            template: templates.ShardA
+            pair: triggers.shard_a
+            target: refs.hero
+            respawn_template: templates.ShardB
+        }
+    }
+    camera3d { distance: 8.0
+              pitch: 45.0
+              projection: perspective }
+    objects3d { item_a }
+    triggers { shard_a }
+    on {
+        Life.Tick(dt) -> {
+            .tick = .tick + 1
+            if .tick == 3 { oc.DespawnNow() }
+            if .tick == 4 { oc.Respawn() }
+            if .tick == 5 { oc.StaleNow() }
+            let n = event.next()
+            if n == 1 { let p = event.pair() }
+        }
+        .Moved -> {
+        }
+    }
+}

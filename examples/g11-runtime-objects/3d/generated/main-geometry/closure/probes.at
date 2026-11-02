@@ -1,0 +1,30 @@
+// PLAN-013 G11/3d geometry probes: each holds its own spawned object and
+// binds against the Player body leaf through the ActorRef3D subject.
+// Probe2 carries two pairs (aabb + sphere) on one runtime object so the
+// corner case can separate the two trigger shapes at the same position;
+// Probe1 carries one sphere pair (the tangent case). Same distinguishing
+// oracle surface as the original geometry world: sphere-corner outside does
+// not trigger, sphere-tangent hits, aabb and sphere distinguishable.
+node Probe2(slot: SlotRef3D, template: TemplateRef3D, pa: PairRef3D, pb: PairRef3D, target: ActorRef3D, px: float, py: float, pz: float) {
+    model {
+        var h = 0
+    }
+    on {
+        Life.Start -> {
+            .h = spawn(.slot, .template, .px, .py, .pz)
+            bind(.pa, .target.body, aabb, 0.0, .h)
+            bind(.pb, .target.body, sphere, 0.5, .h)
+        }
+    }
+}
+node Probe1(slot: SlotRef3D, template: TemplateRef3D, pair: PairRef3D, target: ActorRef3D, px: float, py: float, pz: float) {
+    model {
+        var h = 0
+    }
+    on {
+        Life.Start -> {
+            .h = spawn(.slot, .template, .px, .py, .pz)
+            bind(.pair, .target.body, sphere, 0.5, .h)
+        }
+    }
+}

@@ -1,0 +1,57 @@
+// PLAN-013 G11/3d main-oldgen root (specialist): the original generation
+// world re-authored on the components-3d-bindings profile. One OldgenCoin
+// drives the object-generation lifecycle: tick 3 despawns the bound run
+// object, tick 4 respawns into the SAME slot with a DIFFERENT template
+// (new generation, never auto-bound), tick 8 explicitly rebinds the fresh
+// handle. The oracle observes: between ticks 4..7 the pair stays silent
+// despite the actor overlapping the slot position
+// (old_generation_never_auto_reattaches); after tick 8 the fresh
+// generation fires (explicit_rebind_enters_new_generation); the slot
+// resolves to the new identity (same_slot_new_generation_identity). The
+// stale-operation rejection variant lives in src-negative/stale (a named
+// runtime rejection, permanent negative control — not a Ready entry).
+use player: Player
+use oldgen: OldgenCoin
+use props: ShardA, ShardB
+
+node Main {
+    model {
+        var tick = 0
+    }
+    msg { Moved }
+    view-3d {
+        cylinder3d ground {
+            position: (15.0, -1.1, -3.0)
+            scale: (40.0, 1.0, 2.0)
+            solid: true
+        }
+        Player hero {
+            speed: 2.0
+            moved_report: .Moved
+        }
+        OldgenCoin oc {
+            slot: objects3d.item_a
+            template: templates.ShardA
+            pair: triggers.shard_a
+            target: refs.hero
+            respawn_template: templates.ShardB
+        }
+    }
+    camera3d { distance: 8.0
+              pitch: 45.0
+              projection: perspective }
+    objects3d { item_a }
+    triggers { shard_a }
+    on {
+        Life.Tick(dt) -> {
+            .tick = .tick + 1
+            if .tick == 3 { oc.DespawnNow() }
+            if .tick == 4 { oc.Respawn() }
+            if .tick == 8 { oc.RebindNow() }
+            let n = event.next()
+            if n == 1 { let p = event.pair() }
+        }
+        .Moved -> {
+        }
+    }
+}

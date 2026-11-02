@@ -1,0 +1,40 @@
+{
+ "generator": "autographics-node2d-pilot plan030 components-3d-bindings",
+ "api": "autographics.triggers3d/1",
+ "user_source_sha256": "7de031f9aea128fd48c34444372a92ee7f716a0bc2bcaeac1b49eea076a4bef9",
+ "user_source_bytes": 6086,
+  "module:coin": "43a14d1ef443e970a73b4be8e87bebc56876eb15f0e55f3c409e88cc7bf2d082",
+  "module:extra": "c91c62cbe057ba2326c7204798b9c2e4c1b2fd1d51e672b09db3966121343dc2",
+  "module:main": "f14c5a39dbe18a28a93af2c2ebe892f473400017522f154d5e769314985d01bc",
+  "module:player": "44daa4f83b49be2121781e7f2b70e3797d5c954717a92718772091b9d43cbe91",
+  "module:props": "d3b4d3265810d65a6bac2b1720b4526c23d02206fb1b102d81ada1804e8f4600",
+ "closure": [
+  {"name": "coin", "sha256": "43a14d1ef443e970a73b4be8e87bebc56876eb15f0e55f3c409e88cc7bf2d082", "bytes": 1305},
+  {"name": "extra", "sha256": "c91c62cbe057ba2326c7204798b9c2e4c1b2fd1d51e672b09db3966121343dc2", "bytes": 2310},
+  {"name": "main", "sha256": "f14c5a39dbe18a28a93af2c2ebe892f473400017522f154d5e769314985d01bc", "bytes": 5524},
+  {"name": "player", "sha256": "44daa4f83b49be2121781e7f2b70e3797d5c954717a92718772091b9d43cbe91", "bytes": 1372},
+  {"name": "props", "sha256": "d3b4d3265810d65a6bac2b1720b4526c23d02206fb1b102d81ada1804e8f4600", "bytes": 1747}
+ ],
+ "roles": {
+ "scene_rows": {
+  "Beacon": 6,
+  "Main/hero/body": 1,
+  "Saw": 5,
+  "ShardA": 2,
+  "ShardB": 3,
+  "ShardC": 4,
+  "VoidZone": 7,
+  "ground": 0
+ }
+},
+ "assets": [
+
+ ],
+ "provenance": {
+  "product": "main",
+  "consumer": "unrecorded (this out dir has no registered flow consumer)",
+  "consumption": "include_str! frozen scene.agscene + world.at + assets/<sha>.glb; the harness writes the project (scene + assets) under target and loads via Storage::load_project; variants feed scripts/<sha>.at where <sha> = scene.behavior.source.sha256",
+  "load_verification": "the load path hash-verifies the behavior source and every assets/<sha>.glb against the scene manifest; GLB geometry admission runs in the driver preflight decoder before allocation",
+  "world_sha256": "7de031f9aea128fd48c34444372a92ee7f716a0bc2bcaeac1b49eea076a4bef9"
+ }
+}

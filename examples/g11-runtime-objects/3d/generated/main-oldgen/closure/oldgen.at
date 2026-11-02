@@ -1,0 +1,36 @@
+// PLAN-013 G11/3d oldgen coin: same-slot respawn is a NEW generation that is
+// never auto-bound (old_generation_never_auto_reattaches); the explicit
+// rebind re-enters it with a fresh bind (explicit_rebind_enters_new_
+// generation); the same slot now resolves to the new identity
+// (same_slot_new_generation_identity); and operating the stale handle is a
+// named runtime rejection (stale_handle_operation_is_rejected). Two
+// TemplateRef3D params: the respawn uses a different template into the
+// same slot.
+node OldgenCoin(slot: SlotRef3D, template: TemplateRef3D, pair: PairRef3D, target: ActorRef3D, respawn_template: TemplateRef3D) {
+    model {
+        var h0 = 0
+        var h1 = 0
+    }
+    msg { DespawnNow
+          Respawn
+          RebindNow
+          StaleNow }
+    on {
+        Life.Start -> {
+            .h0 = spawn(.slot, .template, 3.0, 1.0, -3.0)
+            bind(.pair, .target.body, aabb, 0.0, .h0)
+        }
+        .DespawnNow -> {
+            object.despawn(.h0)
+        }
+        .Respawn -> {
+            .h1 = spawn(.slot, .respawn_template, 3.0, 1.0, -3.0)
+        }
+        .RebindNow -> {
+            bind(.pair, .target.body, aabb, 0.0, .h1)
+        }
+        .StaleNow -> {
+            object.move(.h0, 5.0, 1.0, -3.0)
+        }
+    }
+}
