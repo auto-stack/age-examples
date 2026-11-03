@@ -1,0 +1,122 @@
+// platformer-3d Player: camera-relative four-way movement with diagonal
+// normalization, single grounded jump, gravity, idle/walk/jump clips with
+// movement yaw, jump/land cue edges. The body model is the locked Kenney
+// character; the proven sweep scale keeps the physical box at the original
+// half 0.4/0.5/0.4. All gameplay is author-owned Auto (no business enums).
+use resources: hero_glb
+
+node Player {
+    model {
+        var grounded = 1
+        var vy = 0.0
+        var phase = 0.0
+        var yaw = 0.0
+        var moving = 0
+        var was_air = 0
+        var ended = 0
+    }
+    msg {
+        Move(float)
+        Frozen
+        Ended
+    }
+    view-3d {
+        model3d body {
+            model: resources.hero_glb
+            position: (2.0, 1.0, 2.0)
+            scale: (0.6666666534211902, 0.9090908967759002, 1.2598424794780512)
+        }
+    }
+    character3d { }
+    on {
+        .Frozen() -> {
+            .moving = 0
+        }
+        .Ended() -> {
+            .ended = 1
+        }
+        .Move(dt) -> {
+            if .ended == 1 {
+                if input.pressed(Restart) == 1 {
+                    round.request()
+                }
+                return 0
+            }
+            let jump = input.pressed(Jump)
+            if jump == 1 {
+                if .grounded == 1 {
+                    .vy = 8.0
+                    sfx.play("jump", 1.0)
+                }
+            }
+            .vy = .vy - 20.0 * dt
+            var mx = input.held(Right) - input.held(Left)
+            var mz = input.held(Forward) - input.held(Back)
+            let fx = camera3d.forward_x()
+            let fz = camera3d.forward_z()
+            let rx = camera3d.right_x()
+            let rz = camera3d.right_z()
+            var speed = 4.0
+            .moving = 0
+            if mx != 0 {
+                .moving = 1
+            }
+            if mz != 0 {
+                .moving = 1
+            }
+            if mx != 0 {
+                if mz != 0 {
+                    speed = 2.82842712
+                }
+            }
+            let q = refs.body.move3d((mx * 1.0 * rx + mz * 1.0 * fx) * speed * dt, .vy * dt, (mx * 1.0 * rz + mz * 1.0 * fz) * speed * dt)
+            let g = refs.body.grounded(q)
+            if g == 1 {
+                if .was_air == 1 {
+                    sfx.play("land", 1.0)
+                }
+                .vy = 0.0
+                .was_air = 0
+            }
+            if g == 0 {
+                .was_air = 1
+            }
+            .grounded = g
+            var clip = clips.hero_glb.idle
+            if .moving == 1 {
+                clip = clips.hero_glb.walk
+                .yaw = camera3d.yaw() * 0.01745329252
+                if mz > 0 {
+                    .yaw = .yaw + 3.14159265359
+                    if mx > 0 {
+                        .yaw = .yaw - 0.78539816339
+                    }
+                    if mx < 0 {
+                        .yaw = .yaw + 0.78539816339
+                    }
+                }
+                if mz < 0 {
+                    if mx > 0 {
+                        .yaw = .yaw + 1.57079632679
+                    }
+                    if mx < 0 {
+                        .yaw = .yaw - 1.57079632679
+                    }
+                }
+                if mz == 0 {
+                    if mx > 0 {
+                        .yaw = .yaw + 1.57079632679
+                    }
+                    if mx < 0 {
+                        .yaw = .yaw - 1.57079632679
+                    }
+                }
+            }
+            if .grounded == 0 {
+                clip = clips.hero_glb.jump
+            }
+            .phase = .phase + dt
+            refs.body.pose(clip, .phase, 1, .yaw)
+        }
+    }
+}

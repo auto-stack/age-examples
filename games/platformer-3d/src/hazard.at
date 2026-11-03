@@ -1,0 +1,17 @@
+// platformer-3d Hazard: the original danger volume [14,16]x[0,1]x[3,5].
+// On this chain every scene cylinder is a physical sweep box for the
+// character (visible or not), so the volume is the proven invisible-marker +
+// sphere-bind mechanism: a tiny marker at the volume center stays clear of
+// the pinned z=2 crossing lane (lane distance 1.5 > 1.2 fire radius) while
+// entering the volume fires the named hazard_hit pair exactly once.
+node Hazard(slot: SlotRef3D, template: TemplateRef3D, target: ActorRef3D) {
+    model {
+        var h = 0
+    }
+    on {
+        Life.Start -> {
+            .h = spawn(.slot, .template, 15.0, 0.5, 4.0)
+            bind(triggers.hazard_hit, .target.body, sphere, 1.2, .h)
+        }
+    }
+}

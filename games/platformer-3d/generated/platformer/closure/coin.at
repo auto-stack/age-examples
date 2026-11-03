@@ -1,0 +1,48 @@
+// platformer-3d Coin: one collectible definition, three instances. The
+// stateful Coin owns the visible coin GLB and the spawned invisible Marker
+// that carries the bind. The visual box is physical (every model3d leaf
+// is), so its half-extents are kept >= 0.17 on the approach axes: the
+// 0.55 entry sphere then always fires first (sphere entry at horizontal
+// 0.229 on foot, vertical 0.45 mid-jump — both before any box face at
+// >= 0.57). On collect the root despawns the marker batch (the trigger
+// dies with the handle) and sends Hit: the visual hides via the delivered
+// leaf `visible: .alive` binding AND parks off-map via the dynamic
+// position x binding, so no invisible physical box survives collection.
+use resources: coin_glb
+
+node Coin(slot: SlotRef3D, template: TemplateRef3D, pair: PairRef3D, target: ActorRef3D, px: float, py: float, pz: float) {
+    model {
+        var h = 0
+        var alive = 1
+        var vx = 0.0
+        var vy = 0.0
+        var vz = 0.0
+    }
+    msg {
+        Hit
+    }
+    view-3d {
+        model3d coin {
+            model: resources.coin_glb
+            position: (.vx, .vy, .vz)
+            visible: .alive
+            scale: (1.8, 1.8, 2.0)
+        }
+    }
+    on {
+        Life.Start -> {
+            .vx = .px
+            .vy = .py
+            .vz = .pz
+            .h = spawn(.slot, .template, .px, .py, .pz)
+            bind(.pair, .target.body, sphere, 0.55, .h)
+        }
+        Life.Tick(dt) -> {
+            let _ = dt
+        }
+        .Hit() -> {
+            .alive = 0
+            .vx = -50.0
+        }
+    }
+}

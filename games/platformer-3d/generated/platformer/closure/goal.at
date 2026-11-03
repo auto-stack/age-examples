@@ -1,0 +1,24 @@
+// platformer-3d Goal: the original flag at (26,1,6). The banner model is a
+// physical box on this chain, so the proven goal fire sphere is 1.8 (the
+// coin-3 point stays outside at box distance 2.06; the all-coins +x lane
+// enters at ~1.63). Winning is author logic: the named goal_hit pair only
+// becomes a win through the root's taken==3 gate — early arrival never wins
+// (G3-04). The banner is a physical box on this chain, hence the 1.8 sphere
+// instead of the naive 0.5; the original trigger radius stays the design
+// contract recorded in src/assets/level.json with this engine-fact note.
+use resources: flag_glb
+
+node Goal(target: ActorRef3D) {
+    view-3d {
+        model3d banner {
+            model: resources.flag_glb
+            position: (26.0, 1.0, 6.0)
+            scale: (1.0, 1.0, 1.0)
+        }
+    }
+    on {
+        Life.Start -> {
+            bind(triggers.goal_hit, .target.body, sphere, 1.8, refs.banner)
+        }
+    }
+}

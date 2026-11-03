@@ -1,0 +1,23 @@
+// platformer-3d Boundary: the original lower-void failure (fail_y = -4).
+// A contact aabb can never fire (the 0.002 move clearance keeps every
+// resting box strictly off every surface), so the void rides the proven
+// marker mechanism: the faller into a gap lane lands on the invisible
+// marker and the sphere 1.2 bind fires the named void_hit pair mid-fall.
+node Boundary(slot: SlotRef3D, template: TemplateRef3D, target: ActorRef3D) {
+    model {
+        var p1 = 0
+    }
+    view-3d {
+        cylinder3d pit {
+            position: (14.0, -3.5, 4.0)
+            scale: (16.0, 1.0, 6.0)
+            visible: false
+        }
+    }
+    on {
+        Life.Start -> {
+            .p1 = spawn(.slot, .template, 9.2, -2.2, 2.0)
+            bind(triggers.void_hit, .target.body, sphere, 1.2, .p1)
+        }
+    }
+}

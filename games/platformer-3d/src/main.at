@@ -1,0 +1,284 @@
+// platformer-3d root module (ag-examples/PLAN-016): the complete original-G3
+// 3D platform game as one ordinary Auto program on the delivered
+// components-3d-audio-hud chain. The root owns the round state (0=Playing/
+// 1=Won/2=Failed), the collect counter, the bounded trigger-event consumption
+// with whole-batch despawn, the two HUD slots and the fresh-Enter new-Run
+// gate (hero.Move is polled before the status gate — the delivered ended-
+// polling order). Platforms pair the proven invisible solid deck cylinders
+// (the only collision primitives) with the locked platform GLB box visuals,
+// inset (3.9,1.78,3.9) and top 0.02 below the walk surface so the model box
+// can never become the resting surface or a side wall.
+use resources: platform_glb
+use player: Player
+use coin: Coin
+use hazard: Hazard
+use goal: Goal
+use boundary: Boundary
+use hudmap: count_text, status_text
+
+// One original deck: collision = the fixture-proven invisible solid cylinder
+// (scale (4,1,4) covers the 8x1x8 aabb); visual = the locked platform GLB.
+node Platform(cx: float, cz: float) {
+    view-3d {
+        cylinder3d deck {
+            position: (.cx, -0.5, .cz)
+            scale: (4.0, 1.0, 4.0)
+            solid: true
+            visible: false
+        }
+        model3d skin {
+            model: resources.platform_glb
+            position: (.cx, -1.0, .cz)
+            scale: (3.9, 1.7818181818181818, 3.9)
+        }
+    }
+}
+
+// Invisible bind-marker template for the hazard/void/coin mechanisms (the
+// proven fixture shape: a tiny invisible cylinder kept off-map; spawned
+// instances carry the sphere binds for collection, hazard and the fall
+// landing). Coin GLB visuals live on the stateful Coin nodes (leaf visible
+// binding), not on spawned instances — v1 template kinds are built-ins only.
+node Marker {
+    object3d { }
+    view-3d {
+        cylinder3d mark {
+            position: (-30.0, 1.0, -30.0)
+            visible: false
+            scale: (0.35, 0.08, 0.35)
+        }
+    }
+}
+
+node Game {
+    model {
+        var taken = 0
+        var status = 0
+        var b1 = 0
+        var b2 = 0
+        var b3 = 0
+        var bn = 0
+    }
+    view-3d {
+        Player hero { }
+        Platform p1 { cx: 4.0, cz: 4.0 }
+        Platform p2 { cx: 14.0, cz: 4.0 }
+        Platform p3 { cx: 24.0, cz: 4.0 }
+        Coin ca { slot: objects3d.ca, template: templates.Marker, pair: triggers.ca_hit, target: refs.hero, px: 4.0, py: 1.0, pz: 4.0 }
+        Coin cb { slot: objects3d.cb, template: templates.Marker, pair: triggers.cb_hit, target: refs.hero, px: 12.0, py: 1.0, pz: 2.0 }
+        Coin cc { slot: objects3d.cc, template: templates.Marker, pair: triggers.cc_hit, target: refs.hero, px: 24.0, py: 1.0, pz: 4.0 }
+        Hazard hazard { slot: objects3d.haz, template: templates.Marker, target: refs.hero }
+        Goal goal { target: refs.hero }
+        Boundary voidz { slot: objects3d.v1, template: templates.Marker, target: refs.hero }
+    }
+    objects3d { ca, cb, cc, haz, v1 }
+    triggers { ca_hit, cb_hit, cc_hit, hazard_hit, goal_hit, void_hit }
+    presentation3d {
+        audio {
+            bank: "assets/jbl-sfx.wav"
+            font: "assets/LilitaOne-Regular.ttf"
+            license: "assets/LICENSE-LilitaOne.txt"
+        }
+        cue jump {
+            span: (0, 7403)
+            gain: 1.0
+        }
+        cue coin {
+            span: (7403, 20046)
+            gain: 1.0
+        }
+        cue land {
+            span: (20046, 22504)
+            gain: 1.0
+        }
+        hud {
+            slot 0 {
+                owner: "Game"
+                anchor: 0
+                offset: (8.0, 8.0)
+                size: 32.0
+                rgba: (1.0, 1.0, 1.0, 1.0)
+                text_fn: "count_text"
+                text_field: "taken"
+                init: "0/3"
+            }
+            slot 1 {
+                owner: "Game"
+                anchor: 1
+                offset: (8.0, 8.0)
+                size: 32.0
+                rgba: (1.0, 1.0, 1.0, 1.0)
+                text_fn: "status_text"
+                text_field: "status"
+                init: "Playing"
+            }
+        }
+    }
+    camera3d { distance: 8.0
+              pitch: 30.0
+              projection: perspective }
+    on {
+        Life.Tick(dt) -> {
+            hero.Move(dt)
+            if .status != 0 {
+                return 0
+            }
+            let n = events.snapshot()
+            .bn = 0
+            .b1 = 0
+            .b2 = 0
+            .b3 = 0
+            if 0 < n {
+                let ph = events.phase(0)
+                if ph == 1 {
+                    let pr = events.pair(0)
+                    if pr == 0 {
+                        .b1 = events.source(0)
+                        .bn = .bn + 1
+                        sfx.play("coin", 1.0)
+                    }
+                    if pr == 1 {
+                        .b2 = events.source(0)
+                        .bn = .bn + 1
+                        sfx.play("coin", 1.0)
+                    }
+                    if pr == 2 {
+                        .b3 = events.source(0)
+                        .bn = .bn + 1
+                        sfx.play("coin", 1.0)
+                    }
+                    if pr == 3 {
+                        .status = 2
+                        hero.Frozen()
+                        hero.Ended()
+                    }
+                    if pr == 4 {
+                        if .taken == 3 {
+                            .status = 1
+                            hero.Frozen()
+                            hero.Ended()
+                        }
+                    }
+                    if pr == 5 {
+                        .status = 2
+                        hero.Frozen()
+                        hero.Ended()
+                    }
+                }
+            }
+            if 1 < n {
+                let ph = events.phase(1)
+                if ph == 1 {
+                    let pr = events.pair(1)
+                    if pr == 0 {
+                        .b1 = events.source(1)
+                        .bn = .bn + 1
+                        sfx.play("coin", 1.0)
+                    }
+                    if pr == 1 {
+                        .b2 = events.source(1)
+                        .bn = .bn + 1
+                        sfx.play("coin", 1.0)
+                    }
+                    if pr == 2 {
+                        .b3 = events.source(1)
+                        .bn = .bn + 1
+                        sfx.play("coin", 1.0)
+                    }
+                    if pr == 3 {
+                        .status = 2
+                        hero.Frozen()
+                        hero.Ended()
+                    }
+                    if pr == 4 {
+                        if .taken == 3 {
+                            .status = 1
+                            hero.Frozen()
+                            hero.Ended()
+                        }
+                    }
+                    if pr == 5 {
+                        .status = 2
+                        hero.Frozen()
+                        hero.Ended()
+                    }
+                }
+            }
+            if 2 < n {
+                let ph = events.phase(2)
+                if ph == 1 {
+                    let pr = events.pair(2)
+                    if pr == 0 {
+                        .b1 = events.source(2)
+                        .bn = .bn + 1
+                        sfx.play("coin", 1.0)
+                    }
+                    if pr == 1 {
+                        .b2 = events.source(2)
+                        .bn = .bn + 1
+                        sfx.play("coin", 1.0)
+                    }
+                    if pr == 2 {
+                        .b3 = events.source(2)
+                        .bn = .bn + 1
+                        sfx.play("coin", 1.0)
+                    }
+                    if pr == 3 {
+                        .status = 2
+                        hero.Frozen()
+                        hero.Ended()
+                    }
+                    if pr == 4 {
+                        if .taken == 3 {
+                            .status = 1
+                            hero.Frozen()
+                            hero.Ended()
+                        }
+                    }
+                    if pr == 5 {
+                        .status = 2
+                        hero.Frozen()
+                        hero.Ended()
+                    }
+                }
+            }
+            if .bn == 1 {
+                if .b1 != 0 {
+                    objects.despawn_batch(.b1)
+                }
+                if .b2 != 0 {
+                    objects.despawn_batch(.b2)
+                }
+                if .b3 != 0 {
+                    objects.despawn_batch(.b3)
+                }
+            }
+            if .bn == 2 {
+                if .b1 != 0 {
+                    if .b2 != 0 {
+                        objects.despawn_batch(.b1, .b2)
+                    }
+                    if .b2 == 0 {
+                        objects.despawn_batch(.b1, .b3)
+                    }
+                }
+                if .b1 == 0 {
+                    objects.despawn_batch(.b2, .b3)
+                }
+            }
+            if .bn == 3 {
+                objects.despawn_batch(.b1, .b2, .b3)
+            }
+            if .b1 != 0 {
+                ca.Hit()
+            }
+            if .b2 != 0 {
+                cb.Hit()
+            }
+            if .b3 != 0 {
+                cc.Hit()
+            }
+            .taken = .taken + .bn
+        }
+    }
+}

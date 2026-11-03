@@ -1,0 +1,48 @@
+{
+ "schema": "ag-examples.engine-lock/1",
+ "engine": {
+  "repository": "auto-ui (ag-examples/games/platformer-3d consumer of auto-ui/PLAN-035 delivery 5903839e; final review pass 2026-11-03 bound to d0635873/r1 with the same-session limitation honestly recorded per the 034 precedent — not claimed as an independent-context pass; landed ff-only as 5903839e, archived 2026-11-03)",
+  "commit": "5903839e237bcc135d860fba0d54fda6d144bd53",
+  "delivery_commit": "5903839e237bcc135d860fba0d54fda6d144bd53",
+  "canonical_spec": "docs/specs/auto-graphics/node3d-audio-hud-composition.md",
+  "canonical_spec_sha256": "d7272516a359f56eba009463668b3bd10aba593f83024b098db48a029f62d209",
+  "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
+  "sdk_files": 681,
+  "sdk_local_packages": 17,
+  "sdk_provenance": "the pinned git object 7b987ca8 is unreachable in both current auto-lang checkouts (documented historical-object case); .sdk-source was cold-materialized from the committed sdk/frozen versioned snapshot at the delivery commit via prepare_sdk --from-snapshot, then prepare_sdk --verify-only PASS (681 files / 17 local packages / UI-Man-old absent); ad-hoc content digest of the restored snapshot (sorted path+sha256 method, informational): f726dfa852c7cd30",
+  "workspace_locks": {
+   "autographics-auto-driver/Cargo.lock": "5d6bb297826e8d70f90b2c7177b741488051155e",
+   "autographics-node2d-pilot/Cargo.lock": "d37d41852b9712dbe832274e67819825331b872e"
+  },
+  "workspace_locks_note": "first 40 hex of the sha256 (40-hex blob convention), measured on the ag-016 group locked sibling tree (auto-ui detached at the delivery commit); informational identity, verify_game3d gates the commit/sdk/generator/runner pins"
+ },
+ "generator": {
+  "binary": "node2d-lower",
+  "profile": "components-3d-audio-hud",
+  "resource_meta_binary": "resource_meta",
+  "chain": "three-step: node2d-lower --profile components-3d-audio-hud --entry <dir>/main.at --out <dir> (resources-request.json) -> resource_meta --entry <dir> --request <out>/resources-request.json --out <out>/resources.json -> same lower command with --resources <out>/resources.json (products: world.at + scene.agscene + identity.json + closure/ + assets/)",
+  "sha256": "d9aefc02da3eb0e95ccd1b58cb0182ac789666777db219b288c3ee577ba2053a",
+  "resource_meta_sha256": "6f93bef99ade19481dd0954e83f759ad4f42777b0f94cc029b7c37808beb3f22",
+  "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot of the pinned auto-ui tree) and cargo build --locked --offline --bin resource_meta --bin autographics-authoring (in experimental/autographics-auto-driver after prepare_sdk --from-snapshot); CARGO_TARGET_DIR outside the engine tree",
+  "language_dependencies": {
+   "auto-ui_plan-035_delivery": "5903839e237bcc135d860fba0d54fda6d144bd53 (pinned group sibling)",
+   "auto-lang": "8717bd5d3b56c4423c6a75833511575143ad80f3 (pinned group sibling; source of the frozen SDK snapshot projection consumed as .sdk-source)"
+  },
+  "regeneration_control": "any used src module change invalidates the products; regeneration must be byte-identical via this three-step chain only; sources and products are LF; identity.json regenerates byte-identical modulo the provenance.product out-dir label (verified 2026-11-04: scene.agscene + world.at byte-equal, identity equal modulo provenance)",
+  "rebuild_provenance": "PLAN-016 T-03 first build of the 035 tools on the ag-016 group locked sibling tree (auto-ui detached at delivery 5903839e, deps .sdk-source from the committed frozen snapshot): PE bytes are this build location's (identity = commits + rustc, not PE bytes); the same source identity built in any other location must regenerate all committed products byte-identically",
+  "consumer_verified": [
+   "PLAN-016 T-03: platformer-3d products generated (src main.at entry, 8 modules + 6-asset closure), identity/closure verified, cold regen byte-identical",
+   "PLAN-016 T-03 wiring proof: the committed game program boots and plays on the real Host through Storage::load_project (boot, rest at spawn, camera-relative walk, coin visuals at runtime centers, coin1 collected exactly once with HUD 0/3->1/3 and no double-count, jump/land cue edges, void fail, frozen round, fresh-Enter new Run with count/status/position reset, GPU capture non-empty)"
+  ]
+ },
+ "runner": {
+  "binary": "autographics-authoring",
+  "sha256": "447b5114791d4ff20729742e97d6deefa70ed4f08c761d4c261e72060f5abd66",
+  "build": "cargo build --locked --offline --bin autographics-authoring (in experimental/autographics-auto-driver of the pinned auto-ui tree after prepare_sdk --from-snapshot; CARGO_TARGET_DIR outside the engine tree)",
+  "consumer_verified": [
+   "PLAN-016 T-03: prepare_sdk --from-snapshot PASS 681 files / 17 local packages on the ag-016 sibling tree",
+   "PLAN-016 T-03: the oracle adapter (deps = pinned driver + AGP) runs the game battery single-threaded green"
+  ]
+ },
+ "engine_path_policy": "Users pass the engine binaries explicitly via --engine/--generator/--engine-root/--resource-meta; this file records relocatable identity only and never stores producer absolute paths."
+}

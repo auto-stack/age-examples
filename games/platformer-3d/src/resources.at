@@ -1,0 +1,6 @@
+// platformer-3d resource declarations (original-Kenney bytes, locked in
+// src/assets/manifest.json; the chain content-addresses them into closure).
+let hero_glb = animated3d.glb("assets/character.glb")
+let platform_glb = textured3d.glb("assets/platform.glb")
+let coin_glb = textured3d.glb("assets/coin.glb")
+let flag_glb = textured3d.glb("assets/flag.glb")

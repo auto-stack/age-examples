@@ -7,12 +7,16 @@
  "generated": "generated/platformer",
  "engine": {
   "lock": "engine-locks/auto-ui-035.json",
-  "lock_status": "placeholder pending T-03 go: filled only from UI035 actual delivery (5903839e landed, canonical node3d-audio-hud-composition d7272516a359f56e); generator/runner/SDK681 identities frozen at wiring go, never dev-tip candidates",
-  "generator_profile": "pending T-03 (UI035 delivered profile name frozen at go)",
-  "api": "pending T-03"
+  "delivery_commit": "5903839e237bcc135d860fba0d54fda6d144bd53",
+  "canonical_spec": "docs/specs/auto-graphics/node3d-audio-hud-composition.md",
+  "canonical_spec_sha256_16": "d7272516a359f56e",
+  "generator_profile": "components-3d-audio-hud",
+  "api": "autographics.components3d/1",
+  "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
+  "sdk_files": 681
  },
  "verify": {
-  "controls": "python games/platformer-3d/tools/verify_game3d.py --controls --engine <runner> --generator <lower> --engine-root <fixed engine source> (names/args frozen at T-03/04)",
+  "controls": "python games/platformer-3d/tools/verify_game3d.py --controls --engine <autographics-authoring.exe> --generator <node2d-lower.exe> --resource-meta <resource_meta.exe> --engine-root <pinned auto-ui experimental dir>",
   "oracle": "checks/platformer3d_runtime.rs",
   "receipt": "previews/platformer-3d/acceptance.json"
  },
