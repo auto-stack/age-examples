@@ -6,7 +6,7 @@ author: [Codex]
 created_at: 2026-11-03
 updated_at: 2026-11-03
 plan_revision: 1
-current_step: 0
+current_step: 6
 total_steps: 10
 depends_on: [auto-ui/PLAN-034, ag-examples/PLAN-004]
 supersedes_spec_components: []
@@ -139,12 +139,12 @@ A→B无生产者checkout/target/网络且无其他Demo隐含依赖，两入口m
 
 | T | owner_stage | 依赖 | 写面/可验证结果 | AC | 进度 |
 |---|---|---|---|---|---|
-| T-01 | work | 用户启动；004已交付；可独立准备 | 冻原件/17/所有原控制/来源/许可/owner，唯一树/scope登记；不读034 tip | AC-01/04/05 | [ ] |
-| T-02 | work | T-01；034实际交付/独立review/Spec/工具来源 | 最多两接法双入口完整先证，冻结准确CLI/typed端口/原17与全部控制/时序/预算/完整包 | AC-01..06 | [ ] |
-| T-03 | work | T-02 go | 两入口src/资源/局部组件/helper/main-alt/专项及generated，原件/几何/公式不变 | AC-01/02/03 | [ ] |
-| T-04 | work | T-03 | 固定034锁/metadata/registry/prepare/公开launch/validate和完整G10包路由、新tests | AC-04/05/06 | [ ] |
-| T-05 | work | T-04 | 新verify_g10_node3d和原9+8/内部控制＋V-S独立GPU/几何/时序/预算/负控 | AC-01..05 | [ ] |
-| T-06 | work | T-05 | 完整双入口A→B/主alt/专项/SaveAs/再生/恢复/20轮、原共享工具影响并集、SD候选移交 | AC-04..06 | [ ] |
+| T-01 | work | 用户启动；004已交付；可独立准备 | 冻原件/17/所有原控制/来源/许可/owner，唯一树/scope登记；不读034 tip | AC-01/04/05 | [x] 2026-11-03 §4全部SHA256逐项复验一致（7个工具/检查/场景文件+character 7112f6a0/87624B+colormap 106cf02e/10108B+Kenney集）；g10a ORACLES=9/g10b=8逐字（重复名按subentry保留）；raw并集7/150508B+alt 279B=8身份/150787B；8份许可绑定example.json核；唯一树D:/autostack/.wt/ag-015/ag-examples（codex/plan-015-dev@ee23afe）+scope D:/autostack/plan-artifacts/plan-015/ag-examples/登记REGISTRY.md；未读034开发tip（分支已于034合并删除） |
+| T-02 | work | T-01；034实际交付/独立review/Spec/工具来源 | 最多两接法双入口完整先证，冻结准确CLI/typed端口/原17与全部控制/时序/预算/完整包 | AC-01..06 | [x] 2026-11-03 034交付核验：93eaa907落主ff-only、归档计划记独立final pass、canonical spec sha 93e9ae2a191fed64复核一致、§6消费合同=AG015接口；同胞树auto-ui@93eaa907+auto-lang@593c33480（034验证版；主auto-lang推进为docs-only，crates/逐字节等）；prepare_sdk --from-snapshot PASS 681文件/17包（SDK pin 7b987ca8）；三工具构建（node2d-lower 2m58s/resource_meta/autographics-authoring；sha 6d514b0a/4d42517b/e89083d3，rustc 1.98.0）；verify_plan034 --controls 7/7 PASS（含10产品字节等冷再生）；engine-locks/auto-ui-034.json按030模板冻结全部身份 |
+| T-03 | work | T-02 go | 两入口src/资源/局部组件/helper/main-alt/专项及generated，原件/几何/公式不变 | AC-01/02/03 | [x] 2026-11-03 textures/src+animation/src按034交付作者面（无数字ID；amplitude 0.8/1.6 toggle+tick2/3显隐；32分支player具名clip/ref；alt仅phase×2）；src资产按URI准入布局再材料化（原件assets/目录字节不动）；冻结三步CLI生成4产品（main/main-alt×两入口）：scene/world与034试点产品字节等（mod docid），原对象全部数值+闭包id保持（47fc0bef/76657e13/239a4ea3/663f8482/6da9227e），identity scene_rows映射每对象；5个专项作者夹具入src（frozen/missvis/neutral/extra-read+altimage为验证期资产替换） |
+| T-04 | work | T-03 | 固定034锁/metadata/registry/prepare/公开launch/validate和完整G10包路由、新tests | AC-04/05/06 | [x] 2026-11-03 gallery_node_authoring注册g10/textures+g10/animation（034字节钉、每入口必需oracle集、assets_licenses闭包检查）；gallery.py g10分支迁移感知（旧g10a/b冻结验证器不动为历史；variants路由+历史文件字节保持+并集检查+按入口收据）；example.json活入口切generated产品（root保持006历史锚）；tests/test_g10_node3d.py 16/16 OK；validate --all 12 ID/22入口 PASS（g11/g12不受影响）；公开launch冒烟两入口真runner 3帧error=null |
+| T-05 | work | T-04 | 新verify_g10_node3d和原9+8/内部控制＋V-S独立GPU/几何/时序/预算/负控 | AC-01..05 | [x] 2026-11-03 checks/g10_node3d移植034交付oracle电池（886+948行，数学/阈值/轨迹逐字；产品面经G10_NODE3D_*环境变量解析）；verify_g10_node3d.py驱动：结构校验→专项产品真实生成→A→B再生存字节等控（identity mod provenance.product）→cargo单实例GPU电池→17项oracle行映射（名字逐字、按subentry）+6具名负控行→双收据落previews（acceptance-node3d.json+b.json，各自恰一subentry）；PASS 17/17+6（含原HOLD①具名记录于detail；24探针容差2、删除轨/错yaw/冻结负控真失败、8身份/150787B、240Tick trace、A→B冷再生、坏依赖具名拒绝→恢复同入口） |
+| T-06 | work | T-05 | 完整双入口A→B/主alt/专项/SaveAs/再生/恢复/20轮、原共享工具影响并集、SD候选移交 | AC-04..06 | [x] 2026-11-03 verify_g10_node3d_packages.py双入口包电池18/18 PASS（ZIP→A：manifest摘要+validate+17收据re-bind+仅闭包三步再生×4字节等+双入口launch；A→B深路径：validate+re-bind+再生×2；坏件族5面具名拒绝[作者源/生成world/闭包副本/收据/034锁runner pin]→精确修复→validate再PASS）；verify_packages --only g10路由PASS（旧006时代g10a/b包路由随迁移退役，005/006 runner已消亡不重建pin，历史文件由test_g10_node3d字节钉+冻结旧收据随包）；SD候选=Plan §规范增量SD-01（canonical spec落主归merge T-09） |
 | T-07 | review | T-06 | 同树独立final/精确revision，finding回work复核，pass后merge门pending | AC-07 | [ ] |
 | T-08 | merge | T-07 pass | 冻结定向并集/来源核后实际合master，有据复用未变有效证据 | AC-08 | [ ] |
 | T-09 | merge | T-08 | SD-01 canonical核字节/来源、归档/导航按真实活源数重算，预计19/22不提前兑现 | AC-08 | [ ] |
@@ -153,6 +153,10 @@ A→B无生产者checkout/target/网络且无其他Demo隐含依赖，两入口m
 ## 9. 复审记录
 
 2026-11-03 / stage: new / plan_id: ag-examples/PLAN-015 / plan_revision: 1 / outcome: pass（合同可审阅；用户启动后T-01准备），blocked（T-02完整迁移待034实际交付） / next: 用户启动后work T-01；完整迁移先核T-02门。0/10。原纹理9/动画8逐名承接、17内部原义务及适用66/8/2控制不减，原raw/几何/四clip/预算保持；不等035。活源仍17/22，19/22为未来预测非完成。无实施树/源码/素材/探针/提案Spec/构建/GPU/OS自动化/agent。
+
+2026-11-03 / stage: work | plan_id: ag-examples/PLAN-015 | plan_revision: r1 | outcome: pass（execution_done；T-01..T-06 6/10） | worktree: D:/autostack/.wt/ag-015/ag-examples | branch: codex/plan-015-dev | base_commit: ee23afeecdf6711a67f9070ef286cdaf5b8cc3ee | code_commit: 454dc27d424b5019e6a0befff06bf9d455755d0c | dependency_revisions: auto-ui 93eaa907（034交付；同胞树只读+构建产物在scope内target-ui034）、auto-lang 593c33480（034验证版；主@8717bd5d docs-only drift）只读、SDK 7b987ca8/681文件prepare PASS | task_ids: T-01..T-06 | evidence: D:/autostack/plan-artifacts/plan-015/ag-examples/（REGISTRY.md、probe_freeze.py、verify-run1/verify-ship运行目录[receipt.json/runtime.log]、packages/g10-node3d.zip+电池输出）；关键绿证：verify_plan034 --controls 7/7 PASS、test_g10_node3d 16/16 OK、validate --all 12 ID/22入口/许可一致 PASS、verify_g10_node3d 17/17必需oracle+6具名负控 PASS（真Auto/Host/GPU单实例）、双收据各自恰一subentry落previews、包电池18/18 PASS、verify_packages --only g10 ALL PASS、公开launch两入口3帧error=null | blockers: 无（034交付门已满足；原034持名①②按其收据继续持有：①共享store离屏互异待可出像素环境复核——本电池具名HOLD记录于oracle detail非静默；②运行期46/33/token错误面由006已交付驱动门钉住） | next_responsible_role: review（T-07同树独立final，逐AC/diff/SD/告警/遗漏；统一回归门归final/merge按workflow）
+
+2026-11-03 / stage: goal | plan_id: PLAN-015 | plan_revision: r1 | round: 1 | from: drafting | to: work（execution_done） | status: executing→work完成待review | outcome: pass | worktree: D:/autostack/.wt/ag-015/ag-examples | commit: 454dc27d424b5019e6a0befff06bf9d455755d0c | next: review — 用户/goal授权全链（work+review+有界修复+merge）；本轮完成work阶段T-01..T-06全部6任务并逐项证据落§8；无用户决策待决。
 
 2026-11-03本批规划静态预检：034/035/AG015均0..10节、10T/9AC/6V-S/1SD、work6/review1/merge3、drafting/r1/0-10及10任务未勾；依赖DAG无环，034实际交付为035 T-03及AG015 T-02硬门，独立准备和完整实施区分。AG015原纹理9/动画8逐名齐（按subentry保重复名，共17项），原内部66/8/2控制、原素材/四clip/几何/数值/预算均在合同；278个所涉管理文档本地链接可解析，白名单diff空白检查通过。两仓独占取号后活动/archived/archive唯一，UI next036、AG next016；当前metadata实际17/22不预加迁移。`python tools/gallery.py validate --all`退出0，12逻辑项/22入口/许可一致。新实施树、材料scope与三份拟canonical Spec均未创建；未改引擎/示例源码/资产、未构建/GPU/OS自动化、未创建agent。以上仅规划预检与现有目录验证，不是新链可行性go、实现验收或独立final。
 
