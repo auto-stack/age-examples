@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-015
-status: reviewed
+status: archived
 feature_name: AutoGraphicsGalleryG10纹理动画双入口Node作者迁移
 author: [Codex]
 created_at: 2026-11-03
 updated_at: 2026-11-03
 plan_revision: 1
-current_step: 6
+current_step: 10
 total_steps: 10
 depends_on: [auto-ui/PLAN-034, ag-examples/PLAN-004]
 supersedes_spec_components: []
@@ -146,8 +146,8 @@ A→B无生产者checkout/target/网络且无其他Demo隐含依赖，两入口m
 | T-05 | work | T-04 | 新verify_g10_node3d和原9+8/内部控制＋V-S独立GPU/几何/时序/预算/负控 | AC-01..05 | [x] 2026-11-03 checks/g10_node3d移植034交付oracle电池（886+948行，数学/阈值/轨迹逐字；产品面经G10_NODE3D_*环境变量解析）；verify_g10_node3d.py驱动：结构校验→专项产品真实生成→A→B再生存字节等控（identity mod provenance.product）→cargo单实例GPU电池→17项oracle行映射（名字逐字、按subentry）+6具名负控行→双收据落previews（acceptance-node3d.json+b.json，各自恰一subentry）；PASS 17/17+6（含原HOLD①具名记录于detail；24探针容差2、删除轨/错yaw/冻结负控真失败、8身份/150787B、240Tick trace、A→B冷再生、坏依赖具名拒绝→恢复同入口） |
 | T-06 | work | T-05 | 完整双入口A→B/主alt/专项/SaveAs/再生/恢复/20轮、原共享工具影响并集、SD候选移交 | AC-04..06 | [x] 2026-11-03 verify_g10_node3d_packages.py双入口包电池18/18 PASS（ZIP→A：manifest摘要+validate+17收据re-bind+仅闭包三步再生×4字节等+双入口launch；A→B深路径：validate+re-bind+再生×2；坏件族5面具名拒绝[作者源/生成world/闭包副本/收据/034锁runner pin]→精确修复→validate再PASS）；verify_packages --only g10路由PASS（旧006时代g10a/b包路由随迁移退役，005/006 runner已消亡不重建pin，历史文件由test_g10_node3d字节钉+冻结旧收据随包）；SD候选=Plan §规范增量SD-01（canonical spec落主归merge T-09） |
 | T-07 | review | T-06 | 同树独立final/精确revision，finding回work复核，pass后merge门pending | AC-07 | [x] 2026-11-03 同树454dc27独立final（见§9 review收据）：diff 54文件全清单核对（4个M文件=example.json+3个授权共享工具；其余全为新增链面）、9件冻结原件HEAD零漂移、validate --all/单测16/17项电池全部由本审查独立重跑全绿、双收据结构独立核（9+3/8+3行、HOLD①具名、恰一subentry）、SD-01目标核（ag-examples add，merge落）；无阻塞finding |
-| T-08 | merge | T-07 pass | 冻结定向并集/来源核后实际合master，有据复用未变有效证据 | AC-08 | [ ] |
-| T-09 | merge | T-08 | SD-01 canonical核字节/来源、归档/导航按真实活源数重算，预计19/22不提前兑现 | AC-08 | [ ] |
+| T-08 | merge | T-07 pass | 冻结定向并集/来源核后实际合master，有据复用未变有效证据 | AC-08 | [x] 2026-11-03 prepared（reviewed基线454dc27+SD-01目标+交付提交预期）；rebase master 400e35f后ff-only（range-diff 2/2全等=安全改写证明，old→new 8fbc39a→e20131d/454dc27→efada61）；SD-01 canonical随交付链edbc1e3落主；landing后F1 closeout修复（80e0b65：gitignore按PLAN-010先例放行g10 generated产品资产并force-track 16件——修复前fresh checkout缺产品资产无法validate/launch，属打包缺陷非实现缺陷，实现字节与电池证据一致）再ff-only；master@80e0b65，主checkout净，validate --all 12/22 PASS，launch 2帧OK，verify_g10_node3d --check-only收据身份一致 |
+| T-09 | merge | T-08 | SD-01 canonical核字节/来源、归档/导航按真实活源数重算，预计19/22不提前兑现 | AC-08 | [x] 2026-11-03 canonical_verified：docs/specs/auto-graphics/gallery-node3d-textures-and-animation.md落主（sha256 166cdc1834aff1c6c4dd3784cb2b60d43c8d25eaaf2a1da5909b3fd41012d48b；内容源=本仓消费事实+上游034 canonical 93e9ae2a191fed64§6引用；沿013仓内Spec先例），非索引/ledger写入；归档导航按真实活源重算：g10/textures+g10/animation已迁，全仓19/22，剩三g04/2d、g04/3d、g05/3d（README已更新） |
 | T-10 | merge | T-09 | fresh guard/全输出对账，清树/分支/空组/scope/构建物，登记具名hold与最终hash | AC-09 | [ ] |
 
 ## 9. 复审记录

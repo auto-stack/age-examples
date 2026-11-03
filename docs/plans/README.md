@@ -22,13 +22,13 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 | [012 G07/G08三维角色相机迁移](archived/012-autographics-gallery-node3d-character-and-cameras.md) | archived/r1，10/10；交付05f1b498，原24项/六变体/完整G07/G08包、独立final/Spec/归档清理齐；三入口已迁，当前全仓17/22 | 固定UI027 f3dea0d；原模型/参数/锁保持，不自动跟升030/032 |
 | [013 G11/3d具名组件迁移](archived/013-autographics-gallery-g11-3d-node-migration.md) | archived/r2，10/10；交付b48b304（ff-only），原25项/三同定义Coin局部状态/完整双维包、独立final/Spec 84dbeb0e/归档齐；g11/3d已迁，当前全仓17/22，剩五（g04×2/g05/3d/g10×2） | 固定UI030 804d7303（独立final证据2026-11-02补录c29e84cf）；named reuse：002-inspect不重跑（D-03），2D链冻结收据逐次重验 |
 | [014 完整2D平台游戏](archived/014-autographics-complete-2d-platformer.md) | archived/r2，已交付c141df8；独立final/实际落主/Spec f10f5260/完整离线包/归档清理齐，游戏不计Gallery分母 | 固定UI032 a8c04d22；保存关开/SaveAs的具名复用边界见归档收据，不自动跟升新3D能力 |
-| [015 G10纹理/动画Node迁移](015-autographics-gallery-g10-node-migration.md) | drafting/r1，0/10；两入口净增0、原9+8和全部内部控制/原件/预算/完整双入口包保持；暂不实施 | T-01原件/17映射/包准备可独立开始；T-02完整迁移固定UI034实际交付/独立review/Spec/工具，不追tip、不等035 |
+| [015 G10纹理/动画Node迁移](archived/015-autographics-gallery-g10-node-migration.md) | archived/r1，10/10；交付80e0b65（ff-only含F1资产修复），原17项真链GPU 17/17+6具名负控、包电池18/18、独立final同树重跑全绿；SD gallery-node3d-textures-and-animation.md sha166cdc18沉淀本仓；g10两入口已迁，当前全仓19/22，剩三（g04×2/g05 3d） | 固定UI034 93eaa907（独立final证据在UI归档收据）；034持名①②按其收据继续持有 |
 
 引擎能力分别见[UI012声音](../../../auto-ui/docs/plans/archived/012-autographics-public-audio-and-accepted-cues.md)、[UI013 HUD](../../../auto-ui/docs/plans/archived/013-autographics-public-hud-and-presentation-state.md)。004/005均已交付（005交付master 5996d8f：g12/audio单入口，真实Auto动作/一次cue、混音PCM对照独立直读、native流、32/33边界、A→B双址runtime；SD/ledger151已沉淀auto-lang）；后继内容006及上游HUD的实际状态以各自Plan为准，完整源/资源/原额/验收边界见[共同规划输入](attachments/004/planning/followup-baseline.md)，不消费引擎tip或复用旧runner报告冒充通过。
 
 017引擎能力与007内容迁移分仓管理，详见[二维迁移基线/原51项清单](attachments/007/planning/g11-2d-baseline.md)。007不等待006；二者共享Gallery工具按owner短窗协调，不重复新建G11逻辑项或升级3d引擎。
 
-全量迁移见[逐入口路线](../../../auto-ui/docs/design/autographics/gallery-node-authoring-migration.md)。2026-11-03最新逐入口活源17/22（013交付g11/3d后按src/generated实算），剩五：g04/2d、g04/3d、g05/3d、g10/textures、g10/animation；清单含g11/3d（030链）。AG012已交付05f1b498；旧9/22/11/22/13/22/14/22回执保历史，差异按源清单对账，不改归档。AG015未交付不预加；迁完预计19/22，届时按实际metadata重算。
+全量迁移见[逐入口路线](../../../auto-ui/docs/design/autographics/gallery-node-authoring-migration.md)。2026-11-03最新逐入口活源19/22（015交付g10双入口后按src/generated实算），剩三：g04/2d、g04/3d、g05/3d；清单含g11/3d（030链）、g10双入口（034链）。AG012已交付05f1b498；旧9/22/11/22/13/22/14/22/17/22回执保历史，差异按源清单对账，不改归档。迁完预计19/22已兑现并按实际metadata重算。
 
 [M2游戏优先路线](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)已进入下一批：[UI034表现](../../../auto-ui/docs/plans/034-autographics-node3d-materials-and-animation.md)、[UI035声音/HUD组合](../../../auto-ui/docs/plans/035-autographics-node3d-audio-hud-composition.md)、本仓AG015 G10两入口仅规划。035/AG015可独立准备，完整接线/迁移等034实际交付；AG015不等035、不追加声音/HUD。032/AG014/AG013均已交付，030独立review已补齐；正式3D游戏/G05查询/G04教程另立，不预取编号。共享工具owner短窗，GPU/窗口/音频重型门机器单实例；完整M2统一版本与分母仍待最终核验，原预算/玩法/验收不减。
 
