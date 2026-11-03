@@ -23,8 +23,8 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 | [013 G11/3d具名组件迁移](archived/013-autographics-gallery-g11-3d-node-migration.md) | archived/r2，10/10；交付b48b304（ff-only），原25项/三同定义Coin局部状态/完整双维包、独立final/Spec 84dbeb0e/归档齐；g11/3d已迁，当前全仓19/22，剩三（g04×2/g05/3d） | 固定UI030 804d7303（独立final证据2026-11-02补录c29e84cf）；named reuse：002-inspect不重跑（D-03），2D链冻结收据逐次重验 |
 | [014 完整2D平台游戏](archived/014-autographics-complete-2d-platformer.md) | archived/r2，已交付c141df8；独立final/实际落主/Spec f10f5260/完整离线包/归档清理齐，游戏不计Gallery分母 | 固定UI032 a8c04d22；保存关开/SaveAs的具名复用边界见归档收据，不自动跟升新3D能力 |
 | [015 G10纹理/动画Node迁移](archived/015-autographics-gallery-g10-node-migration.md) | archived/r1，10/10；交付80e0b65（ff-only含F1资产修复），原17项真链GPU 17/17+6具名负控、包电池18/18、实际验收同树重跑全绿，复审收据注明同实现会话复核（非独立上下文final）；SD gallery-node3d-textures-and-animation.md sha166cdc18沉淀本仓；g10两入口已迁，当前全仓19/22，剩三（g04×2/g05 3d） | 固定UI034 93eaa907（其归档也注明同实现会话复核，相关独立证据待核）；034持名①②按其收据继续持有 |
-| [016 完整G3三维游戏](016-autographics-complete-3d-platformer.md) | drafting/r1，0/10；games/platformer-3d普通Node/use原八项/原关卡/音画/编辑保存/独立离线包，游戏不计Gallery分母；仅规划 | T-01/02可独立准备，T-03完整接线等UI035实际交付/独立final/Spec/工具及相关034证据；不等039/017 |
-| [017 G05/3d新作者迁移](017-autographics-gallery-node3d-queries.md) | drafting/r1，0/10；原多part GLB/动态group/二维marker/三变体/九义务、完整双维包不减；仅规划 | T-01可独立准备，T-02等UI039实际交付/独立final/Spec/工具；不等035/016，原2d固定021 |
+| [016 完整G3三维游戏](016-autographics-complete-3d-platformer.md) | drafting/r1，0/10；games/platformer-3d普通Node/use原八项/原关卡/音画/编辑保存/独立离线包，游戏不计Gallery分母；仅规划 | T-01/02可独立准备；UI035已实际交付5903839e+SD-01 canonical（2026-11-03归档核实），T-03引擎前置实质解除；其final为同实现会话（判定从工件重建，同034先例如实记录、不称独立上下文pass），034相关证据核验仍为本计划内义务；不等039/017 |
+| [017 G05/3d新作者迁移](017-autographics-gallery-node3d-queries.md) | drafting/r1，0/10；原多part GLB/动态group/二维marker/三变体/九义务、完整双维包不减；仅规划 | T-01可独立准备；UI039已实际交付8f577a34+SD-01 canonical（2026-11-03归档核实），T-02前置实质解除；其final为同实现会话（判定从工件重建，如实记录）；不等035/016，原2d固定021 |
 
 引擎能力分别见[UI012声音](../../../auto-ui/docs/plans/archived/012-autographics-public-audio-and-accepted-cues.md)、[UI013 HUD](../../../auto-ui/docs/plans/archived/013-autographics-public-hud-and-presentation-state.md)。004/005均已交付（005交付master 5996d8f：g12/audio单入口，真实Auto动作/一次cue、混音PCM对照独立直读、native流、32/33边界、A→B双址runtime；SD/ledger151已沉淀auto-lang）；后继内容006及上游HUD的实际状态以各自Plan为准，完整源/资源/原额/验收边界见[共同规划输入](attachments/004/planning/followup-baseline.md)，不消费引擎tip或复用旧runner报告冒充通过。
 
@@ -32,7 +32,7 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 
 全量迁移见[逐入口路线](../../../auto-ui/docs/design/autographics/gallery-node-authoring-migration.md)。2026-11-03最新逐入口活源**19/22**（015交付G10双入口后按src/generated/metadata实算），剩g04/2d、g04/3d、g05/3d。AG017未来迁一个入口、净增0，交付后预计20/22仍须实算。旧13/14/16/17等归档收据保历史，不按Plan数估M2。
 
-[M2游戏优先路线](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)最新：UI034交付93eaa907、AG015交付80e0b65；[UI035](../../../auto-ui/docs/plans/035-autographics-node3d-audio-hud-composition.md)原owner在途3/10，尚非完整消费交付。下一阶段[设计](../../../auto-ui/docs/design/autographics/node3d-queries-and-complete-game.md)立UI039三维查询/动态组/有限双维标记、AG016正式完整G3游戏、AG017 G05/3d迁移，均drafting/r1/0-10、暂不实施。AG016 T-01/02可准备、T-03等035实际交付/独立证据及相关034hold核验；AG017 T-01可准备、T-02等039实际交付/独立final，不等035/AG016。034/015历史同会话复核不称独立上下文pass；共享工具短窗/GPU窗口音频单实例，原预算/验收不减。
+[M2游戏优先路线](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)最新：UI034交付93eaa907、AG015交付80e0b65；[UI035](../../../auto-ui/docs/plans/archived/035-autographics-node3d-audio-hud-composition.md)已交付5903839e、[UI039](../../../auto-ui/docs/plans/archived/039-autographics-node3d-queries-and-mixed-markers.md)已交付8f577a34（2026-11-03归档核实，SD-01 canonical齐；final均同实现会话、判定从工件重建，同034先例不称独立上下文pass；D-05批量回归债在auto-ui侧具名移交，不阻塞下游消费）。AG016 T-03与AG017 T-02的引擎前置已实质解除，两计划仍drafting/r1/0-10待实施；AG016计划内034证据核验义务不变。共享工具短窗/GPU窗口音频单实例，原预算/验收不减。
 
 下一份本地新号为018，取号时重新核`.next-id`及活动/归档最大号；外仓legacy不计。
 
@@ -45,7 +45,7 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 
 ## Demo与完整游戏
 
-[同仓设计](../design/games-and-demos.md)：examples/保小Demo，games/承接完整游戏，统一本仓号。AG014完整2D已交付；[AG016完整3D合同](016-autographics-complete-3d-platformer.md)与[设计](../design/g3-game-contract.md)仅规划，固定消费035实际交付；各游戏独立锁/资源/公开运行/离线闭包，不隐含依赖其它Demo。游戏不计Gallery22入口（当前19/22），不接管其它owner。
+[同仓设计](../design/games-and-demos.md)：examples/保小Demo，games/承接完整游戏，统一本仓号。AG014完整2D已交付；[AG016完整3D合同](016-autographics-complete-3d-platformer.md)与[设计](../design/g3-game-contract.md)仅规划，固定消费035实际交付（已交付5903839e，前置实质解除）；各游戏独立锁/资源/公开运行/离线闭包，不隐含依赖其它Demo。游戏不计Gallery22入口（当前19/22），不接管其它owner。
 
 ## 管理规则
 
