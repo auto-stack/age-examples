@@ -29,3 +29,9 @@ examples/**/generated*/**/assets/
 # committed bytes live in src/assets and each product's closure/assets).
 games/**/generated/**/scripts/
 games/**/generated/**/assets/
+# PLAN-015: the g10 node3d-presentation generated products' assets ARE the
+# committed product bytes (content-addressed closure materialization, verified
+# by the registry and the 17-oracle battery); without this exception a fresh
+# checkout neither validates nor launches (PLAN-010 precedent).
+!examples/g10-textured-models/textures/generated/**/assets/*
+!examples/g10-textured-models/animation/generated/**/assets/*
