@@ -90,6 +90,16 @@ _ap.add_argument("--g11-node3d-root", default=None,
 _ap.add_argument("--g11-node3d-evidence", default=None,
                  help="persistent g11 A/B receipts directory (defaults to "
                       "out/g11-node3d-packages)")
+_ap.add_argument("--engine-g10-node3d", default=None,
+                 help="autographics-authoring runner (034 build) for the g10 "
+                      "node3d-presentation chain; required to cover g10 since PLAN-015")
+_ap.add_argument("--g10-node3d-generator", default=None,
+                 help="fixed node2d-lower binary (034 build) for the g10 chain")
+_ap.add_argument("--g10-node3d-meta", default=None,
+                 help="fixed resource-meta binary (034 build) for the g10 chain")
+_ap.add_argument("--g10-node3d-root", default=None,
+                 help="pinned auto-ui tree root (experimental/autographics-*) "
+                      "for the g10 chain runs")
 _ap.add_argument("--only", default=None,
                  help="comma-separated logical ids to cover (default: every item)")
 _ap.add_argument("--engine-root", default=None,
@@ -139,6 +149,10 @@ ENGINE_G11_NODE3D = pathlib.Path(_args.engine_g11_node3d).resolve() if _args.eng
 G11_NODE3D_GENERATOR = pathlib.Path(_args.g11_node3d_generator).resolve() if _args.g11_node3d_generator else None
 G11_NODE3D_ROOT = pathlib.Path(_args.g11_node3d_root).resolve() if _args.g11_node3d_root else None
 G11_NODE3D_EVIDENCE = pathlib.Path(_args.g11_node3d_evidence).resolve() if _args.g11_node3d_evidence else OUT / "g11-node3d-packages"
+ENGINE_G10_NODE3D = pathlib.Path(_args.engine_g10_node3d).resolve() if _args.engine_g10_node3d else None
+G10_NODE3D_GENERATOR = pathlib.Path(_args.g10_node3d_generator).resolve() if _args.g10_node3d_generator else None
+G10_NODE3D_META = pathlib.Path(_args.g10_node3d_meta).resolve() if _args.g10_node3d_meta else None
+G10_NODE3D_ROOT = pathlib.Path(_args.g10_node3d_root).resolve() if _args.g10_node3d_root else None
 
 # PLAN-001: g11 joined the strict-lock items; selecting a runner by item lock
 # keeps 861/875/002 engines from crossing over.
@@ -288,6 +302,14 @@ def main():
               "were not supplied (the 030 chain must not be skipped silently)",
               file=sys.stderr)
         return 2
+    if "g10" in selected and (ENGINE_G10_NODE3D is None or G10_NODE3D_GENERATOR is None
+                              or G10_NODE3D_META is None or G10_NODE3D_ROOT is None):
+        print("refusing: g10 selected but the PLAN-015 node3d tools "
+              "(--engine-g10-node3d/--g10-node3d-generator/--g10-node3d-meta/"
+              "--g10-node3d-root) were not supplied (the 034 chain must not be "
+              "skipped silently)",
+              file=sys.stderr)
+        return 2
     if "g09" in selected and ENGINE_G09 is None:
         print("refusing: g09 selected but --engine-g09 was not supplied "
               "(g09 must not be skipped silently)", file=sys.stderr)
@@ -351,25 +373,14 @@ def main():
         print("refusing: an 861 engine positional argument is required for selected non-G09 items", file=sys.stderr)
         return 2
 
-    if "g10" in selected:
-        import verify_g10a_packages
-        import verify_g10b_packages
-        try:
-            ex = gallery.load_json(REPO / "examples/g10-textured-models/example.json", "G10 item")
-            if ex["engine"]["lock"] == "engine-locks/auto-ui-006.json":
-                verify_g10b_packages.verify(REPO, _args.engine_g10, _args.engine_g10_root,
-                                           _args.g10_evidence or OUT / "g10-package-validation", _args.g10_target)
-            elif ex["engine"]["lock"] == "engine-locks/auto-ui-005.json":
-                verify_g10a_packages.verify(REPO, _args.engine_g10a, _args.engine_g10a_root,
-                                           _args.g10a_evidence or OUT / "g10a-package-validation", _args.g10a_target)
-            else:
-                raise gallery.GalleryError("unrecognized G10 delivery lock")
-        except (gallery.GalleryError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
-            print(f"FAIL G10a package: {exc}", file=sys.stderr)
-            return 1
-        selected = tuple(gid for gid in selected if gid != "g10")
-        if not selected:
-            return 0
+    # PLAN-015: the g10 package route is the dedicated node3d module further
+    # below (17-oracle receipts re-bind + closure-only three-step regen +
+    # launches + bad-part family with the pinned 034 tools). The 006-era
+    # live-package route (verify_g10a/b_packages with --engine-g10[a]) is
+    # retired with the migration: the exact 005/006 runner binaries are gone
+    # after those plans' cleanups and 旧exact锁保持严格 forbids rebuild pins;
+    # the historical files stay hash-pinned by tests/test_g10_node3d.py and
+    # the frozen legacy receipts ship in the package untouched.
     if "g05" in selected:
         import verify_g05_packages
         try:
@@ -476,6 +487,27 @@ def main():
                 print(" -", f, file=sys.stderr)
             return 1
         selected = tuple(gid for gid in selected if gid != "g11")
+        if not selected:
+            print("ALL PACKAGES: offline A->B relocation, identity, tamper refusal PASS")
+            return 0
+    if "g10" in selected:
+        # PLAN-015: g10 is the dual-entry node3d-presentation package; the
+        # route is the dedicated g10 module (manifest digests, validate in A/B,
+        # the 17-oracle receipt re-bind with the pinned 034 tools, closure-only
+        # three-step regeneration, public-CLI launches, bad-part family).
+        import verify_g10_node3d_packages
+        try:
+            ok, g10_failures = verify_g10_node3d_packages.verify(
+                REPO, ENGINE_G10_NODE3D, G10_NODE3D_GENERATOR, G10_NODE3D_META,
+                G10_NODE3D_ROOT, OUT / "g10-node3d-packages")
+        except (gallery.GalleryError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
+            print(f"FAIL g10 package: {exc}", file=sys.stderr)
+            return 1
+        if not ok:
+            for f in g10_failures:
+                print(" -", f, file=sys.stderr)
+            return 1
+        selected = tuple(gid for gid in selected if gid != "g10")
         if not selected:
             print("ALL PACKAGES: offline A->B relocation, identity, tamper refusal PASS")
             return 0

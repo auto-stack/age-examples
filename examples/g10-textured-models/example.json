@@ -59,7 +59,7 @@
    "notes": "Original four clips, Auto phase and camera-relative facing on the PLAN-034 node3d-presentation chain; historical legacy files stay byte-preserved.",
    "variants": {
     "engine_lock": "engine-locks/auto-ui-034.json",
-    "acceptance_receipt": "acceptance-node3d.json",
+    "acceptance_receipt": "acceptance-node3d-b.json",
     "default": "main",
     "choices": {
      "main": {

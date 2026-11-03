@@ -652,7 +652,7 @@ REGISTRY: dict[str, dict] = {
                          "behavior": "animation/generated/main-alt/world.at"},
         },
         required_oracles=ORACLES_034_ANIMATION, projects=["animation"],
-        receipt="acceptance-node3d.json", readme="README-node3d.md",
+        receipt="acceptance-node3d-b.json", readme="README-node3d.md",
         assets_licenses=True,
     ),
 }

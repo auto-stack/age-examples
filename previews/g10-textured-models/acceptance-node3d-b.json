@@ -1,0 +1,102 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "e89083d3feaf62f80b0b92e29ea1126a30c48e0eedefc9b59e18f137bab2c0c4",
+ "license_sources": {
+  "licenses/0ba84ff43f0fea0a9f0b080cfa1be54ebda36c8c35174d1ac2553ae6da9f65ae.LICENSE": "e9423b0a895a33c6926a49a4be6224571595e397ba3898bec3723f4e04fcd699",
+  "licenses/106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3.LICENSE": "a5936b26f055386c8f1e069f2f81e19220227a7805fa350db75fcf5a1dff5545",
+  "licenses/6cc329163c9dadf2e531d5095196cc91631823c5b9ddce69f6e2b6690173dc2f.LICENSE": "2c271c33ad95c77bd0f0d7bb65a5284341a741719c7f7e7e1f46ae3e7a0da502",
+  "licenses/78c5ed4da30c5a97f0747a54248bc9de05ba1b3fb6b94be527dd48599f5ef44c.LICENSE": "ef4cbf7684d56ac126151e3bada5b89d33444d8390e1d40b12e11d00131c9306",
+  "licenses/a3fb8f779a6af1cd75e5a02da77a87546ca8a59f6fe52f79f25179c4a68fd0e5.LICENSE": "e0f3b2875afd5f8f3258f032753c598ef67376cfd25c15bbf4a49b28457af6d5",
+  "licenses/c2d2966858cb49ac63177127169fd3681bad943e1c153d4b4a208028830f576a.LICENSE": "e11b0c6b960ba73787045f88f2361680467ef3ce7b7dc92e429c161e39a7ca7b",
+  "licenses/f9a8f15627ca0d2060192a429e16dc7145c64a2f2e9315681d42a3f99d99bee3.LICENSE": "7bfe40ff30e153e9aa3c5ba908ffc4da1666e8775e51da84885725ec3faa5633",
+  "licenses/7112f6a08400914f9da546f3e6029e947cc9eab2b4a6da5eb99776111289efb1.LICENSE": "7dfecb6054650a5119e0028268567d5accb4fc35015abf343b96b7f41b96ae11"
+ },
+ "subentries": {
+  "g10/animation": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "original_four_clips_source_gpu",
+     "passed": true,
+     "detail": "g10b_original_four_clips_source_gpu_independent_f64_reference verbatim battery over the committed products @93eaa907 chain"
+    },
+    {
+     "name": "camera_relative_input_facing",
+     "passed": true,
+     "detail": "g10b_camera_relative_input_facing_seven_cases verbatim battery over the committed products @93eaa907 chain"
+    },
+    {
+     "name": "phase_main_alt_frozen_control",
+     "passed": true,
+     "detail": "g10b_phase_main_alt_frozen_authored_control verbatim battery over the committed products @93eaa907 chain"
+    },
+    {
+     "name": "pose_shadow_physics_independent",
+     "passed": true,
+     "detail": "g10b_pose_physics_independent_240_tick_trace verbatim battery over the committed products @93eaa907 chain"
+    },
+    {
+     "name": "pause_step_stop_fresh_run",
+     "passed": true,
+     "detail": "g10b_pause_step_stop_fresh_run_animation verbatim battery over the committed products @93eaa907 chain"
+    },
+    {
+     "name": "save_close_reopen_run",
+     "passed": true,
+     "detail": "g10b_pause_step_stop_fresh_run_animation verbatim battery over the committed products @93eaa907 chain"
+    },
+    {
+     "name": "resource_union_budget",
+     "passed": true,
+     "detail": "g10b_resource_union_budget_eight_identities verbatim battery over the committed products @93eaa907 chain"
+    },
+    {
+     "name": "stale_identity_last_good",
+     "passed": true,
+     "detail": "g10b_resource_union_budget_eight_identities verbatim battery over the committed products @93eaa907 chain"
+    },
+    {
+     "name": "neg_anim_frozen_phase",
+     "passed": true,
+     "detail": "phase-frozen author fixture generates a distinct world"
+    },
+    {
+     "name": "neg_anim_neutral_base_pose",
+     "passed": true,
+     "detail": "neutral base-clip step generates a distinct world (battery trace asserts the visual difference)"
+    },
+    {
+     "name": "neg_extra_read_double_pose_fault10",
+     "passed": true,
+     "detail": "the doubled visual-pose read is in the lowered world (3 calls vs main 2: start pose + doubled tick); fault-10 refusal pinned by the delivered 006-era driver gates (034 named hold 2)"
+    }
+   ],
+   "sources": {
+    "animation/README-node3d.md": "a5efc715d7dbbbf4b0e463cff768fd650a5591dce3dc88dd0c77b6a762a83b70",
+    "animation/generated/main-alt/assets/106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3.png": "106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3",
+    "animation/generated/main-alt/assets/7112f6a08400914f9da546f3e6029e947cc9eab2b4a6da5eb99776111289efb1.glb": "7112f6a08400914f9da546f3e6029e947cc9eab2b4a6da5eb99776111289efb1",
+    "animation/generated/main-alt/closure/main-alt.at": "cc0baa8769a9ed8a003296f71108b814a174f4025505c840ea55f9f3b8eccc76",
+    "animation/generated/main-alt/closure/resources.at": "208d88b6ecc3598c03572cd6d5890b2da6e753fcd2d4424e205311afd3b3a687",
+    "animation/generated/main-alt/identity.json": "6e3ff20000bb3eb9818e8736a4adfae6e05cce53552fb4ac997e12a7040c2b36",
+    "animation/generated/main-alt/scene.agscene": "2231489a3db3f76c97ddcea4b5c4b1b4ae6660eae7b312321d1e65b97a16d7da",
+    "animation/generated/main-alt/world.at": "83a3f21cb0740555931fc7cfcb71a824731566d931c012cf222107f95a583a78",
+    "animation/generated/main/assets/106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3.png": "106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3",
+    "animation/generated/main/assets/7112f6a08400914f9da546f3e6029e947cc9eab2b4a6da5eb99776111289efb1.glb": "7112f6a08400914f9da546f3e6029e947cc9eab2b4a6da5eb99776111289efb1",
+    "animation/generated/main/closure/main.at": "31b62cbbeccd510712dd67783b2d6804e45fed792519044abdaac89bd44a1c9d",
+    "animation/generated/main/closure/resources.at": "208d88b6ecc3598c03572cd6d5890b2da6e753fcd2d4424e205311afd3b3a687",
+    "animation/generated/main/identity.json": "08ef049a8a2211b5263d39266ccf0bda68b53afc936fb231fc63316108cb3451",
+    "animation/generated/main/scene.agscene": "ebdad3e18cfd718f23b64fb9b571932b3f854210e87cdedf45bdb4cc9888a683",
+    "animation/generated/main/world.at": "0840b308e88398fce8e6eb8f3f42da71836bbfd445a4d8f87af71a956706a99b",
+    "animation/src/assets/Textures/colormap.png": "106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3",
+    "animation/src/assets/character.glb": "7112f6a08400914f9da546f3e6029e947cc9eab2b4a6da5eb99776111289efb1",
+    "animation/src/main-alt.at": "cc0baa8769a9ed8a003296f71108b814a174f4025505c840ea55f9f3b8eccc76",
+    "animation/src/main-extra-read.at": "8f1de77288dd8874697007a9e16c1aea627a2747cc4bcf43befe4ee081e80a50",
+    "animation/src/main-frozen.at": "e95343418241c013c259004f146a7419a27dfb953be72a18e08aaca7d2bdfc8c",
+    "animation/src/main-neutral.at": "fe7e53acf14db71437acd8287c77f0b1eb258329cad6ab570708eeace220d2bb",
+    "animation/src/main.at": "31b62cbbeccd510712dd67783b2d6804e45fed792519044abdaac89bd44a1c9d",
+    "animation/src/resources.at": "208d88b6ecc3598c03572cd6d5890b2da6e753fcd2d4424e205311afd3b3a687",
+    "example.json": "f7e4916a7fbf6ad6b680d6c5cbe3a9dda3f3d8a9625c031d1c98a655d6d4a5dc"
+   }
+  }
+ }
+}

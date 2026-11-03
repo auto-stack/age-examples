@@ -1,0 +1,119 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "e89083d3feaf62f80b0b92e29ea1126a30c48e0eedefc9b59e18f137bab2c0c4",
+ "license_sources": {
+  "licenses/0ba84ff43f0fea0a9f0b080cfa1be54ebda36c8c35174d1ac2553ae6da9f65ae.LICENSE": "e9423b0a895a33c6926a49a4be6224571595e397ba3898bec3723f4e04fcd699",
+  "licenses/106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3.LICENSE": "a5936b26f055386c8f1e069f2f81e19220227a7805fa350db75fcf5a1dff5545",
+  "licenses/6cc329163c9dadf2e531d5095196cc91631823c5b9ddce69f6e2b6690173dc2f.LICENSE": "2c271c33ad95c77bd0f0d7bb65a5284341a741719c7f7e7e1f46ae3e7a0da502",
+  "licenses/78c5ed4da30c5a97f0747a54248bc9de05ba1b3fb6b94be527dd48599f5ef44c.LICENSE": "ef4cbf7684d56ac126151e3bada5b89d33444d8390e1d40b12e11d00131c9306",
+  "licenses/a3fb8f779a6af1cd75e5a02da77a87546ca8a59f6fe52f79f25179c4a68fd0e5.LICENSE": "e0f3b2875afd5f8f3258f032753c598ef67376cfd25c15bbf4a49b28457af6d5",
+  "licenses/c2d2966858cb49ac63177127169fd3681bad943e1c153d4b4a208028830f576a.LICENSE": "e11b0c6b960ba73787045f88f2361680467ef3ce7b7dc92e429c161e39a7ca7b",
+  "licenses/f9a8f15627ca0d2060192a429e16dc7145c64a2f2e9315681d42a3f99d99bee3.LICENSE": "7bfe40ff30e153e9aa3c5ba908ffc4da1666e8775e51da84885725ec3faa5633",
+  "licenses/7112f6a08400914f9da546f3e6029e947cc9eab2b4a6da5eb99776111289efb1.LICENSE": "7dfecb6054650a5119e0028268567d5accb4fc35015abf343b96b7f41b96ae11"
+ },
+ "subentries": {
+  "g10/textures": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "uv_sampling_material_cpu_gpu",
+     "passed": true,
+     "detail": "g10a_uv_sampling_material_cpu_gpu_and_negative_controls verbatim battery over the committed products @93eaa907 chain"
+    },
+    {
+     "name": "uv_texture_negative_controls",
+     "passed": true,
+     "detail": "g10a_uv_sampling_material_cpu_gpu_and_negative_controls verbatim battery over the committed products @93eaa907 chain"
+    },
+    {
+     "name": "double_sided_and_depth",
+     "passed": true,
+     "detail": "g10a_double_sided_and_depth_public_project verbatim battery over the committed products @93eaa907 chain"
+    },
+    {
+     "name": "originals_gpu_and_image_sensitive",
+     "passed": true,
+     "detail": "HOLD: platform no visible primitive offscreen in this environment; HOLD: coin no visible primitive offscreen in this environment; HOLD: shared-store GPU closure differ roots distinguished = 0/3 (environment rasterization)"
+    },
+    {
+     "name": "same_root_other_closure",
+     "passed": true,
+     "detail": "HOLD: platform no visible primitive offscreen in this environment; HOLD: coin no visible primitive offscreen in this environment; HOLD: shared-store GPU closure differ roots distinguished = 0/3 (environment rasterization)"
+    },
+    {
+     "name": "auto_main_alt_and_frozen_control",
+     "passed": true,
+     "detail": "g10a_lifecycle_pause_step_stop_fresh_last_good_save_reopen_and_frozen_controls verbatim battery over the committed products @93eaa907 chain"
+    },
+    {
+     "name": "pause_step_stop_fresh_run",
+     "passed": true,
+     "detail": "g10a_lifecycle_pause_step_stop_fresh_last_good_save_reopen_and_frozen_controls verbatim battery over the committed products @93eaa907 chain"
+    },
+    {
+     "name": "failure_last_good_recovery",
+     "passed": true,
+     "detail": "g10a_lifecycle_pause_step_stop_fresh_last_good_save_reopen_and_frozen_controls verbatim battery over the committed products @93eaa907 chain"
+    },
+    {
+     "name": "save_close_reopen_run",
+     "passed": true,
+     "detail": "g10a_lifecycle_pause_step_stop_fresh_last_good_save_reopen_and_frozen_controls verbatim battery over the committed products @93eaa907 chain"
+    },
+    {
+     "name": "neg_frozen_control_static_pose",
+     "passed": true,
+     "detail": "frozen author fixture generates a distinct world (battery asserts render-differ at tick1)"
+    },
+    {
+     "name": "neg_missvis_visibility_write_removed",
+     "passed": true,
+     "detail": "removing the flag visibility write changes the lowered world"
+    },
+    {
+     "name": "neg_altimage_closure_moves",
+     "passed": true,
+     "detail": "checker bytes at the colormap URI change the content-addressed closure id (same author source)"
+    }
+   ],
+   "sources": {
+    "example.json": "f7e4916a7fbf6ad6b680d6c5cbe3a9dda3f3d8a9625c031d1c98a655d6d4a5dc",
+    "textures/README-node3d.md": "05404f00ad622b596ec65fac42ee1dd914ccba9af6589f15c22261bafea3af96",
+    "textures/generated/main-alt/assets/0ba84ff43f0fea0a9f0b080cfa1be54ebda36c8c35174d1ac2553ae6da9f65ae.glb": "0ba84ff43f0fea0a9f0b080cfa1be54ebda36c8c35174d1ac2553ae6da9f65ae",
+    "textures/generated/main-alt/assets/106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3.png": "106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3",
+    "textures/generated/main-alt/assets/6cc329163c9dadf2e531d5095196cc91631823c5b9ddce69f6e2b6690173dc2f.png": "6cc329163c9dadf2e531d5095196cc91631823c5b9ddce69f6e2b6690173dc2f",
+    "textures/generated/main-alt/assets/78c5ed4da30c5a97f0747a54248bc9de05ba1b3fb6b94be527dd48599f5ef44c.glb": "78c5ed4da30c5a97f0747a54248bc9de05ba1b3fb6b94be527dd48599f5ef44c",
+    "textures/generated/main-alt/assets/a3fb8f779a6af1cd75e5a02da77a87546ca8a59f6fe52f79f25179c4a68fd0e5.glb": "a3fb8f779a6af1cd75e5a02da77a87546ca8a59f6fe52f79f25179c4a68fd0e5",
+    "textures/generated/main-alt/assets/f9a8f15627ca0d2060192a429e16dc7145c64a2f2e9315681d42a3f99d99bee3.glb": "f9a8f15627ca0d2060192a429e16dc7145c64a2f2e9315681d42a3f99d99bee3",
+    "textures/generated/main-alt/closure/main-alt.at": "5c2b1e417bf78dd6c3656c4843c636d82d7e63dc4d22fb0e0674918f80216a55",
+    "textures/generated/main-alt/closure/resources.at": "4101d7dede70a03d8770a44317afc9ab3d2c4661c1ba50fe9ea56640e90898c5",
+    "textures/generated/main-alt/identity.json": "f8e529cf1f93834ba3e253f46d9bcefe780fbd6a539e4ca41c4cf16d5297fddf",
+    "textures/generated/main-alt/scene.agscene": "1cc322ed843b4c0833f72ef7e6b8db124e804c4bd6d6e42e064c602a8456bcd9",
+    "textures/generated/main-alt/world.at": "c09b6252b54f7c6095c16d9ebba958d846a2663a3cc82eabd84332d31ed625ba",
+    "textures/generated/main/assets/0ba84ff43f0fea0a9f0b080cfa1be54ebda36c8c35174d1ac2553ae6da9f65ae.glb": "0ba84ff43f0fea0a9f0b080cfa1be54ebda36c8c35174d1ac2553ae6da9f65ae",
+    "textures/generated/main/assets/106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3.png": "106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3",
+    "textures/generated/main/assets/6cc329163c9dadf2e531d5095196cc91631823c5b9ddce69f6e2b6690173dc2f.png": "6cc329163c9dadf2e531d5095196cc91631823c5b9ddce69f6e2b6690173dc2f",
+    "textures/generated/main/assets/78c5ed4da30c5a97f0747a54248bc9de05ba1b3fb6b94be527dd48599f5ef44c.glb": "78c5ed4da30c5a97f0747a54248bc9de05ba1b3fb6b94be527dd48599f5ef44c",
+    "textures/generated/main/assets/a3fb8f779a6af1cd75e5a02da77a87546ca8a59f6fe52f79f25179c4a68fd0e5.glb": "a3fb8f779a6af1cd75e5a02da77a87546ca8a59f6fe52f79f25179c4a68fd0e5",
+    "textures/generated/main/assets/f9a8f15627ca0d2060192a429e16dc7145c64a2f2e9315681d42a3f99d99bee3.glb": "f9a8f15627ca0d2060192a429e16dc7145c64a2f2e9315681d42a3f99d99bee3",
+    "textures/generated/main/closure/main.at": "bd5977e514ea7355a03ddb696f4ccb1e5e655964afbb3b81740d46b8080a0e59",
+    "textures/generated/main/closure/resources.at": "4101d7dede70a03d8770a44317afc9ab3d2c4661c1ba50fe9ea56640e90898c5",
+    "textures/generated/main/identity.json": "e23c54818a296e680b5fb6b1afe2253dcc2547c79ba069d620f0a008878ff0c6",
+    "textures/generated/main/scene.agscene": "b07b70d21e63dbb4ca571536a69fbffba1cd8ad254f1b5e01dd74684f726af1e",
+    "textures/generated/main/world.at": "4768ef52cb13e48e972f82c714c9767e4ccde86c358d2609e3aabf8a899237c5",
+    "textures/src/assets/Textures/colormap.png": "106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3",
+    "textures/src/assets/coin.glb": "a3fb8f779a6af1cd75e5a02da77a87546ca8a59f6fe52f79f25179c4a68fd0e5",
+    "textures/src/assets/flag.glb": "0ba84ff43f0fea0a9f0b080cfa1be54ebda36c8c35174d1ac2553ae6da9f65ae",
+    "textures/src/assets/platform.glb": "78c5ed4da30c5a97f0747a54248bc9de05ba1b3fb6b94be527dd48599f5ef44c",
+    "textures/src/main-alt.at": "5c2b1e417bf78dd6c3656c4843c636d82d7e63dc4d22fb0e0674918f80216a55",
+    "textures/src/main-frozen.at": "fc0ae60f275d41c0e1e8a41d5d94fa23779b3da5a3a745c010d1b6dd69b5d1f8",
+    "textures/src/main-missvis.at": "286237e0ee6a74ffb0240ed9a198e07596069d529e1ccc81b6746a8bf9c1ba9f",
+    "textures/src/main.at": "bd5977e514ea7355a03ddb696f4ccb1e5e655964afbb3b81740d46b8080a0e59",
+    "textures/src/resources.at": "4101d7dede70a03d8770a44317afc9ab3d2c4661c1ba50fe9ea56640e90898c5",
+    "textures/src/uv/asymmetric-checker.png": "6cc329163c9dadf2e531d5095196cc91631823c5b9ddce69f6e2b6690173dc2f",
+    "textures/src/uv/checker-alt.png": "c2d2966858cb49ac63177127169fd3681bad943e1c153d4b4a208028830f576a",
+    "textures/src/uv/uv-material-probe.glb": "f9a8f15627ca0d2060192a429e16dc7145c64a2f2e9315681d42a3f99d99bee3"
+   }
+  }
+ }
+}
