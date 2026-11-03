@@ -1,0 +1,156 @@
+---
+plan_id: PLAN-016
+status: drafting
+feature_name: AutoGraphics完整三维平台探索收集游戏
+author: [Codex]
+created_at: 2026-11-03
+updated_at: 2026-11-03
+plan_revision: 1
+current_step: 0
+total_steps: 10
+depends_on: [auto-ui/PLAN-035, ag-examples/PLAN-014]
+supersedes_spec_components: []
+new_spec_components: [docs/specs/games/platformer-3d.md]
+touched_goals: [GOAL-008]
+affects: [games/platformer-3d]
+---
+
+# PLAN-016：完整G3三维平台探索收集游戏
+
+## 0. 变更摘要
+
+在本仓`games/platformer-3d/`交付一个真实Auto/Node多模块完整小游戏，承接原G3-01..08、原固定关卡与必要表现/声音/HUD/编辑/离线发行义务。引擎由UI035实际交付提供，本仓不写Rust玩法或补引擎。不同于引擎最小夹具和Gallery演示；游戏不计22个Gallery入口。[设计](../design/g3-game-contract.md) · [引擎合同](../../../auto-ui/docs/plans/035-autographics-node3d-audio-hud-composition.md)。drafting r1、0/10，暂不实施。
+
+## 1. 目标
+
+1. 同一可操作程序完成相机相对四向移动/跳跃/地墙顶支撑、三币一次收集、危险及坠落失败、集齐终点获胜、两类终局Enter全新局。
+2. 普通Node/use/局部model-msg-on、具名资源与事件：Player、三同定义Coin等状态隔离，角色idle/walk/jump、朝向、jump/land/coin一次声音与n/3及结果HUD一致。
+3. 原预算内真实Auto/Host/GPU/PCM/native/生命周期证据、公开运行和修改玩法可见变化，不能仅复制UI035测试报告。
+4. 独立固定引擎/SDK锁、资源许可/配方、A→B完整离线工程闭包和新组合保存关开/SaveAs/坏件拒绝修复再运行。
+
+非目标：新Git仓、迁移2D游戏或其他Demo锁、删原验收/抬预算、新射击/二段跳/斜坡/移动平台、公共引擎实现、跨平台或ACE/AOT/ECS/CPC。M2统一最终版本/全Gallery/里程碑总验另阶段，不冒称本游戏交付即M2完成。
+
+## 2. 架构方案
+
+`games/platformer-3d/src/*.at`及assets/level manifest→锁定UI035生成器/公开资源导入工具→`generated/platformer/`的scene/world/identity/closure→锁定driver公共启动→真实Auto业务与公共3D服务→GPU/PCM/HUD。根协调计数和终局，组件持各自局部状态/事件；声明树不限制运行数据布局。
+
+拟唯一树`D:/autostack/.wt/ag-016/ag-examples`，分支`codex/plan-016-dev`；本轮不建。UI035/039实现树只读，不追tip；AG017可以独立准备，两个内容Plan只在共享tools/导航/锁注册短窗协调，游戏源码与查询示例不互写。GPU/窗口/音频重门机器单实例。
+
+## 3. 技术栈
+
+已有`games/platformer-2d/{README.md,tools/verify_game2d.py,tools/package_game2d.py,checks/platformer_runtime.rs}`可参考闭包/工具方式，不能复用其验收绿冒充G3。新路径：`games/platformer-3d/src/{main,player,coin,hazard,goal,boundary,resources}.at`、`src/assets/`、`generated/platformer/`、`tools/{verify_game3d,package_game3d}.py`、`checks/platformer3d_runtime.rs`及游戏内引擎锁/操作文档。准确文件可作同域等价拆分，T-03锁实际035 CLI/API后建立；不另造游戏引擎框架。
+
+## 4. 需求分析与背景调查
+
+用户已批准游戏/Demo同仓分区、引擎/完整游戏/Demo三线推进；2026-11-03授权继续下一阶段规划，未授权本批实施/建树/素材复制/构建/创建agent。本仓独占取号016（不是旧auto-lang/016），AG015已交付80e0b65，UI035实际3/10、T-04实质实施中（最新主checkout收据e6ca119f，树65f5ce47），不能按其drafting字段或候选profile声称引擎可完整消费。
+
+规划基线ag-examples `92dba6f7dd764415f87451593a63e75637accbcf`，auto-ui `e6ef5381eefba74bb9d167347762ffecd7ff68d6`。已读取原auto-lang `docs/design/autographics/m2-game-sample-matrix.md`，SHA256 `d47b7c1fb95230777452f180ba040a618c27e5d5c28e16ceb182b970d6a00cb5`；原M2-01..09见`m2-editor-and-public-game-prototypes.md`。本仓AG014交付c141df8，canonical `docs/specs/games/platformer-2d.md` SHA `f10f5260e141eb4ed88e533cf40a9c6e825106dff68a47581ec29847b198b791`。UI034交付93eaa907，canonical `gallery-node3d-textures-and-animation.md` SHA `93e9ae2a191fed645ffb9dc84a3547370b849a9caa01a1b010bd6f906a151d8d`；UI035合同r1及T-01..03记录已读，其候选components3d/1与31/32先证不充最终交付。
+
+**来源限制**：034/AG015归档收据写“实现同会话复核”，与导航“独立final”有差异；034持名GPU共享store等问题依原收据保留，未闭合即未闭合。本Plan T-03核UI035实际落主/独立上下文final、相关034上游作者链独立复审证据与所需未闭项；缺证留硬门pending，不能把本次规划或035旧同会话重跑称独立pass，也不接管重写历史归档。AG015不是游戏依赖；其独立复审问题不新增为游戏无关整项前置。
+
+## 5. 详细设计
+
+### 5.1 阶段依赖与完整作者程序
+
+T-01/02可独立核原玩法/源资源许可/完整G3 oracle、模块草图和预算/离线包方案；不调用未交付035端口、不提交伪生成物。T-03完整接线硬等UI035实际delivery/准确canonical/独立final/SDK681及工具全部可锁，T-03开始先用新游戏完整路径证实原域可行；最多两组等价接线候选，目标/分母/预算不变，缺引擎能力具名回交owner或needs_replan，不在内容仓补Rust特例。
+
+根+Player+3Coin+Hazard+Goal+Boundary恰八有状态Node（纯平台/资源/模板不占状态配额），msg事件具名，三Coin同定义本地collected/身份/receiver隔离。model和逻辑在组件内聚，普通use拆分、具名model/clip/cue/font/对象引用；作者不维护scene/slot/pair数字ID。根只做显式协调；运动/clip/phase/yaw、声音/文字、计分/胜败/新局由真实Auto决定，不依赖Rust识别Coin/Idle字段名或预录轨迹。最终拼写与服务调用按035真实交付冻结，非本Plan臆造端口。
+
+### 5.2 原关卡与G3八项
+
+固定60Hz dt=1/60，x/z水平y向上。spawn(2,1,2)，half宽/深.4、高.5；平台[0,8]、[10,18]、[20,28]×y[-1,0]×z[0,8]；危险[14,16]×[0,1]×[3,5]，y<-4失败；三币(4,1,4)/(12,1,2)/(24,1,4)，终点(26,1,6)，触发半径.5。speed4/gravity20/jump8/clearance.002；初相机distance8、[4,12]夹距、pitch[15°,75°]。WASD/方向键、空格、左拖环绕、滚轮缩放；相反方向轴抵消、失焦清输入/拖拽、仅Playing可移动跳跃，结束后fresh Enter新局，重复键不跨新局生效。
+
+| 原ID | 同一游戏中的原关闭条件 | 区分反例 |
+|---|---|---|
+| G3-01 | 相机相对四向/对角归一、角色朝运动、静止保最后yaw | 环绕后沿世界轴、斜走更快、Idle重置yaw |
+| G3-02 | 接地单跳/无空中二段、重力落地再跳 | 按住连跳、空中追加跳、下穿平台 |
+| G3-03 | 原平台地墙顶/支撑、危险及越界失败 | 侧/顶/地穿透、危险遗漏；必要墙顶算法边界用公共补充夹具，不改原地图 |
+| G3-04 | 三不同Coin首次+1并销毁、重复不加、早到goal不赢 | 同币多计、隐而未销毁、缺币获胜 |
+| G3-05 | 失败/获胜冻结，Enter新Run恢复所有状态/资源及局部对象 | 只reset HUD、沿用旧输入/句柄/代次 |
+| G3-06 | 跟随/环绕/缩放夹界，actor/camera同Tick | 编辑器相机代运行相机、旧Tick投影、越界翻转 |
+| G3-07 | 原低多边形平台/角色/金币/旗帜可辨，idle/walk/jump、朝向/相位正确 | 换圆柱、缺贴图/错误clip、表现改物理 |
+| G3-08 | jump/land/coin边沿各一次PCM/native声音，n/3与win/fail字形同状态 | 重复/漏声、三段cue映射错、画面文字与Auto不同步 |
+
+胜利、危险失败、坠落失败、未齐终点、重复收集、两种终局重开都要真实执行；20轮fresh/Stop/新局及旧Run/在途结果隔离。用户可正常公开操作；测试输入回放仅用于复现，不能用截图/日志代玩法，也不能只拆成八个孤立Demo。
+
+### 5.3 资源、原预算及源身份
+
+锁Kenney `3fa8a04b1c01ab23db43123d4ce814a34c3fc7f0`，角色原件SHA `7112f6a08400914f9da546f3e6029e947cc9eab2b4a6da5eb99776111289efb1`/87624B，四clip static/idle/walk/jump、8node/44LINEAR channel/337sample/no skin。platform13352B、coin22124B、flag13276B、colormap10108B原URI/纹理闭包保留；原件不烘焙成替代碰撞物。银行90060B SHA `b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d`，44100Hz/2ch/22504frames：jump[0,7403)，coin[7403,20046)，land[20046,22504)；035早期名称顺序笔误以其§5.6订正为准。Lilita26828B SHA `4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa`，OFL/RFN4391B SHA `31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b`。T-02逐件复核完整源/派生配方/CC0/MIT/OFL；小资源随Git，单件>5MB规则保持，未知许可不替换为当前别源。
+
+原32credits/世界callback，不给每组件另开32；move26+inputSnapshot1+grounded1+eventsSnapshot1+despawnBatch1+present1=候选31，仅算术/035先证，游戏实际完整分支与初始化必须测。物理lifecycle写32/第33 fault37，收费第33 fault10；8状态Node/8slot/8pair、120base+8reserved128、deep/contact64base、mesh512。raw≤8身份/并集32MiB/每件8MiB、CPU/GPU各64MiB，clip16/channel128/sample8192/node128/primitive16。7原始身份263372B仅输入估计，不充实际decoded/GPU/owner内存。
+
+user256/managed96/combined352KiB；1000steps/2ms slice，100000steps/120resumes/250ms callback，init30s/tick2s及8ms pump目标沿原口径，实测准备/冷编译/运行与全命令分开，不把8ms说成普适硬实时。声音≤4请求/callback/8voice/8cue，ordinal精确int1..2147483646；HUD四槽各≤32 ASCII32..126/总128、字体atlas≤4/边1024/每张4MiB/16..48px。实际最高合法路线与独立容量边界分列：原图不可达的三币同Tick用明确边界fixture，不移动币凑实测、不漏land/coin压峰、不添加超额必需终局cue。
+
+资源并集含当前/history/pending/外部pin真实owners，20轮warm decode/upload0及最终释放核实；Pause冻结、neutral Step抑制声音无Resume积压，Stop/fault/newRun下一quantum无旧Run PCM。设备故障显式报告，虚拟PCM绿不冒充物理发声。逻辑accept后音频/GPU物理时钟不同，不承诺硬件原子同步；postaccept native错误按既有规则关闭旧声、不回放。
+
+### 5.4 编辑、包与锁
+
+项目内持准确引擎delivery/独立review/canonical哈希、SDK7b987ca8…/681内容锁、pilot语言来源、两依赖图锁/toolchain/生成器/runner/资源工具hash。初始锁等035真实交付填，不写开发tip候选。无历史SDK对象时按受检快照恢复并核681，不换tip。AG014及其它Demo保持原pin；最后M2统一版本另立合同。
+
+公开启动、改Auto speed/关卡表现有真实变化；新链保存→关开→再Run、SaveAs到第二路径都必须本游戏实证，AG014历史“profile无关复用”不扩为此Plan豁免。A→B离线ZIP含源码/生成物/全部资源URI闭包/许可/配方/工具依赖/锁/固定引擎可重建或运行闭包/说明；B无生产者checkout/target/cache/网络/其它Demo仍冷建（如采用源码发行）、冷再生、真Run/胜败重开/保存搬迁。包内script/GLB/image/font/bank或闭包缺失/一字节坏件、错引擎均拒绝，精确恢复后同入口真Run。报告源资源、内容、引擎及ZIP压前后真实尺寸；原默认运行资源目标≤1MiB、游戏内容加引擎≤引擎实测+2MiB保持，超目标具名解释/回到合同，不能删表现凑数。
+
+### 规范增量
+
+| delta_id | add/modify/retire | docs/specs/... target | before/after rule | rationale | acceptance IDs |
+|---|---|---|---|---|---|
+| SD-01 | add | docs/specs/games/platformer-3d.md | 尚无正式G3→原八项真实Auto游戏/固定源资源/原预算/操作/编辑/离线/证据边界 | M2-05/06/07/08内容交付，不代M2总验 | AC-01..06 |
+
+## 6. 测试设计
+
+拟命令：`python games/platformer-3d/tools/verify_game3d.py --controls --engine <035固定runner> --generator <035固定lower> --engine-root <固定engine源码> --out <本scope>`；`python games/platformer-3d/tools/package_game3d.py --controls --out <本scope> ...`。新路径/参数T-03/04建立冻结，不是已跑。复用2D验收框架时明确输入/engine/profile，不能重新引入游戏专用Host命令或将测试Rust业务替换Auto。
+
+| case | AC | owner_stage | 入口/区分oracle | 边界 |
+|---|---|---|---|---|
+| V-S01 | AC-01/02 | work | 新verify/checks：原G3八项同一程序，独立f32运动/相机/事件轨迹与真实Auto逐点，三Coin不同身份/一次/销毁/新局复位，危险/越界/胜利/早终点/双跳反例 | 035夹具仅参考，必须新游戏实际绿 |
+| V-S02 | AC-02/03 | work | 实际Host GPU角色/纹理/clip/phase/yaw/相机ROI、HUD字形与状态；PCM独立span混音oracle/真实native；漏land/错coin span/冻结clip/错camera或HUD实际变异须红 | 声学/设备缺证具名pending，不用静音代pass |
+| V-S03 | AC-03/04 | work | 原32合法最重分支/32/33拒绝、写32/33、资源/VM实测、4/5声请求与8/9voice、HUD32/33/128边界；无法在原图出现的容量fixture显式分开 | 预算不抬、地图不改，纯边界不代游戏路线 |
+| V-S04 | AC-03/05 | work | Start/Tick/neutral Step/Pause/失焦/终局fresh Enter、20轮Stop/newRun与voice/atlas/mesh真实owner/合法外部pin，旧Run/ordinal拒绝与下一quantum无旧PCM | 实际OS输入证据与runtime注入分列，按现有准入取证 |
+| V-S05 | AC-05/06 | work | 新verify/package：公开启动/改源码真实变化/新游戏保存关开与SaveAs、完整A→B离线冷链/胜败重开，坏件和错锁拒绝→修复→同入口再Run；缺包内工具/资源变异真红 | 不依赖其它Demo/父目录或旧报告 |
+| V-S06 | AC-04/06 | work | 新游戏工具自检/负控及`python tools/gallery.py validate --all`，AG014/AG017共享工具实际交叠命名case与既有冻结指纹；锁/681/许可/SD逐项核 | 只测本Plan触面；全Gallery/全AG里程碑pending |
+
+work产证；review同一权威树不同上下文独立final逐AC/diff/SD/遗漏延期workaround/告警、绑定提交/r1/固定依赖与输入。未授权本会话建agent，review身份由后续合法交接取得；同实现会话自查不能替代。merge冻审后跑有理由的定向并集，有效未变证据可复用，不连跑全AG/语言根。
+
+## 7. 验收标准
+
+| AC | owner_stage | 关闭条件 | 验证 |
+|---|---|---|---|
+| AC-01 | work | 原G3八项同一完整可操作Auto游戏/原几何输入/两类终局重开全绿 | V-S01/04 |
+| AC-02 | work | 普通多模块Node/局部状态事件/具名资源、三同定义Coin隔离，必要模型/动画/朝向/相机完整 | V-S01/02 |
+| AC-03 | work | 真实GPU/PCM/native/HUD与Auto同状态、一次事件/故障/生命周期无旧局输出，反例敏感 | V-S02..04 |
+| AC-04 | work | 原credits/物理写/源VM/资源/声HUD所有合法峰值及边界实测，无删玩法/抬预算 | V-S03/06 |
+| AC-05 | work | 新游戏公开编辑变化/保存关开/SaveAs/20轮与完整离线闭包/坏件修复后再Run齐 | V-S04/05 |
+| AC-06 | work | UI035真实冻结消费/相关上游独立证据与hold处理清楚，固定681/工具/许可/SD及命名gap完整 | V-S05/06 |
+| AC-07 | review | 同树独立上下文final逐AC/SD/源身份，finding闭环后pass；缺必需证据不充完成 | T-07 |
+| AC-08 | merge | 冻结门/源身份核后落主，SD-01 canonical核字节与来源、归档/导航，游戏不改Gallery分母 | T-08/09 |
+| AC-09 | merge | fresh guard清树/分支/空组，所有输出路径对账/摘要折本Plan/删scope，具名hold登记 | T-10 |
+
+## 8. 执行步骤
+
+| T | owner_stage | 依赖 | 写面/结果 | AC | 进度 |
+|---|---|---|---|---|---|
+| T-01 | work | 用户另行启动；AG014已交付；不等035 | 核原八项/关卡/来源/owner/全预算/现有工具与公开操作证据政策，唯一树/scope登记 | AC-01/06 | [ ] |
+| T-02 | work | T-01；不等035，不用tip | 资源/许可/URI/配方逐件锁、Node组织草图与原路线/独立oracle/预算/包合同准备，无伪端口生成物 | AC-01/02/04/06 | [ ] |
+| T-03 | work | T-02；UI035实际delivery/独立final/Spec/源锁/相关034证据硬门 | 固定工具与实际API，完整新游戏最多两接线先证，go后建立src/level/generated；不足needs_replan/回引擎owner | AC-01..06 | [ ] |
+| T-04 | work | T-03 go | 新游戏verify/checks，原八项/真实音画/最重预算/生命周期及负控全链验收 | AC-01..04 | [ ] |
+| T-05 | work | T-04 | 公开操作/编辑/新链保存关开SaveAs、离线A→B冷链/坏件恢复/20轮/资源owner及共享工具定向验证 | AC-03..06 | [ ] |
+| T-06 | work | T-05 | SD候选/操作与独立发行文档、来源/预算/证据边界和剩余gap交接 | AC-05/06 | [ ] |
+| T-07 | review | T-06 | 同树独立final，finding返work后同员受影响复核 | AC-07 | [ ] |
+| T-08 | merge | T-07 pass | 冻结定向门与消费源身份核，实际落master | AC-08 | [ ] |
+| T-09 | merge | T-08 | SD-01 canonical/归档/导航真实状态；保持Gallery22分母/其它pin | AC-08 | [ ] |
+| T-10 | merge | T-09 | fresh guard、全部实际输出对账、scope/构建物清理和具名hold登记 | AC-09 | [ ] |
+
+## 9. 复审记录
+
+2026-11-03 / stage: new / plan_id: ag-examples/PLAN-016 / plan_revision: 1 / outcome: pass（合同可审阅；用户启动后T-01/02独立准备），blocked（T-03完整接线等035实际交付/独立证据/相关上游hold核验） / next: work T-01，完整实施前执行T-03依赖门。0/10。本轮未创建游戏源码/素材/生成物/树/scope/提案canonical Spec，未运行新链/构建/GPU/OS自动化/创建agent；不声称游戏或M2已交付。
+
+2026-11-03本批规划预检（非实施/独立final）：三合同均0..10节、drafting/r1/0-10、10T/9AC/6V-S/1SD，work6/review1/merge3，10任务均未勾；依赖DAG无环，UI039不等035、AG016完整接线等035/相关来源证据、AG017完整迁移等039，各准备阶段独立。两仓独占取号后活动/archived/archive本地号唯一，UI next040（036..038他路线保留）、AG next018；271个所涉管理文档本地链接可解析（历史attachments不作新证据）。原G05九require/三变体及真实场景脚本已逐项承接；原G3八项/原关卡/声bank span/完整预算保留。按实际metadata的声明变体/generated文件和Node作者源交叉计数19/22，剩G04两维/G05三维；仅通用node_authoring注册表计16，另G11/2d与G12双入口属各自旧新作者接线，不漏计。`python tools/gallery.py validate --all`退出0：12逻辑项/22入口、许可一致。UI035最新主checkout收据e6ca119f/权威树65f5ce47为3任务完成、T-04实质进行中，未接管；034/015同实现会话复核限制如实记录，不冒称独立pass。未创建本批树/源码/素材/探针/提案canonical Spec/材料scope，无构建/GPU/OS自动化/agent。以上只证明规划结构与现有目录一致，未来CLI/先证/oracle均未执行。
+
+## 10. 待澄清事项
+
+| ID | 事项 | owner/关闭动作 |
+|---|---|---|
+| D-01 | UI035准确delivery/profile/CLI/canonical/工具/独立final尚未交付 | T-03硬核真实身份，不把其T-03候选components3d/1当终态 |
+| D-02 | 034独立上下文复审证据缺口/相关GPU持名hold | T-03明确相关证据补齐位置、owner与适用性；缺必需证据不接管035/改档或自行豁免 |
+| D-03 | 原资源/许可/真实设备与OS输入取证 | T-01/02核许可及现行准入，T-04/05真实验证；受限项保持具名pending而非静默删除 |
+
+开工材料唯一`D:/autostack/plan-artifacts/plan-016/ag-examples/`，登记owner/用途/在途；临时日志/探针/包/外部消费者及外置target均此scope。同号auto-ui/016等其他scope不动。merge必要摘要折Plan，逐项对账所有实际输出并删自有scope/构建物；只具名未解决问题可持有（owner/理由/关闭条件）。禁止attachments/第二暂存区/worktree链接，清树先fresh `bash D:/autostack/wt-guard.sh <路径>`，其他WIP不覆盖。
