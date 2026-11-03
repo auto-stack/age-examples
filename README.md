@@ -31,14 +31,25 @@ The remaining entries are g04/2d, g04/3d and g05/3d. The 034/015 review
 receipts describe checks in the implementation conversation; independent-context
 review evidence and relevant named holds must be verified separately.
 
-[AG-016](docs/plans/016-autographics-complete-3d-platformer.md) plans the complete
-3D game under `games/platformer-3d/`; preparation is independent, full integration
-waits for PLAN-035 actual delivery and its recorded evidence gates.
-[AG-017](docs/plans/017-autographics-gallery-node3d-queries.md) plans the G05/3d
-migration, with its original GLB, moving group, 2D markers and nine obligations;
-full migration waits for the new auto-ui PLAN-039 actual delivery. Both are
-planning only. Existing game/demo locks stay fixed. Games do not change the
-Gallery denominator; AG-017 would make coverage 20/22 after verified delivery.
+[AG-016](docs/plans/016-autographics-complete-3d-platformer.md) and
+[AG-017](docs/plans/017-autographics-gallery-node3d-queries.md) are still
+unstarted drafts. Their engine sources, PLAN-035 `5903839e` and PLAN-039
+`8f577a34`, have delivered; required independent-review evidence remains governed
+by each contract, not inferred from archive status.
+
+The next planning batch is auto-ui PLAN-040 (pure declarative mixed-dimension
+editor projects and project-specific verification),
+[AG-018](docs/plans/018-autographics-gallery-node-editor-tutorials.md) (the two
+G04 editor tutorial migrations), and
+[AG-019](docs/plans/019-autographics-m2-unified-release-validation.md) (one engine
+revision across both games and all Gallery entries, with independent offline
+packages and the original M2 acceptance). AG-018 waits for PLAN-040 actual
+delivery. Full AG-019 integration waits for AG-016/017/018 actual delivery and
+required evidence. All three are planning only; no release or tag is created.
+
+Coverage stays 19/22: AG-017 would add one migration, AG-018 two, with zero new
+entries. Games do not change the denominator, and 22/22 source migration alone
+would not establish M2 completion.
 
 ## Layout
 

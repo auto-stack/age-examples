@@ -1,0 +1,160 @@
+---
+plan_id: PLAN-019
+status: drafting
+feature_name: AutoGraphicsM2统一引擎版本与独立发行联验
+author: [Codex]
+created_at: 2026-11-03
+updated_at: 2026-11-03
+plan_revision: 1
+current_step: 0
+total_steps: 10
+depends_on: [auto-ui/PLAN-040, ag-examples/PLAN-014, ag-examples/PLAN-016, ag-examples/PLAN-017, ag-examples/PLAN-018]
+supersedes_spec_components: []
+new_spec_components: [docs/specs/auto-graphics/m2-unified-release.md]
+touched_goals: [GOAL-008]
+affects: [gallery-release, games-release]
+---
+
+# PLAN-019：M2统一引擎版本与独立发行联验
+
+## 0. 变更摘要
+
+在两完整游戏及全部Gallery迁移实际交付后，固定**一个实际auto-ui引擎源码版本/一套SDK681与工具链来源集合**，让两游戏与首12项/22入口及全部必需变体在该基线真实运行/编辑/离线发行。逐项关闭原M2-01..09，形成可审阅的本地M2候选与证据矩阵；不把不同旧版本绿灯拼成M2，也不自动发布/推送/打标签。
+
+[共同设计](../../../auto-ui/docs/design/autographics/m2-editor-and-release-convergence.md)。T-01可独立盘点；T-02候选构建先等UI040实际交付；T-03完整内容升级与联验等AG016/017/018实际交付和必要独立证据。drafting/r1、0/10，暂不实施。
+
+## 1. 目标
+
+1. 两游戏、Gallery所有活入口/声明变体显式固定同一个公共引擎commit及兼容工具来源集合，各profile/API保持其原身份，不强迫不同程序统一成同一profile或一个用户源。
+2. G2-01..09、G3-01..08、G01..G12逐入口全部原oracle/资源/几何/预算、编辑/声音/HUD/生命周期及独立消费在统一基线下逐项成立。
+3. 两游戏和每个单项包只持自身必要源码/资源/工具/锁闭包即可离线A→B运行/修改/保存/再开/故障修复；统一目录有固定两游戏索引和真实能力分类/状态。
+4. 原M2-01..09、来源风险/独立复审/具名未解决项/性能资源实测一表对账；任何必需门未证保持候选未就绪，不造M2完成或新tag。
+
+非目标：新增引擎/语言能力/游戏玩法、改预算或删样本、跨端/ACE/AOT/CPC/ECS、生产UI融合、远端发布/PKI/下载器/新内容平台。功能缺陷属于原owner或另立具名修复合同，不能借联验任务无限扩修。
+
+## 2. 架构方案
+
+各已交付作者源/资源闭包→同一冻结引擎版本内各自profile的lower/resource-meta→独立生成/准入→同一runner版本/SDK执行→每项目实际Auto/GPU/PCM/编辑/owner证据→固定manifest/过滤目录/独立离线包→B侧真实消费→M2逐条验收摘要。
+
+拟唯一树`D:/autostack/.wt/ag-019/ag-examples`、`codex/plan-019-dev`；引擎与语言/兄弟依赖仅固定只读源码闭包，如需要兄弟树每仓唯一detached树，归本组，不写引擎/共享依赖，不追tip、不用链接。本轮不建。共享gallery/packager/锁/回执与AG016/017/018由owner短窗；只有独立准备可提前，完整内容不抢在途树。真实GPU/音频/窗口及里程碑全套按机器单实例/单独时段。
+
+## 3. 技术栈
+
+已有`tools/{gallery,verify_examples,verify_packages,gallery_node_authoring}.py`、各G项专项verifier/package、`games/platformer-2d/tools/{verify_game2d,package_game2d}.py`及game checks、engine-locks/逐entry variants/活回执。AG016/017/018未来交付的准确工具/路径是T-01..03待填，不伪称已存在。
+
+拟新增`tools/{verify_m2_release,package_m2_release}.py`、永久受检release manifest/两游戏索引（优先复用现有catalog/metadata，不重复造平台）、明确同版锁/逐项目再生记录及本地候选发行配方。候选ZIP/原始证据在scope，不入库大二进制。T-02冻结实际CLI与打包模式，T-03..05建立可执行入口。
+
+## 4. 需求分析与背景调查
+
+用户已确认桌面M2是公共接口驱动的完整2D/3D两游戏＋编辑/必要表现音画/资源发行/Gallery闭环，同一最终版本；2026-11-03授权下一批规划，未授权本轮实现/里程碑执行/发布。内容统一ag-examples/games与examples分区，历史M2“两个仓外工程”按已裁定组织解释为**两个相互独立、可脱离生产者/其它项目消费的游戏工程**，不重新建Git仓或减少独立性分母。
+
+规划基线AG `139e41d0da3c02af59bbd1009f14eaffe7134cd4`、UI `f83fd06f1b924fce98bd1f821bee9d413dfa8e7f`；G2交付c141df8/UI032 a8c04d22，UI035交付5903839e、039交付8f577a34，G10已迁/全活源19/22，AG016/017仍0/10无树。本批040/018仅合同，不能预填真实候选commit/runner/generator hash或22/22。
+
+已读auto-lang `docs/design/autographics/{m2-editor-and-public-game-prototypes,m2-game-sample-matrix}.md`、`docs/specs/auto-graphics/{overview,editor-viewports,scene-play-session}.md`与UI `node-authoring-consumption.md`/035/039 canonical；当前各项锁以历史不同引擎commit与语言源消费，未统一不能算M2-06/09。035/039及034/AG015收据final同实现会话是已观察限制，AG016/017合同中的相关独立门未因其它导航称“实质解除”自动改掉；本Plan T-01核实际证据，不改历史、不自行批准例外。
+
+M1 tag历史11911a4a6d809bfd515f745b77d00bc8f04f6ba9与实际peel679681b3db9f1b82dbe9ad6a6733245bc3c82d36未核等价。沿原收据核原M1保持项，缺映射具名保留，不重打标签/替换SHA/伪称映射已闭。若原保持义务内容可从原收据/保留件独立复验，据内容报告新复验而不要求伪造历史映射；必需内容本身缺证仍阻止就绪。
+
+## 5. 详细设计
+
+### 5.1 阶段与固定版本
+
+T-01独立盘点每入口/变体/两游戏、实际工具/原oracle/源资产/锁/预算/未证OS与独立review/批门D-05；只读未交付合同，不锁开发tip。T-02等040实际落主/Spec/独立final后冻结候选：原则用040实际delivery commit（含035/039）；若另有已交付必要修复则明确选择一个包含它们的稳定commit，逐源差异/接受门有据，不用“latest”或滑动分支。固定pilot语言/auto-down等实际源码依赖、两独立Cargo图锁、SDK7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467的681文件内容锁及受检快照来源、toolchain/平台/配置、runner/lower/resource-meta SHA。来源跨仓形成一组显式固定版本，不把“同一引擎版本”误解为合并pilot与driver依赖图。
+
+先对已交付代表子集（纯编辑、2d完整组合、3d表现/音画、query）做最多两种统一消费/打包方案全链先证；AG016未交付时035夹具只证明引擎组合，不充正式3D游戏通过。输出模式可为受检Windows固定二进制运行闭包＋完整作者源码/资源，或可真正离线重建的固定源码闭包；T-02选定，明确B侧环境和运行时依赖，不能把Cargo网络/隐含全仓路径当离线。若选择源码冷建，所有源码/依赖及构建输入须实际具备；只靠未带依赖的Cargo.lock不成立。不要求通用安装器或将编译器一起当新产品。
+
+T-03硬等040/AG016/017/018实际交付与各自必须独立review/完整证据，才能将活内容改锁到候选统一版本。保所有作者业务、原地图/输入/参数/资源原字节/变体/原profile/API。仅准确再生/身份/统一源工具接线；新生成hash可变但必须说明变化与实际语义对照，禁止手改生成产物造相等、免费适配或修Rust玩法。旧锁和回执保历史，活入口不混用旧runner。
+
+### 5.2 原分母逐项联验
+
+| M2原ID | 本期关闭的真实结果（不得以括号内历史绿灯顶替） |
+|---|---|
+| M2-01 | 原853–855优化/M1兼容保持项按原收据逐项对照；同版记录冷启动/运行/资源/原样本预算与可比边界，不据文件行数或新门数量过关 |
+| M2-02 | 同版二维/三维视口导航/grid/snap/选取拖动/取消/不同DPI/保存，原20/34阶段与真实项目证据；OS暂停导致未证项保pending |
+| M2-03 | 同版公共Node/use/局部状态事件/对象销毁/角色/相机/必要表现音画/错误和旧Run拒绝；无专用Rust业务/截图替代 |
+| M2-04 | 正式G2游戏原九项同一程序完整游玩/失败重开/胜利重开，必要动画/音效/HUD及编辑改变真实成立 |
+| M2-05 | 正式G3游戏原八项/原地图/参数/三币/相机/两类终局重开/音画在同一候选版本真实成立 |
+| M2-06 | 两游戏各自A→B外部独立工程无需专用Host补丁，真实修改Auto玩法重启有变化；运行/编辑工具均是候选版本 |
+| M2-07 | 每游戏/每Gallery项完整固定资源/许可/长度SHA与单项源码资源包离线运行、搬迁保存关开、坏件拒绝修复再Run |
+| M2-08 | 代码/SDK/工具/二进制/输入/实际像素和PCM/预算/owner/独立复审/冻结合入证据绑定，未闭具名项不写成M2 pass |
+| M2-09 | 首12逻辑项22必需子入口与所有声明变体、两游戏固定索引、分类/Ready真实且同一引擎SDK；不存在不同版本旧绿灯拼接/Blocked标Ready |
+
+T-01把各专项工具内部实际断言/变体/负控展开为清单并保持原数目，不把一个“PASS”banner当一个oracle；冻结后新增真实缺项须具名补齐，不静默删分母。Gallery源迁移22/22与M2九项分别计；两游戏不计Gallery分子。原G2/G3几何/预算/原资源及音画/保存全部沿各合同，尤其035夹具可能有对原关卡的适配差异，必须按正式游戏原合同核，不将夹具修改自动外推为游戏需求变更。
+
+### 5.3 预算、实际消费者与独立离线包
+
+所有原32credits/物理写32/8状态Node/8slot/8pair/128总行、深度/mesh/源VM/时间/资源并集（含current/history/pending/外部pin）/音频请求voice与HUD/动画域保留。不同独立项目各有运行世界预算，不能多个模块各开32；同版消费不代表多个游戏同时运行或共享其预算。最高合法分支、原图可达轨迹与独立容量边界分开。CPU/GPU/native PCM/字形/Auto状态与Run/ordinal真实核，设备/声学/OS输入各层据实，不能靠注入命令计数推断实际输出。20轮newRun/Stop与暖decode-upload/真实owners遵原门。
+
+项目包和本地候选目录只含明确必要闭包，静态catalog可链接两游戏和Gallery但不是浏览器在线执行。A包到B后限制生产者根/target/cache/网络及其它项目不可用（不通过删除/重命名用户主仓模拟），从包内来源和B侧声明环境实际启动/修改/保存搬迁/冷再生。依赖缺失/损坏world/GLB/image/bank/font/模块、错版本runner/generator/锁、旧验收回执不适用都拒绝→准确修复→下次读/同入口真Run；检查修复后可持久再读，不只当前fallback成功。
+
+### 5.4 一次里程碑门与问题路由
+
+本Plan显式是里程碑档：T-04/05在用户启动后的独立时段/机器单实例运行一次原AG里程碑并集和所有内容验收（确切命令/原样本/ignore/平台条件T-01/02冻结），不把每个修复/复审/merge变成再跑全套。必要失败修复后只重放真实影响面及独立反例；冻结身份不变的有效原证据可复用。准备/冷编译/发现/运行/清理/总时长、选中/执行/条件排除/未证分列，不缩原样本/原门到“≤60秒”。OS键鼠抢焦点自动化暂停保持，不因里程碑名字自动解除；必需项无法完成则M2候选未就绪。
+
+基线红/新引入回归/环境首次红与隔离重放绿分列；具名finding含AC/原义务/版本输入/预期观察/已证原因或假设/关闭oracle/owner。内容的等价锁/闭包接线缺陷可在本Plan有界修；公共引擎/语言功能或原玩法变化回责任仓另约，不跨仓偷修。已知D-05批门交原owner，仅记录确切证据，不以AG里程碑自动宣称生产UI/语言批门已闭。来源/独立复审/历史M1差异按适用性实证判断；本Plan不重开归档、不改tag或自行批准豁免。
+
+### 规范增量
+
+| delta_id | add/modify/retire | docs/specs/... target | before/after rule | rationale | acceptance IDs |
+|---|---|---|---|---|---|
+| SD-01 | add | docs/specs/auto-graphics/m2-unified-release.md | 各项目异版交付→同一实际候选版本/固定源集合/完整分母/发行独立性及未证边界 | 原M2-01..09收口，不新增语言功能/远端发布 | AC-01..06 |
+
+## 6. 测试设计
+
+拟新`python tools/verify_m2_release.py --controls --manifest <候选清单> --out <本scope>`、`python tools/package_m2_release.py --controls --out <本scope> ...`由T-03/04建立；原各项verifier/game/package/engine命名门不改oracle。`python tools/gallery.py validate --all`为结构检查，不代22入口真运行。T-02冻结旧脚本使用的真实输出目录；含硬编码plan857等不属于自有scope的工具在提供显式路径/等价安全方式前不直接调用。
+
+| case | AC | owner_stage | 入口与区分oracle | 证据边界 |
+|---|---|---|---|---|
+| V-S01 | AC-01/02 | work | 新manifest验证：全部活锁/profile/两游戏/22入口/所有变体/SDK681/源码依赖/工具runner都指同一候选；混入旧引擎/漏变体/回执过期/候选变动实测拒绝 | 纯结构绿不代语义 |
+| V-S02 | AC-02/03 | work | 原各G项专项门＋两个正式游戏门，在统一候选实际Auto/Host/GPU/PCM/HUD/编辑/owner/原预算逐项；冻结clip/漏coin/错camera或声音span变异可区分 | 保全部原义务与样本，原地图和容量fixture分开 |
+| V-S03 | AC-03/04 | work | 两独立游戏包及12个单项Gallery包A→B（每项含其全部子入口/声明变体），冷再生/公开运行/修改源码真变化/保存关开SaveAs/胜败重开；禁止producer兜底的控制 | 源码冷建或固定二进制模式按T-02真实选定，不隐含Rust网络依赖 |
+| V-S04 | AC-04/05 | work | 包缺文件/一字节坏资产模块/错锁或工具/错误Ready与stale receipt拒绝→精确修复→新根再次运行/再读；manifest遗漏与默认样例替换真红 | 不能只当前恢复或一张截图 |
+| V-S05 | AC-03/05 | work | 原AG里程碑固定样本/实际定向并集，原性能资源/M1保持/2D20与3D34/全M2-01..09和owner/声学/OS边界对账 | 一次单实例里程碑档；未证必需项阻止M2-ready |
+| V-S06 | AC-05/06 | work | 新本地发行候选目录/两游戏索引/12项22入口分类/分母/来源/独立复审记录和SD核；所有旧锁/回执历史不篡改 | 不远端发布、不创建/移动标签，不用Plan数量估M2 |
+
+work产证；review同树独立上下文final从工件/消费者逐AC与全部原M2映射、SD/diff/遗漏延期workaround/告警审查，绑定r1/精确候选/工具/输入；同实现会话重跑不代独立final。用户未指定reviewer，不自动建agent/第二树。merge只处理冻结定向门/落主/Spec/归档清理，不把未实现或未跑项移成merge-owned躲验收。
+
+## 7. 验收标准
+
+| AC | owner_stage | 可观察关闭条件 | 验证 |
+|---|---|---|---|
+| AC-01 | work | 同一实际引擎候选/SDK681/工具与源码集合固定，各profile保身份、所有活锁明确，漂移/混版拒绝 | V-S01 |
+| AC-02 | work | 正式G2九项/G3八项、Gallery22入口所有原变体/oracle在同版真实成立，无删分母/Rust业务/抬预算 | V-S01/02 |
+| AC-03 | work | 原编辑/必要音画/原性能资源/生命周期与独立消费者实际证据、真实原预算最高分支齐 | V-S02/03/05 |
+| AC-04 | work | 两游戏/12单项包离线A→B/改源码真变化/保存迁移/坏件恢复后下次再读和Run全部成立 | V-S03/04 |
+| AC-05 | work | M2-01..09逐条关闭且无未证必需项，来源/历史标签风险/OS与声学/独立复审/批门适用性据实；不足只能未就绪 | V-S04..06 |
+| AC-06 | work | SD候选/本地发行配方/固定索引与说明/精确身份及旧历史保持，未远端发布或打标签 | V-S06 |
+| AC-07 | review | 同树独立上下文final逐M2/AC/原分母/SD/真实候选，finding闭环pass；非自审 | T-07 |
+| AC-08 | merge | 冻结定向门/来源核后落主、canonical/归档/真实M2-ready结论与后续发布待用户指令 | T-08/09 |
+| AC-09 | merge | fresh guard清自有树/分支/空组及兄弟树、全输出对账/摘要折Plan/删scope/登记具名hold | T-10 |
+
+## 8. 执行步骤
+
+| T | owner_stage | 依赖 | 写面/结果 | AC | 进度 |
+|---|---|---|---|---|---|
+| T-01 | work | 用户另行启动；可独立准备 | 冻结原M2/全入口变体oracle/游戏合同/来源债/OS政策/owner/实际工具/待交付面，唯一树/scope登记 | AC-01/05 | [ ] |
+| T-02 | work | T-01；040实际交付/独立final/Spec | 固定一个候选commit/完整来源集合/双图681与准确工具，最多两统一消费/离线模式子集先证，锁准确命令/输出/原里程碑分母 | AC-01/04/05 | [ ] |
+| T-03 | work | T-02 go；016/017/018实际交付/必需独立证据齐 | 两游戏/全Gallery显式升级同一候选锁及准确再生/活回执/固定索引，不改业务/原资源，建立manifest工具 | AC-01/02/06 | [ ] |
+| T-04 | work | T-03 | 同版实际运行/编辑/音画/原预算/生命周期/原oracle与独立反例，一次里程碑并集按政策分层记录 | AC-02/03/05 | [ ] |
+| T-05 | work | T-04实际必需门满足 | 两游戏/每项包完整A→B与源码修改/保存搬迁/坏件修复后重读，独立消费与原分母对账 | AC-03..05 | [ ] |
+| T-06 | work | T-05 | SD候选/本地候选配方/固定游戏索引/精确矩阵与源风险结论，缺必需证据不称M2-ready | AC-05/06 | [ ] |
+| T-07 | review | T-06 | 同树独立final，finding返work后同员受影响复核 | AC-07 | [ ] |
+| T-08 | merge | T-07 pass | 冻结定向门/来源核后实际合master，不重复全套无关测试 | AC-08 | [ ] |
+| T-09 | merge | T-08 | canonical/归档/导航与M2-ready真实结论，不自动发布/打tag | AC-08 | [ ] |
+| T-10 | merge | T-09 | fresh guard/全部实际输出对账/清理scope及构建物，具名hold登记 | AC-09 | [ ] |
+
+## 9. 复审记录
+
+2026-11-03 / stage: new / plan_id: ag-examples/PLAN-019 / plan_revision: 1 / outcome: pass（合同可审阅；用户启动后T-01可独立盘点），blocked（T-02待040真实交付，T-03完整消费待016/017/018真实交付及必需独立证据） / next: work T-01。0/10。原M2九项/G2九项/G3八项/Gallery12项22入口及全部原变体/oracle/预算保留，未执行同版联验或声称M2-ready；无树/材料scope/源码/锁/资产/生成物/探针/canonical Spec/构建/GPU/OS自动化/agent/发布/标签。
+
+2026-11-03本批规划预检（非实施/独立final）：UI040/AG018/AG019均0..10节、drafting/r1/0-10、10T/9AC/6V-S/1SD，work6/review1/merge3，十任务未勾；依赖DAG无环，040不等016/017，018完整迁移等040，019候选等040、完整同版消费等016/017/018实际交付及必要独立证据。独占取号后两仓活动/archived/archive本地号唯一，UI next041、AG next020。289个所涉本地引用核验286可解析，余3为存量非AG主题036/037导航断链（含共享索引他会话WIP），不属本批、不代写修复；新增/修改AG引用可解析，历史attachments未作为新证据。原verify_g04九require/2d20与3d34及全部原双维对象逐项承接，明确039既有has_behavior:false静态路径与040尚待全链先证的边界，未把它误判为全无混合能力。按metadata/generated/Node活源实算19/22，余g04两维/g05三维；`python tools/gallery.py validate --all`退出0，12逻辑项/22入口/许可一致。本轮AG016/017合同字节和现有源码/消费锁/生成物保持；未创建新树/材料scope/探针/素材/提案canonical Spec，未构建/GPU/OS自动化/创建agent/发布/打tag。规划文档白名单空白检查通过；以上仅规划结构/现有目录验证，不是新作者编辑、统一候选或M2验收go。
+
+## 10. 待澄清事项
+
+| ID | 事项 | owner/关闭动作 |
+|---|---|---|
+| D-01 | 尚无040最终候选及016/017/018完整产品 | T-01盘点、T-02/03各硬核delivery/Spec/工具/独立证据，不读tip预填版本 |
+| D-02 | 历史同会话final/034相关hold/旧runner不可达/M1标签映射与D-05批门 | T-01逐项适用性/owner/关闭oracle，影响必需验收则保持未就绪；不自动改历史或批准豁免 |
+| D-03 | 里程碑真实OS/声学/设备与离线环境 | T-01/02明确原义务/准入/环境，T-04/05据实完成；不自动抢焦点或用静音/注入替实证 |
+| D-04 | 统一消费发现公共功能缺陷或需要改变预算/玩法 | T-02/03/04具名停止相关支路/交责任仓另约，当前合同不授权跨仓实现或改分母 |
+
+开工材料唯一`D:/autostack/plan-artifacts/plan-019/ag-examples/`，登记owner/用途/在途；候选ZIP/原始报告/探针/外部B消费者/源码闭包/外置target均此scope，不能散到其它盘符或项目目录。merge必要摘要折Plan后逐项核所有实际输出并删自有scope/构建物；本地发行包须有永久可重建配方/内容身份，不以“发布候选”无限持有缓存。仅具名未解决问题持有owner/理由/关闭条件，同号他仓不动，清树先fresh guard；禁止attachments/第二暂存区/worktree链接/派生JSON。

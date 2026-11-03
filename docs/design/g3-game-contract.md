@@ -1,5 +1,7 @@
 # 完整G3三维游戏合同与内容组织
 
+> 2026-11-03状态核验：UI035已交付5903839e/canonical，AG016仍drafting/r1/0-10无树；完整开工依原合同核必要独立来源与hold，不据导航“前置实质解除”修改合同。下文为原立约设计快照；本批UI040/AG018/AG019见[编辑/发行设计](../../../auto-ui/docs/design/autographics/m2-editor-and-release-convergence.md)。
+
 2026-11-03 v1，target-state；唯一执行合同[ag-examples/PLAN-016](../plans/016-autographics-complete-3d-platformer.md)，drafting/r1、0/10，仅规划。根目录`games/platformer-3d/`尚未创建；内容与Demo共仓分区，游戏不计Gallery22入口，不新建Git仓。
 
 ## 1. 目标和来源
@@ -28,6 +30,6 @@ Kenney固定3fa8a04b…，character7112f6a0…/87624B、platform13352B、coin221
 
 ## 5. 三线边界与收尾
 
-引擎[UI039](../../../auto-ui/docs/plans/039-autographics-node3d-queries-and-mixed-markers.md)和Demo [AG017](../plans/017-autographics-gallery-node3d-queries.md)与本游戏独立，039不等035、游戏不等039或AG017；内容工具交叠按owner短窗，真实GPU/窗口/音频门同机单实例。唯一树`D:/autostack/.wt/ag-016/ag-examples`仅在用户启动后创建，独立上下文review同树顺序进行，merge冻结与清理规则沿Plan。
+引擎[UI039](../../../auto-ui/docs/plans/archived/039-autographics-node3d-queries-and-mixed-markers.md)和Demo [AG017](../plans/017-autographics-gallery-node3d-queries.md)与本游戏独立，039不等035、游戏不等039或AG017；内容工具交叠按owner短窗，真实GPU/窗口/音频门同机单实例。唯一树`D:/autostack/.wt/ag-016/ag-examples`仅在用户启动后创建，独立上下文review同树顺序进行，merge冻结与清理规则沿Plan。
 
 游戏交付不等M2完成；未来须统一两游戏/Gallery实际引擎SDK、原编辑/资源发行/独立消费和M2-01..09里程碑，G04两维仍独立后继。本轮不创建实现目录/新canonical Specs、不动已有锁/素材/源码、不实施其它Plan。
