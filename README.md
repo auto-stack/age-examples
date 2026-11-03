@@ -16,12 +16,20 @@ launcher with `--engine`.
 ## Complete games
 
 This repository also owns complete game projects under `games/`, separate from
-capability demos under `examples/`. The [AG-014 plan](docs/plans/014-autographics-complete-2d-platformer.md)
-(originally G2-001) prepares `games/platformer-2d/`; game implementation has not
-started. Each game keeps its own engine lock, resources, public launch and offline
+capability demos under `examples/`. The [AG-014 plan](docs/plans/archived/014-autographics-complete-2d-platformer.md)
+(originally G2-001) delivered `games/platformer-2d/` at `c141df8` on the fixed
+PLAN-032 engine; its canonical contract is [platformer-2d](docs/specs/games/platformer-2d.md). Each game keeps its own engine lock, resources, public launch and offline
 package closure. Shared tools/assets must be included in the package; other demo
 directories are not implicit runtime dependencies. Games do not change the Gallery
 12-item/22-subentry denominator. See the [content organization design](docs/design/games-and-demos.md).
+
+## Next authoring migration (planning only)
+
+[AG-015](docs/plans/015-autographics-gallery-g10-node-migration.md) plans the two
+G10 entry migrations to Node sources after auto-ui PLAN-034 actually delivers.
+The original texture nine and animation eight oracles, assets, budgets and full
+two-entry package remain required. Current Node authoring coverage is 17/22;
+19/22 is only the expected post-delivery count. PLAN-035 audio/HUD is separate.
 
 ## Layout
 

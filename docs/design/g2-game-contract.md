@@ -1,6 +1,6 @@
 # G2完整2D游戏设计
 
-2026-11-02 v2。以[原G2样本矩阵](../../../auto-lang/docs/design/autographics/m2-game-sample-matrix.md)与[M2-01..09](../../../auto-lang/docs/design/autographics/m2-editor-and-public-game-prototypes.md)为验收分母，执行合同见[AG-014](../plans/014-autographics-complete-2d-platformer.md)。路线权威见[三线设计](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)。正式游戏归本仓games/platformer-2d，目录尚未创建；现有examples/能力Demo保持原布局。以下是游戏目标，不是已实现事实。组织边界见[Demo与完整游戏同仓设计](games-and-demos.md)。
+2026-11-02 v2。以[原G2样本矩阵](../../../auto-lang/docs/design/autographics/m2-game-sample-matrix.md)与[M2-01..09](../../../auto-lang/docs/design/autographics/m2-editor-and-public-game-prototypes.md)为验收分母，执行合同见[AG-014](../plans/archived/014-autographics-complete-2d-platformer.md)。路线权威见[三线设计](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)。正式游戏已交付c141df8、位于本仓games/platformer-2d；现有examples/能力Demo保持原布局。下文保设计目标和分阶段组织历史，实际能力/验收及保存关开/SaveAs具名复用边界以[canonical](../specs/games/platformer-2d.md)和归档收据为准，不把它当未实施计划。组织边界见[Demo与完整游戏同仓设计](games-and-demos.md)。
 
 ## 玩法与组织
 
@@ -29,3 +29,5 @@ T-03形成可辨识玩家/敌人帧、币/目标和原声音/HUD资源。固定K
 examples/保留小Demo，games/platformer-2d/为完整2D游戏，未来games/platformer-3d/另约；共用docs/plans/本地编号。各游戏源码、关卡、依赖锁、资源manifest/许可、生成物、启动/验收/打包入口按工程闭合，离线包包含明确共享依赖。移除其余Demo及生产者checkout后仍能独立运行，不隐含读取相邻文件；同Git仓不要求同一时刻升级所有消费锁。完整游戏不计入Gallery十二项/22入口迁移分母。
 
 AG014与AG013各一权威worktree/分支和材料scope，公共目录/launcher/packager/helper写面按owner短窗；先约定公共接口并固定实际来源，不共享开发tip、输出或GPU窗口。原G2-001退为指引，不能在旧仓另行开工。所有玩法/预算/验收与UI032实际交付门保持。
+
+2026-11-03后继：034/035补公共3D表现和音画，AG015只迁G10两个Demo入口；本G2仍固定032，不自动升级或扩大其验收。正式G3游戏另立，不预占编号。

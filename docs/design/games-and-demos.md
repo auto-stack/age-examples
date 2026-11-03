@@ -1,6 +1,6 @@
 # AG内容仓：能力Demo与完整游戏分区
 
-2026-11-02 v1，用户批准以ag-examples统一管理内容。取代“两款正式游戏各自另建Git仓”的组织约定；独立工程/公共引擎消费/资源许可与原M2、G2/G3验收保持。本轮仅设计与计划，不建游戏实现目录/代码/素材或实施树。
+2026-11-03 v2，用户批准以ag-examples统一管理内容。取代“两款正式游戏各自另建Git仓”的组织约定；独立工程/公共引擎消费/资源许可与原M2、G2/G3验收保持。AG014完整2D游戏已交付；本轮仅规划AG015及引擎034/035，不建新实施树/源码/素材/探针。
 
 ## 目录和计划
 
@@ -18,10 +18,12 @@
 
 独立性以工程闭包为验收：每个游戏有源码、场景/生成物、资源manifest/许可/配方、依赖锁、公开启动、验收和完整离线包。共享素材按manifest实体化入包，共享脚本及其依赖也收齐；不能靠../examples、生产者路径、全仓checkout、cache或网络兜底。A→B包在仅自身闭包时仍真Run/编辑保存/冷再生/坏件恢复；小Demo也保持原单项离线义务。
 
-每项目固定实际引擎/SDK/工具身份，不因同仓要求全体同时升级；M2最终统一版本另按原分母核验。游戏不伪装G13或小Demo迁移进度，当前Gallery16/22与两完整游戏交付状态分别记录。无需为同仓重写catalog、引入通用内容管理平台或合并所有验收。
+每项目固定实际引擎/SDK/工具身份，不因同仓要求全体同时升级；M2最终统一版本另按原分母核验。游戏不伪装G13或小Demo迁移进度，当前Gallery17/22与两完整游戏交付状态分别记录。无需为同仓重写catalog、引入通用内容管理平台或合并所有验收。
 
-## 三线并行
+## 当前批次与并行
 
-[UI032](../../../auto-ui/docs/plans/032-autographics-node2d-full-game-composition.md)引擎＋AG014完整2D游戏＋AG013 Demo。AG014 T-01..04可独立准备，T-05硬等032实际交付/独立review/Spec/工具；AG013沿自己的合同和030门，不因本次迁移重置进度。每计划每仓一棵权威树，同树不同上下文review，游戏与Demo分工实现；共享工具/registry/packager按owner短窗协调，target/报告/材料scope独占，GPU/窗口/音频重型门机器单实例。
+[UI032](../../../auto-ui/docs/plans/archived/032-autographics-node2d-full-game-composition.md)引擎、AG014完整2D游戏、AG013 Demo均已交付。当前[3D设计](../../../auto-ui/docs/design/autographics/node3d-presentation-audio-and-g10-migration.md)与034/035/AG015仅规划：034先表现资源；035 T-01/02和AG015 T-01可独立准备，完整接线/迁移各自固定034实际交付，AG015不等035。未来完整G3游戏在games/platformer-3d另立合同，不本轮预占号。
+
+每计划每仓一棵权威树，同树不同上下文独立review；共享工具/registry/packager按owner短窗协调，target/报告/材料scope独占，GPU/窗口/音频重型门机器单实例。现有游戏/其他Demo固定版本不自动升级，新游戏/单项包仍须收齐共享依赖而不隐含借用其他目录。
 
 [完整G2设计](g2-game-contract.md) · [三线总路线](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)。本轮不改canonical Specs、不启动任何计划。

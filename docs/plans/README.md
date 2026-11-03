@@ -2,7 +2,7 @@
 
 本仓独立编号从001开始；本地下一号见`.next-id`。跨仓身份写作`ag-examples/PLAN-NNN`。
 
-本仓首份计划 [001：Gallery G11](archived/001-autographics-gallery-runtime-objects.md) 已 delivered（status archived；9 个逻辑项/16 子入口；硬前置 [auto-ui/002 已归档](../../../auto-ui/docs/plans/archived/002-autographics-trigger-events-and-round-restart.md) delivery `0ee5ad0`；SD-01 已发布 auto-lang docs/specs/auto-graphics/gallery-runtime-objects.md + ledger v133）。本仓第二份计划 [002：G09精灵与帧动画](archived/002-autographics-gallery-sprites-and-frame-animation.md) 已 delivered（10个逻辑项/18个必需子入口；G09 两入口绑定修复后的 PLAN-004 consumer，18/18 验收及 A→B 包门通过；全 Gallery/AG 仍 pending）。SD-01 已沉淀到 auto-lang 的 G09 消费规范与索引。下一本地新号为015；新计划的执行/复审摘要折入计划文件；临时材料仅在统一plan-artifacts scope，merge即清理（具名问题持有除外），历史attachments链接仅作来源。
+本仓首份计划 [001：Gallery G11](archived/001-autographics-gallery-runtime-objects.md) 已 delivered（status archived；9 个逻辑项/16 子入口；硬前置 [auto-ui/002 已归档](../../../auto-ui/docs/plans/archived/002-autographics-trigger-events-and-round-restart.md) delivery `0ee5ad0`；SD-01 已发布 auto-lang docs/specs/auto-graphics/gallery-runtime-objects.md + ledger v133）。本仓第二份计划 [002：G09精灵与帧动画](archived/002-autographics-gallery-sprites-and-frame-animation.md) 已 delivered（10个逻辑项/18个必需子入口；G09 两入口绑定修复后的 PLAN-004 consumer，18/18 验收及 A→B 包门通过；全 Gallery/AG 仍 pending）。SD-01 已沉淀到 auto-lang 的 G09 消费规范与索引。下一本地新号为016；新计划的执行/复审摘要折入计划文件；临时材料仅在统一plan-artifacts scope，merge即清理（具名问题持有除外），历史attachments链接仅作来源。
 
 [003：G10a纹理模型与UV](archived/003-autographics-gallery-textured-models.md) 已 delivered（r1，内容4816807；一个必需入口g10/textures；原件/自制UV与实际遮挡/显隐、完整closure/许可/固定005按项锁/离线ZIP）。独立R2通过、九项实际Auto/GPU验收及离线A→B/修复门通过。SD-01已落auto-lang的gallery-textured-models.md及ledger142；本期清理以归档Plan最终收据为准。
 
@@ -13,25 +13,26 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 | 本仓Plan | 范围 | 硬前置 |
 |---|---|---|
 | [005 G12a](archived/005-autographics-gallery-audio-actions.md) | 已 delivered（12逻辑项/21入口；固定012实际delivery；独立final review pass bcc45a1；SD/ledger151已沉淀） | auto-ui/012已归档＋本仓004 |
-| [006 G12b](archived/006-autographics-gallery-event-hud.md) | archived/r2，10/10；R1 needs_fix 2项（catalog元数据过时+catalog嵌入包致receipt失效）均按处方oracle关闭→pass；交付e574b58（11提交rebase重写+009 union，统一门46/46+六suites 30+18+18行绿、checkout-stable打包zip fcdb3045）；SD gallery-audio-and-hud.md沉淀本仓（0bc6220f）；该交付收据原记7/21+HUD新增=12项22入口，当前全仓迁移进度见下方16/22；D-04声学gap常驻；清理回执见计划 | auto-ui/023已交付32d7a81；本仓005/008已交付 |
+| [006 G12b](archived/006-autographics-gallery-event-hud.md) | archived/r2，10/10；R1 needs_fix 2项（catalog元数据过时+catalog嵌入包致receipt失效）均按处方oracle关闭→pass；交付e574b58（11提交rebase重写+009 union，统一门46/46+六suites 30+18+18行绿、checkout-stable打包zip fcdb3045）；SD gallery-audio-and-hud.md沉淀本仓（0bc6220f）；该交付收据原记7/21+HUD新增=12项22入口，当前全仓迁移进度见下方17/22；D-04声学gap常驻；清理回执见计划 | auto-ui/023已交付32d7a81；本仓005/008已交付 |
 | [007 G11/2d新语法迁移](archived/007-autographics-gallery-g11-2d-node-migration.md) | 已 delivered（r1，交付master 939f20c：2d迁017 node2d链，16作者模块/八世界与017冻结产物逐字节一致，51+8 oracle真链GPU全绿，双锁子入口/A→B包/恢复闭环；3d与002锁/旧回执逐字节保持；独立final review pass 810f99d；SD-01沉淀docs/specs/auto-graphics/gallery-g11-node2d.md；D-02旧002 runner具名负报告待用户裁决） | auto-ui/017已归档交付＋本仓001 |
 | [008 二维Node首波迁移](archived/008-autographics-gallery-node2d-first-wave.md) | 已完成并合入master（archived/r1，10/10；交付8a01a34，归档248018a、收尾c9c672c）；G01/G03-2d/G06两布局/G08-2d共5入口，原36检查义务与变体保留，净增0；SD-01已沉淀本仓gallery-node2d-basics.md | 固定消费auto-ui/019实际交付＋本仓007；独立终审pass、冻结门及树/材料清理收据见归档计划 |
 | [009 G05/2d新作者迁移](archived/009-autographics-gallery-node2d-queries.md) | archived/r1，10/10；交付062081d，独立final pass、九类原义务/39oracle和混合包21项通过、Spec/归档/清理齐；只迁一个入口，净增0，OS阶段具名pending | auto-ui/021实际交付＋本仓008已交付；不依赖006/010 |
-| [010 G09两入口新作者迁移](archived/010-autographics-gallery-node2d-sprites-and-frame-animation.md) | archived/r1，10/10；交付8bfddca，独立final/原18oracle/包A→B27项/Spec与清理齐；原收据计数9/22保历史，当前源码清单16/22，迁移净增0 | auto-ui/022实际交付c6aa63a＋本仓008已交付；不依赖006/009 |
-| [011 G02/G03三维新作者迁移](archived/011-autographics-gallery-node3d-basics.md) | archived/r1，10/10；交付f35236dc，独立final/原十一义务与几何保真/完整双包/归档清理齐；SD gallery-node3d-basics.md sha676ceb1a；旧收据11/22保历史，当前16/22，净增0 | 固定已交付UI027 f3dea0d；G03/2d仍019，主线落地身份与清理见归档 |
-| [012 G07/G08三维角色相机迁移](archived/012-autographics-gallery-node3d-character-and-cameras.md) | archived/r1，10/10；交付05f1b498，原24项/六变体/完整G07/G08包、独立final/Spec/归档清理齐；三入口已迁，当前全仓16/22 | 固定UI027 f3dea0d；原模型/参数/锁保持，不自动跟升030/032 |
+| [010 G09两入口新作者迁移](archived/010-autographics-gallery-node2d-sprites-and-frame-animation.md) | archived/r1，10/10；交付8bfddca，独立final/原18oracle/包A→B27项/Spec与清理齐；原收据计数9/22保历史，当前源码清单17/22，迁移净增0 | auto-ui/022实际交付c6aa63a＋本仓008已交付；不依赖006/009 |
+| [011 G02/G03三维新作者迁移](archived/011-autographics-gallery-node3d-basics.md) | archived/r1，10/10；交付f35236dc，独立final/原十一义务与几何保真/完整双包/归档清理齐；SD gallery-node3d-basics.md sha676ceb1a；旧收据11/22保历史，当前17/22，净增0 | 固定已交付UI027 f3dea0d；G03/2d仍019，主线落地身份与清理见归档 |
+| [012 G07/G08三维角色相机迁移](archived/012-autographics-gallery-node3d-character-and-cameras.md) | archived/r1，10/10；交付05f1b498，原24项/六变体/完整G07/G08包、独立final/Spec/归档清理齐；三入口已迁，当前全仓17/22 | 固定UI027 f3dea0d；原模型/参数/锁保持，不自动跟升030/032 |
 | [013 G11/3d具名组件迁移](archived/013-autographics-gallery-g11-3d-node-migration.md) | archived/r2，10/10；交付b48b304（ff-only），原25项/三同定义Coin局部状态/完整双维包、独立final/Spec 84dbeb0e/归档齐；g11/3d已迁，当前全仓17/22，剩五（g04×2/g05/3d/g10×2） | 固定UI030 804d7303（独立final证据2026-11-02补录c29e84cf）；named reuse：002-inspect不重跑（D-03），2D链冻结收据逐次重验 |
-| [014 完整2D平台游戏](014-autographics-complete-2d-platformer.md) | drafting/r2，0/10；原G2-001迁入，games/platformer-2d独立工程，完整G2九项/原额/离线闭包保持；暂不实施 | T-01..04准备可与UI032/AG013并行；T-05完整接线硬等UI032实际交付/独立review/Spec/工具，不追tip |
+| [014 完整2D平台游戏](archived/014-autographics-complete-2d-platformer.md) | archived/r2，已交付c141df8；独立final/实际落主/Spec f10f5260/完整离线包/归档清理齐，游戏不计Gallery分母 | 固定UI032 a8c04d22；保存关开/SaveAs的具名复用边界见归档收据，不自动跟升新3D能力 |
+| [015 G10纹理/动画Node迁移](015-autographics-gallery-g10-node-migration.md) | drafting/r1，0/10；两入口净增0、原9+8和全部内部控制/原件/预算/完整双入口包保持；暂不实施 | T-01原件/17映射/包准备可独立开始；T-02完整迁移固定UI034实际交付/独立review/Spec/工具，不追tip、不等035 |
 
 引擎能力分别见[UI012声音](../../../auto-ui/docs/plans/archived/012-autographics-public-audio-and-accepted-cues.md)、[UI013 HUD](../../../auto-ui/docs/plans/archived/013-autographics-public-hud-and-presentation-state.md)。004/005均已交付（005交付master 5996d8f：g12/audio单入口，真实Auto动作/一次cue、混音PCM对照独立直读、native流、32/33边界、A→B双址runtime；SD/ledger151已沉淀auto-lang）；后继内容006及上游HUD的实际状态以各自Plan为准，完整源/资源/原额/验收边界见[共同规划输入](attachments/004/planning/followup-baseline.md)，不消费引擎tip或复用旧runner报告冒充通过。
 
 017引擎能力与007内容迁移分仓管理，详见[二维迁移基线/原51项清单](attachments/007/planning/g11-2d-baseline.md)。007不等待006；二者共享Gallery工具按owner短窗协调，不重复新建G11逻辑项或升级3d引擎。
 
-全量迁移见[逐入口路线](../../../auto-ui/docs/design/autographics/gallery-node-authoring-migration.md)。2026-11-02最新逐入口活源17/22（013交付g11/3d后按src/generated实算），剩五：g04/2d、g04/3d、g05/3d、g10/textures、g10/animation；清单含g11/3d（030链）。AG012已交付05f1b498；旧9/22/11/22/13/22/14/22回执保历史，差异按源清单对账，不改归档。AG013未交付不预加。
+全量迁移见[逐入口路线](../../../auto-ui/docs/design/autographics/gallery-node-authoring-migration.md)。2026-11-03最新逐入口活源17/22（013交付g11/3d后按src/generated实算），剩五：g04/2d、g04/3d、g05/3d、g10/textures、g10/animation；清单含g11/3d（030链）。AG012已交付05f1b498；旧9/22/11/22/13/22/14/22回执保历史，差异按源清单对账，不改归档。AG015未交付不预加；迁完预计19/22，届时按实际metadata重算。
 
-[M2游戏优先三线设计](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)：引擎UI032＋本仓[完整2D游戏AG014](014-autographics-complete-2d-platformer.md)＋本仓AG013 r2并行准备；游戏完整接线等032真实交付，Gallery不等游戏。030已合入804d7303，但其review注明同实现会话，独立上下文final证据待补；013 T-02保门，内容仓不补引擎/写数字pair绕过。GPU/窗口/音频重型门机器单实例，工具共享短窗。3D表现/音画分片已设计，完整3D游戏在2D稳定闭环后交付；Gallery未迁六入口仍滚动规划，不预取一串号，不删原预算/验收。本轮仅合同和导航，无实现。
+[M2游戏优先路线](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)已进入下一批：[UI034表现](../../../auto-ui/docs/plans/034-autographics-node3d-materials-and-animation.md)、[UI035声音/HUD组合](../../../auto-ui/docs/plans/035-autographics-node3d-audio-hud-composition.md)、本仓AG015 G10两入口仅规划。035/AG015可独立准备，完整接线/迁移等034实际交付；AG015不等035、不追加声音/HUD。032/AG014/AG013均已交付，030独立review已补齐；正式3D游戏/G05查询/G04教程另立，不预取编号。共享工具owner短窗，GPU/窗口/音频重型门机器单实例；完整M2统一版本与分母仍待最终核验，原预算/玩法/验收不减。
 
-下一份本地新号为015，取号时重新核`.next-id`及活动/归档最大号；外仓legacy不计。
+下一份本地新号为016，取号时重新核`.next-id`及活动/归档最大号；外仓legacy不计。
 
 ## 外仓历史
 
@@ -42,7 +43,7 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 
 ## Demo与完整游戏
 
-[同仓设计](../design/games-and-demos.md)：examples/保现有小Demo，games/承接完整游戏；统一使用本仓Plan号。原G2-001唯一活动合同已迁为AG014，旧仓仅指引。游戏各自有依赖锁/启动/资源/验收和离线闭包，包不隐含依赖其他Demo；游戏不计入16/22迁移分母。AG013在途进度/owner沿原合同，本次不接管或重置。
+[同仓设计](../design/games-and-demos.md)：examples/保现有小Demo，games/承接完整游戏；统一使用本仓Plan号。原G2-001唯一活动合同已迁为AG014，旧仓仅指引。游戏各自有依赖锁/启动/资源/验收和离线闭包，包不隐含依赖其他Demo；游戏不计入Gallery22入口迁移分母（当前17/22）。AG013/AG014已实际交付；本轮只规划AG015，不接管其他owner。
 
 ## 管理规则
 
