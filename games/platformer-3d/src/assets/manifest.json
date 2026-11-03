@@ -1,0 +1,102 @@
+{
+ "schema": "ag-examples.game-assets/1",
+ "game": "ag-examples/games/platformer-3d",
+ "note": "Every consumed asset with its origin, license, size and derivation. Original-Kenney identities are frozen by ag-examples PLAN-016 section 5.3 (sizes) and the shared m2-game-sample-matrix SHA index; this manifest is the provenance record the verifier cross-checks. No derived runtime file is produced before engine wiring go (T-03); this manifest lists source inputs only.",
+ "assets": [
+  {
+   "name": "character.glb",
+   "role": "player model (low-poly character)",
+   "origin": "byte-identical copy of examples/g10-textured-models/animation/src/assets/character.glb (Kenney Starter-Kit-3D-Platformer models/character.glb at commit 3fa8a04b1c01ab23db43123d4ce814a34c3fc7f0)",
+   "license": "CC0 (Kenney README declaration; LICENSE-Kenney.txt shipped)",
+   "path": "src/assets/character.glb",
+   "byte_length": 87624,
+   "sha256": "7112f6a08400914f9da546f3e6029e947cc9eab2b4a6da5eb99776111289efb1",
+   "external_texture": "colormap.png (Textures/colormap.png URI retained, not baked)",
+   "animations": ["static", "idle", "walk", "jump"],
+   "animation_detail": "4 clips, 8 nodes, 44 LINEAR channels, 337 samples, no skin"
+  },
+  {
+   "name": "platform.glb",
+   "role": "static platform mesh",
+   "origin": "byte-identical copy of examples/g10-textured-models/sources/kenney/models/platform.glb (Kenney commit 3fa8a04b1c01ab23db43123d4ce814a34c3fc7f0)",
+   "license": "CC0 (LICENSE-Kenney.txt shipped)",
+   "path": "src/assets/platform.glb",
+   "byte_length": 13352,
+   "sha256": "78c5ed4da30c5a97f0747a54248bc9de05ba1b3fb6b94be527dd48599f5ef44c",
+   "external_texture": "colormap.png"
+  },
+  {
+   "name": "coin.glb",
+   "role": "collectible coin mesh (three instances, same definition)",
+   "origin": "byte-identical copy of examples/g10-textured-models/sources/kenney/models/coin.glb (Kenney commit 3fa8a04b1c01ab23db43123d4ce814a34c3fc7f0)",
+   "license": "CC0 (LICENSE-Kenney.txt shipped)",
+   "path": "src/assets/coin.glb",
+   "byte_length": 22124,
+   "sha256": "a3fb8f779a6af1cd75e5a02da77a87546ca8a59f6fe52f79f25179c4a68fd0e5",
+   "external_texture": "colormap.png"
+  },
+  {
+   "name": "flag.glb",
+   "role": "goal marker mesh",
+   "origin": "byte-identical copy of examples/g10-textured-models/sources/kenney/models/flag.glb (Kenney commit 3fa8a04b1c01ab23db43123d4ce814a34c3fc7f0)",
+   "license": "CC0 (LICENSE-Kenney.txt shipped)",
+   "path": "src/assets/flag.glb",
+   "byte_length": 13276,
+   "sha256": "0ba84ff43f0fea0a9f0b080cfa1be54ebda36c8c35174d1ac2553ae6da9f65ae",
+   "external_texture": "colormap.png"
+  },
+  {
+   "name": "colormap.png",
+   "role": "shared model palette texture (external URI target of all four GLBs)",
+   "origin": "byte-identical copy of examples/g10-textured-models/sources/kenney/models/Textures/colormap.png (Kenney commit 3fa8a04b1c01ab23db43123d4ce814a34c3fc7f0)",
+   "license": "CC0 (LICENSE-Kenney.txt shipped)",
+   "path": "src/assets/colormap.png",
+   "byte_length": 10108,
+   "sha256": "106cf02e0d6dccded6d9f90c2ae6a51eb94c6301645fea159e834c44ed4708a3"
+  },
+  {
+   "name": "jbl-sfx.wav",
+   "role": "sound bank (jump / coin / land cue spans)",
+   "origin": "shared checked AutoGraphics sound bank, byte-identical copy of examples/g12-services/hud/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav (CC0, derivation license in LICENSE-sfx.txt to be shipped with package tooling)",
+   "license": "CC0 / project derivation note",
+   "path": "src/assets/jbl-sfx.wav",
+   "byte_length": 90060,
+   "sha256": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
+   "format": "RIFF PCM 44100Hz 2ch 16-bit",
+   "frames": 22504,
+   "cue_spans": {
+    "jump": [0, 7403],
+    "coin": [7403, 20046],
+    "land": [20046, 22504]
+   },
+   "note": "span order is the PLAN-016 section 5.3 correction (early 035 name-order typo superseded by its 5.6): jump first span, coin middle span, land last span"
+  },
+  {
+   "name": "LilitaOne-Regular.ttf",
+   "role": "HUD font",
+   "origin": "Lilita One, byte-identical copy of examples/g12-services/hud/assets/lilita_one_regular.ttf",
+   "license": "SIL Open Font License 1.1 with RFN (LICENSE-LilitaOne.txt)",
+   "path": "src/assets/LilitaOne-Regular.ttf",
+   "byte_length": 26828,
+   "sha256": "4444c23631884f411aa7f2fee35061b1756a9927940c62d2a5572acf470b3ffa"
+  },
+  {
+   "name": "LICENSE-LilitaOne.txt",
+   "role": "font license text consumed with the HUD font",
+   "origin": "byte-identical copy of examples/g12-services/hud/assets/license.txt",
+   "license": "n/a (license text itself)",
+   "path": "src/assets/LICENSE-LilitaOne.txt",
+   "byte_length": 4391,
+   "sha256": "31d45880a38de46bc81835329c0c7d964609751e65add92769ea0095ad92c05b"
+  },
+  {
+   "name": "LICENSE-Kenney.txt",
+   "role": "model/texture/sound source license text shipped with the package",
+   "origin": "byte-identical copy of examples/g10-textured-models/sources/kenney/LICENSE.md",
+   "license": "n/a (license text itself)",
+   "path": "src/assets/LICENSE-Kenney.txt",
+   "byte_length": 1062,
+   "sha256": "f755bf8f21002f8d5baedaf75564141d363971f3f7bc8c4062956b0b15a6f04f"
+  }
+ ]
+}

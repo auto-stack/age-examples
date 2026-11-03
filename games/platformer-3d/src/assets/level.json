@@ -1,0 +1,46 @@
+{
+ "schema": "ag-examples.game-level/1",
+ "game": "ag-examples/games/platformer-3d",
+ "note": "The frozen original-G3 level contract (auto-lang m2-game-sample-matrix.md line 53, ag-examples PLAN-016 section 5.2). x/z horizontal, y up, fixed 60Hz dt=1/60. The verifier cross-checks the generated scene rows against these numbers; authoring must not deviate.",
+ "tick_dt": 0.016666668,
+ "bounds": { "x": [0, 28], "y": [-4, 12], "z": [0, 8] },
+ "fail_y": -4.0,
+ "spawn": [2.0, 1.0, 2.0],
+ "player_half": [0.4, 0.5, 0.4],
+ "physics": { "speed": 4.0, "gravity": 20.0, "jump": 8.0, "clearance": 0.002 },
+ "platforms": [
+  { "id": "deck1", "aabb": { "min": [0.0, -1.0, 0.0], "max": [8.0, 0.0, 8.0] }, "center": [4.0, -0.5, 4.0], "size": [8.0, 1.0, 8.0] },
+  { "id": "deck2", "aabb": { "min": [10.0, -1.0, 0.0], "max": [18.0, 0.0, 8.0] }, "center": [14.0, -0.5, 4.0], "size": [8.0, 1.0, 8.0] },
+  { "id": "deck3", "aabb": { "min": [20.0, -1.0, 0.0], "max": [28.0, 0.0, 8.0] }, "center": [24.0, -0.5, 4.0], "size": [8.0, 1.0, 8.0] }
+ ],
+ "hazard": { "id": "hazard1", "aabb": { "min": [14.0, 0.0, 3.0], "max": [16.0, 1.0, 5.0] }, "center": [15.0, 0.5, 4.0], "size": [2.0, 1.0, 2.0] },
+ "coins": {
+  "centers": [[4.0, 1.0, 4.0], [12.0, 1.0, 2.0], [24.0, 1.0, 4.0]],
+  "radius": 0.5,
+  "rules": "first touch of each distinct coin adds 1 and destroys it; repeat touch adds nothing; early goal reach without all 3 does not win"
+ },
+ "goal": { "id": "goal1", "center": [26.0, 1.0, 6.0], "radius": 0.5 },
+ "camera": {
+  "target": "player",
+  "initial_distance": 8.0,
+  "distance_clamp": [4.0, 12.0],
+  "pitch_clamp_deg": [15.0, 75.0],
+  "orbit": "left drag changes yaw/pitch",
+  "zoom": "wheel changes distance",
+  "note": "input is camera-relative on the horizontal plane, diagonals normalized; actor and camera update in the same tick"
+ },
+ "input": {
+  "move": ["WASD", "arrow keys"],
+  "jump": "space (single grounded jump, no double jump)",
+  "focus_loss": "clears held input and drag state",
+  "gate": "movement/jump only while Playing; after end, fresh Enter builds a new Run; repeated keys must not leak across the new round"
+ },
+ "rules": {
+  "win": "reach the goal with all 3 distinct coins collected",
+  "fail": "hazard touch or y <= -4",
+  "restart": "fresh Enter in an ended round rebuilds a new Run restoring all local state and resources",
+  "hud": "slot0 = collected count n/3, slot1 = Playing/Won/Failed",
+  "audio": "jump/land/coin edge-triggered, one cue per event; spans jump[0,7403) coin[7403,20046) land[20046,22504)"
+ },
+ "clips": { "idle": "idle", "walk": "walk", "jump": "jump", "facing": "yaw follows horizontal movement direction; idle keeps last yaw" }
+}

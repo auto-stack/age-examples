@@ -1,0 +1,28 @@
+{
+ "schema": "ag-examples.game/1",
+ "id": "platformer-3d",
+ "plan": "ag-examples/PLAN-016",
+ "title": "完整G3三维平台探索收集游戏（原G3-01..08）",
+ "entry": "src/main.at",
+ "generated": "generated/platformer",
+ "engine": {
+  "lock": "engine-locks/auto-ui-035.json",
+  "lock_status": "placeholder pending T-03 go: filled only from UI035 actual delivery (5903839e landed, canonical node3d-audio-hud-composition d7272516a359f56e); generator/runner/SDK681 identities frozen at wiring go, never dev-tip candidates",
+  "generator_profile": "pending T-03 (UI035 delivered profile name frozen at go)",
+  "api": "pending T-03"
+ },
+ "verify": {
+  "controls": "python games/platformer-3d/tools/verify_game3d.py --controls --engine <runner> --generator <lower> --engine-root <fixed engine source> (names/args frozen at T-03/04)",
+  "oracle": "checks/platformer3d_runtime.rs",
+  "receipt": "previews/platformer-3d/acceptance.json"
+ },
+ "package": {
+  "tool": "python games/platformer-3d/tools/package_game3d.py --controls --out <dir> (args frozen at T-03/04)",
+  "artifact": "platformer-3d-offline.zip"
+ },
+ "notes": [
+  "独立公共项目：普通Node/use/model/msg/on表达全部玩法，无Rust业务、无私有运行入口",
+  "8状态Node（Game(root)+Player+3×Coin+Hazard+Goal+Boundary），静态平台/资源/模板不占状态配额",
+  "原G3-01..08/固定关卡/参数在同程序内成立；游戏不计Gallery 22入口锁"
+ ]
+}
