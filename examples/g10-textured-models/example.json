@@ -24,24 +24,54 @@
   {
    "id": "g10/textures",
    "project": "textures",
-   "scene": "textures/scene.agscene",
+   "scene": "textures/generated/main/scene.agscene",
    "status": "ready",
    "behavior": {
-    "script": "textures/main.at",
+    "script": "textures/generated/main/world.at",
     "api": "v1"
    },
-   "notes": "Textures and UV; fixed PLAN-006 consumer. G12 pending."
+   "notes": "Textures and UV on the PLAN-034 node3d-presentation chain; original Kenney textures and UV probe preserved; historical legacy files stay byte-preserved.",
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-034.json",
+    "acceptance_receipt": "acceptance-node3d.json",
+    "default": "main",
+    "choices": {
+     "main": {
+      "scene": "textures/generated/main/scene.agscene",
+      "behavior": "textures/generated/main/world.at"
+     },
+     "main-alt": {
+      "scene": "textures/generated/main-alt/scene.agscene",
+      "behavior": "textures/generated/main-alt/world.at"
+     }
+    }
+   }
   },
   {
    "id": "g10/animation",
    "project": "animation",
-   "scene": "animation/scene.agscene",
+   "scene": "animation/generated/main/scene.agscene",
    "status": "ready",
    "behavior": {
-    "script": "animation/main.at",
+    "script": "animation/generated/main/world.at",
     "api": "node-animation3d"
    },
-   "notes": "Original four clips; Auto phase and camera-relative facing. G12 pending."
+   "notes": "Original four clips, Auto phase and camera-relative facing on the PLAN-034 node3d-presentation chain; historical legacy files stay byte-preserved.",
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-034.json",
+    "acceptance_receipt": "acceptance-node3d.json",
+    "default": "main",
+    "choices": {
+     "main": {
+      "scene": "animation/generated/main/scene.agscene",
+      "behavior": "animation/generated/main/world.at"
+     },
+     "main-alt": {
+      "scene": "animation/generated/main-alt/scene.agscene",
+      "behavior": "animation/generated/main-alt/world.at"
+     }
+    }
+   }
   }
  ],
  "source_of_truth": "docs/plans/attachments/004/work/gallery-g10b-contract.md"

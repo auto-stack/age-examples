@@ -287,6 +287,51 @@ G11_3D = [
 ]
 
 
+# PLAN-015: both G10 entries migrate to the delivered auto-ui/PLAN-034
+# node3d-presentation authoring surface (delivery 93eaa907; independent-context
+# final review recorded in the archived auto-ui plans/034 receipt 2026-11-03;
+# canonical spec docs/specs/auto-graphics/gallery-node3d-textures-and-animation.md,
+# §6 consumption contract: this delivery + the ten generated products +
+# resource-meta are the consumption interface, dev tips never read). The
+# original 17-item battery (PLAN-015 §5.2: nine textures + eight animation,
+# tools/gallery_g10a|g10b.py ORACLES verbatim; the duplicated names
+# pause_step_stop_fresh_run / save_close_reopen_run stay per-subentry) is the
+# required set; extras must be neg_* or supplementary V-S rows. main/main-alt
+# are the declared public choices per entry. Historical legacy files
+# (textures|animation scene.agscene/main.at/main-alt.at/raw assets/manifest)
+# stay byte-preserved as history; the subentry-level api names keep the
+# original runner cli names ("v1" = autographics.behavior/1,
+# "node-animation3d" = autographics.node_animation3d/1).
+LOCK_034 = "engine-locks/auto-ui-034.json"
+ENGINE_COMMIT_034 = "93eaa907a99e4aa52c7544e6ac32ae57d4640c31"
+DELIVERY_COMMIT_034 = "93eaa907a99e4aa52c7544e6ac32ae57d4640c31"
+GENERATOR_SHA256_034 = "6d514b0ad208bd3cdde77b004255bd9b24d2f9ac845898b69f38cde186a9f315"
+RUNNER_SHA256_034 = "e89083d3feaf62f80b0b92e29ea1126a30c48e0eedefc9b59e18f137bab2c0c4"
+EMBEDDED_API_034_TEXTURES = "autographics.behavior/1"
+EMBEDDED_API_034_ANIMATION = "autographics.node_animation3d/1"
+ORACLES_034_TEXTURES = [
+    "originals_gpu_and_image_sensitive",
+    "uv_sampling_material_cpu_gpu",
+    "uv_texture_negative_controls",
+    "double_sided_and_depth",
+    "auto_main_alt_and_frozen_control",
+    "pause_step_stop_fresh_run",
+    "same_root_other_closure",
+    "failure_last_good_recovery",
+    "save_close_reopen_run",
+]
+ORACLES_034_ANIMATION = [
+    "original_four_clips_source_gpu",
+    "phase_main_alt_frozen_control",
+    "camera_relative_input_facing",
+    "pose_shadow_physics_independent",
+    "pause_step_stop_fresh_run",
+    "stale_identity_last_good",
+    "resource_union_budget",
+    "save_close_reopen_run",
+]
+
+
 def license_pin_drift(sid: str, digest: str, lic: Path) -> bool:
     """True when a pinned license record's bytes drifted (PLAN-011 §5.4
     bad-part family: a tampered license file is a named refusal, not merely
@@ -301,7 +346,8 @@ def _e(lock=LOCK_019, engine_commit=ENGINE_COMMIT, delivery_commit=DELIVERY_COMM
        generator_sha256=GENERATOR_SHA256, runner_sha256=RUNNER_SHA256,
        scene_schema=SCENE_SCHEMA, embedded_api=None, behavior=None,
        default=None, choices=None, required_oracles=None, projects=None,
-       receipt="acceptance-node2d.json", readme="README-node2d.md"):
+       receipt="acceptance-node2d.json", readme="README-node2d.md",
+       assets_licenses=False):
     return {
         "lock": lock,
         "engine_commit": engine_commit,
@@ -320,6 +366,7 @@ def _e(lock=LOCK_019, engine_commit=ENGINE_COMMIT, delivery_commit=DELIVERY_COMM
         "projects": list(projects or ()),
         "receipt": receipt,
         "readme": readme,
+        "assets_licenses": assets_licenses,
     }
 
 
@@ -561,6 +608,52 @@ REGISTRY: dict[str, dict] = {
         },
         required_oracles=G11_3D, projects=["3d"],
         receipt="acceptance-node3d.json", readme="README-node3d.md",
+    ),
+    # PLAN-015: the two G10 entries migrate to the delivered auto-ui/PLAN-034
+    # node3d-presentation surface (see the LOCK_034 block above for the
+    # contract). The generated products carry closure-bearing textured/animated
+    # assets (GLB+PNG), so the script-profile choice validation additionally
+    # pins the scene asset records, their materialized bytes, the identity
+    # assets declaration and the root license closure (assets_licenses flag).
+    "g10/textures": _e(
+        lock=LOCK_034,
+        engine_commit=ENGINE_COMMIT_034,
+        delivery_commit=DELIVERY_COMMIT_034,
+        generator_sha256=GENERATOR_SHA256_034,
+        runner_sha256=RUNNER_SHA256_034,
+        scene_schema="autographics.scene/6",
+        embedded_api=EMBEDDED_API_034_TEXTURES,
+        behavior={"script": "textures/generated/main/world.at", "api": "v1"},
+        default="main",
+        choices={
+            "main": {"scene": "textures/generated/main/scene.agscene",
+                     "behavior": "textures/generated/main/world.at"},
+            "main-alt": {"scene": "textures/generated/main-alt/scene.agscene",
+                         "behavior": "textures/generated/main-alt/world.at"},
+        },
+        required_oracles=ORACLES_034_TEXTURES, projects=["textures"],
+        receipt="acceptance-node3d.json", readme="README-node3d.md",
+        assets_licenses=True,
+    ),
+    "g10/animation": _e(
+        lock=LOCK_034,
+        engine_commit=ENGINE_COMMIT_034,
+        delivery_commit=DELIVERY_COMMIT_034,
+        generator_sha256=GENERATOR_SHA256_034,
+        runner_sha256=RUNNER_SHA256_034,
+        scene_schema="autographics.scene/6",
+        embedded_api=EMBEDDED_API_034_ANIMATION,
+        behavior={"script": "animation/generated/main/world.at", "api": "node-animation3d"},
+        default="main",
+        choices={
+            "main": {"scene": "animation/generated/main/scene.agscene",
+                     "behavior": "animation/generated/main/world.at"},
+            "main-alt": {"scene": "animation/generated/main-alt/scene.agscene",
+                         "behavior": "animation/generated/main-alt/world.at"},
+        },
+        required_oracles=ORACLES_034_ANIMATION, projects=["animation"],
+        receipt="acceptance-node3d.json", readme="README-node3d.md",
+        assets_licenses=True,
     ),
 }
 
@@ -848,6 +941,42 @@ def validate_choice(example_dir: Path, sub: dict, name: str, choice: dict) -> No
         if not origin.is_file() or _sha256_file(origin) != entry_row["sha256"]:
             raise NodeAuthoringError(
                 f"{label}: closure module {module} is not the authored {project}/src/{module}.at")
+    # PLAN-015: the 034 presentation products carry closure-bearing textured /
+    # animated assets (scene/6 records with the original closure ids). Same
+    # binding the legacy validate_scene asset path enforced: exact record
+    # fields, materialized bytes under <scene dir>/assets/<sha>.<fmt>, the
+    # identity.json assets declaration, and the root license closure.
+    if not spec.get("assets_licenses"):
+        return
+    ident_assets = {row.get("file") for row in (ident.get("assets") or [])}
+    for a in doc.get("assets") or []:
+        if not isinstance(a, dict) or set(a) != {"format", "sha256", "byte_length", "name", "closure"}:
+            raise NodeAuthoringError(f"{label}: asset record fields drifted: {sorted(a) if isinstance(a, dict) else a}")
+        digest = a["sha256"]
+        fmt = a["format"]
+        if fmt not in ("glb", "png") or not isinstance(digest, str) or len(digest) != 64 \
+                or any(c not in "0123456789abcdef" for c in digest):
+            raise NodeAuthoringError(f"{label}: invalid asset record format/digest ({fmt})")
+        closure = a.get("closure")
+        if not isinstance(closure, dict) or set(closure) != {"id", "images", "node_animation"} \
+                or not isinstance(closure.get("id"), str) or len(closure["id"]) != 64 \
+                or not isinstance(closure.get("node_animation"), bool) \
+                or not isinstance(closure.get("images"), list):
+            raise NodeAuthoringError(f"{label}: asset closure record drift for {digest[:12]}…")
+        for edge in closure["images"]:
+            if not isinstance(edge, dict) or set(edge) != {"source", "sha256", "byte_length", "width", "height"}:
+                raise NodeAuthoringError(f"{label}: asset image edge drift for {digest[:12]}…")
+        blob = scene.parent / "assets" / f"{digest}.{fmt}"
+        if not _is_regular_beneath(blob, example_dir):
+            raise NodeAuthoringError(f"{label}: asset file missing: assets/{digest}.{fmt}")
+        if blob.stat().st_size != a.get("byte_length") or _sha256_file(blob) != digest:
+            raise NodeAuthoringError(f"{label}: asset byte/hash drift: assets/{digest[:12]}….{fmt}")
+        if f"{digest}.{fmt}" not in ident_assets:
+            raise NodeAuthoringError(
+                f"{label}: identity.json does not declare the scene asset {digest[:12]}….{fmt}")
+        lic = example_dir.parents[1] / "licenses" / f"{digest}.LICENSE"
+        if not _is_regular_beneath(lic, example_dir.parents[1]):
+            raise NodeAuthoringError(f"{label}: license missing: licenses/{digest}.LICENSE")
 
 
 def check_receipt_record(subentry_id: str, record: dict, receipt_runner_sha: str,

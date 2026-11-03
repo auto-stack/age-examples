@@ -1,0 +1,14 @@
+// PLAN-015 g10-animation resources: the original G10 animated character
+// GLB re-materialized inside the author tree at the URI-relative layout
+// the public import admits (the GLB declares uri:Textures/colormap.png;
+// the frozen original assets/ dir holds exactly two hash-named files and
+// stays byte-untouched). Read-only copies: character sha 7112f6a0...,
+// 87624 bytes, 8 nodes, static/idle/walk/jump clips, 44 LINEAR channels,
+// no skins; colormap sha 106cf02e..., 512x512 (Kenney CC0, upstream
+// commit 3fa8a04b...). Closure/clip metadata comes from the existing
+// public import.
+// (sha 7112f6a0..., 87624 bytes, 8 nodes, static/idle/walk/jump clips, 44
+// LINEAR channels, no skins; external uri:Textures/colormap.png 512x512).
+// Bytes are a read-only copy (Kenney CC0, upstream commit 3fa8a04b...);
+// closure/clip metadata comes from the existing public import.
+let hero_glb = animated3d.glb("assets/character.glb")

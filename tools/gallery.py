@@ -603,6 +603,49 @@ def validate_example(root: Path, example_dir: Path, ex: dict, catalog: dict, loc
         entries = [r["id"] for r in catalog["subentries"] if r["id"].startswith("g10/")]
         if len(rows) != 1 or rows[0]["slug"] != example_dir.name or entries != (["g10/textures", "g10/animation"] if current else ["g10/textures"]):
             raise GalleryError("g10: catalog declaration drift")
+        if any(sub_variants(s) for s in ex["subentries"]):
+            # PLAN-015: both G10 entries migrated to the delivered
+            # auto-ui/PLAN-034 node3d-presentation chain. The legacy frozen
+            # g10a/b validators pinned the 006-era live binding; the migrated
+            # declaration routes through the node-authoring registry (same
+            # strictness as g11/3d), the historical legacy files stay
+            # byte-preserved in-project, and the receipts justify Ready via
+            # validate_acceptance below.
+            if ex.get("engine", {}).get("lock") != gallery_g10b.LOCK:
+                raise GalleryError("g10: example lock must stay engine-locks/auto-ui-006.json (historical root identity)")
+            if {s["id"] for s in ex["subentries"]} != {"g10/textures", "g10/animation"}:
+                raise GalleryError("g10: exactly the g10/textures + g10/animation subentries must be declared")
+            for sub in ex["subentries"]:
+                if not sub_variants(sub):
+                    raise GalleryError(f"{sub['id']}: the migrated g10 declares both subentries via variants")
+                if not node_authoring.is_registered(sub["id"]):
+                    raise GalleryError(f"{sub['id']}: not a registered node-authoring subentry")
+                spec = node_authoring.entry(sub["id"])
+                if sub["project"] not in spec["projects"]:
+                    raise GalleryError(f"{sub['id']}: project directory drifted")
+                project_dir = example_dir / sub["project"]
+                for hist in (f"{sub['project']}/scene.agscene", f"{sub['project']}/main.at",
+                             f"{sub['project']}/main-alt.at"):
+                    if not is_regular_beneath(example_dir / hist, example_dir):
+                        raise GalleryError(f"{sub['id']}: historical file missing: {hist}")
+                if sub["project"] == "textures":
+                    manifest = load_json(project_dir / "asset-manifest.json", "G10 texture manifest")
+                    raw = {sha256_file(p): p.stat().st_size
+                           for p in sorted((project_dir / "assets").iterdir()) if p.is_file()}
+                    alt = manifest["alt_png"]
+                    raw[sha256_file(project_dir / alt["path"])] = (project_dir / alt["path"]).stat().st_size
+                    raw.update({sha256_file(p): p.stat().st_size
+                                for p in sorted((example_dir / "animation/assets").iterdir()) if p.is_file()})
+                    if len(raw) != 8 or sum(raw.values()) > 32 * 1024 * 1024:
+                        raise GalleryError("g10: textures/animation/alternate raw residency union drifted")
+                choices = node_authoring.validate_variants(example_dir, sub)
+                for cname, choice in sorted(choices.items()):
+                    node_authoring.validate_choice(example_dir, sub, cname, choice)
+            used = validate_license_sources(root, ex)
+            if len(used) != 8:
+                raise GalleryError("g10: the eight SHA-named license records must stay declared")
+            validate_acceptance(root, ex, lock, example_dir)
+            return
         (gallery_g10b if current else gallery_g10a).validate(SimpleNamespace(**globals()), root, example_dir, ex, lock)
         return
     expected_keys = EXAMPLE_KEYS | ({"license_sources"} if ex.get("id") in ("g09", "g10", "g12") else set())
