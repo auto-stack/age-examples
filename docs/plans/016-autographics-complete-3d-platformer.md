@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-016
-status: drafting
+status: executing
 feature_name: AutoGraphics完整三维平台探索收集游戏
 author: [Codex]
 created_at: 2026-11-03
-updated_at: 2026-11-03
+updated_at: 2026-11-04
 plan_revision: 1
-current_step: 0
+current_step: 2
 total_steps: 10
 depends_on: [auto-ui/PLAN-035, ag-examples/PLAN-014]
 supersedes_spec_components: []
@@ -128,8 +128,8 @@ work产证；review同一权威树不同上下文独立final逐AC/diff/SD/遗漏
 
 | T | owner_stage | 依赖 | 写面/结果 | AC | 进度 |
 |---|---|---|---|---|---|
-| T-01 | work | 用户另行启动；AG014已交付；不等035 | 核原八项/关卡/来源/owner/全预算/现有工具与公开操作证据政策，唯一树/scope登记 | AC-01/06 | [ ] |
-| T-02 | work | T-01；不等035，不用tip | 资源/许可/URI/配方逐件锁、Node组织草图与原路线/独立oracle/预算/包合同准备，无伪端口生成物 | AC-01/02/04/06 | [ ] |
+| T-01 | work | 用户另行启动；AG014已交付；不等035 | 核原八项/关卡/来源/owner/全预算/现有工具与公开操作证据政策，唯一树/scope登记 | AC-01/06 | [x] 2026-11-04 原m2矩阵字节核验=锁SHA d47b7c1f…；G3-01..08行与关卡行53逐项=Plan §5.2（spawn(2,1,2)/三平台/危险/三币/终点r.5/speed4/g20/j8/相机[4,12]×[15°,75°]）；来源9件SHA/字节逐件=锁（character 7112f6a0/87624、coin a3fb8f77/22124、flag 0ba84ff4/13276、platform 78c5ed4d/13352、colormap 106cf02e/10108、bank b0b740dc/90060 22504帧、Lilita 4444c236/26828、OFL 31d45880/4391、Kenney LICENSE 1062）；owner=引擎auto-ui(035已交付5903839e)/内容本仓；工具参考platformer-2d（verify/package/checks/锁/acceptance.json仅事实模式）；树`D:/autostack/.wt/ag-016/ag-examples`（codex/plan-016-dev，base 99fcdd8）+scope`D:/autostack/plan-artifacts/plan-016/ag-examples/`登记 |
+| T-02 | work | T-01；不等035，不用tip | 资源/许可/URI/配方逐件锁、Node组织草图与原路线/独立oracle/预算/包合同准备，无伪端口生成物 | AC-01/02/04/06 | [x] 2026-11-04 工作树`games/platformer-3d/src/assets/`9件+manifest.json（逐件origin/sha256/byte_length/license/URI闭包/cue span订正序jump[0,7403)coin[7403,20046)land[20046,22504)）+level.json（原关卡冻结契约）+game.json（锁位=T-03 go后填035实际身份）；草图=plan-artifacts t02-sketch.md：8状态Node组织/模块表、路线可达（隙2<跳距3.2、z=2航道余量）、引擎事实接线决策（危险=隐形标记+sphere bind、goal r0.5为Auto距离判定与1.8火圈事实分列、ended轮询hero.Move先于status门、逐币清柄、恰一character3d相机bundle、events/sfx/HUD上限）、计费图30/31/32、oracle电池与A→B包合同；未写.at/生成物/端口伪物 |
 | T-03 | work | T-02；UI035实际delivery/独立final/Spec/源锁/相关034证据硬门 | 固定工具与实际API，完整新游戏最多两接线先证，go后建立src/level/generated；不足needs_replan/回引擎owner | AC-01..06 | [ ] |
 | T-04 | work | T-03 go | 新游戏verify/checks，原八项/真实音画/最重预算/生命周期及负控全链验收 | AC-01..04 | [ ] |
 | T-05 | work | T-04 | 公开操作/编辑/新链保存关开SaveAs、离线A→B冷链/坏件恢复/20轮/资源owner及共享工具定向验证 | AC-03..06 | [ ] |
@@ -144,6 +144,10 @@ work产证；review同一权威树不同上下文独立final逐AC/diff/SD/遗漏
 2026-11-03 / stage: new / plan_id: ag-examples/PLAN-016 / plan_revision: 1 / outcome: pass（合同可审阅；用户启动后T-01/02独立准备），blocked（T-03完整接线等035实际交付/独立证据/相关上游hold核验） / next: work T-01，完整实施前执行T-03依赖门。0/10。本轮未创建游戏源码/素材/生成物/树/scope/提案canonical Spec，未运行新链/构建/GPU/OS自动化/创建agent；不声称游戏或M2已交付。
 
 2026-11-03本批规划预检（非实施/独立final）：三合同均0..10节、drafting/r1/0-10、10T/9AC/6V-S/1SD，work6/review1/merge3，10任务均未勾；依赖DAG无环，UI039不等035、AG016完整接线等035/相关来源证据、AG017完整迁移等039，各准备阶段独立。两仓独占取号后活动/archived/archive本地号唯一，UI next040（036..038他路线保留）、AG next018；271个所涉管理文档本地链接可解析（历史attachments不作新证据）。原G05九require/三变体及真实场景脚本已逐项承接；原G3八项/原关卡/声bank span/完整预算保留。按实际metadata的声明变体/generated文件和Node作者源交叉计数19/22，剩G04两维/G05三维；仅通用node_authoring注册表计16，另G11/2d与G12双入口属各自旧新作者接线，不漏计。`python tools/gallery.py validate --all`退出0：12逻辑项/22入口、许可一致。UI035最新主checkout收据e6ca119f/权威树65f5ce47为3任务完成、T-04实质进行中，未接管；034/015同实现会话复核限制如实记录，不冒称独立pass。未创建本批树/源码/素材/探针/提案canonical Spec/材料scope，无构建/GPU/OS自动化/agent。以上只证明规划结构与现有目录一致，未来CLI/先证/oracle均未执行。
+
+2026-11-04 / stage: work | plan_id: ag-examples/PLAN-016 | plan_revision: r1 | outcome: executing（T-01/T-02完成2/10；T-03硬门证据已集：035实际交付5903839e落主为master祖先+归档+canonical d7272516a359f56e核验、同会话final按034先例如实记录不称独立、SDK681摘要998fbe3e、034持名保留①适用性=游戏AC走真实Host窗口driver面（035 flow已证GPU/HUD diff+native PCM），离屏像素非游戏AC输入，保留①继续具名pending owner=auto-ui；保留②已由034 T-06闭合） | worktree: D:/autostack/.wt/ag-016/ag-examples | branch: codex/plan-016-dev | base_commit: 99fcdd8 | code_commit: a77c6f3（工作树src/assets/9件+manifest+level+game.json，无.at/生成物/端口伪物） | dependency_revisions: auto-ui master@529cd81（只读核对035交付/归档/canonical/SDK摘要），无detached兄弟树（T-03 go时按锁定checkout建） | task_ids: T-01,T-02 | evidence: 原m2矩阵sha256=d47b7c1f…00cb5字节等；G3-01..08+关卡行53与§5.2逐项符；9资产SHA/字节逐件=锁；工作树src/assets/9件+manifest.json+level.json+game.json；草图plan-artifacts/plan-016/ag-examples/t02-sketch.md（8Node组织/路线可达/引擎事实接线/计费30-31-32/oracle电池/A→B包合同/034保留适用性） | blockers: T-03剩余面=建锁定auto-ui树（detached@5903839e）+SDK681核+构建035固定工具+冻结engine-locks/auto-ui-035.json+完整接线先证（≤2候选） | next_responsible_role: work（T-03）
+
+2026-11-04 / stage: goal | plan_id: PLAN-016 | plan_revision: r1 | round: 1 | from: drafting | to: executing | status: executing | outcome: pass（work阶段：T-01/T-02完成2/10，9资产/关卡/原八项/预算/工具/证据政策核验齐，树+scope登记，无伪端口物；T-03硬门证据集齐待go） | worktree: D:/autostack/.wt/ag-016/ag-examples | commit: a77c6f3（codex/plan-016-dev） | next: work（T-03：锁定树/工具/锁文件+完整接线先证）
 
 ## 10. 待澄清事项
 
