@@ -1396,6 +1396,18 @@ def cmd_launch(root: Path, args: argparse.Namespace) -> int:
             if not target.is_file() or sha256_file(target) != sha:
                 scripts.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(behavior["script_resolved"], target)
+        # PLAN-017: the queries-3d products derive their runtime per variant
+        # from the generated content (PLAN-039 section 4: sweep handlers ->
+        # autographics.behavior/4, otherwise /3). Those embed the SAME frozen
+        # v3/v4 runtimes the legacy profiles ran, whose runner CLI names are
+        # v3/v4 - so the launch api follows the SELECTED variant's scene doc
+        # instead of the single subentry-level declaration. Everything else
+        # keeps the declared api.
+        embedded_api = doc.get("behavior", {}).get("api", "")
+        embedded_cli = {"autographics.behavior/3": "v3",
+                        "autographics.behavior/4": "v4"}.get(embedded_api)
+        if embedded_cli is not None:
+            behavior = {**behavior, "api": embedded_cli}
         # PLAN-006: scene/8 products also declare bank/font assets; the loader
         # resolves them at <scene dir>/assets/<sha256>.<ext>. Stage the frozen
         # closure asset copies under the loader's canonical blob names - a
@@ -1655,6 +1667,15 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
                     entries.append((path, path.relative_to(root).as_posix()))
             if (tests_init / "test_node_queries.py").is_file():
                 entries.append((tests_init / "test_node_queries.py", "tests/test_node_queries.py"))
+        if "engine-locks/auto-ui-039.json" in plan008_locks:
+            # PLAN-017: a package carrying the queries-3d lock also carries
+            # the 3d acceptance oracle (tools/verify_node3d_queries.py rides
+            # the general tools glob), so the extracted package verifies the
+            # migrated g05/3d chain standalone.
+            q3checks = root / "checks" / "node3d_queries"
+            if q3checks.is_dir():
+                for path in iter_files(q3checks):
+                    entries.append((path, path.relative_to(root).as_posix()))
     plan023_locks = sorted({s["variants"]["engine_lock"] for s in ex["subentries"]
                             if s.get("variants") and g12b.is_registered(s["id"])})
     if plan023_locks:

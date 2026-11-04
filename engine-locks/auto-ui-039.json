@@ -43,14 +43,14 @@
  },
  "runner": {
   "binary": "autographics-authoring",
-  "sha256": "bedb482ebf651232cb395b90b74a7226cab92f167019708b0d72907aa5b40847",
+  "sha256": "6e3a0c60654a6266988d1cd21a0a453b5984b0aff437501ad94bfb2c70d9934d",
   "bytes": 91160064,
   "build": "RUST_MIN_STACK=16777216 cargo build --locked --bin autographics-authoring (controlled engine-root export of the 039 delivery, prepare_sdk --from-snapshot + --verify-only PASS 681 files, ag-017 group sibling)",
   "mode": "source-build",
   "record": "Explicit machine rebuild identity per the node-authoring-consumption contract: this pin binds the exact local rebuild actually used for the recorded g05/3d launches and reports. It does NOT impersonate any historical certified binary (the legacy root runner 498ce814 stays missing-on-machine under AG009 D-03 and its lock stays exact and untouched); there is no fallback and a mismatched runner is refused.",
   "consumer_verified": [
    "PLAN-017 T-02: the three migrated g05/3d variants lower from the authored src with the queries-3d profile; A->B cold regeneration from closure+GLB alone is byte-equal; scene doc value fidelity against the legacy scene verified per-object under the recorded bidirectional row mapping",
-   "PLAN-017 T-04/T-05: full oracle battery and package gates ride this runner through the driver Host (see the g05/3d acceptance receipt)"
+   "PLAN-017 T-04/T-05: full oracle battery and package gates ride this runner through the driver Host (see the g05/3d acceptance receipt). Re-pin note: the T-02 record first pinned bedb482e...; the driver-tree test relinks (cargo test builds the bin target) perturbed the file, so the pin was refreshed to this rebuild before the T-04 receipt and the package gates - same source, same command, relink identity only"
   ]
  },
  "identity": {

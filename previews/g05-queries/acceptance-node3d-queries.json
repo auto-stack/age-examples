@@ -1,6 +1,6 @@
 {
  "schema": "ag-examples.acceptance/1",
- "engine_runner_sha256": "bedb482ebf651232cb395b90b74a7226cab92f167019708b0d72907aa5b40847",
+ "engine_runner_sha256": "6e3a0c60654a6266988d1cd21a0a453b5984b0aff437501ad94bfb2c70d9934d",
  "subentries": {
   "g05/3d": {
    "passed": true,
@@ -28,12 +28,12 @@
     {
      "name": "BUDGET-segment-credits",
      "passed": true,
-     "detail": "23 spatial credits at every one of 120 ticks (cast 8 + point 1 + stale point 1 + cast 8 + hit/node/t/point/normal 5, shared 32 pool); VM guards steps 7915 slices 8; tick wall cold 4512us, steady avg 3359us max 4880us (8000us host cap)"
+     "detail": "23 spatial credits at every one of 120 ticks (cast 8 + point 1 + stale point 1 + cast 8 + hit/node/t/point/normal 5, shared 32 pool); VM guards steps 7915 slices 8; tick wall cold 1911us, steady avg 1941us max 2583us (8000us host cap)"
     },
     {
      "name": "BUDGET-host-cap",
      "passed": true,
-     "detail": "steady wall max 4880us < 8000us (cold first tick 4512us), steps 7915 < 100000, slices 8 <= 120"
+     "detail": "steady wall max 2583us < 8000us (cold first tick 1911us), steps 7915 < 100000, slices 8 <= 120"
     },
     {
      "name": "Q01-display-start",
@@ -133,7 +133,7 @@
     {
      "name": "Q09-damaged-reject-restore",
      "passed": true,
-     "detail": "intact run ok true; damaged rejected true (\"behavior source closure identity: \\\\\\\\?\\\\C:\\\\Users\\\\zhaop\\\\AppData\\\\Local\\\\Temp\\\\agx-g05q3-probe\\\\16372-damaged\\\\scripts\\\\d7a6e1d9bff8f429e6f9582fe6e5e32c09ea9086da9409db6b65bc4aec3af235.at\"); restored run ok true; chain advances true (group [1.05, 0.0, 0."
+     "detail": "intact run ok true; damaged rejected true (\"behavior source closure identity: \\\\\\\\?\\\\C:\\\\Users\\\\zhaop\\\\AppData\\\\Local\\\\Temp\\\\agx-g05q3-probe\\\\53476-damaged\\\\scripts\\\\d7a6e1d9bff8f429e6f9582fe6e5e32c09ea9086da9409db6b65bc4aec3af235.at\"); restored run ok true; chain advances true (group [1.05, 0.0, 0."
     },
     {
      "name": "Q04-export-reopen-green",
