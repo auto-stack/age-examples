@@ -43,11 +43,30 @@
   {
    "id": "g05/3d",
    "project": "g05-3d",
-   "scene": "g05-3d/scene.agscene",
+   "scene": "g05-3d/generated/segment/scene.agscene",
    "status": "ready",
    "behavior": {
-    "script": "g05-3d/segment.at",
-    "api": "v3"
+    "script": "g05-3d/generated/segment/world.at",
+    "api": "autographics.behavior/3"
+   },
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-039.json",
+    "acceptance_receipt": "acceptance-node3d-queries.json",
+    "default": "segment",
+    "choices": {
+     "segment": {
+      "scene": "g05-3d/generated/segment/scene.agscene",
+      "behavior": "g05-3d/generated/segment/world.at"
+     },
+     "sweep": {
+      "scene": "g05-3d/generated/sweep/scene.agscene",
+      "behavior": "g05-3d/generated/sweep/world.at"
+     },
+     "segment-changed": {
+      "scene": "g05-3d/generated/segment-changed/scene.agscene",
+      "behavior": "g05-3d/generated/segment-changed/world.at"
+     }
+    }
    }
   }
  ],

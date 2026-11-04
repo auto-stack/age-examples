@@ -1,0 +1,114 @@
+// PLAN-017 g05/3d sweep variant: the original g05-3d/sweep.at (v4,
+// 7fd1d07d...) migrated to the fixed auto-ui/PLAN-039 queries-3d authoring
+// form. Fixed-orientation swept-AABB chain on the actor leaf with the
+// original stop-with-clearance movement rule, preserved verbatim: the
+// displacement is input.x * speed with NO dt multiplier (the original
+// applies a per-tick displacement, not a velocity integral), the parent
+// group receives its own same-value write before the query (original
+// samecallback dirtyworld convention), the actor is moved by the clipped
+// displacement, the sweep origin is re-read after the move for the snapshot
+// gate, and markers/door update only on nonzero displacement. speed and
+// clearance live in the entry model (10.0 / 0.002). Row ids follow the same
+// bidirectional mapping as the segment entry.
+use resources: parts_glb
+
+node SweepLab {
+    model {
+        var speed = 10.0
+        var clearance = 0.002
+    }
+    view-3d {
+        group3d movers {
+            position: (1.0, 0.0, 0.0)
+            visible: true
+            model3d actor {
+                model: resources.parts_glb
+                position: (-3.0, 0.0, 0.0)
+                scale: (0.4, 0.7, 0.5)
+                yaw: 0.2
+                pitch: 0.15
+            }
+        }
+        model3d target {
+            model: resources.parts_glb
+            position: (0.0, 0.0, 0.0)
+            scale: (0.2, 0.8, 0.5)
+            yaw: -0.1
+            pitch: 0.1
+        }
+        cylinder3d door {
+            position: (0.0, 1.0, 2.0)
+            scale: (0.3, 1.0, 0.3)
+            visible: false
+        }
+        model3d far {
+            model: resources.parts_glb
+            position: (6.0, 0.0, 0.0)
+            scale: (0.2, 0.8, 0.5)
+        }
+    }
+    view-2d {
+        shape2d marker {
+            kind: quad
+            position: (-100.0, 50.0)
+            scale: (10.0, 10.0)
+            rgba: (1.0, 1.0, 0.1, 1.0)
+        }
+        shape2d point_marker {
+            kind: quad
+            position: (-150.0, 100.0)
+            scale: (10.0, 10.0)
+            rgba: (0.2, 0.8, 1.0, 1.0)
+        }
+    }
+    on {
+        Life.Start -> {
+        }
+        Life.Tick(dt float) -> {
+            var dx = 0.0
+            if input.space() == 3 {
+                dx = input.x() * .speed
+            }
+            let mx = refs.movers.local(0)
+            let my = refs.movers.local(1)
+            let mz = refs.movers.local(2)
+            refs.movers.place(mx, my, mz)
+            let q = query3d.sweep(refs.actor, true, dx, 0.0, 0.0)
+            let hit = q.hit()
+            let node = q.node()
+            let t = q.t()
+            let ox = q.origin(0)
+            let nx = q.normal(0)
+            let overlap = q.start_overlap()
+            var move = dx
+            if hit == 1 {
+                move = 0
+                if overlap == 0 {
+                    var distance = dx
+                    if distance < 0 {
+                        distance = 0 - distance
+                    }
+                    distance = distance * t - .clearance
+                    if distance > 0 {
+                        move = distance
+                        if dx < 0 {
+                            move = 0 - distance
+                        }
+                    }
+                }
+            }
+            refs.actor.shift(move, 0.0, 0.0)
+            let ox2 = q.origin(0)
+            var snapshot_ok = 1
+            if ox2 != ox {
+                snapshot_ok = 0
+            }
+            if dx != 0 {
+                refs.marker.place(-100.0 + node * 5.0, 50.0 + t * 10.0, 0.0)
+                refs.point_marker.place(-150.0 + ox, 100.0 + nx * 5.0, 0.0)
+                refs.marker.show(snapshot_ok)
+                refs.door.show(hit)
+            }
+        }
+    }
+}

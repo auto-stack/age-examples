@@ -331,6 +331,63 @@ ORACLES_034_ANIMATION = [
     "save_close_reopen_run",
 ]
 
+# PLAN-017: the g05/3d subentry migrates to the delivered auto-ui/PLAN-039
+# queries-3d authoring surface (its own source-build lock, receipt and three
+# declared public variants). Same strictness as the 019/021/022/030/034
+# entries; the legacy g05-3d scene/scripts and the root lock stay
+# byte-preserved as history (AG009 D-03 stays open and is not settled here).
+LOCK_039 = "engine-locks/auto-ui-039.json"
+ENGINE_COMMIT_039 = "8f577a343f61122bf9783c7fd174b2b22202a390"
+DELIVERY_COMMIT_039 = "8f577a343f61122bf9783c7fd174b2b22202a390"
+GENERATOR_SHA256_039 = "e971c24a770d7e4f875487ceb998971c8446e85c1617f813997f697eb6f90aa3"
+RUNNER_SHA256_039 = "bedb482ebf651232cb395b90b74a7226cab92f167019708b0d72907aa5b40847"
+EMBEDDED_API_039_SEGMENT = "autographics.behavior/3"
+EMBEDDED_API_039_SWEEP = "autographics.behavior/4"
+# The original nine G05/3d obligation families Q01..Q09 (plus the Q10
+# real-difference family the 2d wave added) mapped onto the queries-3d
+# chain; every other acceptance row is a named negative control (neg_*).
+Q3D = [
+    "V01-identity-chain",
+    "V01-scene-fidelity",
+    "Q11-mode-routing",
+    "Q01-segment-start-green",
+    "Q01-boundary-t1",
+    "Q01-display-start",
+    "Q01-walk-green",
+    "Q01-vertical-input",
+    "Q01-gpu-display-classes",
+    "Q01-gpu-marker-position",
+    "Q02-render-settle-notick",
+    "Q02-single-step",
+    "Q02-pause-zero-advance",
+    "Q02-fresh-rounds",
+    "Q03-trace-checkpoints",
+    "Q04-export-reopen-green",
+    "Q05-zero-request",
+    "Q05-sweep-step",
+    "Q05-sweep-stop",
+    "Q05-no-penetration",
+    "Q05-away-full-travel",
+    "Q06-overlap-t0",
+    "Q06-overlap-oracle",
+    "Q06-overlap-blocks-travel",
+    "Q06-gpu-sweep-stop",
+    "Q06-gpu-classes",
+    "Q07-changed-green",
+    "Q08-changed-source-differs",
+    "Q08-same-scene",
+    "Q08-gpu-changed-differs",
+    "Q08-gpu-same-pose",
+    "Q09-stale-named-13",
+    "Q09-wrong-kind-named-13",
+    "Q09-33rd-charge-sticky-10",
+    "Q09-damaged-reject-restore",
+    "Q10-changed-behavior-differs",
+    "Q10-gpu-changed-marker-shift",
+    "BUDGET-segment-credits",
+    "BUDGET-host-cap",
+]
+
 
 def license_pin_drift(sid: str, digest: str, lic: Path) -> bool:
     """True when a pinned license record's bytes drifted (PLAN-011 §5.4
@@ -446,6 +503,34 @@ REGISTRY: dict[str, dict] = {
                                 "behavior": "g05-2d/generated/segment-changed/world.at"},
         },
         required_oracles=Q05, projects=["g05-2d"],
+    ),
+    "g05/3d": _e(
+        lock=LOCK_039,
+        engine_commit=ENGINE_COMMIT_039,
+        delivery_commit=DELIVERY_COMMIT_039,
+        generator_sha256=GENERATOR_SHA256_039,
+        runner_sha256=RUNNER_SHA256_039,
+        scene_schema=SCENE_SCHEMA_021,
+        # PLAN-039 section 4: behavior.api derives from the generated
+        # content - any handler carrying query3d.sweep lowers to
+        # autographics.behavior/4, everything else to /3. The three g05/3d
+        # variants derive 3/4/3 exactly like the legacy v3/v4/v3 scripts, so
+        # the registry accepts both content-derived values.
+        embedded_api=[EMBEDDED_API_039_SEGMENT, EMBEDDED_API_039_SWEEP],
+        behavior={"script": "g05-3d/generated/segment/world.at",
+                  "api": "autographics.behavior/3"},
+        default="segment",
+        choices={
+            "segment": {"scene": "g05-3d/generated/segment/scene.agscene",
+                        "behavior": "g05-3d/generated/segment/world.at"},
+            "sweep": {"scene": "g05-3d/generated/sweep/scene.agscene",
+                      "behavior": "g05-3d/generated/sweep/world.at"},
+            "segment-changed": {"scene": "g05-3d/generated/segment-changed/scene.agscene",
+                                "behavior": "g05-3d/generated/segment-changed/world.at"},
+        },
+        required_oracles=Q3D, projects=["g05-3d"],
+        receipt="acceptance-node3d-queries.json",
+        readme="README-node3d-queries.md",
     ),
     "g09/atlas": _e(
         lock=LOCK_022,
@@ -900,8 +985,14 @@ def validate_choice(example_dir: Path, sub: dict, name: str, choice: dict) -> No
                 raise NodeAuthoringError(
                     f"{label}: license content drift: licenses/{digest[:12]}…LICENSE")
         return
-    if not isinstance(behavior, dict) or behavior.get("api") != spec["embedded_api"]:
-        raise NodeAuthoringError(f"{label}: node2d scene must embed {spec['embedded_api']}")
+    # PLAN-039: the queries-3d profile derives behavior.api from the content
+    # (sweep handlers -> behavior/4, otherwise /3), so a registered subentry
+    # may accept a documented set of content-derived values; a string entry
+    # keeps the original exact-match strictness.
+    accepted_apis = spec["embedded_api"] if isinstance(spec["embedded_api"], list) \
+        else [spec["embedded_api"]]
+    if not isinstance(behavior, dict) or behavior.get("api") not in accepted_apis:
+        raise NodeAuthoringError(f"{label}: node2d scene must embed one of {accepted_apis}")
     world = _check_relative(example_dir, choice["behavior"], f"{label} behavior")
     source = behavior.get("source", {})
     embedded_sha = source.get("sha256")
