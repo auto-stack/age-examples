@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-019
-status: drafting
+status: executing
 feature_name: AutoGraphicsM2统一引擎版本与独立发行联验
 author: [Codex]
 created_at: 2026-11-03
-updated_at: 2026-11-03
+updated_at: 2026-11-04
 plan_revision: 1
-current_step: 0
+current_step: 1
 total_steps: 10
 depends_on: [auto-ui/PLAN-040, ag-examples/PLAN-014, ag-examples/PLAN-016, ag-examples/PLAN-017, ag-examples/PLAN-018]
 supersedes_spec_components: []
@@ -131,7 +131,7 @@ work产证；review同树独立上下文final从工件/消费者逐AC与全部�
 
 | T | owner_stage | 依赖 | 写面/结果 | AC | 进度 |
 |---|---|---|---|---|---|
-| T-01 | work | 用户另行启动；可独立准备 | 冻结原M2/全入口变体oracle/游戏合同/来源债/OS政策/owner/实际工具/待交付面，唯一树/scope登记 | AC-01/05 | [ ] |
+| T-01 | work | 用户另行启动；可独立准备 | 冻结原M2/全入口变体oracle/游戏合同/来源债/OS政策/owner/实际工具/待交付面，唯一树/scope登记 | AC-01/05 | [x] ✅2026-11-04 盘点完成：22入口/47声明变体/两游戏合同/20锁文件19异版commit漂移表/依赖5项全archived实核（040=fc82061c含独立final+SD，016锁035、017锁039、018锁040、014锁032）/M2-01..09→实际oracle工具映射/OS层20-34具名pending与D-05批门owner/来源债（M1 tag映射未核、034/035/039同会话final史限、021 launcher缺失、旧runner 498ce814缺失）；`gallery.py validate --all` exit0实测；唯一树`.wt/ag-019/ag-examples`@codex/plan-019-dev（base 032d0a5）+scope`plan-artifacts/plan-019/ag-examples/`（REGISTRY+t01-inventory.md/json+采集脚本）登记。证据：scope t01-inventory.md §1-7 |
 | T-02 | work | T-01；040实际交付/独立final/Spec | 固定一个候选commit/完整来源集合/双图681与准确工具，最多两统一消费/离线模式子集先证，锁准确命令/输出/原里程碑分母 | AC-01/04/05 | [ ] |
 | T-03 | work | T-02 go；016/017/018实际交付/必需独立证据齐 | 两游戏/全Gallery显式升级同一候选锁及准确再生/活回执/固定索引，不改业务/原资源，建立manifest工具 | AC-01/02/06 | [ ] |
 | T-04 | work | T-03 | 同版实际运行/编辑/音画/原预算/生命周期/原oracle与独立反例，一次里程碑并集按政策分层记录 | AC-02/03/05 | [ ] |
@@ -144,6 +144,8 @@ work产证；review同树独立上下文final从工件/消费者逐AC与全部�
 
 ## 9. 复审记录
 
+2026-11-04 / stage: work | plan_id: ag-examples/PLAN-019 | plan_revision: 1 | outcome: pass（T-01盘点完成，1/10） | worktree_path: D:/autostack/.wt/ag-019/ag-examples | branch: codex/plan-019-dev | base_commit: 032d0a5eeac3a84bd4aa31260a72d0bb7b38e034 | code_commit: 无（T-01只读盘点+scope文档，零仓库代码改动） | dependency_revisions: 只读核对 auto-ui@fc82061c(040交付)/a8c04d22(032)/5903839e(035)/8f577a34(039)、auto-lang 835816fa3/8717bd5d3/2f558fc9（均archived收据值，未建依赖树） | task_ids: T-01 | evidence: scope `D:/autostack/plan-artifacts/plan-019/ag-examples/`（REGISTRY.md、t01-inventory.md、机器可读t01-inventory.json、t01_collect_inventory.py）；`python tools/gallery.py validate --all` exit 0（12逻辑项/22入口/许可一致，worktree实测）；漂移实测=20锁文件/19异版引擎commit/20 runner SHA/SDK681全同 | blockers: 无（原T-02/T-03硬门的040/016/017/018已于2026-11-04全部archived，硬门清除——但候选选择仍须T-02逐源核实fc82061c包含面） | next_responsible_role: work（T-02候选冻结）
+
 2026-11-03 / stage: new / plan_id: ag-examples/PLAN-019 / plan_revision: 1 / outcome: pass（合同可审阅；用户启动后T-01可独立盘点），blocked（T-02待040真实交付，T-03完整消费待016/017/018真实交付及必需独立证据） / next: work T-01。0/10。原M2九项/G2九项/G3八项/Gallery12项22入口及全部原变体/oracle/预算保留，未执行同版联验或声称M2-ready；无树/材料scope/源码/锁/资产/生成物/探针/canonical Spec/构建/GPU/OS自动化/agent/发布/标签。
 
 2026-11-03本批规划预检（非实施/独立final）：UI040/AG018/AG019均0..10节、drafting/r1/0-10、10T/9AC/6V-S/1SD，work6/review1/merge3，十任务未勾；依赖DAG无环，040不等016/017，018完整迁移等040，019候选等040、完整同版消费等016/017/018实际交付及必要独立证据。独占取号后两仓活动/archived/archive本地号唯一，UI next041、AG next020。289个所涉本地引用核验286可解析，余3为存量非AG主题036/037导航断链（含共享索引他会话WIP），不属本批、不代写修复；新增/修改AG引用可解析，历史attachments未作为新证据。原verify_g04九require/2d20与3d34及全部原双维对象逐项承接，明确039既有has_behavior:false静态路径与040尚待全链先证的边界，未把它误判为全无混合能力。按metadata/generated/Node活源实算19/22，余g04两维/g05三维；`python tools/gallery.py validate --all`退出0，12逻辑项/22入口/许可一致。本轮AG016/017合同字节和现有源码/消费锁/生成物保持；未创建新树/材料scope/探针/素材/提案canonical Spec，未构建/GPU/OS自动化/创建agent/发布/打tag。规划文档白名单空白检查通过；以上仅规划结构/现有目录验证，不是新作者编辑、统一候选或M2验收go。
@@ -152,7 +154,7 @@ work产证；review同树独立上下文final从工件/消费者逐AC与全部�
 
 | ID | 事项 | owner/关闭动作 |
 |---|---|---|
-| D-01 | 尚无040最终候选及016/017/018完整产品 | T-01盘点、T-02/03各硬核delivery/Spec/工具/独立证据，不读tip预填版本 |
+| D-01 | ~~尚无040最终候选及016/017/018完整产品~~ 2026-11-04已清：040=fc82061c、016/017/018/014全部archived含独立final | ~~T-01盘点~~已盘；T-02逐源核实fc82061c包含面后冻结候选，不读tip预填版本 |
 | D-02 | 历史同会话final/034相关hold/旧runner不可达/M1标签映射与D-05批门 | T-01逐项适用性/owner/关闭oracle，影响必需验收则保持未就绪；不自动改历史或批准豁免 |
 | D-03 | 里程碑真实OS/声学/设备与离线环境 | T-01/02明确原义务/准入/环境，T-04/05据实完成；不自动抢焦点或用静音/注入替实证 |
 | D-04 | 统一消费发现公共功能缺陷或需要改变预算/玩法 | T-02/03/04具名停止相关支路/交责任仓另约，当前合同不授权跨仓实现或改分母 |
