@@ -132,7 +132,12 @@ class IdentityAndSources(unittest.TestCase):
                                  f"{variant}/{row['name']} closure drift")
 
     def test_declared_sources_cover_every_content_file(self):
-        expected = node_authoring.declared_sources(EX, load(EX / "example.json"))
+        # PLAN-017: the per-sub binding (the g05/3d sibling registration
+        # extends the example-wide aggregate; each subentry's receipt binds
+        # its own chain).
+        ex = load(EX / "example.json")
+        sub = next(s for s in ex["subentries"] if s["id"] == "g05/2d")
+        expected = node_authoring.declared_sources(EX, ex, sub)
         actual = set()
         for base in ("src", "generated"):
             for p in (EX / "g05-2d" / base).rglob("*"):
