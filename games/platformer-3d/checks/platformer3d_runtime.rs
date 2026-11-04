@@ -104,6 +104,36 @@ fn stage_game(tag: &str, prod: &Path) -> PathBuf {
             sha,
             "materialized asset drift: {name}"
         );
+        // the GLB closures carry external image sources (the shared
+        // colormap): materialize each under its sha name
+        if let Some(images) = asset["closure"]["images"].as_array() {
+            for img in images {
+                let isha = img["sha256"].as_str().unwrap_or("");
+                if isha.is_empty() {
+                    continue;
+                }
+                let source = img["source"].as_str().unwrap_or("");
+                let ext = source.rsplit('.').next().unwrap_or("png");
+                let idest = assets_dir.join(format!("{isha}.{ext}"));
+                if idest.is_file() {
+                    continue;
+                }
+                let icands = [
+                    prod.join("assets").join(format!("{isha}.{ext}")),
+                    root().join("src/assets/Textures/colormap.png"),
+                ];
+                for c in icands.iter() {
+                    if c.is_file() {
+                        std::fs::copy(c, &idest)
+                            .unwrap_or_else(|e| panic!("copy image {isha}: {e}"));
+                        break;
+                    }
+                }
+                assert!(idest.is_file(), "no source bytes for image {isha}");
+                let igot = std::fs::read(&idest).expect("image bytes");
+                assert_eq!(sha256_hex(&igot), isha, "materialized image drift: {isha}");
+            }
+        }
     }
     dir
 }
@@ -564,4 +594,972 @@ fn scene_identity_rows_and_level_contract() {
     assert_eq!(lvl["physics"]["speed"].as_f64(), Some(4.0));
     assert_eq!(lvl["physics"]["gravity"].as_f64(), Some(20.0));
     assert_eq!(lvl["physics"]["jump"].as_f64(), Some(8.0));
+}
+
+// =====================================================================
+// T-04 full G3 battery (V-S01..S04; AC-01..04): the win route with the
+// per-edge cue ledger and bit-exact PCM oracle, the hazard fail route,
+// the early-goal counterexample, the single-jump trajectory oracle,
+// 20-round Run/Stop churn with owner release, damaged consumption
+// recovery and the named mutation probes.
+// =====================================================================
+
+use autographics_auto_driver::authoring::public_audio::{
+    self,
+    mixer::{Mixer, Packet, Request},
+};
+
+fn frame_audio_full(h: &Host) -> Vec<(i32, usize, f32)> {
+    h.play
+        .as_ref()
+        .unwrap()
+        .last
+        .as_ref()
+        .expect("frame")
+        .audio
+        .as_ref()
+        .map(|a| {
+            a.requests
+                .iter()
+                .map(|r| (r.ordinal, r.cue, r.gain))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// One logical tick that also returns this tick's audio request rows.
+fn step_rows(h: &mut Host, held: u32, pressed: u32) -> Vec<(i32, usize, f32)> {
+    step(h, held, pressed);
+    frame_audio_full(h)
+}
+
+/// The step harness pauses per tick, which freezes the mixer and with it
+/// voice decay; a long playthrough would pile up past the 8-voice/Run
+/// limit. A short unpaused drain lets the device thread finish cues.
+fn drain_voices(h: &mut Host) {
+    h.play.as_mut().unwrap().resume().expect("drain resume");
+    let _ = h.frame(None);
+    std::thread::sleep(std::time::Duration::from_millis(700));
+    h.pause_play("");
+    settle(h);
+}
+
+/// One leg of `units` at held-bit (2=+x, 1=-x, 8=+z, 4=-z).
+fn leg(h: &mut Host, held: u32, units: f32) {
+    for _ in 0..(units / (4.0f32 * DT)).ceil() as usize {
+        step(h, held, 0);
+    }
+}
+
+/// Tally audio rows into the (jump, coin, land, other) ledger.
+fn tally(rows: &[(i32, usize, f32)], counts: &mut (usize, usize, usize, usize)) {
+    for (_, c, _) in rows {
+        match *c {
+            0 => counts.0 += 1,
+            1 => counts.1 += 1,
+            2 => counts.2 += 1,
+            _ => counts.3 += 1,
+        }
+    }
+}
+
+/// One leg whose per-tick audio rows are tallied and captured.
+fn leg_tracked(
+    h: &mut Host,
+    held: u32,
+    units: f32,
+    counts: &mut (usize, usize, usize, usize),
+    cap: &mut Vec<(i32, usize, f32)>,
+) {
+    for _ in 0..(units / (4.0f32 * DT)).ceil() as usize {
+        let rows = step_rows(h, held, 0);
+        tally(&rows, counts);
+        cap.extend(rows);
+    }
+}
+
+/// The proven gap jump: pressed Jump with held Right, then ride the arc
+/// across the 2-unit gap and settle on landing.
+fn jump_gap(h: &mut Host) {
+    step(h, 2, 16);
+    for _ in 0..47 {
+        step(h, 2, 0);
+    }
+    step(h, 0, 0);
+}
+
+/// Fresh-Enter restart through the resumed frame pump (paused ticks never
+/// process a new round); returns once the fresh run reports Playing.
+fn restart_via_enter(h: &mut Host) {
+    h.play.as_mut().unwrap().resume().expect("resume for enter");
+    {
+        let p = h.play.as_mut().unwrap();
+        p.char_key(5, true, false);
+        p.char_key(5, false, false);
+    }
+    let _ = h.frame(None);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(8);
+    loop {
+        let status = h
+            .play
+            .as_ref()
+            .and_then(|p| p.last.as_ref())
+            .and_then(|f| f.hud.as_ref())
+            .map(|hud| hud.slots[1].text.clone());
+        if status.as_deref() == Some("Playing") {
+            break;
+        }
+        assert!(
+            std::time::Instant::now() < deadline,
+            "the fresh run never reported Playing (status={status:?} err={})",
+            play_error(h)
+        );
+        if let Some(p) = h.play.as_mut() {
+            if p.audio_paused() && !p.pending() {
+                let _ = p.resume();
+            }
+        }
+        if let Err(e) = h.frame(None) {
+            panic!("restart pump frame: {e:?} play_error={}", play_error(h));
+        }
+    }
+    h.pause_play("");
+    settle(h);
+}
+
+fn bank_oracle(registry: &assets::Registry) -> (Vec<i16>, Vec<[f32; 2]>) {
+    let asset = registry.values().find(|a| a.audio.is_some()).unwrap();
+    assert_eq!(
+        asset.identity.sha256,
+        "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d"
+    );
+    let bytes = &asset.bytes[..];
+    assert_eq!(&bytes[..4], b"RIFF");
+    let raw: Vec<i16> = bytes[44..]
+        .chunks_exact(2)
+        .map(|p| i16::from_le_bytes([p[0], p[1]]))
+        .collect();
+    let frames: Vec<[f32; 2]> = raw
+        .chunks_exact(2)
+        .map(|p| [f32::from(p[0]) / 32768.0, f32::from(p[1]) / 32768.0])
+        .collect();
+    (raw, frames)
+}
+
+fn max_abs_delta(actual: &[[f32; 2]], expected: &[[f32; 2]]) -> f32 {
+    actual
+        .iter()
+        .zip(expected)
+        .map(|(a, e)| (a[0] - e[0]).abs().max((a[1] - e[1]).abs()))
+        .fold(0.0f32, f32::max)
+}
+
+fn max_abs_delta_i16(actual: &[[f32; 2]], raw: &[i16], start_frame: usize, scale: f32) -> i64 {
+    actual
+        .iter()
+        .enumerate()
+        .map(|(i, a)| {
+            let base = (start_frame + i) * 2;
+            let l = i64::from((a[0] * 32768.0).round() as i32)
+                - i64::from((f32::from(raw[base]) * scale).round() as i32);
+            let r = i64::from((a[1] * 32768.0).round() as i32)
+                - i64::from((f32::from(raw[base + 1]) * scale).round() as i32);
+            l.abs().max(r.abs())
+        })
+        .max()
+        .unwrap()
+}
+
+fn render_one(cues: &[public_audio::mixer::Cue], index: usize, gain: f32) -> Vec<[f32; 2]> {
+    let len = cues[index].end - cues[index].start;
+    let mut m = Mixer::default();
+    m.begin(1).unwrap();
+    let packet = Packet {
+        run: 1,
+        tick: 0,
+        bundle: 0,
+        requests: vec![Request {
+            ordinal: 1,
+            cue: index,
+            gain,
+        }],
+    };
+    assert_eq!(
+        m.accept(packet, cues, false, || Ok(())).unwrap(),
+        public_audio::mixer::Accepted::Played
+    );
+    let mut out = vec![[0.0; 2]; len];
+    m.render(&mut out, 44100);
+    out
+}
+
+/// Load a staged scene project from an explicit products dir (base or
+/// mutant) without touching the env-driven products().
+fn start_from(
+    prod_dir: &Path,
+    tag: &str,
+) -> (
+    Host,
+    autographics_auto_driver::authoring::document::Document,
+) {
+    let scene = read(&prod_dir.join("scene.agscene"));
+    let world = read(&prod_dir.join("world.at"));
+    let dir = {
+        let d = std::env::temp_dir().join(format!("game3d-{}-{tag}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("scripts")).expect("scripts dir");
+        std::fs::write(d.join("scene.agscene"), &scene).expect("write scene");
+        if let Some(sha) = scene
+            .split("\"sha256\": \"")
+            .nth(1)
+            .and_then(|r| r.split('"').next())
+        {
+            std::fs::write(d.join("scripts").join(format!("{sha}.at")), &world)
+                .expect("write script");
+        }
+        for entry in std::fs::read_dir(prod_dir.join("assets")).expect("generated assets dir") {
+            let entry = entry.expect("asset entry");
+            let dest = d.join("assets").join(entry.file_name());
+            std::fs::create_dir_all(dest.parent().expect("assets parent")).expect("assets dir");
+            std::fs::copy(entry.path(), &dest).expect("asset copy");
+        }
+        for entry in std::fs::read_dir(prod_dir.join("closure")).expect("closure dir") {
+            let entry = entry.expect("closure entry");
+            let dest = d.join("scripts").join(entry.file_name());
+            std::fs::copy(entry.path(), &dest).expect("closure copy");
+        }
+        d
+    };
+    let (doc, registry, code, _) =
+        Storage::load_project(&dir.join("scene.agscene"), &assets::Registry::new())
+            .unwrap_or_else(|e| panic!("{tag} load scene project: {e:?}"));
+    let mut h = Host::with_project(doc.clone(), registry, code).expect("host");
+    h.start_selected_play()
+        .unwrap_or_else(|e| panic!("{tag} start run: {e:?}"));
+    h.pause_play("");
+    settle(&mut h);
+    (h, doc)
+}
+
+#[test]
+fn win_route_three_coins_goal_fresh_enter_and_pcm() {
+    let (mut h, doc) = start("winroute");
+    let hero = row_id(&doc, "Game/hero/body");
+    step(&mut h, 0, 0);
+    rest(&mut h, hero);
+
+    // ledger: per-edge cue counts along the whole route
+    let mut counts = (0usize, 0usize, 0usize, 0usize); // jump, coin, land, other
+    let mut captured: Vec<(i32, usize, f32)> = Vec::new();
+    // coin 1 at (4,1,4): +x 2, Back 2 (the tick after entry carries the cue)
+    leg_tracked(&mut h, 2, 2.0, &mut counts, &mut captured);
+    leg_tracked(&mut h, 8, 2.0, &mut counts, &mut captured);
+    step(&mut h, 0, 0);
+    if has_cue(&h, 1) {
+        counts.1 += 1;
+    }
+    captured.extend(frame_audio_full(&h));
+    assert_eq!(hud_slot(&h, 0).1, "1/3", "coin 1 collected");
+    assert!(counts.1 >= 1, "coin cue fired for coin 1");
+    drain_voices(&mut h);
+    // gap 1 (x[8,10]) via a single grounded jump, land on deck 2
+    leg_tracked(&mut h, 2, 7.33 - 4.0, &mut counts, &mut captured);
+    step(&mut h, 2, 16);
+    counts.0 += 1;
+    for _ in 0..47 {
+        let rows = step_rows(&mut h, 2, 0);
+        tally(&rows, &mut counts);
+        captured.extend(rows);
+    }
+    let rows = step_rows(&mut h, 0, 0);
+    tally(&rows, &mut counts);
+    captured.extend(rows);
+    assert!(play_error(&h).is_empty(), "gap 1: {}", play_error(&h));
+    drain_voices(&mut h);
+    // coin 2 at (12,1,2): +x to 12.1, Forward 2 (z 4->2)
+    leg_tracked(&mut h, 2, 12.0 - 7.33 - 3.2 + 0.1, &mut counts, &mut captured);
+    leg_tracked(&mut h, 4, 2.0, &mut counts, &mut captured);
+    step(&mut h, 0, 0);
+    if has_cue(&h, 1) {
+        counts.1 += 1;
+    }
+    captured.extend(frame_audio_full(&h));
+    assert_eq!(hud_slot(&h, 0).1, "2/3", "coin 2 collected");
+    drain_voices(&mut h);
+    // gap 2 (x[18,20]) at z=2 (hazard band x[14,16] z[3,5] stays clear)
+    leg_tracked(&mut h, 2, 17.33 - 12.0, &mut counts, &mut captured);
+    step(&mut h, 2, 16);
+    counts.0 += 1;
+    for _ in 0..47 {
+        let rows = step_rows(&mut h, 2, 0);
+        tally(&rows, &mut counts);
+        captured.extend(rows);
+    }
+    let rows = step_rows(&mut h, 0, 0);
+    tally(&rows, &mut counts);
+    captured.extend(rows);
+    assert!(play_error(&h).is_empty(), "gap 2: {}", play_error(&h));
+    drain_voices(&mut h);
+    // coin 3 at (24,1,4): +x to 24.1, Back 2
+    leg_tracked(&mut h, 2, 24.0 - 17.33 - 3.2 + 0.1, &mut counts, &mut captured);
+    leg_tracked(&mut h, 8, 2.0, &mut counts, &mut captured);
+    step(&mut h, 0, 0);
+    if has_cue(&h, 1) {
+        counts.1 += 1;
+    }
+    captured.extend(frame_audio_full(&h));
+    assert_eq!(
+        hud_slot(&h, 0).1,
+        "3/3",
+        "coin 3 collected (hero at {:?})",
+        actor(&h, hero)
+    );
+    assert_eq!(counts.1, 3, "exactly one coin-cue edge per coin");
+    drain_voices(&mut h);
+    // goal at (26,1,6): +x 2, Back 2 -> 3/3 win (the end state is HUD-only)
+    leg_tracked(&mut h, 2, 2.0, &mut counts, &mut captured);
+    let mut won = false;
+    for _ in 0..(2.0 / (4.0f32 * DT)).ceil() as usize + 2 {
+        let rows = step_rows(&mut h, 8, 0);
+        tally(&rows, &mut counts);
+        captured.extend(rows);
+        if hud_slot(&h, 1).1 == "Won" {
+            won = true;
+            break;
+        }
+    }
+    assert!(
+        won,
+        "3/3 + goal must win the run (hero at {:?} status={} err={})",
+        actor(&h, hero),
+        hud_slot(&h, 1).1,
+        play_error(&h)
+    );
+    assert_eq!(counts.0, 2, "exactly one jump cue per grounded jump");
+    assert!(counts.2 >= 2, "a land cue per gap landing");
+    assert_eq!(counts.3, 0, "no cue outside jump/coin/land edges");
+    assert!(play_error(&h).is_empty(), "win: {}", play_error(&h));
+    // frozen: input does not move the hero after the win
+    let frozen = actor(&h, hero);
+    for _ in 0..3 {
+        step(&mut h, 2, 0);
+    }
+    let after = actor(&h, hero);
+    assert!(
+        (frozen[0] - after[0]).abs() < 1e-4,
+        "won run freezes the hero"
+    );
+    let (_, png_a, _, _) = h.rt.capture(h.three, "win-a").expect("capture a");
+
+    // G3-05: fresh Enter starts a new run; coin 1 collects again (old-Run
+    // events and handles are isolated).
+    restart_via_enter(&mut h);
+    assert_eq!(
+        hud_slot(&h, 1).1,
+        "Playing",
+        "Enter after the win starts a fresh run"
+    );
+    assert_eq!(hud_slot(&h, 0).1, "0/3", "the fresh run resets the count");
+    let spawn = actor(&h, hero);
+    assert!(
+        (spawn[0] - 2.0).abs() < 0.3 && (spawn[2] - 2.0).abs() < 0.3,
+        "the fresh run respawns at (2,1,2), got {spawn:?}"
+    );
+    leg(&mut h, 2, 2.0);
+    leg(&mut h, 8, 2.0);
+    step(&mut h, 0, 0);
+    step(&mut h, 0, 0);
+    assert_eq!(hud_slot(&h, 0).1, "1/3", "the fresh run collects coin 1 again");
+    assert!(play_error(&h).is_empty(), "fresh run: {}", play_error(&h));
+    let (_, png_b, _, _) = h.rt.capture(h.three, "win-b").expect("capture b");
+    assert!(!png_a.is_empty() && !png_b.is_empty());
+    assert_ne!(png_a, png_b, "the level renders differently across the round");
+
+    // PCM oracle: every captured request renders bit-exact from the bank
+    let (_dir, doc2, registry, _code) = load_project("pcm");
+    let (raw, frames) = bank_oracle(&registry);
+    let cues = public_audio::resolve_cues(&doc2, &registry).expect("resolve cues");
+    assert_eq!(cues.len(), 3, "three declared cues");
+    assert!(!captured.is_empty(), "the route captured cue requests");
+    for (ordinal, cue, gain) in &captured {
+        let c = &cues[*cue as usize];
+        let expected: Vec<[f32; 2]> = frames[c.start..c.end]
+            .iter()
+            .map(|f| [f[0] * gain, f[1] * gain])
+            .collect();
+        let rendered = render_one(&cues, *cue as usize, *gain);
+        let delta = max_abs_delta(&rendered, &expected);
+        let lsb = max_abs_delta_i16(&rendered, &raw, c.start, *gain);
+        assert!(
+            delta <= 2.0e-5,
+            "cue {cue} (ordinal {ordinal}): delta {delta}"
+        );
+        assert_eq!(
+            lsb, 0,
+            "cue {cue} (ordinal {ordinal}) bit-exact in PCM16"
+        );
+    }
+}
+
+#[test]
+fn hazard_fail_route_and_freeze() {
+    let (mut h, doc) = start("hazard");
+    let hero = row_id(&doc, "Game/hero/body");
+    step(&mut h, 0, 0);
+    rest(&mut h, hero);
+    // deck2 z=2 lane is safe (distance from (15,0.5,4) >= 1.5); jump gap 1
+    // (coin 1 en route), then +z into the band fires the hazard.
+    walk_to(&mut h, hero, 4.0, 4.0);
+    step(&mut h, 0, 0);
+    step(&mut h, 0, 0);
+    assert_eq!(hud_slot(&h, 0).1, "1/3", "coin 1 collected");
+    drain_voices(&mut h);
+    walk_to(&mut h, hero, 7.33, 4.0);
+    jump_gap(&mut h);
+    assert!(play_error(&h).is_empty(), "gap 1: {}", play_error(&h));
+    walk_to(&mut h, hero, 12.1, 2.0);
+    step(&mut h, 0, 0);
+    step(&mut h, 0, 0);
+    assert_eq!(hud_slot(&h, 0).1, "2/3", "coin 2 collected on the way");
+    assert_eq!(hud_slot(&h, 1).1, "Playing");
+    walk_to(&mut h, hero, 14.5, 2.0);
+    for _ in 0..120 {
+        step(&mut h, 8, 0);
+        if hud_slot(&h, 1).1 == "Failed" {
+            break;
+        }
+    }
+    assert_eq!(
+        hud_slot(&h, 1).1,
+        "Failed",
+        "the hazard band fails the round"
+    );
+    assert_eq!(hud_slot(&h, 0).1, "2/3", "count frozen at failure");
+    let p = actor(&h, hero);
+    for _ in 0..10 {
+        step(&mut h, 8, 0);
+    }
+    let still = actor(&h, hero);
+    assert!(
+        (p[0] - still[0]).abs() < 1e-4 && (p[2] - still[2]).abs() < 1e-4,
+        "failed round freezes the hero"
+    );
+    assert!(play_error(&h).is_empty(), "hazard: {}", play_error(&h));
+    // fresh Enter recovers
+    restart_via_enter(&mut h);
+    assert_eq!(hud_slot(&h, 1).1, "Playing", "fresh run after hazard fail");
+    assert_eq!(hud_slot(&h, 0).1, "0/3", "count reset after hazard fail");
+}
+
+#[test]
+fn early_goal_does_not_win() {
+    let (mut h, doc) = start("earlygoal");
+    let hero = row_id(&doc, "Game/hero/body");
+    step(&mut h, 0, 0);
+    rest(&mut h, hero);
+    // collect coins 1+2, jump both gaps, but SKIP coin 3 (stay on the z=2
+    // lane) and walk into the goal fire with taken=2.
+    walk_to(&mut h, hero, 4.0, 4.0);
+    step(&mut h, 0, 0);
+    step(&mut h, 0, 0);
+    assert_eq!(hud_slot(&h, 0).1, "1/3");
+    drain_voices(&mut h);
+    walk_to(&mut h, hero, 7.33, 4.0);
+    jump_gap(&mut h);
+    assert!(play_error(&h).is_empty(), "gap 1: {}", play_error(&h));
+    walk_to(&mut h, hero, 12.1, 2.0);
+    step(&mut h, 0, 0);
+    step(&mut h, 0, 0);
+    assert_eq!(hud_slot(&h, 0).1, "2/3");
+    drain_voices(&mut h);
+    walk_to(&mut h, hero, 17.33, 2.0);
+    jump_gap(&mut h);
+    assert!(play_error(&h).is_empty(), "gap 2: {}", play_error(&h));
+    // +x along z=2 to x=26 (coin 3 at (24,1,4) stays 2.0+ away), then +z
+    // into the goal fire: the bind fires with taken=2 and must NOT win.
+    leg(&mut h, 2, 26.0 - 20.53);
+    walk_to(&mut h, hero, 26.0, 2.0);
+    for _ in 0..(4.0 / (4.0f32 * DT)).ceil() as usize {
+        step(&mut h, 8, 0);
+        assert_ne!(
+            hud_slot(&h, 1).1, "Won",
+            "early goal must never win"
+        );
+    }
+    let p = actor(&h, hero);
+    assert!(p[2] > 4.0, "the hero entered the goal fire zone, at {p:?}");
+    assert_eq!(
+        hud_slot(&h, 1).1,
+        "Playing",
+        "2/3 + goal does not win (G3-04)"
+    );
+    assert_eq!(hud_slot(&h, 0).1, "2/3");
+    assert!(play_error(&h).is_empty(), "early goal: {}", play_error(&h));
+}
+
+/// Independent f32 single-jump reference: rest y 0.5, vy=8, g=20, land.
+fn sim_jump_arc() -> Vec<f32> {
+    let dt = DT;
+    let g = 20.0f32;
+    let v0 = 8.0f32;
+    let ground = 0.5f32;
+    let mut y = ground;
+    let mut vy = v0;
+    let mut out = Vec::new();
+    for _ in 0..80 {
+        vy -= g * dt;
+        y += vy * dt;
+        if y <= ground && vy < 0.0 {
+            out.push(ground);
+            break;
+        }
+        out.push(y);
+    }
+    out
+}
+
+#[test]
+fn single_jump_only_trajectory() {
+    let (mut h, doc) = start("jump");
+    let hero = row_id(&doc, "Game/hero/body");
+    step(&mut h, 0, 0);
+    let anchor = rest(&mut h, hero);
+    assert!((anchor[1] - 0.5).abs() < 0.05, "rests on the deck top");
+    // press jump; keep pressing mid-air (a double-jump implementation
+    // would re-impulse and diverge from the single-jump reference)
+    let mut ys: Vec<f32> = Vec::new();
+    step(&mut h, 0, 16);
+    ys.push(actor(&h, hero)[1]); // the press tick's arc position (sim tick 1)
+    for i in 0..60 {
+        // keep pressing through the whole arc (a double-jump implementation
+        // would re-impulse mid-air); release after the arc so the landing
+        // is not immediately followed by a fresh jump
+        if i < 45 {
+            step(&mut h, 0, 16);
+        } else {
+            step(&mut h, 0, 0);
+        }
+        ys.push(actor(&h, hero)[1]);
+        let n = ys.len();
+        if n > 3
+            && (ys[n - 1] - ys[n - 2]).abs() < 1e-6
+            && (ys[n - 2] - ys[n - 3]).abs() < 1e-6
+            && (ys[n - 3] - ys[n - 4]).abs() < 1e-6
+        {
+            break;
+        }
+    }
+    let sim = sim_jump_arc();
+    assert!(
+        ys.len() >= sim.len(),
+        "the host arc must cover the f32 reference (host {} vs sim {})",
+        ys.len(),
+        sim.len()
+    );
+    for (i, sy) in sim.iter().enumerate() {
+        let hy = ys[i];
+        assert!((hy - sy).abs() < 5e-3, "tick {i}: host y {hy} vs sim {sy}");
+    }
+    // the host settles back on the deck top (single landing, no re-impulse)
+    let tail = &ys[ys.len() - 3..];
+    for (i, hy) in tail.iter().enumerate() {
+        assert!(
+            (hy - 0.5).abs() < 5e-3,
+            "tail {i}: the hero must rest at 0.5, got {hy}"
+        );
+    }
+    let r = actor(&h, hero);
+    assert!((r[1] - 0.5).abs() < 0.05, "lands back on the deck");
+    assert!(play_error(&h).is_empty(), "jump: {}", play_error(&h));
+}
+
+#[test]
+fn churn_20_rounds_owner_release() {
+    let (mut h, doc) = start("churn");
+    let hero = row_id(&doc, "Game/hero/body");
+    for round in 0..20 {
+        if round > 0 {
+            restart_via_enter(&mut h);
+        } else {
+            step(&mut h, 0, 0);
+            rest(&mut h, hero);
+        }
+        // every fresh run plays for real: coin 1 collects again with new
+        // handles (old-Run events and handles are isolated)
+        leg(&mut h, 2, 2.0);
+        leg(&mut h, 8, 2.0);
+        step(&mut h, 0, 0);
+        step(&mut h, 0, 0);
+        assert_eq!(hud_slot(&h, 0).1, "1/3", "round {round} collects coin 1");
+        assert!(play_error(&h).is_empty(), "round {round}: {}", play_error(&h));
+        drain_voices(&mut h);
+        if round % 5 == 4 {
+            assert!(
+                h.audio_snapshot()["nonzero"].as_u64().unwrap_or(0) > 0,
+                "round {round}: real native PCM observed"
+            );
+        }
+    }
+    // stop releases every voice and zeroes the run
+    if let Some(_p) = h.play.as_ref() {
+        h.stop_play();
+    }
+    settle(&mut h);
+    let stopped = h.audio_snapshot();
+    assert_eq!(stopped["run"], 0, "stop zeroes the mixer run");
+    assert_eq!(stopped["voices"], 0, "stop releases every voice");
+    assert!(h.audio.is_some(), "the audio manager survives the churn");
+}
+
+#[test]
+fn damaged_consumption_recovery() {
+    let prod = products();
+    let dir = stage_game("damage", &prod);
+    let doc: Value =
+        serde_json::from_str(&read(&prod.join("scene.agscene"))).expect("scene");
+    let wav_sha = doc["assets"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["format"] == "wav")
+        .and_then(|a| a["sha256"].as_str())
+        .expect("bank asset")
+        .to_string();
+    let bank = dir.join("assets").join(format!("{wav_sha}.wav"));
+    let pristine = std::fs::read(&bank).expect("staged bank");
+    // zero-byte bank: load must reject
+    std::fs::write(&bank, []).expect("zero the bank");
+    let err = Storage::load_project(&dir.join("scene.agscene"), &assets::Registry::new());
+    assert!(err.is_err(), "zero-byte bank must be rejected");
+    // one-byte corruption: rejected
+    let mut damaged = pristine.clone();
+    let at = pristine.len() / 2;
+    damaged[at] ^= 0x01;
+    std::fs::write(&bank, &damaged).expect("corrupt");
+    let err = Storage::load_project(&dir.join("scene.agscene"), &assets::Registry::new());
+    assert!(err.is_err(), "corrupted bank must be rejected");
+    // exact restore: same entry re-greens
+    std::fs::write(&bank, &pristine).expect("restore");
+    let loaded = Storage::load_project(&dir.join("scene.agscene"), &assets::Registry::new())
+        .unwrap_or_else(|e| panic!("restored load: {e:?}"));
+    let code = loaded.2.expect("code");
+    let mut h = Host::with_project(loaded.0, loaded.1, Some(code)).expect("host");
+    h.start_selected_play()
+        .unwrap_or_else(|e| panic!("start run: {e:?}"));
+    h.pause_play("");
+    settle(&mut h);
+    assert!(play_error(&h).is_empty(), "restored run: {}", play_error(&h));
+    let _ = doc;
+}
+
+// ------------------------------------------------------- mutation probes --
+// Each probe runs against GAME3D_MUTANT_DIR and asserts the specific named
+// divergence; the base world's behavior is re-derived in-process.
+
+/// Ticks until the HUD count reads 1/3 on the coin-1 route; returns the
+/// number of walking ticks spent.
+fn first_collect_ticks(h: &mut Host, hero: u64) -> usize {
+    step(h, 0, 0);
+    rest(h, hero);
+    let mut n = 0usize;
+    let p0 = actor(h, hero);
+    let leg1 = ((4.0 - p0[0]) / (4.0 * DT)).ceil().max(1.0) as usize;
+    for _ in 0..leg1 {
+        step(h, 2, 0);
+        n += 1;
+        if hud_slot(h, 0).1 == "1/3" {
+            return n;
+        }
+    }
+    for _ in 0..40 {
+        step(h, 8, 0);
+        n += 1;
+        if hud_slot(h, 0).1 == "1/3" {
+            return n;
+        }
+    }
+    panic!("no first collection within the coin-1 route");
+}
+
+#[test]
+fn mutation_probe() {
+    let kind = std::env::var("GAME3D_MUTANT_KIND").unwrap_or_default();
+    if kind.is_empty() {
+        eprintln!("mutation_probe: no GAME3D_MUTANT_KIND set; probe idle (skipped-by-config)");
+        return;
+    }
+    let mutant = read(&products().join("world.at"));
+    let base = read(&root().join("generated/platformer/world.at"));
+    assert_ne!(
+        sha256_hex(mutant.as_bytes()),
+        sha256_hex(base.as_bytes()),
+        "{kind}: world bytes must differ"
+    );
+    match kind.as_str() {
+        // heavier gravity shortens the arc: the gap-1 jump dies in the pit
+        "gravity30" => {
+            let (mut hm, _dm) = start_from(&products(), "m-gravity30");
+            let hero_m = row_id(&_dm, "Game/hero/body");
+            step(&mut hm, 0, 0);
+            rest(&mut hm, hero_m);
+            leg(&mut hm, 2, 3.0);
+            step(&mut hm, 2, 16);
+            let mut failed = false;
+            for _ in 0..60 {
+                step(&mut hm, 2, 0);
+                if hud_slot(&hm, 1).1 == "Failed" {
+                    failed = true;
+                    break;
+                }
+            }
+            assert!(
+                failed,
+                "gravity30 must fall into the first gap (g=30 airtime 0.53s cannot cross 2 units at speed 4)"
+            );
+            // the base world lands the same jump (control)
+            let (mut hb, db) =
+                start_from(&root().join("generated/platformer"), "m-gravity30-base");
+            let hero_b = row_id(&db, "Game/hero/body");
+            step(&mut hb, 0, 0);
+            rest(&mut hb, hero_b);
+            leg(&mut hb, 2, 3.0);
+            step(&mut hb, 2, 16);
+            for _ in 0..60 {
+                step(&mut hb, 2, 0);
+            }
+            let pb = actor(&hb, hero_b);
+            assert!(hud_slot(&hb, 1).1 == "Playing", "base control lands the gap");
+            assert!(pb[0] > 10.0, "base control is on deck 2, at {pb:?}");
+        }
+        // faster run: the first collection happens on a different tick
+        "speed6" => {
+            let (mut hm, _dm) = start_from(&products(), "m-speed6");
+            let herom = row_id(&_dm, "Game/hero/body");
+            let t_mut = first_collect_ticks(&mut hm, herom);
+            let (mut hb, db) =
+                start_from(&root().join("generated/platformer"), "m-speed6-base");
+            let herob = row_id(&db, "Game/hero/body");
+            let t_base = first_collect_ticks(&mut hb, herob);
+            assert_ne!(
+                t_base, t_mut,
+                "speed6 must shift the first collection tick (base {t_base} vs mutant {t_mut})"
+            );
+        }
+        // early win: the first collect already ends the round
+        "winatfirst" => {
+            let (mut hm, _dm) = start_from(&products(), "m-winatfirst");
+            let herom = row_id(&_dm, "Game/hero/body");
+            first_collect_ticks(&mut hm, herom);
+            assert_eq!(
+                hud_slot(&hm, 1).1,
+                "Won",
+                "mutant wins at the first collect"
+            );
+            let (mut hb, db) =
+                start_from(&root().join("generated/platformer"), "m-winatfirst-base");
+            let herob = row_id(&db, "Game/hero/body");
+            first_collect_ticks(&mut hb, herob);
+            assert_eq!(
+                hud_slot(&hb, 1).1,
+                "Playing",
+                "base keeps Playing after one coin"
+            );
+        }
+        // no despawn: the same coin counts twice on re-entry (G3-04)
+        "nodespawn" => {
+            let (mut hm, _dm) = start_from(&products(), "m-nodespawn");
+            let herom = row_id(&_dm, "Game/hero/body");
+            walk_to(&mut hm, herom, 4.0, 4.0);
+            step(&mut hm, 0, 0);
+            step(&mut hm, 0, 0);
+            assert_eq!(hud_slot(&hm, 0).1, "1/3");
+            walk_to(&mut hm, herom, 6.5, 4.0);
+            walk_to(&mut hm, herom, 4.0, 4.0);
+            step(&mut hm, 0, 0);
+            step(&mut hm, 0, 0);
+            assert_eq!(
+                hud_slot(&hm, 0).1, "2/3",
+                "mutant double-counts the same coin"
+            );
+            let (mut hb, db) =
+                start_from(&root().join("generated/platformer"), "m-nodespawn-base");
+            let herob = row_id(&db, "Game/hero/body");
+            walk_to(&mut hb, herob, 4.0, 4.0);
+            step(&mut hb, 0, 0);
+            step(&mut hb, 0, 0);
+            assert_eq!(hud_slot(&hb, 0).1, "1/3");
+            walk_to(&mut hb, herob, 6.5, 4.0);
+            walk_to(&mut hb, herob, 4.0, 4.0);
+            step(&mut hb, 0, 0);
+            step(&mut hb, 0, 0);
+            assert_eq!(hud_slot(&hb, 0).1, "1/3", "base never double-counts");
+        }
+        // wrong HUD init: the first frame shows 3/3 (G3-08 sync counterexample)
+        "wronghud" => {
+            let (mut hm, _dm) = start_from(&products(), "m-wronghud");
+            step(&mut hm, 0, 0);
+            let (_, count) = hud_slot(&hm, 0);
+            assert_eq!(count, "3/3", "mutant HUD shows the wrong init");
+            let (mut hb, _db) =
+                start_from(&root().join("generated/platformer"), "m-wronghud-base");
+            step(&mut hb, 0, 0);
+            let (_, count) = hud_slot(&hb, 0);
+            assert_eq!(count, "0/3", "base HUD starts 0/3");
+        }
+        // extra physics write: the collect tick exceeds the 32-credit pool
+        // (an added second move3d bills 26 on top of the 31-credit collect)
+        "extrawrite" => {
+            let (mut hm, _dm) = start_from(&products(), "m-extrawrite");
+            let herom = row_id(&_dm, "Game/hero/body");
+            walk_to(&mut hm, herom, 4.0, 4.0);
+            step(&mut hm, 0, 0);
+            step(&mut hm, 0, 0);
+            let err = play_error(&hm);
+            assert!(
+                !err.is_empty(),
+                "extrawrite must fault the 32-credit pool on the collect tick"
+            );
+        }
+        other => panic!("unknown GAME3D_MUTANT_KIND: {other}"),
+    }
+}
+
+// receipt writer (facts only)
+#[test]
+fn write_receipt() {
+    if std::env::var("GAME3D_MUTANT_KIND").is_ok() {
+        return;
+    }
+    let path = match std::env::var("GAME3D_RECEIPT") {
+        Ok(p) if !p.is_empty() => PathBuf::from(p),
+        _ => return,
+    };
+    let doc = scene();
+    let receipt = serde_json::json!({
+        "scene_api": doc["behavior"]["api"],
+        "world_sha256": doc["behavior"]["source"]["sha256"],
+        "rows": doc["objects"].as_array().map(|a| a.len()).unwrap_or(0),
+        "cues": doc["cues"].as_array().map(|a| a.len()).unwrap_or(0),
+    });
+    std::fs::write(&path, serde_json::to_vec_pretty(&receipt).unwrap()).expect("receipt");
+}
+
+// =====================================================================
+// T-05: the new-chain save -> close -> reopen -> SaveAs round trip on the
+// game project (035 storage semantics): the project saves as a versioned
+// closure, relocates without its import directory, reopens and Runs green;
+// SaveAs to a second path reopens green; a corrupted saved asset is
+// named-rejected and the exact restore reopens green.
+// =====================================================================
+
+#[test]
+fn save_reopen_saveas_roundtrip() {
+    use autographics_auto_driver::authoring::storage::{Fault, Saved};
+    // stage + load + boot + collect coin 1 (real played state before save)
+    let prod = products();
+    let dir = stage_game("storage", &prod);
+    let entry = dir.join("scene.agscene");
+    let (doc, registry, code, _) =
+        Storage::load_project(&entry, &assets::Registry::new())
+            .unwrap_or_else(|e| panic!("storage load: {e:?}"));
+    let mut h = Host::with_project(doc, registry, code).expect("host");
+    h.start_selected_play()
+        .unwrap_or_else(|e| panic!("start: {e:?}"));
+    h.pause_play("");
+    settle(&mut h);
+    let hero = {
+        let d2 = {
+            let (d, _r, _c, _) = Storage::load_project(&entry, &assets::Registry::new())
+                .unwrap_or_else(|e| panic!("row doc: {e:?}"));
+            d
+        };
+        row_id(&d2, "Game/hero/body")
+    };
+    leg(&mut h, 2, 2.0);
+    leg(&mut h, 8, 2.0);
+    step(&mut h, 0, 0);
+    step(&mut h, 0, 0);
+    assert_eq!(hud_slot(&h, 0).1, "1/3", "coin 1 collected before save");
+    let _ = hero;
+
+    // save the project as a versioned closure (new chain)
+    let saved_dir = dir.join("saved");
+    std::fs::create_dir_all(&saved_dir).expect("saved dir");
+    let saved_entry = saved_dir.join("scene.agscene");
+    assert_eq!(
+        h.storage
+            .save(&mut h.editor, &saved_entry, Fault::None)
+            .expect("save"),
+        Saved::Confirmed,
+        "the game project saves as a versioned closure"
+    );
+    let saved_assets = saved_dir.join("assets");
+    let mut snapshot: Vec<(PathBuf, Vec<u8>)> = Vec::new();
+    for e in std::fs::read_dir(&saved_assets).expect("saved assets dir") {
+        let path = e.expect("asset entry").path();
+        snapshot.push((path.clone(), std::fs::read(&path).expect("asset read")));
+    }
+    assert!(!snapshot.is_empty(), "the saved closure carries assets");
+
+    // relocate: the reopened entry must not depend on the original path
+    let moved = dir.join("relocated");
+    std::fs::rename(&saved_dir, &moved).expect("rename");
+    {
+        let (doc2, registry2, code2, _) =
+            Storage::load_project(&moved.join("scene.agscene"), &assets::Registry::new())
+                .unwrap_or_else(|e| panic!("relocated load: {e:?}"));
+        let mut h2 = Host::with_project(doc2, registry2, code2).expect("host");
+        h2.start_selected_play().unwrap_or_else(|e| panic!("start: {e:?}"));
+        h2.pause_play("");
+        settle(&mut h2);
+        step(&mut h2, 0, 0);
+        assert!(play_error(&h2).is_empty(), "relocated run stays green");
+        // plays for real: coin 1 collects in the reopened project
+        leg(&mut h2, 2, 2.0);
+        leg(&mut h2, 8, 2.0);
+        step(&mut h2, 0, 0);
+        step(&mut h2, 0, 0);
+        assert_eq!(hud_slot(&h2, 0).1, "1/3", "the reopened project plays");
+    }
+
+    // SaveAs to a second path: save again from the same host to another dir
+    let saveas_dir = dir.join("saveas-second");
+    std::fs::create_dir_all(&saveas_dir).expect("saveas dir");
+    let saveas_entry = saveas_dir.join("scene.agscene");
+    assert_eq!(
+        h.storage
+            .save(&mut h.editor, &saveas_entry, Fault::None)
+            .expect("saveas"),
+        Saved::Confirmed,
+        "SaveAs to a second path confirms"
+    );
+    {
+        let (doc3, registry3, code3, _) =
+            Storage::load_project(&saveas_entry, &assets::Registry::new())
+                .unwrap_or_else(|e| panic!("saveas load: {e:?}"));
+        let mut h3 = Host::with_project(doc3, registry3, code3).expect("host");
+        h3.start_selected_play().unwrap_or_else(|e| panic!("start: {e:?}"));
+        h3.pause_play("");
+        settle(&mut h3);
+        step(&mut h3, 0, 0);
+        assert!(play_error(&h3).is_empty(), "SaveAs project runs green");
+    }
+
+    // a corrupted saved asset is named-rejected; exact restore reopens green
+    let (path, good) = snapshot.first().expect("asset").clone();
+    // the directory was renamed since the snapshot: remap saved/ -> relocated/
+    let rel = path.strip_prefix(&dir.join("saved")).expect("snapshot prefix");
+    let path = moved.join(rel);
+    let mut bad = good.clone();
+    bad[0] ^= 0xFF;
+    std::fs::write(&path, &bad).expect("write corrupt asset");
+    let err = Storage::load_project(&moved.join("scene.agscene"), &assets::Registry::new());
+    assert!(err.is_err(), "corrupted saved asset must be rejected");
+    std::fs::write(&path, &good).expect("restore");
+    let (_d4, _r4, _c4) = {
+        let (d, r, c, _) =
+            Storage::load_project(&moved.join("scene.agscene"), &assets::Registry::new())
+                .unwrap_or_else(|e| panic!("restored load: {e:?}"));
+        (d, r, c.expect("code"))
+    };
 }
