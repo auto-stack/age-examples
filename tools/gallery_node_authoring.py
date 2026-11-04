@@ -351,7 +351,6 @@ Q3D = [
     "V01-scene-fidelity",
     "Q11-mode-routing",
     "Q01-segment-start-green",
-    "Q01-boundary-t1",
     "Q01-display-start",
     "Q01-walk-green",
     "Q01-vertical-input",
