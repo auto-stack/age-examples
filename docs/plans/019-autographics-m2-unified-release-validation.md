@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-019
-status: executing
+status: reviewed
 feature_name: AutoGraphicsM2统一引擎版本与独立发行联验
 author: [Codex]
 created_at: 2026-11-03
 updated_at: 2026-11-04
 plan_revision: 1
-current_step: 6
+current_step: 7
 total_steps: 10
 depends_on: [auto-ui/PLAN-040, ag-examples/PLAN-014, ag-examples/PLAN-016, ag-examples/PLAN-017, ag-examples/PLAN-018]
 supersedes_spec_components: []
@@ -137,12 +137,14 @@ work产证；review同树独立上下文final从工件/消费者逐AC与全部�
 | T-04 | work | T-03 | 同版实际运行/编辑/音画/原预算/生命周期/原oracle与独立反例，一次里程碑并集按政策分层记录 | AC-02/03/05 | [x] ✅2026-11-04 同版联验完成：里程碑并集=战役11电池+两游戏controls+8单项包门（g04/g05/node2d_basic[D-03具名]/node3d_basic/g09/g11-2d/g11-3d[002/017具名]/g10[内嵌pin已修]）+M2-01同版50进程基线（等价安全法t04_m2_baseline.py，50/50 valid，raw+summary入runs/m2-baseline/）；编辑=g04 full driver 20/34分层（OS层15行具名pending沿040）；音画=G2/G3 PCM+g12a/g12b五套件；原预算=32池walk=31/collect=32等电池内；生命周期=20轮套件×4族；独立反例=变异/tamper/错锁/未声明变体全绿。M2-01可比边界如实记录（853原始raw已随merge删，内容义务逐项复验+同版新数值入档，M1 tag映射具名未核）。M2-06/07余=两游戏包+g12 package_ab（T-05）。证据：scope t04-m2-evidence-matrix.md |
 | T-05 | work | T-04实际必需门满足 | 两游戏/每项包完整A→B与源码修改/保存搬迁/坏件修复后重读，独立消费与原分母对账 | AC-03..05 | [x] ✅2026-11-04 A→B全绿：package_game2d（B冷建generator 125.6s/公开launch closure_verified/胜败路线/坏件拒收恢复）+ package_game3d（B冷建generator 134.2s+SDK/driver 115.7s/坏件恢复）+ g12 package_ab 44/44（含repackage字节等zip 363088d3/123文件/B侧hash=活pin/六类坏输入）+ 8单项包门（T-04矩阵）——保存搬迁/坏件修复后重读/下次Run legs在各门内；源码修改真变化=controls变异腿。023锁workspace_locks/language_dependencies补钉候选树blob（g12b工具期望同步）；gallery validate+manifest 77/77仍绿；commit dd9c3ba |
 | T-06 | work | T-05 | SD候选/本地候选配方/固定游戏索引/精确矩阵与源风险结论，缺必需证据不称M2-ready | AC-05/06 | [x] ✅2026-11-04 收口完成：SD-01候选`docs/specs/auto-graphics/m2-unified-release.md`（worktree，candidate状态；含具名未解决边界§3：OS20/34、M1 tag映射、同会话final史限、D-05批门、旧runner缺失、021冷冻——不写成M2完成）；本地候选发行目录`scope m2-release/`（package_m2_release assemble+`--controls` PASS：index含两游戏固定索引+12项/22子入口/47变体/锁引用、candidate身份、RECIPES永久重建配方、17包ZIP[mode-b源码闭包]）；g07/g08 motion包门补跑绿（24-oracle×2，1具名gap）→包面12/12；风险结论矩阵t06-risk-conclusions.md（逐项owner/关闭条件）；commit b9dabb1。**结论=M2本地候选在其合同边界内就绪；具名未解决项随档，OS层/M1映射等保持开放，未发布/未打tag** |
-| T-07 | review | T-06 | 同树独立final，finding返work后同员受影响复核 | AC-07 | [ ] |
+| T-07 | review | T-06 | 同树独立final，finding返work后同员受影响复核 | AC-07 | [x] ✅2026-11-04 R1独立fresh-context复审（agent-0，亲跑manifest/node2d_basics 40o/editor controls/driver 7-7/g04pkg 24腿/50基线raw全验/8历史锁字节核）：AC-01..06全pass面+**needs_fix F1**(11活锁language_dependencies候选外+gate不覆盖)/F2(023 ws_locks掉prototype)/F3(发行目录混编3commit+重复对)；修复轮（1f82e04 lang_deps改钉11锁+gate扩覆盖+039/040全hex；023恢复3条目；65cee42=12/12包门修复后commit重打包[磁盘满事故处置+rc=2瞬时复跑PASS]+m2-release重组14唯一包+BUILD-INFO）→**R2有界复核pass**（F1..F3独立重推全闭+负控tamper证gate活+8 provenance锁diff空+validate绿）；review.md/review-r2.md在scope t07-review/ |
 | T-08 | merge | T-07 pass | 冻结定向门/来源核后实际合master，不重复全套无关测试 | AC-08 | [ ] |
 | T-09 | merge | T-08 | canonical/归档/导航与M2-ready真实结论，不自动发布/打tag | AC-08 | [ ] |
 | T-10 | merge | T-09 | fresh guard/全部实际输出对账/清理scope及构建物，具名hold登记 | AC-09 | [ ] |
 
 ## 9. 复审记录
+
+2026-11-04 / stage: review | review_scope: final R2（bounded） | reviewer_identity: 同agent-0独立上下文续审 | plan_id: ag-examples/PLAN-019 | plan_revision: 1 | outcome: pass（F1/F2/F3全闭，ready for merge） | reviewed_commit: 65cee42（树清洁） | per-F: F1=13活锁枚举亲验lang_deps=候选全hex（021具名豁免）+gate负控tamper证活+77/77；F2=023三条目恢复+候选树blob亲算bc7287b5逐字合；F3=14 zip唯一sha256+全零docs/specs路径+游戏包language_commit溯源证post-1f82e04+diff窗口唯SD docs-only+controls PASS；回归guard=8 provenance锁diff空+validate绿 | evidence: scope t07-review/review-r2.md + reruns/ | next: merge（T-08..T-10）
 
 2026-11-04 / stage: work | plan_id: ag-examples/PLAN-019 | plan_revision: 1 | outcome: pass（T-07修复轮完成，提交65cee42；gate 77/77含language_deps覆盖；12/12包门在修复后commit重打包全绿[g09 round2 rc=2=磁盘满瞬时，round3复跑PASS]；m2-release重组=14唯一包[3内容重复去除]+controls PASS+BUILD-INFO） | worktree_path: D:/autostack/.wt/ag-019/ag-examples | branch: codex/plan-019-dev | base_commit: 032d0a5 | code_commit: 65cee42 | dependency_revisions: 同前 | task_ids: T-07修复 | evidence: F1=11活锁lang_deps钉候选+gate扩覆盖（021冷冻具名豁免）；F2=023 workspace_locks恢复3条目（blob跨版本实测等值）；F3=最终commit窗口单次重打包+内容去重+commit一致性核验（包内零docs/specs路径，1f82e04..9808c02唯delta=SD docs-only文件→无功能混编） | blockers: 无 | next_responsible_role: review（R2有界复核agent-0，绑定65cee42）
 
