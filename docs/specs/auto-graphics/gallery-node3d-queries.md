@@ -91,8 +91,8 @@ required oracle）：
 - BUDGET = segment 23 空间计费/tick（cast 8+point 1+stale point 1+cast
   8+hit/node/t/point/normal 5）、sweep 23/tick（sweep 16+七 getter 含
   origin 重读）×120 tick 精确（行读/行写不计费，沿冻结原价，无免费
-  getter）；VM 守护 steps 7343<100000、slices 8≤120；稳态 tick 墙钟
-  max<8000us 宿主帧帽（实测 max 1909us，点值随 run 记录非合同断言）。
+  getter）；VM 守护 steps 7915<100000、slices 8≤120；稳态 tick 墙钟
+  max<8000us 宿主帧帽（实测 max 2583us，点值随 run 记录非合同断言）。
 - V01 = identity 链（generator plan039 queries-3d、api、world sha、
   closure 2、roles 行映射）+ 三变体对原场景保真快照逐值核对。
 
