@@ -811,9 +811,7 @@ class Verifier:
                           git_sha == want, f"{rel} blob {git_sha[:12]}...")
         gen = lock["generator"]
         deps = gen["language_dependencies"]
-        ok = deps == {"auto-lang": "174652b5c3b8b9631ec58e8814b4c4b869b5e462",
-                      "auto-web": "ec9c4bac90fed62e6b651df7789153149e8a9473",
-                      "auto-down": "7c4d5cbb28d2093cc2e5dfb76d3104984a8dfe9c"}
+        ok = deps == {"auto-lang": "2f558fc93f7a287307cab001d48f9fe4966f9eb9"}  # PLAN-019 T-03: unified candidate
         self.c.record("lock_language_dependencies", ok, json.dumps(deps, sort_keys=True))
         if self.args.generator:
             import subprocess

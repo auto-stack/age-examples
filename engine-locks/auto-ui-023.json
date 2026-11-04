@@ -8,10 +8,10 @@
   "sdk_files": 681,
   "sdk_local_packages": 17,
   "workspace_locks": {
-   "autographics-auto-driver/Cargo.lock": "d7738d27a938b2f050fe98265bded84032e8f38e",
-   "autographics-prototype/Cargo.lock": "bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6",
-   "autographics-node2d-pilot/Cargo.lock": "a0bd796d7644ca0ea5d504d51cbbb88e7747ff89"
-  }
+   "autographics-auto-driver/Cargo.lock": "21471d7f1df799ad82cd1e2e1414c6aaee741487",
+   "autographics-node2d-pilot/Cargo.lock": "d396672d94a1aaad3e4d4009b80a52c1f9f66945"
+  },
+  "workspace_locks_note": "PLAN-019 T-03 re-pin: candidate tree (fc82061c) git blob ids, verified against .wt/ag-019/auto-ui working tree"
  },
  "generator": {
   "binary": "node2d-lower",
@@ -19,9 +19,7 @@
   "sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
   "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot; CARGO_TARGET_DIR outside the engine tree)",
   "language_dependencies": {
-   "auto-lang": "174652b5c3b8b9631ec58e8814b4c4b869b5e462",
-   "auto-web": "ec9c4bac90fed62e6b651df7789153149e8a9473",
-   "auto-down": "7c4d5cbb28d2093cc2e5dfb76d3104984a8dfe9c"
+   "auto-lang": "2f558fc93f7a287307cab001d48f9fe4966f9eb9"
   },
   "regeneration_control": "any used src module change invalidates Ready; regeneration must be byte-identical via this generator only. The alt products are lowered from a staged entry directory whose main.at is a byte-copy of the authored main-alt.at (the entry module stem feeds closure names and scene document_id, so a direct main-alt.at entry would rename the closure module and change document_id; world bytes are unaffected)",
   "consumer_verified": [

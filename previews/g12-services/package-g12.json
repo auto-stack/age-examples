@@ -1,25 +1,30 @@
 {
  "schema": "ag-examples.g12b-package-receipt/1",
  "title": "g12 single-package A->B battery (PLAN-006 AC-05, H11+H12)",
- "engine_runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8",
- "engine_commit": "32d7a810dd0d52c8eeba8dcdae0eb51e781c0d18",
- "generator_sha256": "20e5f8c9017eafce4e0d4bed7e2a1ad46446df16ed05c63eb6916fbc9e52ae36",
+ "engine_runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+ "engine_commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
+ "generator_sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
  "zip": {
-  "sha256": "fcdb3045898eac8069f4c3b3813d336008c7b54dd1abd644ecc4c6753cf3460f",
-  "files": 108,
+  "sha256": "363088d3c4bbe802706c90df1198937953eebbf488e201eb73ec1fbf7ad3bb69",
+  "files": 123,
   "manifest": {
    "engine-locks/auto-ui-012.json": "5b256200e62332a93b5885c02b23376ba899461a815064ddd6108df5b1893bb2",
-   "README.md": "1e7f830526311de91209764a4e1d75a704b370a688a2bb05c7af0b1c56818d3a",
-   "tools/gallery.py": "699ba1db6e8739009c70a091ea71a7b1233fd86c3f959be63e9ea923b9671d4c",
+   "README.md": "ba43f3ffd2167bdf36f880f04baf5c29bbbf5dfc3f9dac3235c6994035aa6440",
+   "tools/gallery.py": "2eee5140901a1daefb236e5a8ffc3e0244134e869020d81388c14053180971ff",
    "tools/gallery_g10a.py": "954968996cafc97cce9085ff4d61855af015ed43f2f079c94ec86ec70e4050a1",
    "tools/gallery_g10b.py": "f6b7ef622279166229527d92803e99e3e19278904f098efaca8ea9692167c693",
-   "tools/gallery_g12b.py": "87099b9eead424f519ceee517ac5af3b08f3da8024144529be4e53f5705bd6c8",
-   "tools/gallery_node_authoring.py": "aed19899c984feb6d09cd387d809c192eb44c6602c721b33e3ce319c6d413064",
+   "tools/gallery_g12b.py": "0438eae22a5df5ea8720ee926c376c90748cf47b695c89345068586895823d09",
+   "tools/gallery_node_authoring.py": "27397e8edcee87996844d6f679fd80fee4269647598d19c5933e7cdb618a057a",
    "tools/generate_g10b.py": "770f7eee007f54b30a3569238788961f15887a2cb90781aaa9823ae5de3e542d",
+   "tools/package_m2_release.py": "537d22b30b9e4d2821af4b2881189015ab78bc4be66474f04af65dc1bdb4149d",
    "tools/verify_examples.py": "00b298188027cc54c564aa508fa1dc1ba2f38505e37696b1300a049f058a2add",
-   "tools/verify_g05_packages.py": "58128990ceebedcb11f40e78265b0f2e67d6ef679c03cb9f6f6c640634972b4b",
+   "tools/verify_g04_packages.py": "11287c787a67e7c23533161168589cd18b31e678b7abe70cdb2f233c13405799",
+   "tools/verify_g05_packages.py": "b83aa3d31c2feedb7631f622d2a35880d07bd72f5ceaba70e30b12af4d21c893",
    "tools/verify_g09.py": "4fef6b9bed62da82da47a837dcc12ea62108e911d214374060fce87554029c47",
+   "tools/verify_g09_node2d_packages.py": "a8745120121ca5c70cc67043dadc77f136e928dd545e4dd26a3fe6e423e64c33",
    "tools/verify_g10.py": "82df7e48f27258eb6d6e78d0a2e6cc67b24a2215a1905d6b336f27188444e825",
+   "tools/verify_g10_node3d.py": "fd86e99ebc6bc6b2d588896fb03255d5f985dd246e070c1e0ba7774bd655527d",
+   "tools/verify_g10_node3d_packages.py": "12846e623b78bd4120f70564ac9af16b9cee2eee5e1147569c1dd1bd51bde70e",
    "tools/verify_g10a.py": "3175124f786048068c16cc19cd4787c4ac5feef7d3e7dd9068f4faf26122f220",
    "tools/verify_g10a_packages.py": "6b238a83c1624c2ce07c36d8c58d312d374414b2050ad4e9ea73880bb8ae1551",
    "tools/verify_g10b.py": "e6e0953c160f061ad21caa943479c1261cd8939266d3098d70d251d28bf6e797",
@@ -27,18 +32,28 @@
    "tools/verify_g11.py": "0e2351c6ff88652aa0d0687fd64d91e40d673277b32a45f38f5210a994c360c3",
    "tools/verify_g11_node2d.py": "3b63f605ec32e965e5cfb2f2704202050301ebd996d2fa4fbedef52d8eed99b0",
    "tools/verify_g11_node2d_packages.py": "78130335603637cf8753963369f5087f6d4c0e8c363615848862357e5e3adc71",
+   "tools/verify_g11_node3d.py": "7720f89c4e6d5ac589f6ec19ace7cd1c534353168531b3fe68d6d308c8ec83bf",
+   "tools/verify_g11_node3d_packages.py": "87a54d1735d7d77a2f392d5d3de52932f21a3c7d00e20610007ec05e0b557d42",
    "tools/verify_g12a.py": "a5ad9ec522a81c0306fcbe2fb8caf2ac42bce0f8841f144a8a950b5821fef4cf",
-   "tools/verify_g12b.py": "69ba792e1ece388d2f927c8d6c63aaa088c3f8493cd4ea1422d877395f8a24fc",
+   "tools/verify_g12b.py": "f33e7bdb4fb0f39d0a2723547202da5cb7e833812aa3c9aed055bc08bab4c72d",
    "tools/verify_gyb.py": "d1bbf64c588c87c4b14048ec88d50bd4109edde59ac4b6522fb344c3b57a8acd",
+   "tools/verify_m2_release.py": "311e0c22d018a6da610e72bce2c64094de9b540e70ef0bb1d99a14cd1644aeac",
    "tools/verify_node2d_basic_packages.py": "6dcb1d2fd15c9582f0665f06691a96e351d6e0fefbca844925315f79e2462828",
    "tools/verify_node2d_basics.py": "fe20b9151be1cd291c92f4e127b4e3704ba5ff596c2198c9fa692e0d2ced1e55",
    "tools/verify_node2d_queries.py": "abe3483c6a35cbfbd9e16daea20a9bdd36fdc3326cd1653a14864a57a76b85ef",
-   "tools/verify_packages.py": "fd4aef982eca9f841e0a91c0e7be8a76ab58d1418a5bf6692ad6ef6d1b9ab4fc",
+   "tools/verify_node2d_sprites.py": "332a95a187879f966dee839eca0c23dd902a114814a98561185cf55cb5b83bd8",
+   "tools/verify_node3d_basics.py": "6af4dd40637223c05cc2acb27e035c2272c94c807db08d2ea1e86c15fd0fddae",
+   "tools/verify_node3d_basics_packages.py": "021786520bd73ced755e55f8dc9202b7a7be87d69362797f984be8ee3061e118",
+   "tools/verify_node3d_motion.py": "fb55556b66c2c6dc34d8e8a4186c7de14119592a716d3a5318839f03f24dfe85",
+   "tools/verify_node3d_motion_packages.py": "bff441463acd2e995f3a468e138064f0c758b80128df99fd66bbae3477abf0dd",
+   "tools/verify_node3d_queries.py": "cbbb022750c39482b92cd557cd445acb4386ee8f171d25e39d93e20d1559149f",
+   "tools/verify_node_editor_tutorials.py": "a7f3bfbc9450b06b052d00d5f3b68f2e11e7cc7aab5e3262946e14907f1b5197",
+   "tools/verify_packages.py": "b687117a06f8bc74d8e3b0accda846b145b1aad2139a62eceebb3aa0bfa44dca",
    "previews/g12-services/acceptance.json": "170f199c34748284a9b15279ba37b702fd1dc9b4ccebff3083a04d3eaa03ba09",
-   "tests/test_gallery.py": "81b1bc82e72c3e0025d2a962707bdc616388c9d4f9043b81a01e168ecbef8db8",
-   "engine-locks/auto-ui-023.json": "dd3630ce32ee3723236736903dcacdd14ddfb872722ea75e58f7483834f34cd2",
-   "previews/g12-services/acceptance-node2d.json": "3adb00088ff570f7b1db81dd23c1c4fbd276fad18d850f37d46da1d98096f3af",
-   "previews/g12-services/acceptance-node2d-hud.json": "55b5e6083a6145117072cad3771702c4837df40c25fb2751ebdb117ade9b4387",
+   "tests/test_gallery.py": "6a9cb70df9df498ec92f2ca6ee2a15e9114c495786b88a60f91c8575db2db161",
+   "engine-locks/auto-ui-023.json": "9d3560bb3b62f04d99de49985cd8413617814cb36dcaa5e877a6ac2a0ffdf5e7",
+   "previews/g12-services/acceptance-node2d.json": "807807630f97fc2f9c14cd2f81725ddd26c4f2b591f52136bd065878317a60c8",
+   "previews/g12-services/acceptance-node2d-hud.json": "f9dad625cbb891a1fe4c091e5e630caba01d80941257408f3a3d8b94bb2588d4",
    "checks/g12b/gallery_runtime.rs": "c9a78e676b3aaf7f9edafd48ab85a338d6c36656aa604508c5ac69d1a8dcfee8",
    "tests/test_g12_node_authoring.py": "9b7de122e663b76847674d5ada5d9df48044b54ad2882346ab8f5839ef8f2de6",
    "examples/g12-services/audio/assets/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.wav": "b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d",
@@ -115,7 +130,7 @@
    "examples/g12-services/hud/resources.at": "ac2bc9861a86aeeb7608324334d1c7d3b069998e627fc4f1df8b42733b22d27d",
    "examples/g12-services/hud/zone.at": "d92daf740c1953168da681fbfe7499fb9ae0ca5ed1daaea9c8443fae917f2133",
    "licenses/b0b740dc49e51abefff9bb1af830080fe00f817b468614992040d438d6171c3d.LICENSE": "71c8afaa887b0e28f6adb4cdd6451af45f4f1650263753ce445f54a4779564e4",
-   "catalog/index.json": "aa5c612b10ff8040675f373e3f114f9a2206e899a899a0e991ff68c284641a75"
+   "catalog/index.json": "fe787b8d83b5996bc4c81261f525cbc36787205772a46f40169d4219481b047d"
   },
   "note": "repackaging the producer tree is byte-identical (c14 re-derives this)"
  },
@@ -125,22 +140,22 @@
    "g12/audio/main": {
     "frames": 90,
     "error": null,
-    "runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
+    "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
    },
    "g12/audio/main-alt": {
     "frames": 90,
     "error": null,
-    "runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
+    "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
    },
    "g12/hud/main": {
     "frames": 90,
     "error": null,
-    "runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
+    "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
    },
    "g12/hud/alt": {
     "frames": 90,
     "error": null,
-    "runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
+    "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
    }
   },
   "battery": {
@@ -164,22 +179,22 @@
    "g12/audio/main": {
     "frames": 90,
     "error": null,
-    "runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
+    "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
    },
    "g12/audio/main-alt": {
     "frames": 90,
     "error": null,
-    "runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
+    "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
    },
    "g12/hud/main": {
     "frames": 90,
     "error": null,
-    "runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
+    "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
    },
    "g12/hud/alt": {
     "frames": 90,
     "error": null,
-    "runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8"
+    "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
    }
   },
   "battery": {
@@ -218,7 +233,7 @@
  },
  "h12_bad_inputs": {
   "source": {
-   "refusal_detail": "bad source rejected by the real load path ('\"behavior source closure identity: \\\\\\\\?\\\\D:\\\\autostack\\\\plan-artifacts\\\\plan-006\\\\ag-exam'), exact restore -> same-entry load+run green"
+   "refusal_detail": "bad source rejected by the real load path ('\"behavior source closure identity: \\\\\\\\?\\\\D:\\\\autostack\\\\plan-artifacts\\\\plan-019\\\\ag-exam'), exact restore -> same-entry load+run green"
   },
   "font": {
    "refusal_detail": "bad font rejected ('\"hud_invalid: fixed font bytes\"'), exact restore -> same-entry load+run green"
@@ -230,7 +245,7 @@
    "refusal_detail": "bad license rejected ('\"hud_invalid: font license identity\"'), exact restore -> same-entry load+run green"
   },
   "record": {
-   "refusal_detail": "bad record (byte_length drift) rejected ('\"behavior source closure identity: \\\\\\\\?\\\\D:\\\\autostack\\\\plan-artifacts\\\\plan-006\\\\ag-exam'), exact restore (scene bytes == shipped bytes) -> same-entry load+"
+   "refusal_detail": "bad record (byte_length drift) rejected ('\"behavior source closure identity: \\\\\\\\?\\\\D:\\\\autostack\\\\plan-artifacts\\\\plan-019\\\\ag-exam'), exact restore (scene bytes == shipped bytes) -> same-entry load+"
   },
   "lock": {
    "refusal_detail": "gallery validate --all: ...does not match the verified PLAN-023 consumer identity (named); exact restore -> validate PASS + g12/hud alt real launch green"
