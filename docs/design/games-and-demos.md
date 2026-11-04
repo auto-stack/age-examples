@@ -36,9 +36,10 @@ AG014/016两完整游戏与UI040/AG017/018均已有实交付。当前[编辑/发
 [同版发行合同](m2-unified-release-contract.md)由AG019持有；当前22/22，AG017+1/AG018+2已落主，净增0，游戏不占分母。
 
 
-## 后续M3与内容归属
+## 后续M3／M4与内容归属
 
-2026-11-04用户确认[M3主目标为AGE与现有AutoUI正式融合](../../../auto-ui/docs/design/autographics/m3-autoui-integration-roadmap.md)。引擎/生产UI接线归auto-ui，综合示例仍归内容仓按实际交付版本消费；M3不自动迁移示例仓或更改当前AG021/020合同。本轮只登记方向，不新建内容Plan，M2继续按原分母收口。
+2026-11-04用户将[M3改为2D/2DHD与复杂3D增强](../../../auto-ui/docs/design/autographics/m3-2d-3d-capability-roadmap.md)，开始俯视角国风种田承载游戏可玩切片、按固定three.js目录逐项扩展能力示例。公共引擎/自身Specs归auto-ui，游戏/示例内容仍归本内容仓：games/、examples/、showcases/按用途独立闭包、固定消费真实交付，不追tip、不新建权威仓。新项目名、素材、规则和示例分母在后续合同冻结；本轮不预建源码/资源/项目目录。
 
+原AutoUI/ACE正式融合顺延[M4](../../../auto-ui/docs/design/autographics/m4-autoui-integration-roadmap.md)，等Schema所需能力成熟与旧编译器替换实际启动后统一接入；examples/ui/001起UI Demo兼容在auto-ui推进。M2现有AG021/020合同、Gallery12项22入口47变体/两游戏分母不变；020按既定M2收口后维护窗口规划，不因M4等待再顺延M4，也不成为M3能力前置。
 
-M3正式合入的当前时序见上述路线v2：等待ACE所需Schema方言能力成熟且旧编译器替换实际启动后统一接入。现有examples/ui Demo属auto-ui，后续从001按能力依赖做原行为兼容验证；内容仓仍按真实交付固定消费，本轮不迁移Demo/不改AG021或020合同。
+本轮只登记里程碑方向，不取号/建树/实施/迁目录；原M3融合路径留历史定位，未来目录真的更名age-examples后再同步当前责任路径，不重编号或重签历史交付。

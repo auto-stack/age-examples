@@ -2,7 +2,8 @@
 
 | 设计 | 状态 |
 |---|---|
-| [M3与现有AutoUI融合](../../../auto-ui/docs/design/autographics/m3-autoui-integration-roadmap.md) | v2；正式融合等ACE Schema成熟及旧编译器替换实际启动；001起UI Demo兼容在auto-ui，内容仓固定消费，仅方向 |
+| [M3二维/2DHD与复杂三维增强](../../../auto-ui/docs/design/autographics/m3-2d-3d-capability-roadmap.md) | 国风种田可玩切片/three.js逐项能力示例归本内容仓，固定消费引擎交付，未立新Plan |
+| [M4与现有AutoUI融合](../../../auto-ui/docs/design/autographics/m4-autoui-integration-roadmap.md) | 原M3融合顺延；ACE Schema与旧编译器替换前置保持，001起UI Demo在auto-ui推进，仅方向 |
 | [新语法UI/2D/3D综合应用](mixed-ui-2d-3d-application.md) | AG021/r1/0-10，依UI049实交付；新增M2-10，showcases/不扩原Gallery分母，只规划 |
 | [AGE名称与内容仓更名](age-examples-rename.md) | 020 r2/0-10，默认019＋021及扩展M2必需门收口后；保历史身份，暂不实施 |
 | [Demo与完整游戏同仓](games-and-demos.md) | 2026-11-03 v4；examples/与games/分区，统一计划号、独立工程/离线闭包 |
