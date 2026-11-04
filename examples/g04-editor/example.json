@@ -14,14 +14,34 @@
   {
    "id": "g04/2d",
    "project": "g04-2d",
-   "scene": "g04-2d/scene.agscene",
-   "status": "ready"
+   "scene": "g04-2d/generated/editor-projects/scene.agscene",
+   "status": "ready",
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-040.json",
+    "acceptance_receipt": "acceptance-node-editor-tutorials-2d.json",
+    "default": "editor-projects",
+    "choices": {
+     "editor-projects": {
+      "scene": "g04-2d/generated/editor-projects/scene.agscene"
+     }
+    }
+   }
   },
   {
    "id": "g04/3d",
    "project": "g04-3d",
-   "scene": "g04-3d/scene.agscene",
-   "status": "ready"
+   "scene": "g04-3d/generated/editor-projects/scene.agscene",
+   "status": "ready",
+   "variants": {
+    "engine_lock": "engine-locks/auto-ui-040.json",
+    "acceptance_receipt": "acceptance-node-editor-tutorials-3d.json",
+    "default": "editor-projects",
+    "choices": {
+     "editor-projects": {
+      "scene": "g04-3d/generated/editor-projects/scene.agscene"
+     }
+    }
+   }
   }
  ],
  "source_of_truth": "PLAN-877 attachments/877/work/gallery-contract.md"

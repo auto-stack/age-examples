@@ -388,6 +388,42 @@ Q3D = [
 ]
 
 
+# PLAN-018: the two g04 editor-tutorial subentries migrate to the delivered
+# auto-ui/PLAN-040 editor-projects authoring surface (the 039 queries-3d
+# identity twin: same dual dialect and lower pipeline, frozen identity
+# strings, pure-declarative domain with named rejections). Own source-build
+# lock, per-subentry receipts and one declared public variant each. Same
+# strictness as the 019/021/022/030/034/039 entries; the legacy g04 schema/4
+# scenes and the root lock stay byte-preserved as history (AG009 D-03 stays
+# open and is not settled here).
+LOCK_040 = "engine-locks/auto-ui-040.json"
+ENGINE_COMMIT_040 = "fc82061cd12a77b8422c4d4b47d5862ee9af7b37"
+DELIVERY_COMMIT_040 = "fc82061cd12a77b8422c4d4b47d5862ee9af7b37"
+GENERATOR_SHA256_040 = "43dbff1b108eb545649bfe4406f1e3db4fa17015ead0d1223c3b6579e96c85c0"
+RUNNER_SHA256_040 = "a8609f11ce07be33a2478d00bd7588ec5c8a56ad8ce6cdc3d349a3a60e384129"
+# The original nine verify_g04 obligation families E01..E09 plus the new-chain
+# persistence/baseline families the plan adds (the original 2d 20-phase probe
+# has no save phase), closed on the editor-projects chain; OS-input probe
+# tiers are named pending (plan D-02) and never appear as passed oracles.
+E2D = [
+    "E01-2d-project-editor-auto-gpu",
+    "E02-2d-20-stage-map-nonos-tier",
+    "E03-2d-stage-records-nonos-tier",
+    "E04-2d-partial-frame-rejected",
+    "E05-2d-normal-launch-smoke",
+    "E10-2d-save-reopen-saveas-baseline",
+    "E11-2d-baseline-byte-frozen",
+]
+E3D = [
+    "E06-3d-project-editor-save-evidence",
+    "E07-3d-34-stage-map-nonos-tier",
+    "E08-3d-partial-frame-rejected",
+    "E09-3d-normal-launch-smoke",
+    "E10-3d-save-reopen-saveas-baseline",
+    "E11-3d-baseline-byte-frozen",
+]
+
+
 def license_pin_drift(sid: str, digest: str, lic: Path) -> bool:
     """True when a pinned license record's bytes drifted (PLAN-011 §5.4
     bad-part family: a tampered license file is a named refusal, not merely
@@ -530,6 +566,44 @@ REGISTRY: dict[str, dict] = {
         required_oracles=Q3D, projects=["g05-3d"],
         receipt="acceptance-node3d-queries.json",
         readme="README-node3d-queries.md",
+    ),
+    # PLAN-018: the two editor-tutorial entries on the delivered
+    # auto-ui/PLAN-040 editor-projects chain. Pure declarative dual-dimension
+    # scenes (behavior=null, no user VM/character/runtime camera); each keeps
+    # BOTH dimensions (the calibrated 3D player/mob row plus the screen-space
+    # 2D objects) as tutorial content, with the frozen original->generated
+    # ID mapping in the 040 Spec section 2.
+    "g04/2d": _e(
+        lock=LOCK_040,
+        engine_commit=ENGINE_COMMIT_040,
+        delivery_commit=DELIVERY_COMMIT_040,
+        generator_sha256=GENERATOR_SHA256_040,
+        runner_sha256=RUNNER_SHA256_040,
+        scene_schema=SCENE_SCHEMA_021,
+        embedded_api=None, behavior=None, default="editor-projects",
+        choices={
+            "editor-projects": {
+                "scene": "g04-2d/generated/editor-projects/scene.agscene"},
+        },
+        required_oracles=E2D, projects=["g04-2d"],
+        receipt="acceptance-node-editor-tutorials-2d.json",
+        readme="README-node-editor.md",
+    ),
+    "g04/3d": _e(
+        lock=LOCK_040,
+        engine_commit=ENGINE_COMMIT_040,
+        delivery_commit=DELIVERY_COMMIT_040,
+        generator_sha256=GENERATOR_SHA256_040,
+        runner_sha256=RUNNER_SHA256_040,
+        scene_schema=SCENE_SCHEMA_021,
+        embedded_api=None, behavior=None, default="editor-projects",
+        choices={
+            "editor-projects": {
+                "scene": "g04-3d/generated/editor-projects/scene.agscene"},
+        },
+        required_oracles=E3D, projects=["g04-3d"],
+        receipt="acceptance-node-editor-tutorials-3d.json",
+        readme="README-node-editor.md",
     ),
     "g09/atlas": _e(
         lock=LOCK_022,
