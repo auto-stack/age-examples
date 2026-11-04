@@ -6,7 +6,7 @@ author: [Codex]
 created_at: 2026-11-03
 updated_at: 2026-11-04
 plan_revision: 1
-current_step: 3
+current_step: 4
 total_steps: 10
 depends_on: [auto-ui/PLAN-040, ag-examples/PLAN-014, ag-examples/PLAN-016, ag-examples/PLAN-017, ag-examples/PLAN-018]
 supersedes_spec_components: []
@@ -134,7 +134,7 @@ work产证；review同树独立上下文final从工件/消费者逐AC与全部�
 | T-01 | work | 用户另行启动；可独立准备 | 冻结原M2/全入口变体oracle/游戏合同/来源债/OS政策/owner/实际工具/待交付面，唯一树/scope登记 | AC-01/05 | [x] ✅2026-11-04 盘点完成：22入口/47声明变体/两游戏合同/20锁文件19异版commit漂移表/依赖5项全archived实核（040=fc82061c含独立final+SD，016锁035、017锁039、018锁040、014锁032）/M2-01..09→实际oracle工具映射/OS层20-34具名pending与D-05批门owner/来源债（M1 tag映射未核、034/035/039同会话final史限、021 launcher缺失、旧runner 498ce814缺失）；`gallery.py validate --all` exit0实测；唯一树`.wt/ag-019/ag-examples`@codex/plan-019-dev（base 032d0a5）+scope`plan-artifacts/plan-019/ag-examples/`（REGISTRY+t01-inventory.md/json+采集脚本）登记。证据：scope t01-inventory.md §1-7 |
 | T-02 | work | T-01；040实际交付/独立final/Spec | 固定一个候选commit/完整来源集合/双图681与准确工具，最多两统一消费/离线模式子集先证，锁准确命令/输出/原里程碑分母 | AC-01/04/05 | [x] ✅2026-11-04 候选冻结完成：引擎=fc82061c（17/17锁pin祖先实测）、auto-lang=2f558fc9（含835816fa3/8717bd5d3）、SDK681 verify-only PASS×2、rustc 1.98.0(88d9e12ae)、workspace锁git-blob与040记录逐字合；候选三二进制构建（node2d-lower 2139ac15/runner 7896725d/resource_meta f32a9b24）；代表子集四成员全链先证全绿=g04 controls（保真2/2+再生2/2+变异4/4+拒绝5/5）、G2 controls exit0（含oracle电池8腿真GPU/PCM）、G3 controls exit0（11测，先--materialize）、g05包门30腿（6次3d真launch+双链6冷再生字节等+8坏件+双向错锁+2d电池）；**模式选定(b)固定源码闭包真离线重建**（B侧：Win-x64+rustc 1.98.0+cargo缓存，--offline，禁生产者面）；准确命令矩阵冻结（scope t02-command-matrix.md，--engine-root=experimental修正）；原里程碑分母沿T-01。探明T-03 write面=锁+REGISTRY常量+活回执三者同改。证据：scope t02-candidate-freeze.md |
 | T-03 | work | T-02 go；016/017/018实际交付/必需独立证据齐 | 两游戏/全Gallery显式升级同一候选锁及准确再生/活回执/固定索引，不改业务/原资源，建立manifest工具 | AC-01/02/06 | [x] ✅2026-11-04 全量改钉完成：12活锁+gallery_node_authoring REGISTRY 24常量+verify_g10_node3d/gallery_g12b/gallery.py(G11_NODE2D)内嵌pin全部钉候选fc82061c/2139ac15/7896725d/f32a9b24；021+7 provenance锁冷冻保持；**活回执刷新战役11项全绿**（node2d_basics 40o/node3d_basics 11+20轮/node3d_motion 24+20轮/sprites 22o/3d_queries 38o/g11 59o+25电池/g10 17+6/g12a 22o/g12b五套件/g04 full含driver/两游戏controls——全部由verifier真跑重写回执，非手填；唯一例外=g12 example级acceptance.json恢复master历史件=012例锁provenance边界）；`gallery validate --all` PASS（22入口）；**verify_m2_release --controls 77/77 PASS**（锁→候选/registry==锁/活回执→候选/分母22+47/provenance保持）；commit d0cf711。证据：scope t03-receipt-runbook.md + runs/m2-manifest/report.json |
-| T-04 | work | T-03 | 同版实际运行/编辑/音画/原预算/生命周期/原oracle与独立反例，一次里程碑并集按政策分层记录 | AC-02/03/05 | [ ] |
+| T-04 | work | T-03 | 同版实际运行/编辑/音画/原预算/生命周期/原oracle与独立反例，一次里程碑并集按政策分层记录 | AC-02/03/05 | [x] ✅2026-11-04 同版联验完成：里程碑并集=战役11电池+两游戏controls+8单项包门（g04/g05/node2d_basic[D-03具名]/node3d_basic/g09/g11-2d/g11-3d[002/017具名]/g10[内嵌pin已修]）+M2-01同版50进程基线（等价安全法t04_m2_baseline.py，50/50 valid，raw+summary入runs/m2-baseline/）；编辑=g04 full driver 20/34分层（OS层15行具名pending沿040）；音画=G2/G3 PCM+g12a/g12b五套件；原预算=32池walk=31/collect=32等电池内；生命周期=20轮套件×4族；独立反例=变异/tamper/错锁/未声明变体全绿。M2-01可比边界如实记录（853原始raw已随merge删，内容义务逐项复验+同版新数值入档，M1 tag映射具名未核）。M2-06/07余=两游戏包+g12 package_ab（T-05）。证据：scope t04-m2-evidence-matrix.md |
 | T-05 | work | T-04实际必需门满足 | 两游戏/每项包完整A→B与源码修改/保存搬迁/坏件修复后重读，独立消费与原分母对账 | AC-03..05 | [ ] |
 | T-06 | work | T-05 | SD候选/本地候选配方/固定游戏索引/精确矩阵与源风险结论，缺必需证据不称M2-ready | AC-05/06 | [ ] |
 | T-07 | review | T-06 | 同树独立final，finding返work后同员受影响复核 | AC-07 | [ ] |
@@ -143,6 +143,8 @@ work产证；review同树独立上下文final从工件/消费者逐AC与全部�
 | T-10 | merge | T-09 | fresh guard/全部实际输出对账/清理scope及构建物，具名hold登记 | AC-09 | [ ] |
 
 ## 9. 复审记录
+
+2026-11-04 / stage: work | plan_id: ag-examples/PLAN-019 | plan_revision: 1 | outcome: pass（T-04同版联验完成，4/10） | worktree_path: D:/autostack/.wt/ag-019/ag-examples | branch: codex/plan-019-dev | base_commit: 032d0a5 | code_commit: 43653f7 | dependency_revisions: auto-ui@fc82061c + auto-lang@2f558fc9 + SDK681 | task_ids: T-04 | evidence: 里程碑并集一次单实例串行完成=11电池+两游戏+8单项包门+50进程基线全绿；M2-01等价安全法50/50 valid（runs/m2-baseline/）；OS层20/34具名pending保持；M2-06/07余量显式留T-05（两游戏包+g12 package_ab）；证据矩阵t04-m2-evidence-matrix.md逐项映射M2-01..09 | blockers: 无 | next_responsible_role: work（T-05两游戏/余项包A→B）
 
 2026-11-04 / stage: work | plan_id: ag-examples/PLAN-019 | plan_revision: 1 | outcome: pass（T-03全量改钉+活回执战役完成，3/10） | worktree_path: D:/autostack/.wt/ag-019/ag-examples | branch: codex/plan-019-dev | base_commit: 032d0a5 | code_commit: d0cf711 | dependency_revisions: auto-ui@fc82061c + auto-lang@2f558fc9 + SDK681 | task_ids: T-03 | evidence: 12活锁+REGISTRY+工具内嵌pin全钉候选；11项回执刷新电池全绿（真跑重写）；gallery validate --all PASS；verify_m2_release --controls 77/77 PASS；业务/原资源零改（仅锁/registry/工具pin/回执）；g05包门021锁+7 provenance锁+example级历史回执冷冻具名 | blockers: 无 | next_responsible_role: work（T-04同版全量运行+一次里程碑并集）
 
