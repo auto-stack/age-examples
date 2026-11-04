@@ -25,8 +25,9 @@
   "resource_meta_build": "cargo build --locked --offline --bin resource_meta --bin autographics-auto-driver (in experimental/autographics-auto-driver after tools/prepare_sdk.py --from-snapshot PASS 681 files/17 packages)",
   "cli": "three-step frozen (canonical spec §2): 1) node2d-lower --profile components-3d-presentation --entry <dir>/main.at --out <out> -> <out>/resources-request.json; 2) resource-meta --entry <dir> --request <out>/resources-request.json --out <out>/resources.json; 3) node2d-lower --profile components-3d-presentation --entry <dir>/main.at --out <out> --resources <out>/resources.json -> world.at + scene.agscene + assets/<sha>.glb|png + identity.json + closure/",
   "language_dependencies": {
-   "auto-lang": "593c334805909c25518b7443f9a11707712a45da",
-   "auto_lang_note": "034-verified sibling revision (ui-034 group); ag-examples main auto-lang moved 593c33480->8717bd5d docs-only (git diff --stat -- crates/ empty), so compiled crate identity is byte-equal"
+   "auto-lang": "2f558fc93f7a287307cab001d48f9fe4966f9eb9",
+   "auto_lang_note": "034-verified sibling revision (ui-034 group); ag-examples main auto-lang moved 593c33480->8717bd5d docs-only (git diff --stat -- crates/ empty), so compiled crate identity is byte-equal",
+   "auto_lang_repin_note": "PLAN-019 T-07 repair(F1): unified candidate auto-lang; other keys are historical annotations"
   },
   "regeneration_control": "any used src module change invalidates Ready; regeneration must be byte-identical via this generator only (frozen three-step CLI above); the entry file stem feeds the closure entry-module name and the document_id suffix. Sources and products are LF; assets materialize into generated/<variant>/assets/<sha>.glb|png with content-hash names.",
   "rebuild_provenance": "PLAN-015 T-02 first build of the 034 tools on the ag-015 group sibling tree (auto-ui detached at delivery 93eaa907, deps auto-lang 593c33480 sibling, rustc 1.98.0 88d9e12ae, SDK snapshot 7b987ca8/681 files prepare PASS): pilot 2m58s exit 0, driver 13.26s exit 0, runner 4.84s exit 0; identity = commits + rustc, not PE bytes",

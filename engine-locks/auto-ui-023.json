@@ -9,7 +9,8 @@
   "sdk_local_packages": 17,
   "workspace_locks": {
    "autographics-auto-driver/Cargo.lock": "21471d7f1df799ad82cd1e2e1414c6aaee741487",
-   "autographics-node2d-pilot/Cargo.lock": "d396672d94a1aaad3e4d4009b80a52c1f9f66945"
+   "autographics-node2d-pilot/Cargo.lock": "d396672d94a1aaad3e4d4009b80a52c1f9f66945",
+   "autographics-prototype/Cargo.lock": "bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6"
   },
   "workspace_locks_note": "PLAN-019 T-03 re-pin: candidate tree (fc82061c) git blob ids, verified against .wt/ag-019/auto-ui working tree"
  },

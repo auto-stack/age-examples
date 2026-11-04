@@ -21,7 +21,8 @@
   "sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
   "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot of the pinned auto-ui tree; CARGO_TARGET_DIR outside the engine tree)",
   "language_dependencies": {
-   "auto-lang": "835816fa3986290826de225a4321acdbb88caf8b"
+   "auto-lang": "2f558fc93f7a287307cab001d48f9fe4966f9eb9",
+   "auto_lang_repin_note": "PLAN-019 T-07 repair(F1): unified candidate auto-lang; other keys are historical annotations"
   },
   "regeneration_control": "any used src module change invalidates the products; regeneration must be byte-identical via this generator only (--profile components-2d-runtime --entry <dir>/main.at --out <dir>); sources and products are LF; identity.json regenerates byte-identical modulo the provenance.product out-dir label",
   "rebuild_provenance": "PLAN-014 T-05 first build of the 032 tools on the ag-014 group sibling tree (auto-ui detached at delivery a8c04d22, deps auto-lang 835816fa3, SDK .sdk-source cold-materialized from sdk/frozen 681): PE bytes are this build location's (identity = commits + rustc, not PE bytes); the same source identity built in any other location must regenerate all committed products byte-identically",

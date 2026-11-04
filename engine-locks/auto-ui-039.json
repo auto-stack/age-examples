@@ -25,7 +25,7 @@
   "bytes": 18905088,
   "build": "cargo build --locked --bin node2d-lower (controlled consumer of the 039 delivery tree at the ag-017 group sibling; auto-lang resolved by the pilot workspace path dependency)",
   "language_dependencies": {
-   "auto-lang": "2f558fc9"
+   "auto-lang": "2f558fc93f7a287307cab001d48f9fe4966f9eb9"
   },
   "mode": "source-build",
   "record": "The binary identity above is the controlled local rebuild from the locked 039 delivery tree (pilot workspace Cargo.lock d37d4185 + auto-lang 2f558fc9 path sibling + rustc windows-x64); consumers re-verify generator sha and workspace locks against this record before trusting products. Deterministic regeneration: same closure + profile -> byte-identical products (verify_plan039 contract; PLAN-017 T-02 reproduced A->B byte-equality for all three g05/3d variants).",

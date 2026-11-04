@@ -24,8 +24,9 @@
   "bytes": 15177728,
   "build": "cargo build --locked --offline --bin node2d-lower (controlled consumer of the 019 delivery tree, independent CARGO_TARGET_DIR)",
   "language_dependencies": {
-   "auto-lang": "98270a4f5",
-   "auto-web": "f29c7d1"
+   "auto-lang": "2f558fc93f7a287307cab001d48f9fe4966f9eb9",
+   "auto-web": "f29c7d1",
+   "auto_lang_repin_note": "PLAN-019 T-07 repair(F1): unified candidate auto-lang; other keys are historical annotations"
   },
   "mode": "source-build",
   "record": "The binary identity above is the controlled local rebuild bound by the plan-008 source-build record (generator sha + pilot workspace Cargo.lock + rustc 1.98.0 windows-x64); consumers re-verify generator sha and workspace lock against the record before trusting products. Deterministic regeneration: same closure + profile -> byte-identical products.",

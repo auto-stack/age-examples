@@ -25,7 +25,7 @@
   "bytes": 18891264,
   "build": "cargo build --locked --bin node2d-lower (controlled consumer of the 040 delivery tree at the ag-018 group sibling; auto-lang resolved by the pilot workspace path dependency)",
   "language_dependencies": {
-   "auto-lang": "2f558fc9"
+   "auto-lang": "2f558fc93f7a287307cab001d48f9fe4966f9eb9"
   },
   "mode": "source-build",
   "record": "The binary identity above is the controlled local rebuild from the locked 040 delivery tree (pilot workspace Cargo.lock d37d4185 + auto-lang 2f558fc9 path sibling + rustc windows-x64); consumers re-verify generator sha and workspace locks against this record before trusting products. Deterministic regeneration: same closure + profile -> byte-identical scene/closure products (verify_plan040 contract reproduced by PLAN-018 T-02: both g04 products byte-identical to the 040 frozen fixture products; identity.json differs only in the out-dir-derived provenance.product/consumer strings, the shipped g05 precedent shape). Wrong profile or unknown variant is rejected with a positioned diagnostic before any output is written; the five editor-projects support-domain rejections are named CLI negatives (neg-behavior/neg-child-dual/neg-marker-prop/neg-marker-dynamic/neg-duplicate-name).",

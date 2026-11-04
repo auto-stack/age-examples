@@ -19,8 +19,9 @@
   "sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
   "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot; CARGO_TARGET_DIR outside the engine tree)",
   "language_dependencies": {
-   "auto-lang": "b1a4871aa",
-   "auto-web": "ec9c4bac90fed62e6b651df7789153149e8a9473"
+   "auto-lang": "2f558fc93f7a287307cab001d48f9fe4966f9eb9",
+   "auto-web": "ec9c4bac90fed62e6b651df7789153149e8a9473",
+   "auto_lang_repin_note": "PLAN-019 T-07 repair(F1): unified candidate auto-lang; other keys are historical annotations"
   },
   "regeneration_control": "any used src module change invalidates Ready; regeneration must be byte-identical via this generator only. The alt products are lowered directly from the authored src/main-alt.at (the entry module stem feeds closure root name and scene document_id -- plan022-sprites-2d-main[-alt]; world bytes are unaffected by the stem, measured). Public CLI: node2d-lower --profile sprites-2d --entry <project>/src/<variant>.at --out <dir>",
   "consumer_verified": [

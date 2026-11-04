@@ -98,7 +98,10 @@ def main() -> int:
             continue
         lock = json.loads((ROOT / lock_rel).read_text(encoding="utf-8"))
         eng, gen, run = lock.get("engine", {}), lock.get("generator", {}), lock.get("runner", {})
+        lang_raw = (gen.get("language_dependencies") or {}).get("auto-lang") or ""
+        lang = lang_raw.strip().split()[0] if lang_raw.strip() else ""
         ok = (eng.get("commit") == cand["engine_commit"]
+              and lang == cand["auto_lang_commit"]
               and eng.get("sdk_pin") == cand["sdk_pin"]
               and eng.get("sdk_files") == cand["sdk_files"]
               and gen.get("sha256") == cand["generator_sha256"]
