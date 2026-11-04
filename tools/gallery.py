@@ -1676,6 +1676,20 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
             if q3checks.is_dir():
                 for path in iter_files(q3checks):
                     entries.append((path, path.relative_to(root).as_posix()))
+        if "engine-locks/auto-ui-040.json" in plan008_locks:
+            # PLAN-018: the editor-projects package carries the tutorial
+            # oracle binding doc and the unit controls; the verifier and
+            # package verifier ride the general tools glob (no checks/ Rust
+            # adapter exists for this chain - the driver battery owns the
+            # project oracles and the runner CLI is the package launch
+            # surface).
+            echecks = root / "checks" / "node_editor_tutorials"
+            if echecks.is_dir():
+                for path in iter_files(echecks):
+                    entries.append((path, path.relative_to(root).as_posix()))
+            if (tests_init / "test_node_editor_tutorials.py").is_file():
+                entries.append((tests_init / "test_node_editor_tutorials.py",
+                                "tests/test_node_editor_tutorials.py"))
     plan023_locks = sorted({s["variants"]["engine_lock"] for s in ex["subentries"]
                             if s.get("variants") and g12b.is_registered(s["id"])})
     if plan023_locks:
