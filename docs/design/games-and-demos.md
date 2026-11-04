@@ -34,3 +34,8 @@ AG014/016两完整游戏与UI040/AG017/018均已有实交付。当前[编辑/发
 [完整G2设计](g2-game-contract.md) · [三线总路线](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)。本轮不改canonical Specs、不启动任何计划。
 
 [同版发行合同](m2-unified-release-contract.md)由AG019持有；当前22/22，AG017+1/AG018+2已落主，净增0，游戏不占分母。
+
+
+## 后续M3与内容归属
+
+2026-11-04用户确认[M3主目标为AGE与现有AutoUI正式融合](../../../auto-ui/docs/design/autographics/m3-autoui-integration-roadmap.md)。引擎/生产UI接线归auto-ui，综合示例仍归内容仓按实际交付版本消费；M3不自动迁移示例仓或更改当前AG021/020合同。本轮只登记方向，不新建内容Plan，M2继续按原分母收口。
