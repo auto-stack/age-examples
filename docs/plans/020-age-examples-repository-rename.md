@@ -5,10 +5,10 @@ feature_name: AGE内容仓更名与目录迁移
 author: [Codex]
 created_at: 2026-11-04
 updated_at: 2026-11-04
-plan_revision: 1
+plan_revision: 2
 current_step: 0
 total_steps: 10
-depends_on: [ag-examples/PLAN-019]
+depends_on: [ag-examples/PLAN-019, ag-examples/PLAN-021]
 supersedes_spec_components: []
 new_spec_components: [docs/specs/repository/age-examples-identity.md]
 touched_goals: [GOAL-008]
@@ -21,9 +21,11 @@ affects: [repository-paths, cross-repository-references, content-tools, project-
 
 将同一个本地内容Git仓从`D:/autostack/ag-examples`迁至`D:/autostack/age-examples`，同步当前有效路径/显示名/工具与应用项目注册，保留全部历史Plan号、交付SHA、分支/标签和内容协议身份。不是新建仓库、搬引擎或重编号。
 
-产品正式名Auto Graphics Engine（AGE），品牌AutoGraphics Engine；命名决定现在写入设计/路线，物理目录更名稍后实施。建议默认窗口为AGE桌面M2/本仓019真正交付后的一次维护窗口，非M2新增前置；M1历史交付不自动触发现在迁目录。用户若另选M1/其它收口窗口，再明确修订时机，不擅自提前。
+产品正式名Auto Graphics Engine（AGE），品牌AutoGraphics Engine；命名决定现在写入设计/路线，物理目录更名稍后实施。建议默认窗口为AGE桌面扩展M2/本仓019与021真正交付且全部必需门收口后的一次维护窗口，非M2新增前置；M1历史交付不自动触发现在迁目录。用户若另选M1/其它收口窗口，再明确修订时机，不擅自提前。
 
-[AGE命名决议](../../../auto-ui/docs/design/autographics/age-naming-and-content-repository.md) · [本仓迁移设计](../design/age-examples-rename.md)。drafting/r1/0-10，仅规划，本轮不移动目录/修改Git配置或应用注册。
+[AGE命名决议](../../../auto-ui/docs/design/autographics/age-naming-and-content-repository.md) · [本仓迁移设计](../design/age-examples-rename.md)。drafting/r2/0-10，仅规划，本轮不移动目录/修改Git配置或应用注册。
+
+2026-11-04 r2时机修订：用户明确M2含新语法基础UI＋2D＋3D同应用组合，新增[UI048/049与AG021](../../../auto-ui/docs/design/autographics/m2-mixed-ui-2d-3d-composition.md)。019已delivery3daf2eb并归档清理，不重开；单019交付不再自动满足默认迁目录门。020保持drafting0/10，只调整时机/依赖，不实施迁移或更改历史身份。
 
 ## 1. 目标
 
@@ -52,15 +54,15 @@ affects: [repository-paths, cross-repository-references, content-tools, project-
 
 ## 4. 需求分析与背景调查
 
-用户2026-11-04明确批准：先将AGE命名写入设计/路线并规划内容仓更名，保历史编号/交付身份，暂不实施；可以选择M1/M2里程碑收尾再迁。采用默认推荐M2/019实际交付后维护窗口；它是020的实施时机，不是019的前置，不形成循环依赖。只读盘点/方案准备可独立，实际引用改造/目录切换另待启动及里程碑门满足。
+用户2026-11-04明确批准：先将AGE命名写入设计/路线并规划内容仓更名，保历史编号/交付身份，暂不实施；可以选择M1/M2里程碑收尾再迁。采用默认推荐扩展M2/019＋021实际交付且必需门收口后维护窗口；它是020的实施时机，不是019的前置，不形成循环依赖。只读盘点/方案准备可独立，实际引用改造/目录切换另待启动及里程碑门满足。
 
-首轮观察内容仓`032d0a5eeac3a84bd4aa31260a72d0bb7b38e034`，`.next-id`取号前020、取号后021，active019/r1/0-10，016/017/018均已归档有实际落主/清理收据：016 delivery55c39a2、017 delivery273b070、018 delivery4cb297d。Gallery已迁22/22，但M2同版/原必需门仍由019负责，不能用22/22宣称M2完成。当前`git worktree list`只有主检出，remote names为空、core.worktree未设，目标age-examples不存在；均为观察，切换前必须重核。
+r1首次规划时观察内容仓`032d0a5eeac3a84bd4aa31260a72d0bb7b38e034`，`.next-id`取号前020、取号后021，active019/r1/0-10，016/017/018均已归档有实际落主/清理收据：016 delivery55c39a2、017 delivery273b070、018 delivery4cb297d。Gallery已迁22/22，但M2同版/原必需门仍由019负责，不能用22/22宣称M2完成。当前`git worktree list`只有主检出，remote names为空、core.worktree未设，目标age-examples不存在；均为观察，切换前必须重核。
 
 2026-11-04 Codex公开list_projects只读观察：本地项目`projectId=e54723d5-6565-4903-9227-8627de5acaca`，label ag-examples、path D:\autostack\ag-examples。现有工具没有专门改本地项目路径的入口；T-02必须核可支持的应用设置/操作方式与会话恢复，不能假定目录rename会自动改应用，更不能私改内部DB。优先保原项目ID；若确需新项目/历史聊天归属变化，须先给具体差异/恢复方案由用户决定，不暗删旧项目/聊天。
 
-本轮末次新鲜复核：主检出已到`d0d7b4a`（019原owner提交），019 executing/r1/1-10；唯一019树`D:/autostack/.wt/ag-019/ag-examples`、`codex/plan-019-dev`、基线032d0a5，材料归其plan-019 scope。020不接管/不改019合同或材料、不清其树；默认待019实际交付并完成自身收尾后再切换。019当前合同SHA256=43cf56329b13e0109327a2f1c29804cccf7ef4247f1ce4bb544c71faa5845afa。上段032d0a5/主树唯一/019草案为本轮早先观察，已由本段更新。
+r1规划期间的后一次复核（历史观察，019现已归档交付）：主检出已到`d0d7b4a`（019原owner提交），019 executing/r1/1-10；唯一019树`D:/autostack/.wt/ag-019/ag-examples`、`codex/plan-019-dev`、基线032d0a5，材料归其plan-019 scope。020不接管/不改019合同或材料、不清其树；019现已交付，默认仍待021及扩展M2必需门收口后再切换。r1观察时019合同SHA256=43cf56329b13e0109327a2f1c29804cccf7ef4247f1ce4bb544c71faa5845afa。上段032d0a5/主树唯一/019草案为本轮早先观察，已由本段更新。
 
-读取来源：本仓`docs/design/{games-and-demos,m2-unified-release-contract}.md`、019合同与canonical `docs/specs/{games/platformer-2d,games/platformer-3d,auto-graphics/gallery-node-editor-tutorials,auto-graphics/gallery-node3d-queries}.md`；auto-ui当前M2/声明作者模型和auto-lang战略/总体要求。首轮规划源hash（019后续变更见前段）：`tools/gallery.py=106c6c57b08c9c14540c19a57f6a4de8abc1a78167017fdbd39a0c64cba5de6c`，`tools/gallery_node_authoring.py=61a81982a73f8fe2fb3775df4022f191454d2c83d7fb7c5128b340965ca33dfc`，019合同=`765ef6033a54098bac51c00f0e30336b5ca5923264d481e7b8a4d9ebbb648b70`。最终版本待019实际交付后冻结，不预填未来M2 SHA。
+读取来源：本仓`docs/design/{games-and-demos,m2-unified-release-contract}.md`、019合同与canonical `docs/specs/{games/platformer-2d,games/platformer-3d,auto-graphics/gallery-node-editor-tutorials,auto-graphics/gallery-node3d-queries}.md`；auto-ui当前M2/声明作者模型和auto-lang战略/总体要求。首轮规划源hash（019后续变更见前段）：`tools/gallery.py=106c6c57b08c9c14540c19a57f6a4de8abc1a78167017fdbd39a0c64cba5de6c`，`tools/gallery_node_authoring.py=61a81982a73f8fe2fb3775df4022f191454d2c83d7fb7c5128b340965ca33dfc`，019合同=`765ef6033a54098bac51c00f0e30336b5ca5923264d481e7b8a4d9ebbb648b70`。最终版本待021及扩展M2实际交付/必需门收口后冻结，不预填未来M2 SHA。
 
 ## 5. 详细设计
 
@@ -68,7 +70,7 @@ affects: [repository-paths, cross-repository-references, content-tools, project-
 
 T-01可先只读盘点：主根/目标根/所有本仓worktree/进程owner、应用注册/当前脚本路径/跨仓有效引用/实际输出目录，分类为当前需改、历史保持、稳定协议保持、外部配置待核。M1标签`ag-v0.6-m1`和11911a4a…/679681b3…未核映射继续保历史，不作为自动切换门。
 
-T-02最多两套完整切换机制演练（优先单主根且无linked worktree的同盘目录更名）：使用scope内无链接/无alternates的外部只读消费副本/临时Git夹具，验证从old basename到new basename、Git/ref/内容身份、跨仓当前引用及回退。它不是第二实施树，不在那里编辑/开发分支。实际源可先用当前已交付版本验证机制；T-03之后以019最终冻结版本和实际引用补丁再演练一次T-05（输入已变，不复用错误基线）。
+T-02最多两套完整切换机制演练（优先单主根且无linked worktree的同盘目录更名）：使用scope内无链接/无alternates的外部只读消费副本/临时Git夹具，验证从old basename到new basename、Git/ref/内容身份、跨仓当前引用及回退。它不是第二实施树，不在那里编辑/开发分支。实际源可先用当前已交付版本验证机制；T-03之后以021及扩展M2最终冻结版本和实际引用补丁再演练一次T-05（输入已变，不复用错误基线）。
 
 在依赖实现前冻结：实际路径影响清单、应用更新支持方式、旧/新路径解析优先序、窗口顺序、允许的更改集合、回退条件/命令/权限与可删除材料。若无法保关键历史身份/新根消费，或应用工作根无法安全切换，相关后续任务blocked/needs_replan，不以保留旧目录链接/替换Git仓规避。
 
@@ -129,7 +131,7 @@ work完成补丁/最终版外部演练和独立final前不动真实主根。merg
 | V-S05 | AC-05/06 | work | 最终冻结版演练真实故障：refs落根未动/根动配置或消费失败，日志含实际路径阶段；按具名回退恢复原Git/配置/消费，错误目标/并发写保持blocked | 非只日志模拟/只父exit0；正式根仍未动 |
 | V-S06 | AC-01/05/06 | work | 变更白名单/历史保持清单、M2窗口/单实例/原SDK681/真实工具来源核，SD候选与逐步cutover runbook可独立review | 不自动改019前置/远端/标签 |
 
-review必须同权威树不同上下文独立final，逐AC/SD/影响清单/演练原始工件、遗漏延期workaround/告警审查，绑定r1/各仓准确提交/冻结源/实际输入；同会话自查不代独立final。无授权本会话不建agent/第二树。merge只在审后既定窗口落实外部切换并验证真实落地，不把实现正确性转给merge躲work验收。
+review必须同权威树不同上下文独立final，逐AC/SD/影响清单/演练原始工件、遗漏延期workaround/告警审查，绑定当前r2/各仓准确提交/冻结源/实际输入；同会话自查不代独立final。无授权本会话不建agent/第二树。merge只在审后既定窗口落实外部切换并验证真实落地，不把实现正确性转给merge躲work验收。
 
 ## 7. 验收标准
 
@@ -151,7 +153,7 @@ review必须同权威树不同上下文独立final，逐AC/SD/影响清单/演�
 |---|---|---|---|---|---|
 | T-01 | work | 用户另行启动；可独立只读准备 | 清单化主根/目标/所有本仓树与owner/应用项目/当前路径与历史协议/输出，不动真实根 | AC-01/02/06 | [ ] |
 | T-02 | work | T-01 | 最多两隔离副本全链机制演练，冻结应用更新/编号别名/支持域/路径解析/故障回退/验证命令；不能证明则阻相关后续 | AC-01..06 | [ ] |
-| T-03 | work | T-02 go；默认019/M2实际交付门满足；正式执行指令 | 冻结最终M2来源与切换窗口，唯一树/必要参与仓树scope登记，当前引用/路径最小补丁，旧合同/锁/协议保持 | AC-02..04 | [ ] |
+| T-03 | work | T-02 go；默认019＋021及扩展M2实际交付/必需门满足；正式执行指令 | 冻结最终M2来源与切换窗口，唯一树/必要参与仓树scope登记，当前引用/路径最小补丁，旧合同/锁/协议保持 | AC-02..04 | [ ] |
 | T-04 | work | T-03 | 完整路径触面/必要真实Run/冷消费/包和坏件正反例，当前/历史分类核 | AC-02..05 | [ ] |
 | T-05 | work | T-04 | 最终冻结版演练两失败阶段→真实回退与新根消费恢复、应用/cwd/owner实际核 | AC-01/04/05 | [ ] |
 | T-06 | work | T-05 | SD候选/历史别名/精确维护窗口cutover runbook与全输出/保持清单，真实根未动 | AC-05/06 | [ ] |
@@ -162,15 +164,20 @@ review必须同权威树不同上下文独立final，逐AC/SD/影响清单/演�
 
 ## 9. 复审记录
 
+2026-11-04 / stage: new / PLAN-020:r2 / outcome: pass（时机合同可审阅），blocked（真实切换待019＋021/扩展M2必需门和维护窗口）；next: 保持drafting0/10，后续另行启动。变更范围=depends_on新增AG021、§0/5.1/8的切换门及D-01；T/AC/V-S/SD原ID和迁移验收分母全部保留。019已交付3daf2eb，仅就新M2目标修订默认迁移时机；r1的仅019窗口与在途观察是历史，以下r1记录不作当前启动门。本轮不移动目录/建树/运行迁移、不重签任何旧交付。
+
+
 2026-11-04 / stage: new / plan_id: ag-examples/PLAN-020 / plan_revision: 1 / outcome: pass（命名和迁移合同可审阅，未来启动后T-01/02可准备），blocked（实际引用改造/目录切换待默认M2/019交付、明确执行窗口及T-02应用/cwd机制先证） / next: 保持drafting，用户另行启动后按T-01进入；本轮暂不实施。0/10。未创建age-examples/实施树/迁移副本/材料scope/新canonical Spec，未移动目录/改remote/Git配置/应用注册/历史计划或协议，未构建/GPU/OS自动化/agent。
 
 2026-11-04 / stage: new / planning_validation: pass（非实施或独立final）。合同结构0..10、10个未勾选T/work6-review1-merge3、9 AC、6 V-S、1 SD及owner_stage逐项核；drafting/r1/0-10，本地001..020无重号、next021，019合同无反向020依赖。49个本轮新增/修改本地链接可解析，三仓白名单暂存空白检查通过；`python tools/gallery.py validate --all` exit0（12逻辑项/22入口/许可一致）；按metadata/generated和真实Node作者源重数22/22（首轮临时重数脚本误将choices字典按列表遍历报错，按实际schema修正后通过，未改产品）。新根age-examples不存在、旧根保持；末次核有019原owner实施树，不清不改。仅新020合同/号源和设计路线导航发生变化，未改任何产品代码/资产/消费锁/已归档合同或019在途合同，未建020树/材料scope、未构建/GPU/迁目录/应用注册/remote/发布。共享UI索引只暂存AGE相关行，其他路线WIP保留。
+
+2026-11-04 / stage: new / planning_validation: pass（仅合同/来源核查）。四份当前合同0..10节、各10T（work6/review1/merge3）/9AC/6V-S/1SD与owner_stage齐、任务全未勾，依赖按仓限定无环（UI048→049→AG021→020），本地号唯一/next UI050、AG022；暂存白名单42个新增/修改本地链接可解析，三仓白名单空白检查通过。现有`python tools/gallery.py validate --all` exit0，12逻辑/22入口/许可保持；019归档SHA前16=1d8e991170ec3969、canonical=601a457ab52edfec逐字节未变。未构建/执行任何新profile/窗口/GPU或故障探针；新UI/混合应用验证均待work，不能当已实现证据。没有新实施树/应用目录/scope/目录迁移/agent；保留其它路线WIP，未改源码/资产/SDK/消费锁或任何归档合同。
 
 ## 10. 待澄清事项
 
 | ID | 事项 | owner/关闭动作 |
 |---|---|---|
-| D-01 | 切换里程碑/具体维护窗口 | 默认M2/019真实交付后，由未来启动时明确窗口；若用户另选M1/中间窗口再修订时机，历史M1不自动放行 |
+| D-01 | 切换里程碑/具体维护窗口 | 默认019＋021及扩展M2必需门收口后，由未来启动时明确窗口；若用户另选M1/中间窗口再修订时机，历史M1不自动放行 |
 | D-02 | Codex现有项目路径/cwd/聊天关联的支持更新方式 | T-02核公开工具/正式UI路径和恢复，优先保projectId；必要新项目身份或不兼容先给具体差异让用户决定，禁私改DB |
 | D-03 | 未来执行时目标占用/其它本仓活树/外部配置及可能新remote | T-01/03/08新鲜核；不迁/删他树、不覆盖目标、不改remote，未明owner即停相关切换 |
 | D-04 | 固定旧工具/历史回执中的旧路径是否当前必需 | T-01/02分类，实际闭包无旧根须过；不能改旧commit/省原验收/造链接，必要功能修复回责任仓另约 |

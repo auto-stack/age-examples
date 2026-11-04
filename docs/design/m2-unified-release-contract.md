@@ -1,12 +1,14 @@
 # AGE M2统一版本与本地候选发行合同
 
-2026-11-04 v2，target-state。唯一执行合同[AG019](../plans/019-autographics-m2-unified-release-validation.md)，executing/r1/1-10；[共同编辑/发行设计](../../../auto-ui/docs/design/autographics/m2-editor-and-release-convergence.md)定义三合同分工。本轮只规划，无改锁/生成物/候选包/运行/远端发布/标签。
+> **2026-11-04 当前M2补齐**：019已交付3daf2eb并归档清理，保原fc82061c候选/旧分母/holds，不称M2完成。用户新增M2-10：[基础UI/2D/3D同应用](mixed-ui-2d-3d-application.md)，按UI048→049→AG021仅规划；020已修订r2，默认019＋021及扩展M2必需门收口后维护窗口。以下早先状态由本条取代，019归档/canonical不改。
 
-> **命名/迁目录不是本合同验收增项**：正式名Auto Graphics Engine（AGE）；[020更名计划](../plans/020-age-examples-repository-rename.md)只规划同一内容仓ag-examples→age-examples，默认本019/M2实际交付后维护窗口实施，历史号/SHA/schema不改；不能让019依赖020。见[命名决议](../../../auto-ui/docs/design/autographics/age-naming-and-content-repository.md)。
+2026-11-04 v2，target-state。唯一执行合同[AG019](../plans/archived/019-autographics-m2-unified-release-validation.md)，已交付3daf2eb/归档清理；[共同编辑/发行设计](../../../auto-ui/docs/design/autographics/m2-editor-and-release-convergence.md)定义三合同分工。本轮只规划，无改锁/生成物/候选包/运行/远端发布/标签。
+
+> **命名/迁目录不是本合同验收增项**：正式名Auto Graphics Engine（AGE）；[020更名计划](../plans/020-age-examples-repository-rename.md)只规划同一内容仓ag-examples→age-examples，默认019＋021及扩展M2必需门收口后维护窗口实施，历史号/SHA/schema不改；不能让019依赖020。见[命名决议](../../../auto-ui/docs/design/autographics/age-naming-and-content-repository.md)。
 
 ## 1. 实际前置与分母
 
-AG014完整2D、AG016完整3D（55c39a2）、AG017三维查询（273b070）、AG018编辑教程（4cb297d）及UI040均已实际交付，Gallery活Node源22/22。AG019已executing/r1/1-10，仍需同一候选下的原M2/离线/独立必需证据联验；OS/旧runner/声学等具名边界不抹平。源码迁完不等M2通过，两游戏不占Gallery分母。
+AG014完整2D、AG016完整3D（55c39a2）、AG017三维查询（273b070）、AG018编辑教程（4cb297d）及UI040均已实际交付，Gallery活Node源22/22。AG019已已交付3daf2eb/归档清理，仍需同一候选下的原M2/离线/独立必需证据联验；OS/旧runner/声学等具名边界不抹平。源码迁完不等M2通过，两游戏不占Gallery分母。
 
 AG019 T-01盘点及T-02候选冻结的内容交付门已具备；T-03完整改锁联验仍逐项核原合同必需独立证据与来源，不能消费开发tip、复制WIP或改变旧独立review门。
 

@@ -1,8 +1,8 @@
 # AGE内容仓计划管理（当前目录ag-examples）
 
-本仓独立编号从001开始；本地下一号见`.next-id`。跨仓身份写作`ag-examples/PLAN-NNN`。正式产品名为Auto Graphics Engine（AGE）；[020更名计划](020-age-examples-repository-rename.md)仅规划未来age-examples目录，默认M2/019实际交付后维护窗口；历史号/交付身份不变，号源连续。
+本仓独立编号从001开始；本地下一号见`.next-id`。跨仓身份写作`ag-examples/PLAN-NNN`。正式产品名为Auto Graphics Engine（AGE）；[020更名计划](020-age-examples-repository-rename.md)仅规划未来age-examples目录，默认019＋021及扩展M2必需门收口后维护窗口；历史号/交付身份不变，号源连续。
 
-本仓首份计划 [001：Gallery G11](archived/001-autographics-gallery-runtime-objects.md) 已 delivered（status archived；9 个逻辑项/16 子入口；硬前置 [auto-ui/002 已归档](../../../auto-ui/docs/plans/archived/002-autographics-trigger-events-and-round-restart.md) delivery `0ee5ad0`；SD-01 已发布 auto-lang docs/specs/auto-graphics/gallery-runtime-objects.md + ledger v133）。本仓第二份计划 [002：G09精灵与帧动画](archived/002-autographics-gallery-sprites-and-frame-animation.md) 已 delivered（10个逻辑项/18个必需子入口；G09 两入口绑定修复后的 PLAN-004 consumer，18/18 验收及 A→B 包门通过；全 Gallery/AG 仍 pending）。SD-01 已沉淀到 auto-lang 的 G09 消费规范与索引。下一本地新号为021；新计划的执行/复审摘要折入计划文件；临时材料仅在统一plan-artifacts scope，merge即清理（具名问题持有除外），历史attachments链接仅作来源。
+本仓首份计划 [001：Gallery G11](archived/001-autographics-gallery-runtime-objects.md) 已 delivered（status archived；9 个逻辑项/16 子入口；硬前置 [auto-ui/002 已归档](../../../auto-ui/docs/plans/archived/002-autographics-trigger-events-and-round-restart.md) delivery `0ee5ad0`；SD-01 已发布 auto-lang docs/specs/auto-graphics/gallery-runtime-objects.md + ledger v133）。本仓第二份计划 [002：G09精灵与帧动画](archived/002-autographics-gallery-sprites-and-frame-animation.md) 已 delivered（10个逻辑项/18个必需子入口；G09 两入口绑定修复后的 PLAN-004 consumer，18/18 验收及 A→B 包门通过；全 Gallery/AG 仍 pending）。SD-01 已沉淀到 auto-lang 的 G09 消费规范与索引。下一本地新号为022；新计划的执行/复审摘要折入计划文件；临时材料仅在统一plan-artifacts scope，merge即清理（具名问题持有除外），历史attachments链接仅作来源。
 
 [003：G10a纹理模型与UV](archived/003-autographics-gallery-textured-models.md) 已 delivered（r1，内容4816807；一个必需入口g10/textures；原件/自制UV与实际遮挡/显隐、完整closure/许可/固定005按项锁/离线ZIP）。独立R2通过、九项实际Auto/GPU验收及离线A→B/修复门通过。SD-01已落auto-lang的gallery-textured-models.md及ledger142；本期清理以归档Plan最终收据为准。
 
@@ -26,8 +26,9 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 | [016 完整G3三维游戏](archived/016-autographics-complete-3d-platformer.md) | 已交付55c39a2；独立final/落主/canonical platformer-3d.md（c98672422d581559）/归档/guard清理齐；游戏不计Gallery分母 | 固定035实际交付5903839e/语言8717bd5d3/SDK681；UI043是可选后继，不自动改锁 |
 | [017 G05/3d新作者迁移](archived/017-autographics-gallery-node3d-queries.md) | 已交付273b070；独立final/真实38 oracle＋5控制/包门/canonical 26ca1fc8/归档清理齐，贡献+1净增0 | 固定039 8f577a34；原2d021链/AG009旧runner D-03与OS具名边界保持 |
 | [018 G04双维编辑教程Node迁移](archived/018-autographics-gallery-node-editor-tutorials.md) | 已交付4cb297d；独立上下文final/双项目再生与包门/canonical e53401a5/归档45a71c2和清理收据齐，贡献+2净增0 | 固定040 fc82061c；原九义务/OS20与34阶段D-02分层记录保持，不把pending称已实跑 |
-| [019 M2统一版本与独立发行联验](archived/019-autographics-m2-unified-release-validation.md) | archived/r1，10/10；交付3daf2eb（统一候选fc82061c+auto-lang 2f558fc9+SDK681；22入口/47变体/两游戏同版联验+12/12包门A→B+独立final R1/R2）；SD m2-unified-release.md @601a457a；具名holds=OS20/34、M1 tag映射、D-05批门 | 固定auto-ui/040实际交付fc82061c；M2本地候选边界内成立，未发布未打tag；OS层/批门等具名开放见归档计划§10 |
-| [020 AGE内容仓更名](020-age-examples-repository-rename.md) | drafting/r1，0/10；同一仓ag-examples→age-examples，保历史Plan号/SHA/协议、演练/回退与当前路径更新；暂不实施 | 默认019/M2实际交付后的维护窗口；不是019新增前置 |
+| [019 M2统一版本与独立发行联验](archived/019-autographics-m2-unified-release-validation.md) | 已交付3daf2eb/独立R2/归档清理；原候选fc82061c两游戏/22入口47变体同版、77/77结构门；原收据明确不称M2完成 | 原合同交付保历史，OS/标签/旧runner/批门等holds保持，不重开019 |
+| [020 AGE内容仓更名](020-age-examples-repository-rename.md) | drafting/r2，0/10；同仓改根、历史号/SHA/schema保留，仅修订默认时机，暂不实施 | 默认019＋021及扩展M2必需门收口后维护窗口；不是021前置 |
+| [021 新语法UI＋2D＋3D综合应用](021-age-mixed-ui-2d-3d-application.md) | drafting/r1，0/10；showcases/ui-2d-3d、M2-10/G-M01..09、真实双向交互/独立包与原九项兼容矩阵；暂不实施 | T-01/02可准备，正式接线等UI049实际交付（含048）；不追tip，不等043/044或020 |
 
 引擎能力分别见[UI012声音](../../../auto-ui/docs/plans/archived/012-autographics-public-audio-and-accepted-cues.md)、[UI013 HUD](../../../auto-ui/docs/plans/archived/013-autographics-public-hud-and-presentation-state.md)。004/005均已交付（005交付master 5996d8f：g12/audio单入口，真实Auto动作/一次cue、混音PCM对照独立直读、native流、32/33边界、A→B双址runtime；SD/ledger151已沉淀auto-lang）；后继内容006及上游HUD的实际状态以各自Plan为准，完整源/资源/原额/验收边界见[共同规划输入](attachments/004/planning/followup-baseline.md)，不消费引擎tip或复用旧runner报告冒充通过。
 
@@ -35,9 +36,9 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 
 全量迁移见[逐入口路线](../../../auto-ui/docs/design/autographics/gallery-node-authoring-migration.md)。2026-11-04按实际Node源/生成物/metadata重算为**22/22**；AG017贡献+1、AG018贡献+2均已落主，入口净增0。两完整游戏不占分母；旧归档收据保各交付时计数，不据Plan数/源码迁移比例认领M2。
 
-[M2路线](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)2026-11-04：040及016/017/018已交付，019待按原合同核候选/独立必需证据与原分母；OS/旧runner/声学等具名边界不抹平。UI043模型模板/UI044源码诊断仅可选，不追加当前M2前置。正式名AGE见[命名决议](../../../auto-ui/docs/design/autographics/age-naming-and-content-repository.md)，目录仍ag-examples；020只规划、默认019/M2后切换。
+[M2路线](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)当前22/22，019已交付原候选但未称M2完成。用户新增M2-10：基础UI＋2D＋3D同应用，见[综合应用设计](../design/mixed-ui-2d-3d-application.md)。UI048→049→AG021仅规划；旧019归档/原证据/holds保持，043在途/044可选不追加本链前置。020 r2后置扩展M2收口，目录仍ag-examples。
 
-下一份本地新号为021，取号时重新核`.next-id`及活动/归档最大号；外仓legacy不计。
+下一份本地新号为022，取号时重新核`.next-id`及活动/归档最大号；外仓legacy不计。
 
 ## 外仓历史
 
@@ -48,7 +49,7 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 
 ## Demo与完整游戏
 
-[同仓设计](../design/games-and-demos.md)：examples/保Demo，games/保两完整工程，共用本仓号。AG014/016两游戏已交付，AG019后置统一版本/独立发行联验；不新建游戏Git仓或接管其它owner。020未来只更名同一内容仓根。
+[同仓设计](../design/games-and-demos.md)：examples/保12逻辑项22入口小Demo，games/保两完整游戏，新增showcases/计划保综合应用，不扩Gallery分母。AG014/016与019均已交付；AG021补新M2-10及原九项新候选兼容，020更名后置。
 
 ## 管理规则
 

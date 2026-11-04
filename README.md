@@ -15,11 +15,23 @@ launcher with `--engine`.
 
 The product name is **Auto Graphics Engine (AGE)**, branded **AutoGraphics Engine**.
 The physical repository remains `ag-examples`. [PLAN-020](docs/plans/020-age-examples-repository-rename.md)
-plans a later rename to `age-examples`, normally after actual M2/PLAN-019 delivery
+plans a later rename to `age-examples`, normally after PLAN-019 and PLAN-021 delivery and all required extended-M2 gates
 in a maintenance window. Historical Plan numbers, delivery SHAs/tags and protocol
 identities stay unchanged; numbering continues. No directory move is performed now.
 See the [naming decision](../auto-ui/docs/design/autographics/age-naming-and-content-repository.md)
 and [repository rename design](docs/design/age-examples-rename.md).
+
+## M2 mixed-presentation follow-up (planning only)
+
+M2 now explicitly includes **basic UI + 2D + 3D in one new-syntax Auto application**.
+[PLAN-021](docs/plans/021-age-mixed-ui-2d-3d-application.md) plans an independent
+`showcases/ui-2d-3d/` application, consuming delivered auto-ui PLAN-049 (after PLAN-048).
+The existing Gallery denominator stays 12 IDs / 22 entries / 47 variants.
+PLAN-019 delivered the original fixed-version candidate; its receipts and named
+holds remain historical evidence, not proof of this new composition capability.
+PLAN-020 r2 defers the directory rename until the extended M2 gates close.
+No new application, implementation worktree or directory migration is created now.
+See the [mixed-application design](docs/design/mixed-ui-2d-3d-application.md).
 
 ## Complete games
 
@@ -48,15 +60,14 @@ probe tiers (named pending, never claimed as run).
 [AG-016](docs/plans/archived/016-autographics-complete-3d-platformer.md)
 (3D platformer, PLAN-035 `5903839e`) and AG-017 are delivered and archived.
 
-[AG-019](docs/plans/019-autographics-m2-unified-release-validation.md) remains
-the next planning item: one engine revision across both games and all Gallery
-entries, with independent offline packages and the original M2 acceptance. Its
-full integration waits for AG-016/017/018 actual delivery and required
-evidence — all three have now delivered; 22/22 source migration alone would
-not establish M2 completion. No release or tag is created.
+[AG-019](docs/plans/archived/019-autographics-m2-unified-release-validation.md) delivered `3daf2eb` under its original scope: one engine revision across both games and all Gallery
+entries, with independent offline packages and the original acceptance matrix.
+Its final receipt preserves named evidence limits and does not claim M2 completion.
+The additional mixed-application requirement is planned separately in PLAN-021.
+No release or tag is created.
 
 Auto-ui PLAN-043 model object templates and PLAN-044 optional Node source
-diagnostics are planned follow-ups. Existing in-progress content stays pinned;
+diagnostics are optional follow-ups (043 is in progress). Existing content stays pinned;
 neither is a new prerequisite for the current M2 contracts.
 
 ## Layout

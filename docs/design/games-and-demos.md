@@ -1,6 +1,8 @@
 # AGE内容仓：能力Demo与完整游戏分区
 
-2026-11-04 v5。Auto Graphics Engine（AGE）内容仍在ag-examples，examples/与games/统一管理，独立工程/公共消费/资源许可及原M2、G2/G3验收保持。AG014/016两游戏、AG017/018剩余Demo迁移均已交付，Gallery22/22；AG019同版联验已executing/r1/1-10。
+> **2026-11-04 当前M2补齐**：019已交付3daf2eb并归档清理，保原fc82061c候选/旧分母/holds，不称M2完成。用户新增M2-10：[基础UI/2D/3D同应用](mixed-ui-2d-3d-application.md)，按UI048→049→AG021仅规划；020已修订r2，默认019＋021及扩展M2必需门收口后维护窗口。以下早先状态由本条取代，019归档/canonical不改。
+
+2026-11-04 v5。Auto Graphics Engine（AGE）内容仍在ag-examples，examples/与games/统一管理，独立工程/公共消费/资源许可及原M2、G2/G3验收保持。AG014/016两游戏、AG017/018剩余Demo迁移均已交付，Gallery22/22；AG019原合同候选已交付3daf2eb。
 
 > **目录更名后置**：[命名决议](../../../auto-ui/docs/design/autographics/age-naming-and-content-repository.md)采用AGE；[020](../plans/020-age-examples-repository-rename.md)仅规划同一仓ag-examples→age-examples，默认M2/019实际交付后维护窗口，历史计划号和交付身份保持；本轮不移动目录。
 
@@ -8,6 +10,7 @@
 
 | 位置 | 职责 |
 |---|---|
+| showcases/ui-2d-3d/（拟新增） | AG021综合UI/2D/3D应用，单独工程/包/M2-10，不计Gallery22入口；本轮尚未创建 |
 | examples/ | 现有G01..G12能力Demo，保目录/锁/验收/22子入口；不批量搬到demos/ |
 | games/platformer-2d/ | 完整G2程序/关卡/资源/锁/生成物/独立工具；[AG-014 r2](../plans/archived/014-autographics-complete-2d-platformer.md)已交付（canonical [platformer-2d Spec](../specs/games/platformer-2d.md)、引擎锁 auto-ui-032、离线包工具随工程） |
 | games/platformer-3d/ | [AG016](../plans/archived/016-autographics-complete-3d-platformer.md)已交付55c39a2；canonical [platformer-3d Spec](../specs/games/platformer-3d.md)，固定035、独立启动/离线闭包 |
