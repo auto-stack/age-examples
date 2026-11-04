@@ -1,0 +1,64 @@
+{
+ "schema": "ag-examples.engine-lock/1",
+ "engine": {
+  "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-039 delivery)",
+  "commit": "8f577a343f61122bf9783c7fd174b2b22202a390",
+  "delivery_commit": "8f577a343f61122bf9783c7fd174b2b22202a390",
+  "delivery_note": "PLAN-039 r1 landed ff-only at 8f577a34 (039 merge receipt: rebase proven by git range-diff 6/6 equal ff5d267d->8f577a34, canonical Spec verified at this commit; archived 2026-11-03). This pin is exactly the delivered PLAN-039 content; later auto-ui master commits are outside this consumer pin and are not claimed.",
+  "canonical_spec": "docs/specs/auto-graphics/node3d-queries-and-mixed-markers.md",
+  "canonical_spec_sha256": "117bb3da3cb2e2a5501ea1bbbb416fa108265b7990ec392bffa4265bb9da0220",
+  "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
+  "sdk_files": 681,
+  "sdk_local_packages": 17,
+  "sdk_source": "the pinned 7b987ca8 commit object is unreachable from current auto-lang; the versioned frozen snapshot autographics-auto-driver/sdk/frozen at the 8f577a34 delivery tree is the only source, via prepare_sdk --from-snapshot then prepare_sdk --verify-only PASS (681 files / 17 local packages / UI-Man-old absent). No tip substitution.",
+  "workspace_locks": {
+   "experimental/autographics-node2d-pilot/Cargo.lock": "d37d41852b9712dbe832274e67819825331b872e",
+   "experimental/autographics-auto-driver/Cargo.lock": "5d6bb297826e8d70f90b2c7177b741488051155e"
+  }
+ },
+ "generator": {
+  "binary": "node2d-lower",
+  "profiles": [
+   "queries-3d"
+  ],
+  "sha256": "e971c24a770d7e4f875487ceb998971c8446e85c1617f813997f697eb6f90aa3",
+  "bytes": 18905088,
+  "build": "cargo build --locked --bin node2d-lower (controlled consumer of the 039 delivery tree at the ag-017 group sibling; auto-lang resolved by the pilot workspace path dependency)",
+  "language_dependencies": {
+   "auto-lang": "2f558fc9"
+  },
+  "mode": "source-build",
+  "record": "The binary identity above is the controlled local rebuild from the locked 039 delivery tree (pilot workspace Cargo.lock d37d4185 + auto-lang 2f558fc9 path sibling + rustc windows-x64); consumers re-verify generator sha and workspace locks against this record before trusting products. Deterministic regeneration: same closure + profile -> byte-identical products (verify_plan039 contract; PLAN-017 T-02 reproduced A->B byte-equality for all three g05/3d variants).",
+  "regeneration_control": "any used src module change invalidates Ready; regeneration must be byte-identical via this generator build only; wrong profile or unknown variant is rejected with a positioned diagnostic before any output is written",
+  "behavior_api_derivation": "any handler carrying query3d.sweep -> autographics.behavior/4, otherwise autographics.behavior/3 (spec section 4); the three g05/3d variants derive 3/4/3 matching the legacy v3/v4/v3 scripts"
+ },
+ "platform": {
+  "os": "windows-x64",
+  "profile": "native-research",
+  "window": "1200x800-logical",
+  "stack": {
+   "main": 33554432,
+   "worker": 16777216
+  }
+ },
+ "runner": {
+  "binary": "autographics-authoring",
+  "sha256": "bedb482ebf651232cb395b90b74a7226cab92f167019708b0d72907aa5b40847",
+  "bytes": 91160064,
+  "build": "RUST_MIN_STACK=16777216 cargo build --locked --bin autographics-authoring (controlled engine-root export of the 039 delivery, prepare_sdk --from-snapshot + --verify-only PASS 681 files, ag-017 group sibling)",
+  "mode": "source-build",
+  "record": "Explicit machine rebuild identity per the node-authoring-consumption contract: this pin binds the exact local rebuild actually used for the recorded g05/3d launches and reports. It does NOT impersonate any historical certified binary (the legacy root runner 498ce814 stays missing-on-machine under AG009 D-03 and its lock stays exact and untouched); there is no fallback and a mismatched runner is refused.",
+  "consumer_verified": [
+   "PLAN-017 T-02: the three migrated g05/3d variants lower from the authored src with the queries-3d profile; A->B cold regeneration from closure+GLB alone is byte-equal; scene doc value fidelity against the legacy scene verified per-object under the recorded bidirectional row mapping",
+   "PLAN-017 T-04/T-05: full oracle battery and package gates ride this runner through the driver Host (see the g05/3d acceptance receipt)"
+  ]
+ },
+ "identity": {
+  "delivery_plan": "auto-ui docs/plans/archived/039-autographics-node3d-queries-and-mixed-markers.md (status archived, plan_revision 1, 6/10 delivery scope per its T-02 hard gate record)",
+  "authoring_spec": "auto-ui docs/specs/auto-graphics/node3d-queries-and-mixed-markers.md",
+  "authoring_spec_sha256": "117bb3da3cb2e2a5501ea1bbbb416fa108265b7990ec392bffa4265bb9da0220",
+  "final_review": "039 final review recorded a same-session limitation honestly (independent model/session unavailable; verdicts rebuilt from artifacts, all commands re-run) per the 034 precedent - not claimed as an independent-context pass; delivered as 8f577a34 after range-diff-proven rebase",
+  "note": "The migrated g05/3d subentry selects this lock explicitly through its variants declaration. The legacy g05/3d v3/v4 scripts, legacy scene and the root engine-lock.json stay byte-preserved as provenance (AG009 D-03 remains open and is not settled by this lock); the g05/2d subentry keeps its 021 lock and frozen fingerprint."
+ },
+ "engine_path_policy": "Users pass the runner via --engine and the generator via the verify tools; this file records relocatable identity only and never stores producer absolute paths."
+}
