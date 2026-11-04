@@ -2,8 +2,8 @@
  "schema": "ag-examples.engine-lock/1",
  "engine": {
   "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-039 delivery)",
-  "commit": "8f577a343f61122bf9783c7fd174b2b22202a390",
-  "delivery_commit": "8f577a343f61122bf9783c7fd174b2b22202a390",
+  "commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
+  "delivery_commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
   "delivery_note": "PLAN-039 r1 landed ff-only at 8f577a34 (039 merge receipt: rebase proven by git range-diff 6/6 equal ff5d267d->8f577a34, canonical Spec verified at this commit; archived 2026-11-03). This pin is exactly the delivered PLAN-039 content; later auto-ui master commits are outside this consumer pin and are not claimed.",
   "canonical_spec": "docs/specs/auto-graphics/node3d-queries-and-mixed-markers.md",
   "canonical_spec_sha256": "117bb3da3cb2e2a5501ea1bbbb416fa108265b7990ec392bffa4265bb9da0220",
@@ -21,7 +21,7 @@
   "profiles": [
    "queries-3d"
   ],
-  "sha256": "e971c24a770d7e4f875487ceb998971c8446e85c1617f813997f697eb6f90aa3",
+  "sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
   "bytes": 18905088,
   "build": "cargo build --locked --bin node2d-lower (controlled consumer of the 039 delivery tree at the ag-017 group sibling; auto-lang resolved by the pilot workspace path dependency)",
   "language_dependencies": {
@@ -43,7 +43,7 @@
  },
  "runner": {
   "binary": "autographics-authoring",
-  "sha256": "6e3a0c60654a6266988d1cd21a0a453b5984b0aff437501ad94bfb2c70d9934d",
+  "sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
   "bytes": 91160064,
   "build": "RUST_MIN_STACK=16777216 cargo build --locked --bin autographics-authoring (controlled engine-root export of the 039 delivery, prepare_sdk --from-snapshot + --verify-only PASS 681 files, ag-017 group sibling)",
   "mode": "source-build",

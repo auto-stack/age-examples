@@ -2,8 +2,8 @@
  "schema": "ag-examples.engine-lock/1",
  "engine": {
   "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-034 delivery 93eaa907; independent-context final review recorded in archived plans/034 receipt 2026-11-03, auto-ui 5894987b->93eaa907 ff-only)",
-  "commit": "93eaa907a99e4aa52c7544e6ac32ae57d4640c31",
-  "delivery_commit": "93eaa907a99e4aa52c7544e6ac32ae57d4640c31",
+  "commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
+  "delivery_commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
   "canonical_spec": "docs/specs/auto-graphics/gallery-node3d-textures-and-animation.md (auto-ui @93eaa907; sha256 93e9ae2a191fed645ffb9dc84a3547370b849a9caa01a1b010bd6f906a151d8d, §6 consumption contract)",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
   "sdk_files": 681,
@@ -18,10 +18,10 @@
  "generator": {
   "binary": "node2d-lower",
   "profile": "components-3d-presentation",
-  "sha256": "6d514b0ad208bd3cdde77b004255bd9b24d2f9ac845898b69f38cde186a9f315",
+  "sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
   "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot of the pinned auto-ui tree; CARGO_TARGET_DIR D:/autostack/plan-artifacts/plan-015/ag-examples/target-ui034, exe copied to the crate-default target/debug for verify_plan034 --controls; copy is byte-identical)",
   "resource_meta_binary": "resource-meta",
-  "resource_meta_sha256": "4d42517b4e8c3c814e04c3b81e3a2172ec994122a6db544ff2e8c277f64f38c9",
+  "resource_meta_sha256": "f32a9b24f2f0aacf327644d50ac734d1d49f9ee78069b7e117cc2527d2a7fcef",
   "resource_meta_build": "cargo build --locked --offline --bin resource_meta --bin autographics-auto-driver (in experimental/autographics-auto-driver after tools/prepare_sdk.py --from-snapshot PASS 681 files/17 packages)",
   "cli": "three-step frozen (canonical spec §2): 1) node2d-lower --profile components-3d-presentation --entry <dir>/main.at --out <out> -> <out>/resources-request.json; 2) resource-meta --entry <dir> --request <out>/resources-request.json --out <out>/resources.json; 3) node2d-lower --profile components-3d-presentation --entry <dir>/main.at --out <out> --resources <out>/resources.json -> world.at + scene.agscene + assets/<sha>.glb|png + identity.json + closure/",
   "language_dependencies": {
@@ -48,7 +48,7 @@
  },
  "runner": {
   "binary": "autographics-authoring",
-  "sha256": "e89083d3feaf62f80b0b92e29ea1126a30c48e0eedefc9b59e18f137bab2c0c4",
+  "sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
   "build": "cargo build --locked --offline --bin autographics-authoring (in experimental/autographics-auto-driver after tools/prepare_sdk.py --from-snapshot PASS 681 files/17 packages; CARGO_TARGET_DIR outside the engine tree)",
   "rebuild_provenance": "same frozen source identity as the generator row - SDK snapshot pin 7b987ca8/681 files, rustc 1.98.0; PE bytes are this build location's (023 sha256_note)",
   "consumer_verified": [

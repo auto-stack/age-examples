@@ -2,8 +2,8 @@
  "schema": "ag-examples.engine-lock/1",
  "engine": {
   "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-017 delivery 9a8a5be)",
-  "commit": "9a8a5be60b19d9a385f87fbf1828857389013c9d",
-  "delivery_commit": "9a8a5be60b19d9a385f87fbf1828857389013c9d",
+  "commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
+  "delivery_commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
   "sdk_files": 681,
   "sdk_local_packages": 17,
@@ -16,7 +16,7 @@
  "generator": {
   "binary": "node2d-lower",
   "profile": "g11-2d",
-  "sha256": "369016e9f69f160a427d260166b53a21ef275d86cf6fd6bcf6a6f2e571f846e3",
+  "sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
   "build": "cargo build --locked --offline --bin node2d-lower",
   "language_dependencies": {
    "auto-lang": "98270a4f5",
@@ -40,7 +40,7 @@
  },
  "runner": {
   "binary": "autographics-authoring",
-  "sha256": "6ceeb3846b4d69fa9155774b14a6a5f04f33710d8257ff14c97f959c6ada165b",
+  "sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
   "build": "cargo build --locked --offline --bin autographics-authoring",
   "consumer_verified": [
    "PLAN-007 T-01: exported from the auto-ui PLAN-017 delivery worktree (9a8a5be, R2 pass bf02061 safe-rewrite delivery); prepare_sdk --from-snapshot PASS 681 files in an independent tree",

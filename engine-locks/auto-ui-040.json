@@ -1,64 +1,64 @@
 {
-    "schema": "ag-examples.engine-lock/1",
-    "engine": {
-        "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-040 delivery)",
-        "commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
-        "delivery_commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
-        "delivery_note": "PLAN-040 r1 landed ff-only at fc82061c (auto-ui master tip at delivery; merge receipt: reviewed commit = delivery commit, zero rewrite; canonical Spec verified landed; archived 2026-11-04 @1e9abb07). This pin is exactly the delivered PLAN-040 content; later auto-ui master commits (docs-only so far) are outside this consumer pin and are not claimed.",
-        "canonical_spec": "docs/specs/auto-graphics/node-editor-projects.md",
-        "canonical_spec_sha256": "1daa7111657a45b6c11fbd9c2f9e4abc01359fa1cf8575536603b42ca510ab4e",
-        "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
-        "sdk_files": 681,
-        "sdk_local_packages": 17,
-        "sdk_source": "the pinned 7b987ca8 commit object is unreachable from current auto-lang; the versioned frozen snapshot autographics-auto-driver/sdk/frozen at the fc82061c delivery tree is the only source, via prepare_sdk --from-snapshot then prepare_sdk --verify-only PASS (681 files / 17 local packages / UI-Man-old absent; verify_source --sdk-only PASS metadata closure 479 packages). No tip substitution.",
-        "workspace_locks": {
-            "experimental/autographics-node2d-pilot/Cargo.lock": "d396672d94a1aaad3e4d4009b80a52c1f9f66945",
-            "experimental/autographics-auto-driver/Cargo.lock": "21471d7f1df799ad82cd1e2e1414c6aaee741487"
-        }
-    },
-    "generator": {
-        "binary": "node2d-lower",
-        "profiles": [
-            "editor-projects"
-        ],
-        "sha256": "43dbff1b108eb545649bfe4406f1e3db4fa17015ead0d1223c3b6579e96c85c0",
-        "bytes": 18891264,
-        "build": "cargo build --locked --bin node2d-lower (controlled consumer of the 040 delivery tree at the ag-018 group sibling; auto-lang resolved by the pilot workspace path dependency)",
-        "language_dependencies": {
-            "auto-lang": "2f558fc9"
-        },
-        "mode": "source-build",
-        "record": "The binary identity above is the controlled local rebuild from the locked 040 delivery tree (pilot workspace Cargo.lock d37d4185 + auto-lang 2f558fc9 path sibling + rustc windows-x64); consumers re-verify generator sha and workspace locks against this record before trusting products. Deterministic regeneration: same closure + profile -> byte-identical scene/closure products (verify_plan040 contract reproduced by PLAN-018 T-02: both g04 products byte-identical to the 040 frozen fixture products; identity.json differs only in the out-dir-derived provenance.product/consumer strings, the shipped g05 precedent shape). Wrong profile or unknown variant is rejected with a positioned diagnostic before any output is written; the five editor-projects support-domain rejections are named CLI negatives (neg-behavior/neg-child-dual/neg-marker-prop/neg-marker-dynamic/neg-duplicate-name).",
-        "regeneration_control": "any used src module change invalidates Ready; regeneration must be byte-identical via this generator build only; behavior:null pure-declarative domain (stateful/Life authoring is named-rejected on this entry and belongs to the runtime profiles)",
-        "document_identity": "profile-frozen identity strings: document_id plan040-editor-projects-main, schema autographics.scene/6, behavior null, no groups/assets, no world.at, user_source_sha256 null; explicit bidirectional ID mapping between the original ag-examples schema/4 scenes and the generated rows is frozen in the 040 Spec section 2 (2d original->generated 1->3, 2->4, 3->1, 4->2, 5->5, 6->6; 3d 1->4, 2->5, 3->1, 4->2, 5->3) and re-verified by the PLAN-018 verifier"
-    },
-    "platform": {
-        "os": "windows-x64",
-        "profile": "native-research",
-        "window": "1200x800-logical",
-        "stack": {
-            "main": 33554432,
-            "worker": 16777216
-        }
-    },
-    "runner": {
-        "binary": "autographics-authoring",
-        "sha256": "a8609f11ce07be33a2478d00bd7588ec5c8a56ad8ce6cdc3d349a3a60e384129",
-        "bytes": 91160576,
-        "build": "RUST_MIN_STACK=16777216 cargo build --locked --bin autographics-authoring (controlled engine-root export of the 040 delivery, prepare_sdk --from-snapshot + --verify-only PASS 681 files, ag-018 group sibling)",
-        "mode": "source-build",
-        "record": "Explicit machine rebuild identity per the node-authoring-consumption contract: this pin binds the exact local rebuild actually used for the recorded PLAN-018 g04 launches, probe reports and package gates. It does NOT impersonate any historical certified binary (the legacy root runner 498ce814 stays missing-on-machine under AG009 D-03 and the root lock stays exact and untouched); there is no fallback and a mismatched runner is refused. Same-source rebuilds relink with a different file hash (039 delivery precedent: 6e3a0c60 for its tree; 040 review note: per-build hash variance with behavioral equivalence); a consumer re-pinning refreshes this record with the actually-used rebuild.",
-        "consumer_verified": [
-            "PLAN-018 T-02: the two migrated g04 projects lower from the authored src with the editor-projects profile; scene+closure products are byte-identical to the 040 frozen fixture products; per-object value fidelity against the original ag-examples schema/4 scenes verified under the frozen bidirectional row mapping; driver node_editor_projects 7/7 green (products identity, 2D nav/grid/pick/drag/undo/redo/cancel + GPU, 3D grid/occlusion/axes/snap/save/reopen/play-restore, SaveAs copy ownership, save faults, 20/34 stage tier table, 20-round owner settle) on the same bytes via include_str!",
-            "PLAN-018 T-02: verify_plan040 full PASS on this runner - native 2x60-frame GPU smoke green + tampered scene rejected at load + exact restore green"
-        ]
-    },
-    "identity": {
-        "delivery_plan": "auto-ui docs/plans/archived/040-autographics-node-editor-projects.md (status archived, plan_revision 1, 10/10, independent subagent-context final pass @fc82061c recorded in its review receipt)",
-        "authoring_spec": "auto-ui docs/specs/auto-graphics/node-editor-projects.md",
-        "authoring_spec_sha256": "1daa7111657a45b6c11fbd9c2f9e4abc01359fa1cf8575536603b42ca510ab4e",
-        "final_review": "040 final review was an independent fresh-context subagent pass (no implementation-session memory; verdicts rebuilt from artifacts, commands self-rerun) - recorded as such in the 040 review receipt; not claimed as anything else",
-        "note": "The migrated g04/2d and g04/3d subentries select this lock explicitly through their variants declarations. The legacy g04 scenes (schema/4), the root engine-lock.json and every other entry's lock stay byte-preserved as provenance (AG009 D-03 remains open and is not settled by this lock). The editor-projects entry is the 039 queries-3d identity twin: same dual dialect, same lower pipeline, frozen identity strings, pure-declarative support domain."
-    },
-    "engine_path_policy": "Users pass the runner via --engine and the generator via the verify tools; this file records relocatable identity only and never stores producer absolute paths."
+ "schema": "ag-examples.engine-lock/1",
+ "engine": {
+  "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-040 delivery)",
+  "commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
+  "delivery_commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
+  "delivery_note": "PLAN-040 r1 landed ff-only at fc82061c (auto-ui master tip at delivery; merge receipt: reviewed commit = delivery commit, zero rewrite; canonical Spec verified landed; archived 2026-11-04 @1e9abb07). This pin is exactly the delivered PLAN-040 content; later auto-ui master commits (docs-only so far) are outside this consumer pin and are not claimed. | PLAN-019 T-03: re-pinned to the unified M2 candidate fc82061c (source set auto-lang 2f558fc9 + SDK681 7b987ca8 + candidate rebuilds); historical pin preserved in plan-artifacts/plan-019 orig-locks/.",
+  "canonical_spec": "docs/specs/auto-graphics/node-editor-projects.md",
+  "canonical_spec_sha256": "1daa7111657a45b6c11fbd9c2f9e4abc01359fa1cf8575536603b42ca510ab4e",
+  "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
+  "sdk_files": 681,
+  "sdk_local_packages": 17,
+  "sdk_source": "the pinned 7b987ca8 commit object is unreachable from current auto-lang; the versioned frozen snapshot autographics-auto-driver/sdk/frozen at the fc82061c delivery tree is the only source, via prepare_sdk --from-snapshot then prepare_sdk --verify-only PASS (681 files / 17 local packages / UI-Man-old absent; verify_source --sdk-only PASS metadata closure 479 packages). No tip substitution.",
+  "workspace_locks": {
+   "experimental/autographics-node2d-pilot/Cargo.lock": "d396672d94a1aaad3e4d4009b80a52c1f9f66945",
+   "experimental/autographics-auto-driver/Cargo.lock": "21471d7f1df799ad82cd1e2e1414c6aaee741487"
+  }
+ },
+ "generator": {
+  "binary": "node2d-lower",
+  "profiles": [
+   "editor-projects"
+  ],
+  "sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
+  "bytes": 18891264,
+  "build": "cargo build --locked --bin node2d-lower (controlled consumer of the 040 delivery tree at the ag-018 group sibling; auto-lang resolved by the pilot workspace path dependency)",
+  "language_dependencies": {
+   "auto-lang": "2f558fc9"
+  },
+  "mode": "source-build",
+  "record": "The binary identity above is the controlled local rebuild from the locked 040 delivery tree (pilot workspace Cargo.lock d37d4185 + auto-lang 2f558fc9 path sibling + rustc windows-x64); consumers re-verify generator sha and workspace locks against this record before trusting products. Deterministic regeneration: same closure + profile -> byte-identical scene/closure products (verify_plan040 contract reproduced by PLAN-018 T-02: both g04 products byte-identical to the 040 frozen fixture products; identity.json differs only in the out-dir-derived provenance.product/consumer strings, the shipped g05 precedent shape). Wrong profile or unknown variant is rejected with a positioned diagnostic before any output is written; the five editor-projects support-domain rejections are named CLI negatives (neg-behavior/neg-child-dual/neg-marker-prop/neg-marker-dynamic/neg-duplicate-name).",
+  "regeneration_control": "any used src module change invalidates Ready; regeneration must be byte-identical via this generator build only; behavior:null pure-declarative domain (stateful/Life authoring is named-rejected on this entry and belongs to the runtime profiles)",
+  "document_identity": "profile-frozen identity strings: document_id plan040-editor-projects-main, schema autographics.scene/6, behavior null, no groups/assets, no world.at, user_source_sha256 null; explicit bidirectional ID mapping between the original ag-examples schema/4 scenes and the generated rows is frozen in the 040 Spec section 2 (2d original->generated 1->3, 2->4, 3->1, 4->2, 5->5, 6->6; 3d 1->4, 2->5, 3->1, 4->2, 5->3) and re-verified by the PLAN-018 verifier"
+ },
+ "platform": {
+  "os": "windows-x64",
+  "profile": "native-research",
+  "window": "1200x800-logical",
+  "stack": {
+   "main": 33554432,
+   "worker": 16777216
+  }
+ },
+ "runner": {
+  "binary": "autographics-authoring",
+  "sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+  "bytes": 91160576,
+  "build": "RUST_MIN_STACK=16777216 cargo build --locked --bin autographics-authoring (controlled engine-root export of the 040 delivery, prepare_sdk --from-snapshot + --verify-only PASS 681 files, ag-018 group sibling)",
+  "mode": "source-build",
+  "record": "Explicit machine rebuild identity per the node-authoring-consumption contract: this pin binds the exact local rebuild actually used for the recorded PLAN-018 g04 launches, probe reports and package gates. It does NOT impersonate any historical certified binary (the legacy root runner 498ce814 stays missing-on-machine under AG009 D-03 and the root lock stays exact and untouched); there is no fallback and a mismatched runner is refused. Same-source rebuilds relink with a different file hash (039 delivery precedent: 6e3a0c60 for its tree; 040 review note: per-build hash variance with behavioral equivalence); a consumer re-pinning refreshes this record with the actually-used rebuild.",
+  "consumer_verified": [
+   "PLAN-018 T-02: the two migrated g04 projects lower from the authored src with the editor-projects profile; scene+closure products are byte-identical to the 040 frozen fixture products; per-object value fidelity against the original ag-examples schema/4 scenes verified under the frozen bidirectional row mapping; driver node_editor_projects 7/7 green (products identity, 2D nav/grid/pick/drag/undo/redo/cancel + GPU, 3D grid/occlusion/axes/snap/save/reopen/play-restore, SaveAs copy ownership, save faults, 20/34 stage tier table, 20-round owner settle) on the same bytes via include_str!",
+   "PLAN-018 T-02: verify_plan040 full PASS on this runner - native 2x60-frame GPU smoke green + tampered scene rejected at load + exact restore green"
+  ]
+ },
+ "identity": {
+  "delivery_plan": "auto-ui docs/plans/archived/040-autographics-node-editor-projects.md (status archived, plan_revision 1, 10/10, independent subagent-context final pass @fc82061c recorded in its review receipt)",
+  "authoring_spec": "auto-ui docs/specs/auto-graphics/node-editor-projects.md",
+  "authoring_spec_sha256": "1daa7111657a45b6c11fbd9c2f9e4abc01359fa1cf8575536603b42ca510ab4e",
+  "final_review": "040 final review was an independent fresh-context subagent pass (no implementation-session memory; verdicts rebuilt from artifacts, commands self-rerun) - recorded as such in the 040 review receipt; not claimed as anything else",
+  "note": "The migrated g04/2d and g04/3d subentries select this lock explicitly through their variants declarations. The legacy g04 scenes (schema/4), the root engine-lock.json and every other entry's lock stay byte-preserved as provenance (AG009 D-03 remains open and is not settled by this lock). The editor-projects entry is the 039 queries-3d identity twin: same dual dialect, same lower pipeline, frozen identity strings, pure-declarative support domain."
+ },
+ "engine_path_policy": "Users pass the runner via --engine and the generator via the verify tools; this file records relocatable identity only and never stores producer absolute paths."
 }

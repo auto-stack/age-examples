@@ -2,8 +2,8 @@
  "schema": "ag-examples.engine-lock/1",
  "engine": {
   "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-023 delivery 32d7a81)",
-  "commit": "32d7a810dd0d52c8eeba8dcdae0eb51e781c0d18",
-  "delivery_commit": "32d7a810dd0d52c8eeba8dcdae0eb51e781c0d18",
+  "commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
+  "delivery_commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
   "sdk_files": 681,
   "sdk_local_packages": 17,
@@ -16,7 +16,7 @@
  "generator": {
   "binary": "node2d-lower",
   "profile": "components-2d-game",
-  "sha256": "20e5f8c9017eafce4e0d4bed7e2a1ad46446df16ed05c63eb6916fbc9e52ae36",
+  "sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
   "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot; CARGO_TARGET_DIR outside the engine tree)",
   "language_dependencies": {
    "auto-lang": "174652b5c3b8b9631ec58e8814b4c4b869b5e462",
@@ -45,7 +45,7 @@
  },
  "runner": {
   "binary": "autographics-authoring",
-  "sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8",
+  "sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
   "build": "cargo build --locked --offline --bin autographics-authoring (in experimental/autographics-auto-driver after prepare_sdk --from-snapshot; CARGO_TARGET_DIR outside the engine tree)",
   "consumer_verified": [
    "PLAN-006 T-04: prepare_sdk --from-snapshot PASS in the pinned engine tree (681 files, 17 local packages, UI/Man/old package absent; transient gitignored .sdk-source removed after the build)",

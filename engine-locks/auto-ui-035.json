@@ -2,8 +2,8 @@
  "schema": "ag-examples.engine-lock/1",
  "engine": {
   "repository": "auto-ui (ag-examples/games/platformer-3d consumer of auto-ui/PLAN-035 delivery 5903839e; final review pass 2026-11-03 bound to d0635873/r1 with the same-session limitation honestly recorded per the 034 precedent — not claimed as an independent-context pass; landed ff-only as 5903839e, archived 2026-11-03)",
-  "commit": "5903839e237bcc135d860fba0d54fda6d144bd53",
-  "delivery_commit": "5903839e237bcc135d860fba0d54fda6d144bd53",
+  "commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
+  "delivery_commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
   "canonical_spec": "docs/specs/auto-graphics/node3d-audio-hud-composition.md",
   "canonical_spec_sha256": "d7272516a359f56eba009463668b3bd10aba593f83024b098db48a029f62d209",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
@@ -21,8 +21,8 @@
   "profile": "components-3d-audio-hud",
   "resource_meta_binary": "resource_meta",
   "chain": "three-step: node2d-lower --profile components-3d-audio-hud --entry <dir>/main.at --out <dir> (resources-request.json) -> resource_meta --entry <dir> --request <out>/resources-request.json --out <out>/resources.json -> same lower command with --resources <out>/resources.json (products: world.at + scene.agscene + identity.json + closure/ + assets/)",
-  "sha256": "d9aefc02da3eb0e95ccd1b58cb0182ac789666777db219b288c3ee577ba2053a",
-  "resource_meta_sha256": "6f93bef99ade19481dd0954e83f759ad4f42777b0f94cc029b7c37808beb3f22",
+  "sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
+  "resource_meta_sha256": "f32a9b24f2f0aacf327644d50ac734d1d49f9ee78069b7e117cc2527d2a7fcef",
   "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot of the pinned auto-ui tree) and cargo build --locked --offline --bin resource_meta --bin autographics-authoring (in experimental/autographics-auto-driver after prepare_sdk --from-snapshot); CARGO_TARGET_DIR outside the engine tree",
   "language_dependencies": {
    "auto-ui_plan-035_delivery": "5903839e237bcc135d860fba0d54fda6d144bd53 (pinned group sibling)",
@@ -37,7 +37,7 @@
  },
  "runner": {
   "binary": "autographics-authoring",
-  "sha256": "447b5114791d4ff20729742e97d6deefa70ed4f08c761d4c261e72060f5abd66",
+  "sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
   "build": "cargo build --locked --offline --bin autographics-authoring (in experimental/autographics-auto-driver of the pinned auto-ui tree after prepare_sdk --from-snapshot; CARGO_TARGET_DIR outside the engine tree)",
   "consumer_verified": [
    "PLAN-016 T-03: prepare_sdk --from-snapshot PASS 681 files / 17 local packages on the ag-016 sibling tree",

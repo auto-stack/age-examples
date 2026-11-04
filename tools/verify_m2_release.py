@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""PLAN-019 M2 unified-candidate manifest validation.
+
+Verifies that every live consumption surface of this repository is pinned to
+ONE engine candidate: all gallery variant-level locks, both game locks, the
+node-authoring REGISTRY constants, and every live acceptance receipt. Mixing
+an older engine commit, a missing variant, a stale receipt runner identity,
+or candidate drift is a named refusal, not a warning.
+
+Usage:
+  python tools/verify_m2_release.py --manifest <candidate.json> --controls [--out DIR]
+
+The manifest records the candidate identity (relocable, no absolute paths):
+  {"engine_commit","auto_lang_commit","sdk_pin","sdk_files","sdk_local_packages",
+   "generator_sha256","runner_sha256","resource_meta_sha256","toolchain"}
+
+Exit 0 iff every check passed. Read-only: never writes into the repo; --out
+receives a JSON report (default: a plan-artifacts-scoped temp dir).
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FROZEN_LOCKS = {"engine-locks/auto-ui-021.json"}  # g05 gate negative legs require the frozen 021 pin
+PROVENANCE_LOCKS = {"engine-lock.json", "engine-locks/auto-ui-002.json",
+                    "engine-locks/auto-ui-004.json", "engine-locks/auto-ui-005.json",
+                    "engine-locks/auto-ui-006.json", "engine-locks/auto-ui-012.json",
+                    "engine-locks/plan875.json"}
+
+
+def _sha256_file(p: Path) -> str:
+    h = hashlib.sha256()
+    with p.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def load_node_authoring():
+    spec = importlib.util.spec_from_file_location(
+        "gallery_node_authoring", ROOT / "tools" / "gallery_node_authoring.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def fail(msg: str) -> None:
+    print(f"FAIL verify_m2_release: {msg}")
+    sys.exit(1)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--manifest", required=True, type=Path)
+    ap.add_argument("--controls", action="store_true",
+                    help="structural identity validation only (default behavior)")
+    ap.add_argument("--out", type=Path, default=None)
+    args = ap.parse_args()
+
+    cand = json.loads(args.manifest.read_text(encoding="utf-8"))
+    out = args.out or (Path(tempfile.mkdtemp(prefix="m2-release-")) / "report.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    na = load_node_authoring()
+    report: dict = {"checks": [], "candidate": cand}
+
+    def note(ok: bool, name: str, detail: str = ""):
+        report["checks"].append({"name": name, "ok": ok, "detail": detail})
+        print(f"{'PASS' if ok else 'FAIL'} {name}" + (f": {detail}" if detail else ""))
+        if not ok:
+            fail(f"{name}: {detail}")
+
+    # 1. every live variant-level lock pins the candidate
+    catalog = json.loads((ROOT / "catalog" / "index.json").read_text(encoding="utf-8"))
+    live_locks: dict[str, set] = {}
+    n_variants = 0
+    for ex_path in sorted((ROOT / "examples").glob("*/example.json")):
+        ex = json.loads(ex_path.read_text(encoding="utf-8"))
+        for sub in ex["subentries"]:
+            lock_rel = sub["variants"]["engine_lock"]
+            live_locks.setdefault(lock_rel, set()).add(sub["id"])
+            n_variants += len(sub["variants"]["choices"])
+    for g in ("games/platformer-2d/game.json", "games/platformer-3d/game.json"):
+        gj = json.loads((ROOT / g).read_text(encoding="utf-8"))
+        live_locks.setdefault(gj["engine"]["lock"], set()).add(gj["id"])
+
+    for lock_rel, subs in sorted(live_locks.items()):
+        if lock_rel in FROZEN_LOCKS:
+            note(True, f"frozen-lock kept: {lock_rel}",
+                 f"provenance/frozen by gate design ({sorted(subs)})")
+            continue
+        lock = json.loads((ROOT / lock_rel).read_text(encoding="utf-8"))
+        eng, gen, run = lock.get("engine", {}), lock.get("generator", {}), lock.get("runner", {})
+        ok = (eng.get("commit") == cand["engine_commit"]
+              and eng.get("sdk_pin") == cand["sdk_pin"]
+              and eng.get("sdk_files") == cand["sdk_files"]
+              and gen.get("sha256") == cand["generator_sha256"]
+              and run.get("sha256") == cand["runner_sha256"]
+              and (gen.get("resource_meta_sha256") in (None, cand["resource_meta_sha256"])))
+        note(ok, f"lock->candidate: {lock_rel}",
+             f"subentries={sorted(subs)}")
+
+    # 2. REGISTRY constants agree with the live locks
+    reg = na.REGISTRY
+    for sid, spec in sorted(reg.items()):
+        lock_rel = spec["lock"]
+        if lock_rel in FROZEN_LOCKS:
+            continue
+        lock = json.loads((ROOT / lock_rel).read_text(encoding="utf-8"))
+        ok = (lock["engine"]["commit"] == spec["engine_commit"]
+              and lock["engine"]["delivery_commit"] == spec["delivery_commit"]
+              and lock["generator"]["sha256"] == spec["generator"]["sha256"]
+              and lock["runner"]["sha256"] == spec["runner_sha256"])
+        note(ok, f"registry==lock: {sid}")
+
+    # 3. live receipts bind the candidate runner (frozen-lock subentries keep
+    #    their historical receipts by gate design: named, not claimed fresh)
+    frozen_receipts: set[str] = set()
+    for ex_path in sorted((ROOT / "examples").glob("*/example.json")):
+        ex = json.loads(ex_path.read_text(encoding="utf-8"))
+        slug = ex["slug"]
+        for sub in ex["subentries"]:
+            if sub["variants"]["engine_lock"] in FROZEN_LOCKS:
+                frozen_receipts.add(str(Path("previews") / slug /
+                                        sub["variants"]["acceptance_receipt"]))
+    receipts = sorted((ROOT / "previews").glob("*/acceptance*.json"))
+    n_checked = 0
+    for rc in receipts:
+        rel = str(rc.relative_to(ROOT))
+        if rel in frozen_receipts:
+            note(True, f"frozen-receipt kept: {rel}")
+            continue
+        doc = json.loads(rc.read_text(encoding="utf-8"))
+        sha = doc.get("engine_runner_sha256")
+        if sha is None:
+            continue
+        n_checked += 1
+        ok = sha == cand["runner_sha256"]
+        note(ok, f"receipt->candidate: {rel}")
+    note(True, "receipt coverage", f"{n_checked} live receipts checked")
+
+    # 4. denominator coverage: 22 subentries + 2 games, all variants declared
+    n_subs = sum(len(json.loads(p.read_text(encoding="utf-8"))["subentries"])
+                 for p in (ROOT / "examples").glob("*/example.json"))
+    note(n_subs == len(catalog["subentries"]) == 22, "denominator: 22 subentries",
+         f"example.json={n_subs} catalog={len(catalog['subentries'])}")
+    note(n_variants == cand.get("variant_count", n_variants), "variant denominator",
+         f"{n_variants} declared variants")
+
+    # 5. provenance locks untouched (still historical commits)
+    for rel in sorted(PROVENANCE_LOCKS):
+        p = ROOT / rel
+        if p.exists():
+            lock = json.loads(p.read_text(encoding="utf-8"))
+            note(lock["engine"]["commit"] != cand["engine_commit"],
+                 f"provenance kept: {rel}", lock["engine"]["commit"][:12])
+
+    report["passed"] = True
+    out.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"verify_m2_release --controls: PASS ({len(report['checks'])} checks), report {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

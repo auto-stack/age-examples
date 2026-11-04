@@ -2,9 +2,9 @@
  "schema": "ag-examples.engine-lock/1",
  "engine": {
   "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-019 delivery)",
-  "commit": "8209713ed5669ed063a9206a4ffa87ae31c21e36",
-  "delivery_commit": "c93adb77c25ec2278eb4aaad41c6e4fe25549c22",
-  "delivery_note": "PLAN-019 r1 implementation content is 8209713 (R1 repair, range-diff-proven rebase of afb4ef5); c93adb7 is the ff-only landed master tip that folds the two canonical Specs; every later auto-ui master commit is docs-only and touches no engine source.",
+  "commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
+  "delivery_commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
+  "delivery_note": "PLAN-019 r1 implementation content is 8209713 (R1 repair, range-diff-proven rebase of afb4ef5); c93adb7 is the ff-only landed master tip that folds the two canonical Specs; every later auto-ui master commit is docs-only and touches no engine source. | PLAN-019 T-03: re-pinned to the unified M2 candidate fc82061c (source set auto-lang 2f558fc9 + SDK681 7b987ca8 + candidate rebuilds); historical pin preserved in plan-artifacts/plan-019 orig-locks/.",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
   "sdk_files": 681,
   "sdk_local_packages": 17,
@@ -15,8 +15,12 @@
  },
  "generator": {
   "binary": "node2d-lower",
-  "profiles": ["scene-2d", "character-2d", "camera-2d"],
-  "sha256": "e5f2ec421bb7d807ed16abbe818b3808cad4024c6e6ff97bfbf6de9043b7e3da",
+  "profiles": [
+   "scene-2d",
+   "character-2d",
+   "camera-2d"
+  ],
+  "sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
   "bytes": 15177728,
   "build": "cargo build --locked --offline --bin node2d-lower (controlled consumer of the 019 delivery tree, independent CARGO_TARGET_DIR)",
   "language_dependencies": {
@@ -42,7 +46,7 @@
  },
  "runner": {
   "binary": "autographics-authoring",
-  "sha256": "ea2a6b42b78042904efd271d2d389886b4f6a1cb1199c15b7b9d56f19b488e97",
+  "sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
   "bytes": 91098624,
   "build": "cargo build --locked --offline --bin autographics-authoring (controlled engine-root export of the 019 delivery, prepare_sdk --from-snapshot PASS 681 files, independent CARGO_TARGET_DIR)",
   "mode": "source-build",

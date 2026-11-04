@@ -2,8 +2,8 @@
  "schema": "ag-examples.engine-lock/1",
  "engine": {
   "repository": "auto-ui (ag-examples/games/platformer-2d consumer of auto-ui/PLAN-032 delivery a8c04d22; independent-context final review pass 2026-11-02 bound to c98aeec7/r2, landed as a8c04d22)",
-  "commit": "a8c04d221f9e3b25a38cc7885a747a67c0960e09",
-  "delivery_commit": "a8c04d221f9e3b25a38cc7885a747a67c0960e09",
+  "commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
+  "delivery_commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
   "canonical_spec": "docs/specs/auto-graphics/node2d-full-game-composition.md",
   "canonical_spec_sha256": "ffbb5752a7d17e8dd59941457172cfa8419440957701a9a88ed464b989ce2ae9",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
@@ -18,7 +18,7 @@
  "generator": {
   "binary": "node2d-lower",
   "profile": "components-2d-runtime",
-  "sha256": "da3de31a20f7b934b6676d68722cf0c0fe4d1cf9056df9017a23455f3d085ed1",
+  "sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
   "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot of the pinned auto-ui tree; CARGO_TARGET_DIR outside the engine tree)",
   "language_dependencies": {
    "auto-lang": "835816fa3986290826de225a4321acdbb88caf8b"
@@ -32,7 +32,7 @@
  },
  "runner": {
   "binary": "autographics-authoring",
-  "sha256": "2bf7cb0cbc3505cd61b63108182bf73ec7c007634dc0d00a905d996364597e56",
+  "sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
   "build": "cargo build --locked --offline --bin autographics-authoring (in experimental/autographics-auto-driver of the pinned auto-ui tree after prepare_sdk --from-snapshot; CARGO_TARGET_DIR outside the engine tree)",
   "consumer_verified": [
    "PLAN-014 T-05: prepare_sdk --from-snapshot PASS 681 files / 17 local packages on the ag-014 sibling tree",

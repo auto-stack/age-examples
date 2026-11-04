@@ -8,8 +8,8 @@
  "game": "ag-examples/games/platformer-3d",
  "generator": {
   "profile": "components-3d-audio-hud",
-  "resource_meta_sha256": "6f93bef99ade19481dd0954e83f759ad4f42777b0f94cc029b7c37808beb3f22",
-  "sha256": "d9aefc02da3eb0e95ccd1b58cb0182ac789666777db219b288c3ee577ba2053a"
+  "resource_meta_sha256": "f32a9b24f2f0aacf327644d50ac734d1d49f9ee78069b7e117cc2527d2a7fcef",
+  "sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840"
  },
  "mutation_probes": {
   "extrawrite": "diverged-as-named",
@@ -27,7 +27,7 @@
  },
  "regeneration": "byte-identical (world.at + scene.agscene; identity modulo product label)",
  "runner": {
-  "sha256": "447b5114791d4ff20729742e97d6deefa70ed4f08c761d4c261e72060f5abd66"
+  "sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
  },
  "sdk_files": 681,
  "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",

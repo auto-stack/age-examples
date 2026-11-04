@@ -6,7 +6,7 @@
  "game": "ag-examples/games/platformer-2d",
  "generator": {
   "profile": "components-2d-runtime",
-  "sha256": "da3de31a20f7b934b6676d68722cf0c0fe4d1cf9056df9017a23455f3d085ed1"
+  "sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840"
  },
  "mutation_probes": {
   "gravity30": "diverged-as-named",
@@ -29,7 +29,7 @@
  },
  "regeneration": "byte-identical (world.at + scene.agscene; identity modulo product label)",
  "runner": {
-  "sha256": "2bf7cb0cbc3505cd61b63108182bf73ec7c007634dc0d00a905d996364597e56"
+  "sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
  },
  "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
  "skeleton_pins": "green",

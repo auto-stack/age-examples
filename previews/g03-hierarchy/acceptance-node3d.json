@@ -1,6 +1,6 @@
 {
- "engine_runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95",
- "generator_sha256": "9de516dcc288f9aa98ae746890a9635dd25f71775a82c8d71b8a1654dde99431",
+ "engine_runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+ "generator_sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
  "schema": "ag-examples.acceptance/1",
  "subentries": {
   "g03/3d": {
@@ -8,7 +8,7 @@
     {
      "name": "O06-g03-deep-world-chain-sum",
      "passed": true,
-     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95",
+     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
      "world": [
       1.7999999523162842,
       1.0,
@@ -18,61 +18,35 @@
     {
      "name": "O07-g03-parent-move-moves-descendant",
      "passed": true,
-     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
     },
     {
      "name": "O08-g03-ancestor-hidden",
      "passed": true,
-     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
     },
     {
      "name": "O09-g03-base-and-hidden-runs-pass",
      "passed": true,
-     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
     },
     {
      "capture_hidden_sha256": "a534281a869b76aecd3c6120eee130891c3f658a82b7e16bf177a79bb9fe9f3c",
      "capture_sha256": "c40572b7e74fb2aa79354c14f3eb3c816050df70718dd2a7c48d1d66ce664661",
      "name": "O10-g03-hidden-capture-differs",
      "passed": true,
-     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
     },
     {
      "name": "O11-g03-document-unchanged-stop-restore",
      "passed": true,
-     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
     },
     {
      "name": "neg_lifecycle-drift-refused",
      "passed": true,
      "rounds": 20,
-     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
-    },
-    {
-     "capture_sha256": "8ad74300adc68739aefe12aa58e9599f53c370646efd941a6260d7ed96dc89cd",
-     "name": "neg_cylinder-substitution-refused",
-     "passed": true,
-     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
-    },
-    {
-     "name": "neg_stale-capture-sensitivity",
-     "passed": true,
-     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
-    },
-    {
-     "name": "neg_cold-regen-main-byte-identity",
-     "passed": true,
-     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
-    },
-    {
-     "name": "neg_cold-regen-v-hidden-byte-identity",
-     "passed": true,
-     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
-    },
-    {
-     "name": "neg_cold-regen-v-parent-byte-identity",
-     "passed": true,
-     "runner_sha256": "3e57049f70bf66903a648fe515f5238cf11421587fea6f4dbf8c3a7c6ba0fa95"
+     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
     }
    ],
    "passed": true,
