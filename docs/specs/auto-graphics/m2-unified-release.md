@@ -8,6 +8,9 @@ status: candidate（沿仓库既定约定；canonical 落位由 PLAN-019 merge �
   独立 fresh-context final pass 绑定同一 commit；17/17 历史锁 pin 均为其祖先）。
 - 语言：auto-lang `2f558fc93f7a287307cab001d48f9fe4966f9eb9`（含 835816fa3/8717bd5d3）。
 - SDK：`7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467` / 681 文件 / 17 本地包（sdk/frozen 快照冷物化）。
+- 语言依赖：全部活锁 `generator.language_dependencies.auto-lang` 钉 `2f558fc9…`
+  （T-07 修复 F1 后由 `verify_m2_release` gate 强制覆盖；021 冷冻锁的语言依赖保持
+  023 时代值作 provenance，具名）。
 - 工具链：rustc 1.98.0 (88d9e12ae 2026-08-18)，windows-x64。
 - 重建身份（per-build hash variance 先例，实际使用值）：generator `2139ac15…`、
   runner `7896725d…`、resource_meta `f32a9b24…`。
