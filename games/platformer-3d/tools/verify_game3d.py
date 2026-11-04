@@ -199,6 +199,17 @@ def materialize_assets(game_root: Path) -> int:
     scene = json.loads((gen / "scene.agscene").read_text(encoding="utf-8"))
     dest = gen / "assets"
     dest.mkdir(parents=True, exist_ok=True)
+    # content-addressed source candidates: any committed byte under src/assets
+    # whose sha256 matches the target (the scene asset table keys GLB entries
+    # by resource symbol, not original file name)
+    src_pool = [p for p in (game_root / "src" / "assets").rglob("*") if p.is_file()]
+
+    def source_for(sha_value: str) -> Path | None:
+        for cand in src_pool:
+            if sha256_file(cand) == sha_value:
+                return cand
+        return None
+
     n = 0
     for asset in scene["assets"]:
         if "sha256" not in asset or "format" not in asset:
@@ -211,11 +222,9 @@ def materialize_assets(game_root: Path) -> int:
             n += 1
             continue
         name = asset.get("name", "")
-        for cand in (gen / "assets" / name, game_root / "src/assets" / name):
-            if name and cand.is_file():
-                shutil.copyfile(cand, out)
-                break
-        assert out.is_file(), f"no source bytes for {name} ({fmt})"
+        src = source_for(sha_value)
+        assert src is not None, f"no source bytes for {name} ({fmt})"
+        shutil.copyfile(src, out)
         assert sha256_file(out) == sha_value, f"materialized asset drift: {name}"
         n += 1
         for img in (asset.get("closure") or {}).get("images", []):
@@ -225,7 +234,9 @@ def materialize_assets(game_root: Path) -> int:
             ext = img.get("source", "").rsplit(".", 1)[-1] or "png"
             iout = dest / f"{isha}.{ext}"
             if not iout.is_file():
-                shutil.copyfile(game_root / "src/assets/Textures/colormap.png", iout)
+                isrc = source_for(isha)
+                assert isrc is not None, f"no source bytes for image {isha}"
+                shutil.copyfile(isrc, iout)
             assert sha256_file(iout) == isha, f"materialized image drift: {isha}"
             n += 1
     # the world bytes under the loader's canonical scripts/<sha>.at name
