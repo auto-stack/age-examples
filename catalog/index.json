@@ -1,6 +1,6 @@
 {
  "schema": "ag-examples.catalog/1",
- "title": "AutoGraphics Gallery — 12 items/22 entries; G09 sprites/frames migrated + G12 audio/HUD ready",
+ "title": "AutoGraphics Gallery — 12 items/22 entries; all 22 subentries on Node author sources (G04 editor tutorials migrated last, AG-018)",
  "engine_lock": "engine-lock.json",
  "categories": {
   "public-auto": "Public Auto/scene capability demos",
