@@ -1,6 +1,6 @@
 ---
 plan_id: PLAN-019
-status: reviewed
+status: archived
 feature_name: AutoGraphicsM2统一引擎版本与独立发行联验
 author: [Codex]
 created_at: 2026-11-03
@@ -138,8 +138,8 @@ work产证；review同树独立上下文final从工件/消费者逐AC与全部�
 | T-05 | work | T-04实际必需门满足 | 两游戏/每项包完整A→B与源码修改/保存搬迁/坏件修复后重读，独立消费与原分母对账 | AC-03..05 | [x] ✅2026-11-04 A→B全绿：package_game2d（B冷建generator 125.6s/公开launch closure_verified/胜败路线/坏件拒收恢复）+ package_game3d（B冷建generator 134.2s+SDK/driver 115.7s/坏件恢复）+ g12 package_ab 44/44（含repackage字节等zip 363088d3/123文件/B侧hash=活pin/六类坏输入）+ 8单项包门（T-04矩阵）——保存搬迁/坏件修复后重读/下次Run legs在各门内；源码修改真变化=controls变异腿。023锁workspace_locks/language_dependencies补钉候选树blob（g12b工具期望同步）；gallery validate+manifest 77/77仍绿；commit dd9c3ba |
 | T-06 | work | T-05 | SD候选/本地候选配方/固定游戏索引/精确矩阵与源风险结论，缺必需证据不称M2-ready | AC-05/06 | [x] ✅2026-11-04 收口完成：SD-01候选`docs/specs/auto-graphics/m2-unified-release.md`（worktree，candidate状态；含具名未解决边界§3：OS20/34、M1 tag映射、同会话final史限、D-05批门、旧runner缺失、021冷冻——不写成M2完成）；本地候选发行目录`scope m2-release/`（package_m2_release assemble+`--controls` PASS：index含两游戏固定索引+12项/22子入口/47变体/锁引用、candidate身份、RECIPES永久重建配方、17包ZIP[mode-b源码闭包]）；g07/g08 motion包门补跑绿（24-oracle×2，1具名gap）→包面12/12；风险结论矩阵t06-risk-conclusions.md（逐项owner/关闭条件）；commit b9dabb1。**结论=M2本地候选在其合同边界内就绪；具名未解决项随档，OS层/M1映射等保持开放，未发布/未打tag** |
 | T-07 | review | T-06 | 同树独立final，finding返work后同员受影响复核 | AC-07 | [x] ✅2026-11-04 R1独立fresh-context复审（agent-0，亲跑manifest/node2d_basics 40o/editor controls/driver 7-7/g04pkg 24腿/50基线raw全验/8历史锁字节核）：AC-01..06全pass面+**needs_fix F1**(11活锁language_dependencies候选外+gate不覆盖)/F2(023 ws_locks掉prototype)/F3(发行目录混编3commit+重复对)；修复轮（1f82e04 lang_deps改钉11锁+gate扩覆盖+039/040全hex；023恢复3条目；65cee42=12/12包门修复后commit重打包[磁盘满事故处置+rc=2瞬时复跑PASS]+m2-release重组14唯一包+BUILD-INFO）→**R2有界复核pass**（F1..F3独立重推全闭+负控tamper证gate活+8 provenance锁diff空+validate绿）；review.md/review-r2.md在scope t07-review/ |
-| T-08 | merge | T-07 pass | 冻结定向门/来源核后实际合master，不重复全套无关测试 | AC-08 | [ ] |
-| T-09 | merge | T-08 | canonical/归档/导航与M2-ready真实结论，不自动发布/打tag | AC-08 | [ ] |
+| T-08 | merge | T-07 pass | 冻结定向门/来源核后实际合master，不重复全套无关测试 | AC-08 | [x] ✅2026-11-04 rebase干净(9/9无冲突,纯docs并行零重叠)→冻结定向门绿(validate PASS+manifest 77/77+两游戏--skip-driver全绿@3daf2eb)→ff-only落master(3daf2eb,线性)→合后validate PASS+g01/main真launch烟测30帧runner=candidate绿 |
+| T-09 | merge | T-08 | canonical/归档/导航与M2-ready真实结论，不自动发布/打tag | AC-08 | [x] ✅2026-11-04 SD-01 canonical `docs/specs/auto-graphics/m2-unified-release.md` 落master @sha256 601a457ab52edfec499873fe0caf975580844cbd0dc6873f09de21fb80d39ceb（status: candidate沿仓库既定约定；spec.json/派生索引零写入）；归档`docs/plans/archived/019-…`（git mv+status: archived）；README 019行更新为已交付。**真实结论=M2本地候选在其合同边界内成立（统一候选fc82061c+2f558fc9+SDK681；22入口/47变体/两游戏同版联验+12/12包门+具名边界）；OS层20/34、M1 tag映射、同会话final史限、D-05批门保持具名开放→不构成"M2完成"声明；未发布未打tag，后续发布待用户指令** |
 | T-10 | merge | T-09 | fresh guard/全部实际输出对账/清理scope及构建物，具名hold登记 | AC-09 | [ ] |
 
 ## 9. 复审记录
