@@ -3,7 +3,7 @@
  "canonical_spec": "docs/specs/auto-graphics/node3d-audio-hud-composition.md",
  "canonical_spec_sha256": "d7272516a359f56eba009463668b3bd10aba593f83024b098db48a029f62d209",
  "comment_independence": true,
- "engine_commit": "5903839e237bcc135d860fba0d54fda6d144bd53",
+ "engine_commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
  "engine_lock": "engine-locks/auto-ui-035.json",
  "game": "ag-examples/games/platformer-3d",
  "generator": {

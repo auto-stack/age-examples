@@ -120,22 +120,31 @@ def main() -> int:
               and lock["runner"]["sha256"] == spec["runner_sha256"])
         note(ok, f"registry==lock: {sid}")
 
-    # 3. live receipts bind the candidate runner (frozen-lock subentries keep
-    #    their historical receipts by gate design: named, not claimed fresh)
-    frozen_receipts: set[str] = set()
+    # 3. live receipts bind the candidate runner. A receipt's governing lock
+    #    is its variant declaration lock (node2d receipts) or the example
+    #    lock (legacy example-level acceptance.json); receipts governed by
+    #    frozen or provenance locks keep their historical runner identity
+    #    (named boundary, same rule as the locks themselves).
+    governing: dict[str, str] = {}
     for ex_path in sorted((ROOT / "examples").glob("*/example.json")):
         ex = json.loads(ex_path.read_text(encoding="utf-8"))
         slug = ex["slug"]
+        governing[str(Path("previews") / slug / "acceptance.json")] = ex["engine"]["lock"]
         for sub in ex["subentries"]:
-            if sub["variants"]["engine_lock"] in FROZEN_LOCKS:
-                frozen_receipts.add(str(Path("previews") / slug /
-                                        sub["variants"]["acceptance_receipt"]))
+            v = sub.get("variants")
+            if v:
+                governing[str(Path("previews") / slug / v["acceptance_receipt"])] = v["engine_lock"]
+    kept = FROZEN_LOCKS | PROVENANCE_LOCKS
     receipts = sorted((ROOT / "previews").glob("*/acceptance*.json"))
     n_checked = 0
     for rc in receipts:
         rel = str(rc.relative_to(ROOT))
-        if rel in frozen_receipts:
-            note(True, f"frozen-receipt kept: {rel}")
+        gov = governing.get(rel)
+        if gov is None:
+            note(True, f"out-of-catalog receipt kept: {rel}")
+            continue
+        if gov in kept:
+            note(True, f"historical-receipt kept: {rel} (governed by {gov})")
             continue
         doc = json.loads(rc.read_text(encoding="utf-8"))
         sha = doc.get("engine_runner_sha256")

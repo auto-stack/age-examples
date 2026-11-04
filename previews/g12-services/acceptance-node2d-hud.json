@@ -1,6 +1,6 @@
 {
  "schema": "ag-examples.acceptance/1",
- "engine_runner_sha256": "dc0eb0f6b2cfb4e3ba4d1422a14fcf08f7ab19db8d23db48d524d997f3d9cbb8",
+ "engine_runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
  "subentries": {
   "g12/hud": {
    "passed": true,
@@ -53,7 +53,7 @@
     {
      "name": "H12",
      "passed": true,
-     "detail": "six bad-input classes rejected with NAMED rejections against the migrated hud assets, each followed by an exact restore that loads and runs green: bad source '\"behavior source closure identity: \\\\\\\\?\\\\D:\\\\autostack\\\\plan-artifacts\\\\plan-006\\\\ag-examples\\\\t06\\\\out\\\\artifacts\\\\engine_lifecycle\\\\hud-main\\\\scripts\\\\9b301b24a40e452341285e5806bbb32cf724d761fefd70b483a06d36d07bc001.at\"', bad font '\"hud_i"
+     "detail": "six bad-input classes rejected with NAMED rejections against the migrated hud assets, each followed by an exact restore that loads and runs green: bad source '\"behavior source closure identity: \\\\\\\\?\\\\D:\\\\autostack\\\\plan-artifacts\\\\plan-019\\\\ag-examples\\\\runs\\\\g12b-full\\\\artifacts\\\\engine_lifecycle\\\\hud-main\\\\scripts\\\\9b301b24a40e452341285e5806bbb32cf724d761fefd70b483a06d36d07bc001.at\"', bad font "
     },
     {
      "name": "H03",

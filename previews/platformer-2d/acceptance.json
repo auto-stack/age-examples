@@ -1,7 +1,7 @@
 {
  "api": "autographics.components2d/1",
  "comment_independence": true,
- "engine_commit": "a8c04d221f9e3b25a38cc7885a747a67c0960e09",
+ "engine_commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
  "engine_lock": "engine-locks/auto-ui-032.json",
  "game": "ag-examples/games/platformer-2d",
  "generator": {

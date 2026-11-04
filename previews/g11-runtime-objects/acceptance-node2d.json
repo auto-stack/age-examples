@@ -1,6 +1,6 @@
 {
  "schema": "ag-examples.acceptance/1",
- "engine_runner_sha256": "6ceeb3846b4d69fa9155774b14a6a5f04f33710d8257ff14c97f959c6ada165b",
+ "engine_runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
  "subentries": {
   "g11/2d": {
    "passed": true,
@@ -302,7 +302,7 @@
     }
    ],
    "sources": {
-    "example.json": "f4292585cbd623c9d3b13236bc75d83d797d020bb2b009186261571bdc7353d8",
+    "example.json": "3022436579a0cc4c7c3b5763ba8c11cde79998fb4a9a33aad58c9f0b3c934321",
     "2d/README-node2d.md": "50d4d63ac635a76d60c0a6f41880d1e9e614052daf806849fe5171c1e3f172b5",
     "2d/src/coin.at": "7ebd52ff9e1ee8919c79ab43b6f3fb02f3c2b03bbeb08338db64fdd7689bb13c",
     "2d/src/goal.at": "842f0a82901a4ba8b3a969fc4a8a4cdc268c662951de7e8aeda9b0b000587fdc",

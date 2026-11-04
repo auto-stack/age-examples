@@ -1,6 +1,6 @@
 {
  "schema": "ag-examples.acceptance/1",
- "engine_runner_sha256": "a8609f11ce07be33a2478d00bd7588ec5c8a56ad8ce6cdc3d349a3a60e384129",
+ "engine_runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
  "subentries": {
   "g04/3d": {
    "passed": true,
@@ -54,13 +54,13 @@
      "name": "E08-3d-partial-evidence-rejected",
      "passed": true,
      "detail": "executed partial-evidence negatives: byte-truncated product rejected at load + exact restore green; fidelity mutations (dropped dimension/helper, wrong value, swapped kind) refuse; wrong-source binding refuses; the 1-frame partial-PROBE refusal needs real posted OS input \u2014 D-02 named pending, not claimed here",
-     "runner_sha256": "a8609f11ce07be33a2478d00bd7588ec5c8a56ad8ce6cdc3d349a3a60e384129"
+     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
     },
     {
      "name": "E09-3d-normal-launch-smoke",
      "passed": true,
      "detail": "runner --frames 60 public-CLI launch on the generated project scene",
-     "runner_sha256": "a8609f11ce07be33a2478d00bd7588ec5c8a56ad8ce6cdc3d349a3a60e384129"
+     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
     }
    ],
    "sources": {
