@@ -32,8 +32,10 @@ receipts describe checks in the implementation conversation; independent-context
 review evidence and relevant named holds must be verified separately.
 
 [AG-016](docs/plans/016-autographics-complete-3d-platformer.md) and
-[AG-017](docs/plans/017-autographics-gallery-node3d-queries.md) are still
-unstarted drafts. Their engine sources, PLAN-035 `5903839e` and PLAN-039
+[AG-017](docs/plans/017-autographics-gallery-node3d-queries.md) have separate
+content contracts. AG-016 is executing (observed 3/10 on 2026-11-04), pinned to
+PLAN-035; AG-017 remains an unstarted draft. Their engine sources,
+PLAN-035 `5903839e` and PLAN-039
 `8f577a34`, have delivered; required independent-review evidence remains governed
 by each contract, not inferred from archive status.
 
@@ -43,13 +45,19 @@ editor projects and project-specific verification),
 G04 editor tutorial migrations), and
 [AG-019](docs/plans/019-autographics-m2-unified-release-validation.md) (one engine
 revision across both games and all Gallery entries, with independent offline
-packages and the original M2 acceptance). AG-018 waits for PLAN-040 actual
-delivery. Full AG-019 integration waits for AG-016/017/018 actual delivery and
-required evidence. All three are planning only; no release or tag is created.
+packages and the original M2 acceptance). AG-018 consumes PLAN-040 actual
+delivery, now available at `fc82061c`; its original evidence gates still apply.
+Full AG-019 integration waits for AG-016/017/018 actual delivery and required
+evidence. PLAN-040 has delivered at `fc82061c` with independent-context review and named
+pending OS-tier evidence; AG-018/019 remain drafts. No release or tag is created.
 
 Coverage stays 19/22: AG-017 would add one migration, AG-018 two, with zero new
 entries. Games do not change the denominator, and 22/22 source migration alone
 would not establish M2 completion.
+
+Auto-ui PLAN-043 model object templates and PLAN-044 optional Node source
+diagnostics are planned follow-ups. Existing in-progress content stays pinned;
+neither is a new prerequisite for the current M2 contracts.
 
 ## Layout
 

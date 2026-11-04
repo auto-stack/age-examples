@@ -23,10 +23,10 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 | [013 G11/3d具名组件迁移](archived/013-autographics-gallery-g11-3d-node-migration.md) | archived/r2，10/10；交付b48b304（ff-only），原25项/三同定义Coin局部状态/完整双维包、独立final/Spec 84dbeb0e/归档齐；g11/3d已迁，当前全仓19/22，剩三（g04×2/g05/3d） | 固定UI030 804d7303（独立final证据2026-11-02补录c29e84cf）；named reuse：002-inspect不重跑（D-03），2D链冻结收据逐次重验 |
 | [014 完整2D平台游戏](archived/014-autographics-complete-2d-platformer.md) | archived/r2，已交付c141df8；独立final/实际落主/Spec f10f5260/完整离线包/归档清理齐，游戏不计Gallery分母 | 固定UI032 a8c04d22；保存关开/SaveAs的具名复用边界见归档收据，不自动跟升新3D能力 |
 | [015 G10纹理/动画Node迁移](archived/015-autographics-gallery-g10-node-migration.md) | archived/r1，10/10；交付80e0b65（ff-only含F1资产修复），原17项真链GPU 17/17+6具名负控、包电池18/18、实际验收同树重跑全绿，复审收据注明同实现会话复核（非独立上下文final）；SD gallery-node3d-textures-and-animation.md sha166cdc18沉淀本仓；g10两入口已迁，当前全仓19/22，剩三（g04×2/g05 3d） | 固定UI034 93eaa907（其归档也注明同实现会话复核，相关独立证据待核）；034持名①②按其收据继续持有 |
-| [016 完整G3三维游戏](016-autographics-complete-3d-platformer.md) | drafting/r1，0/10、无实施树；原八项/关卡/预算/独立游戏包保持，本轮不改合同或接管 | UI035实际交付5903839e/canonical已具备；完整开工仍按本Plan核必要独立证据与034相关hold，导航不授予豁免；不等039/017 |
+| [016 完整G3三维游戏](016-autographics-complete-3d-platformer.md) | executing/r1，本次2026-11-04核验3/10；唯一ag-016/ag-examples树，已固定035/原源资产与完整新游戏先证go，T-04..06及review/merge待闭；不接管 | 固定035实际交付5903839e/语言8717bd5d3/SDK681，原合同证据门保持；UI043模型模板为可选后继，不要求中途跟升 |
 | [017 G05/3d新作者迁移](017-autographics-gallery-node3d-queries.md) | drafting/r1，0/10、无实施树；原多part GLB/动态组/二维marker/三变体/九义务与原2d021链保持 | UI039实际交付8f577a34/canonical已具备；完整开工仍核本Plan所需独立来源证据，不把同会话复核称独立pass；不等035/016 |
-| [018 G04双维编辑教程Node迁移](018-autographics-gallery-node-editor-tutorials.md) | drafting/r1，0/10；保原双维全部对象/九require/20与34阶段/实际项目保存及完整双入口包，迁移+2净增0；仅规划 | T-01可独立准备，T-02完整迁移等UI040实际交付/准确接口/独立证据，不等016/017 |
-| [019 M2统一版本与独立发行联验](019-autographics-m2-unified-release-validation.md) | drafting/r1，0/10；一个实际引擎commit/固定源集合、两游戏＋12项22入口全部原义务、独立离线包/M2-01..09一次里程碑；不自动发布标签 | T-01可盘点；T-02候选等040实交付，T-03完整同版消费等016/017/018实交付及必需证据 |
+| [018 G04双维编辑教程Node迁移](018-autographics-gallery-node-editor-tutorials.md) | drafting/r1，0/10；原双维对象/九require/20与34阶段和真实项目保存/完整包不减，迁移+2净增0 | UI040已交付fc82061c/独立final/canonical，固定来源已具备；原OS层15项仍具名pending，完整消费按本Plan验收，不等043/044 |
+| [019 M2统一版本与独立发行联验](019-autographics-m2-unified-release-validation.md) | drafting/r1，0/10；两游戏＋12项22入口原义务/同一候选/独立离线包与M2-01..09一次里程碑；不自动发布标签 | 原T-02的040实交付门已具备；完整联验等016/017/018实际交付和必需证据，不新增043/044前置或自动改候选 |
 
 引擎能力分别见[UI012声音](../../../auto-ui/docs/plans/archived/012-autographics-public-audio-and-accepted-cues.md)、[UI013 HUD](../../../auto-ui/docs/plans/archived/013-autographics-public-hud-and-presentation-state.md)。004/005均已交付（005交付master 5996d8f：g12/audio单入口，真实Auto动作/一次cue、混音PCM对照独立直读、native流、32/33边界、A→B双址runtime；SD/ledger151已沉淀auto-lang）；后继内容006及上游HUD的实际状态以各自Plan为准，完整源/资源/原额/验收边界见[共同规划输入](attachments/004/planning/followup-baseline.md)，不消费引擎tip或复用旧runner报告冒充通过。
 
@@ -34,7 +34,7 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 
 全量迁移见[逐入口路线](../../../auto-ui/docs/design/autographics/gallery-node-authoring-migration.md)。2026-11-03最新逐入口活源**19/22**（015交付G10双入口后按src/generated/metadata实算），剩g04/2d、g04/3d、g05/3d。AG017贡献+1，AG018贡献+2、均净增0；按合入先后19→20→22或19→21→22，须各项实际交付后重算。旧13/14/16/17等归档收据保历史，不按Plan数估M2。
 
-[M2路线](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)最新：UI035/039已交付5903839e/8f577a34，AG016/017仍0/10未开工。本批[设计](../../../auto-ui/docs/design/autographics/m2-editor-and-release-convergence.md)立UI040公共双维纯声明编辑/项目化验收、AG018 G04两教程、AG019后置M2同版/离线联验，均drafting/r1/0-10、暂不实施。040不等016/017；018 T-01可准备、完整迁移等040实交付/准确接口/独立证据；019 T-01可盘点，候选等040，完整同版消费等016/017/018实交付及必需证据。历史同实现会话final限制保留，不据导航自动免原合同独立门；共享工具短窗、GPU/窗口/音频单实例及OS自动化暂停不变。
+[M2路线](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)2026-11-04：UI040交付fc82061c且独立final/归档清理齐，OS层15项D-02仍pending；AG016在途3/10固定035，017/018/019仍草案。新[资源组件/源码诊断设计](../../../auto-ui/docs/design/autographics/node-resource-components-and-source-diagnostics.md)立UI043模型对象模板/UI044可选源映射，仅规划；不改本仓在途合同/锁，不追加当前M2前置，未来消费另约。当前活源19/22、原预算/验收保持，共享工具短窗/GPU窗口音频单实例及OS政策不变。
 
 下一份本地新号为020，取号时重新核`.next-id`及活动/归档最大号；外仓legacy不计。
 
