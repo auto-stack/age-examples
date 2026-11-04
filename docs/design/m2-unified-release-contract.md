@@ -1,12 +1,14 @@
-# M2统一版本与本地候选发行合同
+# AGE M2统一版本与本地候选发行合同
 
-2026-11-03 v1，target-state。唯一执行合同[AG019](../plans/019-autographics-m2-unified-release-validation.md)，drafting/r1/0-10；[共同编辑/发行设计](../../../auto-ui/docs/design/autographics/m2-editor-and-release-convergence.md)定义三合同分工。本轮只规划，无改锁/生成物/候选包/运行/远端发布/标签。
+2026-11-04 v2，target-state。唯一执行合同[AG019](../plans/019-autographics-m2-unified-release-validation.md)，executing/r1/1-10；[共同编辑/发行设计](../../../auto-ui/docs/design/autographics/m2-editor-and-release-convergence.md)定义三合同分工。本轮只规划，无改锁/生成物/候选包/运行/远端发布/标签。
+
+> **命名/迁目录不是本合同验收增项**：正式名Auto Graphics Engine（AGE）；[020更名计划](../plans/020-age-examples-repository-rename.md)只规划同一内容仓ag-examples→age-examples，默认本019/M2实际交付后维护窗口实施，历史号/SHA/schema不改；不能让019依赖020。见[命名决议](../../../auto-ui/docs/design/autographics/age-naming-and-content-repository.md)。
 
 ## 1. 实际前置与分母
 
-AG014完整2D已交付；AG016完整3D与AG017三维查询Demo仍0/10，AG018编辑教程本轮仅规划，040尚未实施。当前Gallery19/22；AG017贡献+1、AG018贡献+2，先后不限，不提前计22/22。两游戏不占Gallery分母，源码迁完不等M2通过。
+AG014完整2D、AG016完整3D（55c39a2）、AG017三维查询（273b070）、AG018编辑教程（4cb297d）及UI040均已实际交付，Gallery活Node源22/22。AG019已executing/r1/1-10，仍需同一候选下的原M2/离线/独立必需证据联验；OS/旧runner/声学等具名边界不抹平。源码迁完不等M2通过，两游戏不占Gallery分母。
 
-AG019 T-01可独立盘点源/原oracle/变体/许可/锁/证据限制；T-02只在040实际交付后选一个准确引擎候选和完整来源集合；T-03完整改锁联验硬等016/017/018实际交付及必要独立证据。不得通过消费未审开发tip/复制执行WIP抢跑，不改变旧合同独立review门。
+AG019 T-01盘点及T-02候选冻结的内容交付门已具备；T-03完整改锁联验仍逐项核原合同必需独立证据与来源，不能消费开发tip、复制WIP或改变旧独立review门。
 
 ## 2. 同一个引擎版本与独立项目
 

@@ -1,6 +1,8 @@
-# AG内容仓：能力Demo与完整游戏分区
+# AGE内容仓：能力Demo与完整游戏分区
 
-2026-11-03 v4，用户批准以ag-examples统一管理内容。取代“两款正式游戏各自另建Git仓”的组织约定；独立工程/公共引擎消费/资源许可与原M2、G2/G3验收保持。AG014完整2D游戏已交付；UI034/035/039和AG015已交付，AG016/017仍未实施；本轮仅规划UI040/AG018/AG019，不建新实施树/源码/素材/探针。
+2026-11-04 v5。Auto Graphics Engine（AGE）内容仍在ag-examples，examples/与games/统一管理，独立工程/公共消费/资源许可及原M2、G2/G3验收保持。AG014/016两游戏、AG017/018剩余Demo迁移均已交付，Gallery22/22；AG019同版联验已executing/r1/1-10。
+
+> **目录更名后置**：[命名决议](../../../auto-ui/docs/design/autographics/age-naming-and-content-repository.md)采用AGE；[020](../plans/020-age-examples-repository-rename.md)仅规划同一仓ag-examples→age-examples，默认M2/019实际交付后维护窗口，历史计划号和交付身份保持；本轮不移动目录。
 
 ## 目录和计划
 
@@ -8,7 +10,7 @@
 |---|---|
 | examples/ | 现有G01..G12能力Demo，保目录/锁/验收/22子入口；不批量搬到demos/ |
 | games/platformer-2d/ | 完整G2程序/关卡/资源/锁/生成物/独立工具；[AG-014 r2](../plans/archived/014-autographics-complete-2d-platformer.md)已交付（canonical [platformer-2d Spec](../specs/games/platformer-2d.md)、引擎锁 auto-ui-032、离线包工具随工程） |
-| games/platformer-3d/ | [AG016](../plans/016-autographics-complete-3d-platformer.md)完整G3预期位置；[游戏设计](g3-game-contract.md)已立，尚未创建工程；035已实际交付，T-03仍依合同核必要独立证据 |
+| games/platformer-3d/ | [AG016](../plans/archived/016-autographics-complete-3d-platformer.md)已交付55c39a2；canonical [platformer-3d Spec](../specs/games/platformer-3d.md)，固定035、独立启动/离线闭包 |
 | tools/、licenses/ | 有明确版本/来源和调用边界的共享工具与许可，可复用；需要的内容须随单项离线包收齐 |
 | docs/plans/、docs/design/ | Demo和游戏共用本仓号源、各自独立合同/设计；下一号按本仓独占重核 |
 
@@ -18,14 +20,14 @@
 
 独立性以工程闭包为验收：每个游戏有源码、场景/生成物、资源manifest/许可/配方、依赖锁、公开启动、验收和完整离线包。共享素材按manifest实体化入包，共享脚本及其依赖也收齐；不能靠../examples、生产者路径、全仓checkout、cache或网络兜底。A→B包在仅自身闭包时仍真Run/编辑保存/冷再生/坏件恢复；小Demo也保持原单项离线义务。
 
-每项目固定实际引擎/SDK/工具身份，不因同仓要求全体同时升级；M2最终统一版本另按原分母核验。游戏不伪装G13或小Demo迁移进度，当前Gallery19/22与两完整游戏交付状态分别记录。无需为同仓重写catalog、引入通用内容管理平台或合并所有验收。
+每项目固定实际引擎/SDK/工具身份，不因同仓要求全体同时升级；M2最终统一版本另按原分母核验。游戏不伪装G13或小Demo迁移进度，当前Gallery22/22与两完整游戏交付状态分别记录。无需为同仓重写catalog、引入通用内容管理平台或合并所有验收。
 
 ## 当前批次与并行
 
-[UI032](../../../auto-ui/docs/plans/archived/032-autographics-node2d-full-game-composition.md)、AG014完整2D、AG013 Demo及UI034/035/039/AG015均已有实交付。AG016完整G3/AG017 G05三维仍0/10无树。下一批[编辑/发行设计](../../../auto-ui/docs/design/autographics/m2-editor-and-release-convergence.md)立UI040＋AG018＋AG019，仅规划：040可独立推进，018可先核旧教程、完整迁移等040；019可盘点，完整同版消费/里程碑等016/017/018实交付与必需独立证据。历史同实现会话final限制按实际收据，不自动免合同独立门。
+AG014/016两完整游戏与UI040/AG017/018均已有实交付。当前[编辑/发行设计](../../../auto-ui/docs/design/autographics/m2-editor-and-release-convergence.md)由AG019继续同版/M2联验；必需独立证据、OS分层与旧runner具名边界仍按原合同核，不自动把源码迁完或上游归档当M2 pass。
 
 每计划每仓一棵权威树，同树不同上下文独立review；共享工具/registry/packager按owner短窗协调，target/报告/材料scope独占，GPU/窗口/音频重型门机器单实例。现有游戏/其他Demo固定版本不自动升级，新游戏/单项包仍须收齐共享依赖而不隐含借用其他目录。
 
 [完整G2设计](g2-game-contract.md) · [三线总路线](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)。本轮不改canonical Specs、不启动任何计划。
 
-[同版发行合同](m2-unified-release-contract.md)由AG019持有；当前19/22，017贡献+1、018贡献+2，真实交付后重数，游戏不占分母。
+[同版发行合同](m2-unified-release-contract.md)由AG019持有；当前22/22，AG017+1/AG018+2已落主，净增0，游戏不占分母。
