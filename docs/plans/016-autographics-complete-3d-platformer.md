@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-016
-status: executing
+status: execution_done
 feature_name: AutoGraphics完整三维平台探索收集游戏
 author: [Codex]
 created_at: 2026-11-03
 updated_at: 2026-11-04
 plan_revision: 1
-current_step: 3
+current_step: 6
 total_steps: 10
 depends_on: [auto-ui/PLAN-035, ag-examples/PLAN-014]
 supersedes_spec_components: []
@@ -131,9 +131,9 @@ work产证；review同一权威树不同上下文独立final逐AC/diff/SD/遗漏
 | T-01 | work | 用户另行启动；AG014已交付；不等035 | 核原八项/关卡/来源/owner/全预算/现有工具与公开操作证据政策，唯一树/scope登记 | AC-01/06 | [x] 2026-11-04 原m2矩阵字节核验=锁SHA d47b7c1f…；G3-01..08行与关卡行53逐项=Plan §5.2（spawn(2,1,2)/三平台/危险/三币/终点r.5/speed4/g20/j8/相机[4,12]×[15°,75°]）；来源9件SHA/字节逐件=锁（character 7112f6a0/87624、coin a3fb8f77/22124、flag 0ba84ff4/13276、platform 78c5ed4d/13352、colormap 106cf02e/10108、bank b0b740dc/90060 22504帧、Lilita 4444c236/26828、OFL 31d45880/4391、Kenney LICENSE 1062）；owner=引擎auto-ui(035已交付5903839e)/内容本仓；工具参考platformer-2d（verify/package/checks/锁/acceptance.json仅事实模式）；树`D:/autostack/.wt/ag-016/ag-examples`（codex/plan-016-dev，base 99fcdd8）+scope`D:/autostack/plan-artifacts/plan-016/ag-examples/`登记 |
 | T-02 | work | T-01；不等035，不用tip | 资源/许可/URI/配方逐件锁、Node组织草图与原路线/独立oracle/预算/包合同准备，无伪端口生成物 | AC-01/02/04/06 | [x] 2026-11-04 工作树`games/platformer-3d/src/assets/`9件+manifest.json（逐件origin/sha256/byte_length/license/URI闭包/cue span订正序jump[0,7403)coin[7403,20046)land[20046,22504)）+level.json（原关卡冻结契约）+game.json（锁位=T-03 go后填035实际身份）；草图=plan-artifacts t02-sketch.md：8状态Node组织/模块表、路线可达（隙2<跳距3.2、z=2航道余量）、引擎事实接线决策（危险=隐形标记+sphere bind、goal r0.5为Auto距离判定与1.8火圈事实分列、ended轮询hero.Move先于status门、逐币清柄、恰一character3d相机bundle、events/sfx/HUD上限）、计费图30/31/32、oracle电池与A→B包合同；未写.at/生成物/端口伪物 |
 | T-03 | work | T-02；UI035实际delivery/独立final/Spec/源锁/相关034证据硬门 | 固定工具与实际API，完整新游戏最多两接线先证，go后建立src/level/generated；不足needs_replan/回引擎owner | AC-01..06 | [x] 2026-11-04 go。硬门证据：035交付5903839e=master祖先+归档+canonical d7272516a359f56e字节核；同会话final按034先例如实记录（不称独立）；034保留①适用性具名（游戏AC走真实Host窗口面，离屏像素非AC输入）。锁定树：ag-016组auto-ui@5903839e detached+auto-lang@8717bd5d3 sibling；SDK681自交付提交内sdk/frozen受检快照prepare_sdk --from-snapshot恢复+--verify-only PASS（681文件/17本地包；钉git对象不可达=已记载历史对象情形）；工具构建=driver(resource_meta 6f93bef9/authoring 447b5114)+pilot(node2d-lower d9aefc02) --locked --offline，CARGO_TARGET_DIR在scope。完整新游戏先证（1候选，≤2上限内）：三步链生成成功（约束适配均具名：v1模板叶仅内置kind→币GLB视觉移至有状态Coin+交付的动态visible/position面；model3d叶皆物理盒→视觉半宽≥0.17使0.55球先于盒面触发，实测盒面z=3.52证实盒先于球并驱动修复；present同步需def有Life.Tick+位置表达式限model成员）。接线证明真Host双测绿7.26s：boot/rest@(2,·,2)/G3-01相机相对走/币运行时位/G3-04一次收集(0/3→1/3无重复)/jump cue边沿/land/void失败/终局冻结/fresh Enter新Run(计数状态位置复位)/GPU capture非空；冷再生字节等（scene+world逐字节、identity除provenance）。engine-locks/auto-ui-035.json冻结；src/level/generated/checks落树commit 0c656dd。无缺引擎能力项，不回owner |
-| T-04 | work | T-03 go | 新游戏verify/checks，原八项/真实音画/最重预算/生命周期及负控全链验收 | AC-01..04 | [ ] |
-| T-05 | work | T-04 | 公开操作/编辑/新链保存关开SaveAs、离线A→B冷链/坏件恢复/20轮/资源owner及共享工具定向验证 | AC-03..06 | [ ] |
-| T-06 | work | T-05 | SD候选/操作与独立发行文档、来源/预算/证据边界和剩余gap交接 | AC-05/06 | [ ] |
+| T-04 | work | T-03 go | 新游戏verify/checks，原八项/真实音画/最重预算/生命周期及负控全链验收 | AC-01..04 | [x] 2026-11-04 checks/platformer3d_runtime.rs 11测全绿91.09s（真Host单线程）：接线（boot/rest@(2,·,2)/相机相对走/币运行时位/一次收集/jump cue边沿/void失败/冻结/fresh Enter重开/GPU capture非空）、胜路线三币逐币恰一coin cue+jump×2+land≥2+无其他cue+3/3门控胜+重开再收集+逐请求PCM位精确（独立Mixer重渲染delta≤2e-5且i16 lsb=0，span=权威表）、hazard失败+冻结+重开、早终点不胜（G3-04，taken=2进goal火圈仍Playing）、单跳f32逐tick轨迹oracle（弧内连按无再冲量）、20轮fresh Run/Stop churn（旧Run事件句柄隔离/voices+run归零/native PCM nonzero）、坏件（零字节/单字节翻转）具名拒绝→恢复→再绿；tools/verify_game3d.py --controls exit 0（run9）：锁身份门/三步冷再生字节一致/注释独立/静态负控（改taken名具名拒绝）/骨架pin/6具名变异全真红（gravity30隙1坠坑、speed6首收集Tick位移、winatfirst首币即胜、nodespawn同币重计、wronghud计数字形失同步、extrawrite首移动Tick超32池故障）/oracle电池绿；预算实测=最重收集Tick无fault≤32 |
+| T-05 | work | T-04 | 公开操作/编辑/新链保存关开SaveAs、离线A→B冷链/坏件恢复/20轮/资源owner及共享工具定向验证 | AC-03..06 | [x] 2026-11-04 保存关开：版本化闭包save→搬迁（无原路径依赖）→重开→真玩再收集1/3；SaveAs第二路径再开绿；坏件（保存闭包资产单字节翻转）具名拒绝→精确恢复→再开绿（oracle save_reopen_saveas_roundtrip）；20轮+资源owner在churn测（voices/run归零/audio manager存活）；编辑可见变化=变异电池具名发散（speed6/gravity30等真红）+winatfirst等玩法变化可见；公开启动=A/B双侧`--inspect`闭包校验closure_verified:true；离线A→B=package_game3d.py --controls exit 0（run2）：ZIP 7946文件/raw 66,894,458B/zip 19,326,953B sha256 ced7b365…，B侧无生产者树/target/网络冷建generator 113.1s+SDK物化与driver工具94.1s、三步链冷再生字节一致、公开启动、接线+hazard路线真Run、坏件具名拒绝→恢复→再绿；共享工具`python tools/gallery.py validate --all` exit 0（12逻辑项/22入口/许可一致，游戏不计入口） |
+| T-06 | work | T-05 | SD候选/操作与独立发行文档、来源/预算/证据边界和剩余gap交接 | AC-05/06 | [x] 2026-11-04 SD-01候选=docs/specs/games/platformer-3d.md（0..4节：范围/035锁身份/8Node组织/原关卡逐值冻结+引擎事实适配均具名/资源9件逐件锁/验证闭包V-S01..06映射/证据边界与034保留①适用性）；README.md操作/布局/验证/离线包/引擎事实适配；previews/platformer-3d/acceptance.json（仅事实）；来源/预算/证据边界在SD §3/§4；剩余gap交接=声学人工走查与OS焦点自动化不在AC内（D-03具名pending）、034保留①owner=auto-ui、M2统一版本另阶段 |
 | T-07 | review | T-06 | 同树独立final，finding返work后同员受影响复核 | AC-07 | [ ] |
 | T-08 | merge | T-07 pass | 冻结定向门与消费源身份核，实际落master | AC-08 | [ ] |
 | T-09 | merge | T-08 | SD-01 canonical/归档/导航真实状态；保持Gallery22分母/其它pin | AC-08 | [ ] |
@@ -152,6 +152,8 @@ work产证；review同一权威树不同上下文独立final逐AC/diff/SD/遗漏
 2026-11-04 / stage: work | plan_id: ag-examples/PLAN-016 | plan_revision: r1 | outcome: pass（T-03 go：完整新游戏接线在交付035链真Host先证，1/≤2候选，3/10） | worktree: D:/autostack/.wt/ag-016/ag-examples | branch: codex/plan-016-dev | base_commit: 99fcdd8 | code_commit: 0c656dd（src 8模块+generated产品+checks+engine锁） | dependency_revisions: auto-ui@5903839e detached（ag-016组sibling，SDK681自sdk/frozen快照恢复verify PASS 681/17）+ auto-lang@8717bd5d3 detached（同组） | task_ids: T-03 | evidence: 接线双测绿7.26s（wiring_boots…/scene_identity…，adapter=plan-artifacts ws，RUST_MIN_STACK=16M单线程）；冷再生字节等；约束适配三项具名（模板kind/物理盒/present门）；探针日志与gen-probe在D:/autostack/plan-artifacts/plan-016/ag-examples/（gen-probe/a+regen、ws、target-driver/pilot/ws、t02-sketch.md） | blockers: 无（T-04/T-05/T-06为剩余work面：全G3电池/verify+package工具/公开操作A→B/SD+文档） | next_responsible_role: work（T-04..T-06）
 
 2026-11-04 / stage: goal | plan_id: PLAN-016 | plan_revision: r1 | round: 2 | from: executing | to: executing | status: executing | outcome: pass（T-03 go完成3/10：完整新游戏接线真Host先证，engine锁冻结，产品落树；T-04..T-06剩余） | worktree: D:/autostack/.wt/ag-016/ag-examples | commit: 0c656dd（codex/plan-016-dev） | next: work（T-04全电池→T-05公开操作/离线包→T-06 SD+文档）
+
+2026-11-04 / stage: work | plan_id: ag-examples/PLAN-016 | plan_revision: r1 | outcome: pass（execution_done：T-04/T-05/T-06完成6/10，work面全绿） | worktree: D:/autostack/.wt/ag-016/ag-examples | branch: codex/plan-016-dev | base_commit: 99fcdd8 | code_commit: d569965（电池+工具+文档）→b88d324（验证加固：双标记void/伺服探针/场景级HUD变异/raw-leg预算探针；verify run9 exit 0） | dependency_revisions: auto-ui@5903839e detached + auto-lang@8717bd5d3（ag-016组，SDK681快照已核） | task_ids: T-04,T-05,T-06 | evidence: oracle 11测绿91.09s；verify_game3d --controls exit 0（身份门/再生字节等/静态负控/注释独立/骨架pin/6变异真红/电池绿；日志plan-artifacts/plan-016/ag-examples/verify-run9.log）；package_game3d --controls exit 0（ZIP 19,326,953B sha ced7b365…，B侧六证全绿；package-run2.log+pkg-out/package-proof.json）；gallery validate --all exit 0；保存关开/SaveAs/坏件恢复在oracle；SD候选+README+acceptance.json落树 | blockers: 无work面blocker；剩余=T-07同树独立final（AC-07）、T-08..10 merge | next_responsible_role: review（T-07，绑定r1/code b88d324+锁035/SDK快照/三步链固定输入）
 
 ## 10. 待澄清事项
 
