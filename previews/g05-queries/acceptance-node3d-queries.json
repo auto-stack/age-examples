@@ -28,17 +28,17 @@
     {
      "name": "BUDGET-segment-credits",
      "passed": true,
-     "detail": "23 spatial credits at every one of 120 ticks (cast 8 + point 1 + stale point 1 + cast 8 + hit/node/t/point/normal 5, shared 32 pool); VM guards steps 7343 slices 8; tick wall cold 1775us, steady avg 1749us max 1787us (8000us host cap)"
+     "detail": "23 spatial credits at every one of 120 ticks (cast 8 + point 1 + stale point 1 + cast 8 + hit/node/t/point/normal 5, shared 32 pool); VM guards steps 7915 slices 8; tick wall cold 4512us, steady avg 3359us max 4880us (8000us host cap)"
     },
     {
      "name": "BUDGET-host-cap",
      "passed": true,
-     "detail": "steady wall max 1787us < 8000us (cold first tick 1775us), steps 7343 < 100000, slices 8 <= 120"
+     "detail": "steady wall max 4880us < 8000us (cold first tick 4512us), steps 7915 < 100000, slices 8 <= 120"
     },
     {
      "name": "Q01-display-start",
      "passed": true,
-     "detail": "start display marker (-105,60), point (-148,100), door 0, marker vis 1 vs post-write oracle (hit 0 node -1 t 1.0000 px 2.000 nx 0)"
+     "detail": "start display marker (-90,55.125595), point (-149.94977,95), door 1, marker vis 1 vs post-write oracle (hit 1 node 2 t 0.5126 px 0.050 nx -1)"
     },
     {
      "name": "Q03-trace-checkpoints",
@@ -58,7 +58,7 @@
     {
      "name": "Q08-changed-source-differs",
      "passed": true,
-     "detail": "world sha 6bab63f6dec5be719357cb167d9948446547fffc90c5057b383b4dc796dd5c13 != changed 98954323041987fa90e363d918a4740de61465e2286bb46ab65170bebe8926a0; identity source bindings differ"
+     "detail": "world sha d7a6e1d9bff8f429e6f9582fe6e5e32c09ea9086da9409db6b65bc4aec3af235 != changed 86372f261652e885d43e6d721cbb7aad97696b2b61ac75cd80796d7ea2d916d5; identity source bindings differ"
     },
     {
      "name": "Q08-same-scene",
@@ -73,7 +73,7 @@
     {
      "name": "Q10-changed-behavior-differs",
      "passed": true,
-     "detail": "reach4 q2 hit marker x -90 (node 2, door 1) vs reach2 q2 miss -105 (node -1, door 0); poses a=(-2.5,0.50000006) b=(-2.5,0.50000006); b point (-150.5,100): real behavior difference at the same pose"
+     "detail": "reach4 q2 hit marker x -90 (node 2, door 1) vs reach2 q2 miss -105 (node -1, door 0); b point (-150,100): real behavior difference at the identical pose"
     },
     {
      "name": "Q05-zero-request",
@@ -133,7 +133,7 @@
     {
      "name": "Q09-damaged-reject-restore",
      "passed": true,
-     "detail": "intact run ok true; damaged rejected true (\"behavior source closure identity: \\\\\\\\?\\\\C:\\\\Users\\\\zhaop\\\\AppData\\\\Local\\\\Temp\\\\agx-g05q3-probe\\\\32316-damaged\\\\scripts\\\\6bab63f6dec5be719357cb167d9948446547fffc90c5057b383b4dc796dd5c13.at\"); restored run ok true; chain advances true (group [1.05, 0.0, 0."
+     "detail": "intact run ok true; damaged rejected true (\"behavior source closure identity: \\\\\\\\?\\\\C:\\\\Users\\\\zhaop\\\\AppData\\\\Local\\\\Temp\\\\agx-g05q3-probe\\\\16372-damaged\\\\scripts\\\\d7a6e1d9bff8f429e6f9582fe6e5e32c09ea9086da9409db6b65bc4aec3af235.at\"); restored run ok true; chain advances true (group [1.05, 0.0, 0."
     },
     {
      "name": "Q04-export-reopen-green",
@@ -163,12 +163,12 @@
     {
      "name": "Q01-gpu-display-classes",
      "passed": true,
-     "detail": "after the raise: 3D surface 7770B, 2D surface 7044B (800 canvas), marker yellow 6, point cyan 9 px samples"
+     "detail": "after one x tick: 3D surface 7795B, 2D surface 7044B (800 canvas), marker yellow 9, point cyan 9 px samples"
     },
     {
      "name": "Q01-gpu-marker-position",
      "passed": true,
-     "detail": "marker center (310.0,136.0) ~ screen (-90,53.875) mapped to (310.0,146.1)"
+     "detail": "marker center (310.0,134.0) ~ oracle screen (310.0,145.0) (hit 1 node 2 t 0.5001 px 0.050); screen = canvas center + marker xy"
     },
     {
      "name": "Q06-gpu-classes",
@@ -183,12 +183,12 @@
     {
      "name": "Q10-gpu-changed-marker-shift",
      "passed": true,
-     "detail": "reach2 marker center (294.0,130.0) ~ screen (-105,60) vs reach4 (-90,53.875): real display difference at the same pose"
+     "detail": "reach2 marker center (294.0,130.0) ~ screen (-105,60) vs reach4 (-90,55.0): real display difference at the identical pose"
     },
     {
      "name": "Q08-gpu-same-pose",
      "passed": true,
-     "detail": "same scene, same pose, changed door stays closed (q2 miss)"
+     "detail": "same scene, same pose, changed door stays closed (reach-2 q2 miss)"
     },
     {
      "name": "Q06-gpu-sweep-stop",
@@ -203,21 +203,21 @@
     "g05-3d/generated/sweep/closure/resources.at": "9b1ebf3c693ef98f0d3e474af473f6adad9b4e27c450813a0432f8173274d873",
     "g05-3d/generated/sweep/closure/sweep.at": "1eaf492f37eca50a762793379a30a5ffe60faa8de03021ab438f4521f3b2c9e1",
     "g05-3d/generated/sweep/assets/42c9da673fc67ccb0c65d4b337608834efd28a499f7e460866dcfc5ff2a0c671.glb": "42c9da673fc67ccb0c65d4b337608834efd28a499f7e460866dcfc5ff2a0c671",
-    "g05-3d/generated/segment-changed/identity.json": "175f3be4e7b4a1052d9159f1b706e3ac88e2418002eee6185bf7577ed5cf156a",
-    "g05-3d/generated/segment-changed/scene.agscene": "dd87f15245848d4174811184e1294ef4553d17f46376a68eb57ea33a7bdb8306",
-    "g05-3d/generated/segment-changed/world.at": "98954323041987fa90e363d918a4740de61465e2286bb46ab65170bebe8926a0",
+    "g05-3d/generated/segment-changed/identity.json": "834928119b15e230399aa3620a02382b8517ab2553976c874dba9cc8bca1f2c7",
+    "g05-3d/generated/segment-changed/scene.agscene": "c80f9670b06217bdf28161e0ba9501ae1865eca38b609236f746c4cf84edecee",
+    "g05-3d/generated/segment-changed/world.at": "86372f261652e885d43e6d721cbb7aad97696b2b61ac75cd80796d7ea2d916d5",
     "g05-3d/generated/segment-changed/closure/resources.at": "9b1ebf3c693ef98f0d3e474af473f6adad9b4e27c450813a0432f8173274d873",
-    "g05-3d/generated/segment-changed/closure/segment-changed.at": "35772e277270c821315243337a19471f7ed5bc030637c957fe280d379249f04c",
+    "g05-3d/generated/segment-changed/closure/segment-changed.at": "7c58aaadafd85ac60cb89f010af721abb861ed16b06e9adaff86d7767a4a9e82",
     "g05-3d/generated/segment-changed/assets/42c9da673fc67ccb0c65d4b337608834efd28a499f7e460866dcfc5ff2a0c671.glb": "42c9da673fc67ccb0c65d4b337608834efd28a499f7e460866dcfc5ff2a0c671",
-    "g05-3d/generated/segment/identity.json": "62cdf8a2756866a0c7146c96c2581ad1cd75a790f1a8abac864cc63d9b151439",
-    "g05-3d/generated/segment/scene.agscene": "479f413b47bd6c14ad4c2caa8ddcc0eca5254bf76e8fa3dd6eaf92ba2cc10e82",
-    "g05-3d/generated/segment/world.at": "6bab63f6dec5be719357cb167d9948446547fffc90c5057b383b4dc796dd5c13",
+    "g05-3d/generated/segment/identity.json": "fef4923845e988c58af180bbf97960bcfb2fbba800a469cb85ebd0e73b1920fb",
+    "g05-3d/generated/segment/scene.agscene": "37071ca260e74de5bd3a435c069ffa019e2b850d4503edf55676462a8c1f5560",
+    "g05-3d/generated/segment/world.at": "d7a6e1d9bff8f429e6f9582fe6e5e32c09ea9086da9409db6b65bc4aec3af235",
     "g05-3d/generated/segment/closure/resources.at": "9b1ebf3c693ef98f0d3e474af473f6adad9b4e27c450813a0432f8173274d873",
-    "g05-3d/generated/segment/closure/segment.at": "de6c851fec46b04a241c57878c09ea684b051f711c2c55ebe1631ac8c3e9e9a4",
+    "g05-3d/generated/segment/closure/segment.at": "9ad5c033fe88212a740d8cff5273393d90e439426f8f43c0cdac015c37ef1081",
     "g05-3d/generated/segment/assets/42c9da673fc67ccb0c65d4b337608834efd28a499f7e460866dcfc5ff2a0c671.glb": "42c9da673fc67ccb0c65d4b337608834efd28a499f7e460866dcfc5ff2a0c671",
     "g05-3d/src/resources.at": "9b1ebf3c693ef98f0d3e474af473f6adad9b4e27c450813a0432f8173274d873",
-    "g05-3d/src/segment-changed.at": "35772e277270c821315243337a19471f7ed5bc030637c957fe280d379249f04c",
-    "g05-3d/src/segment.at": "de6c851fec46b04a241c57878c09ea684b051f711c2c55ebe1631ac8c3e9e9a4",
+    "g05-3d/src/segment-changed.at": "7c58aaadafd85ac60cb89f010af721abb861ed16b06e9adaff86d7767a4a9e82",
+    "g05-3d/src/segment.at": "9ad5c033fe88212a740d8cff5273393d90e439426f8f43c0cdac015c37ef1081",
     "g05-3d/src/sweep.at": "1eaf492f37eca50a762793379a30a5ffe60faa8de03021ab438f4521f3b2c9e1",
     "example.json": "5fe26457d1bc6fa4705c097a8e8c2457f9d9b82ab34f9e3c7ff4da905152d255",
     "g05-3d/README-node3d-queries.md": "b220184e2db1116771a25fe99aaea49d088dc7316256d66684446b2cf526a686"

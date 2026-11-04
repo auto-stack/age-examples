@@ -18,9 +18,9 @@ fn main_lifetick(dt float) {
  let az = ag_world(1, 2)
  let q = ag_cast_segment(3, 1, 1, ax, ay, az, (ax + r_reach), ay, az)
  let px = ag_cast_point(q, 0)
- ag_set_local(2, 0, 0.0)
+ ag_set_local(2, 0, 0.5)
  ag_set_local(2, 1, 0.0)
- ag_set_local(2, 2, 0.5)
+ ag_set_local(2, 2, 0.0)
  let stale = ag_cast_point(q, 0)
  var snapshot_ok = 1
  if (stale != px) {

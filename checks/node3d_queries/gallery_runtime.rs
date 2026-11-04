@@ -807,10 +807,10 @@ fn stage_segment(seg_scene: &str, seg_world: &str, glb: &[u8]) -> Result<(), Str
     );
 
     // Start pose display: everything from the independent oracle at the
-    // actual positions. At rest the q2 (post-write) cast misses the target
-    // z band (the chain writes target z=0.5 while the cast plane is z=0),
-    // so the door stays closed and the marker shows the miss ordinal - the
-    // original script's exact static behavior.
+    // actual positions. At rest the q2 (post-write) cast hits the +0.5
+    // moved target on the z=0 plane, so the door opens and the marker
+    // carries the post-write hit - the original script's exact static
+    // behavior.
     let ax = world(&mut s, 1, 0);
     let ay = world(&mut s, 1, 1);
     let az = world(&mut s, 1, 2);
@@ -818,10 +818,11 @@ fn stage_segment(seg_scene: &str, seg_world: &str, glb: &[u8]) -> Result<(), Str
         let mut v = rows.clone();
         for r in v.iter_mut() {
             if r.ord == 2 {
-                // the chain lifts the target to z=0.5 only (x stays put)
-                r.world[2] += 0.5;
-                r.lo[2] += 0.5;
-                r.hi[2] += 0.5;
+                // the chain moves the target along x by +0.5 (original v3
+                // axis 0), so the post-write cast hits again
+                r.world[0] += 0.5;
+                r.lo[0] += 0.5;
+                r.hi[0] += 0.5;
             }
         }
         v
@@ -880,10 +881,10 @@ fn stage_segment(seg_scene: &str, seg_world: &str, glb: &[u8]) -> Result<(), Str
                     r.hi[2] += dz_walk;
                 }
                 if r.ord == 2 {
-                    // post-write target lift: z + 0.5 (x/y untouched)
-                    r.world[2] += 0.5;
-                    r.lo[2] += 0.5;
-                    r.hi[2] += 0.5;
+                    // post-write target move: x + 0.5 (original v3 axis 0)
+                    r.world[0] += 0.5;
+                    r.lo[0] += 0.5;
+                    r.hi[0] += 0.5;
                 }
             }
             let (hit, node, t, px, nx) =
@@ -962,21 +963,14 @@ fn stage_changed(
         rows_for(seg_scene, glb).len()
     );
 
-    // Same world, reach 4 vs reach 2. Ten (x=-1, y=-1) ticks raise the cast
-    // plane into the post-write target z band AND walk the actor back so the
-    // target face sits between reach 2 and reach 4: then the q2 cast is the
-    // observable difference - reach 4 hits (marker -90, door open) while
-    // reach 2's endpoint stops short (node -1 -> marker -105, door closed).
+    // Same world, reach 4 vs reach 2. One neutral tick: the post-write q2
+    // cast is the observable difference at the identical pose - reach 4
+    // hits the +0.5 moved target (marker -90, door open) while reach 2's
+    // endpoint stops short of it (node -1 -> marker -105, door closed).
     let mut a = probe_session(seg_scene, glb, seg_world, Api::SegmentV3, "changed-a.at", 1);
     let mut b = probe_session(chg_scene, glb, chg_world, Api::SegmentV3, "changed-b.at", 2);
     tick_cpu(&mut a, 1);
     tick_cpu(&mut b, 1);
-    set_action(&mut a, 3, -1, -1);
-    set_action(&mut b, 3, -1, -1);
-    for tick in 2..=11i32 {
-        tick_cpu(&mut a, tick);
-        tick_cpu(&mut b, tick);
-    }
     oracle!(
         "Q07-changed-green",
         status(&mut a) == 0 && status(&mut b) == 0,
@@ -988,16 +982,12 @@ fn stage_changed(
     let yb = local(&mut b, ORD_MARKER, 0);
     let da = visible(&mut a, ORD_DOOR);
     let db = visible(&mut b, ORD_DOOR);
-    let ax_a = world(&mut a, 1, 0);
-    let ax_b = world(&mut b, 1, 0);
-    let az_a = world(&mut a, 1, 2);
-    let az_b = world(&mut b, 1, 2);
     let ppx_b = local(&mut b, ORD_POINT, 0);
     let ppy_b = local(&mut b, ORD_POINT, 1);
     oracle!(
         "Q10-changed-behavior-differs",
         approx(ya, -90.0, 1e-3) && approx(yb, -105.0, 1e-3) && da == 1 && db == 0 && (ya - yb).abs() > 5.0,
-        "reach4 q2 hit marker x {ya} (node 2, door {da}) vs reach2 q2 miss {yb} (node -1, door {db}); poses a=({ax_a},{az_a}) b=({ax_b},{az_b}); b point ({ppx_b},{ppy_b}): real behavior difference at the same pose"
+        "reach4 q2 hit marker x {ya} (node 2, door {da}) vs reach2 q2 miss {yb} (node -1, door {db}); b point ({ppx_b},{ppy_b}): real behavior difference at the identical pose"
     );
     Ok(())
 }
@@ -1365,13 +1355,12 @@ fn stage_gpu(
     glb: &[u8],
 ) -> Result<(), String> {
     // Segment marker chain on the real GPU host: the 3D surface renders the
-    // multi-part GLB, the 2D surface carries the diagnostic markers. Walk
-    // y=-1 for 10 ticks so the post-write cast hits (door open, marker at
-    // node 2).
+    // multi-part GLB, the 2D surface carries the diagnostic markers. One
+    // x-input tick: the post-write q2 cast hits the +0.5 moved target and
+    // the marker/door carry the oracle display.
+    let rows_seg = rows_for(seg_scene, glb);
     let mut h = start_with(seg_scene, seg_world, glb, "gpu-seg");
-    for _ in 0..10 {
-        step_action(&mut h, 3, 0, -1);
-    }
+    step_action(&mut h, 3, 1, 0);
     let (png3, w2, h2) = match h.rt.capture(h.three, "q3-3d") {
         Some(c3) => (c3.1.len(), c3.2, c3.3),
         None => (0, 0, 0),
@@ -1387,55 +1376,66 @@ fn stage_gpu(
     oracle!(
         "Q01-gpu-display-classes",
         png3 > 0 && png2 > 0 && !yellow.is_empty() && !cyan.is_empty(),
-        "after the raise: 3D surface {png3}B, 2D surface {png2}B ({w2} canvas), marker yellow {}, point cyan {} px samples",
+        "after one x tick: 3D surface {png3}B, 2D surface {png2}B ({w2} canvas), marker yellow {}, point cyan {} px samples",
         yellow.len(),
         cyan.len()
     );
-    if !yellow.is_empty() {
-        let (mx, my) = (center(&yellow, 0), center(&yellow, 1));
-        // Screen-coord markers on the 2D surface: canvas center + (x, -y).
-        // q2 at the raised plane: t = (face + 2)/4 with the real octant box
-        // (pre-write t 0.3875595 at z=0; the raised plane keeps the same x
-        // slab), marker y = 50 + t*10.
-        let (ex, ey) = (w2 as f32 / 2.0 - 90.0, h2 as f32 / 2.0 - 53.875);
-        oracle!(
-            "Q01-gpu-marker-position",
-            (mx - ex).abs() < 12.0 && (my - ey).abs() < 12.0,
-            "marker center ({mx:.1},{my:.1}) ~ screen (-90,53.875) mapped to ({ex:.1},{ey:.1})"
-        );
+    // Oracle-driven display expectation at the actual pose (group advanced
+    // one tick: actor world -1.95; post-write target x + 0.5).
+    let mut post: Vec<Row3> = rows_seg.clone();
+    for r in post.iter_mut() {
+        if r.ord == 2 {
+            r.world[0] += 0.5;
+            r.lo[0] += 0.5;
+            r.hi[0] += 0.5;
+        }
     }
+    let axg = node_translation(&h, DOC_ACTOR)[0];
+    let (gh, gn, gt, gp, _gnx) =
+        oracle_cast3(&post, 1, true, [axg, 0.0, 0.0], [axg + 4.0, 0.0, 0.0]);
+    let (ex, ey) = (
+        w2 as f32 / 2.0 + (-100.0 + gn as f32 * 5.0),
+        h2 as f32 / 2.0 - (50.0 + gt * 10.0),
+    );
+    let (mx, my) = (center(&yellow, 0), center(&yellow, 1));
+    oracle!(
+        "Q01-gpu-marker-position",
+        gh == 1 && (mx - ex).abs() < 12.0 && (my - ey).abs() < 12.0,
+        "marker center ({mx:.1},{my:.1}) ~ oracle screen ({ex:.1},{ey:.1}) (hit {gh} node {gn} t {gt:.4} px {:.3}); screen = canvas center + marker xy",
+        gp[0]
+    );
     let door_open = object_visible(&h, DOC_DOOR);
     oracle!(
         "Q06-gpu-classes",
-        door_open,
+        door_open && gh == 1,
         "post-write q2 hit opens the 3D door object on the real frame"
     );
     h.stop_play();
 
-    // Changed variant GPU: same walk, marker 15px left, door closed.
+    // Changed variant GPU: same single x tick, same pose: reach 2 misses the
+    // moved target - marker 15px left and lower, door closed.
     let mut hc = start_with(chg_scene, chg_world, glb, "gpu-chg");
-    for _ in 0..10 {
-        step_action(&mut hc, 3, -1, -1);
-    }
+    step_action(&mut hc, 3, 1, 0);
     let two_c = hc.two;
     let px2c = pixels_on(&mut hc, two_c);
     let yellow_c = class_hits(&px2c, "yellow");
     oracle!("Q08-gpu-changed-differs", !yellow_c.is_empty(), "reach2 renders its miss marker");
     if !yellow_c.is_empty() {
         let mxc = center(&yellow_c, 0);
-        let (exc, eyc) = (w2 as f32 / 2.0 - 105.0, h2 as f32 / 2.0 - 60.0);
         let myc = center(&yellow_c, 1);
+        let (exc, eyc) = (w2 as f32 / 2.0 - 105.0, h2 as f32 / 2.0 - 60.0);
         oracle!(
             "Q10-gpu-changed-marker-shift",
             (mxc - exc).abs() < 12.0 && (myc - eyc).abs() < 12.0,
-            "reach2 marker center ({mxc:.1},{myc:.1}) ~ screen (-105,60) vs reach4 (-90,53.875): real display difference at the same pose"
+            "reach2 marker center ({mxc:.1},{myc:.1}) ~ screen (-105,60) vs reach4 (-90,{:.1}): real display difference at the identical pose",
+            50.0 + gt * 10.0
         );
     }
     let door_c = object_visible(&hc, doc_id(&hc, "door"));
     oracle!(
         "Q08-gpu-same-pose",
         !door_c,
-        "same scene, same pose, changed door stays closed (q2 miss)"
+        "same scene, same pose, changed door stays closed (reach-2 q2 miss)"
     );
     hc.stop_play();
 

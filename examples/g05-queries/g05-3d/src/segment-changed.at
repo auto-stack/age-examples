@@ -78,7 +78,7 @@ node SegmentChangedLab {
             let az = refs.actor.world(2)
             let q = query3d.segment(refs.actor, true, ax, ay, az, ax + .reach, ay, az)
             let px = q.point(0)
-            refs.target.place(0.0, 0.0, 0.5)
+            refs.target.place(0.5, 0.0, 0.0)
             let stale = q.point(0)
             var snapshot_ok = 1
             if stale != px {
