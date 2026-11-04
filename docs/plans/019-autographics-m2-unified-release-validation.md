@@ -6,7 +6,7 @@ author: [Codex]
 created_at: 2026-11-03
 updated_at: 2026-11-04
 plan_revision: 1
-current_step: 5
+current_step: 6
 total_steps: 10
 depends_on: [auto-ui/PLAN-040, ag-examples/PLAN-014, ag-examples/PLAN-016, ag-examples/PLAN-017, ag-examples/PLAN-018]
 supersedes_spec_components: []
@@ -136,13 +136,15 @@ work产证；review同树独立上下文final从工件/消费者逐AC与全部�
 | T-03 | work | T-02 go；016/017/018实际交付/必需独立证据齐 | 两游戏/全Gallery显式升级同一候选锁及准确再生/活回执/固定索引，不改业务/原资源，建立manifest工具 | AC-01/02/06 | [x] ✅2026-11-04 全量改钉完成：12活锁+gallery_node_authoring REGISTRY 24常量+verify_g10_node3d/gallery_g12b/gallery.py(G11_NODE2D)内嵌pin全部钉候选fc82061c/2139ac15/7896725d/f32a9b24；021+7 provenance锁冷冻保持；**活回执刷新战役11项全绿**（node2d_basics 40o/node3d_basics 11+20轮/node3d_motion 24+20轮/sprites 22o/3d_queries 38o/g11 59o+25电池/g10 17+6/g12a 22o/g12b五套件/g04 full含driver/两游戏controls——全部由verifier真跑重写回执，非手填；唯一例外=g12 example级acceptance.json恢复master历史件=012例锁provenance边界）；`gallery validate --all` PASS（22入口）；**verify_m2_release --controls 77/77 PASS**（锁→候选/registry==锁/活回执→候选/分母22+47/provenance保持）；commit d0cf711。证据：scope t03-receipt-runbook.md + runs/m2-manifest/report.json |
 | T-04 | work | T-03 | 同版实际运行/编辑/音画/原预算/生命周期/原oracle与独立反例，一次里程碑并集按政策分层记录 | AC-02/03/05 | [x] ✅2026-11-04 同版联验完成：里程碑并集=战役11电池+两游戏controls+8单项包门（g04/g05/node2d_basic[D-03具名]/node3d_basic/g09/g11-2d/g11-3d[002/017具名]/g10[内嵌pin已修]）+M2-01同版50进程基线（等价安全法t04_m2_baseline.py，50/50 valid，raw+summary入runs/m2-baseline/）；编辑=g04 full driver 20/34分层（OS层15行具名pending沿040）；音画=G2/G3 PCM+g12a/g12b五套件；原预算=32池walk=31/collect=32等电池内；生命周期=20轮套件×4族；独立反例=变异/tamper/错锁/未声明变体全绿。M2-01可比边界如实记录（853原始raw已随merge删，内容义务逐项复验+同版新数值入档，M1 tag映射具名未核）。M2-06/07余=两游戏包+g12 package_ab（T-05）。证据：scope t04-m2-evidence-matrix.md |
 | T-05 | work | T-04实际必需门满足 | 两游戏/每项包完整A→B与源码修改/保存搬迁/坏件修复后重读，独立消费与原分母对账 | AC-03..05 | [x] ✅2026-11-04 A→B全绿：package_game2d（B冷建generator 125.6s/公开launch closure_verified/胜败路线/坏件拒收恢复）+ package_game3d（B冷建generator 134.2s+SDK/driver 115.7s/坏件恢复）+ g12 package_ab 44/44（含repackage字节等zip 363088d3/123文件/B侧hash=活pin/六类坏输入）+ 8单项包门（T-04矩阵）——保存搬迁/坏件修复后重读/下次Run legs在各门内；源码修改真变化=controls变异腿。023锁workspace_locks/language_dependencies补钉候选树blob（g12b工具期望同步）；gallery validate+manifest 77/77仍绿；commit dd9c3ba |
-| T-06 | work | T-05 | SD候选/本地候选配方/固定游戏索引/精确矩阵与源风险结论，缺必需证据不称M2-ready | AC-05/06 | [ ] |
+| T-06 | work | T-05 | SD候选/本地候选配方/固定游戏索引/精确矩阵与源风险结论，缺必需证据不称M2-ready | AC-05/06 | [x] ✅2026-11-04 收口完成：SD-01候选`docs/specs/auto-graphics/m2-unified-release.md`（worktree，candidate状态；含具名未解决边界§3：OS20/34、M1 tag映射、同会话final史限、D-05批门、旧runner缺失、021冷冻——不写成M2完成）；本地候选发行目录`scope m2-release/`（package_m2_release assemble+`--controls` PASS：index含两游戏固定索引+12项/22子入口/47变体/锁引用、candidate身份、RECIPES永久重建配方、17包ZIP[mode-b源码闭包]）；g07/g08 motion包门补跑绿（24-oracle×2，1具名gap）→包面12/12；风险结论矩阵t06-risk-conclusions.md（逐项owner/关闭条件）；commit b9dabb1。**结论=M2本地候选在其合同边界内就绪；具名未解决项随档，OS层/M1映射等保持开放，未发布/未打tag** |
 | T-07 | review | T-06 | 同树独立final，finding返work后同员受影响复核 | AC-07 | [ ] |
 | T-08 | merge | T-07 pass | 冻结定向门/来源核后实际合master，不重复全套无关测试 | AC-08 | [ ] |
 | T-09 | merge | T-08 | canonical/归档/导航与M2-ready真实结论，不自动发布/打tag | AC-08 | [ ] |
 | T-10 | merge | T-09 | fresh guard/全部实际输出对账/清理scope及构建物，具名hold登记 | AC-09 | [ ] |
 
 ## 9. 复审记录
+
+2026-11-04 / stage: work | plan_id: ag-examples/PLAN-019 | plan_revision: 1 | outcome: pass（T-06收口完成，6/10；execution_done，work面全绿） | worktree_path: D:/autostack/.wt/ag-019/ag-examples | branch: codex/plan-019-dev | base_commit: 032d0a5 | code_commit: b9dabb1 | dependency_revisions: auto-ui@fc82061c + auto-lang@2f558fc9 + SDK681 | task_ids: T-06 | evidence: SD候选+本地发行目录（assemble/controls PASS）+两游戏固定索引+风险结论矩阵；包面12/12（补g07/g08）；work-owned AC-01..06全有关闭证据（V-S01..06）；具名未解决项=OS20/34、M1 tag映射、同会话final史限、D-05批门、旧runner缺失——结论"M2本地候选边界内就绪，不称M2完成" | blockers: 无 | next_responsible_role: review（T-07同树独立上下文final）
 
 2026-11-04 / stage: work | plan_id: ag-examples/PLAN-019 | plan_revision: 1 | outcome: pass（T-05 A→B全绿，5/10） | worktree_path: D:/autostack/.wt/ag-019/ag-examples | branch: codex/plan-019-dev | base_commit: 032d0a5 | code_commit: dd9c3ba | dependency_revisions: auto-ui@fc82061c + auto-lang@2f558fc9 + SDK681 | task_ids: T-05 | evidence: 两游戏包B侧冷建真玩+坏件恢复绿；g12 package_ab 44/44；8单项包门绿（矩阵10/10）；023锁workspace/langdeps补钉；validate+manifest仍绿 | blockers: 无 | next_responsible_role: work（T-06 SD候选/本地发行目录/固定索引/来源风险结论）
 
