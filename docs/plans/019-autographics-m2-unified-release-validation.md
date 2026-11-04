@@ -6,7 +6,7 @@ author: [Codex]
 created_at: 2026-11-03
 updated_at: 2026-11-04
 plan_revision: 1
-current_step: 1
+current_step: 2
 total_steps: 10
 depends_on: [auto-ui/PLAN-040, ag-examples/PLAN-014, ag-examples/PLAN-016, ag-examples/PLAN-017, ag-examples/PLAN-018]
 supersedes_spec_components: []
@@ -132,7 +132,7 @@ work产证；review同树独立上下文final从工件/消费者逐AC与全部�
 | T | owner_stage | 依赖 | 写面/结果 | AC | 进度 |
 |---|---|---|---|---|---|
 | T-01 | work | 用户另行启动；可独立准备 | 冻结原M2/全入口变体oracle/游戏合同/来源债/OS政策/owner/实际工具/待交付面，唯一树/scope登记 | AC-01/05 | [x] ✅2026-11-04 盘点完成：22入口/47声明变体/两游戏合同/20锁文件19异版commit漂移表/依赖5项全archived实核（040=fc82061c含独立final+SD，016锁035、017锁039、018锁040、014锁032）/M2-01..09→实际oracle工具映射/OS层20-34具名pending与D-05批门owner/来源债（M1 tag映射未核、034/035/039同会话final史限、021 launcher缺失、旧runner 498ce814缺失）；`gallery.py validate --all` exit0实测；唯一树`.wt/ag-019/ag-examples`@codex/plan-019-dev（base 032d0a5）+scope`plan-artifacts/plan-019/ag-examples/`（REGISTRY+t01-inventory.md/json+采集脚本）登记。证据：scope t01-inventory.md §1-7 |
-| T-02 | work | T-01；040实际交付/独立final/Spec | 固定一个候选commit/完整来源集合/双图681与准确工具，最多两统一消费/离线模式子集先证，锁准确命令/输出/原里程碑分母 | AC-01/04/05 | [ ] |
+| T-02 | work | T-01；040实际交付/独立final/Spec | 固定一个候选commit/完整来源集合/双图681与准确工具，最多两统一消费/离线模式子集先证，锁准确命令/输出/原里程碑分母 | AC-01/04/05 | [x] ✅2026-11-04 候选冻结完成：引擎=fc82061c（17/17锁pin祖先实测）、auto-lang=2f558fc9（含835816fa3/8717bd5d3）、SDK681 verify-only PASS×2、rustc 1.98.0(88d9e12ae)、workspace锁git-blob与040记录逐字合；候选三二进制构建（node2d-lower 2139ac15/runner 7896725d/resource_meta f32a9b24）；代表子集四成员全链先证全绿=g04 controls（保真2/2+再生2/2+变异4/4+拒绝5/5）、G2 controls exit0（含oracle电池8腿真GPU/PCM）、G3 controls exit0（11测，先--materialize）、g05包门30腿（6次3d真launch+双链6冷再生字节等+8坏件+双向错锁+2d电池）；**模式选定(b)固定源码闭包真离线重建**（B侧：Win-x64+rustc 1.98.0+cargo缓存，--offline，禁生产者面）；准确命令矩阵冻结（scope t02-command-matrix.md，--engine-root=experimental修正）；原里程碑分母沿T-01。探明T-03 write面=锁+REGISTRY常量+活回执三者同改。证据：scope t02-candidate-freeze.md |
 | T-03 | work | T-02 go；016/017/018实际交付/必需独立证据齐 | 两游戏/全Gallery显式升级同一候选锁及准确再生/活回执/固定索引，不改业务/原资源，建立manifest工具 | AC-01/02/06 | [ ] |
 | T-04 | work | T-03 | 同版实际运行/编辑/音画/原预算/生命周期/原oracle与独立反例，一次里程碑并集按政策分层记录 | AC-02/03/05 | [ ] |
 | T-05 | work | T-04实际必需门满足 | 两游戏/每项包完整A→B与源码修改/保存搬迁/坏件修复后重读，独立消费与原分母对账 | AC-03..05 | [ ] |
@@ -143,6 +143,8 @@ work产证；review同树独立上下文final从工件/消费者逐AC与全部�
 | T-10 | merge | T-09 | fresh guard/全部实际输出对账/清理scope及构建物，具名hold登记 | AC-09 | [ ] |
 
 ## 9. 复审记录
+
+2026-11-04 / stage: work | plan_id: ag-examples/PLAN-019 | plan_revision: 1 | outcome: pass（T-02候选冻结完成，2/10） | worktree_path: D:/autostack/.wt/ag-019/ag-examples | branch: codex/plan-019-dev | base_commit: 032d0a5 | code_commit: 无提交（032/035/039锁+REGISTRY(039常量)+g05/3d回执之候选改钉为未提交先证脚手架，原件存scope *.orig.*） | dependency_revisions: auto-ui@fc82061c + auto-lang@2f558fc9（组siblings）+ SDK681 verify-only PASS + 负控runner=039树重建a1e66705（.wt/ag-019/auto-ui-039） | task_ids: T-02 | evidence: 候选=fc82061c（17/17 auto-ui锁pin祖先；plan875/engine-lock两pin属auto-lang孤儿史commit）；auto-lang 2f558fc9含835816fa3/8717bd5d3；候选三二进制sha实测；代表子集四成员全绿（g04 controls/G2 controls/G3 controls/g05包门30腿含6次3d真launch与双链冷再生字节等）；模式(b)选定+B侧环境声明；T-03 write面=锁+REGISTRY+回执三者同改（先证探明）；94测双树失败名集相同（预存在） | blockers: 无 | next_responsible_role: work（T-03全量改钉+manifest工具）
 
 2026-11-04 / stage: work（T-02 interim-2） | plan_id: ag-examples/PLAN-019 | plan_revision: 1 | outcome: executing（T-02先证3/4子集绿） | worktree_path: D:/autostack/.wt/ag-019/ag-examples | branch: codex/plan-019-dev | base_commit: 032d0a5 | code_commit: 无提交（032/035锁临时改钉候选SHA之未提交脚手架，原件存scope） | dependency_revisions: 同interim-1 + 负控runner=039树重建a1e66705（.wt/ag-019/auto-ui-039） | task_ids: T-02（部分） | evidence: ✅G2 controls exit0（identity/冷再生字节等/负控/注释独立/骨架pin/6变异/oracle电池8腿含真GPU-PCM）；✅G3 controls exit0（同面+11测电池，先--materialize 10资产）；g04此前已绿；query代表g05全链包门后台运行；94测双树失败名集逐名相同（全为017已记录预存在） | blockers: 无 | next_responsible_role: work（T-02续：g05结果+模式选定+关T-02）
 
