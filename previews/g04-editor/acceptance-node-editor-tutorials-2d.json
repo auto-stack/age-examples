@@ -1,0 +1,106 @@
+{
+ "schema": "ag-examples.acceptance/1",
+ "engine_runner_sha256": "a8609f11ce07be33a2478d00bd7588ec5c8a56ad8ce6cdc3d349a3a60e384129",
+ "subentries": {
+  "g04/2d": {
+   "passed": true,
+   "oracles": [
+    {
+     "name": "neg_2d_mut_drop_dimension",
+     "passed": true,
+     "detail": "mutation (drop the whole view-2d dimension) lowers then fidelity refuses: g04/2d: object count 2 != 6"
+    },
+    {
+     "name": "neg_2d_mut_helper_missing",
+     "passed": true,
+     "detail": "mutation (drop the helper quad marker) lowers then fidelity refuses: g04/2d: object count 5 != 6"
+    },
+    {
+     "name": "neg_cli_stateful_lab",
+     "passed": true,
+     "detail": "named CLI rejection: editor-projects accepts pure declarative projects only"
+    },
+    {
+     "name": "neg_cli_child_dual_view",
+     "passed": true,
+     "detail": "named CLI rejection: view-2d is only allowed on the queries-3d root node"
+    },
+    {
+     "name": "neg_cli_unknown_marker_prop",
+     "passed": true,
+     "detail": "named CLI rejection: unknown marker prop"
+    },
+    {
+     "name": "neg_cli_dynamic_marker",
+     "passed": true,
+     "detail": "named CLI rejection: marker numeric prop must be a literal number"
+    },
+    {
+     "name": "neg_cli_duplicate_row_name",
+     "passed": true,
+     "detail": "named CLI rejection: duplicate scene row name"
+    },
+    {
+     "name": "neg_g04_2d_product_tamper_rejected",
+     "passed": true,
+     "detail": "1-byte tampered product scene rejected at load"
+    },
+    {
+     "name": "neg_g04_2d_product_restore_green",
+     "passed": true,
+     "detail": "exact restore runs green after the tamper rejection"
+    },
+    {
+     "name": "neg_g04_2d_wrong_scene_source",
+     "passed": true,
+     "detail": "legacy schema/4 scene sha 28790828e1be != product sha 145619962d43 \u2014 project-bound oracles refuse it"
+    },
+    {
+     "name": "E01-2d-project-editor-auto-gpu",
+     "passed": true,
+     "detail": "g04_2d_project_nav_grid_pick_drag_undo_redo_cancel_gpu ok; driver node_editor_projects battery on the 040 frozen fixture products (include_str! bytes == delivered products, T-02 byte-identity + E11 regeneration control); OS-input probe tiers stay named pending (plan D-02)"
+    },
+    {
+     "name": "E02-2d-20-stage-map-nonos-tier",
+     "passed": true,
+     "detail": "original_stage_table_is_fully_mapped ok (20 stages bound; non-OS tier); driver node_editor_projects battery on the 040 frozen fixture products (include_str! bytes == delivered products, T-02 byte-identity + E11 regeneration control); OS-input probe tiers stay named pending (plan D-02)"
+    },
+    {
+     "name": "E03-2d-stage-records-nonos-tier",
+     "passed": true,
+     "detail": "stage/message record coverage in g04_2d_project_nav_grid_pick_drag_undo_redo_cancel_gpu ok; driver node_editor_projects battery on the 040 frozen fixture products (include_str! bytes == delivered products, T-02 byte-identity + E11 regeneration control); OS-input probe tiers stay named pending (plan D-02)"
+    },
+    {
+     "name": "E10-2d-save-reopen-saveas-baseline",
+     "passed": true,
+     "detail": "saveas_copy_edits_survive_reopen_and_baseline_stays_immutable ok + save_faults_stale_revisions_and_recovery ok + twenty_round_open_edit_close_owners_stay_settled ok; driver node_editor_projects battery on the 040 frozen fixture products (include_str! bytes == delivered products, T-02 byte-identity + E11 regeneration control); OS-input probe tiers stay named pending (plan D-02)"
+    },
+    {
+     "name": "E11-2d-baseline-byte-frozen",
+     "passed": true,
+     "detail": "regeneration control: committed src lowers byte-identical to the committed product"
+    },
+    {
+     "name": "E04-2d-partial-evidence-rejected",
+     "passed": true,
+     "detail": "executed partial-evidence negatives: byte-truncated product rejected at load + exact restore green; fidelity mutations (dropped dimension/helper, wrong value, swapped kind) refuse; wrong-source binding refuses; the 1-frame partial-PROBE refusal needs real posted OS input \u2014 D-02 named pending, not claimed here",
+     "runner_sha256": "a8609f11ce07be33a2478d00bd7588ec5c8a56ad8ce6cdc3d349a3a60e384129"
+    },
+    {
+     "name": "E05-2d-normal-launch-smoke",
+     "passed": true,
+     "detail": "runner --frames 60 public-CLI launch on the generated project scene",
+     "runner_sha256": "a8609f11ce07be33a2478d00bd7588ec5c8a56ad8ce6cdc3d349a3a60e384129"
+    }
+   ],
+   "sources": {
+    "example.json": "666a22b531e71dfba03f85ed246a2d05f288da1d51505879b83eff826c4e7d7e",
+    "g04-2d/README-node-editor.md": "c57bf71baa2ce46a523ad10ea8d24589f2ab76c30239b9594a11f803415f8c03",
+    "g04-2d/generated/editor-projects/closure/main.at": "f51566983dc94910138a63a4b2a93a5373eb20e9893515fecae7e71c153e2875",
+    "g04-2d/generated/editor-projects/identity.json": "5a278673f0c35ac9671fc1b56584fa4d7002678b29dab7b4ba93f8068e2297c3",
+    "g04-2d/generated/editor-projects/scene.agscene": "145619962d43c9f420f50b594f2f168bd70fc770aaccff2b02b91c2f2b849bab",
+    "g04-2d/src/main.at": "f51566983dc94910138a63a4b2a93a5373eb20e9893515fecae7e71c153e2875"
+   }
+  }
+ }
+}

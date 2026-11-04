@@ -409,7 +409,7 @@ E2D = [
     "E01-2d-project-editor-auto-gpu",
     "E02-2d-20-stage-map-nonos-tier",
     "E03-2d-stage-records-nonos-tier",
-    "E04-2d-partial-frame-rejected",
+    "E04-2d-partial-evidence-rejected",
     "E05-2d-normal-launch-smoke",
     "E10-2d-save-reopen-saveas-baseline",
     "E11-2d-baseline-byte-frozen",
@@ -417,7 +417,7 @@ E2D = [
 E3D = [
     "E06-3d-project-editor-save-evidence",
     "E07-3d-34-stage-map-nonos-tier",
-    "E08-3d-partial-frame-rejected",
+    "E08-3d-partial-evidence-rejected",
     "E09-3d-normal-launch-smoke",
     "E10-3d-save-reopen-saveas-baseline",
     "E11-3d-baseline-byte-frozen",
