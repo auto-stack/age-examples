@@ -69,10 +69,10 @@ node Game {
         Coin cc { slot: objects3d.cc, template: templates.Marker, pair: triggers.cc_hit, target: refs.hero, px: 24.0, py: 1.0, pz: 4.0 }
         Hazard hazard { slot: objects3d.haz, template: templates.Marker, target: refs.hero }
         Goal goal { target: refs.hero }
-        Boundary voidz { slot: objects3d.v1, template: templates.Marker, target: refs.hero }
+        Boundary voidz { slot1: objects3d.v1, slot2: objects3d.v2, template: templates.Marker, target: refs.hero, pair1: triggers.void1_hit, pair2: triggers.void2_hit }
     }
-    objects3d { ca, cb, cc, haz, v1 }
-    triggers { ca_hit, cb_hit, cc_hit, hazard_hit, goal_hit, void_hit }
+    objects3d { ca, cb, cc, haz, v1, v2 }
+    triggers { ca_hit, cb_hit, cc_hit, hazard_hit, goal_hit, void1_hit, void2_hit }
     presentation3d {
         audio {
             bank: "assets/jbl-sfx.wav"
@@ -164,6 +164,11 @@ node Game {
                         hero.Frozen()
                         hero.Ended()
                     }
+                    if pr == 6 {
+                        .status = 2
+                        hero.Frozen()
+                        hero.Ended()
+                    }
                 }
             }
             if 1 < n {
@@ -202,6 +207,11 @@ node Game {
                         hero.Frozen()
                         hero.Ended()
                     }
+                    if pr == 6 {
+                        .status = 2
+                        hero.Frozen()
+                        hero.Ended()
+                    }
                 }
             }
             if 2 < n {
@@ -236,6 +246,11 @@ node Game {
                         }
                     }
                     if pr == 5 {
+                        .status = 2
+                        hero.Frozen()
+                        hero.Ended()
+                    }
+                    if pr == 6 {
                         .status = 2
                         hero.Frozen()
                         hero.Ended()

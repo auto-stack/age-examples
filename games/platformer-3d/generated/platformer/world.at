@@ -70,8 +70,12 @@ var goal_banner_subject_ids=[11]
 var goal_banner_rows=[10]
 // Boundary SoA (instance Game/voidz=0)
 var boundary_p1=[0]
-var boundary_slot=[4]
+var boundary_p2=[0]
+var boundary_slot1=[4]
+var boundary_slot2=[5]
 var boundary_template=[13]
+var boundary_pair1=[5]
+var boundary_pair2=[6]
 var boundary_pit_subject_ids=[12]
 var boundary_pit_rows=[11]
 // pooled fn count_text from hudmap
@@ -145,6 +149,11 @@ fn main_lifetick(dt float) {
     hero_frozen(0)
     hero_ended(0)
    }
+   if (pr == 6) {
+    r_status = 2
+    hero_frozen(0)
+    hero_ended(0)
+   }
   }
  }
  if (1 < n) {
@@ -183,6 +192,11 @@ fn main_lifetick(dt float) {
     hero_frozen(0)
     hero_ended(0)
    }
+   if (pr == 6) {
+    r_status = 2
+    hero_frozen(0)
+    hero_ended(0)
+   }
   }
  }
  if (2 < n) {
@@ -217,6 +231,11 @@ fn main_lifetick(dt float) {
     }
    }
    if (pr == 5) {
+    r_status = 2
+    hero_frozen(0)
+    hero_ended(0)
+   }
+   if (pr == 6) {
     r_status = 2
     hero_frozen(0)
     hero_ended(0)
@@ -397,8 +416,10 @@ fn goal_lifestart(i int) {
  ag_trigger_bind(4, player_body_subject_ids[0], 0, goal_banner_subject_ids[i], 1, 1.8)
 }
 fn boundary_lifestart(i int) {
- boundary_p1[i] = ag_object_spawn(boundary_slot[i], boundary_template[i], 9.2, (-2.2), 2.0)
- ag_trigger_bind(5, player_body_subject_ids[0], 1, boundary_p1[i], 1, 1.2)
+ boundary_p1[i] = ag_object_spawn(boundary_slot1[i], boundary_template[i], 9.0, (-3.5), 4.0)
+ ag_trigger_bind(boundary_pair1[i], player_body_subject_ids[0], 1, boundary_p1[i], 1, 4.0)
+ boundary_p2[i] = ag_object_spawn(boundary_slot2[i], boundary_template[i], 19.0, (-3.5), 4.0)
+ ag_trigger_bind(boundary_pair2[i], player_body_subject_ids[0], 1, boundary_p2[i], 1, 4.0)
 }
 fn get_r_taken() int {return r_taken}
 fn get_r_status() int {return r_status}
@@ -454,6 +475,8 @@ fn get_hazard_h_0() int {return hazard_h[0]}
 fn get_Game_hazard_h() int {return hazard_h[0]}
 fn get_boundary_p1_0() int {return boundary_p1[0]}
 fn get_Game_voidz_p1() int {return boundary_p1[0]}
+fn get_boundary_p2_0() int {return boundary_p2[0]}
+fn get_Game_voidz_p2() int {return boundary_p2[0]}
 fn app_start() {
  coin_lifestart(0)
  coin_lifestart(1)

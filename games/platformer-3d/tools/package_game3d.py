@@ -196,21 +196,30 @@ def controls(zpath: Path) -> dict:
         pilot = stage / "engine/auto-ui/experimental/autographics-node2d-pilot"
         driver = stage / "engine/auto-ui/experimental/autographics-auto-driver"
 
-        # 1. cold-build the generator AND resource_meta from B's source closure
+        # 1. cold-build the generator from B's source closure (the pilot
+        #    needs no SDK; the driver's resource_meta/runner come after the
+        #    SDK cold-materialization since they path-depend on .sdk-source)
         t0 = time.monotonic()
         run(["cargo", "build", "--locked", "--offline", "--bin", "node2d-lower"],
             cwd=pilot, env=env)
         gen = b / "target/debug/node2d-lower.exe"
-        run(["cargo", "build", "--locked", "--offline", "--bin", "resource_meta"],
-            cwd=driver, env=env)
-        meta = b / "target/debug/resource_meta.exe"
-        build_gen_seconds = time.monotonic() - t0
+        gen_seconds = time.monotonic() - t0
 
         # 2. cold-regenerate the products through the three-step chain from
         #    the shipped src; byte-identity
         regen = b / "regen"
         run([str(gen), "--profile", "components-3d-audio-hud",
              "--entry", str(game / "src/main.at"), "--out", str(regen)], env=env)
+
+        # 3. SDK cold materialization + driver-tool builds from B's closure
+        t1 = time.monotonic()
+        run(["python", "tools/prepare_sdk.py", "--from-snapshot"], cwd=driver, env=env)
+        run(["cargo", "build", "--locked", "--offline", "--bin", "resource_meta",
+             "--bin", "autographics-authoring"], cwd=driver, env=env)
+        meta = b / "target/debug/resource_meta.exe"
+        runner = b / "target/debug/autographics-authoring.exe"
+        sdk_seconds = time.monotonic() - t1
+
         run([str(meta), "--entry", str(game / "src"),
              "--request", str(regen / "resources-request.json"),
              "--out", str(regen / "resources.json")], env=env)
@@ -220,12 +229,6 @@ def controls(zpath: Path) -> dict:
         for name in ("world.at", "scene.agscene"):
             assert (regen / name).read_bytes() == (game / "generated/platformer" / name).read_bytes(), \
                 f"B cold regeneration differs: {name}"
-
-        # 3. SDK cold materialization + runner build from B's closure
-        run(["python", "tools/prepare_sdk.py", "--from-snapshot"], cwd=driver, env=env)
-        run(["cargo", "build", "--locked", "--offline", "--bin",
-             "autographics-authoring"], cwd=driver, env=env)
-        runner = b / "target/debug/autographics-authoring.exe"
 
         # 3b. B materializes its own launch blobs (scripts/<sha>.at and
         # assets/<sha>.<ext>); the package never relies on A's copies
@@ -282,13 +285,14 @@ def controls(zpath: Path) -> dict:
         assert damaged_refused and restored_green, (damaged_refused, restored_green)
 
         return {
-            "b_cold_generator_and_meta_build": "green",
+            "b_cold_generator_build": "green",
             "b_cold_regeneration_three_step": "byte-identical",
-            "b_sdk_prepare_and_runner_build": "green",
+            "b_sdk_prepare_and_driver_tool_builds": "green",
             "b_public_launch_inspect": "closure_verified true",
             "b_wiring_and_hazard_routes": "green",
             "b_damaged_refusal_and_restore": "green",
-            "generator_build_seconds": round(build_gen_seconds, 1),
+            "generator_build_seconds": round(gen_seconds, 1),
+            "sdk_and_driver_build_seconds": round(sdk_seconds, 1),
         }
 
 

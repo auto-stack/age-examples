@@ -64,12 +64,15 @@ gravity 20/jump 8/clearance 0.002；相机初始距离 8、距离夹 [4,12]、�
 fresh Enter 新局，重复按键不跨局。两个 2 单位间隙由单跳跨越（空中无二段）。
 
 引擎事实适配（035 Spec §6，均已具名验证）：圆柱皆角色 sweep 盒
-（visible 无关）→ 平台碰撞 = 隐形 solid 圆柱（恰原 AABB），危险/坑 =
-隐形标记 + sphere 1.2；model3d 叶皆物理盒 → 币 GLB 视觉半宽 ≥0.17 使
-0.55 球先于盒面触发（实测盒面 z=3.52 先于球，驱动该适配），收集后视觉
-停放场外；goal 旗帜为物理盒 → win 判定 = 作者 taken==3 门控的 goal_hit
-（fire 球 1.8，设计半径 0.5 为 level.json 契约）；币视觉位置/可见 =
-交付的动态叶面（`present` 需 def 有 Life.Tick、位置表达式限 model 成员）。
+（visible 无关）→ 平台碰撞 = 隐形 solid 圆柱（恰原 AABB），危险 =
+隐形标记 + sphere 1.2；坑失败无 y 读取口（交付角色面仅 move3d/grounded/
+support）→ 每间隙一枚覆盖标记（r=4.0 @ (9,-3.5,4)/(19,-3.5,4)，z 0..8
+全覆盖；行走者 ≥4.24、跳跃者 >4.28 恒不触发，坠落者 mid-fall 必触发）；
+model3d 叶皆物理盒 → 币 GLB 视觉半宽 ≥0.17 使 0.55 球先于盒面触发（实测
+盒面 z=3.52 先于球，驱动该适配），收集后视觉停放场外；goal 旗帜为物理盒
+→ win 判定 = 作者 taken==3 门控的 goal_hit（fire 球 1.8，设计半径 0.5 为
+level.json 契约）；币视觉位置/可见 = 交付的动态叶面（`present` 需 def 有
+Life.Tick、位置表达式限 model 成员）。
 
 ## 3. 资源、许可与验证闭包
 

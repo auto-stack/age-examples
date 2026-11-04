@@ -1,23 +1,23 @@
 {
  "generator": "autographics-node2d-pilot plan035 components-3d-audio-hud",
  "api": "autographics.components3d/1",
- "user_source_sha256": "6888e4a481b230c3ce16df33cb87da3b7386ebe6bf42056e4ee7e2394fdf0b4b",
- "user_source_bytes": 13202,
-  "module:boundary": "16d0de39dbd2bd7fd65eb1664567b41eb79d6b4c5a5cc7c6fe878e94bfe7acce",
+ "user_source_sha256": "cb1d4d2e28f8593b9e1891ddf9ba2c5642c7a792279291ace0d685deefc0b0e4",
+ "user_source_bytes": 13827,
+  "module:boundary": "a7d8f5123e12038177f08cf9b531457a2ce170109d9c64c8a755e5fb6142cbf0",
   "module:coin": "9ca7eaacd7e357ba8df144920828f567fe5b9a89f092b8adc7e08582ccf62d53",
   "module:goal": "58daffda23e434b0e7aaf3896df902456d69fa32f8c9cffaabbc1d53f2c9cb31",
   "module:hazard": "c77ac6802f47116a5f380f0e0b4fccd179e6cf08d2505ae2ccfe1acef8a78772",
   "module:hudmap": "9978a991fe853e6a629c35ea42ba3a9c36ad9c76b8cb37dee17b4819d484592a",
-  "module:main": "b66ae98ef8bb56172d4d90a39a3cd7deaa3e1c8424069c569612215d240089eb",
+  "module:main": "c24f2e86cf5c71f151f8d39b708f89d05b8a07f72f9b53a2d309ae1daec38bee",
   "module:player": "289942eabf90c5de7ef36347471e03e84b415cc82a7e82fdbd234dd01b159b1e",
   "module:resources": "a7e035ebca182eba628e7b4773437f4009c27b44ced4d2cfc8ab7341b86a754b",
  "closure": [
-  {"name": "boundary", "sha256": "16d0de39dbd2bd7fd65eb1664567b41eb79d6b4c5a5cc7c6fe878e94bfe7acce", "bytes": 813},
+  {"name": "boundary", "sha256": "a7d8f5123e12038177f08cf9b531457a2ce170109d9c64c8a755e5fb6142cbf0", "bytes": 1314},
   {"name": "coin", "sha256": "9ca7eaacd7e357ba8df144920828f567fe5b9a89f092b8adc7e08582ccf62d53", "bytes": 1582},
   {"name": "goal", "sha256": "58daffda23e434b0e7aaf3896df902456d69fa32f8c9cffaabbc1d53f2c9cb31", "bytes": 954},
   {"name": "hazard", "sha256": "c77ac6802f47116a5f380f0e0b4fccd179e6cf08d2505ae2ccfe1acef8a78772", "bytes": 731},
   {"name": "hudmap", "sha256": "9978a991fe853e6a629c35ea42ba3a9c36ad9c76b8cb37dee17b4819d484592a", "bytes": 388},
-  {"name": "main", "sha256": "b66ae98ef8bb56172d4d90a39a3cd7deaa3e1c8424069c569612215d240089eb", "bytes": 9470},
+  {"name": "main", "sha256": "c24f2e86cf5c71f151f8d39b708f89d05b8a07f72f9b53a2d309ae1daec38bee", "bytes": 10060},
   {"name": "player", "sha256": "289942eabf90c5de7ef36347471e03e84b415cc82a7e82fdbd234dd01b159b1e", "bytes": 3697},
   {"name": "resources", "sha256": "a7e035ebca182eba628e7b4773437f4009c27b44ced4d2cfc8ab7341b86a754b", "bytes": 359}
  ],
@@ -50,6 +50,6 @@
   "consumer": "unrecorded (this out dir has no registered flow consumer)",
   "consumption": "include_str! frozen scene.agscene + world.at + assets/<sha>.glb; the harness writes the project (scene + assets) under target and loads via Storage::load_project; variants feed scripts/<sha>.at where <sha> = scene.behavior.source.sha256",
   "load_verification": "the load path hash-verifies the behavior source and every assets/<sha>.glb against the scene manifest; GLB geometry admission runs in the driver preflight decoder before allocation",
-  "world_sha256": "6888e4a481b230c3ce16df33cb87da3b7386ebe6bf42056e4ee7e2394fdf0b4b"
+  "world_sha256": "cb1d4d2e28f8593b9e1891ddf9ba2c5642c7a792279291ace0d685deefc0b0e4"
  }
 }

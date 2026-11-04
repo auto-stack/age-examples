@@ -48,12 +48,18 @@ MUTANTS = {
     "gravity30": ("src/player.at", ".vy = .vy - 20.0 * dt", ".vy = .vy - 30.0 * dt"),
     # faster run: the first collection tick shifts
     "speed6": ("src/player.at", "var speed = 4.0", "var speed = 6.0"),
-    # early win: the goal alone ends the round (G3-04 counterexample)
-    "winatfirst": ("src/main.at", "if .taken == 3 {", "if .taken != 4 {"),
+    # early win: the first collect already ends the round (G3-04)
+    "winatfirst": (
+        "src/main.at",
+        "            .taken = .taken + .bn",
+        "            .taken = .taken + .bn\n            if .taken > 0 {\n                .status = 1\n                hero.Frozen()\n                hero.Ended()\n            }",
+    ),
     # no despawn: the same coin counts twice on re-entry (G3-04)
     "nodespawn": ("src/main.at", "if .bn == 1 {", "if .bn == 99 {"),
-    # wrong HUD init: the first frame shows 3/3 (G3-08 sync counterexample)
-    "wronghud": ("src/main.at", 'init: "0/3"', 'init: "3/3"'),
+    # wrong HUD glyph: count 0 renders as "1/3" (G3-08 sync counterexample;
+    # the delivered closeout rewrites declared slots every tick, so the
+    # divergence is persistent, unlike an init-text variant)
+    "wronghud": ("src/hudmap.at", 'return "0/3"', 'return "1/3"'),
     # extra physics write: the move tick exceeds the 32-credit pool (V-S03)
     "extrawrite": (
         "src/player.at",

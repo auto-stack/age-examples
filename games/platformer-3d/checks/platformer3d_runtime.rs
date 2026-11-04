@@ -817,11 +817,48 @@ fn start_from(
             std::fs::write(d.join("scripts").join(format!("{sha}.at")), &world)
                 .expect("write script");
         }
-        for entry in std::fs::read_dir(prod_dir.join("assets")).expect("generated assets dir") {
-            let entry = entry.expect("asset entry");
-            let dest = d.join("assets").join(entry.file_name());
-            std::fs::create_dir_all(dest.parent().expect("assets parent")).expect("assets dir");
-            std::fs::copy(entry.path(), &dest).expect("asset copy");
+        // materialize the launch blobs from the scene asset table (the
+        // loader resolves assets/<sha256>.<ext>)
+        let doc: Value = serde_json::from_str(&scene).expect("scene json");
+        let assets_dir = d.join("assets");
+        std::fs::create_dir_all(&assets_dir).expect("assets dir");
+        for asset in doc["assets"].as_array().expect("assets") {
+            let sha = asset["sha256"].as_str().unwrap_or("");
+            let fmt = asset["format"].as_str().unwrap_or("");
+            if sha.is_empty() || fmt.is_empty() {
+                continue;
+            }
+            let name = asset["name"].as_str().unwrap_or("");
+            let dest = assets_dir.join(format!("{sha}.{fmt}"));
+            let cands = [
+                prod_dir.join("assets").join(format!("{sha}.{fmt}")),
+                prod_dir.join("assets").join(name),
+                root().join("src/assets").join(name),
+            ];
+            for c in cands.iter() {
+                if c.is_file() {
+                    std::fs::copy(c, &dest).expect("asset copy");
+                    break;
+                }
+            }
+            assert!(dest.is_file(), "no source bytes for asset {name} ({fmt})");
+            // GLB closures carry the external colormap image
+            if let Some(images) = asset["closure"]["images"].as_array() {
+                for img in images {
+                    let isha = img["sha256"].as_str().unwrap_or("");
+                    if isha.is_empty() {
+                        continue;
+                    }
+                    let idest = assets_dir.join(format!("{isha}.png"));
+                    if !idest.is_file() {
+                        std::fs::copy(
+                            root().join("src/assets/Textures/colormap.png"),
+                            &idest,
+                        )
+                        .expect("image copy");
+                    }
+                }
+            }
         }
         for entry in std::fs::read_dir(prod_dir.join("closure")).expect("closure dir") {
             let entry = entry.expect("closure entry");
@@ -1257,25 +1294,36 @@ fn damaged_consumption_recovery() {
 // divergence; the base world's behavior is re-derived in-process.
 
 /// Ticks until the HUD count reads 1/3 on the coin-1 route; returns the
-/// number of walking ticks spent.
+/// number of walking ticks spent. Servo-style re-aiming keeps it correct
+/// at any movement speed (the speed6 mutant walks 0.1/tick).
 fn first_collect_ticks(h: &mut Host, hero: u64) -> usize {
     step(h, 0, 0);
     rest(h, hero);
     let mut n = 0usize;
-    let p0 = actor(h, hero);
-    let leg1 = ((4.0 - p0[0]) / (4.0 * DT)).ceil().max(1.0) as usize;
-    for _ in 0..leg1 {
-        step(h, 2, 0);
-        n += 1;
-        if hud_slot(h, 0).1 == "1/3" {
-            return n;
+    for _round in 0..40 {
+        let p = actor(h, hero);
+        let dx = 4.0 - p[0];
+        let dz = 4.0 - p[2];
+        if dx.abs() < 0.1 && dz.abs() < 0.1 {
+            break;
         }
-    }
-    for _ in 0..40 {
-        step(h, 8, 0);
-        n += 1;
-        if hud_slot(h, 0).1 == "1/3" {
-            return n;
+        let (held, ticks) = if dx.abs() >= dz.abs() {
+            (
+                if dx > 0.0 { 2 } else { 1 },
+                ((dx.abs() / (4.0 * DT)).ceil().max(1.0)) as usize,
+            )
+        } else {
+            (
+                if dz > 0.0 { 8 } else { 4 },
+                ((dz.abs() / (4.0 * DT)).ceil().max(1.0)) as usize,
+            )
+        };
+        for _ in 0..ticks.min(12) {
+            step(h, held, 0);
+            n += 1;
+            if hud_slot(h, 0).1 == "1/3" {
+                return n;
+            }
         }
     }
     panic!("no first collection within the coin-1 route");
@@ -1290,10 +1338,11 @@ fn mutation_probe() {
     }
     let mutant = read(&products().join("world.at"));
     let base = read(&root().join("generated/platformer/world.at"));
-    assert_ne!(
-        sha256_hex(mutant.as_bytes()),
-        sha256_hex(base.as_bytes()),
-        "{kind}: world bytes must differ"
+    let mutant_scene = read(&products().join("scene.agscene"));
+    let base_scene = read(&root().join("generated/platformer/scene.agscene"));
+    assert!(
+        mutant != base || mutant_scene != base_scene,
+        "{kind}: mutant products must differ from the base"
     );
     match kind.as_str() {
         // heavier gravity shortens the arc: the gap-1 jump dies in the pit
@@ -1302,10 +1351,10 @@ fn mutation_probe() {
             let hero_m = row_id(&_dm, "Game/hero/body");
             step(&mut hm, 0, 0);
             rest(&mut hm, hero_m);
-            leg(&mut hm, 2, 3.0);
+            leg(&mut hm, 2, 5.33);
             step(&mut hm, 2, 16);
             let mut failed = false;
-            for _ in 0..60 {
+            for _ in 0..120 {
                 step(&mut hm, 2, 0);
                 if hud_slot(&hm, 1).1 == "Failed" {
                     failed = true;
@@ -1322,7 +1371,7 @@ fn mutation_probe() {
             let hero_b = row_id(&db, "Game/hero/body");
             step(&mut hb, 0, 0);
             rest(&mut hb, hero_b);
-            leg(&mut hb, 2, 3.0);
+            leg(&mut hb, 2, 5.33);
             step(&mut hb, 2, 16);
             for _ in 0..60 {
                 step(&mut hb, 2, 0);
@@ -1394,30 +1443,37 @@ fn mutation_probe() {
             step(&mut hb, 0, 0);
             assert_eq!(hud_slot(&hb, 0).1, "1/3", "base never double-counts");
         }
-        // wrong HUD init: the first frame shows 3/3 (G3-08 sync counterexample)
+        // wrong HUD glyph: count 0 renders as "1/3" (G3-08 sync
+        // counterexample, persistent across every presented tick)
         "wronghud" => {
             let (mut hm, _dm) = start_from(&products(), "m-wronghud");
             step(&mut hm, 0, 0);
             let (_, count) = hud_slot(&hm, 0);
-            assert_eq!(count, "3/3", "mutant HUD shows the wrong init");
+            assert_eq!(count, "1/3", "mutant HUD shows the wrong glyph at 0");
+            step(&mut hm, 0, 0);
+            let (_, count) = hud_slot(&hm, 0);
+            assert_eq!(count, "1/3", "mutant HUD divergence persists");
             let (mut hb, _db) =
                 start_from(&root().join("generated/platformer"), "m-wronghud-base");
             step(&mut hb, 0, 0);
             let (_, count) = hud_slot(&hb, 0);
             assert_eq!(count, "0/3", "base HUD starts 0/3");
         }
-        // extra physics write: the collect tick exceeds the 32-credit pool
-        // (an added second move3d bills 26 on top of the 31-credit collect)
+        // extra physics write: the move tick exceeds the 32-credit pool
+        // (an added second move3d bills 26 on top of the tick, so the very
+        // first move faults — raw legs, no green assertion)
         "extrawrite" => {
             let (mut hm, _dm) = start_from(&products(), "m-extrawrite");
             let herom = row_id(&_dm, "Game/hero/body");
-            walk_to(&mut hm, herom, 4.0, 4.0);
+            step(&mut hm, 0, 0);
+            rest(&mut hm, herom);
+            leg(&mut hm, 2, 1.0);
             step(&mut hm, 0, 0);
             step(&mut hm, 0, 0);
             let err = play_error(&hm);
             assert!(
                 !err.is_empty(),
-                "extrawrite must fault the 32-credit pool on the collect tick"
+                "extrawrite must fault the 32-credit pool on the move tick"
             );
         }
         other => panic!("unknown GAME3D_MUTANT_KIND: {other}"),

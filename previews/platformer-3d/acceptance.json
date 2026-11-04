@@ -1,0 +1,37 @@
+{
+ "api": "autographics.components3d/1",
+ "canonical_spec": "docs/specs/auto-graphics/node3d-audio-hud-composition.md",
+ "canonical_spec_sha256": "d7272516a359f56eba009463668b3bd10aba593f83024b098db48a029f62d209",
+ "comment_independence": true,
+ "engine_commit": "5903839e237bcc135d860fba0d54fda6d144bd53",
+ "engine_lock": "engine-locks/auto-ui-035.json",
+ "game": "ag-examples/games/platformer-3d",
+ "generator": {
+  "profile": "components-3d-audio-hud",
+  "resource_meta_sha256": "6f93bef99ade19481dd0954e83f759ad4f42777b0f94cc029b7c37808beb3f22",
+  "sha256": "d9aefc02da3eb0e95ccd1b58cb0182ac789666777db219b288c3ee577ba2053a"
+ },
+ "mutation_probes": {
+  "extrawrite": "diverged-as-named",
+  "gravity30": "diverged-as-named",
+  "nodespawn": "diverged-as-named",
+  "speed6": "diverged-as-named",
+  "winatfirst": "diverged-as-named",
+  "wronghud": "diverged-as-named"
+ },
+ "oracle": {
+  "cues": 3,
+  "rows": 13,
+  "scene_api": "autographics.components3d/1",
+  "world_sha256": "cb1d4d2e28f8593b9e1891ddf9ba2c5642c7a792279291ace0d685deefc0b0e4"
+ },
+ "regeneration": "byte-identical (world.at + scene.agscene; identity modulo product label)",
+ "runner": {
+  "sha256": "447b5114791d4ff20729742e97d6deefa70ed4f08c761d4c261e72060f5abd66"
+ },
+ "sdk_files": 681,
+ "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
+ "skeleton_pins": "green",
+ "static_negative": "renamed root state named-rejected against the HUD text_field",
+ "world_sha256": "cb1d4d2e28f8593b9e1891ddf9ba2c5642c7a792279291ace0d685deefc0b0e4"
+}

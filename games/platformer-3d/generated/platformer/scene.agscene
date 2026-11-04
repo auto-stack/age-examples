@@ -3,8 +3,8 @@
   "api": "autographics.components3d/1",
   "source": {
    "format": "auto-source",
-   "sha256": "6888e4a481b230c3ce16df33cb87da3b7386ebe6bf42056e4ee7e2394fdf0b4b",
-   "byte_length": 13202
+   "sha256": "cb1d4d2e28f8593b9e1891ddf9ba2c5642c7a792279291ace0d685deefc0b0e4",
+   "byte_length": 13827
   },
   "actors": {
    "two_d": null,
