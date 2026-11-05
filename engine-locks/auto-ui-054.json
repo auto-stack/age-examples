@@ -1,16 +1,16 @@
 {
  "schema": "ag-examples.engine-lock/1",
  "engine": {
-  "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-054 delivery)",
-  "commit": "2571556e08edafb58ce4354e15b763ae0fc2e245",
-  "delivery_commit": "2571556e08edafb58ce4354e15b763ae0fc2e245",
-  "delivery_note": "PLAN-054 r1 landed ff-only at 2571556e (auto-ui master tip at delivery; rebase mapping 1f3be333->1482aa39, 8a196399->e85da6f9, 6e7643ee->f89371f2, 7121fd42->ca91198e, 835a5b0d->2571556e, range-diff equal). Later auto-ui master commits are archive/goal docs only (a1b29cda archive, 220115df round-3 receipt) outside this pin. 048 cd1e161a / 049 b7f01267 remain historical identities and are not rewritten.",
+  "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-054 delivery + PLAN-064 fix)",
+  "commit": "9c13cca4df25b34f717d0918753b72f98cdffd7e",
+  "delivery_commit": "9c13cca4df25b34f717d0918753b72f98cdffd7e",
+  "delivery_note": "PLAN-054 r1 landed ff-only at 2571556e (auto-ui master tip at delivery; rebase mapping 1f3be333->1482aa39, 8a196399->e85da6f9, 6e7643ee->f89371f2, 7121fd42->ca91198e, 835a5b0d->2571556e, range-diff equal). Later auto-ui master commits are archive/goal docs only (a1b29cda archive, 220115df round-3 receipt) outside this pin. 048 cd1e161a / 049 b7f01267 remain historical identities and are not rewritten. | PLAN-064 delivery 9c13cca4: character3d invisible-solid fix landed on auto-ui master (ff-only from reviewed 95b254d2; range-diff equal; master advanced to f9eaca5c). Rebuilt binaries at the 064 tree; products stay byte-identical.",
   "canonical_spec": "docs/specs/auto-graphics/node-mixed-regions-lifecycle.md",
   "canonical_spec_sha256": "1278171cbc3063fabd62441898140d623b073062f71145d73e27a10a7dfdc821",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
   "sdk_files": 681,
   "sdk_local_packages": 17,
-  "sdk_source": "materialized from the versioned frozen copy autographics-auto-driver/sdk/frozen at the 2571556e tree via prepare_sdk --from-snapshot (PASS 681 files / 17 local packages). No tip substitution.",
+  "sdk_source": "materialized from the versioned frozen copy autographics-auto-driver/sdk/frozen at the 9c13cca4 tree via prepare_sdk --from-snapshot (PASS 681 files / 17 local packages). No tip substitution.",
   "workspace_locks": {
    "experimental/autographics-node2d-pilot/Cargo.lock": "d396672d94a1aaad3e4d4009b80a52c1f9f66945",
    "experimental/autographics-auto-driver/Cargo.lock": "3e1d8d3ad607f7f81f19a5787a28181715e0637f"
@@ -21,9 +21,9 @@
   "profiles": [
    "node-ui-mixed-regions"
   ],
-  "sha256": "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba",
-  "bytes": 19806720,
-  "build": "CARGO_TARGET_DIR=<plan-021 scope>/engine-054-target cargo build --locked --offline --bin node2d-lower, from the pinned 2571556e tree with the auto-lang 30b396d72 path sibling; rustc 1.98.0 (88d9e12ae), windows-x64",
+  "sha256": "6352ffb6ef2dc6fb97b16ef6dc8fcefcbac2cae93a24c608ab4bca85bd9c1ad6",
+  "bytes": 19855872,
+  "build": "CARGO_TARGET_DIR=<plan-021 scope>/engine-054-target cargo build --locked --offline --bin node2d-lower, from the pinned 2571556e tree with the auto-lang 30b396d72 path sibling; rustc 1.98.0 (88d9e12ae), windows-x64 | PLAN-064 re-pin: rebuilt at 9c13cca4 (auto-lang 30b396d72)",
   "language_dependencies": {
    "auto-lang": "30b396d720f5b3e12730bbd8b0a26bdb3e7f89f4"
   },
@@ -32,9 +32,9 @@
  },
  "runner": {
   "binary": "mixed_regions_window",
-  "sha256": "2734a04cf6f1654f5081166fa19043eadbebfbee443f06f3f3995060732248a9",
-  "bytes": 75163648,
-  "build": "CARGO_TARGET_DIR=<plan-021 scope>/engine-054-target cargo build --locked --offline --bin mixed_regions_window, same pinned tree/SDK as the generator",
+  "sha256": "990b3ce0767d4470ec010ad17da5ffce54271e1c0bee592c0603b960fb297e1f",
+  "bytes": 75081728,
+  "build": "CARGO_TARGET_DIR=<plan-021 scope>/engine-054-target cargo build --locked --offline --bin mixed_regions_window, same pinned tree/SDK as the generator | PLAN-064 re-pin: rebuilt at 9c13cca4",
   "mode": "source-build",
   "record": "PLAN-054 delivered public mixed-regions window entry (MixedRegionsUiApp + MixedRegionsHost, metadata-driven assembly). The binary is not modified by AG021; run.py verifies this exact SHA before launching. Its --probe driver is PLAN-054's fixture probe; AG021 verification uses its own harness on the same delivered host API."
  },

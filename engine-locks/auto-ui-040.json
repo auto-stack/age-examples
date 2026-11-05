@@ -2,9 +2,9 @@
  "schema": "ag-examples.engine-lock/1",
  "engine": {
   "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-040 delivery)",
-  "commit": "2571556e08edafb58ce4354e15b763ae0fc2e245",
-  "delivery_commit": "2571556e08edafb58ce4354e15b763ae0fc2e245",
-  "delivery_note": "PLAN-040 r1 landed ff-only at fc82061c (auto-ui master tip at delivery; merge receipt: reviewed commit = delivery commit, zero rewrite; canonical Spec verified landed; archived 2026-11-04 @1e9abb07). This pin is exactly the delivered PLAN-040 content; later auto-ui master commits (docs-only so far) are outside this consumer pin and are not claimed. | PLAN-019 T-03: re-pinned to the unified M2 candidate fc82061c (source set auto-lang 2f558fc9 + SDK681 7b987ca8 + candidate rebuilds); historical pin preserved in plan-artifacts/plan-019 orig-locks/. | PLAN-021 T-06: re-pinned to the extended-M2 candidate 2571556e (auto-ui PLAN-054 delivery, independent final 7121fd42; auto-lang 30b396d72, SDK681); the fc82061c PLAN-019 evidence stays historical in its archive and is not rewritten.",
+  "commit": "9c13cca4df25b34f717d0918753b72f98cdffd7e",
+  "delivery_commit": "9c13cca4df25b34f717d0918753b72f98cdffd7e",
+  "delivery_note": "PLAN-040 r1 landed ff-only at fc82061c (auto-ui master tip at delivery; merge receipt: reviewed commit = delivery commit, zero rewrite; canonical Spec verified landed; archived 2026-11-04 @1e9abb07). This pin is exactly the delivered PLAN-040 content; later auto-ui master commits (docs-only so far) are outside this consumer pin and are not claimed. | PLAN-019 T-03: re-pinned to the unified M2 candidate fc82061c (source set auto-lang 2f558fc9 + SDK681 7b987ca8 + candidate rebuilds); historical pin preserved in plan-artifacts/plan-019 orig-locks/. | PLAN-021 T-06: re-pinned to the extended-M2 candidate 2571556e (auto-ui PLAN-054 delivery, independent final 7121fd42; auto-lang 30b396d72, SDK681); the fc82061c PLAN-019 evidence stays historical in its archive and is not rewritten. | PLAN-064 delivery 9c13cca4: character3d invisible-solid fix landed on auto-ui master (ff-only from reviewed 95b254d2; range-diff equal; master advanced to f9eaca5c). Rebuilt binaries at the 064 tree; products stay byte-identical.",
   "canonical_spec": "docs/specs/auto-graphics/node-editor-projects.md",
   "canonical_spec_sha256": "1daa7111657a45b6c11fbd9c2f9e4abc01359fa1cf8575536603b42ca510ab4e",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
@@ -21,9 +21,9 @@
   "profiles": [
    "editor-projects"
   ],
-  "sha256": "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba",
-  "bytes": 19806720,
-  "build": "cargo build --locked --bin node2d-lower (controlled consumer of the 040 delivery tree at the ag-018 group sibling; auto-lang resolved by the pilot workspace path dependency) | PLAN-021 T-06 re-pin: rebuilt at 2571556e (auto-lang 30b396d72), generator sha db9ad2ff20afc219",
+  "sha256": "6352ffb6ef2dc6fb97b16ef6dc8fcefcbac2cae93a24c608ab4bca85bd9c1ad6",
+  "bytes": 19855872,
+  "build": "cargo build --locked --bin node2d-lower (controlled consumer of the 040 delivery tree at the ag-018 group sibling; auto-lang resolved by the pilot workspace path dependency) | PLAN-021 T-06 re-pin: rebuilt at 2571556e (auto-lang 30b396d72), generator sha db9ad2ff20afc219 | PLAN-064 re-pin: rebuilt at 9c13cca4 (auto-lang 30b396d72)",
   "language_dependencies": {
    "auto-lang": "30b396d720f5b3e12730bbd8b0a26bdb3e7f89f4"
   },
@@ -43,9 +43,9 @@
  },
  "runner": {
   "binary": "autographics-authoring",
-  "sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
-  "bytes": 91132416,
-  "build": "RUST_MIN_STACK=16777216 cargo build --locked --bin autographics-authoring (controlled engine-root export of the 040 delivery, prepare_sdk --from-snapshot + --verify-only PASS 681 files, ag-018 group sibling) | PLAN-021 T-06 re-pin: rebuilt at 2571556e, runner sha 01ae80004f48a5d9",
+  "sha256": "3874a0a803e7a7f634403cc0bd707f69e7a4ee7281dbe7312f69b37503eafd14",
+  "bytes": 91035648,
+  "build": "RUST_MIN_STACK=16777216 cargo build --locked --bin autographics-authoring (controlled engine-root export of the 040 delivery, prepare_sdk --from-snapshot + --verify-only PASS 681 files, ag-018 group sibling) | PLAN-021 T-06 re-pin: rebuilt at 2571556e, runner sha 01ae80004f48a5d9 | PLAN-064 re-pin: rebuilt at 9c13cca4",
   "mode": "source-build",
   "record": "Explicit machine rebuild identity per the node-authoring-consumption contract: this pin binds the exact local rebuild actually used for the recorded PLAN-018 g04 launches, probe reports and package gates. It does NOT impersonate any historical certified binary (the legacy root runner 498ce814 stays missing-on-machine under AG009 D-03 and the root lock stays exact and untouched); there is no fallback and a mismatched runner is refused. Same-source rebuilds relink with a different file hash (039 delivery precedent: 6e3a0c60 for its tree; 040 review note: per-build hash variance with behavioral equivalence); a consumer re-pinning refreshes this record with the actually-used rebuild.",
   "consumer_verified": [

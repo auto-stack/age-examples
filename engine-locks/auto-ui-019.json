@@ -2,9 +2,9 @@
  "schema": "ag-examples.engine-lock/1",
  "engine": {
   "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-019 delivery)",
-  "commit": "2571556e08edafb58ce4354e15b763ae0fc2e245",
-  "delivery_commit": "2571556e08edafb58ce4354e15b763ae0fc2e245",
-  "delivery_note": "PLAN-019 r1 implementation content is 8209713 (R1 repair, range-diff-proven rebase of afb4ef5); c93adb7 is the ff-only landed master tip that folds the two canonical Specs; every later auto-ui master commit is docs-only and touches no engine source. | PLAN-019 T-03: re-pinned to the unified M2 candidate fc82061c (source set auto-lang 2f558fc9 + SDK681 7b987ca8 + candidate rebuilds); historical pin preserved in plan-artifacts/plan-019 orig-locks/. | PLAN-021 T-06: re-pinned to the extended-M2 candidate 2571556e (auto-ui PLAN-054 delivery, independent final 7121fd42; auto-lang 30b396d72, SDK681); the fc82061c PLAN-019 evidence stays historical in its archive and is not rewritten.",
+  "commit": "9c13cca4df25b34f717d0918753b72f98cdffd7e",
+  "delivery_commit": "9c13cca4df25b34f717d0918753b72f98cdffd7e",
+  "delivery_note": "PLAN-019 r1 implementation content is 8209713 (R1 repair, range-diff-proven rebase of afb4ef5); c93adb7 is the ff-only landed master tip that folds the two canonical Specs; every later auto-ui master commit is docs-only and touches no engine source. | PLAN-019 T-03: re-pinned to the unified M2 candidate fc82061c (source set auto-lang 2f558fc9 + SDK681 7b987ca8 + candidate rebuilds); historical pin preserved in plan-artifacts/plan-019 orig-locks/. | PLAN-021 T-06: re-pinned to the extended-M2 candidate 2571556e (auto-ui PLAN-054 delivery, independent final 7121fd42; auto-lang 30b396d72, SDK681); the fc82061c PLAN-019 evidence stays historical in its archive and is not rewritten. | PLAN-064 delivery 9c13cca4: character3d invisible-solid fix landed on auto-ui master (ff-only from reviewed 95b254d2; range-diff equal; master advanced to f9eaca5c). Rebuilt binaries at the 064 tree; products stay byte-identical.",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
   "sdk_files": 681,
   "sdk_local_packages": 17,
@@ -20,9 +20,9 @@
    "character-2d",
    "camera-2d"
   ],
-  "sha256": "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba",
-  "bytes": 19806720,
-  "build": "cargo build --locked --offline --bin node2d-lower (controlled consumer of the 019 delivery tree, independent CARGO_TARGET_DIR) | PLAN-021 T-06 re-pin: rebuilt at 2571556e (auto-lang 30b396d72), generator sha db9ad2ff20afc219",
+  "sha256": "6352ffb6ef2dc6fb97b16ef6dc8fcefcbac2cae93a24c608ab4bca85bd9c1ad6",
+  "bytes": 19855872,
+  "build": "cargo build --locked --offline --bin node2d-lower (controlled consumer of the 019 delivery tree, independent CARGO_TARGET_DIR) | PLAN-021 T-06 re-pin: rebuilt at 2571556e (auto-lang 30b396d72), generator sha db9ad2ff20afc219 | PLAN-064 re-pin: rebuilt at 9c13cca4 (auto-lang 30b396d72)",
   "language_dependencies": {
    "auto-lang": "30b396d720f5b3e12730bbd8b0a26bdb3e7f89f4",
    "auto-web": "f29c7d1",
@@ -47,9 +47,9 @@
  },
  "runner": {
   "binary": "autographics-authoring",
-  "sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
-  "bytes": 91132416,
-  "build": "cargo build --locked --offline --bin autographics-authoring (controlled engine-root export of the 019 delivery, prepare_sdk --from-snapshot PASS 681 files, independent CARGO_TARGET_DIR) | PLAN-021 T-06 re-pin: rebuilt at 2571556e, runner sha 01ae80004f48a5d9",
+  "sha256": "3874a0a803e7a7f634403cc0bd707f69e7a4ee7281dbe7312f69b37503eafd14",
+  "bytes": 91035648,
+  "build": "cargo build --locked --offline --bin autographics-authoring (controlled engine-root export of the 019 delivery, prepare_sdk --from-snapshot PASS 681 files, independent CARGO_TARGET_DIR) | PLAN-021 T-06 re-pin: rebuilt at 2571556e, runner sha 01ae80004f48a5d9 | PLAN-064 re-pin: rebuilt at 9c13cca4",
   "mode": "source-build",
   "record": "Explicit machine rebuild identity per the node-authoring-consumption contract: this pin binds the exact local rebuild actually used for the recorded launches and reports. It does NOT impersonate any historical certified binary (the 017 runner 6ceeb384 and older locks stay exact and untouched); there is no fallback and a mismatched runner is refused.",
   "consumer_verified": [

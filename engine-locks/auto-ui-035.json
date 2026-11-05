@@ -2,8 +2,8 @@
  "schema": "ag-examples.engine-lock/1",
  "engine": {
   "repository": "auto-ui (ag-examples/games/platformer-3d consumer of auto-ui/PLAN-035 delivery 5903839e; final review pass 2026-11-03 bound to d0635873/r1 with the same-session limitation honestly recorded per the 034 precedent — not claimed as an independent-context pass; landed ff-only as 5903839e, archived 2026-11-03)",
-  "commit": "2571556e08edafb58ce4354e15b763ae0fc2e245",
-  "delivery_commit": "2571556e08edafb58ce4354e15b763ae0fc2e245",
+  "commit": "9c13cca4df25b34f717d0918753b72f98cdffd7e",
+  "delivery_commit": "9c13cca4df25b34f717d0918753b72f98cdffd7e",
   "canonical_spec": "docs/specs/auto-graphics/node3d-audio-hud-composition.md",
   "canonical_spec_sha256": "d7272516a359f56eba009463668b3bd10aba593f83024b098db48a029f62d209",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
@@ -15,16 +15,16 @@
    "autographics-node2d-pilot/Cargo.lock": "d396672d94a1aaad3e4d4009b80a52c1f9f66945"
   },
   "workspace_locks_note": "first 40 hex of the sha256 (40-hex blob convention), measured on the ag-016 group locked sibling tree (auto-ui detached at the delivery commit); informational identity, verify_game3d gates the commit/sdk/generator/runner pins",
-  "delivery_note": " | PLAN-021 T-06: re-pinned to the extended-M2 candidate 2571556e (auto-ui PLAN-054 delivery, independent final 7121fd42; auto-lang 30b396d72, SDK681); the fc82061c PLAN-019 evidence stays historical in its archive and is not rewritten."
+  "delivery_note": " | PLAN-021 T-06: re-pinned to the extended-M2 candidate 2571556e (auto-ui PLAN-054 delivery, independent final 7121fd42; auto-lang 30b396d72, SDK681); the fc82061c PLAN-019 evidence stays historical in its archive and is not rewritten. | PLAN-064 delivery 9c13cca4: character3d invisible-solid fix landed on auto-ui master (ff-only from reviewed 95b254d2; range-diff equal; master advanced to f9eaca5c). Rebuilt binaries at the 064 tree; products stay byte-identical."
  },
  "generator": {
   "binary": "node2d-lower",
   "profile": "components-3d-audio-hud",
   "resource_meta_binary": "resource_meta",
   "chain": "three-step: node2d-lower --profile components-3d-audio-hud --entry <dir>/main.at --out <dir> (resources-request.json) -> resource_meta --entry <dir> --request <out>/resources-request.json --out <out>/resources.json -> same lower command with --resources <out>/resources.json (products: world.at + scene.agscene + identity.json + closure/ + assets/)",
-  "sha256": "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba",
-  "resource_meta_sha256": "e691ec3c0498d6b9df7e3f92fa5f1a95f9a61ad6606faaebbc9494b29a12b195",
-  "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot of the pinned auto-ui tree) and cargo build --locked --offline --bin resource_meta --bin autographics-authoring (in experimental/autographics-auto-driver after prepare_sdk --from-snapshot); CARGO_TARGET_DIR outside the engine tree | PLAN-021 T-06 re-pin: rebuilt at 2571556e (auto-lang 30b396d72), generator sha db9ad2ff20afc219",
+  "sha256": "6352ffb6ef2dc6fb97b16ef6dc8fcefcbac2cae93a24c608ab4bca85bd9c1ad6",
+  "resource_meta_sha256": "6bafaef6c415d6d274568c00d30e48684d83a5e278e5c4e5725977c622f41a23",
+  "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot of the pinned auto-ui tree) and cargo build --locked --offline --bin resource_meta --bin autographics-authoring (in experimental/autographics-auto-driver after prepare_sdk --from-snapshot); CARGO_TARGET_DIR outside the engine tree | PLAN-021 T-06 re-pin: rebuilt at 2571556e (auto-lang 30b396d72), generator sha db9ad2ff20afc219 | PLAN-064 re-pin: rebuilt at 9c13cca4 (auto-lang 30b396d72)",
   "language_dependencies": {
    "auto-ui_plan-035_delivery": "5903839e237bcc135d860fba0d54fda6d144bd53 (pinned group sibling)",
    "auto-lang": "30b396d720f5b3e12730bbd8b0a26bdb3e7f89f4",
@@ -39,8 +39,8 @@
  },
  "runner": {
   "binary": "autographics-authoring",
-  "sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
-  "build": "cargo build --locked --offline --bin autographics-authoring (in experimental/autographics-auto-driver of the pinned auto-ui tree after prepare_sdk --from-snapshot; CARGO_TARGET_DIR outside the engine tree) | PLAN-021 T-06 re-pin: rebuilt at 2571556e, runner sha 01ae80004f48a5d9",
+  "sha256": "3874a0a803e7a7f634403cc0bd707f69e7a4ee7281dbe7312f69b37503eafd14",
+  "build": "cargo build --locked --offline --bin autographics-authoring (in experimental/autographics-auto-driver of the pinned auto-ui tree after prepare_sdk --from-snapshot; CARGO_TARGET_DIR outside the engine tree) | PLAN-021 T-06 re-pin: rebuilt at 2571556e, runner sha 01ae80004f48a5d9 | PLAN-064 re-pin: rebuilt at 9c13cca4",
   "consumer_verified": [
    "PLAN-016 T-03: prepare_sdk --from-snapshot PASS 681 files / 17 local packages on the ag-016 sibling tree",
    "PLAN-016 T-03: the oracle adapter (deps = pinned driver + AGP) runs the game battery single-threaded green"

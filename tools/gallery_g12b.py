@@ -31,13 +31,13 @@ import posixpath
 from pathlib import Path
 
 LOCK_023 = "engine-locks/auto-ui-023.json"
-ENGINE_COMMIT = "2571556e08edafb58ce4354e15b763ae0fc2e245"  # PLAN-019 T-03: unified candidate
-DELIVERY_COMMIT = "2571556e08edafb58ce4354e15b763ae0fc2e245"  # PLAN-019 T-03: unified candidate
+ENGINE_COMMIT = "9c13cca4df25b34f717d0918753b72f98cdffd7e"  # PLAN-019 T-03: unified candidate
+DELIVERY_COMMIT = "9c13cca4df25b34f717d0918753b72f98cdffd7e"  # PLAN-019 T-03: unified candidate
 SDK_PIN = "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467"
 SDK_FILES = 681
 SDK_LOCAL_PACKAGES = 17
-GENERATOR_SHA256 = "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba"
-RUNNER_SHA256 = "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"
+GENERATOR_SHA256 = "6352ffb6ef2dc6fb97b16ef6dc8fcefcbac2cae93a24c608ab4bca85bd9c1ad6"
+RUNNER_SHA256 = "3874a0a803e7a7f634403cc0bd707f69e7a4ee7281dbe7312f69b37503eafd14"
 SCENE_SCHEMA = "autographics.scene/8"
 EMBEDDED_API = "autographics.hud2d/1"
 VARIANTS_KEYS = {"engine_lock", "acceptance_receipt", "default", "choices"}
