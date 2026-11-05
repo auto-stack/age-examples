@@ -1,6 +1,6 @@
 {
- "engine_runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
- "generator_sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
+ "engine_runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
+ "generator_sha256": "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba",
  "schema": "ag-examples.acceptance/1",
  "subentries": {
   "g11/3d": {
@@ -8,169 +8,169 @@
     {
      "name": "alt_fails_at_hazard",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "failed_state_freezes_motion",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "restart_new_run_tick0",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "restart_rebirths_items",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "neg_fault10_33rd_credit",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "neg_lifecycle_20round_flat_mesh_stop_document",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "sphere_corner_outside_does_not_trigger",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "sphere_tangent_hits",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "aabb_and_sphere_are_distinguishable",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "import_three_templates",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "three_distinct_shard_templates",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "start_without_fault",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "tick0_six_pairs_bound",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "tick0_six_instances",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "orbit_camera_from_source",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "walk_collects_three_and_wins",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "three_distinct_ids_each_once",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "neg_despawned_shard_no_stay_exit",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "windowless_png_three",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "orbit_changes_pixels",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "camera_relative_walk_rotates_world_direction",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "camera_relative_walk_reaches_the_void_zone",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "old_generation_never_auto_reattaches",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "explicit_rebind_enters_new_generation",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "same_slot_new_generation_identity",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "stale_handle_operation_is_rejected",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "same_tick_three_engine_block",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     },
     {
      "name": "same_tick_three_counted_once_each",
      "passed": true,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
      "subentry": "g11/3d"
     }
    ],

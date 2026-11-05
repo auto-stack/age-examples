@@ -176,7 +176,10 @@ def run_controls(generator: Path, examples_root: Path, tmp: Path) -> list[str]:
 def declared_sources(examples_root: Path) -> dict[str, str]:
     example_dir = examples_root / "examples" / SLUG
     ex = json.loads((example_dir / "example.json").read_text(encoding="utf-8"))
-    expected = node_authoring.declared_sources(example_dir, ex)
+    # PLAN-021 T-06: bind only THIS subentry's declared sources (same rule as the
+    # 3D queries verifier); the example-level set includes the sibling 3D project.
+    expected = node_authoring.declared_sources(example_dir, ex,
+                                               next(s for s in ex["subentries"] if s["id"] == SUBENTRY))
     out = {}
     for rel in sorted(expected):
         p = example_dir / rel

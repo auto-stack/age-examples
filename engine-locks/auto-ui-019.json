@@ -2,15 +2,15 @@
  "schema": "ag-examples.engine-lock/1",
  "engine": {
   "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-019 delivery)",
-  "commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
-  "delivery_commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
-  "delivery_note": "PLAN-019 r1 implementation content is 8209713 (R1 repair, range-diff-proven rebase of afb4ef5); c93adb7 is the ff-only landed master tip that folds the two canonical Specs; every later auto-ui master commit is docs-only and touches no engine source. | PLAN-019 T-03: re-pinned to the unified M2 candidate fc82061c (source set auto-lang 2f558fc9 + SDK681 7b987ca8 + candidate rebuilds); historical pin preserved in plan-artifacts/plan-019 orig-locks/.",
+  "commit": "2571556e08edafb58ce4354e15b763ae0fc2e245",
+  "delivery_commit": "2571556e08edafb58ce4354e15b763ae0fc2e245",
+  "delivery_note": "PLAN-019 r1 implementation content is 8209713 (R1 repair, range-diff-proven rebase of afb4ef5); c93adb7 is the ff-only landed master tip that folds the two canonical Specs; every later auto-ui master commit is docs-only and touches no engine source. | PLAN-019 T-03: re-pinned to the unified M2 candidate fc82061c (source set auto-lang 2f558fc9 + SDK681 7b987ca8 + candidate rebuilds); historical pin preserved in plan-artifacts/plan-019 orig-locks/. | PLAN-021 T-06: re-pinned to the extended-M2 candidate 2571556e (auto-ui PLAN-054 delivery, independent final 7121fd42; auto-lang 30b396d72, SDK681); the fc82061c PLAN-019 evidence stays historical in its archive and is not rewritten.",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
   "sdk_files": 681,
   "sdk_local_packages": 17,
   "workspace_locks": {
-   "experimental/autographics-node2d-pilot/Cargo.lock": "95466ad7e56bb9fe1de9fe3c40a2ece62c7ea042",
-   "autographics-auto-driver/Cargo.lock": "d7738d27a938b2f050fe98265bded84032e8f38e"
+   "experimental/autographics-node2d-pilot/Cargo.lock": "d396672d94a1aaad3e4d4009b80a52c1f9f66945",
+   "autographics-auto-driver/Cargo.lock": "3e1d8d3ad607f7f81f19a5787a28181715e0637f"
   }
  },
  "generator": {
@@ -20,11 +20,11 @@
    "character-2d",
    "camera-2d"
   ],
-  "sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
-  "bytes": 15177728,
-  "build": "cargo build --locked --offline --bin node2d-lower (controlled consumer of the 019 delivery tree, independent CARGO_TARGET_DIR)",
+  "sha256": "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba",
+  "bytes": 19806720,
+  "build": "cargo build --locked --offline --bin node2d-lower (controlled consumer of the 019 delivery tree, independent CARGO_TARGET_DIR) | PLAN-021 T-06 re-pin: rebuilt at 2571556e (auto-lang 30b396d72), generator sha db9ad2ff20afc219",
   "language_dependencies": {
-   "auto-lang": "2f558fc93f7a287307cab001d48f9fe4966f9eb9",
+   "auto-lang": "30b396d720f5b3e12730bbd8b0a26bdb3e7f89f4",
    "auto-web": "f29c7d1",
    "auto_lang_repin_note": "PLAN-019 T-07 repair(F1): unified candidate auto-lang; other keys are historical annotations"
   },
@@ -47,9 +47,9 @@
  },
  "runner": {
   "binary": "autographics-authoring",
-  "sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
-  "bytes": 91098624,
-  "build": "cargo build --locked --offline --bin autographics-authoring (controlled engine-root export of the 019 delivery, prepare_sdk --from-snapshot PASS 681 files, independent CARGO_TARGET_DIR)",
+  "sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
+  "bytes": 91132416,
+  "build": "cargo build --locked --offline --bin autographics-authoring (controlled engine-root export of the 019 delivery, prepare_sdk --from-snapshot PASS 681 files, independent CARGO_TARGET_DIR) | PLAN-021 T-06 re-pin: rebuilt at 2571556e, runner sha 01ae80004f48a5d9",
   "mode": "source-build",
   "record": "Explicit machine rebuild identity per the node-authoring-consumption contract: this pin binds the exact local rebuild actually used for the recorded launches and reports. It does NOT impersonate any historical certified binary (the 017 runner 6ceeb384 and older locks stay exact and untouched); there is no fallback and a mismatched runner is refused.",
   "consumer_verified": [

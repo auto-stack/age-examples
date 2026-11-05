@@ -137,6 +137,11 @@ def main() -> int:
             v = sub.get("variants")
             if v:
                 governing[str(Path("previews") / slug / v["acceptance_receipt"])] = v["engine_lock"]
+    # PLAN-021 T-06: the two complete games have their own acceptance receipts;
+    # they must be judged against the same candidate runner (no out-of-catalog slit).
+    for g in ("platformer-2d", "platformer-3d"):
+        gj = json.loads((ROOT / "games" / g / "game.json").read_text(encoding="utf-8"))
+        governing[str(Path("previews") / g / "acceptance.json")] = gj["engine"]["lock"]
     kept = FROZEN_LOCKS | PROVENANCE_LOCKS
     receipts = sorted((ROOT / "previews").glob("*/acceptance*.json"))
     n_checked = 0
@@ -173,6 +178,33 @@ def main() -> int:
             lock = json.loads(p.read_text(encoding="utf-8"))
             note(lock["engine"]["commit"] != cand["engine_commit"],
                  f"provenance kept: {rel}", lock["engine"]["commit"][:12])
+
+    # 6. AG021 extended-M2 showcase (M2-10): a separate composition lock on the
+    #    same candidate, its own delivered window runner, and a receipt that
+    #    carries the contract + real-window evidence. It must NOT enter the
+    #    Gallery denominator (12/22/47 above stay unchanged).
+    sc = cand.get("showcase")
+    if sc:
+        sl = json.loads((ROOT / sc["lock"]).read_text(encoding="utf-8"))
+        note(sl["engine"]["commit"] == cand["engine_commit"],
+             f"showcase engine->candidate: {sc['lock']}", sl["engine"]["commit"][:12])
+        note(sl["generator"]["sha256"] == cand["generator_sha256"],
+             "showcase generator->candidate", sl["generator"]["sha256"][:12])
+        lang = (sl["generator"].get("language_dependencies") or {}).get("auto-lang", "")
+        lang = lang.strip().split()[0] if lang else ""
+        note(lang == cand["auto_lang_commit"], "showcase language->candidate", lang[:12])
+        note(sl["runner"]["sha256"] == sc.get("window_runner_sha256"),
+             "showcase window runner pin", sl["runner"]["sha256"][:12])
+        rc = json.loads((ROOT / sc["receipt"]).read_text(encoding="utf-8"))
+        rc_engine = (rc.get("identity") or {}).get("engine_commit") or rc.get("engine_commit")
+        note(rc_engine == cand["engine_commit"], "showcase receipt->candidate engine")
+        cases = (rc.get("contract") or {}).get("cases") or {}
+        note(bool(cases) and all(v == "ok" for v in cases.values()),
+             "showcase M2-10 contract cases", f"{len(cases)} cases")
+        note((rc.get("windows") or {}).get("ag021_harness", {}).get("passed") is True,
+             "showcase real-window evidence")
+        note((rc.get("windows") or {}).get("delivered_engine_entry") is not None,
+             "showcase delivered-entry control recorded")
 
     report["passed"] = True
     out.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

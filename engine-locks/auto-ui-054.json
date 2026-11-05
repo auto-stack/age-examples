@@ -25,7 +25,7 @@
   "bytes": 19806720,
   "build": "CARGO_TARGET_DIR=<plan-021 scope>/engine-054-target cargo build --locked --offline --bin node2d-lower, from the pinned 2571556e tree with the auto-lang 30b396d72 path sibling; rustc 1.98.0 (88d9e12ae), windows-x64",
   "language_dependencies": {
-   "auto-lang": "30b396d72"
+   "auto-lang": "30b396d720f5b3e12730bbd8b0a26bdb3e7f89f4"
   },
   "mode": "source-build",
   "regeneration_control": "same source closure + --profile node-ui-mixed-regions -> byte-identical ui.json/world.at/closure; identity.json differs only in the out-dir-derived provenance.product label."

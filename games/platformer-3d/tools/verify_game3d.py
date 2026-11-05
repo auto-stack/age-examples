@@ -349,6 +349,18 @@ def build_mutant(generator: Path, resource_meta: Path, kind: str, base_out: Path
             text.replace(old, new).encode("utf-8"))
         out = base_out / kind
         generate(generator, resource_meta, tmp / "src", out)
+        # PLAN-021 T-06: the oracle resolves loader blobs as assets/<sha>.<ext>
+        # inside the product dir; mutant products are generated into a scratch
+        # dir, so carry the (unchanged) base asset blobs next to them. The
+        # source mutation never changes the asset table.
+        base_assets = GAME / "generated" / "platformer" / "assets"
+        if not base_assets.is_dir() or not any(base_assets.iterdir()):
+            materialize_assets(GAME)
+        dest = out / "assets"
+        dest.mkdir(parents=True, exist_ok=True)
+        for p in base_assets.iterdir():
+            if p.is_file():
+                shutil.copyfile(p, dest / p.name)
     return out
 
 
@@ -374,6 +386,9 @@ def main() -> int:
     if not args.controls:
         print(__doc__)
         return 0
+    # PLAN-021 T-06: the control battery needs the (gitignored, regenerable)
+    # launch-time blobs; materialize them idempotently before any oracle run.
+    materialize_assets(game_root_early)
     for req in ("engine", "generator", "resource_meta", "engine_root"):
         assert getattr(args, req), f"--controls requires --{req.replace('_', '-')}"
 

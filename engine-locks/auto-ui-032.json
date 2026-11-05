@@ -2,26 +2,27 @@
  "schema": "ag-examples.engine-lock/1",
  "engine": {
   "repository": "auto-ui (ag-examples/games/platformer-2d consumer of auto-ui/PLAN-032 delivery a8c04d22; independent-context final review pass 2026-11-02 bound to c98aeec7/r2, landed as a8c04d22)",
-  "commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
-  "delivery_commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
+  "commit": "2571556e08edafb58ce4354e15b763ae0fc2e245",
+  "delivery_commit": "2571556e08edafb58ce4354e15b763ae0fc2e245",
   "canonical_spec": "docs/specs/auto-graphics/node2d-full-game-composition.md",
   "canonical_spec_sha256": "ffbb5752a7d17e8dd59941457172cfa8419440957701a9a88ed464b989ce2ae9",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
   "sdk_files": 681,
   "sdk_local_packages": 17,
   "workspace_locks": {
-   "autographics-auto-driver/Cargo.lock": "5d6bb297826e8d70f90b2c7177b741488051155e",
-   "autographics-node2d-pilot/Cargo.lock": "d3802b3ba3c77ba8caf746c52d63948fd872f7cd"
+   "autographics-auto-driver/Cargo.lock": "3e1d8d3ad607f7f81f19a5787a28181715e0637f",
+   "autographics-node2d-pilot/Cargo.lock": "d396672d94a1aaad3e4d4009b80a52c1f9f66945"
   },
-  "workspace_locks_note": "first 40 hex of the sha256 (40-hex blob convention), measured on the ag-014 group read-only sibling tree (auto-ui detached at the delivery commit); informational identity, verify_game2d gates the commit/sdk/generator/runner pins"
+  "workspace_locks_note": "first 40 hex of the sha256 (40-hex blob convention), measured on the ag-014 group read-only sibling tree (auto-ui detached at the delivery commit); informational identity, verify_game2d gates the commit/sdk/generator/runner pins",
+  "delivery_note": " | PLAN-021 T-06: re-pinned to the extended-M2 candidate 2571556e (auto-ui PLAN-054 delivery, independent final 7121fd42; auto-lang 30b396d72, SDK681); the fc82061c PLAN-019 evidence stays historical in its archive and is not rewritten."
  },
  "generator": {
   "binary": "node2d-lower",
   "profile": "components-2d-runtime",
-  "sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
-  "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot of the pinned auto-ui tree; CARGO_TARGET_DIR outside the engine tree)",
+  "sha256": "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba",
+  "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot of the pinned auto-ui tree; CARGO_TARGET_DIR outside the engine tree) | PLAN-021 T-06 re-pin: rebuilt at 2571556e (auto-lang 30b396d72), generator sha db9ad2ff20afc219",
   "language_dependencies": {
-   "auto-lang": "2f558fc93f7a287307cab001d48f9fe4966f9eb9",
+   "auto-lang": "30b396d720f5b3e12730bbd8b0a26bdb3e7f89f4",
    "auto_lang_repin_note": "PLAN-019 T-07 repair(F1): unified candidate auto-lang; other keys are historical annotations"
   },
   "regeneration_control": "any used src module change invalidates the products; regeneration must be byte-identical via this generator only (--profile components-2d-runtime --entry <dir>/main.at --out <dir>); sources and products are LF; identity.json regenerates byte-identical modulo the provenance.product out-dir label",
@@ -33,8 +34,8 @@
  },
  "runner": {
   "binary": "autographics-authoring",
-  "sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
-  "build": "cargo build --locked --offline --bin autographics-authoring (in experimental/autographics-auto-driver of the pinned auto-ui tree after prepare_sdk --from-snapshot; CARGO_TARGET_DIR outside the engine tree)",
+  "sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
+  "build": "cargo build --locked --offline --bin autographics-authoring (in experimental/autographics-auto-driver of the pinned auto-ui tree after prepare_sdk --from-snapshot; CARGO_TARGET_DIR outside the engine tree) | PLAN-021 T-06 re-pin: rebuilt at 2571556e, runner sha 01ae80004f48a5d9",
   "consumer_verified": [
    "PLAN-014 T-05: prepare_sdk --from-snapshot PASS 681 files / 17 local packages on the ag-014 sibling tree",
    "PLAN-014 T-05: the oracle materialized adapter (deps = pinned driver + AGP) runs the game battery single-threaded green"

@@ -1,6 +1,6 @@
 {
- "engine_runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4",
- "generator_sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840",
+ "engine_runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716",
+ "generator_sha256": "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba",
  "schema": "ag-examples.acceptance/1",
  "subentries": {
   "g07/layout-a": {
@@ -59,7 +59,40 @@
      "name": "neg_lifecycle-drift-refused",
      "passed": true,
      "rounds": 20,
-     "runner_sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"
+    },
+    {
+     "name": "neg_cold-regen-main-byte-identity",
+     "passed": true,
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"
+    },
+    {
+     "name": "neg_cold-regen-main-fast-byte-identity",
+     "passed": true,
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"
+    },
+    {
+     "name": "neg_speed-source-mutation-changes-product",
+     "passed": true,
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"
+    },
+    {
+     "name": "neg_face-rule-mutation-changes-product",
+     "passed": true,
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"
+    },
+    {
+     "fault": "io: \\\\?\\D:\\autostack\\plan-artifacts\\plan-021\\ag-examples\\campaign\\node3d_motion\\reports\\mut-budget-gen\\scripts\\91e298043",
+     "name": "neg_budget-33rd-charge-refused",
+     "passed": true,
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"
+    },
+    {
+     "layout_a": "4955a4cea70e75122b03bba6be1fc1ce73cdeca18032dd38e662ca4317ef8acb",
+     "layout_b": "73dec996bd01b578229f0fda7b9eb5bd8b1e3da007783de62bc3d4e1315264d6",
+     "name": "neg_stale-capture-sensitivity",
+     "passed": true,
+     "runner_sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"
     }
    ],
    "passed": true,

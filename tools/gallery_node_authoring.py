@@ -21,11 +21,11 @@ import posixpath
 from pathlib import Path
 
 LOCK_019 = "engine-locks/auto-ui-019.json"
-ENGINE_COMMIT = "fc82061cd12a77b8422c4d4b47d5862ee9af7b37"
-DELIVERY_COMMIT = "fc82061cd12a77b8422c4d4b47d5862ee9af7b37"
+ENGINE_COMMIT = "2571556e08edafb58ce4354e15b763ae0fc2e245"
+DELIVERY_COMMIT = "2571556e08edafb58ce4354e15b763ae0fc2e245"
 SDK_PIN = "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467"
-GENERATOR_SHA256 = "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840"
-RUNNER_SHA256 = "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
+GENERATOR_SHA256 = "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba"
+RUNNER_SHA256 = "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"
 SCENE_SCHEMA = "autographics.scene/6"
 # PLAN-009: g05/2d migrated to the delivered auto-ui/PLAN-021 queries-2d
 # authoring surface (its own source-build lock, receipt and three declared
@@ -43,10 +43,10 @@ EMBEDDED_API_021 = "autographics.objects2d/1"
 # declared public variants each). Same strictness as the 019/021 entries; the
 # historical root scene/script files stay byte-preserved as history.
 LOCK_022 = "engine-locks/auto-ui-022.json"
-ENGINE_COMMIT_022 = "fc82061cd12a77b8422c4d4b47d5862ee9af7b37"
-DELIVERY_COMMIT_022 = "fc82061cd12a77b8422c4d4b47d5862ee9af7b37"
-GENERATOR_SHA256_022 = "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840"
-RUNNER_SHA256_022 = "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
+ENGINE_COMMIT_022 = "2571556e08edafb58ce4354e15b763ae0fc2e245"
+DELIVERY_COMMIT_022 = "2571556e08edafb58ce4354e15b763ae0fc2e245"
+GENERATOR_SHA256_022 = "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba"
+RUNNER_SHA256_022 = "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"
 SCHEMA_022 = "autographics.scene/6"
 EMBEDDED_API_022 = "autographics.sprites2d/1"
 # The original 18 G09 acceptance names (checks/g09/gallery_runtime.rs,
@@ -177,10 +177,10 @@ B08 = [
 # (O01..O11, PLAN-011 §5.3 frozen mapping) are preserved verbatim per
 # subentry; every other acceptance row must be a named negative control.
 LOCK_027 = "engine-locks/auto-ui-027.json"
-ENGINE_COMMIT_027 = "fc82061cd12a77b8422c4d4b47d5862ee9af7b37"
-DELIVERY_COMMIT_027 = "fc82061cd12a77b8422c4d4b47d5862ee9af7b37"
-GENERATOR_SHA256_027 = "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840"
-RUNNER_SHA256_027 = "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
+ENGINE_COMMIT_027 = "2571556e08edafb58ce4354e15b763ae0fc2e245"
+DELIVERY_COMMIT_027 = "2571556e08edafb58ce4354e15b763ae0fc2e245"
+GENERATOR_SHA256_027 = "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba"
+RUNNER_SHA256_027 = "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"
 O3D_G02 = [
     "O01-g02-bounded-run-passed",
     "O02-g02-red-part-pixels",
@@ -213,8 +213,8 @@ G02_GLB_SHA = "42c9da673fc67ccb0c65d4b337608834efd28a499f7e460866dcfc5ff2a0c671"
 # acceptance row must be a named negative control (neg_*) beyond the frozen
 # neg_world_axis_source_distinguished.
 LOCK_027_R2 = "engine-locks/auto-ui-027-r2.json"
-GENERATOR_SHA256_027_R2 = "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840"
-RUNNER_SHA256_027_R2 = "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
+GENERATOR_SHA256_027_R2 = "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba"
+RUNNER_SHA256_027_R2 = "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"
 EMBEDDED_API_027_CHARACTER = "autographics.character3d/1"
 EMBEDDED_API_027_CAMERA = "autographics.runtime_camera3d/1"
 G07_A = [
@@ -253,10 +253,10 @@ G08_3D = [
 # (§5.4, checks/g11/gallery_runtime.rs names) runs verbatim; extras must be
 # neg_* or supplementary V-S rows.
 LOCK_030 = "engine-locks/auto-ui-030.json"
-ENGINE_COMMIT_030 = "fc82061cd12a77b8422c4d4b47d5862ee9af7b37"
-DELIVERY_COMMIT_030 = "fc82061cd12a77b8422c4d4b47d5862ee9af7b37"
-GENERATOR_SHA256_030 = "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840"
-RUNNER_SHA256_030 = "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
+ENGINE_COMMIT_030 = "2571556e08edafb58ce4354e15b763ae0fc2e245"
+DELIVERY_COMMIT_030 = "2571556e08edafb58ce4354e15b763ae0fc2e245"
+GENERATOR_SHA256_030 = "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba"
+RUNNER_SHA256_030 = "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"
 EMBEDDED_API_030_BINDINGS = "autographics.triggers3d/1"
 G11_3D = [
     "import_three_templates",
@@ -303,10 +303,10 @@ G11_3D = [
 # original runner cli names ("v1" = autographics.behavior/1,
 # "node-animation3d" = autographics.node_animation3d/1).
 LOCK_034 = "engine-locks/auto-ui-034.json"
-ENGINE_COMMIT_034 = "fc82061cd12a77b8422c4d4b47d5862ee9af7b37"
-DELIVERY_COMMIT_034 = "fc82061cd12a77b8422c4d4b47d5862ee9af7b37"
-GENERATOR_SHA256_034 = "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840"
-RUNNER_SHA256_034 = "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
+ENGINE_COMMIT_034 = "2571556e08edafb58ce4354e15b763ae0fc2e245"
+DELIVERY_COMMIT_034 = "2571556e08edafb58ce4354e15b763ae0fc2e245"
+GENERATOR_SHA256_034 = "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba"
+RUNNER_SHA256_034 = "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"
 EMBEDDED_API_034_TEXTURES = "autographics.behavior/1"
 EMBEDDED_API_034_ANIMATION = "autographics.node_animation3d/1"
 ORACLES_034_TEXTURES = [
@@ -337,10 +337,10 @@ ORACLES_034_ANIMATION = [
 # entries; the legacy g05-3d scene/scripts and the root lock stay
 # byte-preserved as history (AG009 D-03 stays open and is not settled here).
 LOCK_039 = "engine-locks/auto-ui-039.json"
-ENGINE_COMMIT_039 = "fc82061cd12a77b8422c4d4b47d5862ee9af7b37"  # PLAN-019 T-02 scaffold: unified candidate
-DELIVERY_COMMIT_039 = "fc82061cd12a77b8422c4d4b47d5862ee9af7b37"  # PLAN-019 T-02 scaffold: unified candidate
-GENERATOR_SHA256_039 = "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840"  # PLAN-019 T-02 scaffold
-RUNNER_SHA256_039 = "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"  # PLAN-019 T-02 scaffold
+ENGINE_COMMIT_039 = "2571556e08edafb58ce4354e15b763ae0fc2e245"  # PLAN-019 T-02 scaffold: unified candidate
+DELIVERY_COMMIT_039 = "2571556e08edafb58ce4354e15b763ae0fc2e245"  # PLAN-019 T-02 scaffold: unified candidate
+GENERATOR_SHA256_039 = "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba"  # PLAN-019 T-02 scaffold
+RUNNER_SHA256_039 = "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"  # PLAN-019 T-02 scaffold
 EMBEDDED_API_039_SEGMENT = "autographics.behavior/3"
 EMBEDDED_API_039_SWEEP = "autographics.behavior/4"
 # The original nine G05/3d obligation families Q01..Q09 (plus the Q10
@@ -397,10 +397,10 @@ Q3D = [
 # scenes and the root lock stay byte-preserved as history (AG009 D-03 stays
 # open and is not settled here).
 LOCK_040 = "engine-locks/auto-ui-040.json"
-ENGINE_COMMIT_040 = "fc82061cd12a77b8422c4d4b47d5862ee9af7b37"
-DELIVERY_COMMIT_040 = "fc82061cd12a77b8422c4d4b47d5862ee9af7b37"
-GENERATOR_SHA256_040 = "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840"
-RUNNER_SHA256_040 = "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
+ENGINE_COMMIT_040 = "2571556e08edafb58ce4354e15b763ae0fc2e245"
+DELIVERY_COMMIT_040 = "2571556e08edafb58ce4354e15b763ae0fc2e245"
+GENERATOR_SHA256_040 = "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba"
+RUNNER_SHA256_040 = "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"
 # The original nine verify_g04 obligation families E01..E09 plus the new-chain
 # persistence/baseline families the plan adds (the original 2d 20-phase probe
 # has no save phase), closed on the editor-projects chain; OS-input probe

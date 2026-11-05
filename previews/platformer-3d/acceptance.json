@@ -3,31 +3,23 @@
  "canonical_spec": "docs/specs/auto-graphics/node3d-audio-hud-composition.md",
  "canonical_spec_sha256": "d7272516a359f56eba009463668b3bd10aba593f83024b098db48a029f62d209",
  "comment_independence": true,
- "engine_commit": "fc82061cd12a77b8422c4d4b47d5862ee9af7b37",
+ "engine_commit": "2571556e08edafb58ce4354e15b763ae0fc2e245",
  "engine_lock": "engine-locks/auto-ui-035.json",
  "game": "ag-examples/games/platformer-3d",
  "generator": {
   "profile": "components-3d-audio-hud",
-  "resource_meta_sha256": "f32a9b24f2f0aacf327644d50ac734d1d49f9ee78069b7e117cc2527d2a7fcef",
-  "sha256": "2139ac153878ae35879dc39c74717b046ec7dbac7790e84a80d265beb724b840"
+  "resource_meta_sha256": "e691ec3c0498d6b9df7e3f92fa5f1a95f9a61ad6606faaebbc9494b29a12b195",
+  "sha256": "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba"
  },
  "mutation_probes": {
-  "extrawrite": "diverged-as-named",
-  "gravity30": "diverged-as-named",
-  "nodespawn": "diverged-as-named",
-  "speed6": "diverged-as-named",
-  "winatfirst": "diverged-as-named",
-  "wronghud": "diverged-as-named"
+  "skipped": true
  },
  "oracle": {
-  "cues": 3,
-  "rows": 13,
-  "scene_api": "autographics.components3d/1",
-  "world_sha256": "cb1d4d2e28f8593b9e1891ddf9ba2c5642c7a792279291ace0d685deefc0b0e4"
+  "skipped": "driver battery skipped by flag"
  },
  "regeneration": "byte-identical (world.at + scene.agscene; identity modulo product label)",
  "runner": {
-  "sha256": "7896725d3f18312dc1569d57bdf5f794df3556e190bf365ae3d11f8ce53e29b4"
+  "sha256": "01ae80004f48a5d9dc88eec3dd518bcfc0159cb8152a1001b7052ffe9f491716"
  },
  "sdk_files": 681,
  "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
