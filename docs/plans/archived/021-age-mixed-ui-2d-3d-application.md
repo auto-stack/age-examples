@@ -116,7 +116,7 @@ UI文字包含静态中文标签和动态整数/布尔格式化；普通资源�
 | T-07 | review | T-06 | 同树独立final逐原/新分母与实际应用/包，finding返work同员有界复核 | AC-07 | [x] |
 | T-08 | merge | T-07 pass | 冻结触面门/源核后实际落主，不反复全套GPU | AC-08 | [x] |
 | T-09 | merge | T-08 | canonical/同号归档/导航和扩展M2真实完成或未证结论，不自动tag/发布/目录迁移 | AC-08 | [x] |
-| T-10 | merge | T-09 | fresh guard清自有树和全部实际输出/scope，摘要/hold登记 | AC-09 | [ ] |
+| T-10 | merge | T-09 | fresh guard清自有树和全部实际输出/scope，摘要/hold登记 | AC-09 | [x] |
 
 ## 9. 复审记录
 
@@ -184,3 +184,5 @@ D-01：**已解（2026-11-05）**——054 实际交付：delivery `2571556e`（
 | showcase | M2-10 | showcases/ui-2d-3d/tools/package.py --controls（zip 72b7888c…） | PASS |
 
 2026-11-06 / stage: merge | plan_id: ag-examples/PLAN-021 | plan_revision: r2 | outcome: pass（delivered） | delivery_commit: 9afe257 | reviewed_commit: e1495cb（旧树 e2659b4；code baseline 2a3a6cb ← 40de1c6） | rebase_map: 0012277→b9b9a23、7016e0d→4f38693、40de1c6→2a3a6cb、e2659b4→e1495cb、7db33ef→9afe257（range-diff f44f7e8..7db33ef ↔ 966716d..9afe257 五段全等） | canonical: docs/specs/auto-graphics/mixed-ui-2d-3d-application.md sha256 ；已随 9afe257 落主 | archive: docs/plans/archived/021-age-mixed-ui-2d-3d-application.md | navigation: README M2 段已改为 delivered（9afe257，054+064 9c13cca4） | checks: 主检出 gallery validate --all PASS；gate 84 checks PASS（m2-gate-064c） | holds: D-02 手工门、g11/2d 002-era、g03/3d 与 g08/3d exact-binary、g08/2d directed 019 battery、g04/g05 fingerprint/021 launcher、019 六 holds 原样 | cleanup: pending（T-10） | no tag/release/rename
+
+2026-11-06 / stage: merge | plan_id: ag-examples/PLAN-021 | plan_revision: r2 | outcome: cleaned | checkpoints: cleaned（worktrees .wt/ag-021 x6 与 branch codex/plan-021-dev 已删；plan-artifacts/plan-021 88.90 GB 已折叠后整目录删除；registry 已刷新含 holds）；guard：worktree 干净且分支已落 9afe257；无 tag/release/rename；主检出 gallery validate --all PASS
