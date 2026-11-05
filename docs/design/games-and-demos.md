@@ -1,6 +1,7 @@
 # AGE内容仓：能力Demo与完整游戏分区
 
-> **2026-11-04 当前M2补齐**：019已交付3daf2eb并归档清理，保原fc82061c候选/旧分母/holds，不称M2完成。用户新增M2-10：[基础UI/2D/3D同应用](mixed-ui-2d-3d-application.md)，按UI048→049→AG021仅规划；020已修订r2，默认019＋021及扩展M2必需门收口后维护窗口。以下早先状态由本条取代，019归档/canonical不改。
+> **2026-11-05 当前收口与下批规划**：019原候选已交付/holds保持；048/049有限混合已交付但组件区域/条件挂卸与独立证据尚缺，本轮规划UI054→AG021 r2补公共接线及M2-01..10必需门，原G-M/玩法分母不减。020仅M2收口后维护更名；[AG022国风切片/three.js盘点](m3-content-baseline.md)与UI055可并行准备M3输入，不变M2前置，暂不实施。
+
 
 2026-11-04 v5。Auto Graphics Engine（AGE）内容仍在ag-examples，examples/与games/统一管理，独立工程/公共消费/资源许可及原M2、G2/G3验收保持。AG014/016两游戏、AG017/018剩余Demo迁移均已交付，Gallery22/22；AG019原合同候选已交付3daf2eb。
 
@@ -27,7 +28,7 @@
 
 ## 当前批次与并行
 
-AG014/016两完整游戏与UI040/AG017/018均已有实交付。当前[编辑/发行设计](../../../auto-ui/docs/design/autographics/m2-editor-and-release-convergence.md)由AG019继续同版/M2联验；必需独立证据、OS分层与旧runner具名边界仍按原合同核，不自动把源码迁完或上游归档当M2 pass。
+AG014/016两完整游戏与UI040/AG017/018均已有实交付。当前[收口设计](../../../auto-ui/docs/design/autographics/m2-closure-and-m3-first-wave.md)由UI054→AG021 r2补混合公共能力与最终同版/M2联验，019旧收据保留；必需独立证据、OS分层与旧runner具名边界仍按原合同核，不自动把源码迁完或上游归档当M2 pass。
 
 每计划每仓一棵权威树，同树不同上下文独立review；共享工具/registry/packager按owner短窗协调，target/报告/材料scope独占，GPU/窗口/音频重型门机器单实例。现有游戏/其他Demo固定版本不自动升级，新游戏/单项包仍须收齐共享依赖而不隐含借用其他目录。
 
