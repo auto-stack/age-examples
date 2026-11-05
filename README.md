@@ -24,14 +24,16 @@ and [repository rename design](docs/design/age-examples-rename.md).
 ## M2 mixed-presentation follow-up (planning only)
 
 M2 now explicitly includes **basic UI + 2D + 3D in one new-syntax Auto application**.
-[PLAN-021](docs/plans/021-age-mixed-ui-2d-3d-application.md) plans an independent
-`showcases/ui-2d-3d/` application, consuming delivered auto-ui PLAN-049 (after PLAN-048).
-The existing Gallery denominator stays 12 IDs / 22 entries / 47 variants.
-PLAN-019 delivered the original fixed-version candidate; its receipts and named
-holds remain historical evidence, not proof of this new composition capability.
-PLAN-020 r2 defers the directory rename until the extended M2 gates close.
-No new application, implementation worktree or directory migration is created now.
-See the [mixed-application design](docs/design/mixed-ui-2d-3d-application.md).
+[PLAN-021](docs/plans/archived/021-age-mixed-ui-2d-3d-application.md) is delivered
+at `9afe257`: the independent `showcases/ui-2d-3d/` application consumes auto-ui
+PLAN-054 delivery plus the PLAN-064 character3d fix (`9c13cca4`), with the
+extended-M2 matrix closed on that candidate. The existing Gallery denominator
+stays 12 IDs / 22 entries / 47 variants. PLAN-019 delivered the original
+fixed-version candidate; its receipts and named holds remain historical evidence.
+No directory rename, release or tag is created; D-02 manual gates and the named
+legacy sub-stage gaps stay open in the archived plan. See the
+[mixed-application design](docs/design/mixed-ui-2d-3d-application.md) and the
+[delivered application spec](docs/specs/auto-graphics/mixed-ui-2d-3d-application.md).
 
 ## Complete games
 
@@ -63,7 +65,7 @@ probe tiers (named pending, never claimed as run).
 [AG-019](docs/plans/archived/019-autographics-m2-unified-release-validation.md) delivered `3daf2eb` under its original scope: one engine revision across both games and all Gallery
 entries, with independent offline packages and the original acceptance matrix.
 Its final receipt preserves named evidence limits and does not claim M2 completion.
-The additional mixed-application requirement is planned separately in PLAN-021.
+The additional mixed-application requirement is delivered and archived as PLAN-021.
 No release or tag is created.
 
 Auto-ui PLAN-043 model object templates and PLAN-044 optional Node source
