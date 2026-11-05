@@ -44,7 +44,7 @@ merge 阶段按收据落位。只描述实际交付并验证的示例与消费�
 | G-M01 | 正常 Auto 模块/`use`/具名引用；冷再生 `ui.json`/`world.at`/`closure/` 逐字节一致；行为源 sha 身份链 |
 | G-M02 | 一个真实 OS 窗口同帧呈现 UI 文字/按钮 + 2D 图元 + 3D 几何（非拼图/外窗） |
 | G-M03 | root 按钮 → Auto 状态 → UI 文字 + 2D quad 位移（像素新旧址）+ 3D cylinder 投影位移 |
-| G-M04 | `layer2d`/`layer3d` 点击各自回传 UI 点击计数且不动 root 计数；按钮消费不穿透；Tab/Enter 由适配器通道（原生手工层另记） |
+| G-M04 | `layer2d`/`layer3d` 点击各自回传 UI 点击计数且不动 root 计数；按钮消费不穿透；Tab/Enter 适配器映射存在，应用级焦点遍历/原生捕获属 D-02 pending（本包未宣称） |
 | G-M05 | 两个同定义 `Dial` 实例点击 2:1 状态隔离；显式 step N 次 = N 次 owner 推进（root `Life.Tick`） |
 | G-M06 | 真窗 resize 480×560→640×640 后重读真实布局继续路由；本机 DPI scale=2.0 全程 posted 坐标=逻辑×scale |
 | G-M07 | `if .show` 卸载 Dial a 的呈现/区域：live 4→3、b 与 root 区域继续；重挂=新挂载代次、实例状态保留、旧代次事件具名拒绝；Stop/新 Run `stale_rejected=1` |
