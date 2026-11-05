@@ -25,11 +25,11 @@
   "args": ["--ui", "generated/mixed-regions/ui.json", "--world", "generated/mixed-regions/world.at"]
  },
  "verification": {
-  "command": "python showcases/ui-2d-3d/tools/verify.py --controls --engine-root <auto-ui@2571556e> --generator <node2d-lower.exe> --engine <mixed_regions_window.exe>",
+  "command": "python showcases/ui-2d-3d/tools/verify.py --controls --engine-root <auto-ui@9c13cca4> --generator <node2d-lower.exe> --engine <mixed_regions_window.exe>",
   "receipt": "previews/ui-2d-3d/acceptance.json"
  },
  "package": {
-  "command": "python showcases/ui-2d-3d/tools/package.py --out <scope>/package --engine-root <auto-ui@2571556e> --lang-root <auto-lang@30b396d72>"
+  "command": "python showcases/ui-2d-3d/tools/package.py --out <scope>/package --engine-root <auto-ui@9c13cca4> --lang-root <auto-lang@30b396d72>"
  },
  "denominator_note": "showcases/ is an independent composition area; it does not change the Gallery 12 logical IDs / 22 subentries / 47 variants or the two complete games."
 }

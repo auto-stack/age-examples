@@ -8,7 +8,7 @@
 平台/呈现/输入适配。
 
 - 合同：[PLAN-021](../../docs/plans/021-age-mixed-ui-2d-3d-application.md)（r2）
-- 引擎（实际交付消费）：auto-ui `PLAN-054` @ `2571556e`，
+- 引擎（实际交付消费）：auto-ui `PLAN-054` + `PLAN-064` @ `9c13cca4`，
   规范 `docs/specs/auto-graphics/node-mixed-regions-lifecycle.md`
 - 生成器：`node2d-lower --profile node-ui-mixed-regions`
 - 固定锁：[engine-locks/auto-ui-054.json](../../engine-locks/auto-ui-054.json)
@@ -36,13 +36,13 @@
 # 公开启动（真实窗口）
 python showcases/ui-2d-3d/tools/run.py --engine <mixed_regions_window.exe>
 
-# 全量验收（需要固定 auto-ui 源码树 @ 2571556e + 重建 generator/engine）
+# 全量验收（需要固定 auto-ui 源码树 @ 9c13cca4 + 重建 generator/engine）
 python showcases/ui-2d-3d/tools/verify.py --controls `
-  --engine-root <auto-ui@2571556e> `
+  --engine-root <auto-ui@9c13cca4> `
   --generator <node2d-lower.exe> --engine <mixed_regions_window.exe>
 
 # 离线包 A→B（见 package.py 文档串）
-python showcases/ui-2d-3d/tools/package.py --out <DIR> --engine-root <auto-ui@2571556e> --lang-root <auto-lang@30b396d72>
+python showcases/ui-2d-3d/tools/package.py --out <DIR> --engine-root <auto-ui@9c13cca4> --lang-root <auto-lang@30b396d72>
 ```
 
 重新生成产物：

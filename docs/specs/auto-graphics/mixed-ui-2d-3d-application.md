@@ -13,7 +13,7 @@ merge 阶段按收据落位。只描述实际交付并验证的示例与消费�
 时其它实例/root 区域继续活跃。全部业务由 Auto `model/msg/on` 执行；Rust 仅
 承担编译/平台控件与渲染/调度与输入适配。
 
-- 消费引擎：auto-ui `PLAN-054` delivery `2571556e`，canonical
+- 消费引擎：auto-ui `PLAN-054` delivery + `PLAN-064` fix `9c13cca4`，canonical
   `docs/specs/auto-graphics/node-mixed-regions-lifecycle.md`（sha256
   `1278171c…`），auto-lang `30b396d72`，SDK `7b987ca8…`/681。
 - 生成器：`node2d-lower --profile node-ui-mixed-regions`；产物 schema
@@ -54,7 +54,7 @@ merge 阶段按收据落位。只描述实际交付并验证的示例与消费�
 ## 3. 验收入口与证据
 
 - `python showcases/ui-2d-3d/tools/run.py --check`：产物 schema/行为源身份。
-- `python showcases/ui-2d-3d/tools/verify.py --controls --engine-root <auto-ui@2571556e>
+- `python showcases/ui-2d-3d/tools/verify.py --controls --engine-root <auto-ui@9c13cca4>
   --generator <node2d-lower.exe> --engine <mixed_regions_window.exe>`：
   身份/冷再生/源变更/生成负控（边长/区域数/场景元素/文字槽/实例数）/消费负控
   （坏 world、schema 漂移、v1 产物拒收）/8 例离屏 GPU 契约（每例单进程）/
@@ -68,10 +68,11 @@ merge 阶段按收据落位。只描述实际交付并验证的示例与消费�
 - M2-10 = 一个真实 Auto 应用内 UI+2D+3D 组合、双向状态/事件、布局/输入/实例/
   生命周期、独立离线消费；本节 §2/§3 是其证据面。
 - 原 M2-01..09 的最终同版集：全部活锁与 node-authoring REGISTRY 重钉到
-  `2571556e`（auto-lang `30b396d72`、SDK681、本机重建 generator/runner/
-  resource_meta）；22 入口/47 变体/两游戏分母不变；逐项影响/复用/重验见
-  PLAN-021 §9 T-06 回执（未触及且产物字节一致的项目具名复用 019 旧证据并
-  标注旧版本，受影响项目在新候选真重验）。
+  `9c13cca4`（PLAN-064 修复后的 054 消费面；auto-lang `30b396d72`、SDK681、
+  本机重建 generator/runner/resource_meta）；22 入口/47 变体/两游戏分母不变；
+  12 个 Gallery 包门 + 两游戏包 + showcase 包已在候选上逐项重跑（见 PLAN-021
+  §9 T-06 逐项表），仅 g11/2d 的 002-era legacy inspect 阶段按 D-03 具名不重跑
+  （2D 链由每轮 validate 的冻结回执绑定覆盖）。
 - 019 的六项具名 hold（OS20/34、M1 tag、同会话 final 史限、D-05 批门、旧
   runner、g05 冷冻锁）逐项保留 owner/关闭条件，不因本示例绿自动关闭。
 
@@ -79,6 +80,12 @@ merge 阶段按收据落位。只描述实际交付并验证的示例与消费�
 
 - 054 冻结：区域内 If/Group/Instance、坐标载荷事件、float 场景绑定、node 级
   `view` 与 view-2d/3d 并存、UI 贴 3D 曲面、多窗口、跨实例父→子直接消息。
+- 064 边界：character3d 的注册 solid 行无论可见性都阻挡（043 隐形平台板回归由
+  PLAN-064 修复）；parked spawn 模板/隐藏非 solid 行不阻挡（以 `ag_char3_solid`
+  注册为准）。本示例不使用 objects2d/3d spawn 模板。
+- 应用级 Tab/Enter 焦点遍历、原生焦点捕获、DPI 真切换与 1000-step/100k 预算
+  边界属于 D-02 手工/授权门或 054 canonical 的引擎级证据；本示例只记录
+  posted 鼠标、离屏契约与生成器上限，不把适配器映射冒充为应用级验证。
 - 本示例无自定义 2D/3D 资产通道（过程化图元 + Iced 内置字形），不新增第三方
   素材/许可。
 - 原生 SendInput/焦点捕获/DPI 真切换是手工/授权门；posted 与离屏分层记录，

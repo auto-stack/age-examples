@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PLAN-021 综合示例验收（AG021 T-03/T-04，PLAN-054 v2 消费）。
 
-固定消费面（engine-locks/auto-ui-054.json）：auto-ui @ 2571556e +
+固定消费面（engine-locks/auto-ui-054.json）：auto-ui @ 9c13cca4 +
 auto-lang @ 30b396d72 + SDK681 + 本 Plan 重建的 node2d-lower /
 mixed_regions_window（SHA 绑定）。
 
@@ -11,7 +11,7 @@ mixed_regions_window（SHA 绑定）。
 
 用法：
   python showcases/ui-2d-3d/tools/verify.py --controls \
-    --engine-root <auto-ui checkout @ 2571556e> \
+    --engine-root <auto-ui checkout @ 9c13cca4> \
     --generator <node2d-lower.exe> --engine <mixed_regions_window.exe> \
     [--target-dir DIR] [--out DIR] [--skip-window]
 """

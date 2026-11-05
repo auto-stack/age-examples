@@ -18,7 +18,7 @@ showcase.json）+ 引擎源码闭包（auto-ui driver/prototype/pilot/compiler/d
 用法：
   python showcases/ui-2d-3d/tools/package.py --out <DIR>
   python showcases/ui-2d-3d/tools/package.py --controls --out <DIR> \
-    --engine-root <auto-ui@2571556e> --lang-root <auto-lang@30b396d72>
+    --engine-root <auto-ui@9c13cca4> --lang-root <auto-lang@30b396d72>
 """
 from __future__ import annotations
 
