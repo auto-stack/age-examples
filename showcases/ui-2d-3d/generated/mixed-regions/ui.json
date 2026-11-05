@@ -1,0 +1,414 @@
+{
+  "schema": "autographics.node-ui-mixed-regions/2",
+  "generator": "autographics-node2d-pilot plan054 node-ui-mixed-regions",
+  "world_sha256": "d2e6e4dbb001bbbf1ee15a35153912a8122a1b26a102a8269653d4d00ef07332",
+  "root": "Showcase",
+  "instances": [
+    {
+      "path": "Showcase/pair",
+      "node": "Pair",
+      "def_idx": 0
+    },
+    {
+      "path": "Showcase/pair/a",
+      "node": "Dial",
+      "def_idx": 0
+    },
+    {
+      "path": "Showcase/pair/b",
+      "node": "Dial",
+      "def_idx": 1
+    }
+  ],
+  "defs": {
+    "Dial": {
+      "prefix": "dial",
+      "is_root": false,
+      "texts": 3,
+      "elements": [
+        {
+          "kind": "Container",
+          "name": "box",
+          "container": "column",
+          "props": [
+            {
+              "name": "spacing",
+              "kind": "lit_num",
+              "v": 4.0
+            }
+          ],
+          "children": [
+            {
+              "kind": "Text",
+              "name": "name",
+              "slot": 0,
+              "text": {
+                "kind": "lit_str",
+                "v": "旋钮"
+              }
+            },
+            {
+              "kind": "Text",
+              "name": "value",
+              "slot": 1,
+              "text": {
+                "kind": "int_field",
+                "name": "value"
+              }
+            },
+            {
+              "kind": "Button",
+              "name": "bump",
+              "slot": 2,
+              "text": {
+                "kind": "lit_str",
+                "v": "加"
+              },
+              "click": {
+                "fn": "dial_ui_click_bump",
+                "arg": "index"
+              }
+            },
+            {
+              "kind": "Embed",
+              "name": "dial",
+              "dim": "2d",
+              "width": 130,
+              "height": 80,
+              "click": {
+                "fn": "dial_ui_click_dial",
+                "arg": "index"
+              },
+              "scene": [
+                {
+                  "kind": "quad",
+                  "name": "needle",
+                  "x": {
+                    "kind": "field",
+                    "field": "value"
+                  },
+                  "y": {
+                    "kind": "lit_num",
+                    "v": 30.0
+                  },
+                  "w": {
+                    "kind": "lit_num",
+                    "v": 16.0
+                  },
+                  "h": {
+                    "kind": "lit_num",
+                    "v": 16.0
+                  },
+                  "color": [
+                    220,
+                    80,
+                    40
+                  ]
+                },
+                {
+                  "kind": "circle",
+                  "name": "hub",
+                  "x": {
+                    "kind": "lit_num",
+                    "v": 100.0
+                  },
+                  "y": {
+                    "kind": "lit_num",
+                    "v": 40.0
+                  },
+                  "r": {
+                    "kind": "lit_num",
+                    "v": 6.0
+                  },
+                  "color": [
+                    40,
+                    120,
+                    220
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "Pair": {
+      "prefix": "pair",
+      "is_root": false,
+      "texts": 3,
+      "elements": [
+        {
+          "kind": "Container",
+          "name": "box",
+          "container": "row",
+          "props": [
+            {
+              "name": "spacing",
+              "kind": "lit_num",
+              "v": 8.0
+            }
+          ],
+          "children": [
+            {
+              "kind": "Button",
+              "name": "toggle",
+              "slot": 0,
+              "text": {
+                "kind": "lit_str",
+                "v": "显隐"
+              },
+              "click": {
+                "fn": "pair_ui_click_toggle",
+                "arg": "index"
+              }
+            },
+            {
+              "kind": "Text",
+              "name": "shown",
+              "slot": 1,
+              "text": {
+                "kind": "bool_field",
+                "name": "show"
+              }
+            },
+            {
+              "kind": "Text",
+              "name": "label",
+              "slot": 2,
+              "text": {
+                "kind": "lit_str",
+                "v": "配对"
+              }
+            },
+            {
+              "kind": "If",
+              "cond": {
+                "kind": "bool_field",
+                "name": "show"
+              },
+              "then": [
+                {
+                  "kind": "Instance",
+                  "name": "a",
+                  "node": "Dial"
+                }
+              ]
+            },
+            {
+              "kind": "Instance",
+              "name": "b",
+              "node": "Dial"
+            }
+          ]
+        }
+      ]
+    },
+    "Showcase": {
+      "prefix": "showcase",
+      "is_root": true,
+      "texts": 4,
+      "elements": [
+        {
+          "kind": "Container",
+          "name": "root",
+          "container": "column",
+          "props": [
+            {
+              "name": "spacing",
+              "kind": "lit_num",
+              "v": 8.0
+            },
+            {
+              "name": "padding",
+              "kind": "lit_num",
+              "v": 12.0
+            }
+          ],
+          "children": [
+            {
+              "kind": "Text",
+              "name": "count_text",
+              "slot": 0,
+              "text": {
+                "kind": "int_field",
+                "name": "count"
+              }
+            },
+            {
+              "kind": "Text",
+              "name": "clicks_text",
+              "slot": 1,
+              "text": {
+                "kind": "int_field",
+                "name": "clicks"
+              }
+            },
+            {
+              "kind": "Container",
+              "name": "actions",
+              "container": "row",
+              "children": [
+                {
+                  "kind": "Button",
+                  "name": "inc",
+                  "slot": 2,
+                  "text": {
+                    "kind": "lit_str",
+                    "v": "推进"
+                  },
+                  "click": {
+                    "fn": "showcase_ui_click_inc",
+                    "arg": "none"
+                  }
+                },
+                {
+                  "kind": "Button",
+                  "name": "reset",
+                  "slot": 3,
+                  "text": {
+                    "kind": "lit_str",
+                    "v": "复位"
+                  },
+                  "click": {
+                    "fn": "showcase_ui_click_reset",
+                    "arg": "none"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "Container",
+              "name": "layers",
+              "container": "row",
+              "children": [
+                {
+                  "kind": "Embed",
+                  "name": "layer2d",
+                  "dim": "2d",
+                  "width": 160,
+                  "height": 90,
+                  "click": {
+                    "fn": "showcase_ui_click_layer2d",
+                    "arg": "none"
+                  },
+                  "scene": [
+                    {
+                      "kind": "quad",
+                      "name": "mover",
+                      "x": {
+                        "kind": "field",
+                        "field": "off2"
+                      },
+                      "y": {
+                        "kind": "lit_num",
+                        "v": 20.0
+                      },
+                      "w": {
+                        "kind": "lit_num",
+                        "v": 24.0
+                      },
+                      "h": {
+                        "kind": "lit_num",
+                        "v": 24.0
+                      },
+                      "color": [
+                        200,
+                        40,
+                        40
+                      ]
+                    },
+                    {
+                      "kind": "circle",
+                      "name": "orbit",
+                      "x": {
+                        "kind": "field",
+                        "field": "ticks"
+                      },
+                      "y": {
+                        "kind": "lit_num",
+                        "v": 60.0
+                      },
+                      "r": {
+                        "kind": "lit_num",
+                        "v": 8.0
+                      },
+                      "color": [
+                        40,
+                        160,
+                        200
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "kind": "Embed",
+                  "name": "layer3d",
+                  "dim": "3d",
+                  "width": 160,
+                  "height": 90,
+                  "click": {
+                    "fn": "showcase_ui_click_layer3d",
+                    "arg": "none"
+                  },
+                  "scene": [
+                    {
+                      "kind": "cylinder",
+                      "name": "spin",
+                      "translation": [
+                        {
+                          "kind": "field",
+                          "field": "off3"
+                        },
+                        {
+                          "kind": "lit_num",
+                          "v": 0.0
+                        },
+                        {
+                          "kind": "lit_num",
+                          "v": 0.0
+                        }
+                      ],
+                      "color": [
+                        90,
+                        200,
+                        90
+                      ]
+                    },
+                    {
+                      "kind": "cylinder",
+                      "name": "anchor",
+                      "translation": [
+                        {
+                          "kind": "lit_num",
+                          "v": 2.0
+                        },
+                        {
+                          "kind": "lit_num",
+                          "v": 0.0
+                        },
+                        {
+                          "kind": "lit_num",
+                          "v": 0.0
+                        }
+                      ],
+                      "color": [
+                        220,
+                        180,
+                        60
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "Instance",
+              "name": "pair",
+              "node": "Pair"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+// PLAN-021 综合示例：`Pair` 普通组件承载两个同定义 `Dial` 实例（a/b），
+// 并用 `if .show` 条件挂卸 a 的整棵呈现（含其 view-2d 区域）——b 与 root
+// 区域保持活跃；bool 文字槽显示 true/false。所有业务由 Auto 执行。
+use dial: Dial
+
+node Pair {
+    model {
+        var show = true
+    }
+    msg {
+        Toggle
+    }
+    view {
+        row box {
+            spacing: 8
+            button toggle {
+                text: "显隐"
+                onclick: .Toggle
+            }
+            text shown { text: .show }
+            text label { text: "配对" }
+            if .show {
+                Dial a {
+                    start: 0
+                    step: 1
+                }
+            }
+            Dial b {
+                start: 10
+                step: 2
+            }
+        }
+    }
+    on {
+        .Toggle -> {
+            .show = 1 - .show
+        }
+    }
+}

@@ -1,0 +1,40 @@
+// PLAN-021 综合示例（054/PLAN-054 v2 消费）：普通组件 `Dial` 在自己的 view
+// 内声明 `view-2d dial` 区域，随实例化获得独立实例状态/区域身份；条件呈现
+// 由宿主（Pair）的 `if` 包裹实例承担——卸载即撤呈现，实例行/状态保留。
+// 本组件只有 Auto 业务：按钮/区域点击改局部 model，图形绑定走既有 int getter。
+node Dial(start: int, step: int) {
+    model {
+        var value = .start
+        var label = "旋钮"
+    }
+    msg {
+        Bump
+        Pick
+    }
+    view {
+        column box {
+            spacing: 4
+            text name { text: .label }
+            text value { text: .value }
+            button bump {
+                text: "加"
+                onclick: .Bump
+            }
+            view-2d dial {
+                width: 130
+                height: 80
+                onclick: .Pick
+                shape2d needle { kind: quad, x: .value, y: 30, w: 16, h: 16, color: (220, 80, 40) }
+                shape2d hub { kind: circle, x: 100, y: 40, r: 6, color: (40, 120, 220) }
+            }
+        }
+    }
+    on {
+        .Bump -> {
+            .value = .value + .step
+        }
+        .Pick -> {
+            .value = .value + 1
+        }
+    }
+}

@@ -1,0 +1,66 @@
+{
+ "api": "autographics.node-ui-mixed-regions/2",
+ "app": "ag-examples/showcases/ui-2d-3d",
+ "consumer": [
+  "tampered behavior source: named refusal",
+  "schema drift: named refusal",
+  "v1 artifact rejected by the v2 entry",
+  "authored products: accepted by the delivered v2 consumer entry"
+ ],
+ "contract": {
+  "cases": {
+   "assembly_is_metadata_driven_and_at_the_live_region_cap": "ok",
+   "conditional_unmount_releases_one_region_and_keeps_the_other": "ok",
+   "damaged_products_are_named_and_repair_restores": "ok",
+   "explicit_steps_advance_once_and_redraw_never_ticks": "ok",
+   "region_inputs_feed_ui_without_reaching_the_button": "ok",
+   "resize_keeps_real_layout_and_routing": "ok",
+   "same_def_component_instances_are_isolated": "ok",
+   "ui_button_drives_text_and_both_root_regions": "ok"
+  },
+  "isolation": "one process per case (GPU teardown quirk named in Plan)",
+  "suite": "mixed_regions_contract"
+ },
+ "engine_lock": "engine-locks/auto-ui-054.json",
+ "engine_plan": "auto-ui/PLAN-054",
+ "identity": {
+  "canonical_spec_sha256": "1278171cbc3063fabd62441898140d623b073062f71145d73e27a10a7dfdc821",
+  "engine_commit": "2571556e08edafb58ce4354e15b763ae0fc2e245",
+  "generator_sha256": "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba",
+  "runner_sha256": "2734a04cf6f1654f5081166fa19043eadbebfbee443f06f3f3995060732248a9"
+ },
+ "negative_controls": [
+  "side>640: refused",
+  "regions>4: refused",
+  "scene>8: refused",
+  "texts>4: refused",
+  "instances>8: refused"
+ ],
+ "plan": "PLAN-021",
+ "regeneration": "byte-identical (ui.json/world.at/closure; identity modulo product label)",
+ "source_mutation": "off2 +8 -> +16 regenerates a different world (real Auto business)",
+ "windows": {
+  "ag021_harness": {
+   "clicks": "3",
+   "count": "2",
+   "hidden_active": 3,
+   "idle_no_tick": true,
+   "new_run": {
+    "clicks_after_new_run": "0",
+    "stale_rejected": 1
+   },
+   "passed": true,
+   "posted_clicks": 12,
+   "remount_epoch": 6,
+   "resize_clicked": true,
+   "scale_factor": 2.0,
+   "steps": {
+    "n": 5,
+    "ok": true,
+    "orbit_x": 5.0
+   }
+  },
+  "delivered_engine_entry": "passed on PLAN-054 frozen fixture (unmodified binary)",
+  "os_channel": "posted (real native SendInput/focus/DPI-switch stays a manual/authorized gate)"
+ }
+}

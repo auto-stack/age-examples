@@ -1,0 +1,87 @@
+// PLAN-021 AGE 综合示例（M2-10）：一个真实 Auto 应用/原生窗口同时呈现基础
+// UI、二维图元与三维几何。消费 auto-ui/PLAN-054 v2 交付：
+//   * 区域可在任意 def：root 的 `view-2d layer2d` / `view-3d layer3d`；
+//     组件 `Pair` 内的两个同定义 `Dial` 实例各自声明 `view-2d dial`；
+//   * root 按钮 inc/复位 改共享状态 -> UI 文字 + 2D 图元 + 3D 平移同源变化；
+//   * 两个区域点击回传 Auto -> UI 计数（root 槽 1）且不动 inc 计数；互斥；
+//   * Pair 的 `if .show` 卸载 Dial a 的整棵呈现（含区域），Dial b 与 root
+//     区域继续活跃——区域级条件挂卸的 AG021 证据面；
+//   * 所有业务由 Auto 执行；Rust 仅平台/呈现/输入适配。
+use pair: Pair
+
+node Showcase {
+    model {
+        var count = 0
+        var clicks = 0
+        var off2 = 0
+        var off3 = 0
+        var ticks = 0
+    }
+    view {
+        column root {
+            spacing: 8
+            padding: 12
+            text count_text { text: .count }
+            text clicks_text { text: .clicks }
+            row actions {
+                button inc {
+                    text: "推进"
+                    onclick: .Inc
+                }
+                button reset {
+                    text: "复位"
+                    onclick: .Reset
+                }
+            }
+            row layers {
+                view-2d layer2d {
+                    width: 160
+                    height: 90
+                    onclick: .Pick2
+                    shape2d mover { kind: quad, x: .off2, y: 20, w: 24, h: 24, color: (200, 40, 40) }
+                    shape2d orbit { kind: circle, x: .ticks, y: 60, r: 8, color: (40, 160, 200) }
+                }
+                view-3d layer3d {
+                    width: 160
+                    height: 90
+                    onclick: .Pick3
+                    cylinder3d spin { translation: (.off3, 0, 0), color: (90, 200, 90) }
+                    cylinder3d anchor { translation: (2, 0, 0), color: (220, 180, 60) }
+                }
+            }
+            Pair pair { }
+        }
+    }
+    on {
+        Life.Start -> {
+            .count = 0
+            .clicks = 0
+            .off2 = 0
+            .off3 = 0
+            .ticks = 0
+        }
+        Life.Tick -> {
+            .ticks = .ticks + 1
+        }
+        .Inc -> {
+            .count = .count + 1
+            .off2 = .off2 + 8
+            .off3 = .off3 + 2
+        }
+        .Reset -> {
+            .count = 0
+            .off2 = 0
+            .off3 = 0
+            .ticks = 0
+        }
+        .Pick2 -> {
+            .clicks = .clicks + 1
+            .off2 = .off2 + 4
+        }
+        .Pick3 -> {
+            .clicks = .clicks + 1
+            .off3 = .off3 + 1
+        }
+    }
+}
+fn main() {}

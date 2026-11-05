@@ -1,0 +1,59 @@
+{
+ "schema": "ag-examples.engine-lock/1",
+ "engine": {
+  "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-054 delivery)",
+  "commit": "2571556e08edafb58ce4354e15b763ae0fc2e245",
+  "delivery_commit": "2571556e08edafb58ce4354e15b763ae0fc2e245",
+  "delivery_note": "PLAN-054 r1 landed ff-only at 2571556e (auto-ui master tip at delivery; rebase mapping 1f3be333->1482aa39, 8a196399->e85da6f9, 6e7643ee->f89371f2, 7121fd42->ca91198e, 835a5b0d->2571556e, range-diff equal). Later auto-ui master commits are archive/goal docs only (a1b29cda archive, 220115df round-3 receipt) outside this pin. 048 cd1e161a / 049 b7f01267 remain historical identities and are not rewritten.",
+  "canonical_spec": "docs/specs/auto-graphics/node-mixed-regions-lifecycle.md",
+  "canonical_spec_sha256": "1278171cbc3063fabd62441898140d623b073062f71145d73e27a10a7dfdc821",
+  "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
+  "sdk_files": 681,
+  "sdk_local_packages": 17,
+  "sdk_source": "materialized from the versioned frozen copy autographics-auto-driver/sdk/frozen at the 2571556e tree via prepare_sdk --from-snapshot (PASS 681 files / 17 local packages). No tip substitution.",
+  "workspace_locks": {
+   "experimental/autographics-node2d-pilot/Cargo.lock": "d396672d94a1aaad3e4d4009b80a52c1f9f66945",
+   "experimental/autographics-auto-driver/Cargo.lock": "3e1d8d3ad607f7f81f19a5787a28181715e0637f"
+  }
+ },
+ "generator": {
+  "binary": "node2d-lower",
+  "profiles": [
+   "node-ui-mixed-regions"
+  ],
+  "sha256": "db9ad2ff20afc2199b13adacc7e64d7eebe9fc50d20a879dd42f82460b32c6ba",
+  "bytes": 19806720,
+  "build": "CARGO_TARGET_DIR=<plan-021 scope>/engine-054-target cargo build --locked --offline --bin node2d-lower, from the pinned 2571556e tree with the auto-lang 30b396d72 path sibling; rustc 1.98.0 (88d9e12ae), windows-x64",
+  "language_dependencies": {
+   "auto-lang": "30b396d72"
+  },
+  "mode": "source-build",
+  "regeneration_control": "same source closure + --profile node-ui-mixed-regions -> byte-identical ui.json/world.at/closure; identity.json differs only in the out-dir-derived provenance.product label."
+ },
+ "runner": {
+  "binary": "mixed_regions_window",
+  "sha256": "2734a04cf6f1654f5081166fa19043eadbebfbee443f06f3f3995060732248a9",
+  "bytes": 75163648,
+  "build": "CARGO_TARGET_DIR=<plan-021 scope>/engine-054-target cargo build --locked --offline --bin mixed_regions_window, same pinned tree/SDK as the generator",
+  "mode": "source-build",
+  "record": "PLAN-054 delivered public mixed-regions window entry (MixedRegionsUiApp + MixedRegionsHost, metadata-driven assembly). The binary is not modified by AG021; run.py verifies this exact SHA before launching. Its --probe driver is PLAN-054's fixture probe; AG021 verification uses its own harness on the same delivered host API."
+ },
+ "platform": {
+  "os": "windows-x64",
+  "profile": "native-research",
+  "window": "480x560-logical (054 entry default); AG021 harness resizes to 640x640",
+  "stack": {
+   "main": 33554432,
+   "worker": 16777216
+  }
+ },
+ "identity": {
+  "delivery_plan": "auto-ui docs/plans/archived/054-age-mixed-regions-components-and-lifecycle.md (status archived, plan_revision 1, 10/10, independent final @7121fd42, merge/delivery @2571556e)",
+  "authoring_spec": "auto-ui docs/specs/auto-graphics/node-mixed-regions-lifecycle.md",
+  "dependency_plans": [
+   "auto-ui docs/plans/archived/048-age-node-basic-ui-and-auto-events.md",
+   "auto-ui docs/plans/archived/049-age-ui-2d-3d-composition.md"
+  ],
+  "consumer_plan": "ag-examples docs/plans/021-age-mixed-ui-2d-3d-application.md"
+ }
+}

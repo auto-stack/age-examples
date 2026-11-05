@@ -1,0 +1,35 @@
+{
+ "schema": "ag-examples.showcase/1",
+ "id": "ui-2d-3d",
+ "title": "AGE 综合示例：基础 UI + 2D + 3D 同应用（组件区域/条件挂卸）",
+ "plan": "docs/plans/021-age-mixed-ui-2d-3d-application.md",
+ "engine_lock": "engine-locks/auto-ui-054.json",
+ "generator": {
+  "binary": "node2d-lower",
+  "profile": "node-ui-mixed-regions",
+  "entry": "src/main.at"
+ },
+ "source": [
+  "src/main.at",
+  "src/pair.at",
+  "src/dial.at"
+ ],
+ "products": {
+  "dir": "generated/mixed-regions",
+  "ui_schema": "autographics.node-ui-mixed-regions/2",
+  "files": ["ui.json", "world.at", "closure", "identity.json"]
+ },
+ "public_launch": {
+  "engine_binary": "mixed_regions_window",
+  "command": "python showcases/ui-2d-3d/tools/run.py --engine <mixed_regions_window.exe>",
+  "args": ["--ui", "generated/mixed-regions/ui.json", "--world", "generated/mixed-regions/world.at"]
+ },
+ "verification": {
+  "command": "python showcases/ui-2d-3d/tools/verify.py --controls --engine-root <auto-ui@2571556e> --generator <node2d-lower.exe> --engine <mixed_regions_window.exe>",
+  "receipt": "previews/ui-2d-3d/acceptance.json"
+ },
+ "package": {
+  "command": "python showcases/ui-2d-3d/tools/package.py --out <scope>/package --engine-root <auto-ui@2571556e> --lang-root <auto-lang@30b396d72>"
+ },
+ "denominator_note": "showcases/ is an independent composition area; it does not change the Gallery 12 logical IDs / 22 subentries / 47 variants or the two complete games."
+}
