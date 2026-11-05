@@ -6,7 +6,7 @@ author: [Codex]
 created_at: 2026-11-05
 updated_at: 2026-11-05
 plan_revision: 1
-current_step: 9
+current_step: 10
 total_steps: 10
 depends_on: [auto-ui/PLAN-055]
 supersedes_spec_components: []
@@ -19,7 +19,7 @@ affects: [m3-content-design, source-and-license-inventory, capability-matrix]
 
 ## 0. 变更摘要
 
-只做M3内容/需求准备：形成俯视2D/2DHD国风种田首个可玩切片合同、素材/许可与容量输入；固定three.js r187目录逐项建立AGE能力差距/owner/依赖及首批候选。正式游戏/图形示例与引擎实现另立后继合同，不在此计划写游戏或渲染器。设计见[内容基线](../../design/m3-content-baseline.md)。本轮drafting/r1/0-10，暂不实施。
+只做M3内容/需求准备：形成俯视2D/2DHD国风种田首个可玩切片合同、素材/许可与容量输入；固定three.js r187目录逐项建立AGE能力差距/owner/依赖及首批候选。正式游戏/图形示例与引擎实现另立后继合同，不在此计划写游戏或渲染器。设计见[内容基线](../../design/m3-content-baseline.md)。本计划r1需求研究已交付并归档，10/10；未交付游戏或图形能力。
 
 ## 1. 目标
 
@@ -111,7 +111,7 @@ T-06实际读取UI055已交付研究版本/SD/源身份与go/bounded-go/no-go，
 | T-07 | review | T-06 | 同树独立研究final，取源/目录/数据与草图逐AC核，修复同员复核 | AC-07 | [x] |
 | T-08 | merge | T-07 pass | 冻结源/文档范围后落主，不跑无关GPU或提交raw目录/资产 | AC-08 | [x] |
 | T-09 | merge | T-08 | canonical/同号归档/导航与准确研究边界，不称全目录或游戏交付 | AC-08 | [x] |
-| T-10 | merge | T-09 | guard/所有输出对账/摘要折Plan/清自有scope、hold登记 | AC-09 | [ ] |
+| T-10 | merge | T-09 | guard/所有输出对账/摘要折Plan/清自有scope、hold登记 | AC-09 | [x] |
 
 ## 9. 复审记录
 
@@ -368,6 +368,17 @@ stage: merge | plan_id: PLAN-022 | plan_revision: r1 | checkpoint: archived | co
 - D:/autostack/plan-artifacts/plan-022/ag-examples/archive_prepare.py / SHA256 4db63cb08de31bb15f420bd5ef5aa3ed8d6e27b0add540ecef81591619593f84
 - D:/autostack/plan-artifacts/plan-022/ag-examples/archive_gate.py / SHA256 48288d4edd21018c97d0607179aa1434994b254e5d48edaeace04ff02f116835
 
+### Merge cleaned / final delivery
+
+stage: merge | plan_id: PLAN-022 | plan_revision: r1 | outcome: pass | completion_kind: delivered | delivery_commit: 9a2f2c5917ef0c23cf84415ceddaf3ffa8a952b4 | archive_docs_commit: 6b263c76c22750380e06ed6dd1c2dbe2059c4add | canonical: docs/specs/auto-graphics/m3-content-baseline.md | canonical_sha256: 732df14def6c08e49dfc964721689009fafa8fc64cadabc0aa18073c6401fd66 | tasks: T01..10 / 10/10 | pending_closeout_gates: none | holds: none
+
+- fresh guard：先解析绝对路径严格在D:/autostack/.wt/ag-022/ag-examples且实现树clean、所有branch提交已在master，紧接显式Git Bash wt-guard exit0 clean，git worktree remove成功、git branch -d codex/plan-022-dev成功（was9a2f2c5），空ag-022组目录删除；实际路径/分支/worktree注册均不存在。其它ag-021树/分支不动。
+- 自有scope清理：首次把guard/registry/动态路径递归删除拼在一次命令时自动检查以“blocked by policy”拒绝，命令未执行；改为先独立核显式真实目录+repo-qualified registry/无hold+fresh guard clean，再仅执行固定LiteralPath、无Force的PowerShell Remove-Item -Recurse，成功。没有跨shell枚举传递删除目标，也未绕过guard。实际删除653文件/4585079 bytes，含623上游文本、sources身份表及所有研究/复审/导航/检查临时脚本，必要结果/方法/hash已先折入本Plan。没有原生二进制/target/图稿可回收或另存。路径Test-Path false；plan-022父目录因auto-ui sibling存在而保留，绝不删除同号别仓材料。registry仅更新ag-examples/PLAN-022为deleted-at-merge，无holds。
+- 实际最终门：archived与10T/10-10一致；旧Plan路径缺失、八份文档本地链接实核，三份已审知识文件SHA精确一致；delivery是master祖先、bbbb9b7至归档间无merge commit；已归档文档6b263c7提交可读，清理收据随后单独提交。R5完整AC01..07/SD与此merge AC08/09关闭，无未完验收项。授权只交需求研究，0完整目录效果覆盖、原创资源pending、草图非运行游戏均如实保留。
+- main本Plan-owned变更已提交/源码零WIP；仅入口就存在的另一owner docs/plans/021-age-mixed-ui-2d-3d-application.md进度仍未提交，已在archive门SHA逐字保全，没有收编/覆盖或为了宣称全局clean去暂存。此为共享Plan bookkeeping允许保留项，非本Plan残留。文档-only交付无需backend/SDK/前端重建重启，无本Planstale artifact或auto-lang batch门；原M2 holds属于其原合同，不改写成关闭。
+
+stage: goal | plan_id: PLAN-022 | plan_revision: r1 | round: 13 | from: merge | to: done | status: archived | outcome: pass | worktree: removed D:/autostack/.wt/ag-022/ag-examples | commit: 9a2f2c5917ef0c23cf84415ceddaf3ffa8a952b4 | next: done
+
 ## 10. 待澄清事项
 
 D-01：首切片精确规则/地图/对象/背包存档和2DHD画面是提案，T-02/06以需求和055证据形成后继合同输入，不能当当前完整游戏已授权实施。D-02：r187不可达/映射变更则具名停取源，不默换dev；其它license/素材不明不得冒真hash。D-03：055结果未交付时T-06保持未就绪，no-go据实收敛可作为准备交付。材料唯一`D:/autostack/plan-artifacts/plan-022/ag-examples/`（不碰auto-ui/022），取源/小素材/探针/原始表/图稿/日志均scope；开工登记owner/用途/在途，不散落仓目录/attachments。永久设计表/Spec是产品需求知识，不是原始日志。merge必要源码/命令与失败摘要折Plan、全部输出对账/fresh guard清树/删scope构建物，仅具名问题owner/理由/关闭条件hold可留；禁worktree链接、不迁age-examples根。
@@ -377,3 +388,5 @@ D-04：R4仍needs_fix，第三次有界repair已耗尽，等待用户明确授�
 D-04补充裁决：用户2026-11-05明确授权额外一轮修复并继续完成计划，已解除追加额度待决；仍须真实final pass方可merge。
 
 结案裁决（清理前）：D01为后继玩法提案身份；D02已核固定源/许可身份，未知资产继续pending；D03已消费055真实归档；D04已获追加授权且R5 final pass全部finding关闭。没有待用户决策或开放work/review验收项，T10仍待实际清理。
+
+最终结案：T10实际清理与registry完成，全部AC/任务已关闭，无本Plan待决或hold；历史失败/等待收据仅留审计，不表示当前阻塞。
