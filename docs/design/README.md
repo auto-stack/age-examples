@@ -2,6 +2,8 @@
 
 | 设计 | 状态 |
 |---|---|
+| [M3俯视二维组合小例](m3-topdown2d-example.md) | AG023草案；准备可先，正式接线等UI058/AG022实际交付与M2收口，原分母保持 |
+| [AGE全计划状态及顺序](../../../auto-ui/docs/design/autographics/plan-status-and-execution-order-2026-11-05.md) | 逐项真实来源/未完成合同/并行与前置 |
 | [M3内容首轮输入](m3-content-baseline.md) | AG022目标源码/素材许可与r187目录差距；T-01..05可并行，最终容量建议等UI055 |
 | [M3二维/2DHD与复杂三维增强](../../../auto-ui/docs/design/autographics/m3-2d-3d-capability-roadmap.md) | 首轮UI055/AG022研究已规划，先固定国风切片/three.js目录与能力差距，不实施游戏/图形能力 |
 | [M4与现有AutoUI融合](../../../auto-ui/docs/design/autographics/m4-autoui-integration-roadmap.md) | 原M3融合顺延；ACE Schema与旧编译器替换前置保持，001起UI Demo在auto-ui推进，仅方向 |

@@ -1,5 +1,7 @@
 # AGE M3内容基线：国风种田切片与three.js覆盖输入
 
+> **2026-11-05 后继已规划**：[AG023俯视小例](m3-topdown2d-example.md)固定消费UI058真实交付，AG022本合同仍是需求/目录研究且尚未交付。055→AG022实际输入、M2收口→058→AG023；另UI059研究方向光/阴影不阻本盘点。见[执行顺序](../../../auto-ui/docs/design/autographics/m3-next-wave-execution-order.md)。本轮不实施。
+
 2026-11-05，设计v1；唯一准备合同[AG022](../plans/022-age-m3-farming-slice-and-threejs-inventory.md)，只规划、不实现游戏/示例或迁目录。引擎容量研究归[UI055](../../../auto-ui/docs/plans/055-age-m3-topdown2d-feasibility-and-capacity.md)，M2缺口补齐归UI054，互不混验。
 
 国风游戏先形成小地图移动/交互/种植→生长→收获的首个可玩切片提案、独立Auto源码草图、场景/状态/资源/事件表、必要存档和坏件恢复预期。具体地图/对象/背包/时间规则和2DHD画面选项以可审阅合同决定，不把整款商业游戏/战斗装备自动纳入首批，也不把候选规则伪装已批准玩法。自制/可授权小素材及来源许可逐件列明，大资源只固定版本按需获取，本轮不下载大资产。

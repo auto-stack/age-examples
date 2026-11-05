@@ -2,7 +2,7 @@
 
 本仓独立编号从001开始；本地下一号见`.next-id`。跨仓身份写作`ag-examples/PLAN-NNN`。正式产品名为Auto Graphics Engine（AGE）；[020更名计划](020-age-examples-repository-rename.md)仅规划未来age-examples目录，默认019＋021及扩展M2必需门收口后维护窗口；历史号/交付身份不变，号源连续。
 
-本仓首份计划 [001：Gallery G11](archived/001-autographics-gallery-runtime-objects.md) 已 delivered（status archived；9 个逻辑项/16 子入口；硬前置 [auto-ui/002 已归档](../../../auto-ui/docs/plans/archived/002-autographics-trigger-events-and-round-restart.md) delivery `0ee5ad0`；SD-01 已发布 auto-lang docs/specs/auto-graphics/gallery-runtime-objects.md + ledger v133）。本仓第二份计划 [002：G09精灵与帧动画](archived/002-autographics-gallery-sprites-and-frame-animation.md) 已 delivered（10个逻辑项/18个必需子入口；G09 两入口绑定修复后的 PLAN-004 consumer，18/18 验收及 A→B 包门通过；全 Gallery/AG 仍 pending）。SD-01 已沉淀到 auto-lang 的 G09 消费规范与索引。下一本地新号为023；新计划的执行/复审摘要折入计划文件；临时材料仅在统一plan-artifacts scope，merge即清理（具名问题持有除外），历史attachments链接仅作来源。
+本仓首份计划 [001：Gallery G11](archived/001-autographics-gallery-runtime-objects.md) 已 delivered（status archived；9 个逻辑项/16 子入口；硬前置 [auto-ui/002 已归档](../../../auto-ui/docs/plans/archived/002-autographics-trigger-events-and-round-restart.md) delivery `0ee5ad0`；SD-01 已发布 auto-lang docs/specs/auto-graphics/gallery-runtime-objects.md + ledger v133）。本仓第二份计划 [002：G09精灵与帧动画](archived/002-autographics-gallery-sprites-and-frame-animation.md) 已 delivered（10个逻辑项/18个必需子入口；G09 两入口绑定修复后的 PLAN-004 consumer，18/18 验收及 A→B 包门通过；全 Gallery/AG 仍 pending）。SD-01 已沉淀到 auto-lang 的 G09 消费规范与索引。下一本地新号为024；新计划的执行/复审摘要折入计划文件；临时材料仅在统一plan-artifacts scope，merge即清理（具名问题持有除外），历史attachments链接仅作来源。
 
 [003：G10a纹理模型与UV](archived/003-autographics-gallery-textured-models.md) 已 delivered（r1，内容4816807；一个必需入口g10/textures；原件/自制UV与实际遮挡/显隐、完整closure/许可/固定005按项锁/离线ZIP）。独立R2通过、九项实际Auto/GPU验收及离线A→B/修复门通过。SD-01已落auto-lang的gallery-textured-models.md及ledger142；本期清理以归档Plan最终收据为准。
 
@@ -30,6 +30,7 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 | [020 AGE内容仓更名](020-age-examples-repository-rename.md) | drafting/r2，0/10；同仓改根、历史号/SHA/schema保留，仅修订默认时机，暂不实施 | 默认019＋021及扩展M2必需门收口后维护窗口；不是021前置 |
 | [021 新语法UI＋2D＋3D综合应用](021-age-mixed-ui-2d-3d-application.md) | executing/r2，2/10（原owner准备记录，未判整项完成）；保G-M01..09/原玩法/全部验收分母，T-03待054 | T-01/02原owner已记完成；T-03等UI054实际交付/独立final及048/049必需复用面核验，不追tip |
 | [022 M3国风切片与three.js盘点](022-age-m3-farming-slice-and-threejs-inventory.md) | drafting/r1，0/10；目标源码/规则/素材与2DHD选项、固定r187全目录能力差距；研究合同，不做游戏/效果 | T-01..05可并行准备；T-06容量与后继建议消费UI055实际研究结论，含no-go；不成为M2前置 |
+| [023 M3俯视组合小示例](023-age-m3-topdown2d-example.md) | drafting/r1，0/10；正常Auto Player/两障碍/双Target＋精灵/最近交互，公开运行和冷包；不改M2原分母 | T-01/02可准备，T-03等UI058实际交付/独立final/来源、AG022实交付及M2必需门齐；不追tip |
 
 引擎能力分别见[UI012声音](../../../auto-ui/docs/plans/archived/012-autographics-public-audio-and-accepted-cues.md)、[UI013 HUD](../../../auto-ui/docs/plans/archived/013-autographics-public-hud-and-presentation-state.md)。004/005均已交付（005交付master 5996d8f：g12/audio单入口，真实Auto动作/一次cue、混音PCM对照独立直读、native流、32/33边界、A→B双址runtime；SD/ledger151已沉淀auto-lang）；后继内容006及上游HUD的实际状态以各自Plan为准，完整源/资源/原额/验收边界见[共同规划输入](attachments/004/planning/followup-baseline.md)，不消费引擎tip或复用旧runner报告冒充通过。
 
@@ -39,7 +40,7 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 
 [M2路线](../../../auto-ui/docs/design/autographics/m2-game-first-three-lane-roadmap.md)当前Gallery22/22，两完整游戏/019旧候选已交付，仍不能据归档称M2完成。048/049现已交付有限UI/混合切片；049组件区域/条件挂卸与独立复审面尚缺，本轮[UI054→AG021 r2](../../../auto-ui/docs/design/autographics/m2-closure-and-m3-first-wave.md)补公共接线与最终M2-01..10必需门；019原候选/holds保持。020仅M2收口后更名维护。新[AG022设计](../design/m3-content-baseline.md)和UI055可并行准备M3输入，正式产品能力另立约，原分母不加M3新目标。
 
-下一份本地新号为023，取号时重新核`.next-id`及活动/归档最大号；外仓legacy不计。
+下一份本地新号为024，取号时重新核`.next-id`及活动/归档最大号；外仓legacy不计。
 
 ## 外仓历史
 
@@ -60,3 +61,7 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 - 引擎与内容分别立合同：auto-ui/002只做引擎，ag-examples/001只做G11。下游固定消费上游实际交付，不复制状态机、不形成循环依赖。
 - 四阶段new/work/独立review/merge沿用；源码实施在唯一worktree，同树顺序复审，禁止链接、清理先guard。
 - 001已经实际交付；其初始拆分分母见[拆分契约](attachments/001/planning/split-contract.md)。002已合入并沉淀知识；其清理/批门收尾以原owner记录核实。003已按固定005交付完成内容、独立终审和冻结门；归档/清理收据以本仓003为准。
+
+## 当前执行顺序（2026-11-05）
+
+[完整状态表](../../../auto-ui/docs/design/autographics/plan-status-and-execution-order-2026-11-05.md)及[下一批设计](../../../auto-ui/docs/design/autographics/m3-next-wave-execution-order.md)。M2：UI054实施中未交付→AG021 T-03..10及全部必需门→M2结论；020之后维护更名。M3准备/研究：UI055、AG022 T-01..05、UI059可并行，AG022 T-06等055实际研究结果；UI058 T-01/AG023 T-01/02可准备，正式链为研究结论和M2收口→058→023。新计划均暂不实施；AG021原owner树/记录保持，不接管。
