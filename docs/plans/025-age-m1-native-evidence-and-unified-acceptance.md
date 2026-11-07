@@ -135,6 +135,8 @@ T01可先读取原分母和原生操作意图；T02等待AG024交付，冻结完
 
 2026-11-07 / stage: work | plan_id: ag-examples/PLAN-025 | plan_revision: r2 | outcome: waiting（T-04 人工原生门，用户已选 A） | worktree_path: D:/autostack/.wt/ag-025/ag-examples | branch: codex/plan-025-dev | code_commit: d23e317 | waiting_on: 用户在 console 执行 `--manual` 窗口 N1–N6（可选 N7 第二 scale）并写 `native/manual-scale200/observations.md`；窗口 PID 3720 已开，报告目标 `native/manual-scale200/manual-native-gate.json` | no_stage_work: 本轮不再跑门/不改实现 | next: work（收证→T-04 判定→T-07）
 
+2026-11-07 / stage: goal | plan_id: PLAN-025 | plan_revision: r2 | round: 2 | from: work | to: work | status: executing | outcome: waiting | worktree: D:/autostack/.wt/ag-025/ag-examples | commit: d23e317 | waiting_on: 人工 `--manual` 窗口（PID 3720，仍 Responding）N1–N8 操作 + `observations.md`；本轮未跑门、未改实现（只更新 t04 配方/t07 矩阵草稿） | next: work（收证）
+
 ## 10. 待澄清事项
 
 D01：原生设备/手工或授权自动化缺条件时该门等待，不自动批准豁免。D02：AG024 unknown若影响当前必需来源须解决或正式修订合同，不能用归档代结论。D03：遇内容外公共缺陷先交UI责任合同；本Plan不跨仓无限修。
