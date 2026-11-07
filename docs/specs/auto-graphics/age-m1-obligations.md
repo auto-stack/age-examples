@@ -337,7 +337,7 @@ REGISTRY 重钉，frozen/provenance 未动；23 张 live 收据重签。
 |---|---|---|
 | 结构分母 | `gallery validate --all` 12/22/47、6 锁 | PASS |
 | 同版 manifest | `verify_m2_release --controls` **87 checks**（H-12 闭） | PASS |
-| M2-01 基线 | 50 进程（5 场景×10）：compile≈25ms、cold≈44ms、p95 17.2–18.1ms、scale=2.0、ws 无增长；首轮 3 例 wgpu-core 0xC0000409 首红+重放 | PASS（H-14 闭） |
+| M2-01 基线 | 50 进程（5 场景×10）：compile≈25ms、cold≈44ms、p95 17.2–18.1ms、scale=2.0、ws 无增长；首轮另因 g10/game2d 启动材料未物化而失败（g03-3d[2] 1 例 wgpu-core 0xC0000409），材料化后复跑 g01[8]/g10[7] 再各 1 例同签名 panic，最终 50/50 PASS 且 0 次实际 replay；首红/重放分列 | PASS（H-14 闭） |
 | M2-02 编辑 | 20/34 stage 表全映射、导航/grid/snap/拖动/撤销/保存关开/SaveAs/搬迁/坏件恢复；20 轮 owner 稳定；**OS 输入层 pending** | PARTIAL（H-01） |
 | M2-03..07/09 | 22 入口 oracle、两游戏 8/11+6 mutation、12 包门 A→B、结构分母 | PASS |
 | M2-08 | gate 87 收据/runner 绑定；独立 final 待 T-08 | PASS（binding） |

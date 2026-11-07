@@ -47,7 +47,7 @@ AGE M1 的验收对象是“原 M2 功能面在新 AGE 候选上的同版交付�
 | 两游戏 | `verify_game2d/3d.py --controls` | 8/11 oracle + 6 mutation + 包闭环 |
 | M2-10 | `showcases/ui-2d-3d/tools/verify.py --controls` | 8 契约（每例单进程）+ 真窗 posted 探针 + 交付入口控制 + 包门 |
 | 同版基线 | `t06_baseline.py`（50 进程） | 绑定候选 runner；document/capture 稳定；资源不随重复增长；首红与重放分别保留 |
-| 原生 OS | 手工 `--manual` 配方（真实性输入自动化暂停时） | 事件计数门槛 + 人观察语义；posted 不得抵扣 |
+| 原生 OS | 手工 `--manual` 配方（OS 输入自动化暂停时）+ 候选绑定的 provenance sidecar | 真实 OS 事件计数门槛（tabs/enters/clicks/focus/blur/resize）+ posted 契约分层 + Run 寿命；**第二真实 scale、应用级 clip 与逐项人工语义未闭 = DEBT-001**（open）；posted 不得抵扣，M1-ready 不签 |
 
 ## 3. 复用与失效
 
@@ -62,8 +62,11 @@ AGE M1 的验收对象是“原 M2 功能面在新 AGE 候选上的同版交付�
 
 - **H-01**：真实 OS 的 20/34 编辑输入阶段（焦点、物理键鼠/滚轮、按钮流、
   text-focus 隔离、跨按钮捕获）未证；引擎侧 20/34 stage 表与 Auto 操作已证。
+  该缺口登记为 **DEBT-002**，不因本次交付而关闭。
 - **H-07**：应用级真实 Tab/Enter 一次一事件、blur/焦点捕获、第二真实 DPI
   scale、clip/越界独立断言未证；posted 真窗（scale=2.0）仅是分层证据。
+  真实 OS 事件报告已取得并由 sidecar 绑定候选，但第二 scale/clip/逐项语义
+  登记为 **DEBT-001**（owner 2026-11-07 裁定转债务），不因本次交付而关闭。
 - **H-03**：新候选的独立 final 未做（属 review 阶段）。
 - 历史限制（具名保留）：M1 tag 注释源不可读（H-02）、旧 exact runner 缺失
   （H-05/H-08）、048 ui-ab 再生成 drift（H-11）、批回归 due（H-04）。

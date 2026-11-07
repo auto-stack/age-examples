@@ -109,8 +109,9 @@ Status: delivered（ag-examples PLAN-021 delivered `9afe257`；canonical 已落�
   编译/运行/2:1 与显隐断言全绿（H-15 关闭），不再保留规避性文字。
 - 同进程多 GPU host 的 teardown 在本机驱动偶发退出异常；契约测试按每例一进程
   隔离执行。PLAN-025 候选树实测 `host_lifetime_flow` 1/1（8 host×20 轮 + tail，
-  无 AV）、`mixed_regions_lifecycle_flow` 7/7；50 进程同版基线首轮出现 3 例
-  `wgpu-core` `0xC0000409` 首红，环境重放后 50/50 绿，首红与重放均保留在案
+  无 AV）、`mixed_regions_lifecycle_flow` 7/7；50 进程同版基线首轮因启动材料未
+  物化失败（含 1 例 `wgpu-core` `0xC0000409`），材料化复跑再出现 2 例同签名
+  panic（g01[8]/g10[7]），最终 50/50 绿且实际 0 次重放；首红与重放均保留在案
   （不把进程级偶发写成无条件通过）。
 
 ## 6. 来源、对账与未闭边界（PLAN-024/025，2026-11-07）

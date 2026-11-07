@@ -23,7 +23,7 @@
   ],
   "sha256": "d41f41d969130a067b58b51eca016cc056dda8179402d351691dc5d907f90c2c",
   "bytes": 19908096,
-  "build": "cargo build --locked --bin node2d-lower (controlled consumer of the 039 delivery tree at the ag-017 group sibling; auto-lang resolved by the pilot workspace path dependency) | PLAN-021 T-06 re-pin: rebuilt at 2571556e (auto-lang 30b396d72), generator sha db9ad2ff20afc219 | PLAN-064 re-pin: rebuilt at 9c13cca4 (auto-lang 30b396d72)",
+  "build": "cargo build --locked --bin node2d-lower (controlled consumer of the 039 delivery tree at the ag-017 group sibling; auto-lang resolved by the pilot workspace path dependency) | PLAN-021 T-06 re-pin: rebuilt at 2571556e (auto-lang 30b396d72), generator sha db9ad2ff20afc219 | PLAN-064 re-pin: rebuilt at 9c13cca4 (auto-lang 30b396d72) | AG025 T-03 re-pin: rebuilt at 5a53b789 (auto-lang 30b396d72), sha d41f41d9",
   "language_dependencies": {
    "auto-lang": "30b396d720f5b3e12730bbd8b0a26bdb3e7f89f4"
   },

@@ -7,10 +7,12 @@ native-gate report into one versioned result:
 
   {"schema": "ag-examples.m1-acceptance/1", "ready": bool, "checks": [...]}
 
-`ready` is true only when every structural check passes AND a valid human
-native report with >=2 distinct real DPI scales is supplied. posted/offscreen
-evidence never substitutes for native; a missing native report or a single
-scale yields ready=false with an explicit pending reason.
+`ready` is true only when every structural check passes AND a human native report
+bound to the candidate window/engine (provenance sidecar) is supplied. posted/
+offscreen evidence never substitutes for native. A single real DPI scale OR a
+missing human semantic observation blocks by default; it is waived ONLY by a
+`docs/plans/debts.md` marker with `owner=user ruling=<recorded>` naming the
+matching debt. If no native report is supplied at all, ready stays false.
 
 `--self-test` runs the internal negative controls on synthetic copies (wrong
 window runner, missing contract case, native claim without a manual report,
@@ -84,22 +86,61 @@ def deslot_problems(root: Path) -> list[str]:
     return p
 
 
-def parse_waivers(path: Path | None) -> set[str]:
+def parse_waivers(path: Path | None) -> dict:
     """Owner-recorded waivers from docs/plans/debts.md marker lines:
-    <!-- age-m1-waiver: DEBT-001,DEBT-002 owner=... ruling=... -->"""
+    <!-- age-m1-waiver: DEBT-001,DEBT-002 owner=user ruling=2026-11-07 -->
+    Only owner=user + ruling=2026-11-07 is a valid acceptance waiver."""
+    info = {"ids": set(), "owner": "", "ruling": "", "present": False}
     if path is None or not path.is_file():
-        return set()
-    text = path.read_text(encoding="utf-8")
-    out: set[str] = set()
-    for line in text.splitlines():
-        if "age-m1-waiver:" in line:
-            payload = line.split("age-m1-waiver:", 1)[1].replace("-->", "")
-            ids = payload.strip().split("owner=", 1)[0]
-            out.update(x.strip() for x in ids.replace(",", " ").split() if x.strip())
-    return out
+        return info
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if "age-m1-waiver:" not in line:
+            continue
+        info["present"] = True
+        payload = line.split("age-m1-waiver:", 1)[1].replace("-->", "").strip()
+        head = payload.split("owner=", 1)[0]
+        info["ids"].update(x.strip() for x in head.replace(",", " ").split() if x.strip())
+        if "owner=" in payload:
+            info["owner"] = payload.split("owner=", 1)[1].split()[0]
+        if "ruling=" in payload:
+            info["ruling"] = payload.split("ruling=", 1)[1].split()[0]
+    return info
 
 
-def native_problems(report_dir: Path | None, waiver: set[str] | None = None
+def baseline_problems(b: dict, cand: dict) -> list[str]:
+    p: list[str] = []
+    if b.get("verdict") != "PASS":
+        p.append(f"baseline verdict {b.get('verdict')!r}")
+    if b.get("processes") != 50:
+        p.append(f"baseline processes {b.get('processes')} != 50")
+    if b.get("runner_sha256") != cand.get("runner_sha256"):
+        p.append("baseline runner != candidate runner")
+    if b.get("failures"):
+        p.append(f"baseline failures present: {b.get('failures')[:2]}")
+    scenes = b.get("scenes") or {}
+    if len(scenes) < 5:
+        p.append(f"baseline scenes {len(scenes)} < 5")
+    for name, s in scenes.items():
+        if s.get("runs") != 10 or s.get("passed") != 10:
+            p.append(f"baseline scene {name}: {s.get('passed')}/{s.get('runs')} != 10/10")
+        if not s.get("document_stable") or not s.get("capture_stable"):
+            p.append(f"baseline scene {name}: document/capture not stable")
+        if s.get("working_set_growth_ok") is False:
+            p.append(f"baseline scene {name}: working-set growth")
+    return p
+
+
+def sha256_file(p: Path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with p.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def native_problems(report_dir: Path | None, waiver: set[str] | None = None,
+                    cand: dict | None = None
                     ) -> tuple[list[str], list[str], list[str], str]:
     """Return (hard problems, pending reasons, waived reasons, detail)."""
     waiver = waiver or set()
@@ -120,6 +161,19 @@ def native_problems(report_dir: Path | None, waiver: set[str] | None = None
     for k, v in req.items():
         if int(obs.get(k) or 0) < v:
             problems.append(f"native event missing: {k}>={v} (got {obs.get(k)})")
+    # F-02: bind the human evidence to the candidate binaries.
+    side = report_dir / "provenance.json"
+    if cand is not None:
+        if not side.is_file():
+            problems.append("native provenance sidecar missing")
+        else:
+            s = json.loads(side.read_text(encoding="utf-8"))
+            if s.get("window_sha256") != (cand.get("showcase") or {}).get("window_runner_sha256"):
+                problems.append("native sidecar window sha != candidate window")
+            if s.get("engine_commit") != cand.get("engine_commit"):
+                problems.append("native sidecar engine commit != candidate engine")
+            if s.get("manual_report_sha256") != sha256_file(p):
+                problems.append("native sidecar manual report sha mismatch")
     scales = sorted({float(s) for s in (obs.get("scales") or [])})
     if len(scales) < 2:
         msg = f"single real DPI scale only: {scales}"
@@ -174,8 +228,11 @@ def self_test() -> int:
         print("self-test FAIL: failed window probe accepted")
         return 1
     mutations += 1
-    # A single-scale manual report must NOT be accepted as native evidence...
+    # Native evidence: single scale is only waived by a valid owner debt, and
+    # the report must be bound to the candidate window/engine by a sidecar.
     import tempfile
+    cand_full = {"engine_commit": "e" * 40, "runner_sha256": "r" * 64,
+                 "showcase": {"window_runner_sha256": "a" * 64}}
     with tempfile.TemporaryDirectory() as td:
         nd = Path(td)
         (nd / "manual-native-gate.json").write_text(json.dumps({
@@ -183,22 +240,62 @@ def self_test() -> int:
             "observed": {"tabs": 2, "enters": 2, "clicks": 2, "focus_lost": 1,
                           "cursor_left": 1, "resizes": 1, "scales": [2.0]}}), encoding="utf-8")
         (nd / "observations.md").write_text("x" * 120, encoding="utf-8")
-        probs, _, _, _ = native_problems(nd)
-        if not probs or not any("single real DPI scale" in x for x in probs):
+        good_side = {"engine_commit": "e" * 40, "window_sha256": "a" * 64,
+                     "manual_report_sha256": sha256_file(nd / "manual-native-gate.json")}
+        (nd / "provenance.json").write_text(json.dumps(good_side), encoding="utf-8")
+        probs, _, _, _ = native_problems(nd, set(), cand_full)
+        if not any("single real DPI scale" in x for x in probs):
             print("self-test FAIL: single-scale native report accepted")
             return 1
         mutations += 1
-        # ...unless the owner recorded a matching debt waiver.
-        probs2, _, waived2, _ = native_problems(nd, {"DEBT-001"})
+        probs2, _, waived2, _ = native_problems(nd, {"DEBT-001"}, cand_full)
         if probs2 or not waived2:
-            print("self-test FAIL: owner debt waiver not applied")
+            print("self-test FAIL: owner debt waiver not applied", probs2)
             return 1
         mutations += 1
-        probs3, _, waived3, _ = native_problems(nd, {"DEBT-999"})
+        probs3, _, waived3, _ = native_problems(nd, {"DEBT-999"}, cand_full)
         if not probs3 or waived3:
             print("self-test FAIL: unrelated debt waived the native gate")
             return 1
         mutations += 1
+        (nd / "provenance.json").write_text(
+            json.dumps({**good_side, "window_sha256": "b" * 64}), encoding="utf-8")
+        probs4, _, _, _ = native_problems(nd, set(), cand_full)
+        if not any("sidecar window" in x for x in probs4):
+            print("self-test FAIL: native evidence from another window accepted")
+            return 1
+        mutations += 1
+        wpath = nd / "debts.md"
+        wpath.write_text(
+            "<!-- age-m1-waiver: DEBT-001 owner=work ruling=2026-11-07 -->\n",
+            encoding="utf-8")
+        info = parse_waivers(wpath)
+        if info["owner"] == "user":
+            print("self-test FAIL: forged waiver owner parsed as user")
+            return 1
+        mutations += 1
+    # Baseline must be bound to the candidate runner and carry 5x10 stable rows.
+    base_ok = {"verdict": "PASS", "processes": 50, "runner_sha256": "r" * 64,
+               "failures": [], "scenes": {f"scene{i}": {
+                   "runs": 10, "passed": 10, "document_stable": True,
+                   "capture_stable": True, "working_set_growth_ok": True}
+                   for i in range(5)}}
+    cand_b = {"runner_sha256": "r" * 64}
+    if baseline_problems(base_ok, cand_b):
+        print("self-test FAIL: valid baseline rejected", baseline_problems(base_ok, cand_b))
+        return 1
+    bad_b = json.loads(json.dumps(base_ok))
+    bad_b["runner_sha256"] = "x" * 64
+    if not baseline_problems(bad_b, cand_b):
+        print("self-test FAIL: baseline from another runner accepted")
+        return 1
+    mutations += 1
+    bad_b2 = json.loads(json.dumps(base_ok))
+    bad_b2["scenes"]["scene0"]["passed"] = 9
+    if not baseline_problems(bad_b2, cand_b):
+        print("self-test FAIL: short baseline scenes accepted")
+        return 1
+    mutations += 1
     # de-slot mutation on a synthetic copy
     import tempfile
     with tempfile.TemporaryDirectory() as td:
@@ -266,14 +363,22 @@ def main() -> int:
 
     if a.baseline:
         b = json.loads(a.baseline.read_text(encoding="utf-8"))
-        ok = b.get("verdict") == "PASS" and b.get("processes") == 50
-        check("50-process baseline", ok, f"{b.get('processes')} processes, {b.get('verdict')}")
+        problems = baseline_problems(b, cand)
+        check("50-process baseline", not problems,
+              "; ".join(problems) or f"{b.get('processes')} processes, {b.get('verdict')}")
     else:
         check("50-process baseline", False, "not supplied", blocking=False)
         pending.append("baseline evidence not supplied")
 
+    waive = parse_waivers(a.debts)
+    waiver = waive["ids"] if (waive["owner"] == "user"
+                              and waive["ruling"] == "2026-11-07") else set()
+    if waive["present"] and not waiver:
+        check("debts waiver validity", False,
+              f"owner={waive['owner']!r} ruling={waive['ruling']!r} "
+              "(must be owner=user ruling=2026-11-07)")
     native_probs, native_pending, native_waived, detail = native_problems(
-        a.native, parse_waivers(a.debts))
+        a.native, waiver, cand)
     check("native OS gate (real events; second scale unless owner-waived)",
           not native_probs and not native_pending,
           "; ".join(native_probs + native_pending + native_waived) or detail)
@@ -283,7 +388,7 @@ def main() -> int:
     result = {"schema": SCHEMA, "ready": ready, "candidate": cand.get("engine_commit"),
               "checks": checks, "pending": sorted(set(pending)),
               "waived": sorted(set(native_waived)),
-              "debts": sorted(parse_waivers(a.debts))}
+              "debts": sorted(waive["ids"])}
     (out / "m1-acceptance.json").write_text(
         json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"M1 acceptance: ready={ready}; report {out / 'm1-acceptance.json'}")
