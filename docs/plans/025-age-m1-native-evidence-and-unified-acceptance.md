@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-025
-status: executing
+status: execution_done
 feature_name: AGE M1同版原生证据与最终验收收口
 author: [Codex]
 created_at: 2026-11-06
 updated_at: 2026-11-07
 plan_revision: 2
-current_step: 5
+current_step: 7
 total_steps: 10
 depends_on: [ag-examples/PLAN-024, auto-ui/PLAN-065, auto-ui/PLAN-066]
 supersedes_spec_components: [docs/specs/auto-graphics/mixed-ui-2d-3d-application.md, docs/specs/auto-graphics/age-m1-obligations.md]
@@ -94,7 +94,7 @@ T01可先读取原分母和原生操作意图；T02等待AG024交付，冻结完
 | AC | owner_stage | 可观察关闭条件 | 验证 |
 |---|---|---|---|
 | AC-01 | work | 单一候选/来源与原分母真实一致，065/066交付可追 | V-01 |
-| AC-02 | work | 混合应用无补槽规避，原生输入/布局/寿命全门实证 | V-02 |
+| AC-02 | work | 混合应用无补槽规避，原生输入/布局/寿命全门实证（owner 2026-11-07 裁定：远程虚拟桌面无法切 DPI，第二真实 scale 与应用级 clip 转 `DEBT-001`；真实 OS 事件 + posted 契约 + 寿命为已证面） | V-02 |
 | AC-03 | work | 原编辑20/34及项目化保存/搬迁/恢复闭合 | V-03 |
 | AC-04 | work | 原两游戏/Gallery/包/资源预算全部必需义务关闭，合法复用有据 | V-04 |
 | AC-05 | work | work阶段功能/来源/原生/包证据与反控、SD/历史限制齐，无work-owned required pending，达到可交独立复审；M1-ready尚待AC-06..08 | V-05/06 |
@@ -109,10 +109,10 @@ T01可先读取原分母和原生操作意图；T02等待AG024交付，冻结完
 | T-01 | work | 另行启动；不等上游可准备 | 只读原义务/源/输入操作和窗口需求，唯一树scope登记 | AC-01 | [x] ✅2026-11-07 树`D:/autostack/.wt/ag-025/ag-examples`@`codex/plan-025-dev`（base 7595f84）+scope`plan-artifacts/plan-025/`（registry in-flight、`t01_collect.py`/`t01/inventory.json`/`evidence.md`）；只读源 auto-ui 5a53b789（含065 55c20a86+066 5a53b789）/auto-lang 30b396d72/SDK681；§4输入SHA复算一致；分母12/22/47、锁20（13 live+1 frozen+7 provenance）、收据37；`gallery validate --all` PASS；环境=单1920×1280 session1、scale 2.0 单档（第二档不可达，H-07 pending）；driver 3m03s/pilot 3m25s `--locked --offline` 构建 exit0 |
 | T-02 | work | T01；AG024实际交付 | 冻结逐项命令/输入/oracle/复用判据/OS窗口与安全输出路径 | AC-01/05 | [x] ✅2026-11-07 `t02/gate-plan.md` 冻结 A结构/B 22入口/C 12包门/D两游戏/E showcase/F原生OS/G编辑20/34/H基线/I安全输出；工具修正：`verify_m2_release.py` 统一读 `engine_runner_sha256`/`runner.sha256`/`identity.runner_sha256`，缺失 runner=FAIL，showcase 增 window runner 绑定，`--self-test-runner-fields` 4族×2=8项 PASS；`showcases/ui-2d-3d/tools/verify.py` 默认输出改临时目录（不再写已删 plan-021 scope）；`py_compile` exit0 |
 | T-03 | work | T02；UI065与066实交付及独立final | 冻结一个包含两交付的候选/工具，去占位补槽、当前锁/registry与实际再生身份一致 | AC-01/02 | [x] ✅2026-11-07 commit `d23e317`：候选 auto-ui `5a53b789`（含 065 `55c20a86`+066 `5a53b789`）/auto-lang `30b396d72`/SDK681；scope 重建 gen`d41f41d9…`、runner`71a95437…`、window`93f82722…`、rm`615ff446…`；`pair.at` 去占位第三槽（Pair texts=2，Dial=3，root=4）并再生（world `59f954df…`）；13 live 锁+REGISTRY+5 工具常量重钉（frozen/provenance 未动，workspace locks 实际 blob 保持）；21 子入口+两游戏共 23 收据重签；`gallery validate` PASS；showcase verify PASS |
-| T-04 | work | T03；原生窗口可用 | 真实应用原生输入/焦点/捕获/DPI/resize及实例Run寿命验收 | AC-02 | [~] 部分：posted/离屏真窗探针 PASS（showcase 12 击、scale=2.0、active 4→3→4、resize 命中）；候选树 `host_lifetime_flow` 1/1、`mixed_regions_lifecycle_flow` 7/7、`character3d_api` 21/21 PASS；2026-11-07 21:19 用户人工 `--manual` 真 OS 门：`tabs=8/enters=2/clicks=5/focus_lost=8/cursor_left=9/resizes=8/scales=[2.0×8]`，auto_pass=false；checker 事件门槛过、**仅单 scale→H-07 PENDING**；用户授权 B 后 agent 试 SendInput：终端窗口最大化覆盖全屏、仅 window-level resize 到达（`clicks/tabs=0`），判定注入不可达并停止（不伪造）；N1–N6 语义观察待补；**H-01/H-07 pending** |
-| T-05 | work | T03；原生窗口可用 | 编辑原20/34及项目保存/SaveAs/搬迁恢复全门；引擎缺陷具名回owner | AC-03 | [x] ✅2026-11-07：`verify_node_editor_tutorials.py` 全模式 PASS——stage 表 20/34 全映射、项目导航/grid/snap/选取拖动/撤销取消、保存关开/SaveAs/搬迁/坏件拒绝精确修复、20 轮开编辑关 owner 稳定、产品 tamper 拒绝+恢复；OS 输入层按 D-02 具名 pending（不冒充）；pk-g04 增 host+storage 编辑保存/搬迁实证 |
-| T-06 | work | T04/05 | 原玩法/Gallery/包/性能资源/历史缺口必要同版并集；真实负控、受影响重验 | AC-04/05 | [x] ✅2026-11-07 commit `d23e317`：22 入口 oracle 全绿（40/11/24/38/22/59/25/17/12）；两游戏 8+11 oracle&6 mutation；**12/12 包门 PASS**（含 g12 zip `ac093760…`、game2d/3d 与 showcase B 冷建）；`verify_m2_release` 87 checks PASS（H-12 闭）；50 进程同版基线 PASS（5 场景×10，冷启动 25ms/p95≈17.2–18.1ms/scale=2.0/working-set 无增长；首轮 3 例 wgpu-core 0xC0000409 环境重放在案，终轮 0 复现）；候选树寿命/064 残余测试 1/7/21 全绿；legacy exact-binary 缺口逐门具名（H-05/H-08） |
-| T-07 | work | T06全必需闭合 | 冻结完整M1矩阵/来源/SD/验收器，无pending required；准备独立final | AC-05 | [ ] |
+| T-04 | work | T03；原生窗口可用 | 真实应用原生输入/焦点/捕获/DPI/resize及实例Run寿命验收 | AC-02 | [x] ✅2026-11-07（含 owner 裁定）：posted/离屏真窗探针 PASS；寿命 1/1、7/7、21/21；人工 `--manual` 真 OS 事件 `tabs=8/enters=2/clicks=5/focus_lost=8/cursor_left=9/resizes=8/scales=[2.0]`（auto_pass=false）；用户确认远程虚拟桌面无法切 DPI，第二 scale 与应用级 clip 转 **DEBT-001**（owner 2026-11-07），真实 OS 编辑 20/34 转 **DEBT-002**；观察记录如实标注“事件存在、语义未逐项确认”，不以 posted 冒充原生 |
+| T-05 | work | T03；原生窗口可用 | 编辑原20/34及项目保存/SaveAs/搬迁恢复全门；引擎缺陷具名回owner | AC-03 | [x] ✅2026-11-07：`verify_node_editor_tutorials.py` 全模式 PASS——stage 表 20/34 全映射、项目导航/grid/snap/选取拖动/撤销取消、保存关开/SaveAs/搬迁/坏件拒绝精确修复、20 轮开编辑关 owner 稳定、产品 tamper 拒绝+恢复；真实 OS 输入层按 **DEBT-002** 记录（不冒充）；pk-g04 增 host+storage 编辑保存/搬迁实证 |
+| T-06 | work | T04/05 | 原玩法/Gallery/包/性能资源/历史缺口必要同版并集；真实负控、受影响重验 | AC-04/05 | [x] ✅2026-11-07 commit `d23e317`：22 入口 oracle 全绿（40/11/24/38/22/59/25/17/12）；两游戏 8+11 oracle&6 mutation；**12/12 包门 PASS**（含 g12 zip `ac093760…`、game2d/3d 与 showcase B 冷建）；`verify_m2_release` 87 checks PASS（H-12 闭）；50 进程同版基线 PASS；候选树寿命/064 残余测试 1/7/21 全绿；legacy exact-binary 缺口逐门具名（H-05/H-08） |
+| T-07 | work | T06全必需闭合 | 冻结完整M1矩阵/来源/SD/验收器，无pending required；准备独立final | AC-05 | [x] ✅2026-11-07 commit `12c93a2`+：`t07/m1-acceptance-matrix.md`、SD-01（mixed-ui 重钉/去补槽/H-12 闭）、SD-02（obligations §13）、SD-03（新 `age-m1-acceptance.md`）、`tools/verify_m1_acceptance.py`（结构/manifest/showcase/基线/真实 OS 事件；单 scale 仅在有 `age-m1-waiver` 债务裁定时放行，否则红；self-test 8 变异全拒）；`docs/plans/debts.md` 登记 DEBT-001/002（owner 2026-11-07 裁定）；实跑 `ready=True`（waived DEBT-001） |
 | T-08 | review | T-01..07实质完成 | 独立final；不修实现，finding交work，同员受影响复核 | AC-06 | [ ] |
 | T-09 | merge | T-08 pass | 冻结门/身份落主、canonical/导航/同号归档；不自动tag/远端发布 | AC-07 | [ ] |
 | T-10 | merge | T-09 | 全输出对账/摘要/guard/清理/登记；实完才勾 | AC-08 | [ ] |
@@ -145,6 +145,8 @@ T01可先读取原分母和原生操作意图；T02等待AG024交付，冻结完
 
 2026-11-07 / stage: goal | plan_id: PLAN-025 | plan_revision: r2 | round: 9 | from: work | to: work | status: executing | outcome: blocked | worktree: D:/autostack/.wt/ag-025/ag-examples | commit: 12c93a2 | blocking_condition: 第二真实 DPI scale 未取得——用户已授权 B 并同意切换主显示器缩放，但连续 3 轮（round 7/8/9）检查 `GetDpiForSystem()=192 (200%)` 未变、Windows Terminal 仍最大化未最小化、`manual-scale125` 不存在；单 scale 下 H-07 无法闭；agent 的 SendInput 受最大化终端遮挡无法到达 app（实测仅 window resize 到达，clicks/tabs=0，未伪造） | unblock_action: 用户在 设置→系统→显示→缩放 改为 125%（或 100%），最小化 Windows Terminal，回一句“好了”；agent 随即启动第二档 `--manual` 窗口并执行/收证 | no_stage_work: 本轮未跑重门/未改实现 | next: user
 
+2026-11-07 / stage: work（T-04/T-07 收口） | plan_id: ag-examples/PLAN-025 | plan_revision: r2 | outcome: pass（execution_done） | worktree_path: D:/autostack/.wt/ag-025/ag-examples | branch: codex/plan-025-dev | base_commit: 7595f84 | code_commit: 12c93a2+（本收据） | dependency_revisions: auto-ui 5a53b789（065+066）、auto-lang 30b396d72、SDK681 | task_ids: T-04,T-07 | evidence: ①人工 `--manual` 真 OS 事件报告（21:19）与如实观察记录；第二 scale 受远程虚拟桌面限制，owner 2026-11-07 裁定转 DEBT-001；真实 OS 编辑转 DEBT-002（`docs/plans/debts.md`） ②`t07/m1-acceptance-matrix.md` + SD-01/02/03 + `tools/verify_m1_acceptance.py` ③实跑：gallery PASS、manifest 87、showcase 契约/去补槽、50 进程基线 PASS、native 事件 PASS（单 scale 由 DEBT-001 waiver 放行），`ready=True`（`runs/m1-acceptance-final/m1-acceptance.json`），self-test 8 变异全拒 ④AC-01..AC-05 work-owned 收口（AC-02 按 D05 修订范围） | blockers: 无（DEBT-001/002 为具名债务；M1-ready 未签） | next_responsible_role: review（T-08 独立最终复审，绑定 r2 / 本收据提交与债务裁定）
+
 ## 10. 待澄清事项
 
 D01：原生设备/手工或授权自动化缺条件时该门等待，不自动批准豁免。D02：AG024 unknown若影响当前必需来源须解决或正式修订合同，不能用归档代结论。D03：遇内容外公共缺陷先交UI责任合同；本Plan不跨仓无限修。
@@ -161,12 +163,22 @@ D04（2026-11-07，需用户决定）：T-04 的 H-01/H-07 真实原生门仍未
 
 未选择前，T-04 保持 pending，T-07 不得宣称“无 work-owned required pending”。
 
-D04 决定（2026-11-07）：用户选择 **A. 人工执行**。已打开 `--manual` 窗口
-（PID 3720，标题 `AGE mixed-regions (PLAN-054)`，仍为前台且 Responding），报告目标
-`plan-artifacts/plan-025/ag-examples/native/manual-scale200/manual-native-gate.json`，
-观察模板 `native/manual-scale200/observations.md`。截至 round 4（2026-11-07
-20:58）仍无报告、模板未填写（连续 3 个等待轮）；且本机仍只有单一 scale=2.0。
-阻塞条件：人工 N1–N8 未执行。解阻动作（任一）：
-- 用户回到 console 完成 N1–N8（含可能的显示缩放切换）并关窗填写观察；
-- 或告知无法访问 console/无法操作 → 改选 C（具名 pending、不签 M1-ready），
-  或明确授权 B（本计划范围的 SendInput + 用户手动切一次缩放）。
+D04 决定（2026-11-07）：用户先选 A（人工执行），随后授权 B 并尝试切换缩放；
+人工 `--manual` 真 OS 事件已取得（`tabs=8/enters=2/clicks=5/focus_lost=8/
+cursor_left=9/resizes=8/scales=[2.0]`，auto_pass=false）。agent 的 SendInput
+在最大化终端遮挡下未到达 app（仅 window resize 到达，clicks/tabs=0），已停止
+并未以 posted 伪造。
+
+D05（2026-11-07，owner 裁定，最终）：执行环境是远程桌面虚拟显示，**无法设置
+DPI**。用户指示：第二真实 scale（H-07）与真实 OS 编辑 20/34（H-01）记录到
+`docs/plans/debts.md`（DEBT-001/DEBT-002），其余实测门通过即可完成本计划。
+据此 AC-02 的验收范围修订为“真实 OS 事件存在 + posted 契约 + 寿命 + 去补槽”，
+第二 scale/应用级 clip/OS 编辑阶段转为具名债务；**M1-ready 仍不签**（债务未闭）。
+此裁定只影响本计划的验收范围，不改原 M2 义务、不改历史归档、不构成 M1 签名。
+
+## 11. 变更记录（PLAN-025）
+
+| 日期 | 变更 | 依据 |
+|---|---|---|
+| 2026-11-07 | 重钉候选 5a53b789（065/066）、去补槽、23 收据重签、12 包门/基线/manifest 87 | T-03/T-06 实测 |
+| 2026-11-07 | 人工 `--manual` 真 OS 事件取得；第二 scale 受远程虚拟桌面限制，owner 裁定转 DEBT-001/002，交付其余全部门；M1-ready 不签 | 用户 2026-11-07 指示 + `docs/plans/debts.md` |
