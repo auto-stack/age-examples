@@ -1,9 +1,9 @@
-# AGE 综合示例：基础 UI、2D、3D 同应用（M2-10 / AG021 SD-01 候选）
+# AGE 综合示例：基础 UI、2D、3D 同应用（M2-10 / AG021 SD-01 交付）
 
-Status: candidate（ag-examples PLAN-021 T-03..T-06 实测交付；本稿为
-`docs/specs/auto-graphics/mixed-ui-2d-3d-application.md` 的 SD-01 候选文本，
-merge 阶段按收据落位。只描述实际交付并验证的示例与消费配方；不新增引擎
-能力，也不倒改 048/049/054 的归档与 canonical。）
+Status: delivered（ag-examples PLAN-021 delivered `9afe257`；canonical 已落主，
+来源/边界由 PLAN-024 于 2026-11-07 只读对账更新，实际 SHA256 见 §6。只描述
+实际交付并验证的示例与消费配方；不新增引擎能力，也不倒改 048/049/054/065
+的归档与 canonical。）
 
 ## 0. 范围
 
@@ -69,10 +69,17 @@ merge 阶段按收据落位。只描述实际交付并验证的示例与消费�
   生命周期、独立离线消费；本节 §2/§3 是其证据面。
 - 原 M2-01..09 的最终同版集：全部活锁与 node-authoring REGISTRY 重钉到
   `9c13cca4`（PLAN-064 修复后的 054 消费面；auto-lang `30b396d72`、SDK681、
-  本机重建 generator/runner/resource_meta）；22 入口/47 变体/两游戏分母不变；
-  12 个 Gallery 包门 + 两游戏包 + showcase 包已在候选上逐项重跑（见 PLAN-021
-  §9 T-06 逐项表），仅 g11/2d 的 002-era legacy inspect 阶段按 D-03 具名不重跑
-  （2D 链由每轮 validate 的冻结回执绑定覆盖）。
+  本机重建 generator `6352ffb6…`/runner `3874a0a8…`/resource_meta `6bafaef6…`）；
+  22 入口/47 变体/两游戏分母不变；12 个 Gallery 包门 + 两游戏包 + showcase 包
+  已在候选上逐项重跑（见 PLAN-021 §9 T-06 逐项表）。
+- legacy 子阶段按 D-03 具名不重跑，并逐项给当前等价入口（明细见 PLAN-024
+  `docs/specs/auto-graphics/age-m1-obligations.md` H-05/H-08）：g11/2d
+  002-era inspect（2D 链由冻结回执 101 源 hash + 每轮 `gallery validate`
+  覆盖）；g03/3d 与 g08/3d 的历史 root-lock exact-binary（当前 027/027-r2
+  入口实跑，历史文件仅 fingerprint）；g08/2d directed 019 battery（当前 B08
+  收据在候选上重签；可选 `--engine-019` 补跑）；g04/g05 legacy schema/4 与
+  021 链 fingerprint-only、021 launcher 缺失（g05/2d 由包门 live oracle 电池
+  代 launcher）。以上均不 claim legacy Run，也不因缺口删项。
 - 019 的六项具名 hold（OS20/34、M1 tag、同会话 final 史限、D-05 批门、旧
   runner、g05 冷冻锁）逐项保留 owner/关闭条件，不因本示例绿自动关闭。
 
@@ -90,8 +97,33 @@ merge 阶段按收据落位。只描述实际交付并验证的示例与消费�
   素材/许可。
 - 原生 SendInput/焦点捕获/DPI 真切换是手工/授权门；posted 与离屏分层记录，
   不互相冒充。
-- 054 v2 生成器对“恰 ≤2 文字槽的 def”会生成未声明的 `*_ui_text_b_*` 引用
-  （会话编译错误）；本示例 `Pair` 用 3 槽规避并具名报 054 owner，不作为隐藏
-  行为或验收捷径。
+- 054 v2 生成器对“恰 ≤2 文字/按钮槽的 def”会生成未声明的 `*_ui_text_b_*`
+  引用（会话编译错误）；本示例 `Pair` 当前用按钮 + `text shown` + `text label`
+  共 3 槽规避（不隐藏行为、不删业务）。公共修复已由 auto-ui PLAN-065 交付
+  `55c20a86`（≤2 槽剪裁）；内容去补槽与重验由 PLAN-025 T-03 承接，本稿不把
+  规避写成已修复。
 - 同进程多 GPU host 的 teardown 在本机驱动偶发 AV；契约测试按每例一进程隔离
   执行，不把进程级不稳定写成测试通过。
+
+## 6. 来源、对账与未闭边界（PLAN-024，2026-11-07）
+
+- PLAN-021 交付时本文件实际 SHA256（归一行尾/Git blob）：
+  `d54bb5342e89018752d1e058f5f852fff9f699c39fafa50524aa73eeb71dc911`。
+  归档 PLAN-021 的 merge 收据 canonical SHA 栏为空；该交付值由 PLAN-024 核出并
+  记录，不改归档。PLAN-024 本次对账更新后的落主哈希由 merge 收据记录，本文件
+  不自指。旧 PLAN-024 §4 记录的归档 021 输入哈希
+  `a23aaef4…` 是主检出 CRLF 末行渲染（35082 B），Git blob/LF 归一为
+  `1663f515…`（35081 B）；复算须先声明编码。
+- 本示例消费锁 `engine-locks/auto-ui-054.json`：engine/delivery `9c13cca4`、
+  auto-lang `30b396d72`、SDK681、generator `6352ffb6…`、window `990b3ce0…`、
+  canonical（054）`1278171c…`。收据 `previews/ui-2d-3d/acceptance.json`
+  记录同一组 identity、8 个契约 case、posted 真窗探针与 054 交付入口控制。
+- 当前知识/来源差额统一登记在 PLAN-024
+  `docs/specs/auto-graphics/age-m1-obligations.md`；本文件只保留本示例面。
+  其中与本示例直接相关：H-07（应用级 Tab/Enter/焦点/DPI 真切换未证）、
+  H-12（`verify_m2_release` 未核 showcase 收据的 `identity.runner_sha256`）、
+  H-13（054 canonical `1278171c` 与 UI065 后 master `5aadd45b` 的候选更新）、
+  H-15（`Pair` 补槽规避待 PLAN-025 T-03 去除）。
+- 本文件不构成 AGE M1-ready 声明：原功能主体已在本候选交付，但原生输入/编辑/
+  来源/同版基线的必需门仍按 PLAN-024 holds 与 PLAN-025 关闭。
+
