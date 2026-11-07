@@ -139,6 +139,8 @@ T01可先读取原分母和原生操作意图；T02等待AG024交付，冻结完
 
 2026-11-07 / stage: goal | plan_id: PLAN-025 | plan_revision: r2 | round: 3 | from: work | to: work | status: executing | outcome: waiting | worktree: D:/autostack/.wt/ag-025/ag-examples | commit: 12c93a2 | advanced: T-07 SD-01/02/03 候选（mixed-ui 重钉/obligations §13/新 age-m1-acceptance）+ `tools/verify_m1_acceptance.py`（V-05：结构/manifest/showcase/去补槽/基线 PASS、native 缺则 ready=false；self-test 6 变异全拒） | waiting_on: 人工 `--manual` 窗口（PID 3720 仍 open）N1–N8 + observations.md；未跑重门/未改实现 | next: work（收证→T-04/T-07）
 
+2026-11-07 / stage: goal | plan_id: PLAN-025 | plan_revision: r2 | round: 4 | from: work | to: work | status: executing | outcome: blocked | worktree: D:/autostack/.wt/ag-025/ag-examples | commit: 12c93a2 | blocking_condition: H-01/H-07 人工原生门在连续 3 个等待轮（round 2/3/4）内未执行——`--manual` 窗口 PID 3720 自 20:51 起前台开启且 Responding，`native/manual-scale200/` 仍无 `manual-native-gate.json`、观察模板未填；本机仍仅单一 winit scale=2.0，第二档需用户在显示设置切换 | unblock_action: 用户执行 N1–N8 并关窗填写观察（或告知无法访问 console → 改选 C；或明确授权 B 的 SendInput + 手动缩放切换） | no_stage_work: 本轮未跑门/未改实现 | next: user
+
 ## 10. 待澄清事项
 
 D01：原生设备/手工或授权自动化缺条件时该门等待，不自动批准豁免。D02：AG024 unknown若影响当前必需来源须解决或正式修订合同，不能用归档代结论。D03：遇内容外公共缺陷先交UI责任合同；本Plan不跨仓无限修。
@@ -156,8 +158,11 @@ D04（2026-11-07，需用户决定）：T-04 的 H-01/H-07 真实原生门仍未
 未选择前，T-04 保持 pending，T-07 不得宣称“无 work-owned required pending”。
 
 D04 决定（2026-11-07）：用户选择 **A. 人工执行**。已打开 `--manual` 窗口
-（PID 3720，标题 `AGE mixed-regions (PLAN-054)`），报告目标
+（PID 3720，标题 `AGE mixed-regions (PLAN-054)`，仍为前台且 Responding），报告目标
 `plan-artifacts/plan-025/ag-examples/native/manual-scale200/manual-native-gate.json`，
-观察模板 `native/manual-scale200/observations.md`。等待用户在 console 完成 N1–N6
-（如可切换缩放再做 N7 第二档）并关闭窗口；随后 agent 用 `t04_manual_check.py` 收证。
-单 scale 时 checker 会显式报 H-07 PENDING，不冒充通过。
+观察模板 `native/manual-scale200/observations.md`。截至 round 4（2026-11-07
+20:58）仍无报告、模板未填写（连续 3 个等待轮）；且本机仍只有单一 scale=2.0。
+阻塞条件：人工 N1–N8 未执行。解阻动作（任一）：
+- 用户回到 console 完成 N1–N8（含可能的显示缩放切换）并关窗填写观察；
+- 或告知无法访问 console/无法操作 → 改选 C（具名 pending、不签 M1-ready），
+  或明确授权 B（本计划范围的 SendInput + 用户手动切一次缩放）。
