@@ -84,16 +84,35 @@ def deslot_problems(root: Path) -> list[str]:
     return p
 
 
-def native_problems(report_dir: Path | None) -> tuple[list[str], list[str], str]:
-    """Return (hard problems, pending reasons, detail)."""
+def parse_waivers(path: Path | None) -> set[str]:
+    """Owner-recorded waivers from docs/plans/debts.md marker lines:
+    <!-- age-m1-waiver: DEBT-001,DEBT-002 owner=... ruling=... -->"""
+    if path is None or not path.is_file():
+        return set()
+    text = path.read_text(encoding="utf-8")
+    out: set[str] = set()
+    for line in text.splitlines():
+        if "age-m1-waiver:" in line:
+            payload = line.split("age-m1-waiver:", 1)[1].replace("-->", "")
+            ids = payload.strip().split("owner=", 1)[0]
+            out.update(x.strip() for x in ids.replace(",", " ").split() if x.strip())
+    return out
+
+
+def native_problems(report_dir: Path | None, waiver: set[str] | None = None
+                    ) -> tuple[list[str], list[str], list[str], str]:
+    """Return (hard problems, pending reasons, waived reasons, detail)."""
+    waiver = waiver or set()
     if report_dir is None:
-        return [], ["H-07 pending: no human native report"], "absent"
+        return [], ["H-07 pending: no human native report"], [], "absent"
     p = report_dir / "manual-native-gate.json"
     if not p.is_file():
-        return [], ["H-07 pending: manual-native-gate.json missing"], "missing"
+        return [], ["H-07 pending: manual-native-gate.json missing"], [], "missing"
     d = json.loads(p.read_text(encoding="utf-8"))
     obs = d.get("observed") or {}
     problems: list[str] = []
+    pending: list[str] = []
+    waived: list[str] = []
     if d.get("auto_pass") is not False:
         problems.append("manual report must keep auto_pass=false")
     req = {"tabs": 2, "enters": 2, "clicks": 2, "focus_lost": 1,
@@ -103,11 +122,15 @@ def native_problems(report_dir: Path | None) -> tuple[list[str], list[str], str]
             problems.append(f"native event missing: {k}>={v} (got {obs.get(k)})")
     scales = sorted({float(s) for s in (obs.get("scales") or [])})
     if len(scales) < 2:
-        problems.append(f"single real DPI scale only: {scales}")
+        msg = f"single real DPI scale only: {scales}"
+        if "DEBT-001" in waiver or "H-07" in waiver:
+            waived.append(msg + " (waived by owner debt DEBT-001)")
+        else:
+            problems.append(msg)
     obs_note = report_dir / "observations.md"
     if not obs_note.is_file() or len(obs_note.read_text(encoding="utf-8").strip()) < 80:
         problems.append("human observation note missing or a bare template")
-    return problems, [], f"scales={scales}"
+    return problems, pending, waived, f"scales={scales}"
 
 
 def run(cmd: list[str], cwd: Path) -> tuple[int, str]:
@@ -151,7 +174,7 @@ def self_test() -> int:
         print("self-test FAIL: failed window probe accepted")
         return 1
     mutations += 1
-    # A single-scale manual report must NOT be accepted as native evidence.
+    # A single-scale manual report must NOT be accepted as native evidence...
     import tempfile
     with tempfile.TemporaryDirectory() as td:
         nd = Path(td)
@@ -160,9 +183,20 @@ def self_test() -> int:
             "observed": {"tabs": 2, "enters": 2, "clicks": 2, "focus_lost": 1,
                           "cursor_left": 1, "resizes": 1, "scales": [2.0]}}), encoding="utf-8")
         (nd / "observations.md").write_text("x" * 120, encoding="utf-8")
-        probs, _, _ = native_problems(nd)
+        probs, _, _, _ = native_problems(nd)
         if not probs or not any("single real DPI scale" in x for x in probs):
             print("self-test FAIL: single-scale native report accepted")
+            return 1
+        mutations += 1
+        # ...unless the owner recorded a matching debt waiver.
+        probs2, _, waived2, _ = native_problems(nd, {"DEBT-001"})
+        if probs2 or not waived2:
+            print("self-test FAIL: owner debt waiver not applied")
+            return 1
+        mutations += 1
+        probs3, _, waived3, _ = native_problems(nd, {"DEBT-999"})
+        if not probs3 or waived3:
+            print("self-test FAIL: unrelated debt waived the native gate")
             return 1
         mutations += 1
     # de-slot mutation on a synthetic copy
@@ -188,6 +222,8 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--baseline", type=Path, default=None)
     ap.add_argument("--native", type=Path, default=None)
+    ap.add_argument("--debts", type=Path, default=None,
+                    help="docs/plans/debts.md carrying an age-m1-waiver marker")
     ap.add_argument("--skip-gates", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
@@ -236,15 +272,18 @@ def main() -> int:
         check("50-process baseline", False, "not supplied", blocking=False)
         pending.append("baseline evidence not supplied")
 
-    native_probs, native_pending, detail = native_problems(a.native)
-    check("native OS gate (two real scales + human observation)",
+    native_probs, native_pending, native_waived, detail = native_problems(
+        a.native, parse_waivers(a.debts))
+    check("native OS gate (real events; second scale unless owner-waived)",
           not native_probs and not native_pending,
-          "; ".join(native_probs + native_pending) or detail)
+          "; ".join(native_probs + native_pending + native_waived) or detail)
     pending.extend(native_pending)
 
     ready = all(c["ok"] for c in checks if c["blocking"]) and not pending
     result = {"schema": SCHEMA, "ready": ready, "candidate": cand.get("engine_commit"),
-              "checks": checks, "pending": sorted(set(pending))}
+              "checks": checks, "pending": sorted(set(pending)),
+              "waived": sorted(set(native_waived)),
+              "debts": sorted(parse_waivers(a.debts))}
     (out / "m1-acceptance.json").write_text(
         json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"M1 acceptance: ready={ready}; report {out / 'm1-acceptance.json'}")
