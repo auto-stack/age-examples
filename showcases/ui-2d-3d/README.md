@@ -70,9 +70,10 @@ Stop/新 Run 拒绝旧代事件；坏 `world.at` / 错 schema 被消费入口具
 - 054 冻结切片：区域内仍不支持 If/Group/Instance/坐标载荷/float 绑定；
   本示例不声明这些。
 - 每 def 文字/按钮共用 4 个 64B 槽：root 四槽为 count/clicks/推进/复位；
-  `Pair` 用 3 槽、`Dial` 3 槽（含静态中文标签与 bool 文字）。
-- 054 生成器对 **≤2 文字槽的 def** 会生成未声明的 `*_text_b_*` 引用（编译期
-  `Undefined variable`）——本示例给 `Pair` 3 槽规避；已具名报 054 owner
-  （见 Plan §10 D-06），不是内容侧隐藏行为。
+  `Pair` 用 2 槽（显隐按钮 + bool 文字）、`Dial` 3 槽（含静态中文标签与 bool 文字）。
+- 054 生成器对 **≤2 文字槽的 def** 曾生成未声明的 `*_text_b_*` 引用（编译期
+  `Undefined variable`）；auto-ui/PLAN-065 `55c20a86` 已修复并由 AG025 T-03
+  实际消费：本示例不再保留占位第三槽，`Pair` 2 槽编译/运行/2:1 断言全绿
+  （H-15 关闭；见 PLAN-025）。
 - 原生 SendInput/焦点捕获/DPI 真切换为手工/授权门；posted 与离屏分层记录。
 - 混合切片无自定义 2D/3D 资产通道（过程化图元 + Iced 内置字形）。

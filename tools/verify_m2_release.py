@@ -56,13 +56,81 @@ def fail(msg: str) -> None:
     sys.exit(1)
 
 
+# H-12: three live receipt families carry the runner identity under three
+# field names — node2d/subentry receipts `engine_runner_sha256`, both game
+# receipts `runner.sha256`, and the showcase receipt `identity.runner_sha256`.
+# The gate must read all three; a live receipt without any runner identity is
+# a FAIL, not a silent skip.
+RUNNER_FIELD_NAMES = ("engine_runner_sha256", "runner", "identity")
+
+
+def receipt_runner_sha(doc: dict) -> str | None:
+    sha = doc.get("engine_runner_sha256")
+    if isinstance(sha, str) and sha:
+        return sha
+    runner = doc.get("runner")
+    if isinstance(runner, dict) and isinstance(runner.get("sha256"), str) and runner["sha256"]:
+        return runner["sha256"]
+    ident = doc.get("identity")
+    if isinstance(ident, dict) and isinstance(ident.get("runner_sha256"), str) and ident["runner_sha256"]:
+        return ident["runner_sha256"]
+    return None
+
+
+def self_test_runner_fields(root: Path) -> int:
+    """H-12 negative control: each live receipt family's runner field is read,
+    and a wrong/removed field would be refused by the same comparison."""
+    import copy
+    cases = [
+        ("previews/g01-shapes/acceptance-node2d.json", "engine_runner_sha256"),
+        ("previews/platformer-2d/acceptance.json", "runner.sha256"),
+        ("previews/platformer-3d/acceptance.json", "runner.sha256"),
+        ("previews/ui-2d-3d/acceptance.json", "identity.runner_sha256"),
+    ]
+    wrong = "f" * 64
+    checks = 0
+    for rel, field in cases:
+        doc = json.loads((root / rel).read_text(encoding="utf-8"))
+        sha = receipt_runner_sha(doc)
+        if sha is None or len(sha) != 64:
+            fail(f"self-test: {rel} has no readable runner identity ({field})")
+        if field == "engine_runner_sha256":
+            assert sha == doc["engine_runner_sha256"]
+        elif field == "runner.sha256":
+            assert sha == doc["runner"]["sha256"]
+        else:
+            assert sha == doc["identity"]["runner_sha256"]
+        if sha == wrong:
+            fail(f"self-test: {rel} already carries the wrong-runner value")
+        mutated = copy.deepcopy(doc)
+        if field == "engine_runner_sha256":
+            mutated.pop("engine_runner_sha256", None)
+        elif field == "runner.sha256":
+            mutated["runner"].pop("sha256", None)
+        else:
+            mutated["identity"].pop("runner_sha256", None)
+        if receipt_runner_sha(mutated) is not None:
+            fail(f"self-test: {rel} runner removal was not detected")
+        checks += 2
+    print(f"PASS verify_m2_release --self-test-runner-fields ({checks} field checks, "
+          f"{len(cases)} receipt families)")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--manifest", required=True, type=Path)
+    ap.add_argument("--manifest", type=Path, default=None)
     ap.add_argument("--controls", action="store_true",
                     help="structural identity validation only (default behavior)")
+    ap.add_argument("--self-test-runner-fields", action="store_true",
+                    help="H-12 negative control: read/refuse all three receipt runner fields")
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
+
+    if args.self_test_runner_fields:
+        return self_test_runner_fields(ROOT)
+    if args.manifest is None:
+        fail("--manifest is required unless --self-test-runner-fields is used")
 
     cand = json.loads(args.manifest.read_text(encoding="utf-8"))
     out = args.out or (Path(tempfile.mkdtemp(prefix="m2-release-")) / "report.json")
@@ -155,8 +223,9 @@ def main() -> int:
             note(True, f"historical-receipt kept: {rel} (governed by {gov})")
             continue
         doc = json.loads(rc.read_text(encoding="utf-8"))
-        sha = doc.get("engine_runner_sha256")
+        sha = receipt_runner_sha(doc)
         if sha is None:
+            note(False, f"receipt->candidate: {rel}", "live receipt carries no runner identity")
             continue
         n_checked += 1
         ok = sha == cand["runner_sha256"]
@@ -198,6 +267,8 @@ def main() -> int:
         rc = json.loads((ROOT / sc["receipt"]).read_text(encoding="utf-8"))
         rc_engine = (rc.get("identity") or {}).get("engine_commit") or rc.get("engine_commit")
         note(rc_engine == cand["engine_commit"], "showcase receipt->candidate engine")
+        note(receipt_runner_sha(rc) == sc.get("window_runner_sha256"),
+             "showcase receipt->window runner", str(receipt_runner_sha(rc))[:12])
         cases = (rc.get("contract") or {}).get("cases") or {}
         note(bool(cases) and all(v == "ok" for v in cases.values()),
              "showcase M2-10 contract cases", f"{len(cases)} cases")

@@ -1,12 +1,12 @@
 {
  "api": "autographics.components2d/1",
  "comment_independence": true,
- "engine_commit": "9c13cca4df25b34f717d0918753b72f98cdffd7e",
+ "engine_commit": "5a53b7895b899fa39f75e09a586cf0a63bbb8e29",
  "engine_lock": "engine-locks/auto-ui-032.json",
  "game": "ag-examples/games/platformer-2d",
  "generator": {
   "profile": "components-2d-runtime",
-  "sha256": "6352ffb6ef2dc6fb97b16ef6dc8fcefcbac2cae93a24c608ab4bca85bd9c1ad6"
+  "sha256": "d41f41d969130a067b58b51eca016cc056dda8179402d351691dc5d907f90c2c"
  },
  "mutation_probes": {
   "gravity30": "diverged-as-named",
@@ -29,7 +29,7 @@
  },
  "regeneration": "byte-identical (world.at + scene.agscene; identity modulo product label)",
  "runner": {
-  "sha256": "3874a0a803e7a7f634403cc0bd707f69e7a4ee7281dbe7312f69b37503eafd14"
+  "sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e"
  },
  "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
  "skeleton_pins": "green",

@@ -232,7 +232,7 @@ def main() -> int:
     for req in ("engine_root", "generator", "engine"):
         assert getattr(args, req), f"--controls requires --{req.replace('_', '-')}"
 
-    out = (args.out or (Path("D:/autostack/plan-artifacts/plan-021/ag-examples") / "verify-out")
+    out = (args.out or Path(tempfile.mkdtemp(prefix="showcase-verify-"))
            ).resolve()
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)

@@ -40,7 +40,7 @@ from pathlib import Path
 
 SLUG = "g10-textured-models"
 LOCK = "engine-locks/auto-ui-034.json"
-ENGINE_COMMIT = "9c13cca4df25b34f717d0918753b72f98cdffd7e"  # PLAN-019 T-03: unified candidate (034 chain contained)
+ENGINE_COMMIT = "5a53b7895b899fa39f75e09a586cf0a63bbb8e29"  # PLAN-019 T-03: unified candidate (034 chain contained)
 SDK_PIN = "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467"
 
 # §5.2 exact oracle names grouped by the ported battery's test functions.

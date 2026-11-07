@@ -1,6 +1,6 @@
 {
  "schema": "ag-examples.acceptance/1",
- "engine_runner_sha256": "3874a0a803e7a7f634403cc0bd707f69e7a4ee7281dbe7312f69b37503eafd14",
+ "engine_runner_sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e",
  "subentries": {
   "g06/layout-a": {
    "passed": true,

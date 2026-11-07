@@ -94,9 +94,9 @@ G12_WORKSPACE_LOCKS = {
 # and the byte-preserved historical receipt. Contract:
 # docs/plans/attachments/007/work/gallery-g11-node2d-contract.md.
 G11_NODE2D_LOCK = "engine-locks/auto-ui-017.json"
-G11_NODE2D_ENGINE_COMMIT = "9c13cca4df25b34f717d0918753b72f98cdffd7e"  # PLAN-019 T-03: unified candidate
-G11_NODE2D_RUNNER_SHA256 = "3874a0a803e7a7f634403cc0bd707f69e7a4ee7281dbe7312f69b37503eafd14"
-G11_NODE2D_GENERATOR_SHA256 = "6352ffb6ef2dc6fb97b16ef6dc8fcefcbac2cae93a24c608ab4bca85bd9c1ad6"
+G11_NODE2D_ENGINE_COMMIT = "5a53b7895b899fa39f75e09a586cf0a63bbb8e29"  # PLAN-019 T-03: unified candidate
+G11_NODE2D_RUNNER_SHA256 = "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e"
+G11_NODE2D_GENERATOR_SHA256 = "d41f41d969130a067b58b51eca016cc056dda8179402d351691dc5d907f90c2c"
 G11_NODE2D_SCENE_SCHEMA = "autographics.scene/6"
 G11_NODE2D_EMBEDDED_API = "autographics.triggers2d/1"
 G11_NODE2D_CHOICES = ("main", "main-alt")

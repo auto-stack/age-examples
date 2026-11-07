@@ -1,21 +1,21 @@
 {
  "generator": "autographics-node2d-pilot plan054 node-ui-mixed-regions",
  "api": "autographics.node-ui-mixed-regions/2",
- "user_source_sha256": "d2e6e4dbb001bbbf1ee15a35153912a8122a1b26a102a8269653d4d00ef07332",
- "user_source_bytes": 19481,
+ "user_source_sha256": "59f954df68a3fd71f01a36c2c84b32a235c9ca0a1f1af1467c938e85438d5ef9",
+ "user_source_bytes": 19039,
  "ui_schema": "autographics.node-ui-mixed-regions/2",
   "module:dial": "780655e6952bb19f5b2a36f003f6a25543f5a44d2258c9965ea225a517bd445c",
   "module:main": "832e4e331188e492228d21e5251920ef570c553f6875a5fb1072cc87c27eb437",
-  "module:pair": "07157d9f8c641e5ea1c5985809ddf1f7f2185438787e886d8524bd0a26601a17",
+  "module:pair": "9fd8703610cfb4837a6becaf9a0645f6e6ce36bf9dca146efb43da8fcf529456",
  "closure": [
   {"name": "dial", "sha256": "780655e6952bb19f5b2a36f003f6a25543f5a44d2258c9965ea225a517bd445c", "bytes": 1261},
   {"name": "main", "sha256": "832e4e331188e492228d21e5251920ef570c553f6875a5fb1072cc87c27eb437", "bytes": 2814},
-  {"name": "pair", "sha256": "07157d9f8c641e5ea1c5985809ddf1f7f2185438787e886d8524bd0a26601a17", "bytes": 934}
+  {"name": "pair", "sha256": "9fd8703610cfb4837a6becaf9a0645f6e6ce36bf9dca146efb43da8fcf529456", "bytes": 892}
  ],
  "provenance": {
   "product": "mixed-regions",
   "consumer": "unrecorded (this out dir has no registered flow consumer)",
   "consumption": "ui.json regions in ANY def drive per-instance child surfaces (Game2d/Scene3d) mounted Flat2d into the UI view with identity {run generation, instance path, region local name, mount epoch}; active regions app-total <= 4; conditional unmount revokes portal+surface (last-owner release) and rejects queued region events by epoch; scene bindings read the SAME int getter ABI; region clicks dispatch through the shared _ui_click_ ABI with the instance index; one Session owner, one app_start/app_update per explicit step",
-  "world_sha256": "d2e6e4dbb001bbbf1ee15a35153912a8122a1b26a102a8269653d4d00ef07332"
+  "world_sha256": "59f954df68a3fd71f01a36c2c84b32a235c9ca0a1f1af1467c938e85438d5ef9"
  }
 }

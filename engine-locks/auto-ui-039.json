@@ -2,9 +2,9 @@
  "schema": "ag-examples.engine-lock/1",
  "engine": {
   "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-039 delivery)",
-  "commit": "9c13cca4df25b34f717d0918753b72f98cdffd7e",
-  "delivery_commit": "9c13cca4df25b34f717d0918753b72f98cdffd7e",
-  "delivery_note": "PLAN-039 r1 landed ff-only at 8f577a34 (039 merge receipt: rebase proven by git range-diff 6/6 equal ff5d267d->8f577a34, canonical Spec verified at this commit; archived 2026-11-03). This pin is exactly the delivered PLAN-039 content; later auto-ui master commits are outside this consumer pin and are not claimed. | PLAN-021 T-06: re-pinned to the extended-M2 candidate 2571556e (auto-ui PLAN-054 delivery, independent final 7121fd42; auto-lang 30b396d72, SDK681); the fc82061c PLAN-019 evidence stays historical in its archive and is not rewritten. | PLAN-064 delivery 9c13cca4: character3d invisible-solid fix landed on auto-ui master (ff-only from reviewed 95b254d2; range-diff equal; master advanced to f9eaca5c). Rebuilt binaries at the 064 tree; products stay byte-identical.",
+  "commit": "5a53b7895b899fa39f75e09a586cf0a63bbb8e29",
+  "delivery_commit": "5a53b7895b899fa39f75e09a586cf0a63bbb8e29",
+  "delivery_note": "PLAN-039 r1 landed ff-only at 8f577a34 (039 merge receipt: rebase proven by git range-diff 6/6 equal ff5d267d->8f577a34, canonical Spec verified at this commit; archived 2026-11-03). This pin is exactly the delivered PLAN-039 content; later auto-ui master commits are outside this consumer pin and are not claimed. | PLAN-021 T-06: re-pinned to the extended-M2 candidate 2571556e (auto-ui PLAN-054 delivery, independent final 7121fd42; auto-lang 30b396d72, SDK681); the fc82061c PLAN-019 evidence stays historical in its archive and is not rewritten. | PLAN-064 delivery 9c13cca4: character3d invisible-solid fix landed on auto-ui master (ff-only from reviewed 95b254d2; range-diff equal; master advanced to f9eaca5c). Rebuilt binaries at the 064 tree; products stay byte-identical. | AG025 T-03 re-pin: candidate auto-ui 5a53b789 contains PLAN-065 55c20a86 and PLAN-066 5a53b789; generator/runner/resource_meta rebuilt from that tree in the plan-025 scope (auto-lang 30b396d72 sibling, SDK681); canonical node-mixed-regions-lifecycle advanced 1278171c -> 4753cd65.",
   "canonical_spec": "docs/specs/auto-graphics/node3d-queries-and-mixed-markers.md",
   "canonical_spec_sha256": "117bb3da3cb2e2a5501ea1bbbb416fa108265b7990ec392bffa4265bb9da0220",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
@@ -21,8 +21,8 @@
   "profiles": [
    "queries-3d"
   ],
-  "sha256": "6352ffb6ef2dc6fb97b16ef6dc8fcefcbac2cae93a24c608ab4bca85bd9c1ad6",
-  "bytes": 19855872,
+  "sha256": "d41f41d969130a067b58b51eca016cc056dda8179402d351691dc5d907f90c2c",
+  "bytes": 19908096,
   "build": "cargo build --locked --bin node2d-lower (controlled consumer of the 039 delivery tree at the ag-017 group sibling; auto-lang resolved by the pilot workspace path dependency) | PLAN-021 T-06 re-pin: rebuilt at 2571556e (auto-lang 30b396d72), generator sha db9ad2ff20afc219 | PLAN-064 re-pin: rebuilt at 9c13cca4 (auto-lang 30b396d72)",
   "language_dependencies": {
    "auto-lang": "30b396d720f5b3e12730bbd8b0a26bdb3e7f89f4"
@@ -43,8 +43,8 @@
  },
  "runner": {
   "binary": "autographics-authoring",
-  "sha256": "3874a0a803e7a7f634403cc0bd707f69e7a4ee7281dbe7312f69b37503eafd14",
-  "bytes": 91035648,
+  "sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e",
+  "bytes": 91134464,
   "build": "RUST_MIN_STACK=16777216 cargo build --locked --bin autographics-authoring (controlled engine-root export of the 039 delivery, prepare_sdk --from-snapshot + --verify-only PASS 681 files, ag-017 group sibling) | PLAN-021 T-06 re-pin: rebuilt at 2571556e, runner sha 01ae80004f48a5d9 | PLAN-064 re-pin: rebuilt at 9c13cca4",
   "mode": "source-build",
   "record": "Explicit machine rebuild identity per the node-authoring-consumption contract: this pin binds the exact local rebuild actually used for the recorded g05/3d launches and reports. It does NOT impersonate any historical certified binary (the legacy root runner 498ce814 stays missing-on-machine under AG009 D-03 and its lock stays exact and untouched); there is no fallback and a mismatched runner is refused.",

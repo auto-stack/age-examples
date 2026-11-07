@@ -18,7 +18,6 @@ node Pair {
                 onclick: .Toggle
             }
             text shown { text: .show }
-            text label { text: "配对" }
             if .show {
                 Dial a {
                     start: 0

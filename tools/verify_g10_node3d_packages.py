@@ -46,7 +46,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 SLUG = "g10-textured-models"
 GID = "g10"
-RUNNER_SHA = "3874a0a803e7a7f634403cc0bd707f69e7a4ee7281dbe7312f69b37503eafd14"  # PLAN-019 T-03: unified candidate
+RUNNER_SHA = "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e"  # PLAN-019 T-03: unified candidate
 PRODUCTS = (("textures", "main"), ("textures", "main-alt"),
             ("animation", "main"), ("animation", "main-alt"))
 

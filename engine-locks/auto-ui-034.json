@@ -2,8 +2,8 @@
  "schema": "ag-examples.engine-lock/1",
  "engine": {
   "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-034 delivery 93eaa907; independent-context final review recorded in archived plans/034 receipt 2026-11-03, auto-ui 5894987b->93eaa907 ff-only)",
-  "commit": "9c13cca4df25b34f717d0918753b72f98cdffd7e",
-  "delivery_commit": "9c13cca4df25b34f717d0918753b72f98cdffd7e",
+  "commit": "5a53b7895b899fa39f75e09a586cf0a63bbb8e29",
+  "delivery_commit": "5a53b7895b899fa39f75e09a586cf0a63bbb8e29",
   "canonical_spec": "docs/specs/auto-graphics/gallery-node3d-textures-and-animation.md (auto-ui @93eaa907; sha256 93e9ae2a191fed645ffb9dc84a3547370b849a9caa01a1b010bd6f906a151d8d, §6 consumption contract)",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
   "sdk_files": 681,
@@ -14,15 +14,15 @@
    "autographics-prototype/Cargo.lock": "bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6"
   },
   "workspace_locks_note": "first 40 hex of the sha256 (40-hex blob convention), measured on the PLAN-015 ag-015 group read-only sibling tree (auto-ui detached at the delivery commit 93eaa907); informational identity, validate gates the commit/sdk/generator/runner pins",
-  "delivery_note": " | PLAN-021 T-06: re-pinned to the extended-M2 candidate 2571556e (auto-ui PLAN-054 delivery, independent final 7121fd42; auto-lang 30b396d72, SDK681); the fc82061c PLAN-019 evidence stays historical in its archive and is not rewritten. | PLAN-064 delivery 9c13cca4: character3d invisible-solid fix landed on auto-ui master (ff-only from reviewed 95b254d2; range-diff equal; master advanced to f9eaca5c). Rebuilt binaries at the 064 tree; products stay byte-identical."
+  "delivery_note": " | PLAN-021 T-06: re-pinned to the extended-M2 candidate 2571556e (auto-ui PLAN-054 delivery, independent final 7121fd42; auto-lang 30b396d72, SDK681); the fc82061c PLAN-019 evidence stays historical in its archive and is not rewritten. | PLAN-064 delivery 9c13cca4: character3d invisible-solid fix landed on auto-ui master (ff-only from reviewed 95b254d2; range-diff equal; master advanced to f9eaca5c). Rebuilt binaries at the 064 tree; products stay byte-identical. | AG025 T-03 re-pin: candidate auto-ui 5a53b789 contains PLAN-065 55c20a86 and PLAN-066 5a53b789; generator/runner/resource_meta rebuilt from that tree in the plan-025 scope (auto-lang 30b396d72 sibling, SDK681); canonical node-mixed-regions-lifecycle advanced 1278171c -> 4753cd65."
  },
  "generator": {
   "binary": "node2d-lower",
   "profile": "components-3d-presentation",
-  "sha256": "6352ffb6ef2dc6fb97b16ef6dc8fcefcbac2cae93a24c608ab4bca85bd9c1ad6",
+  "sha256": "d41f41d969130a067b58b51eca016cc056dda8179402d351691dc5d907f90c2c",
   "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot of the pinned auto-ui tree; CARGO_TARGET_DIR D:/autostack/plan-artifacts/plan-015/ag-examples/target-ui034, exe copied to the crate-default target/debug for verify_plan034 --controls; copy is byte-identical) | PLAN-021 T-06 re-pin: rebuilt at 2571556e (auto-lang 30b396d72), generator sha db9ad2ff20afc219 | PLAN-064 re-pin: rebuilt at 9c13cca4 (auto-lang 30b396d72)",
   "resource_meta_binary": "resource-meta",
-  "resource_meta_sha256": "6bafaef6c415d6d274568c00d30e48684d83a5e278e5c4e5725977c622f41a23",
+  "resource_meta_sha256": "615ff4469fcd9c7160af10aab19fa98702346a45004801bae83774d3ea1c5be1",
   "resource_meta_build": "cargo build --locked --offline --bin resource_meta --bin autographics-auto-driver (in experimental/autographics-auto-driver after tools/prepare_sdk.py --from-snapshot PASS 681 files/17 packages)",
   "cli": "three-step frozen (canonical spec §2): 1) node2d-lower --profile components-3d-presentation --entry <dir>/main.at --out <out> -> <out>/resources-request.json; 2) resource-meta --entry <dir> --request <out>/resources-request.json --out <out>/resources.json; 3) node2d-lower --profile components-3d-presentation --entry <dir>/main.at --out <out> --resources <out>/resources.json -> world.at + scene.agscene + assets/<sha>.glb|png + identity.json + closure/",
   "language_dependencies": {
@@ -50,7 +50,7 @@
  },
  "runner": {
   "binary": "autographics-authoring",
-  "sha256": "3874a0a803e7a7f634403cc0bd707f69e7a4ee7281dbe7312f69b37503eafd14",
+  "sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e",
   "build": "cargo build --locked --offline --bin autographics-authoring (in experimental/autographics-auto-driver after tools/prepare_sdk.py --from-snapshot PASS 681 files/17 packages; CARGO_TARGET_DIR outside the engine tree) | PLAN-021 T-06 re-pin: rebuilt at 2571556e, runner sha 01ae80004f48a5d9 | PLAN-064 re-pin: rebuilt at 9c13cca4",
   "rebuild_provenance": "same frozen source identity as the generator row - SDK snapshot pin 7b987ca8/681 files, rustc 1.98.0; PE bytes are this build location's (023 sha256_note)",
   "consumer_verified": [

@@ -1,7 +1,7 @@
 {
   "schema": "autographics.node-ui-mixed-regions/2",
   "generator": "autographics-node2d-pilot plan054 node-ui-mixed-regions",
-  "world_sha256": "d2e6e4dbb001bbbf1ee15a35153912a8122a1b26a102a8269653d4d00ef07332",
+  "world_sha256": "59f954df68a3fd71f01a36c2c84b32a235c9ca0a1f1af1467c938e85438d5ef9",
   "root": "Showcase",
   "instances": [
     {
@@ -135,7 +135,7 @@
     "Pair": {
       "prefix": "pair",
       "is_root": false,
-      "texts": 3,
+      "texts": 2,
       "elements": [
         {
           "kind": "Container",
@@ -169,15 +169,6 @@
               "text": {
                 "kind": "bool_field",
                 "name": "show"
-              }
-            },
-            {
-              "kind": "Text",
-              "name": "label",
-              "slot": 2,
-              "text": {
-                "kind": "lit_str",
-                "v": "配对"
               }
             },
             {
