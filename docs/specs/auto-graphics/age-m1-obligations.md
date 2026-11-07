@@ -1,8 +1,17 @@
 # AGE M1 原义务、来源与证据差额表（PLAN-024 审计）
 
 Status: candidate（ag-examples PLAN-024 T-05 审计交付；AG025 T-02 据此冻结同版验收
-矩阵。本表只登记实际核到的来源、证据身份、可复用范围与差额，不新增运行 PASS，
+矩阵，T-03 已把当前候选重钉到 auto-ui `5a53b789`（含 PLAN-065/066）并完成去补槽。
+本表只登记实际核到的来源、证据身份、可复用范围与差额，不新增运行 PASS，
 不把审计当最终验收，不签 AGE M1-ready。）
+
+> 2026-11-07 PLAN-025 T-03 重钉摘要：当前候选 = auto-ui
+> `5a53b7895b899fa39f75e09a586cf0a63bbb8e29`（= `9c13cca4` + PLAN-065
+> `55c20a86` + PLAN-066 `5a53b789`）+ auto-lang `30b396d72` + SDK681；本计划
+> scope 重建 generator `d41f41d9…`、runner `71a95437…`、window `93f82722…`、
+> resource_meta `615ff446…`；54 canonical `4753cd65…`。下文的 `9c13cca4`
+> 证据身份保留为历史；当前候选的实测结果见 §13 与 PLAN-025 §9。H-09①/H-12/
+> H-13/H-14/H-15 已在当前候选上闭合；H-01/H-07 原生门仍 pending。
 
 ## 0. 范围、权威与结论
 
@@ -49,15 +58,15 @@ Status: candidate（ag-examples PLAN-024 T-05 审计交付；AG025 T-02 据此�
 
 | 项 | 值 | 核到的方式 | 可证边界 |
 |---|---|---|---|
-| auto-ui engine | `9c13cca4df25b34f717d0918753b72f98cdffd7e`（PLAN-054 交付 + PLAN-064 修复；reviewed `95b254d2`） | `git cat-file -t`=commit；auto-ui master 祖先 | 可证 |
+| auto-ui engine（当前，AG025 重钉） | `5a53b7895b899fa39f75e09a586cf0a63bbb8e29`（含 065 `55c20a86` + 066 交付） | `git rev-parse`（auto-ui master tip） | 可证 |
 | auto-lang | `30b396d720f5b3e12730bbd8b0a26bdb3e7f89f4` | `git cat-file -t`=commit | 可证 |
 | SDK pin | `7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467` / 681 文件 / 17 本地包 | 锁记录 + `sdk/frozen` 快照 `prepare_sdk --from-snapshot` | **commit 对象在 auto-lang 不可达**；只能证明受检快照的 681/17 内容，不能证明该 SHA 的 Git 对象内容 |
-| generator `node2d-lower` | `6352ffb6…` / 19,855,872 B | 各活锁与收据记录 | 本机不常驻二进制；门在消费者侧按 SHA 拒错 |
-| runner `autographics-authoring` | `3874a0a8…` / 91,035,648 B | 各活锁与收据记录 | 同上 |
-| resource_meta | `6bafaef6…` / 15,638,528 B | 归档 PLAN-021 §9 实跑记录（byte 值）；034/035 锁只记 `resource_meta_sha256` | 同上 |
-| showcase window `mixed_regions_window` | `990b3ce0…` / 75,081,728 B | 054 锁 + showcase 收据 identity | per-build variance 先例；以锁为准 |
-| workspace locks | pilot `d396672d` / driver `3e1d8d3a`（054/040 锁）/ prototype `bc7287b5`（017/034 锁） | 054/040 与 017/034 锁记录 | 可证（锁内记录） |
-| canonical（054） | `node-mixed-regions-lifecycle.md` `1278171c…` @9c13cca4 | 9c13cca4 blob 实算 | 当前候选内可证；master 已因 UI065 前进为 `5aadd45b…`（见 H-13） |
+| generator `node2d-lower`（AG025 重建） | `d41f41d969130a067b58b51eca016cc056dda8179402d351691dc5d907f90c2c` / 19,908,096 B | 13 活锁 + 21 收据记录 | 本机按需重建；门在消费者侧按 SHA 拒错 |
+| runner `autographics-authoring`（AG025 重建） | `71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e` / 91,134,464 B | 21 子入口收据 + 两游戏收据 | 同上 |
+| resource_meta（AG025 重建） | `615ff4469fcd9c7160af10aab19fa98702346a45004801bae83774d3ea1c5be1` / 15,621,632 B | 034/035 锁记录 | 同上 |
+| showcase window `mixed_regions_window`（AG025 重建） | `93f8272289f1b17f6add2f8f3473151d592f0aa26f332fe567853700a5278dc0` / 75,198,464 B | 054 锁 + showcase 收据 identity | per-build variance 先例；以锁/收据为准 |
+| workspace locks | pilot `d396672d…` / driver `3e1d8d3a…`（Git blob，5a53b789 与 9c13cca4 相同） | `git rev-parse <commit>:<path>` | 可证 |
+| canonical（054，当前） | `node-mixed-regions-lifecycle.md` `4753cd65…` @5a53b789 | 5a53b789 blob 实算 | 当前候选内可证 |
 | canonical（019 交付） | `m2-unified-release.md` `601a457a…` @`3daf2eb` | `bdfaa8bf:…` blob 实算 | 交付时值；本次对账更新后的落主 SHA 由 merge 收据记录 |
 | canonical（021 交付） | `mixed-ui-2d-3d-application.md` `d54bb534…` @`9afe257` | `bdfaa8bf:…` blob 实算 | 021 merge 收据 SHA 栏为空，本表核出交付值；同上 |
 
@@ -306,11 +315,35 @@ owner 在后续工具变更中修正（或实现该可选入口）。本表与 �
 
 本表核到的只是“原功能主体已在 9c13cca4 交付 + 当前身份证据 + 差额清单”。
 AGE M1-ready 的定义（原功能/输入/编辑/包/来源必需门全闭 + 独立 final +
-实际主线/canonical 一致）**未满足**：H-01/H-07/H-10/H-12/H-13/H-14/H-15 及
-M2-01/M2-02 的 OPEN 项仍在。故不签 M1、不 tag、不发布、不更名。
+实际主线/canonical 一致）**未满足**：截至 2026-11-07 PLAN-025 T-03 重钉后，
+H-01/H-07 的真实原生面（OS 20/34 输入、应用级 Tab/Enter/焦点捕获、第二真实
+DPI scale、clip/越界独立断言）仍 pending；H-03 的独立 final 待 T-08。故不签
+M1、不 tag、不发布、不更名。当前候选的逐门实测见 §13。
 
 ## 12. 变更记录
 
 | 日期 | 变更 | 依据 |
 |---|---|---|
 | 2026-11-07 | 建立本表：分母/来源/锁/收据/包门/holds/AG025 交接；重跑 `gallery validate` 与 `verify_m2_release --controls` | PLAN-024 T-01..T-05；PLAN-019/021 归档；auto-ui 9c13cca4；auto-lang 30b396d72；SDK681 |
+
+## 13. PLAN-025 T-03 同版重钉与实测（2026-11-07）
+
+候选：auto-ui `5a53b789`（065 `55c20a86` + 066 `5a53b789`）、auto-lang
+`30b396d72`、SDK681；scope 重建 gen `d41f41d9…`/runner `71a95437…`/
+window `93f82722…`/rm `615ff446…`；54 canonical `4753cd65…`；13 live 锁与
+REGISTRY 重钉，frozen/provenance 未动；23 张 live 收据重签。
+
+| 面 | 实测（候选） | 结论 |
+|---|---|---|
+| 结构分母 | `gallery validate --all` 12/22/47、6 锁 | PASS |
+| 同版 manifest | `verify_m2_release --controls` **87 checks**（H-12 闭） | PASS |
+| M2-01 基线 | 50 进程（5 场景×10）：compile≈25ms、cold≈44ms、p95 17.2–18.1ms、scale=2.0、ws 无增长；首轮 3 例 wgpu-core 0xC0000409 首红+重放 | PASS（H-14 闭） |
+| M2-02 编辑 | 20/34 stage 表全映射、导航/grid/snap/拖动/撤销/保存关开/SaveAs/搬迁/坏件恢复；20 轮 owner 稳定；**OS 输入层 pending** | PARTIAL（H-01） |
+| M2-03..07/09 | 22 入口 oracle、两游戏 8/11+6 mutation、12 包门 A→B、结构分母 | PASS |
+| M2-08 | gate 87 收据/runner 绑定；独立 final 待 T-08 | PASS（binding） |
+| M2-10 / G-M01..09 | 去补槽（Pair 2 槽）、8 契约、posted 真窗（scale=2.0、12 击、count=202）、包门；G-M02/04/06 原生面 pending | PASS（非原生）/PARTIAL（H-07） |
+| H-09①/②/③ | 2 槽修复已消费；候选树 8host×20 轮 1/1；per-build SHA 入锁 | 闭 |
+| H-10 064 残余 | 候选树 `character3d_api` 21/21 + lifecycle 7/7 | 闭 |
+| H-12/H-13/H-14/H-15 | gate 87；canonical `4753cd65`；基线 PASS；去补槽 | 闭 |
+| H-01/H-07 | 真实 OS 输入自动化暂停未解除；单 scale；clip 无独立应用级 oracle；手工配方/checker 已备 | **pending，阻 M1** |
+| H-16 导航 | 待 merge/README 更新 | 非产品门 |
