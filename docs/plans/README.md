@@ -2,10 +2,11 @@
 
 ## AGE M1剩余收口（2026-11-07，r2复核后调度）
 
-AG021已交付9afe257、归档清理；新版AGE M1沿原M2-01..10全部义务，尚有必需原生/编辑/来源证据待闭。 最新核查：UI065已交付55c20a86并归档清理（8/8），AG024已交付 de14fea（独立 final pass；SD-01/02/03 落主）；M1剩余UI066、AG025两份（18任务，AG025 0/10 + 066 0/9 待其各自交付）；AG025的065/024前置已满足，仍等066。下方旧日期的“021实施中/022草案/054待交付”是历史快照，不作当前启动依据。
+AG021已交付9afe257、归档清理；新版AGE M1沿原M2-01..10全部义务。最新核查（2026-11-07）：UI065 已交付 55c20a86、UI066 已交付 5a53b789 并归档清理；AG024 已交付 de14fea；**AG025 已交付 ac5f516 并归档**（候选 auto-ui 5a53b789 + auto-lang 30b396d72 + SDK681；去补槽/22 入口/两游戏/12 包门/50 进程基线/manifest 87 全绿；独立 final pass）。第二真实 DPI scale/应用级 clip 与真实 OS 编辑 20/34 记录为 `debts.md` DEBT-001/002（owner 2026-11-07 裁定），**AGE M1-ready 仍未签**。下方旧日期快照不作当前依据。
 
 - [AG024原义务/来源/证据对账](archived/024-age-m1-obligations-provenance-and-evidence-audit.md)：已交付 `de14fea`/独立 final pass；canonical `age-m1-obligations.md`（`78642497…`）、`mixed-ui-2d-3d-application.md`（`d379e51c…`）、`m2-unified-release.md`（`f5802afc…`）落主；AGE M1-ready **未签**，OPEN 项交 AG025。
-- [AG025同版原生证据与M1最终验收](025-age-m1-native-evidence-and-unified-acceptance.md)：drafting/r2，0/10。T01可准备，T02等AG024交付；T03等auto-ui [065](../../../auto-ui/docs/plans/archived/065-age-ui-text-slot-generation-closure.md)/[066](../../../auto-ui/docs/plans/066-age-native-input-collision-and-lifetime-closure.md)实际交付和独立final。只在原required全部关闭后判M1-ready，不允许pass同时pending。
+- [AG025同版原生证据与M1最终验收](archived/025-age-m1-native-evidence-and-unified-acceptance.md)：**archived/delivered**，10/10；交付 `ac5f516`（rebase 前 reviewed `afe9998`，range-diff 5/5 等）；独立 final pass；canonical `age-m1-acceptance.md`（新）、`age-m1-obligations.md`、`mixed-ui-2d-3d-application.md` 落主；DEBT-001/002 具名债务；M1-ready 未签。
+- [AG025 债务登记](debts.md)：DEBT-001 第二真实 DPI scale/应用级 clip、DEBT-002 真实 OS 20/34 编辑输入；含 owner/缺口/关闭条件。
 - auto-ui [067 ACE整链先证](../../../auto-ui/docs/plans/067-age-ace-migration-inventory-and-chain-feasibility.md)drafting/r2，0/9；独立研究，可与本线准备并行；不是AG025前置，也不代表已迁移旧SDK。
 
 AG020默认原M2后窗口映射为新AGE M1完整收口后；UI058/AG023正式先证/接线的原收口前置同义保留，不能仅据AG021 archived放行。本批只规划，未创建树/材料、运行测试或更名。号源现026，未来取号重核，不预留。详[路线与执行顺序](../../../auto-ui/docs/design/autographics/age-three-milestones-and-ace-m2.md#8-正式计划与执行顺序2026-11-06)。
@@ -38,7 +39,7 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 | [018 G04双维编辑教程Node迁移](archived/018-autographics-gallery-node-editor-tutorials.md) | 已交付4cb297d；独立上下文final/双项目再生与包门/canonical e53401a5/归档45a71c2和清理收据齐，贡献+2净增0 | 固定040 fc82061c；原九义务/OS20与34阶段D-02分层记录保持，不把pending称已实跑 |
 | [019 M2统一版本与独立发行联验](archived/019-autographics-m2-unified-release-validation.md) | 已交付3daf2eb/独立R2/归档清理；原候选fc82061c两游戏/22入口47变体同版、77/77结构门；原收据明确不称M2完成 | 原合同交付保历史，OS/标签/旧runner/批门等holds保持，不重开019 |
 | [020 AGE内容仓更名](020-age-examples-repository-rename.md) | drafting/r2，0/10；同仓改根、历史号/SHA/schema保留，仅修订默认时机，暂不实施 | 默认019＋021及扩展M2必需门收口后维护窗口；不是021前置 |
-| [021 新语法UI＋2D＋3D综合应用](021-age-mixed-ui-2d-3d-application.md) | executing/r2，2/10（原owner准备记录，未判整项完成）；保G-M01..09/原玩法/全部验收分母，T-03待054 | T-01/02原owner已记完成；T-03等UI054实际交付/独立final及048/049必需复用面核验，不追tip |
+| [021 新语法UI＋2D＋3D综合应用](archived/021-age-mixed-ui-2d-3d-application.md) | archived/r2，10/10；交付 `9afe257`，独立 final `e1495cb`；canonical `mixed-ui-2d-3d-application.md`（AG024 记录 `d379e51c…`）；AG025 已按候选 `5a53b789` 重钉并完成去补槽（Pair 2 槽） | 固定 054 交付；后续消费见 AG025 |
 | [022 M3国风切片与three.js盘点](022-age-m3-farming-slice-and-threejs-inventory.md) | drafting/r1，0/10；目标源码/规则/素材与2DHD选项、固定r187全目录能力差距；研究合同，不做游戏/效果 | T-01..05可并行准备；T-06容量与后继建议消费UI055实际研究结论，含no-go；不成为M2前置 |
 | [023 M3俯视组合小示例](023-age-m3-topdown2d-example.md) | drafting/r1，0/10；正常Auto Player/两障碍/双Target＋精灵/最近交互，公开运行和冷包；不改M2原分母 | T-01/02可准备，T-03等UI058实际交付/独立final/来源、AG022实交付及M2必需门齐；不追tip |
 

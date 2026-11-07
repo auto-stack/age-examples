@@ -1,12 +1,13 @@
 ---
 plan_id: PLAN-025
-status: reviewed
+status: archived
+completion_kind: delivered
 feature_name: AGE M1同版原生证据与最终验收收口
 author: [Codex]
 created_at: 2026-11-06
 updated_at: 2026-11-07
 plan_revision: 2
-current_step: 7
+current_step: 9
 total_steps: 10
 depends_on: [ag-examples/PLAN-024, auto-ui/PLAN-065, auto-ui/PLAN-066]
 supersedes_spec_components: [docs/specs/auto-graphics/mixed-ui-2d-3d-application.md, docs/specs/auto-graphics/age-m1-obligations.md]
@@ -113,8 +114,8 @@ T01可先读取原分母和原生操作意图；T02等待AG024交付，冻结完
 | T-05 | work | T03；原生窗口可用 | 编辑原20/34及项目保存/SaveAs/搬迁恢复全门；引擎缺陷具名回owner | AC-03 | [x] ✅2026-11-07：`verify_node_editor_tutorials.py` 全模式 PASS——stage 表 20/34 全映射、项目导航/grid/snap/选取拖动/撤销取消、保存关开/SaveAs/搬迁/坏件拒绝精确修复、20 轮开编辑关 owner 稳定、产品 tamper 拒绝+恢复；真实 OS 输入层按 **DEBT-002** 记录（不冒充）；pk-g04 增 host+storage 编辑保存/搬迁实证 |
 | T-06 | work | T04/05 | 原玩法/Gallery/包/性能资源/历史缺口必要同版并集；真实负控、受影响重验 | AC-04/05 | [x] ✅2026-11-07 commit `d23e317`：22 入口 oracle 全绿（40/11/24/38/22/59/25/17/12）；两游戏 8+11 oracle&6 mutation；**12/12 包门 PASS**（含 g12 zip `ac093760…`、game2d/3d 与 showcase B 冷建）；`verify_m2_release` 87 checks PASS（H-12 闭）；50 进程同版基线 PASS；候选树寿命/064 残余测试 1/7/21 全绿；legacy exact-binary 缺口逐门具名（H-05/H-08） |
 | T-07 | work | T06全必需闭合 | 冻结完整M1矩阵/来源/SD/验收器，无pending required；准备独立final | AC-05 | [x] ✅2026-11-07 commit `12c93a2`+：`t07/m1-acceptance-matrix.md`、SD-01（mixed-ui 重钉/去补槽/H-12 闭）、SD-02（obligations §13）、SD-03（新 `age-m1-acceptance.md`）、`tools/verify_m1_acceptance.py`（结构/manifest/showcase/基线/真实 OS 事件；单 scale 仅在有 `age-m1-waiver` 债务裁定时放行，否则红；self-test 8 变异全拒）；`docs/plans/debts.md` 登记 DEBT-001/002（owner 2026-11-07 裁定）；实跑 `ready=True`（waived DEBT-001） |
-| T-08 | review | T-01..07实质完成 | 独立final；不修实现，finding交work，同员受影响复核 | AC-06 | [ ] |
-| T-09 | merge | T-08 pass | 冻结门/身份落主、canonical/导航/同号归档；不自动tag/远端发布 | AC-07 | [ ] |
+| T-08 | review | T-01..07实质完成 | 独立final；不修实现，finding交work，同员受影响复核 | AC-06 | [x] ✅2026-11-07 独立子代理 final：首轮 needs_fix（F-01..F-07）→ 修复 `ce000ad` → 定向复核 pass；清理 R-01..R-03 后 `afe9998` 确认 pass；绑定 r2/afe9998；无阻断 finding |
+| T-09 | merge | T-08 pass | 冻结门/身份落主、canonical/导航/同号归档；不自动tag/远端发布 | AC-07 | [x] ✅2026-11-07 rebase master `695bcd5`（5/5 range-diff `=`，afe9998→ac5f516）→ `git merge --ff-only codex/plan-025-dev`，main tip=`ac5f516`（无 merge commit）；canonical 三 Spec + debts 实算 sha 与 review 输入一致；landing smoke：gallery PASS、manifest 87、M1 ready=True |
 | T-10 | merge | T-09 | 全输出对账/摘要/guard/清理/登记；实完才勾 | AC-08 | [ ] |
 
 ## 9. 复审记录
@@ -154,6 +155,8 @@ T01可先读取原分母和原生操作意图；T02等待AG024交付，冻结完
 2026-11-07 / stage: review | review_scope: final（F-01..F-07 定向复核） | reviewer_identity/limitations: 同一独立子代理 fresh context、只读；结构门重跑，22 入口/包/游戏/寿命/GPU 证据复用同提交 | plan_id: ag-examples/PLAN-025 | plan_revision: r2 | outcome: pass | worktree_path: D:/autostack/.wt/ag-025/ag-examples | branch: codex/plan-025-dev | reviewed_commit: ce000ad | base_commit: 7595f84 | dependency_revisions: auto-ui 5a53b789（065+066）、auto-lang 30b396d72、SDK681 | spec_inputs: age-m1-acceptance d0abc6c2…、age-m1-obligations 4ffbb6f0…、mixed-ui 870fcbc3…、debts 95001805…、candidate 736ed065…、verify_m1_acceptance 1fe9248d… | acceptance_results: AC-01 pass；AC-02 pass（owner DEBT-001 waiver；真实事件 tabs=8/enters=2/clicks=5/focus_lost=8/cursor_left=9/resizes=8；posted 8/8；寿命 1/7/21；单 scale 2.0 waived）；AC-03 pass（20/34+保存搬迁恢复；OS 输入=DEBT-002）；AC-04 pass（22 入口/两游戏/12 包门/50-50 基线）；AC-05 pass（F-01..F-07 闭；self-test 12）；AC-06 pass（本复核）；AC-07/08 pending merge | pending_closeout_gates: T-09 merge/canonical/nav（根 README 仍 9c13cca4；docs/plans/README 025）、T-10 guard/清理、R-01/R-02 清理、M1-ready 未签、DEBT-001/002 open、H-04 批回归 due | findings: R-01 Low（t07 matrix 残留）、R-02 Low（tool docstring 语义措辞）、R-03 Low hardening（混合 marker waiver 解析）；无阻断 | evidence: gallery PASS 12/22/47、manifest 87、M1 ready=True（报告与 runs/m1-acceptance-final3 字节一致）、self-test 12 变异、工作树 clean、13 锁 build 串 5a53b789、sidecar 05bb39fd… | next: merge（清理 R-01/R-02 后）
 
 2026-11-07 / stage: review | review_scope: final | reviewer_identity/limitations: 独立子代理 fresh context、只读；对 afe9998 的确认性复核（delta 仅 tools/verify_m1_acceptance.py：docstring + 逐 marker waiver + 1 自检）；结构门重跑，GPU/包/寿命/22 入口复用同候选 | plan_id: ag-examples/PLAN-025 | plan_revision: r2 | outcome: pass | worktree_path: D:/autostack/.wt/ag-025/ag-examples | branch: codex/plan-025-dev | reviewed_commit: afe9998 | base_commit: 7595f84 | dependency_revisions: auto-ui 5a53b789（065+066）、auto-lang 30b396d72、SDK681 | spec_inputs: age-m1-acceptance d0abc6c2…、age-m1-obligations 4ffbb6f0…、mixed-ui 870fcbc3…、debts 95001805…、verify_m1_acceptance e831530b…、candidate 736ed065… | acceptance_results: AC-01 pass；AC-02 pass（owner DEBT-001 waiver；真实事件 8/2/5/8/9/8；posted 8/8；寿命 1/7/21；单 scale 2.0 waived）；AC-03 pass（20/34+保存搬迁恢复；OS 输入=DEBT-002）；AC-04 pass（22 入口/两游戏/12 包门/50-50）；AC-05 pass（F-01..F-07 闭；R-01..R-03 清理；self-test 13）；AC-06 pass（本复核）；AC-07/08 pending merge | pending_closeout_gates: T-09 merge/canonical/nav、T-10 guard/清理、M1-ready 未签、DEBT-001/002 open、H-04 批回归 due | findings: 无阻断（R-01/R-02/R-03 已修） | evidence: gallery 12/22/47 PASS、manifest 87 PASS、M1 ready=True（报告 fe9e4dda… 与 final4 字节一致）、self-test 13、`git diff ce000ad..afe9998` 仅工具文件、工作树 clean | next: merge（T-09/T-10）
+
+2026-11-07 / stage: merge | plan_id: ag-examples/PLAN-025 | plan_revision: r2 | outcome: pass（prepared/landed/canonical_verified/archived；cleaned 见后续） | delivery_commit: ac5f516b577b5e505e038e90e035e4a1d99e752e | reviewed_commit: afe9998（rebase 前） | base_commit: 7595f84 → rebase onto 695bcd5 | range_diff: 5/5 `=`（d23e317=ad55cf0、12c93a2=01995c7、cfb3426=7d32122、ce000ad=9c39b1c、afe9998=ac5f516；patch 等价） | landed: `git merge --ff-only codex/plan-025-dev`；main tip=`ac5f516`，无 merge commit | canonical_verified: `age-m1-acceptance.md` `d0abc6c2…`、`age-m1-obligations.md` `4ffbb6f0…`、`mixed-ui-2d-3d-application.md` `870fcbc3…`、`docs/plans/debts.md` `95001805…`（main 实算，与 review spec_inputs 一致） | landing_smoke_on_main: `gallery validate --all` PASS 12/22/47；`verify_m2_release --controls` 87 PASS；`verify_m1_acceptance` ready=True（waived DEBT-001） | archived: `docs/plans/archived/025-…md`（本提交） | pending: cleanup（guard/树/分支/组/scope/registry）+ README 导航 + H-04 批回归 due 交接 | blockers: 无 | next: cleanup
 
 ## 10. 待澄清事项
 
