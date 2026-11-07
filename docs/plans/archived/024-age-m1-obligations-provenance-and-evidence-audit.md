@@ -7,7 +7,7 @@ author: [Codex]
 created_at: 2026-11-06
 updated_at: 2026-11-07
 plan_revision: 2
-current_step: 7
+current_step: 8
 total_steps: 8
 depends_on: [ag-examples/PLAN-019, ag-examples/PLAN-021]
 supersedes_spec_components: [docs/specs/auto-graphics/mixed-ui-2d-3d-application.md, docs/specs/auto-graphics/m2-unified-release.md]
@@ -105,7 +105,7 @@ AG021 delivery9afe257已归档清理；其AC03 pass与D02 pending并存、canoni
 | T-05 | work | T04 | 形成SD/当前canonical纠正候选、原始证据hash及AG025执行交接；不改归档历史 | AC-04 | [x] ✅ F5 返工：commit `de14fea`；G-M06 gap/H-07/§10.2 修正；t02 400/0 + 11 负控；`gallery validate` PASS |
 | T-06 | review | T-01..05实质完成 | 独立final；不修实现，finding交work，同员受影响复核 | AC-05 | [x] ✅2026-11-07 独立 final pass（同一 fresh-context 评审者；F1..F5 三轮全闭）：绑定 `de14fea`；`t02_check` 400/0 + 11/11 负控；gate 84/gallery validate 复用（diff docs-only 1 文件）；findings none；AC-01..05 pass |
 | T-07 | merge | T-06 pass | 冻结门/身份落主、canonical/导航/同号归档；不自动tag/远端发布 | AC-06 | [x] ✅2026-11-07 landed `de14fea`（`bdfaa8bf..de14fea` ff-only，无 merge commit）；canonical `age-m1-obligations` `78642497…`、`mixed-ui` `d379e51c…`、`m2-unified` `f5802afc…` 于 de14fea；归档 `archived/024-…`（status archived/completion_kind delivered）；README 024 行已更新；未 tag/发布 |
-| T-08 | merge | T-07 | 全输出对账/摘要/guard/清理/登记；实完才勾 | AC-07 | [ ] |
+| T-08 | merge | T-07 | 全输出对账/摘要/guard/清理/登记；实完才勾 | AC-07 | [x] ✅2026-11-07 cleaned：`wt-guard` clean → worktree `.wt/ag-024` 移除 + branch `codex/plan-024-dev` 删除（was de14fea，已并入）+ 空组删除；`plan-artifacts/plan-024` 整 scope 删除（摘要已折 §9，无本地留 scope）；registry 两处刷新（simple deleted-at-merge；complex deletion+closeout，holds=AG025-owned OPEN） |
 
 ## 9. 复审记录
 
@@ -139,6 +139,10 @@ AG021 delivery9afe257已归档清理；其AC03 pass与D02 pending并存、canoni
 2026-11-07 / stage: review | review_scope: final（F5 row-only re-review；第三/最后修复轮） | reviewer_identity/limitations: fresh独立子代理上下文（同一评审者，无实现记忆；docs-only，不重建二进制/不跑GPU/原生/包门；亲跑 t02 400/0+11/11负控；复用 gate 84/gallery validate，因 diff docs-only 无锁/收据/目录变化；核对 auto-ui public_hud/054 canonical 边界） | plan_id: ag-examples/PLAN-024 | plan_revision: r2 | outcome: pass（F5 closed；F1-F4 closed；findings none） | worktree_path: D:/autostack/.wt/ag-024/ag-examples | branch: codex/plan-024-dev | reviewed_commit: de14fea | base_commit: bdfaa8bf | dependency_revisions: 同 03563b5（auto-ui 9c13cca4/reviewed 95b254d2、auto-lang 30b396d72、SDK681 7b987ca8 pin 对象不可达、UI065 55c20a86/canonical 5aadd45b） | spec_inputs: SD-01 mixed-ui d54bb534, SD-02 age-m1-obligations, SD-03 m2-unified 601a457a @de14fea | acceptance_results: AC-01 pass（reused）、AC-02 pass（reused）、AC-03 pass（reused）、AC-04 pass（F5 closed）、AC-05 pass；diff docs-only 1 文件 3/3；G-M06 gap=OPEN/H-07、H-07 补剪裁/越界具名缺失 oracle、§10.2 原生 OS 补剪裁/越界；t02 400/0+11/11 红；gate84/gallery reused | pending_closeout_gates: merge=SD-01/02/03 落主、024 归档、README 024/025、清理并绑定 de14fea；AG025=UI066/H-01/H-07/H-09/H-10/H-12/H-13/H-14/H-15/H-03/H-04/H-16/17/18 及 M2-01/02/08 OPEN | findings: none（F5 closed；`check_clip_mapping` 的 OPEN 断言也命中状态列，bad-clip 仍由另两项断言判红，非阻断） | evidence: review/t02-f5-close*.json、REVIEW-024-f5-close.md（plan-artifacts/plan-024/ag-examples/review） | next: merge（T-07/T-08）
 
 2026-11-07 / stage: goal | plan_id: PLAN-024 | plan_revision: r2 | round: 6 | from: review | to: merge | status: reviewed | outcome: pass | worktree: D:/autostack/.wt/ag-024/ag-examples | commit: de14fea | next: merge
+
+2026-11-07 / stage: merge | plan_id: ag-examples/PLAN-024 | plan_revision: r2 | outcome: pass（delivered） | prepared: reviewed `de14fea`/r2 + SD-01/02/03 delta（age-m1-obligations new；mixed-ui/m2-unified modify） | landed: `bdfaa8bf..de14fea` ff-only（tip=de14fea，无 merge commit；base 与 main HEAD 相同，无 rebase 需求） | canonical_verified: `age-m1-obligations` `7864249737245cb3f141e2e10fa3e9ab369998db22d64ed60b2abec0d9b4d4c2`、`mixed-ui` `d379e51c7fee72a91babe5c6ada2f576e0555f5247df49cf2449646c40a21e95`、`m2-unified` `f5802afc41c9f60d146970dfe90c7093683f48c8adf0eb9bff5b1e9a9b895aec`，均于 de14fea blob 实算并随其落主 | archived: `docs/plans/archived/024-age-m1-obligations-provenance-and-evidence-audit.md`（status archived/completion_kind delivered；T-01..T-08 8/8）；README 024 行改为已交付；本归档 + 025 draft + `.next-id`(026) 作为同批计划簿记于 `6cb1b2b` 提交（025 仍 drafting，不属 024 交付） | cleaned: `wt-guard` clean → worktree `D:/autostack/.wt/ag-024` 移除 + branch `codex/plan-024-dev` 删除（was de14fea，已并入）+ 空组删除；`plan-artifacts/plan-024` 整 scope 删除（盘点/检查器/评审报告摘要已折 §9，无本地留 scope）；registry 两处刷新（simple `deleted-at-merge`；complex deletion+closeout，holds=AG025-owned OPEN） | batch_regression_due_check: `docs/plans/.last-batch-regression.json` 缺失=due → 移交 regress owner 主检出单实例（沿 019 先例；本仓无该 receipt） | deployment: 内容/文档仓无生产二进制/web bundle 消费面（沿 017/018/019/021 先例），无 stale artifact | holds: AG025-owned OPEN（UI066；H-01/H-07 原生；H-09①/H-15 UI065/去补槽；H-14 同版 baseline；H-12 gate 字段；H-13 canonical；H-03 final；H-04 regress；H-10 064 残余；H-16/17/18；M2-01/02/08）——canonical `age-m1-obligations.md` §8/§11 已登记，**未签 M1** | final_counts: T-01..T-08 8/8；AC-01..AC-07 关闭（AC-06 landing/canonical/archive；AC-07 cleanup） | 结论: 审计交付完成（原义务/来源/差额/AG025 矩阵 + 两处 canonical 纠正）；AGE M1-ready 未签；无 tag/发布/更名
+
+2026-11-07 / stage: goal | plan_id: PLAN-024 | plan_revision: r2 | round: 7 | from: merge | to: done | status: archived | outcome: pass | worktree: removed (D:/autostack/.wt/ag-024) | commit: de14fea | next: done
 
 ## 10. 待澄清事项
 
