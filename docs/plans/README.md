@@ -1,8 +1,18 @@
 # AGE内容仓计划管理（当前目录ag-examples）
 
+## AGE M1剩余收口（2026-11-07，r2复核后调度）
+
+AG021已交付9afe257、归档清理；新版AGE M1沿原M2-01..10全部义务，尚有必需原生/编辑/来源证据待闭。 最新核查：UI065已交付55c20a86并归档清理（8/8），AG024已交付 de14fea（独立 final pass；SD-01/02/03 落主）；M1剩余UI066、AG025两份（18任务，AG025 0/10 + 066 0/9 待其各自交付）；AG025的065/024前置已满足，仍等066。下方旧日期的“021实施中/022草案/054待交付”是历史快照，不作当前启动依据。
+
+- [AG024原义务/来源/证据对账](archived/024-age-m1-obligations-provenance-and-evidence-audit.md)：已交付 `de14fea`/独立 final pass；canonical `age-m1-obligations.md`（`78642497…`）、`mixed-ui-2d-3d-application.md`（`d379e51c…`）、`m2-unified-release.md`（`f5802afc…`）落主；AGE M1-ready **未签**，OPEN 项交 AG025。
+- [AG025同版原生证据与M1最终验收](025-age-m1-native-evidence-and-unified-acceptance.md)：drafting/r2，0/10。T01可准备，T02等AG024交付；T03等auto-ui [065](../../../auto-ui/docs/plans/archived/065-age-ui-text-slot-generation-closure.md)/[066](../../../auto-ui/docs/plans/066-age-native-input-collision-and-lifetime-closure.md)实际交付和独立final。只在原required全部关闭后判M1-ready，不允许pass同时pending。
+- auto-ui [067 ACE整链先证](../../../auto-ui/docs/plans/067-age-ace-migration-inventory-and-chain-feasibility.md)drafting/r2，0/9；独立研究，可与本线准备并行；不是AG025前置，也不代表已迁移旧SDK。
+
+AG020默认原M2后窗口映射为新AGE M1完整收口后；UI058/AG023正式先证/接线的原收口前置同义保留，不能仅据AG021 archived放行。本批只规划，未创建树/材料、运行测试或更名。号源现026，未来取号重核，不预留。详[路线与执行顺序](../../../auto-ui/docs/design/autographics/age-three-milestones-and-ace-m2.md#8-正式计划与执行顺序2026-11-06)。
+
 本仓独立编号从001开始；本地下一号见`.next-id`。跨仓身份写作`ag-examples/PLAN-NNN`。正式产品名为Auto Graphics Engine（AGE）；[020更名计划](020-age-examples-repository-rename.md)仅规划未来age-examples目录，默认019＋021及扩展M2必需门收口后维护窗口；历史号/交付身份不变，号源连续。
 
-本仓首份计划 [001：Gallery G11](archived/001-autographics-gallery-runtime-objects.md) 已 delivered（status archived；9 个逻辑项/16 子入口；硬前置 [auto-ui/002 已归档](../../../auto-ui/docs/plans/archived/002-autographics-trigger-events-and-round-restart.md) delivery `0ee5ad0`；SD-01 已发布 auto-lang docs/specs/auto-graphics/gallery-runtime-objects.md + ledger v133）。本仓第二份计划 [002：G09精灵与帧动画](archived/002-autographics-gallery-sprites-and-frame-animation.md) 已 delivered（10个逻辑项/18个必需子入口；G09 两入口绑定修复后的 PLAN-004 consumer，18/18 验收及 A→B 包门通过；全 Gallery/AG 仍 pending）。SD-01 已沉淀到 auto-lang 的 G09 消费规范与索引。下一本地新号为024；新计划的执行/复审摘要折入计划文件；临时材料仅在统一plan-artifacts scope，merge即清理（具名问题持有除外），历史attachments链接仅作来源。
+本仓首份计划 [001：Gallery G11](archived/001-autographics-gallery-runtime-objects.md) 已 delivered（status archived；9 个逻辑项/16 子入口；硬前置 [auto-ui/002 已归档](../../../auto-ui/docs/plans/archived/002-autographics-trigger-events-and-round-restart.md) delivery `0ee5ad0`；SD-01 已发布 auto-lang docs/specs/auto-graphics/gallery-runtime-objects.md + ledger v133）。本仓第二份计划 [002：G09精灵与帧动画](archived/002-autographics-gallery-sprites-and-frame-animation.md) 已 delivered（10个逻辑项/18个必需子入口；G09 两入口绑定修复后的 PLAN-004 consumer，18/18 验收及 A→B 包门通过；全 Gallery/AG 仍 pending）。SD-01 已沉淀到 auto-lang 的 G09 消费规范与索引。当时下一本地号为024，现已创建024/025；最新号源见.next-id；新计划的执行/复审摘要折入计划文件；临时材料仅在统一plan-artifacts scope，merge即清理（具名问题持有除外），历史attachments链接仅作来源。
 
 [003：G10a纹理模型与UV](archived/003-autographics-gallery-textured-models.md) 已 delivered（r1，内容4816807；一个必需入口g10/textures；原件/自制UV与实际遮挡/显隐、完整closure/许可/固定005按项锁/离线ZIP）。独立R2通过、九项实际Auto/GPU验收及离线A→B/修复门通过。SD-01已落auto-lang的gallery-textured-models.md及ledger142；本期清理以归档Plan最终收据为准。
 
