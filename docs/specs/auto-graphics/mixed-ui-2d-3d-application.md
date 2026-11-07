@@ -111,8 +111,8 @@ Status: delivered（ag-examples PLAN-021 delivered `9afe257`；canonical 已落�
   `d54bb5342e89018752d1e058f5f852fff9f699c39fafa50524aa73eeb71dc911`。
   归档 PLAN-021 的 merge 收据 canonical SHA 栏为空；该交付值由 PLAN-024 核出并
   记录，不改归档。PLAN-024 本次对账更新后的落主哈希由 merge 收据记录，本文件
-  不自指。旧 PLAN-024 §4 记录的归档 021 输入哈希
-  `a23aaef4…` 是主检出 CRLF 末行渲染（35082 B），Git blob/LF 归一为
+  不自指。PLAN-024 §4 记录的归档 021 主检出磁盘实读哈希
+  `a23aaef4…` 是 CRLF 末行渲染（35082 B；§4 已加注），Git blob/LF 归一为
   `1663f515…`（35081 B）；复算须先声明编码。
 - 本示例消费锁 `engine-locks/auto-ui-054.json`：engine/delivery `9c13cca4`、
   auto-lang `30b396d72`、SDK681、generator `6352ffb6…`、window `990b3ce0…`、

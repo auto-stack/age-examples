@@ -54,9 +54,9 @@ Status: candidate（ag-examples PLAN-024 T-05 审计交付；AG025 T-02 据此�
 | SDK pin | `7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467` / 681 文件 / 17 本地包 | 锁记录 + `sdk/frozen` 快照 `prepare_sdk --from-snapshot` | **commit 对象在 auto-lang 不可达**；只能证明受检快照的 681/17 内容，不能证明该 SHA 的 Git 对象内容 |
 | generator `node2d-lower` | `6352ffb6…` / 19,855,872 B | 各活锁与收据记录 | 本机不常驻二进制；门在消费者侧按 SHA 拒错 |
 | runner `autographics-authoring` | `3874a0a8…` / 91,035,648 B | 各活锁与收据记录 | 同上 |
-| resource_meta | `6bafaef6…` / 15,638,528 B | 034/035 锁记录 | 同上 |
+| resource_meta | `6bafaef6…` / 15,638,528 B | 归档 PLAN-021 §9 实跑记录（byte 值）；034/035 锁只记 `resource_meta_sha256` | 同上 |
 | showcase window `mixed_regions_window` | `990b3ce0…` / 75,081,728 B | 054 锁 + showcase 收据 identity | per-build variance 先例；以锁为准 |
-| workspace locks | pilot `d396672d` / driver `3e1d8d3a` / prototype `bc7287b5` | 054/040 锁记录 | 可证（锁内记录） |
+| workspace locks | pilot `d396672d` / driver `3e1d8d3a`（054/040 锁）/ prototype `bc7287b5`（017/034 锁） | 054/040 与 017/034 锁记录 | 可证（锁内记录） |
 | canonical（054） | `node-mixed-regions-lifecycle.md` `1278171c…` @9c13cca4 | 9c13cca4 blob 实算 | 当前候选内可证；master 已因 UI065 前进为 `5aadd45b…`（见 H-13） |
 | canonical（019 交付） | `m2-unified-release.md` `601a457a…` @`3daf2eb` | `bdfaa8bf:…` blob 实算 | 交付时值；本次对账更新后的落主 SHA 由 merge 收据记录 |
 | canonical（021 交付） | `mixed-ui-2d-3d-application.md` `d54bb534…` @`9afe257` | `bdfaa8bf:…` blob 实算 | 021 merge 收据 SHA 栏为空，本表核出交付值；同上 |
@@ -93,8 +93,8 @@ Status: candidate（ag-examples PLAN-024 T-05 审计交付；AG025 T-02 据此�
 - 048 ui-ab 再生控制：master 上自 049 起 drift（committed `3c85ca6e` vs regen `526e40e6`），
   048 driver 消费者 3/3 绿；具名 hold（H-11）。
 - 输入哈希的 EOL 敏感：归档 021 在主检出磁盘为 CRLF 末行（`A23AAEF4…`，35082 B），
-  Git blob/LF 为 `1663F515…`（35081 B）；**同一内容两种 SHA**。本表后续一律以
-  Git blob/归一化内容为准，复算须先声明编码。
+  Git blob/LF 为 `1663F515…`（35081 B）；**同一内容两种 SHA**。PLAN-024 §4 已就此加注；
+  本表后续一律以 Git blob/归一化内容为准，复算须先声明编码。
 
 ## 3. M2-01..10 对账
 
@@ -127,10 +127,10 @@ Status: candidate（ag-examples PLAN-024 T-05 审计交付；AG025 T-02 据此�
 | G-M03 | root 按钮 → Auto 状态 → UI 文字 + 2D quad 位移 + 3D cylinder 投影位移 | `ui_button_drives_text_and_both_root_regions=ok` | 随 runner 重跑 | AG025 T06 | CUR |
 | G-M04 | 两区域点击各自回传 UI 计数且不动 root；按钮消费不穿透；Tab/Enter 适配器映射；应用级焦点遍历/原生捕获 pending | `region_inputs_feed_ui_without_reaching_the_button=ok`；`resize_keeps_real_layout_and_routing=ok` | **应用级真实 Tab/Enter/焦点捕获未证**（H-07） | UI066 + AG025 T04 | CUR + OPEN |
 | G-M05 | 两个同定义 Dial 实例 2:1 隔离；显式 step N = N 次 owner 推进 | `same_def_component_instances_are_isolated=ok`；`explicit_steps_advance_once_and_redraw_never_ticks=ok`；真窗 count/clicks | 去补槽后重验 2:1 | AG025 T03/T06 | CUR |
-| G-M06 | 真窗 resize 480×560→640×640 后重读真实布局继续路由；DPI scale=2.0 posted=逻辑×scale | `resize_keeps_real_layout_and_routing=ok`；`scale_factor=2.0`；`resize_clicked=true` | **DPI 真切换**未证（两 scale 环境/授权） | UI066 + AG025 T04 | CUR + OPEN |
-| G-M07 | `if .show` 卸载 a 的整棵呈现/区域；live 4→3，b/root 继续；重挂新代次、状态保留、旧代次事件拒绝；Stop/新 Run stale=1 | `conditional_unmount_releases_one_region_and_keeps_the_other=ok`；`hidden_active=3`；`remount_epoch=6`；`stale_rejected=1` | 随 runner 重跑 | AG025 T06 | CUR |
+| G-M06 | 真窗 resize 480×560→640×640 后重读真实布局继续路由；实际 viewport/scissor 与点击坐标一致（**剪裁**）；DPI scale=2.0 posted=逻辑×scale | `resize_keeps_real_layout_and_routing=ok`；`scale_factor=2.0`；`resize_clicked=true` | **DPI 真切换**未证（两 scale 环境/授权）；剪裁由 resize/契约 case 覆盖，真 DPI 切换归 H-07 | UI066 + AG025 T04（H-07） | CUR + OPEN |
+| G-M07 | `if .show` 卸载 a 的整棵呈现/区域；live 4→3，b/root 继续；重挂新代次、状态保留、旧代次事件拒绝；Stop/新 Run stale=1；**Run/Stop 错误恢复与资源 owner 结算** | `conditional_unmount_releases_one_region_and_keeps_the_other=ok`；`hidden_active=3`；`remount_epoch=6`；`stale_rejected=1` | 随 runner 重跑；错误恢复/资源 owner 由 G-M08 坏件恢复与 054 canonical/contract case 覆盖，稳定 owner 结算归 AG025 T06 | AG025 T06 | CUR |
 | G-M08 | 冷包 A→B 无生产者根冷建 generator/window、冷再生字节一致、`--check`、真窗探针、改源 world 变、坏件拒绝→精确修复 | `package.py --controls` PASS（AG021 T-06：B 冷建 gen 133.5s/driver 116.6s） | 随二进制重跑 | AG025 T06 | CUR |
-| G-M09 | 旧九项同版矩阵与 `verify_m2_release` 扩展 | gate 84；T-06 矩阵；gate 分母 22/47 | 需补收据 runner 绑定（H-12） | AG025 T02/T07 | CUR + OPEN |
+| G-M09 | 旧 M2-01..09 同版兼容矩阵＋**M2-10 实际证据/独立 final**；`verify_m2_release` 扩展 | gate 84；T-06 矩阵；M2-10 行 §3；AG021 独立 final `e1495cb` | 需补收据 runner 绑定（H-12）；新候选独立 final 归 H-03/AG025 T08 | AG025 T02/T07/T08 | CUR + OPEN |
 
 ## 5. G2-01..09 / G3-01..08
 
@@ -149,7 +149,7 @@ oracle 出处：`games/platformer-2d/checks/platformer_runtime.rs`（8 tests）�
 | G2-06 | 集齐抵目标胜/未齐不胜/终局 fresh Enter 新 Run | `vm_win_route_budget_and_enter`、`host_frames…` | 同上 | CUR |
 | G2-07 | 相机跟随夹界 | `host_frames_hud_foe_camera_pixels_and_fresh_run` | 同上 | CUR |
 | G2-08 | 帧与朝向对应真实状态（透明空图/错帧/反朝向负控） | `sprite_visual`、mutation `wrongframe` | 同上 | CUR |
-| G2-09 | 每事件恰一次声音与 n/3 终局 HUD（重声/漏声/错计数负控） | `host_pcm_route_bit_exact`、`bank_oracle`、mutations `resound/wronghud` | 同上 | CUR |
+| G2-09 | 每事件恰一次声音与 n/3 终局 HUD（重声/漏声/错计数负控） | `host_pcm_route_bit_exact`、`bank_oracle`、2d mutations `resound`（另 `misscoin/wrongframe`） | 同上 | CUR |
 | G3-01 | 相机相对四向移动/对角归一/失焦清输入 | `wiring_boots_walks_collects_once_fails_and_restarts` | 3d controls 11/11（9c13cca4） | CUR |
 | G3-02 | 单跳/地墙顶支撑/两间隙单跳跨越（空中无二段） | `single_jump_only_trajectory`、`sim_jump_arc` | 同上 | CUR |
 | G3-03 | 三币一次收集、真销毁（非只隐藏） | `win_route_three_coins_goal_fresh_enter_and_pcm`、`first_collect_ticks` | 同上 | CUR |
@@ -157,7 +157,7 @@ oracle 出处：`games/platformer-2d/checks/platformer_runtime.rs`（8 tests）�
 | G3-05 | 集齐抵终点获胜、终局 fresh Enter 新局 | `win_route_…`、`restart_via_enter` | 同上 | CUR |
 | G3-06 | idle/walk/jump 与朝向 | `frame_audio_full`、`scene_identity_rows_and_level_contract` | 同上 | CUR |
 | G3-07 | jump/land/coin 一次声音、每请求 PCM 位精确 | `win_route_…pcm`、`frame_audio_full`、`bank_oracle` | 同上 | CUR |
-| G3-08 | n/3 与胜败 HUD、预算不抬 | `win_route_…`、`churn_20_rounds_owner_release`、mutation `extrawrite` | 同上 | CUR |
+| G3-08 | n/3 与胜败 HUD、预算不抬 | `win_route_…`、`churn_20_rounds_owner_release`、mutations `extrawrite/wronghud` | 同上 | CUR |
 
 ## 6. Gallery 12 逻辑项 / 22 子入口 / 47 变体
 
@@ -206,9 +206,16 @@ oracle 出处：`games/platformer-2d/checks/platformer_runtime.rs`（8 tests）�
 | g10 | g10/textures、g10/animation（2） | `python tools/verify_g10_node3d_packages.py --engine <C-runner> --generator <C-gen> --resource-meta <C-rm> --engine-root <C-root> --out <scope>` | PASS | 034 pin 历史；exact-binary 不 claim |
 | g11-3d | g11/2d（冻结 receipt）、g11/3d（2） | `python tools/verify_g11_node3d_packages.py --engine <C-runner> --generator <C-gen> --engine-root <C-root> --out <scope>` | PASS | 002-era inspect 不重跑；2D 由 101 源 hash/receipt 绑定（H-08） |
 | g12 | g12/audio、g12/hud（2） | `python tools/verify_g12b.py --engine-root <C-root> --generator <C-gen> --runner <C-runner> --suites package_ab --out <scope>` | PASS（zip `767f5819…`） | — |
-| platformer-2d | G2 九项 | `python games/platformer-2d/tools/package_game2d.py --controls --out <scope> --engine-root <C-root> --lang-root <C-lang>`（可加 `--generator/--engine` 预建二进制仅 A 侧提速） | PASS | per-build runner variance；B 侧仍冷建两二进制 |
+| platformer-2d | G2 九项 | `python games/platformer-2d/tools/package_game2d.py --controls --out <scope> --engine-root <C-root> --lang-root <C-lang>` | PASS | per-build runner variance；B 侧仍冷建两二进制；不传 `--generator/--engine`（argparse 无此二项，见下注） |
 | platformer-3d | G3 八项 | `python games/platformer-3d/tools/package_game3d.py --controls --out <scope> --engine-root <C-root> --lang-root <C-lang>` | PASS | 035 原件 9 件逐件锁 |
 | showcase | M2-10 | `python showcases/ui-2d-3d/tools/package.py --controls --out <scope> --engine-root <C-root> --lang-root <C-lang>` | PASS（zip `72b7888c…`） | B 冷建 gen 133.5s/driver 116.6s |
+
+工具入口漂移（记录，不在本 docs-only 合同修）：
+`games/platformer-2d/tools/package_game2d.py` 与 `package_game3d.py` 的模块
+docstring 仍广告 `--generator/--engine`，实际 argparse 只有
+`--controls/--out/--engine-root/--lang-root`；docstring 与 argparse 的漂移由工具
+owner 在后续工具变更中修正（或实现该可选入口）。本表与 §10 一律按 argparse，
+不把 docstring 当可执行入口。
 
 ## 8. Holds 登记（T-04）
 
@@ -271,7 +278,7 @@ oracle 出处：`games/platformer-2d/checks/platformer_runtime.rs`（8 tests）�
 | 22 入口 oracle | `python tools/verify_examples.py --engine <C-runner> [--only gNN]` + 各专项 verify 工具（g04/g05/g09/g10/g11/g12/gyb） | 逐入口 oracle 名集/源绑定；篡改/坏件/旧 Run 拒绝 | AG021 T-06 重签 21 收据 |
 | 12 包门 | §7 逐条命令 | A→B 冷建/搬迁/坏件修复/错锁拒绝；漏文件/坏件红 | AG021 T-06 PASS |
 | 两游戏 | `package_game2d/3d --controls`（§7） | 8/11 oracle + 6 mutation + 包闭环 | PASS |
-| showcase | `showcases/ui-2d-3d/tools/{verify,package}.py --controls`（§7） | 8 契约 + posted 真窗 + B 冷建/改源/坏件 + 去补槽后 2:1 | PASS（旧候选） |
+| showcase | verify 见 mixed-ui §3（`python showcases/ui-2d-3d/tools/verify.py --controls --engine-root <C-root> --generator <C-gen> --engine <C-window> --out <scope>`）；package 见 §7 | 8 契约 + posted 真窗 + B 冷建/改源/坏件 + 去补槽后 2:1 | PASS（旧候选） |
 | 原生 OS | AG025 T04/T05 手工/授权配方（H-01/H-07） | 真实 Tab/Enter/焦点/捕获/两 scale/resize 各自预期；posted 不抵扣 | **未建立/未跑** |
 | 编辑 20/34 | AG025 T05 逐原源项目/对象/阶段 + SaveAs/搬迁/坏件 | stage 表 + 真实项目操作 + 保存重开 | **未跑（OS 层）** |
 | 同版基线 | AG025 T06 重建（H-14） | 冷启动/运行/资源/原样本预算与可比边界；50 进程等价法 | **未跑** |
