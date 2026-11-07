@@ -127,7 +127,7 @@ Status: candidate（ag-examples PLAN-024 T-05 审计交付；AG025 T-02 据此�
 | G-M03 | root 按钮 → Auto 状态 → UI 文字 + 2D quad 位移 + 3D cylinder 投影位移 | `ui_button_drives_text_and_both_root_regions=ok` | 随 runner 重跑 | AG025 T06 | CUR |
 | G-M04 | 两区域点击各自回传 UI 计数且不动 root；按钮消费不穿透；Tab/Enter 适配器映射；应用级焦点遍历/原生捕获 pending | `region_inputs_feed_ui_without_reaching_the_button=ok`；`resize_keeps_real_layout_and_routing=ok` | **应用级真实 Tab/Enter/焦点捕获未证**（H-07） | UI066 + AG025 T04 | CUR + OPEN |
 | G-M05 | 两个同定义 Dial 实例 2:1 隔离；显式 step N = N 次 owner 推进 | `same_def_component_instances_are_isolated=ok`；`explicit_steps_advance_once_and_redraw_never_ticks=ok`；真窗 count/clicks | 去补槽后重验 2:1 | AG025 T03/T06 | CUR |
-| G-M06 | 真窗 resize 480×560→640×640 后重读真实布局继续路由；实际 viewport/scissor 与点击坐标一致（**剪裁**）；DPI scale=2.0 posted=逻辑×scale | `resize_keeps_real_layout_and_routing=ok`；`scale_factor=2.0`；`resize_clicked=true` | **DPI 真切换**未证（两 scale 环境/授权）；剪裁由 resize/契约 case 覆盖，真 DPI 切换归 H-07 | UI066 + AG025 T04（H-07） | CUR + OPEN |
+| G-M06 | 真窗 resize 480×560→640×640 后重读真实布局继续路由；实际 viewport/scissor 与点击坐标一致（**剪裁**）；DPI scale=2.0 posted=逻辑×scale | `resize_keeps_real_layout_and_routing=ok`；`scale_factor=2.0`；`resize_clicked=true` | **DPI 真切换**未证（两 scale 环境/授权）；**应用级剪裁/越界无独立断言**（resize 契约 case 只验 logical 640×640/4 active/routing；054 canonical 9c13cca4 无 clip 文本；auto-ui `public_hud.rs:1415` 仅 HUD 锚点级，不可替代）→ 标 **OPEN**，归 H-07 | UI066 + AG025 T04（H-07） | CUR + OPEN |
 | G-M07 | `if .show` 卸载 a 的整棵呈现/区域；live 4→3，b/root 继续；重挂新代次、状态保留、旧代次事件拒绝；Stop/新 Run stale=1；**Run/Stop 错误恢复与资源 owner 结算** | `conditional_unmount_releases_one_region_and_keeps_the_other=ok`；`hidden_active=3`；`remount_epoch=6`；`stale_rejected=1` | 随 runner 重跑；错误恢复/资源 owner 由 G-M08 坏件恢复与 054 canonical/contract case 覆盖，稳定 owner 结算归 AG025 T06 | AG025 T06 | CUR |
 | G-M08 | 冷包 A→B 无生产者根冷建 generator/window、冷再生字节一致、`--check`、真窗探针、改源 world 变、坏件拒绝→精确修复 | `package.py --controls` PASS（AG021 T-06：B 冷建 gen 133.5s/driver 116.6s） | 随二进制重跑 | AG025 T06 | CUR |
 | G-M09 | 旧 M2-01..09 同版兼容矩阵＋**M2-10 实际证据/独立 final**；`verify_m2_release` 扩展 | gate 84；T-06 矩阵；M2-10 行 §3；AG021 独立 final `e1495cb` | 需补收据 runner 绑定（H-12）；新候选独立 final 归 H-03/AG025 T08 | AG025 T02/T07/T08 | CUR + OPEN |
@@ -230,7 +230,7 @@ owner 在后续工具变更中修正（或实现该可选入口）。本表与 �
 | H-04 | D-05 批量回归门 | regress（`.last-batch-regression.json`） | 过程质量门，不属 M2-01..10 功能分母 | 无收据（文件缺失 = due） | 主检出单实例批回归 due-check/收据 | 交 regress owner；不自动跑语言 `cargo t all` | 否（过程，须具名随档） |
 | H-05 | 旧 runner `498ce814`、021 launcher `fefbd349`、002/861/plan875 exact runner 不在本机 | AG009/021 历史 + AG025 T06 | 只影响 legacy Run 主张；当前入口有等价面 | g04/g05/g09/g11 包门的 fingerprint/替代 battery | 当前等价入口在同一内容上全绿；legacy 只做身份/指纹，不 claim Run | 无（不得重建冒充 exact pin） | 否（须逐项等价论证） |
 | H-06 | g05 冻结 021 锁 + 7 provenance 锁 | ag-examples（设计保持） | 负控腿/历史身份必需 | `verify_m2_release` 的 frozen/provenance 分支；g05 包门 live battery | 锁字节不变 + 负控拒绝 + 2d live battery 绿 | 无 | 否 |
-| H-07 | 021 D-02 应用级 Tab/Enter、原生焦点捕获、DPI 真切换 | UI066（引擎路由/scale）+ AG025 T04 | 原 M2-02/M2-10/G-M04/G-M06 必需 | 无真实 OS 入口；posted 探针仅负对照 | 真实 Tab/Enter 一次一事件、blur/捕获无残留、两真实 scale 下命中/剪裁一致 | AG025 T04 建立手工/授权门 | 是 |
+| H-07 | 021 D-02 应用级 Tab/Enter、原生焦点捕获、DPI 真切换、剪裁/越界不穿透 | UI066（引擎路由/scale）+ AG025 T04 | 原 M2-02/M2-10/G-M04/G-M06 必需 | 无真实 OS 入口；posted 探针仅负对照 | 真实 Tab/Enter 一次一事件、blur/捕获无残留、两真实 scale 下命中一致、混合区域 viewport/scissor 与越界点击独立断言 | AG025 T04 建立手工/授权门；clip 具名缺失 oracle | 是 |
 | H-08 | 021 D-03 legacy inspect 子阶段（g11/2d 002-era、g03/3d 与 g08/3d exact-binary、g08/2d directed 019、g04/g05 fingerprint/021 launcher） | AG025 T06 | 历史限制；当前 22 入口有 live receipt/包门 | 各包门 + frozen receipt 101 源 hash + `gallery validate`；motion 门可 `--engine-019` | 逐项写“原测试→当前等价入口→区分 oracle”；无法等价则阻对应门 | g08/2d directed：可建 auto-ui `c93adb77` runner 后补跑；其余保持具名 | 否（须逐项论证） |
 | H-09 | 021 D-06 具名观察：①少文字槽生成缺陷 ②同进程 GPU teardown AV ③窗口二进制 per-build variance | auto-ui（①UI065 已交付 `55c20a86`；②UI066） | ①修复已交付、内容消费待 AG025 T03 ②引擎寿命门 ③记录先例 | ①UI065 门 ②UI066 T05 ③锁 | ①去补槽后编译/运行/2:1 绿 ②同进程 8 host/20 Run 无 AV 或具名阻塞 ③锁记录实际 SHA | ①AG025 T03 ②UI066 ③无 | 是（①②；③否） |
 | H-10 | 064 残余：父隐藏 solid、内部 trap 恢复、Session 跨文档、127/128 注册、多 GPU host AV | UI066 | 引擎支持域必需；当前 064 已修隐形 solid 单例 | UI066 T03/T04/T05 新命名门 | 各边界独立轨迹/拒绝/恢复；修复前反例可区分 | UI066 交付后 AG025 T03 消费 | 是（若影响合法域） |
@@ -279,7 +279,7 @@ owner 在后续工具变更中修正（或实现该可选入口）。本表与 �
 | 12 包门 | §7 逐条命令 | A→B 冷建/搬迁/坏件修复/错锁拒绝；漏文件/坏件红 | AG021 T-06 PASS |
 | 两游戏 | `package_game2d/3d --controls`（§7） | 8/11 oracle + 6 mutation + 包闭环 | PASS |
 | showcase | verify 见 mixed-ui §3（`python showcases/ui-2d-3d/tools/verify.py --controls --engine-root <C-root> --generator <C-gen> --engine <C-window> --out <scope>`）；package 见 §7 | 8 契约 + posted 真窗 + B 冷建/改源/坏件 + 去补槽后 2:1 | PASS（旧候选） |
-| 原生 OS | AG025 T04/T05 手工/授权配方（H-01/H-07） | 真实 Tab/Enter/焦点/捕获/两 scale/resize 各自预期；posted 不抵扣 | **未建立/未跑** |
+| 原生 OS | AG025 T04/T05 手工/授权配方（H-01/H-07） | 真实 Tab/Enter/焦点/捕获/两 scale/resize/剪裁与越界点击各自预期；posted 不抵扣 | **未建立/未跑** |
 | 编辑 20/34 | AG025 T05 逐原源项目/对象/阶段 + SaveAs/搬迁/坏件 | stage 表 + 真实项目操作 + 保存重开 | **未跑（OS 层）** |
 | 同版基线 | AG025 T06 重建（H-14） | 冷启动/运行/资源/原样本预算与可比边界；50 进程等价法 | **未跑** |
 
