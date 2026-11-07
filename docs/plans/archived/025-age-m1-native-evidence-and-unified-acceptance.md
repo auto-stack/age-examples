@@ -7,7 +7,7 @@ author: [Codex]
 created_at: 2026-11-06
 updated_at: 2026-11-07
 plan_revision: 2
-current_step: 9
+current_step: 10
 total_steps: 10
 depends_on: [ag-examples/PLAN-024, auto-ui/PLAN-065, auto-ui/PLAN-066]
 supersedes_spec_components: [docs/specs/auto-graphics/mixed-ui-2d-3d-application.md, docs/specs/auto-graphics/age-m1-obligations.md]
@@ -116,7 +116,7 @@ T01可先读取原分母和原生操作意图；T02等待AG024交付，冻结完
 | T-07 | work | T06全必需闭合 | 冻结完整M1矩阵/来源/SD/验收器，无pending required；准备独立final | AC-05 | [x] ✅2026-11-07 commit `12c93a2`+：`t07/m1-acceptance-matrix.md`、SD-01（mixed-ui 重钉/去补槽/H-12 闭）、SD-02（obligations §13）、SD-03（新 `age-m1-acceptance.md`）、`tools/verify_m1_acceptance.py`（结构/manifest/showcase/基线/真实 OS 事件；单 scale 仅在有 `age-m1-waiver` 债务裁定时放行，否则红；self-test 8 变异全拒）；`docs/plans/debts.md` 登记 DEBT-001/002（owner 2026-11-07 裁定）；实跑 `ready=True`（waived DEBT-001） |
 | T-08 | review | T-01..07实质完成 | 独立final；不修实现，finding交work，同员受影响复核 | AC-06 | [x] ✅2026-11-07 独立子代理 final：首轮 needs_fix（F-01..F-07）→ 修复 `ce000ad` → 定向复核 pass；清理 R-01..R-03 后 `afe9998` 确认 pass；绑定 r2/afe9998；无阻断 finding |
 | T-09 | merge | T-08 pass | 冻结门/身份落主、canonical/导航/同号归档；不自动tag/远端发布 | AC-07 | [x] ✅2026-11-07 rebase master `695bcd5`（5/5 range-diff `=`，afe9998→ac5f516）→ `git merge --ff-only codex/plan-025-dev`，main tip=`ac5f516`（无 merge commit）；canonical 三 Spec + debts 实算 sha 与 review 输入一致；landing smoke：gallery PASS、manifest 87、M1 ready=True |
-| T-10 | merge | T-09 | 全输出对账/摘要/guard/清理/登记；实完才勾 | AC-08 | [ ] |
+| T-10 | merge | T-09 | 全输出对账/摘要/guard/清理/登记；实完才勾 | AC-08 | [x] ✅2026-11-07 cleaned：guard clean → worktree `.wt/ag-025` 移除 + branch `codex/plan-025-dev` 删除（was ac5f516，已并入）+ 空组删除；`plan-artifacts/plan-025/` 整 scope 删除（摘要折 §9/§12）；registry 刷新 deleted-at-merge；batch due=缺 receipt → 交 regress owner；无生产二进制部署面 |
 
 ## 9. 复审记录
 
@@ -158,6 +158,8 @@ T01可先读取原分母和原生操作意图；T02等待AG024交付，冻结完
 
 2026-11-07 / stage: merge | plan_id: ag-examples/PLAN-025 | plan_revision: r2 | outcome: pass（prepared/landed/canonical_verified/archived；cleaned 见后续） | delivery_commit: ac5f516b577b5e505e038e90e035e4a1d99e752e | reviewed_commit: afe9998（rebase 前） | base_commit: 7595f84 → rebase onto 695bcd5 | range_diff: 5/5 `=`（d23e317=ad55cf0、12c93a2=01995c7、cfb3426=7d32122、ce000ad=9c39b1c、afe9998=ac5f516；patch 等价） | landed: `git merge --ff-only codex/plan-025-dev`；main tip=`ac5f516`，无 merge commit | canonical_verified: `age-m1-acceptance.md` `d0abc6c2…`、`age-m1-obligations.md` `4ffbb6f0…`、`mixed-ui-2d-3d-application.md` `870fcbc3…`、`docs/plans/debts.md` `95001805…`（main 实算，与 review spec_inputs 一致） | landing_smoke_on_main: `gallery validate --all` PASS 12/22/47；`verify_m2_release --controls` 87 PASS；`verify_m1_acceptance` ready=True（waived DEBT-001） | archived: `docs/plans/archived/025-…md`（本提交） | pending: cleanup（guard/树/分支/组/scope/registry）+ README 导航 + H-04 批回归 due 交接 | blockers: 无 | next: cleanup
 
+2026-11-07 / stage: merge（cleanup） | plan_id: ag-examples/PLAN-025 | plan_revision: r2 | outcome: pass（cleaned，T-10 完，10/10） | delivery_commit: ac5f516 | guard: `bash D:/autostack/wt-guard.sh D:/autostack/.wt/ag-025/ag-examples` = clean（exit0） | worktree_removed: `git worktree remove D:/autostack/.wt/ag-025/ag-examples` exit0，`git branch -d codex/plan-025-dev`（was ac5f516，已并入）exit0，空组 `.wt/ag-025` removed；verify：`git worktree list` 仅主检出、branch 列表空、路径不存在 | scratch_deleted: `D:/autostack/plan-artifacts/plan-025/`（resolved 绝对路径已核；含 src 引擎 worktree、build target、runs/native/baseline）在摘要折入本文件后整删；无具名本地 hold（DEBT-001/002 已在仓库 `docs/plans/debts.md` 持久登记） | registry: `plan-025` 行刷新为 deleted-at-merge（delivery ac5f516、archive 8a72f5c） | batch_regression_due_check: `docs/plans/.last-batch-regression.json` 缺失 = **due** → 交 regress owner 主检出单实例（本仓无该 receipt，沿 AG024 先例） | deployment: 内容/文档仓，无生产二进制/web bundle 消费面（沿 017/018/019/021 先例），无 stale artifact | holds: DEBT-001（第二真实 DPI scale/应用级 clip）与 DEBT-002（真实 OS 20/34 编辑输入）保持 OPEN，owner=用户/环境；M1-ready 未签 | final_counts: T-01..T-10 10/10；AC-01..AC-08 关闭（AC-02 按 D05 修订范围 + DEBT-001 waiver；AC-07 landing/canonical/archive；AC-08 cleanup） | 结论: PLAN-025 交付完成（候选同版验收 + 具名债务），AGE M1-ready 仍未签；无 tag/发布/更名
+
 ## 10. 待澄清事项
 
 D01：原生设备/手工或授权自动化缺条件时该门等待，不自动批准豁免。D02：AG024 unknown若影响当前必需来源须解决或正式修订合同，不能用归档代结论。D03：遇内容外公共缺陷先交UI责任合同；本Plan不跨仓无限修。
@@ -193,3 +195,28 @@ DPI**。用户指示：第二真实 scale（H-07）与真实 OS 编辑 20/34（H
 |---|---|---|
 | 2026-11-07 | 重钉候选 5a53b789（065/066）、去补槽、23 收据重签、12 包门/基线/manifest 87 | T-03/T-06 实测 |
 | 2026-11-07 | 人工 `--manual` 真 OS 事件取得；第二 scale 受远程虚拟桌面限制，owner 裁定转 DEBT-001/002，交付其余全部门；M1-ready 不签 | 用户 2026-11-07 指示 + `docs/plans/debts.md` |
+
+## 12. 交付证据索引（merge 折叠，scope 已删除）
+
+- 候选：auto-ui `5a53b789`（PLAN-065 `55c20a86` + PLAN-066 `5a53b789`）、auto-lang
+  `30b396d72`、SDK `7b987ca8`/681；本计划 scope 重建 generator `d41f41d9…`、
+  runner `71a95437…`、window `93f82722…`、resource_meta `615ff446…`。
+- 锁/收据：13 live 锁 + REGISTRY + 5 工具常量重钉；23 张 live 收据重签；
+  frozen/provenance 原样；`gallery validate` 12/22/47 PASS；manifest **87 checks**。
+- 22 入口 oracle：40/11/24/38/22/59/25/17/12 全绿（node2d/3d basics、motion、
+  queries、sprites、g11 2d/3d、g10、g12）；两游戏 8+11 oracle + 6 mutation。
+- 12 包门：全部 exit0；g12 zip `ac093760…`；game2d/3d B 冷建 144.7s/149.4s；
+  showcase B gen 147.4s/driver 137.6s。
+- 50 进程基线：PASS 50/50，compile≈25ms、cold≈44ms、p95 17.2–18.1ms、
+  scale=2.0、working-set 无增长；首轮材料未物化（1 panic）+ 复跑 2 panic，
+  最终 0 实际 replay。
+- 候选树寿命：`host_lifetime_flow` 1/1、`mixed_regions_lifecycle_flow` 7/7、
+  `character3d_api` 21/21。
+- showcase：8/8 契约、真窗 posted 12 击/count=202/scale=2.0、去补槽 Pair 2 槽。
+- 原生：人工 `--manual` 报告 `tabs=8/enters=2/clicks=5/focus_lost=8/
+  cursor_left=9/resizes=8/scales=[2.0]`、auto_pass=false；provenance sidecar
+  绑 window/engine/report sha `05bb39fd…`。
+- M1 验收器：`ready=True`（waived DEBT-001），self-test 13 变异全拒。
+- canonical（main 实算）：`age-m1-acceptance.md` `d0abc6c2…`、
+  `age-m1-obligations.md` `4ffbb6f0…`、`mixed-ui-2d-3d-application.md`
+  `870fcbc3…`、`docs/plans/debts.md` `95001805…`。
