@@ -10,7 +10,8 @@ native-gate report into one versioned result:
 `ready` is true only when every structural check passes AND a human native report
 bound to the candidate window/engine (provenance sidecar) is supplied. posted/
 offscreen evidence never substitutes for native. A single real DPI scale OR a
-missing human semantic observation blocks by default; it is waived ONLY by a
+missing human observation note (length sanity only; per-item semantics are
+recorded under DEBT-001) blocks by default; it is waived ONLY by a
 `docs/plans/debts.md` marker with `owner=user ruling=<recorded>` naming the
 matching debt. If no native report is supplied at all, ready stays false.
 
@@ -89,8 +90,11 @@ def deslot_problems(root: Path) -> list[str]:
 def parse_waivers(path: Path | None) -> dict:
     """Owner-recorded waivers from docs/plans/debts.md marker lines:
     <!-- age-m1-waiver: DEBT-001,DEBT-002 owner=user ruling=2026-11-07 -->
-    Only owner=user + ruling=2026-11-07 is a valid acceptance waiver."""
-    info = {"ids": set(), "owner": "", "ruling": "", "present": False}
+    Each marker is validated independently; only markers with owner=user AND
+    ruling=2026-11-07 contribute their ids. A forged marker never waives an
+    id, and its presence is reported (invalid=True)."""
+    info = {"ids": set(), "owner": "", "ruling": "", "present": False,
+            "invalid": False, "markers": []}
     if path is None or not path.is_file():
         return info
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -99,11 +103,15 @@ def parse_waivers(path: Path | None) -> dict:
         info["present"] = True
         payload = line.split("age-m1-waiver:", 1)[1].replace("-->", "").strip()
         head = payload.split("owner=", 1)[0]
-        info["ids"].update(x.strip() for x in head.replace(",", " ").split() if x.strip())
-        if "owner=" in payload:
-            info["owner"] = payload.split("owner=", 1)[1].split()[0]
-        if "ruling=" in payload:
-            info["ruling"] = payload.split("ruling=", 1)[1].split()[0]
+        ids = {x.strip() for x in head.replace(",", " ").split() if x.strip()}
+        owner = payload.split("owner=", 1)[1].split()[0] if "owner=" in payload else ""
+        ruling = payload.split("ruling=", 1)[1].split()[0] if "ruling=" in payload else ""
+        info["markers"].append({"ids": ids, "owner": owner, "ruling": ruling})
+        info["owner"], info["ruling"] = owner, ruling
+        if owner == "user" and ruling == "2026-11-07":
+            info["ids"].update(ids)
+        else:
+            info["invalid"] = True
     return info
 
 
@@ -270,8 +278,19 @@ def self_test() -> int:
             "<!-- age-m1-waiver: DEBT-001 owner=work ruling=2026-11-07 -->\n",
             encoding="utf-8")
         info = parse_waivers(wpath)
-        if info["owner"] == "user":
-            print("self-test FAIL: forged waiver owner parsed as user")
+        if info["owner"] == "user" or "DEBT-001" in info["ids"]:
+            print("self-test FAIL: forged waiver owner accepted")
+            return 1
+        mutations += 1
+        mixed = nd / "debts-mixed.md"
+        mixed.write_text(
+            "<!-- age-m1-waiver: DEBT-002 owner=user ruling=2026-11-07 -->\n"
+            "<!-- age-m1-waiver: DEBT-001 owner=work ruling=2026-11-07 -->\n",
+            encoding="utf-8")
+        mi = parse_waivers(mixed)
+        if ("DEBT-001" in mi["ids"] or "DEBT-002" not in mi["ids"]
+                or not mi["invalid"]):
+            print("self-test FAIL: mixed-marker waiver parsed incorrectly")
             return 1
         mutations += 1
     # Baseline must be bound to the candidate runner and carry 5x10 stable rows.
@@ -371,12 +390,14 @@ def main() -> int:
         pending.append("baseline evidence not supplied")
 
     waive = parse_waivers(a.debts)
-    waiver = waive["ids"] if (waive["owner"] == "user"
-                              and waive["ruling"] == "2026-11-07") else set()
-    if waive["present"] and not waiver:
+    if waive["present"] and not waive["ids"]:
         check("debts waiver validity", False,
               f"owner={waive['owner']!r} ruling={waive['ruling']!r} "
               "(must be owner=user ruling=2026-11-07)")
+    elif waive["invalid"]:
+        check("debts waiver validity", False,
+              "a marker lacks owner=user ruling=2026-11-07; its ids are not waived")
+    waiver = set(waive["ids"])
     native_probs, native_pending, native_waived, detail = native_problems(
         a.native, waiver, cand)
     check("native OS gate (real events; second scale unless owner-waived)",
