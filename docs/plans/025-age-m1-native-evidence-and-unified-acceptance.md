@@ -137,6 +137,8 @@ T01可先读取原分母和原生操作意图；T02等待AG024交付，冻结完
 
 2026-11-07 / stage: goal | plan_id: PLAN-025 | plan_revision: r2 | round: 2 | from: work | to: work | status: executing | outcome: waiting | worktree: D:/autostack/.wt/ag-025/ag-examples | commit: d23e317 | waiting_on: 人工 `--manual` 窗口（PID 3720，仍 Responding）N1–N8 操作 + `observations.md`；本轮未跑门、未改实现（只更新 t04 配方/t07 矩阵草稿） | next: work（收证）
 
+2026-11-07 / stage: goal | plan_id: PLAN-025 | plan_revision: r2 | round: 3 | from: work | to: work | status: executing | outcome: waiting | worktree: D:/autostack/.wt/ag-025/ag-examples | commit: 12c93a2 | advanced: T-07 SD-01/02/03 候选（mixed-ui 重钉/obligations §13/新 age-m1-acceptance）+ `tools/verify_m1_acceptance.py`（V-05：结构/manifest/showcase/去补槽/基线 PASS、native 缺则 ready=false；self-test 6 变异全拒） | waiting_on: 人工 `--manual` 窗口（PID 3720 仍 open）N1–N8 + observations.md；未跑重门/未改实现 | next: work（收证→T-04/T-07）
+
 ## 10. 待澄清事项
 
 D01：原生设备/手工或授权自动化缺条件时该门等待，不自动批准豁免。D02：AG024 unknown若影响当前必需来源须解决或正式修订合同，不能用归档代结论。D03：遇内容外公共缺陷先交UI责任合同；本Plan不跨仓无限修。
