@@ -119,6 +119,8 @@ T08形成SD/严格M1-ready候选、当前debts关闭候选和AG025真实final来
 
 ## 9. 复审记录
 
+2026-11-08 / stage: goal | plan_id: PLAN-026 | plan_revision: r1 | round: 5 | from: work(T-04/T-05) | to: blocked | status: executing(3/11) | outcome: blocked | worktree: D:/autostack/.wt/ag-026/ag-examples | commit: 2bdbf1d（簿记fd1d8b7） | note: 连续第3个等待回合无用户应答→按caps标记blocked；阻塞条件与解锁动作见§10 D01；所有checkpoint保留（候选C兄弟树/接收器/runbook/收据链），同目标可恢复 | waiting_round: 3/3 | next: user
+
 2026-11-08 / stage: goal | plan_id: PLAN-026 | plan_revision: r1 | round: 4 | from: work(T-04/T-05) | to: work(T-04/T-05) | status: executing(3/11) | outcome: waiting | worktree: D:/autostack/.wt/ag-026/ag-examples | commit: 2bdbf1d（簿记931cab7） | note: 本轮无新用户输入，未做阶段工作未跑检查（重读§9/§10无新答案）；等待条件不变：双档--manual交互会话需用户在场（真实键鼠+切scale+关窗）；无依赖就绪任务可推进（T-07锁于T-06） | waiting_round: 2/3 | next: user
 
 2026-11-08 / stage: goal | plan_id: PLAN-026 | plan_revision: r1 | round: 3 | from: work(T-04/T-05) | to: work(T-04/T-05) | status: executing(3/11) | outcome: waiting | worktree: D:/autostack/.wt/ag-026/ag-examples | commit: 2bdbf1d（簿记e3cb69c） | note: AskUserQuestion两次无应答（会话参数+开始时机）；查公开SDK头10.0.26100.0无DISPLAYCONFIG_SOURCE_DPI_SCALE API→scale步进范围无只读查询途径，第二档资格只能会话内实测（接收器no-scale-change类兜底拒）；T-07依赖T-06不提前执行；无其他依赖就绪任务 | waiting_round: 1/3 | next: user
@@ -137,4 +139,4 @@ T08形成SD/严格M1-ready候选、当前debts关闭候选和AG025真实final来
 
 ## 10. 待澄清事项
 
-D01：具体双scale机器/会话与时间由环境owner提供，当前远程单档无法满足，尚未安排且不据此创建自动化。**解锁动作（2026-11-08 work后）**：仅需提供可真实切换两个OS scale的本机会话（同窗经历一次真实ScaleFactorChanged）+定向授权与操作者，即可续跑T-04/T-05；其余前置全部就绪（UI071已交a20fa04d、AG027已交4bfbb15、候选C/配方/接收器/命令冻结于2bdbf1d）。**round-2更新**：用户已声明提供双scale会话+定向授权；自主前置全部完成（runner e148de29/fixture恒等/clip oracle 9/9/posted对照绿，scale=2.0实测）；剩余=用户在场按runbook（plan-artifacts/plan-026/ag-examples/SESSION-RUNBOOK.md）确认四项参数并完成一次10–15分钟交互会话；若切换实测失败则如实记录资格失败回到等待，不模拟。D02：T04核能让同一应用窗口实际变更scale的会话；仅两次启动不同scale不足关闭切换门，不额外要求两台显示器或扩平台。D03：涉及UI记录支持的候选变化按现行Spec触发原门，若欲放宽失效规则须正式修订而非本Plan默认。D04：本次仅规划，无新豁免、无M1签名、无游戏演示程序构建。
+D01：具体双scale机器/会话与时间由环境owner提供，当前远程单档无法满足，尚未安排且不据此创建自动化。**解锁动作（2026-11-08 work后）**：仅需提供可真实切换两个OS scale的本机会话（同窗经历一次真实ScaleFactorChanged）+定向授权与操作者，即可续跑T-04/T-05；其余前置全部就绪（UI071已交a20fa04d、AG027已交4bfbb15、候选C/配方/接收器/命令冻结于2bdbf1d）。**round-2更新**：用户已声明提供双scale会话+定向授权；自主前置全部完成（runner e148de29/fixture恒等/clip oracle 9/9/posted对照绿，scale=2.0实测）；剩余=用户在场按runbook（plan-artifacts/plan-026/ag-examples/SESSION-RUNBOOK.md）确认四项参数并完成一次10–15分钟交互会话；若切换实测失败则如实记录资格失败回到等待，不模拟。**round-5 BLOCKED（等待3回合无应答）**：唯一待决问题=**你是否现在（或何时）在场按runbook完成双档交互会话？**四项参数默认推荐：第二档125%/N1..N5你手工键鼠/scale切换你在显示设置操作/观察人zhaop。回答"开始会话"或给参数即解锁；不回答则保持blocked，checkpoint全部保留可恢复。D02：T04核能让同一应用窗口实际变更scale的会话；仅两次启动不同scale不足关闭切换门，不额外要求两台显示器或扩平台。D03：涉及UI记录支持的候选变化按现行Spec触发原门，若欲放宽失效规则须正式修订而非本Plan默认。D04：本次仅规划，无新豁免、无M1签名、无游戏演示程序构建。
