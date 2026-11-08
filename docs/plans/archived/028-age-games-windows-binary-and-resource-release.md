@@ -1,12 +1,13 @@
 ---
 plan_id: PLAN-028
 status: archived
+completion_kind: delivered
 feature_name: AGE两游戏Windows二进制与完整资源发行
 author: [Codex]
 created_at: 2026-11-08
 updated_at: 2026-11-08
 plan_revision: 1
-current_step: 8
+current_step: 11
 total_steps: 11
 depends_on: [auto-ui/PLAN-072, ag-examples/PLAN-014, ag-examples/PLAN-016, ag-examples/PLAN-025]
 supersedes_spec_components: [docs/specs/games/platformer-2d.md, docs/specs/games/platformer-3d.md]
