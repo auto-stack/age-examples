@@ -80,7 +80,7 @@ sha ⊆ `src/assets/manifest.json`（每资产出处+许可非空）。两游戏
    再启动绿。
 4. 交付 QA 链（--qa-chain，包 exe 内置 `--qa`）：真实 posted 键鼠、失败
    线→defeat 音→fresh Enter 重开（2D resize 暂停自恢复/tick 连续；3D
-   orbit+滚轮 zoom）、设备侧 PCM 非零（44.1kHz，peak 0.219/0.438）、
+   orbit+滚轮 zoom）、设备侧 PCM 非零（44.1kHz/48kHz，peak 0.219/0.437，默认设备随系统切换））、
    exit 0。
 5. 胜线（--play-win，外部真实输入驱动）：按冻结物理调度探针
    （tools/release_qa/win_route_schedule_2d.rs 复用 checks/oracle 腿）
