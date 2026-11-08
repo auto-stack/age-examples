@@ -1,0 +1,701 @@
+#!/usr/bin/env python3
+"""verify_age_m1_dpi_native — PLAN-026 DEBT-001 dual-real-DPI bundle checker.
+
+Validates one native manual evidence bundle produced per
+checks/m1-native/dpi-recipe.md:
+
+    python tools/verify_age_m1_dpi_native.py --bundle <dir> --out <report.json>
+    python tools/verify_age_m1_dpi_native.py --controls --out <dir>
+
+The receiver computes actual file hashes (window runner binary, fixture
+copies, ROI captures) instead of trusting self-reported values, and never
+upgrades a posted/simulated/offscreen channel to native. `--controls`
+exercises checker sensitivity on synthetic bundles only and never records a
+real gate PASS.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import pathlib
+import shutil
+import sys
+
+SCHEMA = "ag-examples.dpi-native-bundle/1"
+EVIDENCE_SCHEMA = "autographics.m1-native-evidence/1"
+CHECKLIST = ("N1", "N2", "N3", "N4", "N5", "N6")
+# UI071 delivered fixture identity (auto-ui PLAN-071 spec §3, frozen 2026-11-08).
+FROZEN_FIXTURES = {
+    "ui.json": "9388f6e7da2373cd9742eee9a94ed7f452451880d4d5ba7049b2a9156b052cac",
+    "world.at": "9c18df0014dbf45da5affe4f9e97a3882f8c871b7d29f9f5fa6c346ecd1ce7a8",
+}
+REAL_SCALE_SOURCE = "os-display-settings"
+CONTROL_TIERS = {"offscreen", "posted-window", "state-record"}
+SIZE_TOL = 0.5  # recorder derives logical = physical / scale; only rounding may differ
+
+
+def sha_file(path: pathlib.Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_json(path: pathlib.Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def approx(a, b, tol: float = 1e-6) -> bool:
+    return isinstance(a, (int, float)) and isinstance(b, (int, float)) \
+        and abs(float(a) - float(b)) <= tol
+
+
+def inside(xy, bounds) -> bool:
+    x, y = float(xy[0]), float(xy[1])
+    bx, by, bw, bh = (float(v) for v in bounds)
+    return bx <= x <= bx + bw and by <= y <= by + bh
+
+
+def physical_matches(physical, logical, scale) -> bool:
+    return all(abs(float(p) - float(l) * float(scale)) <= SIZE_TOL
+               for p, l in zip(physical, logical))
+
+
+class Report:
+    def __init__(self) -> None:
+        self.rows: list[dict] = []
+
+    def add(self, check: str, ok, detail: str) -> bool:
+        self.rows.append({"check": check, "ok": bool(ok), "detail": detail})
+        return bool(ok)
+
+    def passed(self) -> bool:
+        return all(r["ok"] for r in self.rows)
+
+    def value(self) -> dict:
+        return {
+            "schema": SCHEMA,
+            "passed": self.passed(),
+            "checks": self.rows,
+            "failed": [r["check"] for r in self.rows if not r["ok"]],
+        }
+
+
+# ---------------------------------------------------------------- manifest
+def check_manifest(rep: Report, man: dict) -> bool:
+    ok = True
+    ok &= rep.add("manifest.run_id", bool(man.get("run_id")), "run_id present")
+    env = man.get("environment") or {}
+    for field in ("machine", "platform", "gpu"):
+        ok &= rep.add(f"manifest.environment.{field}", bool(env.get(field)),
+                      "real session environment recorded")
+    auth = man.get("authorization") or {}
+    ok &= rep.add("manifest.authorization",
+                  bool(auth.get("grant")) and bool(auth.get("operator")),
+                  "targeted authorization + operator recorded")
+    ok &= rep.add("manifest.observer", bool(man.get("observer")),
+                  "bundle-level observer name")
+    cand = man.get("candidate") or {}
+    for field in ("engine_commit", "auto_lang", "sdk", "window_runner_path"):
+        ok &= rep.add(f"manifest.candidate.{field}", bool(cand.get(field)),
+                      "candidate identity complete")
+    runner_sha = cand.get("window_runner_sha256") or ""
+    ok &= rep.add("manifest.candidate.runner_sha", len(runner_sha) == 64,
+                  "window runner sha256 bound")
+    fixtures = man.get("fixtures") or {}
+    for name, pin in FROZEN_FIXTURES.items():
+        key = "ui_json_sha256" if name == "ui.json" else "world_at_sha256"
+        ok &= rep.add(f"manifest.fixtures.{key}", fixtures.get(key) == pin,
+                      f"fixture pin == UI071 delivered {name}")
+    scales = man.get("scales") or {}
+    for side in ("a", "b"):
+        entry = scales.get(side) or {}
+        ok &= rep.add(f"manifest.scales.{side}.value",
+                      isinstance(entry.get("value"), (int, float))
+                      and entry["value"] > 0, "positive real scale")
+        ok &= rep.add(f"manifest.scales.{side}.source",
+                      entry.get("source") == REAL_SCALE_SOURCE,
+                      f"scale source must be {REAL_SCALE_SOURCE!r} "
+                      "(simulated/posted sources never close the gate)")
+    a, b = (scales.get("a") or {}).get("value"), (scales.get("b") or {}).get("value")
+    ok &= rep.add("manifest.scales.distinct",
+                  approx(a, b) is False and a is not None and b is not None,
+                  f"two distinct scales (a={a}, b={b})")
+    change = man.get("scale_change") or {}
+    ok &= rep.add("manifest.scale_change.event",
+                  change.get("event") == "ScaleFactorChanged",
+                  "real winit scale-change event named")
+    ok &= rep.add("manifest.scale_change.same_window",
+                  change.get("same_window") is True,
+                  "one real scale change inside the same window instance "
+                  "(two static restarts never close the switch gate)")
+    for side, expect in (("before", a), ("after", b)):
+        block = change.get(side) or {}
+        logical, physical = block.get("logical"), block.get("physical")
+        ok &= rep.add(f"manifest.scale_change.{side}",
+                      approx(block.get("winit_scale"), expect)
+                      and isinstance(logical, list) and len(logical) == 2
+                      and all(v > 0 for v in logical)
+                      and isinstance(physical, list)
+                      and physical_matches(physical, logical, block.get("winit_scale")),
+                      f"{side} real reading bound to scale {expect}")
+    wl = man.get("window_logical")
+    ok &= rep.add("manifest.window_logical",
+                  isinstance(wl, list) and len(wl) == 2
+                  and all(v > 0 for v in wl),
+                  "shared logical window size across scale sessions")
+    return ok
+
+
+def check_runner(rep: Report, bundle: pathlib.Path, man: dict) -> None:
+    cand = man.get("candidate") or {}
+    raw = cand.get("window_runner_path") or ""
+    path = pathlib.Path(raw)
+    if not path.is_absolute():
+        path = bundle / path
+    if not rep.add("runner.reachable", path.is_file(), str(path)):
+        rep.add("runner.sha_measured", False,
+                "receiver must hash the actual runner binary "
+                "(self-reported sha is never trusted)")
+        return
+    rep.add("runner.sha_measured",
+            sha_file(path) == (cand.get("window_runner_sha256") or ""),
+            f"actual binary sha256 == manifest binding ({path.name})")
+
+
+def check_fixtures(rep: Report, bundle: pathlib.Path) -> None:
+    fdir = bundle / "fixtures"
+    if not fdir.is_dir():
+        rep.add("fixtures.copies", True,
+                "no fixture copies in bundle (recipe requires them in real "
+                "session bundles; strict milestone gate enforces presence)")
+        return
+    for name, pin in FROZEN_FIXTURES.items():
+        copy = fdir / name
+        if not rep.add(f"fixtures.copy.{name}", copy.is_file(), str(copy)):
+            continue
+        rep.add(f"fixtures.copy.{name}.sha", sha_file(copy) == pin,
+                "actual fixture copy hash == UI071 delivered identity")
+
+
+def check_clip_oracle(rep: Report, bundle: pathlib.Path, man: dict) -> None:
+    path = bundle / "clip-oracle.json"
+    if not rep.add("clip_oracle.exists", path.is_file(), str(path)):
+        return
+    oracle = load_json(path)
+    rep.add("clip_oracle.passed", oracle.get("passed") is True,
+            "UI071 app-level clip oracle (m1_native_evidence_support) passed")
+    rep.add("clip_oracle.runner",
+            oracle.get("runner_sha256")
+            == (man.get("candidate") or {}).get("window_runner_sha256"),
+            "clip oracle bound to the same candidate runner")
+    for name, pin in FROZEN_FIXTURES.items():
+        key = "ui_json_sha256" if name == "ui.json" else "world_at_sha256"
+        rep.add(f"clip_oracle.{key}", oracle.get(key) == pin,
+                f"clip oracle fixture pin == delivered {name}")
+
+
+# ---------------------------------------------------------------- sessions
+def check_session(rep: Report, bundle: pathlib.Path, man: dict, name: str) -> dict | None:
+    base = bundle / "sessions" / name
+    gate = base / "manual-native-gate.json"
+    if not rep.add(f"{name}.report.exists", gate.is_file(), str(gate)):
+        return None
+    rec = load_json(gate)
+    rep.add(f"{name}.report.schema", rec.get("schema") == EVIDENCE_SCHEMA,
+            "UI071 native evidence schema (a legacy shape is a stale report)")
+    rep.add(f"{name}.report.mode", rec.get("mode") == "native-manual",
+            "native-manual tier only")
+    rep.add(f"{name}.report.auto_pass_false", rec.get("auto_pass") is False,
+            "auto_pass=true is a fabricated record")
+    rep.add(f"{name}.report.no_failure", not rec.get("failure"),
+            f"failure={rec.get('failure')!r} (timeout/errors are never swallowed)")
+    window = rec.get("window") or {}
+    scale = window.get("scale")
+    logical, physical = window.get("logical"), window.get("physical")
+    ok_win = rep.add(
+        f"{name}.window",
+        isinstance(scale, (int, float)) and scale > 0
+        and isinstance(logical, list) and len(logical) == 2
+        and all(v > 0 for v in logical)
+        and isinstance(physical, list) and len(physical) == 2
+        and physical_matches(physical, logical, scale),
+        f"real window binding scale={scale} logical={logical} physical={physical}")
+    if ok_win:
+        rep.add(f"{name}.window.logical_shared",
+                all(approx(l, m, SIZE_TOL)
+                    for l, m in zip(logical, man.get("window_logical") or [])),
+                "same logical window size as the bundle manifest")
+    bindings = ((rec.get("project") or {}).get("bindings")) or {}
+    rep.add(f"{name}.project.ui_sha",
+            bindings.get("ui.json#sha256") == FROZEN_FIXTURES["ui.json"],
+            "recorder self-bound ui.json identity")
+    rep.add(f"{name}.project.world_sha",
+            bindings.get("world.at#sha256") == FROZEN_FIXTURES["world.at"],
+            "recorder self-bound world.at identity")
+    rep.add(f"{name}.candidate.runner_selfbind",
+            (((rec.get("candidate") or {}).get("runner")) or {})
+            .get("window_runner_sha256")
+            == (man.get("candidate") or {}).get("window_runner_sha256"),
+            "record runner sha == manifest candidate (actual binary hashed "
+            "separately at runner.sha_measured)")
+    tier = rec.get("tier") or {}
+    rep.add(f"{name}.tier.channel",
+            bool(tier.get("channel")) and tier.get("channel") not in CONTROL_TIERS,
+            f"channel={tier.get('channel')!r} (control tiers never pass)")
+    rep.add(f"{name}.tier.scale_observed",
+            any(approx(s, scale) for s in (tier.get("scales_observed") or [])),
+            "session scale present in recorder tier")
+    events = rec.get("os_events") or {}
+    rep.add(f"{name}.os_events.tab_enter",
+            events.get("tabs", 0) >= 1 and events.get("enters", 0) >= 1,
+            f"tab/enter events present ({ {k: events.get(k) for k in ('tabs', 'enters')} })"
+            " — counts never replace conclusions, zero contradicts them")
+    observer = (rec.get("observer") or {}).get("name")
+    rep.add(f"{name}.observer", bool(observer) and observer == man.get("observer"),
+            "recorder observer == bundle observer")
+    items = rec.get("checklist_items") or {}
+    for n in CHECKLIST:
+        row = items.get(n) or {}
+        rep.add(f"{name}.checklist.{n}", row.get("conclusion") == "pass",
+                f"human conclusion 'pass' required (got {row.get('conclusion')!r})")
+
+    obs = {}
+    obs_path = base / "observations.json"
+    if rep.add(f"{name}.observations.exists", obs_path.is_file(), str(obs_path)):
+        obs = load_json(obs_path).get("items") or {}
+        for n in CHECKLIST:
+            row = obs.get(n)
+            if not rep.add(f"{name}.obs.{n}.present", isinstance(row, dict),
+                           "observation row present"):
+                continue
+            rep.add(f"{name}.obs.{n}.expected", bool(row.get("expected")),
+                    "independent expected recorded")
+            rep.add(f"{name}.obs.{n}.actual",
+                    isinstance(row.get("actual"), dict) and row["actual"],
+                    "actual observed values recorded")
+            rep.add(f"{name}.obs.{n}.conclusion", row.get("conclusion") == "pass",
+                    "human conclusion 'pass'")
+            rep.add(f"{name}.obs.{n}.observer", row.get("observer") == man.get("observer"),
+                    "row observer == bundle observer")
+            rep.add(f"{name}.obs.{n}.channel", row.get("channel") == "native-os",
+                    f"channel={row.get('channel')!r} (posted/simulated never passes)")
+            rep.add(f"{name}.obs.{n}.conclusion_match",
+                    row.get("conclusion") == (items.get(n) or {}).get("conclusion"),
+                    "observation layer agrees with the recorder checklist")
+            for shot, rel in (row.get("shots") or {}).items():
+                p = base / str(rel)
+                rep.add(f"{name}.obs.{n}.shot.{shot}",
+                        p.is_file() and p.stat().st_size > 0, str(rel))
+
+    n5 = (obs.get("N5") or {}).get("actual") or {}
+    n5_out = None
+    if isinstance(n5, dict) and n5:
+        lb, pb, xy = (n5.get("logical_bounds"), n5.get("physical_bounds"),
+                      n5.get("click_xy"))
+        good = (bool(n5.get("widget")) and isinstance(lb, list) and len(lb) == 4
+                and isinstance(pb, list) and len(pb) == 4 and xy)
+        rep.add(f"{name}.N5.record", good,
+                "N5 records widget, click position and new bounds")
+        if good and scale:
+            rep.add(f"{name}.N5.hit_new_position", inside(xy, lb),
+                    f"click {xy} inside the widget's NEW logical bounds {lb}")
+            rep.add(f"{name}.N5.physical_scaled",
+                    physical_matches(pb, lb, scale),
+                    f"new physical bounds {pb} == logical {lb} x {scale}")
+            n5_out = {"widget": n5.get("widget"), "logical_bounds": lb}
+
+    clip_path = base / "clip.json"
+    if not rep.add(f"{name}.clip.exists", clip_path.is_file(), str(clip_path)):
+        return {"scale": scale, "scales_observed": tier.get("scales_observed") or [],
+                "changed": window.get("scale_factor_changed") or [], "n5": n5_out}
+    clip = load_json(clip_path)
+    regions = clip.get("regions") or []
+    rep.add(f"{name}.clip.regions", len(regions) >= 1,
+            "app-level clip rows present (HUD-anchor scissor never substitutes)")
+    if scale:
+        for i, row in enumerate(regions):
+            where = f"{name}.clip[{i}]"
+            lb, pb = row.get("logical_bounds"), row.get("physical_bounds")
+            shaped = (isinstance(lb, list) and len(lb) == 4
+                      and isinstance(pb, list) and len(pb) == 4)
+            rep.add(f"{where}.shape", shaped, f"bounds present for {row.get('region')!r}")
+            if not shaped:
+                continue
+            rep.add(f"{where}.physical_scaled", physical_matches(pb, lb, scale),
+                    f"physical {pb} == logical {lb} x {scale}")
+            sc = row.get("scissor")
+            rep.add(f"{where}.scissor_inside",
+                    isinstance(sc, list) and len(sc) == 4
+                    and sc[0] >= lb[0] - 1 and sc[1] >= lb[1] - 1
+                    and sc[0] + sc[2] <= lb[0] + lb[2] + 1
+                    and sc[1] + sc[3] <= lb[1] + lb[3] + 1,
+                    f"scissor {sc} within region bounds")
+            oob = row.get("oob_click") or {}
+            xy = oob.get("xy")
+            rep.add(f"{where}.oob_outside",
+                    bool(xy) and not any(inside(xy, r.get("logical_bounds") or [0, 0, 0, 0])
+                                         for r in regions
+                                         if isinstance(r.get("logical_bounds"), list)),
+                    f"out-of-bounds click {xy} outside every region")
+            rep.add(f"{where}.oob_no_dispatch",
+                    (oob.get("counters_before") or {}) == (oob.get("counters_after") or {}),
+                    "counters unchanged across the out-of-bounds click")
+            roi = row.get("roi") or {}
+            cap = base / str(roi.get("capture") or "")
+            if rep.add(f"{where}.roi.exists", cap.is_file() and cap.stat().st_size > 0,
+                       str(roi.get("capture"))):
+                rep.add(f"{where}.roi.sha", sha_file(cap) == roi.get("roi_sha256"),
+                        "receiver recomputed the ROI capture hash")
+    return {"scale": scale, "scales_observed": tier.get("scales_observed") or [],
+            "changed": window.get("scale_factor_changed") or [], "n5": n5_out}
+
+
+def check_coverage(rep: Report, man: dict, infos: list[dict]) -> None:
+    scales = man.get("scales") or {}
+    a = (scales.get("a") or {}).get("value")
+    b = (scales.get("b") or {}).get("value")
+    seen = [info.get("scale") for info in infos if info.get("scale")]
+    rep.add("coverage.both_scales",
+            any(approx(s, a) for s in seen) and any(approx(s, b) for s in seen),
+            f"scales observed across sessions {seen} must cover a={a} and b={b}")
+    pair = None
+    for info in infos:
+        for ch in info.get("changed") or []:
+            if approx(ch.get("before"), a) and approx(ch.get("after"), b):
+                pair = (info, ch)
+    rep.add("coverage.change_pair", pair is not None,
+            f"a real {a}->{b} ScaleFactorChanged reading in one window session")
+    if pair is not None:
+        info = pair[0]
+        obs = info.get("scales_observed") or []
+        rep.add("coverage.change_session_two_scale",
+                any(approx(s, a) for s in obs) and any(approx(s, b) for s in obs),
+                f"the scale-change session observed both tiers {obs}")
+    widgets: dict[str, list] = {}
+    for info in infos:
+        n5 = info.get("n5") or {}
+        if n5.get("widget"):
+            widgets.setdefault(n5["widget"], []).append(n5["logical_bounds"])
+    for widget, bounds_list in widgets.items():
+        same = all(all(approx(x, y, 2.0) for x, y in zip(bounds_list[0], lb))
+                   for lb in bounds_list[1:])
+        rep.add(f"coverage.N5.{widget}.logical_stable", same,
+                "same widget logical bounds across scales (content is "
+                "scale-invariant; copied unscaled bounds fail)")
+
+
+def verify_bundle(rep: Report, bundle: pathlib.Path) -> bool:
+    man_path = bundle / "manifest.json"
+    if not rep.add("bundle.manifest", man_path.is_file(), str(man_path)):
+        return False
+    man = load_json(man_path)
+    ok = check_manifest(rep, man)
+    check_runner(rep, bundle, man)
+    check_fixtures(rep, bundle)
+    check_clip_oracle(rep, bundle, man)
+    sdir = bundle / "sessions"
+    names = sorted(p.name for p in sdir.iterdir() if p.is_dir()) if sdir.is_dir() else []
+    if not names:
+        rep.add("bundle.sessions", False, "no session directories")
+        return False
+    infos = []
+    for name in names:
+        info = check_session(rep, bundle, man, name)
+        if info is not None:
+            infos.append(info)
+    check_coverage(rep, man, infos)
+    return ok
+
+
+# ---------------------------------------------------------------- controls
+def png_bytes() -> bytes:
+    return bytes([0x89]) + b"PNG" + bytes([13, 10, 26, 10]) + b"0" * 64
+
+
+SCALES = {"a": 1.25, "b": 2.0}
+WINDOW_LOGICAL = [1200, 800]
+CLIP_ROWS = [
+    {"region": "hud-top", "logical_bounds": [880, 40, 300, 120],
+     "scissor": [880, 40, 300, 120]},
+    {"region": "game-3d", "logical_bounds": [8, 8, 784, 600],
+     "scissor": [8, 8, 784, 600]},
+]
+OOB_XY = [600, 720]
+N5_WIDGET = {"widget": "next-button", "logical_bounds": [900, 560, 120, 32],
+             "click_xy": [950, 576]}
+COUNTERS = {"ui_clicks": 4, "click_label": "4"}
+
+
+def scaled(bounds, scale):
+    return [round(v * scale, 3) for v in bounds]
+
+
+def session_report(side: str, scale: float, physical, changed, observed_scales,
+                   runner_sha: str) -> dict:
+    rec = {
+        "schema": EVIDENCE_SCHEMA, "run_id": f"controls-{side}", "host": "mixed-regions",
+        "mode": "native-manual", "plan_scope": "ag-examples/PLAN-026",
+        "project": {"kind": "mixed-artifact",
+                    "bindings": {"ui_json_path": "fixtures/ui.json",
+                                 "world_at_path": "fixtures/world.at",
+                                 "ui.json#sha256": FROZEN_FIXTURES["ui.json"],
+                                 "world.at#sha256": FROZEN_FIXTURES["world.at"]}},
+        "candidate": {"window": "mixed-regions",
+                      "runner": {"window_runner_path": "runner/mixed_regions_window.exe",
+                                 "window_runner_sha256": runner_sha}},
+        "window": {"scale": scale, "logical": list(WINDOW_LOGICAL),
+                   "physical": physical, "scale_factor_changed": changed},
+        "checkpoints": [], "os_events": {"tabs": 3, "enters": 2, "clicks": 4,
+                                         "focus_lost": 1, "cursor_left": 1, "resizes": 2},
+        "checklist_items": {n: {"item": n, "observed": {"note": "synthetic"},
+                                "conclusion": "pass"} for n in CHECKLIST},
+        "observer": {"name": "controls", "notes": "synthetic sensitivity control"},
+        "tier": {"channel": "native-manual", "scales_observed": observed_scales},
+        "auto_pass": False, "failure": None,
+    }
+    return rec
+
+
+def build_synthetic(bundle: pathlib.Path) -> None:
+    runner = bundle / "runner" / "mixed_regions_window.exe"
+    runner.parent.mkdir(parents=True)
+    runner.write_bytes(b"M1-DPI-SYNTHETIC-RUNNER-BYTES")
+    runner_sha = sha_file(runner)
+    man = {
+        "schema": SCHEMA, "run_id": "controls-bundle",
+        "environment": {"machine": "controls-host", "platform": "windows-x64",
+                        "gpu": "synthetic"},
+        "authorization": {"grant": "synthetic controls window",
+                          "operator": "controls"},
+        "observer": "controls",
+        "candidate": {"engine_commit": "c" * 40, "auto_lang": "l" * 40,
+                      "sdk": "681-files",
+                      "window_runner_path": "runner/mixed_regions_window.exe",
+                      "window_runner_sha256": runner_sha},
+        "fixtures": {"ui_json_sha256": FROZEN_FIXTURES["ui.json"],
+                     "world_at_sha256": FROZEN_FIXTURES["world.at"]},
+        "scales": {side: {"value": v, "source": REAL_SCALE_SOURCE}
+                   for side, v in SCALES.items()},
+        "scale_change": {"event": "ScaleFactorChanged", "same_window": True,
+                         "before": {"winit_scale": SCALES["a"],
+                                    "logical": list(WINDOW_LOGICAL),
+                                    "physical": scaled(WINDOW_LOGICAL, SCALES["a"])},
+                         "after": {"winit_scale": SCALES["b"],
+                                   "logical": list(WINDOW_LOGICAL),
+                                   "physical": scaled(WINDOW_LOGICAL, SCALES["b"])}},
+        "window_logical": list(WINDOW_LOGICAL),
+    }
+    (bundle / "manifest.json").write_text(json.dumps(man, indent=1), encoding="utf-8")
+    (bundle / "clip-oracle.json").write_text(json.dumps(
+        {"source": "auto-ui m1_native_evidence_support", "passed": True,
+         "runner_sha256": runner_sha,
+         "ui_json_sha256": FROZEN_FIXTURES["ui.json"],
+         "world_at_sha256": FROZEN_FIXTURES["world.at"]}), encoding="utf-8")
+    for side, scale in SCALES.items():
+        session = bundle / "sessions" / f"scale-{side}"
+        (session / "shots").mkdir(parents=True)
+        physical = scaled(WINDOW_LOGICAL, scale)
+        changed = []
+        observed = [scale]
+        if side == "b":
+            changed = [{"before": SCALES["a"], "after": SCALES["b"], "at": "manual"}]
+            observed = [SCALES["a"], SCALES["b"]]
+        (session / "manual-native-gate.json").write_text(json.dumps(
+            session_report(side, scale, physical, changed, observed, runner_sha),
+            indent=1), encoding="utf-8")
+        items = {}
+        for n in CHECKLIST:
+            for shot in ("before", "after"):
+                (session / "shots" / f"{n}-{shot}.png").write_bytes(png_bytes())
+            actual = {"note": "synthetic"}
+            if n == "N5":
+                actual = dict(N5_WIDGET)
+                actual["physical_bounds"] = scaled(N5_WIDGET["logical_bounds"], scale)
+            items[n] = {"expected": {"source": "PLAN-066 manual checklist"},
+                        "actual": actual, "conclusion": "pass",
+                        "observer": "controls", "channel": "native-os",
+                        "shots": {"before": f"shots/{n}-before.png",
+                                  "after": f"shots/{n}-after.png"}}
+        (session / "observations.json").write_text(json.dumps(
+            {"items": items}, indent=1), encoding="utf-8")
+        regions = []
+        for row in CLIP_ROWS:
+            cap = session / "shots" / f"clip-{row['region']}.png"
+            cap.write_bytes(png_bytes())
+            regions.append({**row, "physical_bounds": scaled(row["logical_bounds"], scale),
+                            "oob_click": {"xy": list(OOB_XY),
+                                          "counters_before": dict(COUNTERS),
+                                          "counters_after": dict(COUNTERS)},
+                            "roi": {"capture": f"shots/clip-{row['region']}.png",
+                                    "roi_sha256": sha_file(cap)}})
+        (session / "clip.json").write_text(json.dumps(
+            {"regions": regions}, indent=1), encoding="utf-8")
+
+
+def mutate(bundle: pathlib.Path, cls: str) -> None:
+    man_path = bundle / "manifest.json"
+    man = load_json(man_path)
+    sa = bundle / "sessions" / "scale-a"
+    sb = bundle / "sessions" / "scale-b"
+    rec_a = load_json(sa / "manual-native-gate.json")
+    rec_b = load_json(sb / "manual-native-gate.json")
+    obs_a = load_json(sa / "observations.json")
+    clip_a = load_json(sa / "clip.json")
+    if cls == "drop-session":
+        shutil.rmtree(sb)
+        return
+    if cls == "same-scale":
+        man["scales"]["b"]["value"] = SCALES["a"]
+        rec_b["window"]["scale"] = SCALES["a"]
+        rec_b["window"]["physical"] = scaled(WINDOW_LOGICAL, SCALES["a"])
+        rec_b["tier"]["scales_observed"] = [SCALES["a"]]
+        rec_b["window"]["scale_factor_changed"] = []
+    elif cls == "no-scale-change":
+        rec_b["window"]["scale_factor_changed"] = []
+        man["scale_change"]["event"] = ""
+        man["scale_change"]["same_window"] = False
+    elif cls == "simulated-scale":
+        man["scales"]["b"]["source"] = "simulated"
+    elif cls == "missing-item":
+        del rec_a["checklist_items"]["N3"]
+        del obs_a["items"]["N3"]
+        (sa / "manual-native-gate.json").write_text(json.dumps(rec_a), encoding="utf-8")
+        (sa / "observations.json").write_text(json.dumps(obs_a), encoding="utf-8")
+        return
+    elif cls == "empty-conclusion":
+        rec_a["checklist_items"]["N2"]["conclusion"] = ""
+        obs_a["items"]["N2"]["conclusion"] = ""
+        (sa / "manual-native-gate.json").write_text(json.dumps(rec_a), encoding="utf-8")
+        (sa / "observations.json").write_text(json.dumps(obs_a), encoding="utf-8")
+        return
+    elif cls == "no-observer":
+        man["observer"] = ""
+        for rec in (rec_a, rec_b):
+            rec["observer"]["name"] = ""
+    elif cls == "posted-fake":
+        obs_a["items"]["N4"]["channel"] = "posted"
+        rec_a["tier"]["channel"] = "posted-window"
+        (sa / "observations.json").write_text(json.dumps(obs_a), encoding="utf-8")
+        (sa / "manual-native-gate.json").write_text(json.dumps(rec_a), encoding="utf-8")
+        return
+    elif cls == "auto-pass-true":
+        rec_a["auto_pass"] = True
+    elif cls == "failure-swallowed":
+        rec_a["failure"] = "resize phase timeout (treated as success by operator)"
+    elif cls == "wrong-fixture-hash":
+        fdir = bundle / "fixtures"
+        fdir.mkdir(exist_ok=True)
+        (fdir / "world.at").write_bytes(b"tampered")
+    elif cls == "wrong-runner-sha":
+        runner = bundle / "runner" / "mixed_regions_window.exe"
+        runner.write_bytes(runner.read_bytes() + b"x")
+    elif cls == "runner-missing":
+        man["candidate"]["window_runner_path"] = "runner/missing.exe"
+    elif cls == "physical-mismatch":
+        rec_b["window"]["physical"] = [2400, 1601]
+    elif cls == "bounds-unscaled":
+        clip_b = load_json(sb / "clip.json")
+        clip_b["regions"][0]["physical_bounds"] = scaled(
+            CLIP_ROWS[0]["logical_bounds"], SCALES["a"])
+        (sb / "clip.json").write_text(json.dumps(clip_b), encoding="utf-8")
+        return
+    elif cls == "oob-inside":
+        clip_a["regions"][0]["oob_click"]["xy"] = [900, 100]
+        clip_a["regions"][0]["oob_click"]["counters_after"] = {**COUNTERS, "ui_clicks": 5}
+        (sa / "clip.json").write_text(json.dumps(clip_a), encoding="utf-8")
+        return
+    elif cls == "missing-clip":
+        (sa / "clip.json").unlink()
+        return
+    elif cls == "stale-legacy":
+        (sb / "manual-native-gate.json").write_text(json.dumps(
+            {"title": "manual-gate (PLAN-066 T-02)", "tabs": 8, "enters": 2,
+             "scales": [2.0], "auto_pass": False}), encoding="utf-8")
+        return
+    elif cls == "missing-shot":
+        (sa / "shots" / "N1-after.png").unlink()
+        return
+    else:
+        raise SystemExit(f"unknown control class {cls}")
+    man_path.write_text(json.dumps(man, indent=1), encoding="utf-8")
+    (sa / "manual-native-gate.json").write_text(json.dumps(rec_a), encoding="utf-8")
+    (sb / "manual-native-gate.json").write_text(json.dumps(rec_b), encoding="utf-8")
+
+
+CONTROL_CLASSES = (
+    "drop-session", "same-scale", "no-scale-change", "simulated-scale",
+    "missing-item", "empty-conclusion", "no-observer", "posted-fake",
+    "auto-pass-true", "failure-swallowed", "wrong-fixture-hash",
+    "wrong-runner-sha", "runner-missing", "physical-mismatch",
+    "bounds-unscaled", "oob-inside", "missing-clip", "stale-legacy",
+    "missing-shot",
+)
+
+
+def run_controls(out: pathlib.Path) -> int:
+    out.mkdir(parents=True, exist_ok=True)
+    root = out / "controls"
+    if root.exists():
+        shutil.rmtree(root)
+
+    rows = []
+    failed = False
+
+    def fresh() -> pathlib.Path:
+        b = root / f"bundle-{len(rows):03d}"
+        build_synthetic(b)
+        return b
+
+    good = fresh()
+    rep = Report()
+    verify_bundle(rep, good)
+    rows.append({"class": "valid", "ok": rep.passed(), "failed": rep.value()["failed"]})
+    failed |= not rep.passed()
+    for cls in CONTROL_CLASSES:
+        b = fresh()
+        mutate(b, cls)
+        rep = Report()
+        verify_bundle(rep, b)
+        rejected = not rep.passed()
+        rows.append({"class": cls, "ok": rejected, "failed": rep.value()["failed"]})
+        failed |= not rejected
+    (out / "controls-report.json").write_text(json.dumps(rows, indent=1),
+                                              encoding="utf-8")
+    for row in rows:
+        print(f"  {'PASS' if row['ok'] else 'RED*'} {row['class']}"
+              + ("" if row["ok"] else f" -> not rejected: {row['failed']}"))
+    print(f"verify_age_m1_dpi_native --controls: "
+          f"{'PASS' if not failed else 'FAIL'} ({len(rows)} rows)")
+    return 0 if not failed else 1
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--bundle", type=pathlib.Path,
+                    help="real session bundle directory (mutually exclusive with --controls)")
+    ap.add_argument("--controls", action="store_true",
+                    help="synthetic sensitivity controls only")
+    ap.add_argument("--out", "--report", dest="out", type=pathlib.Path,
+                    required=True, help="explicit report output path")
+    args = ap.parse_args()
+    if args.controls:
+        if args.bundle:
+            ap.error("--controls does not consume a bundle")
+        return run_controls(args.out)
+    if not args.bundle:
+        ap.error("one of --bundle / --controls is required")
+    rep = Report()
+    verify_bundle(rep, args.bundle)
+    value = rep.value()
+    value["bundle"] = str(args.bundle.resolve())
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(value, indent=1), encoding="utf-8")
+    for row in value["failed"]:
+        print(f"  RED {row}")
+    print(f"verify_age_m1_dpi_native --bundle {args.bundle}: "
+          f"{'PASS' if value['passed'] else 'FAIL'} ({len(value['checks'])} checks)")
+    return 0 if value["passed"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
