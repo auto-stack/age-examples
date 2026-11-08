@@ -1,8 +1,10 @@
 # AGE内容仓计划管理（当前目录ag-examples）
 
-## 当前仅跟踪AGE M1（2026-11-08用户裁定）
+## AGE两阶段当前规划（2026-11-09）
 
-用户明确暂不提前规划/执行M2，AG023与UI058不安排准备或预研；草案保留待后续恢复。AG020更名是M1后维护，不计本期M1剩余。
+用户新方向合并原M2图形增强与M3融合为AGE M2，恢复ACE接入/二维/三维/生产融合的并行规划，仍不实施。UI058/AG023已修订r2（各0/10），979 r5、980 r4、981 r7承共同前门/AV开发/A2R两游戏发行与生产融合；新增图形最终作者链消费981正式接口。国风首可玩切片/正式光影仍待冻结，不以研究或小例冒完成。AG020更名仍是独立维护，不计M1剩余。**用户裁定（2026-11-09）：M2 实施等 M1 收口（AG026 merge + DEBT-002 残余闭单）并完成 M1-ready 签章/tag 之后再启动；在此之前 M2 各计划保持仅规划。**
+
+M2另有两项独立硬门：980完整传统AutoUI（原widget/store源、纯UI AV/A2R、全部既有组件/模式）与981完整AGE语法（五view/选择/条件/Start-Tick-Frame/新旧UI互操作），不能以两个游戏/少量基础控件代替；状态均草案，仍仅规划。
 
 | M1计划 | 状态 | 当前结果/剩余 |
 |---|---|---|
@@ -12,7 +14,7 @@
 
 上游[UI071](../../../auto-ui/docs/plans/archived/071-age-m1-local-clip-and-native-evidence-support.md)9/9、[UI072](../../../auto-ui/docs/plans/archived/072-age-games-standalone-windows-player.md)10/10已交。原024/025维持归档，DEBT-001/002仍OPEN，M1-ready未签；当前只剩026一份M1收口执行合同（027已r2交付归档，残余入DEBT-002）。两游戏发行作为用户追加成果已交，不替原生债务验收。
 
-[完整路线](../../../auto-ui/docs/design/autographics/age-three-milestones-and-ace-m2.md)。本次只更新范围/排程/状态，不修改在途实现、不启动M2、不重开归档Plan。
+[完整路线](../../../auto-ui/docs/design/autographics/age-three-milestones-and-ace-m2.md)。本次只修订规划/排程，不修改实现或启动构建/测试，不重开归档Plan；原11-08暂停M2规划的说明对本轮文档修订不再适用。
 
 本仓独立编号从001开始；本地下一号见`.next-id`。跨仓身份写作`ag-examples/PLAN-NNN`。正式产品名为Auto Graphics Engine（AGE）；[020更名计划](020-age-examples-repository-rename.md)仅规划未来age-examples目录，默认019＋021及扩展M2必需门收口后维护窗口；历史号/交付身份不变，号源连续。
 
@@ -43,8 +45,8 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 | [019 M2统一版本与独立发行联验](archived/019-autographics-m2-unified-release-validation.md) | 已交付3daf2eb/独立R2/归档清理；原候选fc82061c两游戏/22入口47变体同版、77/77结构门；原收据明确不称M2完成 | 原合同交付保历史，OS/标签/旧runner/批门等holds保持，不重开019 |
 | [020 AGE内容仓更名](020-age-examples-repository-rename.md) | drafting/r2，0/10；同仓改根、历史号/SHA/schema保留，仅修订默认时机，暂不实施 | 默认019＋021及扩展M2必需门收口后维护窗口；不是021前置 |
 | [021 新语法UI＋2D＋3D综合应用](archived/021-age-mixed-ui-2d-3d-application.md) | archived/r2，10/10；交付 `9afe257`，独立 final `e1495cb`；canonical `mixed-ui-2d-3d-application.md`（AG024 记录 `d379e51c…`）；AG025 已按候选 `5a53b789` 重钉并完成去补槽（Pair 2 槽） | 固定 054 交付；后续消费见 AG025 |
-| [022 M3国风切片与three.js盘点](022-age-m3-farming-slice-and-threejs-inventory.md) | drafting/r1，0/10；目标源码/规则/素材与2DHD选项、固定r187全目录能力差距；研究合同，不做游戏/效果 | T-01..05可并行准备；T-06容量与后继建议消费UI055实际研究结论，含no-go；不成为M2前置 |
-| [023 M3俯视组合小示例](023-age-m3-topdown2d-example.md) | drafting/r1，0/10；正常Auto Player/两障碍/双Target＋精灵/最近交互，公开运行和冷包；不改M2原分母 | T-01/02可准备，T-03等UI058实际交付/独立final/来源、AG022实交付及M2必需门齐；不追tip |
+| [022 国风切片与three.js盘点（历史M3名）](archived/022-age-m3-farming-slice-and-threejs-inventory.md) | archived/r1，10/10；研究/目录需求输入已交，不重做；不等完整游戏/图形效果 | 合并M2复用055/022结论，国风首可玩切片/正式3D光影及首批能力合同仍待冻结 |
+| [023 M2俯视组合小示例](023-age-m3-topdown2d-example.md) | drafting/r2，0/10；同源Node经AV/A2R、Player/两障碍/双Target/精灵/交互及源码冷包；保原M1分母 | T-03等UI058/981正式交付、AG022已交输入与AG026原M1门；不追tip、不扩旧生成器，未实施 |
 
 引擎能力分别见[UI012声音](../../../auto-ui/docs/plans/archived/012-autographics-public-audio-and-accepted-cues.md)、[UI013 HUD](../../../auto-ui/docs/plans/archived/013-autographics-public-hud-and-presentation-state.md)。004/005均已交付（005交付master 5996d8f：g12/audio单入口，真实Auto动作/一次cue、混音PCM对照独立直读、native流、32/33边界、A→B双址runtime；SD/ledger151已沉淀auto-lang）；后继内容006及上游HUD的实际状态以各自Plan为准，完整源/资源/原额/验收边界见[共同规划输入](attachments/004/planning/followup-baseline.md)，不消费引擎tip或复用旧runner报告冒充通过。
 
