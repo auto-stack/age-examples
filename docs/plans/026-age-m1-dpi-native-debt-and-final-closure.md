@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-026
-status: drafting
+status: executing
 feature_name: AGE M1双DPI原生债务与最终签章收口
 author: [Codex]
 created_at: 2026-11-08
 updated_at: 2026-11-08
 plan_revision: 1
-current_step: 0
+current_step: 3
 total_steps: 11
 depends_on: [auto-ui/PLAN-071, ag-examples/PLAN-025, ag-examples/PLAN-027]
 supersedes_spec_components: [docs/specs/auto-graphics/age-m1-acceptance.md, docs/specs/auto-graphics/age-m1-obligations.md, docs/specs/auto-graphics/mixed-ui-2d-3d-application.md]
@@ -105,9 +105,9 @@ T08形成SD/严格M1-ready候选、当前debts关闭候选和AG025真实final来
 
 | T | owner_stage | 依赖 | 结果/写面 | AC | 进度 |
 |---|---|---|---|---|---|
-| T-01 | work | 后续启动；025已交；不等071/027 | 登记唯一树scope，核两债务/原N项/已有收据与来源，列候选变化影响 | AC-01 | [ ] |
-| T-02 | work | T01；本机可先 | 持久DPI配方/收证checker与合成反控，接口未交只准备 | AC-01 | [ ] |
-| T-03 | work | T02；UI071实交付 | 冻结与027共用候选C/字段/工具、clip oracle与真实命令；不要求027先完 | AC-02 | [ ] |
+| T-01 | work | 后续启动；025已交；不等071/027 | 登记唯一树scope，核两债务/原N项/已有收据与来源，列候选变化影响 | AC-01 | [x] 树`D:/autostack/.wt/ag-026/ag-examples`(branch codex/plan-026-dev, base 3ba4c27)+scope`plan-artifacts/plan-026/ag-examples/`登记；输入SHA审计：verify_m1_acceptance.py=e831530b✓、age-m1-acceptance.md=d0abc6c2✓与§4一致，debts.md现=7f968d24（AG027落主更新DEBT-002指针，≠规划快照95001805，差异已解释）；原门映射入`checks/m1-native/dpi-recipe.md`§1 |
+| T-02 | work | T01；本机可先 | 持久DPI配方/收证checker与合成反控，接口未交只准备 | AC-01 | [x] `checks/m1-native/dpi-recipe.md`+`tools/verify_age_m1_dpi_native.py`（--bundle/--controls；实测runner二进制/fixture副本/ROI截图hash）；controls 20行PASS（valid绿+19变异类逐类拒，exit 0），报告`plan-artifacts/plan-026/ag-examples/controls/controls-report.json` |
+| T-03 | work | T02；UI071实交付 | 冻结与027共用候选C/字段/工具、clip oracle与真实命令；不要求027先完 | AC-02 | [x] 候选C冻结（recipe §3）：engine=auto-ui 4ebc51ce（UI071 a20fa04d祖先已验；≠AG025记录5a53b789→按acceptance§3失效规则由T06一次同版窗口重测原必要并集）、auto-lang 30b396d72、SDK681、fixture冻结值9388f6e7/9c18df00、离屏clip oracle命令与UI071§4真实命令接面；AG027收据依赖同4ebc51ce，共用已核；UI071已交付a20fa04d（9/9） |
 | T-04 | work | T03；外部双scale和真实输入会话可用 | 核实际环境/输入授权/操作者/记录方案，真实scale资格，不改全局设置 | AC-03 | [ ] |
 | T-05 | work | T04；原生窗口独占 | 两档实际输入、布局/clip和N1..N6逐项语义；外部不具备则等待 | AC-03 | [ ] |
 | T-06 | work | T05；AG027正式交付 | 对齐20/34与C；按身份规则复用或安排一次最终同版必要并集 | AC-04 | [ ] |
@@ -119,10 +119,14 @@ T08形成SD/严格M1-ready候选、当前debts关闭候选和AG025真实final来
 
 ## 9. 复审记录
 
+2026-11-08 / stage:work | plan_id: PLAN-026 | plan_revision: r1 | outcome: blocked(T-04/T-05 waiting) | worktree: D:/autostack/.wt/ag-026/ag-examples | branch: codex/plan-026-dev | base_commit: 3ba4c27 | code_commit: 2bdbf1d | dependency_revisions: auto-ui 4ebc51ce（UI071 a20fa04d祖先已验）, auto-lang 30b396d72, AG027已交付（落主4bfbb15） | task_ids: T-01,T-02,T-03 done; T-04 pending | evidence: controls 20行PASS（plan-artifacts/plan-026/ag-examples/controls/controls-report.json）；配方/接收器/候选C冻结=checks/m1-native/dpi-recipe.md+tools/verify_age_m1_dpi_native.py；输入SHA审计（debts.md差异=AG027落主更新，已记录） | blockers: 真实双scale环境不具备（D01：远程虚拟显示单档2.0无法切换，用户2026-11-08确认），T-04/T-05保持具名等待不降级 | next_responsible_role: user/环境owner提供可真实切换两档的会话→work续跑T-04（配方/接收器/候选C/命令全部就绪）
+
+2026-11-08 / stage: goal | plan_id: PLAN-026 | plan_revision: r1 | round: 1 | from: work | to: work(T-04) | status: executing(3/11) | outcome: waiting | worktree: D:/autostack/.wt/ag-026/ag-examples | commit: 2bdbf1d | next: user
+
 2026-11-08 / stage:new / ag-examples/PLAN-026:r1 / outcome:pass（规划合同静态交接，非产品/独立final）/ next:T01/02可后续先启，T03等071，T04/05等实际双scale设备/可留证会话，T06才等027正式交付。0/11，未建树/scope、未改显示/输入/实现或运行测试。若外部条件长期不足保持未完成，不再用同一历史豁免结题。
 
 2026-11-08 / planning_validation:pass（纯文档，不是产品测试或独立final）。三份合同均0..10节，30任务/22项AC/15项V全部未勾；任务计数、AC到任务、Spec修改目标与拟新增入口建立任务可追；6节点新合同/已交前置DAG无环，依赖及新增本地链接可解析。号源在各仓.next-id.lock独占下核主/归档/注册树分配，UI072/AG028为本批分配后的counter（未来取号重核）。两债务保持OPEN、历史waiver原文未改；未创建071/026/027实施树或材料scope、未编译/跑测试/窗口/OS操作/构建演示，产品源码与归档合同未由本轮修改。
 
 ## 10. 待澄清事项
 
-D01：具体双scale机器/会话与时间由环境owner提供，当前远程单档无法满足，尚未安排且不据此创建自动化。D02：T04核能让同一应用窗口实际变更scale的会话；仅两次启动不同scale不足关闭切换门，不额外要求两台显示器或扩平台。D03：涉及UI记录支持的候选变化按现行Spec触发原门，若欲放宽失效规则须正式修订而非本Plan默认。D04：本次仅规划，无新豁免、无M1签名、无游戏演示程序构建。
+D01：具体双scale机器/会话与时间由环境owner提供，当前远程单档无法满足，尚未安排且不据此创建自动化。**解锁动作（2026-11-08 work后）**：仅需提供可真实切换两个OS scale的本机会话（同窗经历一次真实ScaleFactorChanged）+定向授权与操作者，即可续跑T-04/T-05；其余前置全部就绪（UI071已交a20fa04d、AG027已交4bfbb15、候选C/配方/接收器/命令冻结于2bdbf1d）。D02：T04核能让同一应用窗口实际变更scale的会话；仅两次启动不同scale不足关闭切换门，不额外要求两台显示器或扩平台。D03：涉及UI记录支持的候选变化按现行Spec触发原门，若欲放宽失效规则须正式修订而非本Plan默认。D04：本次仅规划，无新豁免、无M1签名、无游戏演示程序构建。
