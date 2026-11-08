@@ -150,3 +150,22 @@ Each session writes into the plan's evidence scope (never the repo):
 save artifacts. `tools/verify_age_m1_editor_native.py --bundle <dir>` is the
 only acceptance path; synthetic `--controls` samples never count as stage
 PASS.
+
+## 5. Channel findings and execution status (r2, 2026-11-08)
+
+Findings from the first authorized real-input session (evidence: plan-027
+session bundle, posted-probe-control 20/20 PASS on the same candidate):
+
+| id | finding | evidence anchor | owner |
+|---|---|---|---|
+| F-01 | The original probe's PostMessageW constants are shifted by two: it sends 0x204/0x205 as "MMB" (actually WM_RBUTTONDOWN/UP) and 0x207/0x208 as "RMB" (actually WM_MBUTTONUP/DBLCLK). Posted "RMB pan of the 2D view" is really middle-button input routed to the 2D navigation path. Posted-tier button semantics carry this shift. | auto-ui `authoring_probe/mod.rs` `post()` usage vs win32 WM constants; posted control run 20/20 | auto-ui (assessment; archived deliveries not reopened) |
+| F-02 | The iced panel scrollable does not respond to REAL wheel input on this candidate: 6-point, both-delta pixel-diff negatives over the panel while the posted wheel scrolls it (the posted probe reaches the below-fold grid button). Viewport wheel zoom works. Grid/snap/focus/reset buttons sit below the fold and are unreachable by real input until fixed. | session bundle diff shots; `posted-probe-control.json` | auto-ui (engine input routing) |
+| F-03 | Real-input routing facts (code + live test): middle button = 2D navigation (`navigation_down`, surface==two), right button = 3D navigation/orbit (`navigation3d_down`, surface==three). The native matrix uses the real routing. | `authoring/host/navigation{,3d}.rs`; live MMB pan | recorded |
+| F-04 | Environment: ToDesk's input hooks silently swallow third-party SendInput/mouse_event injection (SetCursorPos/PrintWindow unaffected). Real-input execution requires an interactive desktop without input-hook hosts. | plan-027 §10 D05 diagnosis chain | environment/user |
+
+**Status**: the 20/34 real-input execution and the real-evidence negative
+controls are the remaining DEBT-002 closure condition (r2 user ruling):
+run `native-input/run_matrix_2d.py --bundle <dir>` (2D; 3D runner follows the
+same pattern) in a local desktop session, then
+`tools/verify_age_m1_editor_native.py --bundle <dir>`. Everything else in
+this recipe is frozen and toolled.
