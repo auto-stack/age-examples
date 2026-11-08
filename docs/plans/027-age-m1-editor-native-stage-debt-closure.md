@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-027
-status: drafting
+status: executing
 feature_name: AGE M1真实OS编辑20与34阶段债务收口
 author: [Codex]
 created_at: 2026-11-08
 updated_at: 2026-11-08
 plan_revision: 1
-current_step: 0
+current_step: 3
 total_steps: 10
 depends_on: [auto-ui/PLAN-071, ag-examples/PLAN-025]
 supersedes_spec_components: [docs/specs/auto-graphics/age-m1-obligations.md]
@@ -96,9 +96,9 @@ T05在证据副本真实删除阶段、换项目/hash、乱序、错前后值、
 
 | T | owner_stage | 依赖 | 结果/写面 | AC | 进度 |
 |---|---|---|---|---|---|
-| T-01 | work | 后续启动；原025已交 | 唯一树scope与原20/34分母/项目/支持/输入通道核对 | AC-01 | [ ] |
-| T-02 | work | T01；本机可先 | 永久配方/阶段映射/拟新checker和合成反控；未获UI071时只准备接口 | AC-01/03 | [ ] |
-| T-03 | work | T02；UI071实际交付；会话/输入条件可用 | 冻结共用候选C、真实记录字段、窗口/项目/操作副本与授权边界 | AC-02/04 | [ ] |
+| T-01 | work | 后续启动；原025已交 | 唯一树scope与原20/34分母/项目/支持/输入通道核对 | AC-01 | [x] 原20/34矩阵展开并适配generated产品id重映射，见`checks/node_editor_tutorials/native-stages.md`（000cd29） |
+| T-02 | work | T01；本机可先 | 永久配方/阶段映射/拟新checker和合成反控；未获UI071时只准备接口 | AC-01/03 | [x] `tools/verify_age_m1_editor_native.py`建立；controls 23行PASS（有效束绿+11类变异逐类拒），UI071 state-record schema对齐（000cd29/6a6cb31） |
+| T-03 | work | T02；UI071实际交付；会话/输入条件可用 | 冻结共用候选C、真实记录字段、窗口/项目/操作副本与授权边界 | AC-02/04 | [x] 候选C冻结：auto-ui 4ebc51ce+runner sha256 69607666…（91219456B）；兄弟树构建；两产品副本字节一致；evidence-record实测scale2.0；2D/3D pristine exit hash校准（f80459c7…/bbca1812…）；§4授权登记（§9 work收据） |
 | T-04 | work | T03；原生窗口独占 | 在实际G04项目逐20/34阶段人工或获授权操作并留证，保首红 | AC-02 | [ ] |
 | T-05 | work | T04 | 真实证据副本全类负控及修复，拒缺项/错语义/通道冒充 | AC-03 | [ ] |
 | T-06 | work | T05全必需绿 | 固定候选/阶段收据/复用失效边界，交AG026汇总；不等026签章 | AC-04 | [ ] |
@@ -115,4 +115,12 @@ T05在证据副本真实删除阶段、换项目/hash、乱序、错前后值、
 
 ## 10. 待澄清事项
 
-D01：手工逐阶段留证的实际窗口/操作者待T03排期，现远程会话若仍无法留证则保等待；不因此取消阶段。D02：原stage表的分组行数不等20/34计数，T01按原phase展开守恒。D03：AG026若最终换候选，T06所列OS证据失效面需重验，不能用不同引擎PASS拼接。D04：既有2026-11-07批准转债仅为历史，不批准本Plan再带同一必需缺口结题。
+D01：手工逐阶段留证的实际窗口/操作者待T03排期，现远程会话若仍无法留证则保等待；不因此取消阶段。D02：原stage表的分组行数不等20/34计数，T01按原phase展开守恒。D03：AG026若最终换候选，T06所列OS证据失效面需重验，不能用不同引擎PASS拼接。D04：既有2026-11-07批准转债仅为历史，不批准本Plan再带同一必需缺口结题。D05（2026-11-08，T04等待中）：本机/远程会话当前处于Windows锁屏（前台=锁屏界面，实测持续>10分钟），真实OS输入无法送达前台窗口；T04在桌面解锁后立即从2D会话p0真实焦点获取起执行，已开窗口已干净关闭、材料/校准/候选冻结全部保留，解锁后重开会话即可续跑；不因此降级posted或取消阶段。
+
+### 2026-11-08 追加授权记录（§4执行面）
+
+用户在目标启动时明确授权：(1) T04采用本机自动化输入窗口——限定于本Plan会话编辑器窗口的逐阶段真实OS输入（SendInput级），执行配方先冻结于`native-stages.md`再执行，执行期间用户不占用键鼠；2026-11-07对AG025的定向授权仍不自动扩展。(2) 主检出遗留簿记先行提交（46ed70a）。该授权已写入会话manifest.authorization。
+
+2026-11-08 / stage:work | plan_id: PLAN-027 | plan_revision: r1 | outcome: blocked(T04 waiting) | worktree: D:/autostack/.wt/ag-027/ag-examples | branch: codex/plan-027-dev | base_commit: 46ed70a | code_commit: 6a6cb31 | dependency_revisions: auto-ui 4ebc51ce（兄弟树detached+sdk-source快照15M，runner sha256 69607666…91219456B） | task_ids: T-01,T-02,T-03 done; T-04 pending | evidence: controls 23行PASS（D:/autostack/plan-artifacts/plan-027/ag-examples/controls2/controls-report.json）；2D/3D pristine exit hash校准f80459c7…/bbca1812…；evidence-record实测scale2.0/logical1200x800/physical2400x1600 | blockers: 本机会话处于Windows锁屏（前台=锁屏窗口，轮询>10分钟未解锁），真实OS输入无法送达前台窗口；已按D01保等待不降级 | next_responsible_role: user解锁桌面→work续跑T04（2D会话p0起，配方与候选/副本/校准全部就绪）
+
+2026-11-08 / stage: goal | plan_id: PLAN-027 | plan_revision: r1 | round: 1 | from: work | to: work(T04) | status: executing(3/10) | outcome: waiting | worktree: D:/autostack/.wt/ag-027/ag-examples | commit: 6a6cb31 | next: user
