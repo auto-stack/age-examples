@@ -1,26 +1,18 @@
 # AGE内容仓计划管理（当前目录ag-examples）
 
-## 最新AGE计划状态（2026-11-08）
+## 当前仅跟踪AGE M1（2026-11-08用户裁定）
 
-| 计划 | 状态 | 当前步骤与前置 |
+用户明确暂不提前规划/执行M2，AG023与UI058不安排准备或预研；草案保留待后续恢复。AG020更名是M1后维护，不计本期M1剩余。
+
+| M1计划 | 状态 | 当前结果/剩余 |
 |---|---|---|
-| [AG027 OS编辑阶段](027-age-m1-editor-native-stage-debt-closure.md) | drafting r1，0/10 | UI071已交，准备可先；真实20/34阶段需可留证会话 |
-| [AG026 双DPI与最终签章](026-age-m1-dpi-native-debt-and-final-closure.md) | drafting r1，0/11 | UI071已交，准备可先；外部门等同窗真实双scale环境，最终集成等027 |
-| [AG023 二维组合示例](023-age-m3-topdown2d-example.md) | drafting r1，0/10 | T01/02可准备；正式接线等UI058和原M1门 |
-| [AG020 更名](020-age-examples-repository-rename.md) | drafting r2，0/10 | 准备可先；正式切换等收口/维护窗口 |
+| [AG028 两游戏发行](archived/028-age-games-windows-binary-and-resource-release.md) | archived r1，11/11 | 两exe＋资源Windows便携ZIP已交，最终文件REL-DELIVERY-001持有待用户接管 |
+| [AG027 OS编辑20/34](archived/027-age-m1-editor-native-stage-debt-closure.md) | archived/r2，10/10；交付4bfbb15 | 配方/checker/输入工具/校准/posted对照锚/findings落主；真实OS执行+真实负控=DEBT-002残余（非远程桌面会话一次闭单，见age-m1-editor-native-evidence §3/§5） |
+| [AG026 双DPI与最终签章](026-age-m1-dpi-native-debt-and-final-closure.md) | drafting r1，0/11 | UI071前置已交，最终仍需同窗双scale环境及027正式交付 |
 
-上游[UI071](../../../auto-ui/docs/plans/archived/071-age-m1-local-clip-and-native-evidence-support.md) archived r1、9/9（a20fa04d），[UI072](../../../auto-ui/docs/plans/archived/072-age-games-standalone-windows-player.md) archived r1、10/10（5fd25be8）；已交支持由正式源码/Spec消费，不能取已删临时exe当发行物。完整[设计](../../../auto-ui/docs/design/autographics/games-windows-player-and-release.md)/[路线状态](../../../auto-ui/docs/design/autographics/age-three-milestones-and-ace-m2.md)。
+上游[UI071](../../../auto-ui/docs/plans/archived/071-age-m1-local-clip-and-native-evidence-support.md)9/9、[UI072](../../../auto-ui/docs/plans/archived/072-age-games-standalone-windows-player.md)10/10已交。原024/025维持归档，DEBT-001/002仍OPEN，M1-ready未签；当前只剩026一份M1收口执行合同（027已r2交付归档，残余入DEBT-002）。两游戏发行作为用户追加成果已交，不替原生债务验收。
 
-## AGE M1交付与残余
-
-原AG021（9afe257）、AG024（de14fea，8/8）、AG025（ac5f516，10/10）已交付归档清理。AG025原候选5a53b789＋语言30b396d72＋SDK681及非原生门有绑定证据；[DEBT-001/002](debts.md)仍OPEN，AGE M1-ready仍未签。UI071新本机clip/记录能力不能代真实双DPI/N1..N6和OS编辑20/34；最终由026/027接续，旧025不重开。
-
-- [AG024义务对账](archived/024-age-m1-obligations-provenance-and-evidence-audit.md)：archived r2，8/8，已供025消费。
-- [AG025同版验收](archived/025-age-m1-native-evidence-and-unified-acceptance.md)：archived r2，10/10，带用户裁定的具名债务交付，不代完整M1签章。
-- [AG028二进制与资源发行](archived/028-age-games-windows-binary-and-resource-release.md)：archived r1，11/11，两游戏Windows x64便携ZIP交付（REL-DELIVERY-001持有待用户接管）；SD-01 windows-portable-release 与发行/QA工具落主。
-- [UI067整链先证](../../../auto-ui/docs/plans/archived/067-age-ace-migration-inventory-and-chain-feasibility.md)：archived r2，9/9；作者profile整链no-go，缺口交既有ACE owner，不重复研究。
-
-本次复核：AG028 frontmatter与已勾T01/02均为2/11；专用树新增的发行工具仍在实作，不提前计完成。AGE直接计划状态与上次一致；跨线UI063现executing r4、4/7（T05在途）。本次仅更新导航/路线，没有修改任务/验收/在途实现或运行构建。
+[完整路线](../../../auto-ui/docs/design/autographics/age-three-milestones-and-ace-m2.md)。本次只更新范围/排程/状态，不修改在途实现、不启动M2、不重开归档Plan。
 
 本仓独立编号从001开始；本地下一号见`.next-id`。跨仓身份写作`ag-examples/PLAN-NNN`。正式产品名为Auto Graphics Engine（AGE）；[020更名计划](020-age-examples-repository-rename.md)仅规划未来age-examples目录，默认019＋021及扩展M2必需门收口后维护窗口；历史号/交付身份不变，号源连续。
 

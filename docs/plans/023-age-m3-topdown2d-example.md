@@ -4,7 +4,7 @@ status: drafting
 feature_name: AGE M3俯视二维组合基础示例
 author: [Codex]
 created_at: 2026-11-05
-updated_at: 2026-11-05
+updated_at: 2026-11-08
 plan_revision: 1
 current_step: 0
 total_steps: 10
@@ -38,6 +38,8 @@ affects: [m3-examples, topdown-content, offline-package]
 ## 4. 需求分析与背景调查
 
 用户2026-11-05授权下一批计划和状态/顺序，本轮未实施。AG主7aec742、019旧候选3daf2eb，两完整游戏/22入口已交付；AG021 executing/r2/2-10等待054，AG022 drafting0/10无需求/容量结论。UI058为本轮新草案，不把API/profile/字节hash提前写成既定实现。已读019 canonical、两游戏Spec、AG022合同、UI021/022/032支持域；本仓无本M3俯视内容Spec，SD拟新增，当前不写canonical。
+
+2026-11-08用户排程裁定：当前只聚焦AGE M1收口及已约定的两游戏发行，暂不提前规划或执行AGE M2。本Plan属新版AGE M2（旧文档称M3），维持drafting和现有任务/验收，不启动T01/准备/预研/素材设计或实现、不新增M2立项。旧文中的“准备可先行”只说明技术依赖，不代表本轮授权；需用户后续明确恢复后再安排，不因M1完成自动开工。本条仅更新排程/授权记录，未改变目标/AC/接口合同，plan_revision保持1。
 
 ## 5. 详细设计
 

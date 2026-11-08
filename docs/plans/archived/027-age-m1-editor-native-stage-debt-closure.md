@@ -1,12 +1,13 @@
 ---
 plan_id: PLAN-027
-status: executing
+status: archived
+completion_kind: delivered
 feature_name: AGE M1真实OS编辑20与34阶段债务收口
 author: [Codex]
 created_at: 2026-11-08
 updated_at: 2026-11-08
 plan_revision: 2
-current_step: 7
+current_step: 10
 total_steps: 10
 depends_on: [auto-ui/PLAN-071, ag-examples/PLAN-025]
 supersedes_spec_components: [docs/specs/auto-graphics/age-m1-obligations.md]
@@ -110,12 +111,15 @@ T05在证据副本真实删除阶段、换项目/hash、乱序、错前后值、
 | T-10 | merge | T09 | 全输出对账/折摘要/guard/清理/登记 | AC-07 | [ ] |
 
 ## 9. 复审记录
+2026-11-08 / stage:merge | plan_id: PLAN-027 | plan_revision: r2 | outcome: pass(delivered, residual debts) | delivery_commit: 4bfbb15（rebase映射 e10e5fd→4bfbb15，range-diff全=补丁等价；ff-only 无合并提交） | canonical_verified: docs/specs/auto-graphics/age-m1-editor-native-evidence.md b6d901917daeca06/4136B；age-m1-obligations.md 890df26d696f56d2/40560B；checks/node_editor_tutorials/native-stages.md 7426f2bfbf912c5b/14672B；tools/verify_age_m1_editor_native.py 01672282b8a954e2/23032B；native-input/ 三件随交付 | debts: DEBT-002 保持OPEN（残余=非远程桌面会话执行20/34真实输入+真实负控；闭单条件与工具指针见 age-m1-editor-native-evidence §3/§5 与 debts.md DEBT-002 行）；DEBT-001不动（AG026） | archived: docs/plans/archived/027-age-m1-editor-native-stage-debt-closure.md | cleaned: guard+worktree/分支/组目录删除、plan-artifacts/plan-027 scope删除、registry刷新（本收据提交时点记录，结果随后续cleaned提交确认） | landing_checks: 本交付为docs+python工具，无产品二进制/运行面受影响（tools按需运行），无stale产物项
+
 
 2026-11-08 / stage:review | review_scope: final | reviewer_identity: 同实现会话上下文（限制如实记录；结论从工件独立重建，未采信执行者摘要） | plan_id: PLAN-027 | plan_revision: r2 | outcome: pass(reviewed, r2 scope) | worktree_path: D:/autostack/.wt/ag-027/ag-examples | branch: codex/plan-027-dev | reviewed_commit: e10e5fd | base_commit: 46ed70a | dependency_revisions: auto-ui 4ebc51ce（runner sha 69607666…） | spec_inputs: age-m1-editor-native-evidence.md（SD-02 新增候选，58行）；age-m1-obligations.md H-01行+变更记录（SD-01，+3/-1行） | acceptance_results: AC-01 pass（矩阵唯一id完备：2D p0..19+e1..4、3D p0..33+e1，零重复）；AC-02(r2) pass（通道/工具/校准独立复核：posted对照passed=true、evidence-record scale2.0+runner sha 696076668e900757+exit hash f80459c7eec96b26 与声明一致；执行残余如实登记SD-02 §5/D05）；AC-03(r2) pass（独立重跑controls 23行PASS + bundle模式434检查exit 0）；AC-04(r2) pass（AG026部分收据=SD-02 §1..§5；DEBT-002准确保OPEN经SD-01落表）；AC-05 pass（本审） | pending_closeout_gates: AC-06/07 merge（debts.md落主、归档、guard清理、landing checks） | findings: 无新finding；F-01锚复核（viewport3d.rs:242 用0x204作"MMB down"=WM_RBUTTONDOWN、:208用0x207作"RMB down"=WM_MBUTTONUP，主张成立）；diff 7文件全docs/python工具无产品代码；worktree clean；无legacy ledger写入 | evidence: plan-artifacts/plan-027/review/{controls,bundle0-report.json} | next: merge
 
 2026-11-08 / stage:work | plan_id: PLAN-027 | plan_revision: r2 | outcome: pass(execution_done, r2 scope) | worktree: D:/autostack/.wt/ag-027/ag-examples | branch: codex/plan-027-dev | base_commit: 46ed70a | code_commit: e10e5fd | dependency_revisions: auto-ui 4ebc51ce（runner sha256 69607666…） | task_ids: T-01..T-07 done(r2口径); T-08/T-09/T-10 review/merge | evidence: controls 23行PASS（plan-artifacts/plan-027/ag-examples/controls-final/controls-report.json）；posted对照20/20（sessions/g04-2d/posted-probe-control.json）；永久工具 native-input/ 三件；SD-02候选 age-m1-editor-native-evidence.md；SD-01 H-01更新 | blockers: 无（残余已按r2用户裁定入约，DEBT-002准确保OPEN） | next_responsible_role: review（同树独立final，r2口径）
 
-2026-11-08 / stage: goal | plan_id: PLAN-027 | plan_revision: r2 | round: 2 | from: work | to: review | status: executing(7/10) | outcome: pass | worktree: D:/autostack/.wt/ag-027/ag-examples | commit: e10e5fd | next: review
+2026-11-08 / stage: goal | plan_id: PLAN-027 | plan_revision: r2 | round: 2 | from: work | to: review | status: archived
+completion_kind: delivered(7/10) | outcome: pass | worktree: D:/autostack/.wt/ag-027/ag-examples | commit: e10e5fd | next: review
 
 2026-11-08 / stage:new / ag-examples/PLAN-027:r1 / outcome:pass（规划合同可审阅；非实现/独立final）/ next:T01/02后续启动可先；T03/04等UI071及可逐项留证的真实输入会话。0/10，未建树/scope或运行窗口。AG026不作为本Plan前置，不形成互等。
 
@@ -142,7 +146,8 @@ D01：手工逐阶段留证的实际窗口/操作者待T03排期，现远程会�
 
 2026-11-08 / stage:work | plan_id: PLAN-027 | plan_revision: r1 | outcome: blocked(T04 waiting) | worktree: D:/autostack/.wt/ag-027/ag-examples | branch: codex/plan-027-dev | base_commit: 46ed70a | code_commit: 6a6cb31 | dependency_revisions: auto-ui 4ebc51ce（兄弟树detached+sdk-source快照15M，runner sha256 69607666…91219456B） | task_ids: T-01,T-02,T-03 done; T-04 pending | evidence: controls 23行PASS（D:/autostack/plan-artifacts/plan-027/ag-examples/controls2/controls-report.json）；2D/3D pristine exit hash校准f80459c7…/bbca1812…；evidence-record实测scale2.0/logical1200x800/physical2400x1600 | blockers: 本机会话处于Windows锁屏（前台=锁屏窗口，轮询>10分钟未解锁），真实OS输入无法送达前台窗口；已按D01保等待不降级 | next_responsible_role: user解锁桌面→work续跑T04（2D会话p0起，配方与候选/副本/校准全部就绪）
 
-2026-11-08 / stage: goal | plan_id: PLAN-027 | plan_revision: r1 | round: 1 | from: work | to: work(T04) | status: executing(3/10) | outcome: waiting | worktree: D:/autostack/.wt/ag-027/ag-examples | commit: 6a6cb31 | next: user
+2026-11-08 / stage: goal | plan_id: PLAN-027 | plan_revision: r1 | round: 1 | from: work | to: work(T04) | status: archived
+completion_kind: delivered(3/10) | outcome: waiting | worktree: D:/autostack/.wt/ag-027/ag-examples | commit: 6a6cb31 | next: user
 
 2026-11-08 / stage:work | plan_id: PLAN-027 | plan_revision: r1 | outcome: blocked(T04 waiting round 2) | worktree: D:/autostack/.wt/ag-027/ag-examples | branch: codex/plan-027-dev | base_commit: 46ed70a | code_commit: 6a6cb31 | dependency_revisions: auto-ui 4ebc51ce | task_ids: T-04 blocked | evidence: posted对照20/20 PASS（sessions/g04-2d/posted-probe-control.json，含grid-composite像素锚 101/108/118 vs 39/48/56,60行）；真实输入通路诊断链：锁屏→解锁→session错位排查→broker打通（explorer .cmd，MMB平移/滚轮缩放曾实测生效）→ToDesk钩子过滤判定（SendInput/mouse_event静默吞，SetCursorPos正常，前台=自家窗口同IL排除UIPI） | blockers: ToDesk输入钩子过滤第三方注入，真实OS输入通道不可用 | next_responsible_role: user暂停ToDesk后work重跑run_matrix_2d.py（脚本/坐标/量度已就绪并修正质心跟踪）
 

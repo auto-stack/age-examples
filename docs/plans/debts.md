@@ -35,7 +35,7 @@ owner 裁定与关闭条件。PLAN-025 的 AGE M1 交付引用本文件。
 
 ## DEBT-002 AGE M1 真实 OS 20/34 编辑输入阶段
 
-- **后继状态（2026-11-08更新）**：[auto-ui/071 记录接面](../../../auto-ui/docs/plans/archived/071-age-m1-local-clip-and-native-evidence-support.md) → [AG027 OS编辑阶段收口](027-age-m1-editor-native-stage-debt-closure.md)，实际交付后供[AG026](026-age-m1-dpi-native-debt-and-final-closure.md)最终集成。UI071已交付；AG027仍drafting0/10，不等待AG026，本机可先做配方/检查器，真实输入阶段尚未执行，本债务保持OPEN。
+- **后继状态（2026-11-08更新）**：[auto-ui/071 记录接面](../../../auto-ui/docs/plans/archived/071-age-m1-local-clip-and-native-evidence-support.md) → [AG027 OS编辑阶段收口](027-age-m1-editor-native-stage-debt-closure.md)，实际交付后供[AG026](026-age-m1-dpi-native-debt-and-final-closure.md)最终集成。UI071已交付；AG027现executing3/10，T01–03已完成，不等待AG026；T04实际OS阶段记录等待可用前台/解锁会话，阶段实测未闭，本债务保持OPEN。
 
 - **状态**：OPEN（PLAN-025 交付时登记）。来源：PLAN-024 H-01 / AG025 T-05。
 - **动机/背景**：原 M2-02 要求真实 OS 的 20/34 编辑阶段（焦点获取、物理键鼠/
