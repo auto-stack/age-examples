@@ -17,3 +17,7 @@
 | [M2编辑教程与发行收口](../../../auto-ui/docs/design/autographics/m2-editor-and-release-convergence.md) | UI040/AG018已交付；AG019旧合同候选已交付，原OS分层/预算分母保持 |
 | [同版独立发行合同](m2-unified-release-contract.md) | AG019已交付3daf2eb，原候选/分母/holds保持；新UI混用由AG021补，不重开019 |
 | [资源对象组件与Node诊断](../../../auto-ui/docs/design/autographics/node-resource-components-and-source-diagnostics.md) | UI043/044均已交付，旧消费锁不自动升级，不成为本仓当前M2前置 |
+
+## 两游戏可玩二进制发行（2026-11-08，状态更新）
+
+[共同设计](../../../auto-ui/docs/design/autographics/games-windows-player-and-release.md)：UI072已交付5fd25be8（archived10/10）；AG028已交付归档（r1，交付48b0d00c，11/11）：Windows x64的2D/3D完整exe＋资源ZIP、许可/校验/中文操作说明与QA/试玩门已交，最终两ZIP按REL-DELIVERY-001 hold待用户取得。原014/016玩法不重做，旧inspect/源码ZIP不冒预编译发行。本次只更新状态，未接管在途实施。

@@ -35,6 +35,18 @@ legacy sub-stage gaps stay open in the archived plan. See the
 [mixed-application design](docs/design/mixed-ui-2d-3d-application.md) and the
 [delivered application spec](docs/specs/auto-graphics/mixed-ui-2d-3d-application.md).
 
+## Windows playable release status (2026-11-08)
+
+The standalone Windows x64 player is delivered by
+[auto-ui/072](../auto-ui/docs/plans/archived/072-age-games-standalone-windows-player.md)
+(commit `5fd25be8`, archived 10/10). The two EXE + complete-resource portable
+packages are delivered by
+[ag-examples/028](docs/plans/archived/028-age-games-windows-binary-and-resource-release.md)
+(r1, delivery `48b0d00c`, 11/11 archived; the two final ZIPs are held for user
+pickup under REL-DELIVERY-001).
+The original source-rebuild ZIPs remain separate delivered products.
+`--inspect` below checks one rendered frame and is not a continuous game launch.
+
 ## Complete games
 
 This repository also owns complete game projects under `games/`, separate from

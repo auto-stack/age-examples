@@ -1,0 +1,128 @@
+---
+plan_id: PLAN-026
+status: drafting
+feature_name: AGE M1双DPI原生债务与最终签章收口
+author: [Codex]
+created_at: 2026-11-08
+updated_at: 2026-11-08
+plan_revision: 1
+current_step: 0
+total_steps: 11
+depends_on: [auto-ui/PLAN-071, ag-examples/PLAN-025, ag-examples/PLAN-027]
+supersedes_spec_components: [docs/specs/auto-graphics/age-m1-acceptance.md, docs/specs/auto-graphics/age-m1-obligations.md, docs/specs/auto-graphics/mixed-ui-2d-3d-application.md]
+new_spec_components: [docs/specs/auto-graphics/age-m1-native-debt-closure.md]
+touched_goals: [GOAL-008]
+---
+
+# PLAN-026：AGE M1双DPI原生债务与最终签章收口
+
+## 0. 变更摘要
+
+关闭DEBT-001的两个真实DPI档、应用级clip与N1–N6逐项人工语义，消费AG027已闭DEBT-002收据，在一个最终候选上形成严格M1-ready证据链。原AG025不重开；其带waiver的ready=True不作为本Plan最终通过。
+
+## 1. 目标
+
+- 本机先准备永久DPI配方、证据接收器/负控、候选与来源合同，不等待设备才能规划/编写工具。
+- 外部取得同一实际应用在两个真实OS scale下的事件/布局/像素/状态证据；应用clip消费UI071正式oracle并在适用真实scale上核验，N1..N6都有独立前后值和逐项观察。
+- 最终结合AG027正式交付、原候选门与独立review，实际关闭两债务后才签AGE M1-ready；不自动tag/发布/更名。
+
+非目标：重新实现两游戏/Gallery/编辑器/065/066、改预算/引擎或ACE、用模拟DPI或豁免缩分母、把演示程序分发作为本债务验收新增门。
+
+## 2. 架构方案
+
+AG026拥有双DPI接收/checker、两债务统一结果及当前Spec/债务状态；UI071拥有观测接口/应用clip，AG027拥有OS编辑阶段，用户/设备owner提供能切换两个实际scale的环境。前期与AG027并行；只在T06最终集成时等待AG027实际交付，AG027不等本Plan。frontmatter为整包依赖并集，非T01阻塞条件。
+
+拟唯一树`D:/autostack/.wt/ag-026/ag-examples`，分支`codex/plan-026-dev`；材料唯一`D:/autostack/plan-artifacts/plan-026/ag-examples/`。外部测试机的持久临时材料也只能用该任务明确的同一逻辑scope映射，并登记机器/真实绝对路径，禁止散落盘符或第二未登记副本；merge逐路径回收/对账。跨仓产品只消费正式交付。
+
+## 3. 技术栈
+
+已核`showcases/ui-2d-3d/tools/{run,verify,package}.py`、`tools/verify_m1_acceptance.py`、`tools/verify_m2_release.py`、`docs/plans/debts.md`、`age-m1-acceptance.md`、showcase生成物与`engine-locks/auto-ui-054.json`。当前公开run.py只传ui/world，不暴露manual参数；真实手工记录器在引擎`mixed_regions_window --manual --ui <ui.json> --world <world.at> --report <scope>`，未来经UI071收据重核准确命令。T02需提供持久内容侧配方/封装，不引用已删除plan025临时脚本。
+
+## 4. 需求分析与背景调查
+
+用户2026-11-08明确要求把DEBT-001/002正式拆成计划，明确本机可先做、外部条件、验收和顺序，避免重复已完成工作，先规划不实施。此次仅编写合同/导航/债务承接指针；没有实现、构建、GPU/OS输入、修改显示设置、设备采购、远端发布、tag或创建agent/worktree授权。未来启动沿届时明确指令；2026-11-07对AG025的定向人工/自动化授权不自动扩为本后继全局许可。
+
+AG HEAD `5384f7bde4908c2803e51c64ba545cf15768a034`；无Spec overview，直接读实际m1 acceptance/obligations/mixed应用与debts。AG025已交ac5f516，候选engine5a53b789/lang30b396d72/SDK681，原两游戏/22入口/12包/87manifest/50进程等非原生门已有证据；人工报告只有scale=2.0与事件数，auto_pass=false，不能认领逐项语义或双scale已证。用户已明确远程虚拟显示无法切DPI，当前无第二档，不要求agent在本机会话反复尝试不可用设置。
+
+输入SHA256：verify_m1_acceptance.py=`e831530b582aa8d47361e8a75284d927c5487a4d8210326cf3c8e64d669bb551`；debts.md=`95001805f898d6e4cf3b439efd6bdd7f2df34c3dbf627678f9ab27c8f5f5c3da`；age-m1-acceptance.md=`d0abc6c23a2acefc47077322d593816f05e5cd0e098b81c7b0642da76e27c403`。Spec尚写H-03独立final未做/candidate，为旧快照，实际AG025 final/落主已完成；未来SD纠正为绑定的真实收据，不倒签历史。
+
+## 5. 详细设计
+
+T01/02本机可先：列原N1..N6、clip、DPI、OS编辑门和旧证据的唯一映射；两游戏玩法/资源/包能力不重做。建立拟永久`checks/m1-native/dpi-recipe.md`和`tools/verify_age_m1_dpi_native.py`（T02实现），规定真实scale来源、机器/平台、run/window实例、候选C/内容/工具SHA、操作前后值、布局bounds、合成ROI、人工逐项观察/操作者、原事件轨迹与文件内容hash。项目源码/生成物/二进制身份不得由报告自报即可信，接收器须计算实际文件hash并追到消费进程。
+
+T03消费UI071正式交付，与AG027冻结共同候选C。优先保持原engine/lang/SDK；若记录支持改变任何候选身份，则按现行age-m1-acceptance §3完整失效规则，由T06一次里程碑窗口重测原必要同版并集（22入口、两游戏、showcase、12包及原基线/manifest），不是重做功能，也不每个小任务重复全量。不能仅凭源码diff小跳过明确失效门。无身份变化的原证据须逐输入/配置/原门适用性证明再复用，原已删scope不要求复活；需要新实测时重新按本scope物化。
+
+T04外部前置必须同时满足：可实际切换两个不同OS scale的显示环境（不限恰125%/200%，以OS/winit真实读数为准），同一平台与受支持GPU/工具链、能操作和逐项留证的会话、明确人工/定向自动化范围。只提供环境参数/设备照片不够。必须在同机同一实际应用窗口经历一次真实scale变更，记录变更前后OS/winit实际读数、窗口尺寸、布局与命中更新；仅分别重启两次应用只能证明两档静态支持，不能关闭原“真实DPI切换”义务。记录器可读实际ScaleFactorChanged事件或经平台确认的等价真实变化，不接受仅改报告数值。显示设置由环境owner操作，本Plan不推断授权全局更改。无条件则T04/05等待，不能结题或自动再转债。
+
+T05在两个真实scale各验：Tab/Enter每次恰一次，外侧点击不变，失焦后旧焦点Enter不激活，离窗取消在途按下，resize重读布局命中新位置，UI/2D/3D相应计数/像素保持；实际scale变更后的同类命中/clip一致。N1..N6逐项前后值+人观察，不以事件数阈值/注释长度或auto_pass字段代结论。UI071单档ROI结果仅支撑oracle机制，不能填第二真实档PASS。比例模拟/posted/离屏可作控制但通道不可升级。
+
+T06仅在AG027正式交付后，将其同候选C的20/34证据、双scale和clip合并，再按C身份触发原必要并集。T07增量修订现有verify_m1_acceptance，设计版本化strict输出（新schema拟`ag-examples.m1-acceptance/2`，旧/1保历史语义）：分别表达`delivery_ready`、`milestone_ready`、`waived_debts`及每债务实际关闭状态；strict里程碑模式不得因旧waiver/comment marker把OPEN债务置PASS。新参数拟`--strict-milestone --dpi-native <report> --editor-native <report>`，由T07建立，不声称当前可用。只新增与两债务相关的证据接入/负控，不复制原结构/manifest系统。两债务未闭、错误工程/候选、缺一真实scale、缺clip、缺任一OS phase、伪模式/旧报告/吞timeout必须拒；确实修复的输入可过。
+
+T08形成SD/严格M1-ready候选、当前debts关闭候选和AG025真实final来源纠正，明确与演示可玩性差额分别记载；未来review/merge完才认领最终M1。AG026/027只更新各自负责债务段落，debts.md与导航公共文件串行按正式SHA交接；保2026-11-07历史裁定，不改成从未存在豁免。未闭required不能final pass。
+
+### 规范增量
+
+| delta_id | add/modify/retire | docs/specs target | before/after rule | rationale | acceptance IDs |
+|---|---|---|---|---|---|
+| SD-01 | modify | docs/specs/auto-graphics/age-m1-acceptance.md | 带债务交付/旧H03快照→实际双债关闭、严格M1结论、历史交付与签章分离 | 防ready=True误读 | AC-01..05 |
+| SD-02 | modify | docs/specs/auto-graphics/age-m1-obligations.md | H-01/H-07仍OPEN→逐原义务同候选真实关闭 | 分母守恒 | AC-03/04/05 |
+| SD-03 | modify | docs/specs/auto-graphics/mixed-ui-2d-3d-application.md | 单档posted/计数→原生逐项语义、双真实DPI与clip实证 | 当前能力实证 | AC-02/03 |
+| SD-04 | add | docs/specs/auto-graphics/age-m1-native-debt-closure.md | 无最终原生闭环→环境、原门/证据绑定、反控、关闭与未证边界 | 可复核签章 | AC-03..05 |
+
+## 6. 测试设计
+
+均未执行。T02新增checker后可跑`python tools/verify_age_m1_dpi_native.py --controls --report <scope report> --out <scope checked>`（拟新）；T07建立strict入口后运行`python tools/verify_m1_acceptance.py --candidate <scope candidate.json> --out <scope strict> --strict-milestone --dpi-native <report> --editor-native <report> --self-test`（新增参数未实现）；原manifest/showcase verify与AG025摘要中的同版命令在T03/06核真实参数和安全输出，不能用旧script名字充已执行。
+
+| V | work任务 | 输入与区分性oracle | AC/边界 |
+|---|---|---|---|
+| V-01 | T01/02 | 每原N项/两债务有具体已有/拟建入口与建立任务；只synthetic/单scale明确不闭外部门 | AC-01 |
+| V-02 | T03/05 | C身份绑定真实winit/OS两档、UI/2D/3D前后值/ROI及N1..N6逐项实证，错bounds/事件数够但行为错仍失败 | AC-02/03；需要外部环境 |
+| V-03 | T06 | AG027同候选20/34真实收据＋原同版门符合身份失效规则；旧候选收据/改名报告拒绝 | AC-04 |
+| V-04 | T07 | 真实证据副本缺scale/clip/phase/语义/工具文件/hash/来源、只waiver、假native、子进程失败timeout逐类红；修复后真绿 | AC-04/05；父exit0不足 |
+| V-05 | T08 | 两债务真闭、严格milestone_ready=true、独立review交接齐；保历史与演示边界，不自动tag | AC-05 |
+
+### 执行与证据规则
+
+未来实现/构建/验证仅在本Plan唯一专用树，主检出只作Plan簿记。独立review在同树、独立上下文且实现停写后进行；finding回同树work，复核绑定revision/提交，不以自检代final。review/merge未来任务不阻work交审；本合同work-owned必需项未闭则不得execution_done。设备/输入条件不足保留未执行与具名等待，不变NA、不把手工记录器auto_pass=false改成成功。GPU/音频/焦点/性能窗口单实例错峰，按真实触面跑命名target/case/反控；全量AGE只在必要里程碑同版窗口执行，不作每次merge门。首次红、环境原因、重放绿分别记录，零选择/子进程失败/timeout不算PASS。
+
+所有临时探针、源码副本、target、包、外部消费根、截图、录制、原始轨迹均在本Plan scope，开工即登记repo/owner/用途/路径/在途。永久fixture/checker/schema与操作说明入产品相应目录；不把临时材料放项目目录或attachments，不写legacy specs.json/派生索引。merge将命令/退出码/关键值/源与工件hash/覆盖边界/失败及关闭事实折入Plan，再逐命令对账所有输出根（含外盘）并删除本仓自有scope与构建物；仅具名owner+理由+关闭条件hold保留，不能删同号其他仓目录。禁止junction/symlink；清树须以`C:/Program Files/Git/bin/bash.exe D:/autostack/wt-guard.sh <本树>`fresh clean（避开WSL bash误报），随后核树/分支/组/输出均实际清理。未知归属fail-closed；不收编/清理共享主检出他人WIP。
+
+
+## 7. 验收标准
+
+| AC | owner_stage | 关闭条件 | 验证 |
+|---|---|---|---|
+| AC-01 | work | 本机配方/checker/候选与原义务映射齐，旧临时文件不是唯一入口 | V-01 |
+| AC-02 | work | 接收UI071真实应用clip与无干扰取证接口，绑定实际工程/工具 | V-02 |
+| AC-03 | work | 两真实scale与N1..N6逐项原生语义/clip闭合，DEBT-001有实际关闭证据 | V-02 |
+| AC-04 | work | AG027已交并与C一致；原必要门按真实身份复用或一次同版重验；全类实际负控灵敏 | V-03/04 |
+| AC-05 | work | strict里程碑判据不接受旧waiver顶替，两债务无required pending，SD/来源与签章候选可交独立复审 | V-04/05 |
+| AC-06 | review | 同树独立final逐AC/SD/输入与实际反控复核pass，遗漏延期workaround/健康检查齐，绑定r1与SHA | T09 |
+| AC-07 | merge | 冻结门后落主，canonical/两债务关闭/同号归档准确；最终M1-ready还须AC-08实际收尾，不自动tag发布 | T10 |
+| AC-08 | merge | 全输出对账/摘要、fresh guard/树分支scope清理与登记实际完成 | T11 |
+
+## 8. 执行步骤
+
+| T | owner_stage | 依赖 | 结果/写面 | AC | 进度 |
+|---|---|---|---|---|---|
+| T-01 | work | 后续启动；025已交；不等071/027 | 登记唯一树scope，核两债务/原N项/已有收据与来源，列候选变化影响 | AC-01 | [ ] |
+| T-02 | work | T01；本机可先 | 持久DPI配方/收证checker与合成反控，接口未交只准备 | AC-01 | [ ] |
+| T-03 | work | T02；UI071实交付 | 冻结与027共用候选C/字段/工具、clip oracle与真实命令；不要求027先完 | AC-02 | [ ] |
+| T-04 | work | T03；外部双scale和真实输入会话可用 | 核实际环境/输入授权/操作者/记录方案，真实scale资格，不改全局设置 | AC-03 | [ ] |
+| T-05 | work | T04；原生窗口独占 | 两档实际输入、布局/clip和N1..N6逐项语义；外部不具备则等待 | AC-03 | [ ] |
+| T-06 | work | T05；AG027正式交付 | 对齐20/34与C；按身份规则复用或安排一次最终同版必要并集 | AC-04 | [ ] |
+| T-07 | work | T06 | 原验收器增strict版本、双债结构化接收与实际正负控；保旧delivery语义 | AC-04/05 | [ ] |
+| T-08 | work | T07全必需闭 | SD/债务关闭/严格签章候选与摘要，无work-owned未闭项才交审 | AC-05 | [ ] |
+| T-09 | review | T01..08实质完成 | 同树独立final，finding回work，不能以旧025 final抵本轮 | AC-06 | [ ] |
+| T-10 | merge | T09 pass | 冻结门/来源落主、canonical/债务与导航/归档；清理完成后才报告最终M1-ready | AC-07 | [ ] |
+| T-11 | merge | T10 | 全部实际输出对账/折摘要/guard/清理/登记，含外部机器scope | AC-08 | [ ] |
+
+## 9. 复审记录
+
+2026-11-08 / stage:new / ag-examples/PLAN-026:r1 / outcome:pass（规划合同静态交接，非产品/独立final）/ next:T01/02可后续先启，T03等071，T04/05等实际双scale设备/可留证会话，T06才等027正式交付。0/11，未建树/scope、未改显示/输入/实现或运行测试。若外部条件长期不足保持未完成，不再用同一历史豁免结题。
+
+2026-11-08 / planning_validation:pass（纯文档，不是产品测试或独立final）。三份合同均0..10节，30任务/22项AC/15项V全部未勾；任务计数、AC到任务、Spec修改目标与拟新增入口建立任务可追；6节点新合同/已交前置DAG无环，依赖及新增本地链接可解析。号源在各仓.next-id.lock独占下核主/归档/注册树分配，UI072/AG028为本批分配后的counter（未来取号重核）。两债务保持OPEN、历史waiver原文未改；未创建071/026/027实施树或材料scope、未编译/跑测试/窗口/OS操作/构建演示，产品源码与归档合同未由本轮修改。
+
+## 10. 待澄清事项
+
+D01：具体双scale机器/会话与时间由环境owner提供，当前远程单档无法满足，尚未安排且不据此创建自动化。D02：T04核能让同一应用窗口实际变更scale的会话；仅两次启动不同scale不足关闭切换门，不额外要求两台显示器或扩平台。D03：涉及UI记录支持的候选变化按现行Spec触发原门，若欲放宽失效规则须正式修订而非本Plan默认。D04：本次仅规划，无新豁免、无M1签名、无游戏演示程序构建。

@@ -1,0 +1,118 @@
+---
+plan_id: PLAN-027
+status: drafting
+feature_name: AGE M1真实OS编辑20与34阶段债务收口
+author: [Codex]
+created_at: 2026-11-08
+updated_at: 2026-11-08
+plan_revision: 1
+current_step: 0
+total_steps: 10
+depends_on: [auto-ui/PLAN-071, ag-examples/PLAN-025]
+supersedes_spec_components: [docs/specs/auto-graphics/age-m1-obligations.md]
+new_spec_components: [docs/specs/auto-graphics/age-m1-editor-native-evidence.md]
+touched_goals: [GOAL-008]
+---
+
+# PLAN-027：AGE M1真实OS编辑20与34阶段债务收口
+
+## 0. 变更摘要
+
+只关闭DEBT-002：在G04实际2D/3D教程项目上补真实OS输入20/34原阶段的轨迹和独立预期。先做本机配方/checker/原阶段映射，再排人工或定向授权测试窗口；既有Auto/GPU/保存/包门不重新实现。
+
+## 1. 目标
+
+原20/34阶段分母与项目身份守恒，真实输入→winit→Host→Auto→画面/编辑状态逐项可证；缺阶段/只post/默认sample/只事件计数不能通过。两项目SaveAs到自有副本，验证导航、键鼠/滚轮、text-focus隔离、跨按钮捕获、拖动/取消/运行停止与保存重开等原义务的原生证据链。只关闭债务002，不签最终M1（交AG026合并两债务）。
+
+## 2. 架构方案
+
+ag-examples主责原义务/项目副本/手工配方/报告checker与债务结论；auto-ui/071提供真实只读记录，不修改driver于内容仓。必要公共缺陷回UI匹配活动合同；已归档UI066/AG025不重开，确无覆盖再有限修订/后继。与AG026的DPI取证无反向依赖。
+
+拟唯一树`D:/autostack/.wt/ag-027/ag-examples`，分支`codex/plan-027-dev`。材料唯一`D:/autostack/plan-artifacts/plan-027/ag-examples/`。T01/02可先读旧正式基线准备；T03以后消费UI071正式交付，不用WIP或默认项目代真实G04。
+
+## 3. 技术栈
+
+已核`checks/node_editor_tutorials/README.md`、`tools/verify_node_editor_tutorials.py`、`examples/g04-editor/g04-{2d,3d}/README-node-editor.md`、相应`src/`/`generated/editor-projects/`与previews原收据。引擎入口`autographics-authoring --open <project> --report <scope report>`（记录增量参数由UI071交付明确），原owner测试`tests/node_editor_projects.rs`及`src/bin/authoring_probe/viewport{2d,3d}.rs`只读对应。
+
+## 4. 需求分析与背景调查
+
+用户2026-11-08明确要求把DEBT-001/002正式拆成计划，明确本机可先做、外部条件、验收和顺序，避免重复已完成工作，先规划不实施。此次仅编写合同/导航/债务承接指针；没有实现、构建、GPU/OS输入、修改显示设置、设备采购、远端发布、tag或创建agent/worktree授权。未来启动沿届时明确指令；2026-11-07对AG025的定向人工/自动化授权不自动扩为本后继全局许可。
+
+读取AG HEAD `5384f7bde4908c2803e51c64ba545cf15768a034`，UI只读HEAD `86c4929f444898b2a534e3654c9a945b248ae6aa`。AG无Spec overview，已读`age-m1-acceptance.md`及原G04 oracle绑定。DEBT-002现OPEN；AG025 D05只许可原计划带债交付，未免除原M1门。原Auto/GPU/20轮owners/保存搬迁已通过，其结果不能改标真实OS。
+
+输入SHA256：`tools/verify_node_editor_tutorials.py`=`a7f3bfbc9450b06b052d00d5f3b68f2e11e7cc7aab5e3262946e14907f1b5197`；`docs/plans/debts.md`=`95001805f898d6e4cf3b439efd6bdd7f2df34c3dbf627678f9ab27c8f5f5c3da`；`age-m1-acceptance.md`=`d0abc6c23a2acefc47077322d593816f05e5cd0e098b81c7b0642da76e27c403`。
+
+## 5. 详细设计
+
+本机可先完成T01/02：从原probe逐p0..p19和p0..p33与原stage绑定表冻结完整操作矩阵（stage表存在分组/拆行，不拿表行数代阶段数；每个原phase恰有可追映射），逐项写真实项目/初态、输入、独立expected、状态/像素/保存证据、通道、记录点和失败判据；不新建第二套编辑器业务oracle。人工可操作并逐项留证即可，不要求全局解除暂停；任何自动化需当次限定窗口/动作/时段，未经记录不得自动抢焦点。
+
+T02建立拟新增`tools/verify_age_m1_editor_native.py`与永久配方`checks/node_editor_tutorials/native-stages.md`，前者检查证据完整性及实际前后值，后者给人执行步骤。字段/记录与UI071交付schema对齐；合成样本仅检checker灵敏度，不能记真实stage PASS。实际未知字段由UI071接口交付明确后补，不能先声称可运行。
+
+T03核UI071后，与AG026准备阶段以同一候选C身份（engine/lang/SDK/generator/runner/window/项目hash、平台）登记；原冻结示例只读，SaveAs/搬迁副本均本scope。记录器不含自动输入；若需定向自动化，先有可审执行配方/已知窗口并沿实际授权排期。该实际环境不需第二DPI档，因此可在支持人工留证的单档本机完成；无法前台操作或留证则T04等待，不降级posted。
+
+T04逐原20/34执行。必须覆盖真实焦点获取、滚轮、文本焦点不冒Viewport快捷键、两组交叉鼠标释放/捕获、拖动/取消、保存关开/SaveAs/搬迁后读同副本。原Auto/Host证据只作为expected来源；默认Document::sample的旧probe不能替G04项目。人工观察注明阶段/实际值/观察人，事件轨迹需与状态和截图同run/phase关联；不能靠观察注释长度或一张截图全票通过。
+
+T05在证据副本真实删除阶段、换项目/hash、乱序、错前后值、取消未恢复、保存未持久、把posted伪装native、截断末阶段、失败/timeout子进程被父吞掉等，checker须逐类红，精确修复回绿。T06复核全部必需原生阶段、复用与新测分账，生成结构化关闭收据交AG026；T07只提出DEBT-002 CLOSED的候选和Spec增量，独立review/落主后才更新实际债务。若原生执行发现新引擎缺陷，保具体反例回owner，本Plan未完成；不要改游戏或生成器业务绕过。
+
+### 规范增量
+
+| delta_id | add/modify/retire | docs/specs target | before/after rule | rationale | acceptance IDs |
+|---|---|---|---|---|---|
+| SD-01 | modify | docs/specs/auto-graphics/age-m1-obligations.md | H-01/DEBT-002 OPEN→在实际候选上经证实关闭或准确保OPEN | 原义务不减 | AC-01..04 |
+| SD-02 | add | docs/specs/auto-graphics/age-m1-editor-native-evidence.md | 只有非OS映射→20/34真实OS逐阶段结果、身份/方法/适用边界 | 可接AG026最终签章 | AC-02..04 |
+
+## 6. 测试设计
+
+均未执行。T02建立后在专属树运行`python tools/verify_age_m1_editor_native.py --controls --report <scope native report> --out <scope validation>`（拟新增参数）；真实公开窗口入口沿UI071收据，显式输出路径。仅受影响G04命名case、checker正负控，不为新配方重跑全Gallery/两游戏。若候选C变化，交AG026按原Spec安排一次最终同版必要并集；本Plan负责其OS阶段证据失效重验。
+
+| V | 任务 | 区分性输入/结果 | AC/覆盖 |
+|---|---|---|---|
+| V-01 | T01/02 | 20/34 phase全映射且无漏/重复抵扣；非OS PASS不能自动升级OS PASS | AC-01；真实分母 |
+| V-02 | T03/04 | G04项目真实OS操作引发原expected，双按钮捕获/text-focus隔离实证，默认sample/只post不足 | AC-02；需前台会话 |
+| V-03 | T04 | SaveAs副本编辑/保存/关开/搬迁与取消恢复一致，原基线hash不动 | AC-02；沿原流程取证不重做实现 |
+| V-04 | T05 | 实际证据副本删/换/乱序/错值/假native/截断/timeout均拒，修复可通过 | AC-03；结构不代语义 |
+| V-05 | T06/07 | 每stage来源/命令/运行身份可核，DEBT-002关闭收据供AG026；缺设备/阶段不得结题 | AC-04 |
+
+### 执行与证据规则
+
+未来实现/构建/验证仅在本Plan唯一专用树，主检出只作Plan簿记。独立review在同树、独立上下文且实现停写后进行；finding回同树work，复核绑定revision/提交，不以自检代final。review/merge未来任务不阻work交审；本合同work-owned必需项未闭则不得execution_done。设备/输入条件不足保留未执行与具名等待，不变NA、不把手工记录器auto_pass=false改成成功。GPU/音频/焦点/性能窗口单实例错峰，按真实触面跑命名target/case/反控；全量AGE只在必要里程碑同版窗口执行，不作每次merge门。首次红、环境原因、重放绿分别记录，零选择/子进程失败/timeout不算PASS。
+
+所有临时探针、源码副本、target、包、外部消费根、截图、录制、原始轨迹均在本Plan scope，开工即登记repo/owner/用途/路径/在途。永久fixture/checker/schema与操作说明入产品相应目录；不把临时材料放项目目录或attachments，不写legacy specs.json/派生索引。merge将命令/退出码/关键值/源与工件hash/覆盖边界/失败及关闭事实折入Plan，再逐命令对账所有输出根（含外盘）并删除本仓自有scope与构建物；仅具名owner+理由+关闭条件hold保留，不能删同号其他仓目录。禁止junction/symlink；清树须以`C:/Program Files/Git/bin/bash.exe D:/autostack/wt-guard.sh <本树>`fresh clean（避开WSL bash误报），随后核树/分支/组/输出均实际清理。未知归属fail-closed；不收编/清理共享主检出他人WIP。
+
+
+## 7. 验收标准
+
+| AC | owner_stage | 关闭条件 | 验证 |
+|---|---|---|---|
+| AC-01 | work | 原20/34阶段/独立expected/项目一一映射，永久配方完整 | V-01 |
+| AC-02 | work | 真实OS与状态/像素/保存证据逐阶段成立，无默认sample/posted顶替 | V-02/03 |
+| AC-03 | work | 缺阶段/错身份/假通道/错语义等实际反控拒绝，合法修复恢复 | V-04 |
+| AC-04 | work | 同候选C、DEBT-002关闭依据/Spec候选与AG026可消费收据齐，无必需OS阶段pending | V-05 |
+| AC-05 | review | 同树独立final逐AC/SD/实际阶段/反控/健康检查pass，绑定r1与SHA | T08 |
+| AC-06 | merge | 冻结触面/来源落主、canonical、DEBT-002真实更新与归档一致；不单独签M1 | T09 |
+| AC-07 | merge | 全输出对账摘要、fresh guard/树分支scope清理、登记完成 | T10 |
+
+## 8. 执行步骤
+
+| T | owner_stage | 依赖 | 结果/写面 | AC | 进度 |
+|---|---|---|---|---|---|
+| T-01 | work | 后续启动；原025已交 | 唯一树scope与原20/34分母/项目/支持/输入通道核对 | AC-01 | [ ] |
+| T-02 | work | T01；本机可先 | 永久配方/阶段映射/拟新checker和合成反控；未获UI071时只准备接口 | AC-01/03 | [ ] |
+| T-03 | work | T02；UI071实际交付；会话/输入条件可用 | 冻结共用候选C、真实记录字段、窗口/项目/操作副本与授权边界 | AC-02/04 | [ ] |
+| T-04 | work | T03；原生窗口独占 | 在实际G04项目逐20/34阶段人工或获授权操作并留证，保首红 | AC-02 | [ ] |
+| T-05 | work | T04 | 真实证据副本全类负控及修复，拒缺项/错语义/通道冒充 | AC-03 | [ ] |
+| T-06 | work | T05全必需绿 | 固定候选/阶段收据/复用失效边界，交AG026汇总；不等026签章 | AC-04 | [ ] |
+| T-07 | work | T06 | Spec与DEBT-002关闭候选、验证摘要；无合同内未闭项才交审 | AC-04 | [ ] |
+| T-08 | review | T01..07完成 | 同树独立final，缺陷回work；不得实施代复审 | AC-05 | [ ] |
+| T-09 | merge | T08 pass | 冻结门落主/canonical/债务002更新/归档，供026实际消费 | AC-06 | [ ] |
+| T-10 | merge | T09 | 全输出对账/折摘要/guard/清理/登记 | AC-07 | [ ] |
+
+## 9. 复审记录
+
+2026-11-08 / stage:new / ag-examples/PLAN-027:r1 / outcome:pass（规划合同可审阅；非实现/独立final）/ next:T01/02后续启动可先；T03/04等UI071及可逐项留证的真实输入会话。0/10，未建树/scope或运行窗口。AG026不作为本Plan前置，不形成互等。
+
+2026-11-08 / planning_validation:pass（纯文档，不是产品测试或独立final）。三份合同均0..10节，30任务/22项AC/15项V全部未勾；任务计数、AC到任务、Spec修改目标与拟新增入口建立任务可追；6节点新合同/已交前置DAG无环，依赖及新增本地链接可解析。号源在各仓.next-id.lock独占下核主/归档/注册树分配，UI072/AG028为本批分配后的counter（未来取号重核）。两债务保持OPEN、历史waiver原文未改；未创建071/026/027实施树或材料scope、未编译/跑测试/窗口/OS操作/构建演示，产品源码与归档合同未由本轮修改。
+
+## 10. 待澄清事项
+
+D01：手工逐阶段留证的实际窗口/操作者待T03排期，现远程会话若仍无法留证则保等待；不因此取消阶段。D02：原stage表的分组行数不等20/34计数，T01按原phase展开守恒。D03：AG026若最终换候选，T06所列OS证据失效面需重验，不能用不同引擎PASS拼接。D04：既有2026-11-07批准转债仅为历史，不批准本Plan再带同一必需缺口结题。
