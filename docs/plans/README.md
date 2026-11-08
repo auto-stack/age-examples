@@ -1,15 +1,26 @@
 # AGE内容仓计划管理（当前目录ag-examples）
 
-## AGE M1剩余收口（2026-11-07，r2复核后调度）
+## 最新AGE计划状态（2026-11-08）
 
-AG021已交付9afe257、归档清理；新版AGE M1沿原M2-01..10全部义务。最新核查（2026-11-07）：UI065 已交付 55c20a86、UI066 已交付 5a53b789 并归档清理；AG024 已交付 de14fea；**AG025 已交付 ac5f516 并归档**（候选 auto-ui 5a53b789 + auto-lang 30b396d72 + SDK681；去补槽/22 入口/两游戏/12 包门/50 进程基线/manifest 87 全绿；独立 final pass）。第二真实 DPI scale/应用级 clip 与真实 OS 编辑 20/34 记录为 `debts.md` DEBT-001/002（owner 2026-11-07 裁定），**AGE M1-ready 仍未签**。下方旧日期快照不作当前依据。
+| 计划 | 状态 | 当前步骤与前置 |
+|---|---|---|
+| [AG027 OS编辑阶段](027-age-m1-editor-native-stage-debt-closure.md) | drafting r1，0/10 | UI071已交，准备可先；真实20/34阶段需可留证会话 |
+| [AG026 双DPI与最终签章](026-age-m1-dpi-native-debt-and-final-closure.md) | drafting r1，0/11 | UI071已交，准备可先；外部门等同窗真实双scale环境，最终集成等027 |
+| [AG023 二维组合示例](023-age-m3-topdown2d-example.md) | drafting r1，0/10 | T01/02可准备；正式接线等UI058和原M1门 |
+| [AG020 更名](020-age-examples-repository-rename.md) | drafting r2，0/10 | 准备可先；正式切换等收口/维护窗口 |
 
-- [AG024原义务/来源/证据对账](archived/024-age-m1-obligations-provenance-and-evidence-audit.md)：已交付 `de14fea`/独立 final pass；canonical `age-m1-obligations.md`（`78642497…`）、`mixed-ui-2d-3d-application.md`（`d379e51c…`）、`m2-unified-release.md`（`f5802afc…`）落主；AGE M1-ready **未签**，OPEN 项交 AG025。
-- [AG025同版原生证据与M1最终验收](archived/025-age-m1-native-evidence-and-unified-acceptance.md)：**archived/delivered**，10/10；交付 `ac5f516`（rebase 前 reviewed `afe9998`，range-diff 5/5 等）；独立 final pass；canonical `age-m1-acceptance.md`（新）、`age-m1-obligations.md`、`mixed-ui-2d-3d-application.md` 落主；DEBT-001/002 具名债务；M1-ready 未签。
-- [AG025 债务登记](debts.md)：DEBT-001 第二真实 DPI scale/应用级 clip、DEBT-002 真实 OS 20/34 编辑输入；含 owner/缺口/关闭条件。
-- auto-ui [067 ACE整链先证](../../../auto-ui/docs/plans/067-age-ace-migration-inventory-and-chain-feasibility.md)drafting/r2，0/9；独立研究，可与本线准备并行；不是AG025前置，也不代表已迁移旧SDK。
+上游[UI071](../../../auto-ui/docs/plans/archived/071-age-m1-local-clip-and-native-evidence-support.md) archived r1、9/9（a20fa04d），[UI072](../../../auto-ui/docs/plans/archived/072-age-games-standalone-windows-player.md) archived r1、10/10（5fd25be8）；已交支持由正式源码/Spec消费，不能取已删临时exe当发行物。完整[设计](../../../auto-ui/docs/design/autographics/games-windows-player-and-release.md)/[路线状态](../../../auto-ui/docs/design/autographics/age-three-milestones-and-ace-m2.md)。
 
-AG020默认原M2后窗口映射为新AGE M1完整收口后；UI058/AG023正式先证/接线的原收口前置同义保留，不能仅据AG021 archived放行。本批只规划，未创建树/材料、运行测试或更名。号源现026，未来取号重核，不预留。详[路线与执行顺序](../../../auto-ui/docs/design/autographics/age-three-milestones-and-ace-m2.md#8-正式计划与执行顺序2026-11-06)。
+## AGE M1交付与残余
+
+原AG021（9afe257）、AG024（de14fea，8/8）、AG025（ac5f516，10/10）已交付归档清理。AG025原候选5a53b789＋语言30b396d72＋SDK681及非原生门有绑定证据；[DEBT-001/002](debts.md)仍OPEN，AGE M1-ready仍未签。UI071新本机clip/记录能力不能代真实双DPI/N1..N6和OS编辑20/34；最终由026/027接续，旧025不重开。
+
+- [AG024义务对账](archived/024-age-m1-obligations-provenance-and-evidence-audit.md)：archived r2，8/8，已供025消费。
+- [AG025同版验收](archived/025-age-m1-native-evidence-and-unified-acceptance.md)：archived r2，10/10，带用户裁定的具名债务交付，不代完整M1签章。
+- [AG028二进制与资源发行](archived/028-age-games-windows-binary-and-resource-release.md)：archived r1，11/11，两游戏Windows x64便携ZIP交付（REL-DELIVERY-001持有待用户接管）；SD-01 windows-portable-release 与发行/QA工具落主。
+- [UI067整链先证](../../../auto-ui/docs/plans/archived/067-age-ace-migration-inventory-and-chain-feasibility.md)：archived r2，9/9；作者profile整链no-go，缺口交既有ACE owner，不重复研究。
+
+本次复核：AG028 frontmatter与已勾T01/02均为2/11；专用树新增的发行工具仍在实作，不提前计完成。AGE直接计划状态与上次一致；跨线UI063现executing r4、4/7（T05在途）。本次仅更新导航/路线，没有修改任务/验收/在途实现或运行构建。
 
 本仓独立编号从001开始；本地下一号见`.next-id`。跨仓身份写作`ag-examples/PLAN-NNN`。正式产品名为Auto Graphics Engine（AGE）；[020更名计划](020-age-examples-repository-rename.md)仅规划未来age-examples目录，默认019＋021及扩展M2必需门收口后维护窗口；历史号/交付身份不变，号源连续。
 
