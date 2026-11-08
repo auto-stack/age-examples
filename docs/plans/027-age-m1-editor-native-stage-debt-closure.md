@@ -118,7 +118,7 @@ T05在证据副本真实删除阶段、换项目/hash、乱序、错前后值、
 
 ## 10. 待澄清事项
 
-D01：手工逐阶段留证的实际窗口/操作者待T03排期，现远程会话若仍无法留证则保等待；不因此取消阶段。D02：原stage表的分组行数不等20/34计数，T01按原phase展开守恒。D03：AG026若最终换候选，T06所列OS证据失效面需重验，不能用不同引擎PASS拼接。D04：既有2026-11-07批准转债仅为历史，不批准本Plan再带同一必需缺口结题。D05（2026-11-08，T04等待中）：本机/远程会话当前处于Windows锁屏（前台=锁屏界面，实测持续>10分钟），真实OS输入无法送达前台窗口；T04在桌面解锁后立即从2D会话p0真实焦点获取起执行，已开窗口已干净关闭、材料/校准/候选冻结全部保留，解锁后重开会话即可续跑；不因此降级posted或取消阶段。
+D01：手工逐阶段留证的实际窗口/操作者待T03排期，现远程会话若仍无法留证则保等待；不因此取消阶段。D02：原stage表的分组行数不等20/34计数，T01按原phase展开守恒。D03：AG026若最终换候选，T06所列OS证据失效面需重验，不能用不同引擎PASS拼接。D04：既有2026-11-07批准转债仅为历史，不批准本Plan再带同一必需缺口结题。D05（2026-11-08，T04等待中，两次受阻后更新）：第一阻为锁屏（已解锁）；第二阻为**输入注入被第三方钩子过滤**——ToDesk远程客户端（Console会话两进程）运行时，本机中完整性进程的SendInput/mouse_event键鼠注入被静默吞掉（SetCursorPos/PrintWindow等非注入API正常；对照：解锁后实例1时代注入曾成功），导致真实OS输入通道不可用。已建成并验证：session-1 broker（explorer转发）、PrintWindow遮挡免疫截图、前台守卫、PostMessageW常量错位finding（0x207实为MBUTTONUP等，posted probe语义受污染，见native-stages.md待补注）。解除动作：用户在测试窗口内暂停/断开ToDesk（或其输入钩子），或改走人工逐阶段操作+记录器路线（native-stages.md配方支持）。不降级posted、不取消阶段、证据材料全部保留。
 
 ### 2026-11-08 追加授权记录（§4执行面）
 
@@ -126,7 +126,7 @@ D01：手工逐阶段留证的实际窗口/操作者待T03排期，现远程会�
 
 ## 10. 待澄清事项
 
-D01：手工逐阶段留证的实际窗口/操作者待T03排期，现远程会话若仍无法留证则保等待；不因此取消阶段。D02：原stage表的分组行数不等20/34计数，T01按原phase展开守恒。D03：AG026若最终换候选，T06所列OS证据失效面需重验，不能用不同引擎PASS拼接。D04：既有2026-11-07批准转债仅为历史，不批准本Plan再带同一必需缺口结题。D05（2026-11-08，T04等待中）：本机/远程会话当前处于Windows锁屏（前台=锁屏界面，实测持续>10分钟），真实OS输入无法送达前台窗口；T04在桌面解锁后立即从2D会话p0真实焦点获取起执行，已开窗口已干净关闭、材料/校准/候选冻结全部保留，解锁后重开会话即可续跑；不因此降级posted或取消阶段。
+D01：手工逐阶段留证的实际窗口/操作者待T03排期，现远程会话若仍无法留证则保等待；不因此取消阶段。D02：原stage表的分组行数不等20/34计数，T01按原phase展开守恒。D03：AG026若最终换候选，T06所列OS证据失效面需重验，不能用不同引擎PASS拼接。D04：既有2026-11-07批准转债仅为历史，不批准本Plan再带同一必需缺口结题。D05（2026-11-08，T04等待中，两次受阻后更新）：第一阻为锁屏（已解锁）；第二阻为**输入注入被第三方钩子过滤**——ToDesk远程客户端（Console会话两进程）运行时，本机中完整性进程的SendInput/mouse_event键鼠注入被静默吞掉（SetCursorPos/PrintWindow等非注入API正常；对照：解锁后实例1时代注入曾成功），导致真实OS输入通道不可用。已建成并验证：session-1 broker（explorer转发）、PrintWindow遮挡免疫截图、前台守卫、PostMessageW常量错位finding（0x207实为MBUTTONUP等，posted probe语义受污染，见native-stages.md待补注）。解除动作：用户在测试窗口内暂停/断开ToDesk（或其输入钩子），或改走人工逐阶段操作+记录器路线（native-stages.md配方支持）。不降级posted、不取消阶段、证据材料全部保留。
 
 ### 2026-11-08 追加授权记录（§4执行面）
 
@@ -135,3 +135,5 @@ D01：手工逐阶段留证的实际窗口/操作者待T03排期，现远程会�
 2026-11-08 / stage:work | plan_id: PLAN-027 | plan_revision: r1 | outcome: blocked(T04 waiting) | worktree: D:/autostack/.wt/ag-027/ag-examples | branch: codex/plan-027-dev | base_commit: 46ed70a | code_commit: 6a6cb31 | dependency_revisions: auto-ui 4ebc51ce（兄弟树detached+sdk-source快照15M，runner sha256 69607666…91219456B） | task_ids: T-01,T-02,T-03 done; T-04 pending | evidence: controls 23行PASS（D:/autostack/plan-artifacts/plan-027/ag-examples/controls2/controls-report.json）；2D/3D pristine exit hash校准f80459c7…/bbca1812…；evidence-record实测scale2.0/logical1200x800/physical2400x1600 | blockers: 本机会话处于Windows锁屏（前台=锁屏窗口，轮询>10分钟未解锁），真实OS输入无法送达前台窗口；已按D01保等待不降级 | next_responsible_role: user解锁桌面→work续跑T04（2D会话p0起，配方与候选/副本/校准全部就绪）
 
 2026-11-08 / stage: goal | plan_id: PLAN-027 | plan_revision: r1 | round: 1 | from: work | to: work(T04) | status: executing(3/10) | outcome: waiting | worktree: D:/autostack/.wt/ag-027/ag-examples | commit: 6a6cb31 | next: user
+
+2026-11-08 / stage:work | plan_id: PLAN-027 | plan_revision: r1 | outcome: blocked(T04 waiting round 2) | worktree: D:/autostack/.wt/ag-027/ag-examples | branch: codex/plan-027-dev | base_commit: 46ed70a | code_commit: 6a6cb31 | dependency_revisions: auto-ui 4ebc51ce | task_ids: T-04 blocked | evidence: posted对照20/20 PASS（sessions/g04-2d/posted-probe-control.json，含grid-composite像素锚 101/108/118 vs 39/48/56,60行）；真实输入通路诊断链：锁屏→解锁→session错位排查→broker打通（explorer .cmd，MMB平移/滚轮缩放曾实测生效）→ToDesk钩子过滤判定（SendInput/mouse_event静默吞，SetCursorPos正常，前台=自家窗口同IL排除UIPI） | blockers: ToDesk输入钩子过滤第三方注入，真实OS输入通道不可用 | next_responsible_role: user暂停ToDesk后work重跑run_matrix_2d.py（脚本/坐标/量度已就绪并修正质心跟踪）
