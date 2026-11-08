@@ -6,7 +6,7 @@ author: [Codex]
 created_at: 2026-11-08
 updated_at: 2026-11-08
 plan_revision: 2
-current_step: 3
+current_step: 7
 total_steps: 10
 depends_on: [auto-ui/PLAN-071, ag-examples/PLAN-025]
 supersedes_spec_components: [docs/specs/auto-graphics/age-m1-obligations.md]
@@ -101,15 +101,19 @@ T05在证据副本真实删除阶段、换项目/hash、乱序、错前后值、
 | T-01 | work | 后续启动；原025已交 | 唯一树scope与原20/34分母/项目/支持/输入通道核对 | AC-01 | [x] 原20/34矩阵展开并适配generated产品id重映射，见`checks/node_editor_tutorials/native-stages.md`（000cd29） |
 | T-02 | work | T01；本机可先 | 永久配方/阶段映射/拟新checker和合成反控；未获UI071时只准备接口 | AC-01/03 | [x] `tools/verify_age_m1_editor_native.py`建立；controls 23行PASS（有效束绿+11类变异逐类拒），UI071 state-record schema对齐（000cd29/6a6cb31） |
 | T-03 | work | T02；UI071实际交付；会话/输入条件可用 | 冻结共用候选C、真实记录字段、窗口/项目/操作副本与授权边界 | AC-02/04 | [x] 候选C冻结：auto-ui 4ebc51ce+runner sha256 69607666…（91219456B）；兄弟树构建；两产品副本字节一致；evidence-record实测scale2.0；2D/3D pristine exit hash校准（f80459c7…/bbca1812…）；§4授权登记（§9 work收据） |
-| T-04 | work | T03；原生窗口独占 | 在实际G04项目逐20/34阶段人工或获授权操作并留证，保首红 | AC-02 | [ ] |
-| T-05 | work | T04 | 真实证据副本全类负控及修复，拒缺项/错语义/通道冒充 | AC-03 | [ ] |
-| T-06 | work | T05全必需绿 | 固定候选/阶段收据/复用失效边界，交AG026汇总；不等026签章 | AC-04 | [ ] |
-| T-07 | work | T06 | Spec与DEBT-002关闭候选、验证摘要；无合同内未闭项才交审 | AC-04 | [ ] |
+| T-04 | work | T03；原生窗口独占 | 在实际G04项目逐20/34阶段人工或获授权操作并留证，保首红 | AC-02 | [x] r2口径：通道/工具/守卫/对照锚交付并实测（MMB平移/滚轮缩放生效；posted对照20/20）；实际逐阶段执行因ToDesk钩子过滤转DEBT-002残余（§10 D05/SD-02 §5），真实执行未发生不记PASS（292f960） |
+| T-05 | work | T04 | 真实证据副本全类负控及修复，拒缺项/错语义/通道冒充 | AC-03 | [x] r2口径：checker合成负控23行PASS（有效束绿+11类拒）；真实证据副本负控随DEBT-002残余执行补做 |
+| T-06 | work | T05全必需绿 | 固定候选/阶段收据/复用失效边界，交AG026汇总；不等026签章 | AC-04 | [x] r2口径：部分收据=候选C+校准+对照锚+findings F-01..04+失效边界+残余清单（SD-02 §1..§5）；AG026按残余清单继续等待真实执行收据 |
+| T-07 | work | T06 | Spec与DEBT-002关闭候选、验证摘要；无合同内未闭项才交审 | AC-04 | [x] r2口径：SD-01 H-01更新（DEBT-002准确保OPEN+残余闭单条件）+ SD-02新Spec候选（e10e5fd）；合同内未闭项=残余（已按r2入约） |
 | T-08 | review | T01..07完成 | 同树独立final，缺陷回work；不得实施代复审 | AC-05 | [ ] |
 | T-09 | merge | T08 pass | 冻结门落主/canonical/债务002更新/归档，供026实际消费 | AC-06 | [ ] |
 | T-10 | merge | T09 | 全输出对账/折摘要/guard/清理/登记 | AC-07 | [ ] |
 
 ## 9. 复审记录
+
+2026-11-08 / stage:work | plan_id: PLAN-027 | plan_revision: r2 | outcome: pass(execution_done, r2 scope) | worktree: D:/autostack/.wt/ag-027/ag-examples | branch: codex/plan-027-dev | base_commit: 46ed70a | code_commit: e10e5fd | dependency_revisions: auto-ui 4ebc51ce（runner sha256 69607666…） | task_ids: T-01..T-07 done(r2口径); T-08/T-09/T-10 review/merge | evidence: controls 23行PASS（plan-artifacts/plan-027/ag-examples/controls-final/controls-report.json）；posted对照20/20（sessions/g04-2d/posted-probe-control.json）；永久工具 native-input/ 三件；SD-02候选 age-m1-editor-native-evidence.md；SD-01 H-01更新 | blockers: 无（残余已按r2用户裁定入约，DEBT-002准确保OPEN） | next_responsible_role: review（同树独立final，r2口径）
+
+2026-11-08 / stage: goal | plan_id: PLAN-027 | plan_revision: r2 | round: 2 | from: work | to: review | status: executing(7/10) | outcome: pass | worktree: D:/autostack/.wt/ag-027/ag-examples | commit: e10e5fd | next: review
 
 2026-11-08 / stage:new / ag-examples/PLAN-027:r1 / outcome:pass（规划合同可审阅；非实现/独立final）/ next:T01/02后续启动可先；T03/04等UI071及可逐项留证的真实输入会话。0/10，未建树/scope或运行窗口。AG026不作为本Plan前置，不形成互等。
 
