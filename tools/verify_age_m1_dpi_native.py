@@ -138,11 +138,6 @@ def check_manifest(rep: Report, man: dict) -> bool:
                       and isinstance(physical, list)
                       and physical_matches(physical, logical, block.get("winit_scale")),
                       f"{side} real reading bound to scale {expect}")
-    wl = man.get("window_logical")
-    ok &= rep.add("manifest.window_logical",
-                  isinstance(wl, list) and len(wl) == 2
-                  and all(v > 0 for v in wl),
-                  "shared logical window size across scale sessions")
     return ok
 
 
@@ -220,11 +215,6 @@ def check_session(rep: Report, bundle: pathlib.Path, man: dict, name: str) -> di
         and isinstance(physical, list) and len(physical) == 2
         and physical_matches(physical, logical, scale),
         f"real window binding scale={scale} logical={logical} physical={physical}")
-    if ok_win:
-        rep.add(f"{name}.window.logical_shared",
-                all(approx(l, m, SIZE_TOL)
-                    for l, m in zip(logical, man.get("window_logical") or [])),
-                "same logical window size as the bundle manifest")
     bindings = ((rec.get("project") or {}).get("bindings")) or {}
     rep.add(f"{name}.project.ui_sha",
             bindings.get("ui.json#sha256") == FROZEN_FIXTURES["ui.json"],
@@ -287,27 +277,48 @@ def check_session(rep: Report, bundle: pathlib.Path, man: dict, name: str) -> di
                 rep.add(f"{name}.obs.{n}.shot.{shot}",
                         p.is_file() and p.stat().st_size > 0, str(rel))
 
-    n5 = (obs.get("N5") or {}).get("actual") or {}
-    n5_out = None
-    if isinstance(n5, dict) and n5:
-        lb, pb, xy = (n5.get("logical_bounds"), n5.get("physical_bounds"),
-                      n5.get("click_xy"))
-        good = (bool(n5.get("widget")) and isinstance(lb, list) and len(lb) == 4
+    observed = tier.get("scales_observed") or []
+    bounds_rows: list[dict] = []
+
+    def bounds_row(item: str, required: bool) -> None:
+        actual = (obs.get(item) or {}).get("actual") or {}
+        if not isinstance(actual, dict) or not actual:
+            if required:
+                rep.add(f"{name}.{item}.record", False, "bounds row missing")
+            return
+        if not (actual.get("widget") or actual.get("logical_bounds")):
+            if required:
+                rep.add(f"{name}.{item}.record", False,
+                        "row must record widget, click position and new bounds")
+            return  # no geometry recorded -> nothing to check on this row
+        lb, pb, xy = (actual.get("logical_bounds"), actual.get("physical_bounds"),
+                      actual.get("click_xy"))
+        good = (bool(actual.get("widget")) and isinstance(lb, list) and len(lb) == 4
                 and isinstance(pb, list) and len(pb) == 4 and xy)
-        rep.add(f"{name}.N5.record", good,
-                "N5 records widget, click position and new bounds")
+        rep.add(f"{name}.{item}.record", good,
+                "row records widget, click position and new bounds")
+        row_scale = actual.get("scale", scale)
+        if "scale" in actual:
+            rep.add(f"{name}.{item}.scale_observed",
+                    any(approx(s, row_scale) for s in observed),
+                    f"row scale {row_scale} must be a scale the run really observed")
         if good and scale:
-            rep.add(f"{name}.N5.hit_new_position", inside(xy, lb),
+            rep.add(f"{name}.{item}.hit_new_position", inside(xy, lb),
                     f"click {xy} inside the widget's NEW logical bounds {lb}")
-            rep.add(f"{name}.N5.physical_scaled",
-                    physical_matches(pb, lb, scale),
-                    f"new physical bounds {pb} == logical {lb} x {scale}")
-            n5_out = {"widget": n5.get("widget"), "logical_bounds": lb}
+            rep.add(f"{name}.{item}.physical_scaled",
+                    physical_matches(pb, lb, row_scale),
+                    f"new physical bounds {pb} == logical {lb} x {row_scale}")
+            bounds_rows.append({"widget": actual.get("widget"),
+                                "logical_bounds": lb})
+
+    bounds_row("N5", required=True)
+    bounds_row("N6", required=False)  # the second-scale repeat when recorded
 
     clip_path = base / "clip.json"
     if not rep.add(f"{name}.clip.exists", clip_path.is_file(), str(clip_path)):
         return {"scale": scale, "scales_observed": tier.get("scales_observed") or [],
-                "changed": window.get("scale_factor_changed") or [], "n5": n5_out}
+                "changed": window.get("scale_factor_changed") or [],
+                "bounds_rows": bounds_rows}
     clip = load_json(clip_path)
     regions = clip.get("regions") or []
     rep.add(f"{name}.clip.regions", len(regions) >= 1,
@@ -321,8 +332,13 @@ def check_session(rep: Report, bundle: pathlib.Path, man: dict, name: str) -> di
             rep.add(f"{where}.shape", shaped, f"bounds present for {row.get('region')!r}")
             if not shaped:
                 continue
-            rep.add(f"{where}.physical_scaled", physical_matches(pb, lb, scale),
-                    f"physical {pb} == logical {lb} x {scale}")
+            row_scale = row.get("scale", scale)
+            if "scale" in row:
+                rep.add(f"{where}.scale_observed",
+                        any(approx(s, row_scale) for s in (tier.get("scales_observed") or [])),
+                        f"row scale {row_scale} must be a scale the run really observed")
+            rep.add(f"{where}.physical_scaled", physical_matches(pb, lb, row_scale),
+                    f"physical {pb} == logical {lb} x {row_scale}")
             sc = row.get("scissor")
             rep.add(f"{where}.scissor_inside",
                     isinstance(sc, list) and len(sc) == 4
@@ -347,17 +363,24 @@ def check_session(rep: Report, bundle: pathlib.Path, man: dict, name: str) -> di
                 rep.add(f"{where}.roi.sha", sha_file(cap) == roi.get("roi_sha256"),
                         "receiver recomputed the ROI capture hash")
     return {"scale": scale, "scales_observed": tier.get("scales_observed") or [],
-            "changed": window.get("scale_factor_changed") or [], "n5": n5_out}
+            "changed": window.get("scale_factor_changed") or [],
+            "bounds_rows": bounds_rows}
 
 
 def check_coverage(rep: Report, man: dict, infos: list[dict]) -> None:
     scales = man.get("scales") or {}
     a = (scales.get("a") or {}).get("value")
     b = (scales.get("b") or {}).get("value")
-    seen = [info.get("scale") for info in infos if info.get("scale")]
+    seen: list = []
+    for info in infos:
+        if info.get("scale") is not None:
+            seen.append(info.get("scale"))
+        seen.extend(s for s in (info.get("scales_observed") or [])
+                    if s is not None)
     rep.add("coverage.both_scales",
             any(approx(s, a) for s in seen) and any(approx(s, b) for s in seen),
-            f"scales observed across sessions {seen} must cover a={a} and b={b}")
+            f"scales observed across sessions {sorted(set(map(str, seen)))} "
+            f"must cover a={a} and b={b} (window.scale and tier both count)")
     pair = None
     for info in infos:
         for ch in info.get("changed") or []:
@@ -373,15 +396,15 @@ def check_coverage(rep: Report, man: dict, infos: list[dict]) -> None:
                 f"the scale-change session observed both tiers {obs}")
     widgets: dict[str, list] = {}
     for info in infos:
-        n5 = info.get("n5") or {}
-        if n5.get("widget"):
-            widgets.setdefault(n5["widget"], []).append(n5["logical_bounds"])
+        for row in info.get("bounds_rows") or []:
+            if row.get("widget"):
+                widgets.setdefault(row["widget"], []).append(row["logical_bounds"])
     for widget, bounds_list in widgets.items():
         same = all(all(approx(x, y, 2.0) for x, y in zip(bounds_list[0], lb))
                    for lb in bounds_list[1:])
-        rep.add(f"coverage.N5.{widget}.logical_stable", same,
-                "same widget logical bounds across scales (content is "
-                "scale-invariant; copied unscaled bounds fail)")
+        rep.add(f"coverage.bounds.{widget}.logical_stable", same,
+                "same widget logical bounds across scales/scale-tiers (the "
+                "resize target is reproduced; copied unscaled bounds fail)")
 
 
 def verify_bundle(rep: Report, bundle: pathlib.Path) -> bool:
@@ -413,16 +436,16 @@ def png_bytes() -> bytes:
 
 
 SCALES = {"a": 1.25, "b": 2.0}
-WINDOW_LOGICAL = [1200, 800]
+FINAL_LOGICAL = [640, 640]  # N5/N6 resize target, reproduced at both scales
 CLIP_ROWS = [
-    {"region": "hud-top", "logical_bounds": [880, 40, 300, 120],
-     "scissor": [880, 40, 300, 120]},
-    {"region": "game-3d", "logical_bounds": [8, 8, 784, 600],
-     "scissor": [8, 8, 784, 600]},
+    {"region": "hud-top", "logical_bounds": [430, 40, 200, 120],
+     "scissor": [430, 40, 200, 120]},
+    {"region": "game-3d", "logical_bounds": [8, 8, 620, 460],
+     "scissor": [8, 8, 620, 460]},
 ]
-OOB_XY = [600, 720]
-N5_WIDGET = {"widget": "next-button", "logical_bounds": [900, 560, 120, 32],
-             "click_xy": [950, 576]}
+OOB_XY = [380, 600]
+N5_WIDGET = {"widget": "next-button", "logical_bounds": [430, 560, 120, 32],
+             "click_xy": [470, 576]}
 COUNTERS = {"ui_clicks": 4, "click_label": "4"}
 
 
@@ -443,7 +466,7 @@ def session_report(side: str, scale: float, physical, changed, observed_scales,
         "candidate": {"window": "mixed-regions",
                       "runner": {"window_runner_path": "runner/mixed_regions_window.exe",
                                  "window_runner_sha256": runner_sha}},
-        "window": {"scale": scale, "logical": list(WINDOW_LOGICAL),
+        "window": {"scale": scale, "logical": list(FINAL_LOGICAL),
                    "physical": physical, "scale_factor_changed": changed},
         "checkpoints": [], "os_events": {"tabs": 3, "enters": 2, "clicks": 4,
                                          "focus_lost": 1, "cursor_left": 1, "resizes": 2},
@@ -478,12 +501,11 @@ def build_synthetic(bundle: pathlib.Path) -> None:
                    for side, v in SCALES.items()},
         "scale_change": {"event": "ScaleFactorChanged", "same_window": True,
                          "before": {"winit_scale": SCALES["a"],
-                                    "logical": list(WINDOW_LOGICAL),
-                                    "physical": scaled(WINDOW_LOGICAL, SCALES["a"])},
+                                    "logical": list(FINAL_LOGICAL),
+                                    "physical": scaled(FINAL_LOGICAL, SCALES["a"])},
                          "after": {"winit_scale": SCALES["b"],
-                                   "logical": list(WINDOW_LOGICAL),
-                                   "physical": scaled(WINDOW_LOGICAL, SCALES["b"])}},
-        "window_logical": list(WINDOW_LOGICAL),
+                                   "logical": scaled(FINAL_LOGICAL, SCALES["a"] / SCALES["b"]),
+                                   "physical": scaled(FINAL_LOGICAL, SCALES["a"])}},
     }
     (bundle / "manifest.json").write_text(json.dumps(man, indent=1), encoding="utf-8")
     (bundle / "clip-oracle.json").write_text(json.dumps(
@@ -494,7 +516,7 @@ def build_synthetic(bundle: pathlib.Path) -> None:
     for side, scale in SCALES.items():
         session = bundle / "sessions" / f"scale-{side}"
         (session / "shots").mkdir(parents=True)
-        physical = scaled(WINDOW_LOGICAL, scale)
+        physical = scaled(FINAL_LOGICAL, scale)
         changed = []
         observed = [scale]
         if side == "b":
@@ -511,6 +533,12 @@ def build_synthetic(bundle: pathlib.Path) -> None:
             if n == "N5":
                 actual = dict(N5_WIDGET)
                 actual["physical_bounds"] = scaled(N5_WIDGET["logical_bounds"], scale)
+                actual["scale"] = scale
+            if n == "N6" and side == "b":
+                # the second-scale repeat records the same resize target again
+                actual = dict(N5_WIDGET)
+                actual["physical_bounds"] = scaled(N5_WIDGET["logical_bounds"], scale)
+                actual["scale"] = scale
             items[n] = {"expected": {"source": "PLAN-066 manual checklist"},
                         "actual": actual, "conclusion": "pass",
                         "observer": "controls", "channel": "native-os",
@@ -522,7 +550,8 @@ def build_synthetic(bundle: pathlib.Path) -> None:
         for row in CLIP_ROWS:
             cap = session / "shots" / f"clip-{row['region']}.png"
             cap.write_bytes(png_bytes())
-            regions.append({**row, "physical_bounds": scaled(row["logical_bounds"], scale),
+            regions.append({**row, "scale": scale,
+                            "physical_bounds": scaled(row["logical_bounds"], scale),
                             "oob_click": {"xy": list(OOB_XY),
                                           "counters_before": dict(COUNTERS),
                                           "counters_after": dict(COUNTERS)},
@@ -547,7 +576,7 @@ def mutate(bundle: pathlib.Path, cls: str) -> None:
     if cls == "same-scale":
         man["scales"]["b"]["value"] = SCALES["a"]
         rec_b["window"]["scale"] = SCALES["a"]
-        rec_b["window"]["physical"] = scaled(WINDOW_LOGICAL, SCALES["a"])
+        rec_b["window"]["physical"] = scaled(FINAL_LOGICAL, SCALES["a"])
         rec_b["tier"]["scales_observed"] = [SCALES["a"]]
         rec_b["window"]["scale_factor_changed"] = []
     elif cls == "no-scale-change":
@@ -604,6 +633,10 @@ def mutate(bundle: pathlib.Path, cls: str) -> None:
         clip_a["regions"][0]["oob_click"]["counters_after"] = {**COUNTERS, "ui_clicks": 5}
         (sa / "clip.json").write_text(json.dumps(clip_a), encoding="utf-8")
         return
+    elif cls == "wrong-row-scale":
+        clip_a["regions"][0]["scale"] = 1.75
+        (sa / "clip.json").write_text(json.dumps(clip_a), encoding="utf-8")
+        return
     elif cls == "missing-clip":
         (sa / "clip.json").unlink()
         return
@@ -627,8 +660,8 @@ CONTROL_CLASSES = (
     "missing-item", "empty-conclusion", "no-observer", "posted-fake",
     "auto-pass-true", "failure-swallowed", "wrong-fixture-hash",
     "wrong-runner-sha", "runner-missing", "physical-mismatch",
-    "bounds-unscaled", "oob-inside", "missing-clip", "stale-legacy",
-    "missing-shot",
+    "bounds-unscaled", "oob-inside", "wrong-row-scale", "missing-clip",
+    "stale-legacy", "missing-shot",
 )
 
 

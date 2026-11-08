@@ -70,7 +70,8 @@ auto-ui `m1_evidence::validate`（UI071 交付）：
    接收器实测 runner sha 写入 manifest。
 2. scale A 会话：`mixed_regions_window --manual --ui <fixture>/ui.json
    --world <fixture>/world.at --report <显式目录>`；执行 N1..N5 并留证
-   （计数/尺寸/文本 + 截图）。
+   （计数/尺寸/文本 + 截图）。N5/N6 的 resize 目标逻辑尺寸须在两档复现
+   （同 widget 跨档 logical bounds 一致由接收器核验，±2）。
 3. 真实切换：环境 owner 调整 OS scale A→B；窗口在线接收
    `ScaleFactorChanged`；继续同窗执行切换后同类命中/clip 检查与
    N6 重复（或同机第二会话，但切换门仍以同窗事件为准）。
@@ -78,10 +79,18 @@ auto-ui `m1_evidence::validate`（UI071 交付）：
    `manual-native-gate.json`（不改动）+ `observations.json`（N1..N6 行：
    expected/actual/conclusion/observer/channel/shots）+ `clip.json`
    （区域 logical/physical bounds、scissor、越界点击前后计数、ROI 截图
-   与 sha）+ `shots/`。
+   与 sha）+ `shots/`。**单次在线切换流**可用一个会话目录：报告
+   `tier.scales_observed` 携带两档，clip/N5 行携带各自 `"scale"` 字段
+   （必须 ∈ 该次运行真实观察档，接收器核验）。
 5. bundle 根：`manifest.json`（§5）+ `clip-oracle.json` + 可选
    `fixtures/` 副本（真实会话必须携带；接收器实测哈希）。
 6. 会话机运行接收器 `--bundle`，全绿后负控抽验（§6 类）必须逐类红。
+7. 自助会话辅助（T-04 记录方案交付）：`start_dpi_session.cmd <session-dir>`
+   一键启动后台 PrintWindow 截图辅助 `capture_session_shots.py`
+   （ToDesk 安全，F-04 实测不受影响；自动去重帧并写
+   `shots/capture-index.jsonl`，窗口关闭自动停）+ `--manual` 窗口；
+   观察人只需按 §2/§4 操作与关窗，随后会话物化（observations/clip/
+   manifest/结论确认）由执行会话完成。
 
 ## 5. bundle 字段合同（`ag-examples.dpi-native-bundle/1`）
 
@@ -91,8 +100,9 @@ auto-ui `m1_evidence::validate`（UI071 交付）：
   `fixtures.{ui_json_sha256,world_at_sha256}`（== UI071 冻结值）；
   `scales.{a,b}.{value,source}`（source=`os-display-settings`，a≠b）；
   `scale_change.{event=ScaleFactorChanged,same_window=true,before,after}`
-  （前后 winit 读数 + logical/physical 恒等式）；`window_logical`（两会话
-  共同逻辑窗尺寸）。
+  （前后 winit 读数 + 每块 logical/physical 恒等式；切换瞬间物理尺寸不变，
+  after.logical=物理/新scale）。关窗时窗口尺寸由会话自记，不做 manifest 钉扎；
+  跨档 resize 一致性由 N5/N6 bounds 行核验。
 - 会话记录 `manual-native-gate.json`：UI071 schema
   `autographics.m1-native-evidence/1`，`mode=native-manual`、`auto_pass=false`、
   无 `failure`、`window.{scale,logical,physical}` 恒等式（容差 0.5）、
@@ -102,9 +112,11 @@ auto-ui `m1_evidence::validate`（UI071 交付）：
   `checklist_items.N1..N6.conclusion == "pass"`、`observer.name` 一致。
 - `observations.json`：N1..N6 行，`expected/actual` 非空、`conclusion="pass"`、
   `observer` 一致、`channel=native-os`、shots 存在非空、结论与记录器一致；
-  N5 行 actual 携带 `widget/click_xy/logical_bounds/physical_bounds`：
-  点击落新 bounds 内、physical==logical×本档 scale、同 widget 跨档
-  logical bounds 一致（±2）。
+  N5 行（及记录了第二档重复的 N6 行）actual 携带
+  `widget/click_xy/logical_bounds/physical_bounds[/scale]`：
+  点击落新 bounds 内、physical==logical×行 scale（缺省=会话档；行级
+  `scale` 必须∈该次运行真实观察档）、同 widget 跨档 logical bounds 一致
+  （±2）。
 - `clip.json`：≥1 区域行 `region/logical_bounds/physical_bounds/scissor/
   oob_click{xy,counters_before,counters_after}/roi{capture,roi_sha256}`：
   physical 恒等式、scissor 在区域内、越界点击在所有区域外、前后计数
@@ -113,16 +125,16 @@ auto-ui `m1_evidence::validate`（UI071 交付）：
 
 ## 6. 判决与负控（接收器灵敏度，`--controls` 20 行）
 
-valid 绿；以下逐类必须拒：`drop-session`（缺第二档会话）、`same-scale`
-（两档同值）、`no-scale-change`（无同窗真实切换）、`simulated-scale`
-（scale 来源非 OS）、`missing-item`（缺 N 行）、`empty-conclusion`
-（空结论）、`no-observer`（无观察人）、`posted-fake`（posted 通道）、
-`auto-pass-true`（伪记录）、`failure-swallowed`（吞 timeout）、
-`wrong-fixture-hash`（fixture 副本被改）、`wrong-runner-sha`（二进制被改）、
-`runner-missing`（二进制不可测）、`physical-mismatch`（窗口恒等式破坏）、
-`bounds-unscaled`（复制未缩放 bounds）、`oob-inside`（越界点击落在区域
-内/计数变化）、`missing-clip`（缺 clip 阶段）、`stale-legacy`（旧 schema
-报告）、`missing-shot`（截图缺失）。
+valid 绿；以下逐类必须拒（`--controls` 21 行）：`drop-session`（缺第二档会话）、
+`same-scale`（两档同值）、`no-scale-change`（无同窗真实切换）、`simulated-scale`
+（scale 来源非 OS）、`missing-item`（缺 N 行）、`empty-conclusion`（空结论）、
+`no-observer`（无观察人）、`posted-fake`（posted 通道）、`auto-pass-true`（伪记录）、
+`failure-swallowed`（吞 timeout）、`wrong-fixture-hash`（fixture 副本被改）、
+`wrong-runner-sha`（二进制被改）、`runner-missing`（二进制不可测）、
+`physical-mismatch`（窗口恒等式破坏）、`bounds-unscaled`（复制未缩放 bounds）、
+`oob-inside`（越界点击落在区域内/计数变化）、`wrong-row-scale`（行 scale 非真实
+观察档）、`missing-clip`（缺 clip 阶段）、`stale-legacy`（旧 schema 报告）、
+`missing-shot`（截图缺失）。
 
 ## 7. 失效与边界
 
