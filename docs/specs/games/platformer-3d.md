@@ -120,3 +120,23 @@ crates + frozen SDK snapshot）；B 侧无生产者树/target/网络：冷建三
 再绿；压前/压后真实尺寸入 package-proof.json。本 Spec 为 SD-01 候选，
 merge 落 canonical；M2 统一最终版本/全 Gallery 里程碑另阶段，不因本游戏
 交付而声称 M2 完成。
+
+## 5. Windows 便携二进制发行（ag-examples PLAN-028 增补）
+
+本游戏另交付**二进制便携发行候选**（与上述源码重建闭包不同制品类）：
+`platformer-3d-windows-x64-<build-id>.zip`，解压双击 `Platformer3D.exe`
+即玩（无 Rust/Python/源码/网络）。包身份、布局、运行时复结合同、QA 证据
+类与边界统一见 `docs/specs/games/windows-portable-release.md`（SD-01；
+本节只记本游戏事实）。
+
+- player.json：`{schema: age-game-player/1, game_id: platformer-3d,
+  scene: data/scene.agscene, profile: components3d, display: {title:
+  "Platformer 3D（立体平台）", 1600×800}}`。
+- 内容闭包 = 原 G3 玩法/资源（sha 不变）；3D 闭包 8 modules + 7 assets
+  （4×GLB + colormap 106cf02e… + 字体 + 音bank；GLB 外部纹理经 scene
+  资产表 closure.images 一并入包）。
+- 实测证据（plan-028 scope 留档）：结构/隔离/七类负控+修复再启动/
+  内置 QA 链（失败线→死亡冻结判据→Enter 重开→orbit+滚轮 zoom→设备
+  PCM）/胜线真实输入驱动（oracle 腿公式调度回放：三币+两跳+目标旗，
+  HUD 3/3→Won 冻结→fresh Enter 0/3+exit 0，2026-11-08）。
+- 本节不改变既有身份；发行候选不冒称 M1/M2 签章。

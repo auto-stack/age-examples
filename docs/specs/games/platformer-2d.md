@@ -105,3 +105,25 @@ games/platformer-2d/generated/platformer/scene.agscene`（闭包校验真实加�
 runner、公开启动、胜/败/重开真 Run、坏件具名拒绝→恢复→同入口再 Run。
 
 游戏交付不冒称整个 M2 完成；引擎能力与价目不在此改写，缺口回引擎规划。
+
+## 5. Windows 便携二进制发行（ag-examples PLAN-028 增补）
+
+本游戏另交付**二进制便携发行候选**（与上述源码重建闭包不同制品类）：
+`platformer-2d-windows-x64-<build-id>.zip`，解压双击 `Platformer2D.exe`
+即玩（无 Rust/Python/源码/网络）。包身份、布局、运行时复结合同、QA 证据
+类与边界统一见 `docs/specs/games/windows-portable-release.md`（SD-01；
+本节只记本游戏事实）。
+
+- player.json：`{schema: age-game-player/1, game_id: platformer-2d,
+  scene: data/scene.agscene, profile: components2d, display: {title:
+  "Platformer 2D（平台跳跃）", 1600×760}}`。
+- 内容闭包 = 本 Spec §1..3 的原玩法/资源（sha 不变；打包完整性断言
+  逐资产 sha 与 identity closure/scene 引用对账）；2D 闭包 8 modules +
+  4 assets（图集 23ae4032…、音bank b0b740dc…、字体 4444c236…、
+  LilitaOne 许可 31d45880…）。
+- 实测证据（plan-028 scope 留档）：结构/隔离（净化 env、外部 cwd、
+  中文+空格路径、只读根）/七类负控具名拒绝+精确修复再启动/内置 QA 链
+  （失败线→Enter 重开→resize 自恢复→设备 PCM）/胜线真实输入驱动
+  （oracle 胜路线冻结物理调度回放：跳台+三币+门+Won 冻结+fresh Enter
+  0/3+exit 0，2026-11-08）。
+- 本节不改变 §0..4 的任何已交身份；发行候选不冒称 M1/M2 签章。
