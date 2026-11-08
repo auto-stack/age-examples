@@ -119,6 +119,8 @@ T08形成SD/严格M1-ready候选、当前debts关闭候选和AG025真实final来
 
 ## 9. 复审记录
 
+2026-11-08 / stage:work | plan_id: PLAN-026 | plan_revision: r1 | round: 5b | outcome: blocked(维持；记录方案增强) | worktree: D:/autostack/.wt/ag-026/ag-examples | branch: codex/plan-026-dev | code_commit: e145806 | evidence: 自助会话辅助交付——checks/m1-native/capture_session_shots.py（PrintWindow后台抓帧，F-04实测ToDesk不影响PrintWindow；去重帧+capture-index.jsonl；窗口关闭自停）+ start_dpi_session.cmd（一键启动截图辅助+--manual窗口）；接收器升级单次双档运行流（clip/N5/N6行级scale必须∈真实观察档；coverage计入tier.scales_observed；N5必需/N6可选bounds行几何核验；同widget跨档logical bounds ±2锁resize目标复现）；controls 21行PASS exit 0（新增wrong-row-scale类），plan-artifacts/plan-026/ag-examples/controls2/；recipe §4/§5/§6同步；runbook增自助模式 | blockers: 不变——交互会话待用户在场（§10 D01） | next_responsible_role: user回答D01（"开始会话"或给参数）→work执行T-05会话+接收器判读→review
+
 2026-11-08 / stage: goal | plan_id: PLAN-026 | plan_revision: r1 | round: 5 | from: work(T-04/T-05) | to: blocked | status: executing(3/11) | outcome: blocked | worktree: D:/autostack/.wt/ag-026/ag-examples | commit: 2bdbf1d（簿记fd1d8b7） | note: 连续第3个等待回合无用户应答→按caps标记blocked；阻塞条件与解锁动作见§10 D01；所有checkpoint保留（候选C兄弟树/接收器/runbook/收据链），同目标可恢复 | waiting_round: 3/3 | next: user
 
 2026-11-08 / stage: goal | plan_id: PLAN-026 | plan_revision: r1 | round: 4 | from: work(T-04/T-05) | to: work(T-04/T-05) | status: executing(3/11) | outcome: waiting | worktree: D:/autostack/.wt/ag-026/ag-examples | commit: 2bdbf1d（簿记931cab7） | note: 本轮无新用户输入，未做阶段工作未跑检查（重读§9/§10无新答案）；等待条件不变：双档--manual交互会话需用户在场（真实键鼠+切scale+关窗）；无依赖就绪任务可推进（T-07锁于T-06） | waiting_round: 2/3 | next: user
