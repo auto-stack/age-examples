@@ -233,7 +233,7 @@ owner 在后续工具变更中修正（或实现该可选入口）。本表与 �
 
 | H | 事项 | owner | 当前适用性 | 现有入口 | 关闭 oracle | 拟新增/阻塞 | 阻M1 |
 |---|---|---|---|---|---|---|---|
-| H-01 | OS 20/34 真实输入阶段（焦点获取、物理键鼠/滚轮/按钮流、text-focus 隔离、跨按钮捕获） | UI066（引擎）+ AG025 T04/T05（内容/编辑） | 原 M2-02 必需；当前仅非 OS 层与 stage 表映射 | 无真实 OS 入口；054 posted/离屏为负对照 | 真实 OS 通道逐阶段触发 + 独立预期（选中/命中/剪裁/保存），posted 不得抵扣 | AG025 T04/T05 建立手工/授权自动化配方；缺设备/授权保持 pending | 是 |
+| H-01 | OS 20/34 真实输入阶段（焦点获取、物理键鼠/滚轮/按钮流、text-focus 隔离、跨按钮捕获） | UI066（引擎）+ AG025 T04/T05（内容/编辑）→ AG027 r2（配方/checker/工具/校准已交，见 age-m1-editor-native-evidence） | 原 M2-02 必需；当前仅非 OS 层与 stage 表映射；AG027 r2 后配方/工具/对照锚就绪但**真实执行未发生** | AG027 永久配方 `native-stages.md` + `verify_age_m1_editor_native.py` + `native-input/`；posted 对照锚只作 expected 来源 | 真实 OS 通道逐阶段触发 + 独立预期（选中/命中/剪裁/保存），posted 不得抵扣；checker bundle 全绿 + 真实证据负控通过 | **AG027 残余（DEBT-002 保持 OPEN）**：非远程桌面会话（无 ToDesk 等输入钩子宿主）一次会话执行；findings F-01/F-02 回 auto-ui 评估 | 是 |
 | H-02 | M1 tag 注释源 `11911a4a` 不可读、与 peel `679681b3` 等价未证 | auto-lang 历史来源（记录档） | 历史来源限制；非当前候选必需源 | `git for-each-ref refs/tags/ag-v0.6-m1` | 保持不可证记录；不重打 tag/不改 SHA | 无需新入口；M2-01 内容另重验 | 否 |
 | H-03 | 034/035/039 final 为同实现会话复核 | auto-ui 归档历史（记录档） | 历史复审限制；当前内容候选已有 AG021 独立 final `e1495cb` | 归档 §9 | AG025 T08 对受影响面独立 final；不复用旧限制当新证据 | 无 | 否（若 AG025 独立 final pass） |
 | H-04 | D-05 批量回归门 | regress（`.last-batch-regression.json`） | 过程质量门，不属 M2-01..10 功能分母 | 无收据（文件缺失 = due） | 主检出单实例批回归 due-check/收据 | 交 regress owner；不自动跑语言 `cargo t all` | 否（过程，须具名随档） |
@@ -325,6 +325,7 @@ M1、不 tag、不发布、不更名。当前候选的逐门实测见 §13。
 | 日期 | 变更 | 依据 |
 |---|---|---|
 | 2026-11-07 | 建立本表：分母/来源/锁/收据/包门/holds/AG025 交接；重跑 `gallery validate` 与 `verify_m2_release --controls` | PLAN-024 T-01..T-05；PLAN-019/021 归档；auto-ui 9c13cca4；auto-lang 30b396d72；SDK681 |
+| 2026-11-08 | H-01 更新：AG027 r2 交付配方/checker/工具/校准与 posted 对照锚，真实执行转 DEBT-002 残余（非远程桌面会话一次闭单）；findings F-01..F-04 登记 | PLAN-027 r2；age-m1-editor-native-evidence（SD-02 候选） |
 
 ## 13. PLAN-025 T-03 同版重钉与实测（2026-11-07）
 
