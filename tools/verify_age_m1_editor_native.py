@@ -231,7 +231,8 @@ def check_numeric(rep: Report, sub: str, stages: dict) -> None:
                     f"expected bound {expected!r}")
 
 
-def check_artifacts(rep: Report, bundle: pathlib.Path, sub: str, rec: dict | None) -> None:
+def check_artifacts(rep: Report, bundle: pathlib.Path, sub: str, rec: dict | None,
+                    man: dict) -> None:
     saves = bundle / sub / "saves"
     rep.add(f"{sub}.saves.dir", saves.is_dir() and any(saves.iterdir()),
             "session save artifacts present")
@@ -242,14 +243,29 @@ def check_artifacts(rep: Report, bundle: pathlib.Path, sub: str, rec: dict | Non
     else:
         rep.add(f"{sub}.baseline_unchanged", True,
                 "no baseline copy or byte-identical")
+    proj = (man.get("projects") or {}).get(sub) or {}
+    expected = proj.get("expected_exit_document_sha256")
     if rec:
         bind = ((rec.get("project") or {}).get("bindings")) or {}
-        open_path = bind.get("open_path")
         exit_sha = bind.get("document_sha256")
-        ok = bool(open_path) and pathlib.Path(open_path).exists() \
-            and sha_file(pathlib.Path(open_path)) == exit_sha
-        rep.add(f"{sub}.exit_document_identity", ok,
-                "exit document sha == sha of the file at the recorded open path")
+        rep.add(f"{sub}.exit_document_identity", exit_sha == expected,
+                f"exit document hash {str(exit_sha)[:16]} vs declared expected "
+                f"{str(expected)[:16]} (app content hash, calibrated on the opened file)")
+    else:
+        rep.add(f"{sub}.exit_document_identity", False, "no evidence record")
+    reopen_path = bundle / sub / "evidence-record-reopen.json"
+    expected_reopen = proj.get("expected_reopen_document_sha256")
+    if expected_reopen:
+        if not rep.add(f"{sub}.reopen_record.exists", reopen_path.exists(),
+                       str(reopen_path)):
+            return
+        rrec = load_json(reopen_path)
+        rbind = ((rrec.get("project") or {}).get("bindings")) or {}
+        rep.add(f"{sub}.reopen_document_identity",
+                rbind.get("document_sha256") == expected_reopen,
+                "reopened-session exit hash == declared expected")
+        rep.add(f"{sub}.reopen_auto_pass_false", rrec.get("auto_pass") is False,
+                "reopen record auto_pass false")
 
 
 def check_report(rep: Report, bundle: pathlib.Path, sub: str) -> None:
@@ -328,15 +344,25 @@ def build_synthetic(bundle: pathlib.Path, sub: str) -> None:
     rec["project"]["bindings"]["document_sha256"] = sha_file(
         session / "saves" / "open.agscene")
     (session / "evidence-record.json").write_text(json.dumps(rec), encoding="utf-8")
-    man = {
-        "run_id": f"controls-{sub}", "candidate": {"engine_commit": "c" * 40,
-        "runner_sha256": "e" * 64, "auto_lang": "l" * 40, "sdk": "681",
-        "platform": "windows-x64"}, "window": {"scale_factor": 2.0,
-        "logical": [1200, 800], "physical": [2400, 1600]},
-        "authorization": {"grant": "synthetic controls window"},
-        "projects": {s: {"scene_sha256": BASELINE_SHA[s]} for s in BASELINE_SHA},
-    }
-    (bundle / "manifest.json").write_text(json.dumps(man), encoding="utf-8")
+    (session / "evidence-record-reopen.json").write_text(json.dumps(rec), encoding="utf-8")
+    man_path = bundle / "manifest.json"
+    if man_path.exists():
+        man = json.loads(man_path.read_text(encoding="utf-8"))
+    else:
+        man = {"run_id": f"controls-{sub}",
+               "candidate": {"engine_commit": "c" * 40, "runner_sha256": "e" * 64,
+                             "auto_lang": "l" * 40, "sdk": "681",
+                             "platform": "windows-x64"},
+               "window": {"scale_factor": 2.0, "logical": [1200, 800],
+                          "physical": [2400, 1600]},
+               "authorization": {"grant": "synthetic controls window"},
+               "projects": {}}
+    man["projects"][sub] = {"scene_sha256": BASELINE_SHA[sub],
+                            "expected_exit_document_sha256": sha_file(
+                                session / "saves" / "open.agscene"),
+                            "expected_reopen_document_sha256": sha_file(
+                                session / "saves" / "open.agscene")}
+    man_path.write_text(json.dumps(man), encoding="utf-8")
 
 
 def mutate(bundle: pathlib.Path, sub: str, cls: str) -> None:
@@ -396,7 +422,7 @@ def verify_bundle(rep: Report, bundle: pathlib.Path) -> bool:
         stages = check_observations(rep, bundle, sub)
         check_trace(rep, bundle, sub, stages)
         check_numeric(rep, sub, stages)
-        check_artifacts(rep, bundle, sub, rec)
+        check_artifacts(rep, bundle, sub, rec, man)
         check_report(rep, bundle, sub)
     return ok
 
