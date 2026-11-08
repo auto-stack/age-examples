@@ -5,7 +5,7 @@ feature_name: AGE M1真实OS编辑20与34阶段债务收口
 author: [Codex]
 created_at: 2026-11-08
 updated_at: 2026-11-08
-plan_revision: 1
+plan_revision: 2
 current_step: 3
 total_steps: 10
 depends_on: [auto-ui/PLAN-071, ag-examples/PLAN-025]
@@ -19,6 +19,8 @@ touched_goals: [GOAL-008]
 ## 0. 变更摘要
 
 只关闭DEBT-002：在G04实际2D/3D教程项目上补真实OS输入20/34原阶段的轨迹和独立预期。先做本机配方/checker/原阶段映射，再排人工或定向授权测试窗口；既有Auto/GPU/保存/包门不重新实现。
+
+**r2（2026-11-08，用户裁定）**：执行环境两度阻塞真实输入（锁屏；ToDesk输入钩子过滤第三方SendInput/mouse_event注入）。用户裁定：真实OS输入的20/34阶段**实际执行**与真实证据负控转入DEBT-002残余（保持OPEN，解除条件=非远程桌面会话），本计划交付其余全部：矩阵/配方/checker+负控/候选冻结校准/session基建/posted对照锚/引擎findings/Spec候选/AG026部分收据；真实输入执行工具永久入仓，后续本机会话一次可闭。目标/仓集/候选不变，AC-02/03/04按r2口径收窄（见§7修订）。
 
 ## 1. 目标
 
@@ -137,3 +139,11 @@ D01：手工逐阶段留证的实际窗口/操作者待T03排期，现远程会�
 2026-11-08 / stage: goal | plan_id: PLAN-027 | plan_revision: r1 | round: 1 | from: work | to: work(T04) | status: executing(3/10) | outcome: waiting | worktree: D:/autostack/.wt/ag-027/ag-examples | commit: 6a6cb31 | next: user
 
 2026-11-08 / stage:work | plan_id: PLAN-027 | plan_revision: r1 | outcome: blocked(T04 waiting round 2) | worktree: D:/autostack/.wt/ag-027/ag-examples | branch: codex/plan-027-dev | base_commit: 46ed70a | code_commit: 6a6cb31 | dependency_revisions: auto-ui 4ebc51ce | task_ids: T-04 blocked | evidence: posted对照20/20 PASS（sessions/g04-2d/posted-probe-control.json，含grid-composite像素锚 101/108/118 vs 39/48/56,60行）；真实输入通路诊断链：锁屏→解锁→session错位排查→broker打通（explorer .cmd，MMB平移/滚轮缩放曾实测生效）→ToDesk钩子过滤判定（SendInput/mouse_event静默吞，SetCursorPos正常，前台=自家窗口同IL排除UIPI） | blockers: ToDesk输入钩子过滤第三方注入，真实OS输入通道不可用 | next_responsible_role: user暂停ToDesk后work重跑run_matrix_2d.py（脚本/坐标/量度已就绪并修正质心跟踪）
+
+### r2 修订（2026-11-08，用户裁定入约）
+
+- **AC-02（r2口径）**：真实OS逐阶段证据的**执行通道、配方、工具、校准与对照锚全部就绪并经独立审阅**；实际逐阶段执行因环境阻塞未发生，按§10 D05转入DEBT-002残余。基线不变：默认sample/只posted/只事件计数仍然不构成任何阶段PASS。
+- **AC-03（r2口径）**：checker负控以合成束全类绿（23行）交付；真实证据副本负控随残余执行一并补做。
+- **AC-04（r2口径）**：交付AG026可消费的**部分收据**（候选C、已核对照锚、findings、失效边界、残余清单）；DEBT-002**准确保OPEN**（SD-01允许分支），不签M1。
+- **AC-05..07**：review/merge对r2交付面执行，口径同上。
+- **残余闭单条件（记入DEBT-002）**：非远程桌面会话（无ToDesk等输入钩子宿主）中，按仓内永久工具与配方执行20/34真实OS输入阶段并留证，checker全绿+真实负控通过；一次会话内可完成。
