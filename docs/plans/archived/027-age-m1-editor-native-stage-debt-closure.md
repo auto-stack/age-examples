@@ -111,6 +111,8 @@ T05在证据副本真实删除阶段、换项目/hash、乱序、错前后值、
 | T-10 | merge | T09 | 全输出对账/折摘要/guard/清理/登记 | AC-07 | [ ] |
 
 ## 9. 复审记录
+2026-11-08 / stage: goal | plan_id: PLAN-027 | plan_revision: r2 | round: 3 | from: merge | to: done | status: archived(delivered, 10/10) | outcome: pass | delivery: 4bfbb15 | spec_paths: docs/specs/auto-graphics/age-m1-editor-native-evidence.md(b6d901917daeca06), docs/specs/auto-graphics/age-m1-obligations.md(890df26d696f56d2) | archive: docs/plans/archived/027-age-m1-editor-native-stage-debt-closure.md | cleanup: guard clean, worktree/branch/group/scope deleted, registry refreshed | pending: DEBT-002残余（非远程桌面会话一次闭单，工具指针 age-m1-editor-native-evidence §3） | next: done
+
 2026-11-08 / stage:merge | plan_id: PLAN-027 | plan_revision: r2 | outcome: pass(delivered, residual debts) | delivery_commit: 4bfbb15（rebase映射 e10e5fd→4bfbb15，range-diff全=补丁等价；ff-only 无合并提交） | canonical_verified: docs/specs/auto-graphics/age-m1-editor-native-evidence.md b6d901917daeca06/4136B；age-m1-obligations.md 890df26d696f56d2/40560B；checks/node_editor_tutorials/native-stages.md 7426f2bfbf912c5b/14672B；tools/verify_age_m1_editor_native.py 01672282b8a954e2/23032B；native-input/ 三件随交付 | debts: DEBT-002 保持OPEN（残余=非远程桌面会话执行20/34真实输入+真实负控；闭单条件与工具指针见 age-m1-editor-native-evidence §3/§5 与 debts.md DEBT-002 行）；DEBT-001不动（AG026） | archived: docs/plans/archived/027-age-m1-editor-native-stage-debt-closure.md | cleaned: 已执行——guard clean（无reparse point）→worktree删除、分支codex/plan-027-dev删除（4bfbb15已落主）、auto-ui兄弟树删除、组目录.ag-027删除、plan-artifacts/plan-027 scope删除（证据已折入本档与landing canon）、registry刷新deleted-at-merge | landing_checks: 本交付为docs+python工具，无产品二进制/运行面受影响（tools按需运行），无stale产物项
 
 
