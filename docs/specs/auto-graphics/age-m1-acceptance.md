@@ -63,14 +63,17 @@ AGE M1 的验收对象是“原 M2 功能面在新 AGE 候选上的同版交付�
 
 ## 4. 当前未证边界（2026-11-10 AG026 更新）
 
-- **H-01**：真实 OS 的 20/34 编辑输入阶段（焦点、物理键鼠/滚轮、按钮流、
-  text-focus 隔离、跨按钮捕获）未证；引擎侧 20/34 stage 表与 Auto 操作已证。
-  该缺口登记为 **DEBT-002（OPEN）**。当前执行阻塞=GAP-AG027-01（iced 面板
-  不可被真实滚轮滚动，grid/snap/focus/reset 按钮真实输入不可达，owner
-  auto-ui 引擎修复）；环境阻塞 F-04（远程桌面输入钩子）已解（AG026 T-05
-  同机 SendInput 真实输入会话成功）。解除路径：auto-ui 修复面板真实滚轮
-  （或等价真实输入通路）→ 本机跑 `native-input/run_matrix_2d.py`/3D 同构
-  runner 全阶段 → `verify_age_m1_editor_native --bundle` PASS。
+- **H-01**：**已闭（2026-11-10，AG026 T-08）**。真实 OS 20/34 编辑输入阶段
+  （焦点、物理键鼠/滚轮、按钮流、text-focus 隔离、跨按钮捕获）由 G04 原生
+  双会话实证：执行阻塞 GAP-AG027-01 已解（r3 键盘路由根因=broker console
+  flash 清空 app keyboard_target→cancel_all；VK 注入直达 winit，scan 码不
+  触发）；2D 矩阵 18/18 + 3D 矩阵 7/7 全阶段（bundle=
+  `plan-artifacts/plan-026/ag-examples/g04-native-session-v3`，obs/trace/
+  manifest/evidence/reopen 齐全，90+140 真实输入动作全 native-os 通道，exit
+  document identity 恒等）；`verify_age_m1_editor_native --bundle` **PASS
+  350 checks** + `--controls` 23 行变异全拒。strict 消费入口=
+  `verify_m1_acceptance --strict-milestone --editor-native`，
+  **DEBT-002=closed**。
 - **H-07**：**已闭（2026-11-10，AG026）**。两个真实 DPI scale（2.0⇄2.5 同窗
   真实 ScaleFactorChanged，UIA OS 管线切档、用户在场授权）、应用级 clip/越界
   独立 oracle（clip-oracle 9/9 + 每档 ROI 行）、N1..N6 逐项人工语义全 PASS；
@@ -85,8 +88,8 @@ AGE M1 的验收对象是“原 M2 功能面在新 AGE 候选上的同版交付�
 
 ## 5. 结论规则
 
-在 §4 的 H-01 关闭（H-07 已于 2026-11-10 实证关闭）并取得独立 final `pass`
-之前，**不得**声明 `AGE M1-ready`，不得把本文件当成已签收据。strict 里程碑
+在取得独立 final `pass`（§4 H-01/H-07 已于 2026-11-10 实证关闭）之前，
+**不得**声明 `AGE M1-ready`，不得把本文件当成已签收据。strict 里程碑
 模式（`ag-examples.m1-acceptance/2`）对每债务要求当前候选绑定的实证 bundle
 并当场重跑接收器/checker；任何 `docs/plans/debts.md` waiver marker 只记
 `waived_debts`，不构成关闭。关闭时必须提供：实际命令/操作、独立预期、原始

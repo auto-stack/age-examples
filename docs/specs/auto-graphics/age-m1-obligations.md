@@ -11,7 +11,8 @@ Status: candidate（ag-examples PLAN-024 T-05 审计交付；AG025 T-02 据此�
 > scope 重建 generator `d41f41d9…`、runner `71a95437…`、window `93f82722…`、
 > resource_meta `615ff446…`；54 canonical `4753cd65…`。下文的 `9c13cca4`
 > 证据身份保留为历史；当前候选的实测结果见 §13 与 PLAN-025 §9。H-09①/H-12/
-> H-13/H-14/H-15 已在当前候选上闭合；H-01/H-07 原生门仍 pending。
+> H-13/H-14/H-15 已在当前候选上闭合；H-01/H-07 原生门已于 2026-11-10
+> 实证关闭（见下 T-06/T-08 摘要）。
 >
 > 2026-11-10 AG026 T-06 重钉摘要（候选 C；按 age-m1-acceptance §3 失效规则
 > 一次同版窗口在候选 C 重测原必要并集并全绿）：当前候选 = auto-ui
@@ -22,9 +23,12 @@ Status: candidate（ag-examples PLAN-024 T-05 审计交付；AG025 T-02 据此�
 > `0fc74890…`；workspace Cargo.lock blob ids 与 `5a53b789` 相同。
 > **H-07 已闭**（AG026 双档原生 bundle：两真实 scale 2.0⇄2.5 同窗真实切换、
 > 应用级 clip/越界独立 oracle、N1..N6 逐项人工语义；N4 经 UI076 codified
-> 语义 append-only 重判 pass，接收器 168 检查全绿）；**H-01 仍 pending**
->（DEBT-002 OPEN；阻塞=auto-ui GAP-AG027-01 iced 面板真实滚轮修复 → G04
-> 原生 20/34 会话 → `verify_age_m1_editor_native` PASS）。历史重钉段保留为记录。
+> 语义 append-only 重判 pass，接收器 168 检查全绿）；**H-01 已闭**（AG026
+> T-08：GAP-AG027-01 已解——r3 键盘路由根因=broker console flash 清空
+> keyboard_target→cancel_all，VK 注入直达 winit；G04 原生双会话 2D 18/18 +
+> 3D 7/7，bundle g04-native-session-v3 完整装配；editor checker bundle PASS
+> 350 checks + controls 23 行变异全拒；strict 里程碑 DEBT-002=closed）。
+> 历史重钉段保留为记录。
 
 ## 0. 范围、权威与结论
 

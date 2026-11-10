@@ -7,7 +7,7 @@
 
 ## 0. 范围与判据
 
-- 收口对象：M1 原生门 H-07（DEBT-001，已闭）与 H-01（DEBT-002，OPEN）。
+- 收口对象：M1 原生门 H-07（DEBT-001，已闭）与 H-01（DEBT-002，已闭）。
 - 判据：每债务一份**当前候选绑定**的真实会话 bundle，由专属接收器当场重跑
   PASS；任何 waiver marker、历史收据、posted/离屏/合成通道都不得替代。
   auto_pass 恒 false；stage/检查表 PASS 只由 checker 对 recorded
@@ -48,7 +48,7 @@
 - **结论**：DEBT-001 CLOSED（2026-11-10）；strict 消费入口
   `--dpi-native <bundle-checked>`。
 
-## 3. DEBT-002（真实 OS 20/34 编辑阶段）——OPEN，解除路径具名
+## 3. DEBT-002（真实 OS 20/34 编辑阶段）——CLOSED（2026-11-10 AG026 T-08）
 
 - **已交**（AG027 r2，全部工具永久入仓）：矩阵/配方
   `checks/node_editor_tutorials/native-stages.md`、会话基建
@@ -56,16 +56,17 @@
   （3D runner 按 2D 同构模式执行时物化）、checker
   `tools/verify_age_m1_editor_native.py`（--controls 负控）、候选冻结校准、
   posted 对照锚。
-- **执行阻塞**：GAP-AG027-01——iced 面板 scrollable 不响应真实滚轮，grid/
-  snap/focus/reset 按钮 fold 下真实输入不可达（owner auto-ui 引擎修复）。
-  环境阻塞 F-04（远程桌面输入钩子）已解。
-- **解除路径**：auto-ui 修复面板真实滚轮滚动（或等价真实输入通路，如键盘
-  滚动）→ 本机跑 `run_matrix_2d.py --bundle <dir>` 与 3D 同构 runner 全阶段
-  （20+e 族 / 34+e 族，逐阶段 trace+前后截图+独立预期）→
-  `tools/verify_age_m1_editor_native.py --bundle <dir>` PASS → DEBT-002
-  CLOSED → strict `--editor-native <report>` 判定闭单。
-- **在闭单前**：strict `milestone_ready=false`（DEBT-002 open 具名 pending），
-  不签 AGE M1-ready；任何历史 waiver 不改变此结论。
+- **关闭（2026-11-10）**：GAP-AG027-01 已解——根因非引擎滚轮路径而是
+  AG026 侧工具路由：broker console flash 清空 app keyboard_target→
+  cancel_all（direct driver 调用保持）；VK 注入直达 winit（scan 码不触发）。
+  G04 原生双会话执行完毕：2D 矩阵 18/18 + 3D 矩阵 7/7 全阶段（bundle=
+  `plan-artifacts/plan-026/ag-examples/g04-native-session-v3`：obs/trace/
+  manifest/evidence/reopen 齐全，90+140 真实输入动作全 native-os，exit
+  document identity 恒等 62814c2c/bbca1812）；`verify_age_m1_editor_native
+  --bundle` **PASS 350 checks** + `--controls` 23 行变异全拒。
+- **关闭后**：strict 消费入口 `--editor-native <report>` 判定
+  **DEBT-002=CLOSED**，strict `milestone_ready=true`（DEBT-001/002 均 closed、
+  delivery_ready=true、exit 0）；历史 waiver 不参与关闭判定。
 
 ## 4. 反控（接收器灵敏度，长期有效）
 
@@ -82,5 +83,5 @@
 
 - 空白区取消路径未在候选 C runner 上原生复现（由交付引擎回归 + UI076 原生
   会话覆盖；见 DPI bundle `rejudgment.json`）。
-- DEBT-002 全部 20/34+e 族阶段（见 §3）。
+- DEBT-002 20/34+e 族阶段：已闭（见 §3 关闭记录；run_matrix 全阶段原生实证）。
 - 独立 final（AG026 T-09）未做；本文不构成 AGE M1-ready 声明。
