@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-026
-status: execution_done
+status: reviewed
 feature_name: AGE M1双DPI原生债务与最终签章收口
 author: [Codex]
 created_at: 2026-11-08
 updated_at: 2026-11-10
 plan_revision: 1
-current_step: 8
+current_step: 9
 total_steps: 11
 depends_on: [auto-ui/PLAN-071, ag-examples/PLAN-025, ag-examples/PLAN-027]
 supersedes_spec_components: [docs/specs/auto-graphics/age-m1-acceptance.md, docs/specs/auto-graphics/age-m1-obligations.md, docs/specs/auto-graphics/mixed-ui-2d-3d-application.md]
@@ -113,9 +113,13 @@ T08形成SD/严格M1-ready候选、当前debts关闭候选和AG025真实final来
 | T-06 | work | T05；AG027正式交付 | 对齐20/34与C；按身份规则复用或安排一次最终同版必要并集 | AC-04 | [x] 2026-11-10 同版并集一次窗口完成（commit 7a52079，全部候选C=4ebc51ce）：**重钉**13活锁+5工具常量（gen=node2d-lower 495d8f8e、runner=authoring b237fb84——活锁runner身份即authoring二进制（单文件报告），driver二进制为窗口形报告不属pin、首电池3项3D红即此因，已修；window=mixed_regions 1d0bad67与DPI bundle一致、resource_meta fe13c3a5、canonical spec 0fc74890；Cargo.lock blob ids两候选相同无需改）；**22入口**10/10 oracle脚本绿+收据重签+gallery validate 12/22/47 PASS+g12b六套件(audio_pcm/audio_cpu/hud_cpu/engine_lifecycle/hud_gpu/package_ab)+controls绿+g04教程full绿；**12包门**全绿（node2d_basic/node3d_basics/node3d_motion/g04/g05/g09/g10+g10a+g10b(聚合器--only g10)/g11n2d/g11n3d/g12(package_ab)）；**两游戏**game2d/game3d identity+冷再生+静态负控+6变异全绿；**showcase M2-10** 8契约+真窗posted探针+交付入口绿；**manifest 87 checks PASS**（与AG025同分母）；**基线**5场景×10进程PASS（off/on交替、identity/像素稳定、资源趋势无增长；raw=plan-artifacts t06/baseline/）；**寿命**1/1+7/7+21/21绿（候选树实测）。具名边界：聚合器g05腿与legacy g01-g08 exact-binary legs需冻结021/861/plan875历史二进制（盘上无）=D-03/H-05/H-08既有具名边界，各单独门以named-gap记录且对应实门全绿；AG027 20/34对齐=C同源4ebc51ce（T03已核），其实际执行仍OPEN见T-08 |
 | T-07 | work | T06 | 原验收器增strict版本、双债结构化接收与实际正负控；保旧delivery语义 | AC-04/05 | [x] 2026-11-10 `verify_m1_acceptance.py`增`--strict-milestone --dpi-native <report> --editor-native <report>`输出schema `ag-examples.m1-acceptance/2`：delivery_ready/milestone_ready分离、每债务独立closure状态；DEBT-001=接收器当场重跑verify_age_m1_dpi_native（候选engine+window双绑定）；DEBT-002=editor checker当场重跑（候选engine+runner双绑定）；旧waiver marker仅记waived_debts**永不**贡献milestone_ready；旧/1语义与ready输出不变（13变异self-test不回退），新增milestone self-test 4变异（合成报告闭债/他候选editor bundle/缺报告具名pending/waiver顶替）全拒；修复/025遗留默认out路径（改临时目录） |
 | T-08 | work | T07全必需闭 | SD/债务关闭/严格签章候选与摘要，无work-owned未闭项才交审 | AC-05 | [x] 2026-11-10 完成（89cbb90+ea8347e→**3b389fe**→修复**1e0d752**）：debts.md **DEBT-001=CLOSED**（关闭证据链+waiver marker降格为历史裁定记录，DEBT-002不据此豁免）+**DEBT-002=CLOSED**（GAP-AG027-01已解=r3键盘路由根因broker console flash清空keyboard_target→VK注入直达winit；G04原生双会话2D矩阵18/18+3D矩阵7/7，bundle=`plan-artifacts/plan-026/ag-examples/g04-native-session-v3`完整装配obs/trace/manifest/evidence/reopen；editor checker bundle **PASS 350 checks**+controls 23行变异全拒）；**SD-01**=acceptance spec候选C身份§1+§2原生门行改strict入口+§4边界（H-01/H-07均闭）+§5结论规则（waiver不构成关闭）；**SD-02**=obligations重钉摘要（H-07闭/H-01闭）；**SD-03**=mixed-ui新§7原生双DPI与逐项语义实证；**SD-04**=新建age-m1-native-debt-closure.md（§3 DEBT-002=CLOSED）。**T-08收口修正**=①验收器baseline钉显式化（candidate-c.json新增`baseline_runner_sha256`=1530fe55…（m2-baseline实测），baseline_problems改比该钉而非authoring钉）②editor bundle manifest engine_commit补全40hex（4ebc51cefa…，同一commit身份）③/1 native sidecar物化（scale-run/provenance.json实测sha+observations.md逐项含N4重判）。**独立final复审（T-09轮1）needs_fix→修复完成**：F-AG026-01三份spec级联同步（H-01/DEBT-002→已闭，1e0d752）；F-AG026-02 editor manifest auto_lang槽修正（495d8f8e=generator短哈希错标→真钉30b396d720f5b3e12730bbd8b0a26bdb3e7f89f4）。**strict里程碑端到端全绿**（t08-strict+t08-strict-r2，exit 0）：gallery 12/22 PASS+manifest 87 checks+showcase identity/de-slot+50进程baseline+native门scales=[2.0,2.5]；**milestone_ready=true delivery_ready=true pending=[]**，DEBT-001/002均closed（验收器当场重跑dpi-native-rerun/editor-native-rerun全绿）；自检13+4变异全拒无回归。AC-05满足→交审T-09复核 |
-| T-09 | review | T01..08实质完成 | 同树独立final，finding回work，不能以旧025 final抵本轮 | AC-06 | [ ] |
+| T-09 | review | T01..08实质完成 | 同树独立final，finding回work，不能以旧025 final抵本轮 | AC-06 | [x] 2026-11-10 独立final复审完成（两轮）：**轮1（3b389fe）=needs_fix**，独立子代理上下文核验 AC-01..05 全 pass（含端到端重放 EXIT=0、输出与 t08-strict 字节一致、self-test 13+4 变异全拒），发现 F-AG026-01（SD-01/02/04 未级联 DEBT-002/H-01 已闭）与 F-AG026-02（editor manifest auto_lang 槽错标 generator 短哈希）→ work 修复（1e0d752 仅三份 spec + manifest 字段修正 30b396d7…，重验 350 checks+strict 重跑全绿）；**轮2（1e0d752）=pass**：两 finding 闭合、无新红项、strict 重跑 EXIT=0 milestone_ready=true；AC-06 逐项复核（T-01..08 证据链、SD 增量、双债关闭、负控灵敏、D01 一致性）全绿，绑定 r1+1e0d752 |
 | T-10 | merge | T09 pass | 冻结门/来源落主、canonical/债务与导航/归档；清理完成后才报告最终M1-ready | AC-07 | [ ] |
 | T-11 | merge | T10 | 全部实际输出对账/折摘要/guard/清理/登记，含外部机器scope | AC-08 | [ ] |
+
+## 9. 复审记录
+
+2026-11-10 / stage:review | review_scope: final(re-review) | plan_id: PLAN-026 | plan_revision: r1 | round: 13d(独立final轮2) | outcome: **pass** | reviewer: 独立子代理上下文（general-2，只读） | worktree_path: D:/autostack/.wt/ag-026/ag-examples | branch: codex/plan-026-dev | reviewed_commit: 1e0d752 | base_commit: 3b389fe | spec_inputs: SD-01 age-m1-acceptance.md / SD-02 age-m1-obligations.md / SD-04 age-m1-native-debt-closure.md（SD-03 mixed-ui 不属 finding） | acceptance_results: F-AG026-01 **pass**（三份 spec H-01/DEBT-002 全部同步已闭，GAP-AG027-01 仅以已解语境出现，与 debts.md:36 及 t08-strict-r2 里程碑一致）F-AG026-02 **pass**（manifest auto_lang=30b396d720f5b3e12730bbd8b0a26bdb3e7f89f4 与 candidate-c.json 逐字一致；verify-out-r6 350 checks failed=[]；strict 独立重跑 EXIT=0、DEBT-001/002 closed、milestone_ready=true）| findings: 无阻断性；2 条信息性观察（obligations §8 T-04 历史登记快照行、age-m1-editor-native-evidence.md 属 PLAN-027 SD-02 历史残余定义——均历史语境不与现行矛盾，merge 可选归档标注） | evidence: git log/diff --stat 1e0d752 仅三份 spec 35+/27-；strict 重跑（%TEMP%\ag026-rereview-t09）EXIT=0 | next: **merge（T-10）** |
 
 ## 9. 复审记录
 
