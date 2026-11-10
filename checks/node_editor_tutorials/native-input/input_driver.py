@@ -279,6 +279,28 @@ def main() -> int:
         print("dragged")
         return 0
 
+    if a.cmd == "hotkey":
+        # PLAN-026: modifier+key combo (ctrl+a / ctrl+s ...) via real input.
+        if not ensure_foreground(st):
+            trace(bundle, a.stage, "refocus-before-action", "focus", {})
+        if a.x is not None and a.y is not None:
+            ensure_on_top(st, a.x, a.y)
+            send_mouse(MOUSEEVENTF["move"], a.x, a.y)
+            time.sleep(0.08)
+        mod = a.button or "ctrl"
+        mscan = {"ctrl": 0x1D, "alt": 0x38, "shift": 0x2A}[mod]
+        send_key(mscan)
+        time.sleep(0.04)
+        send_key(SCAN[a.code])
+        time.sleep(0.05)
+        send_key(SCAN[a.code], up=True)
+        time.sleep(0.04)
+        send_key(mscan, up=True)
+        trace(bundle, a.stage, f"hotkey-{mod}-{a.code}", "key",
+              {"mod": mod, "code": a.code})
+        print("hotkeyed")
+        return 0
+
     if a.cmd == "wheel":
         if not ensure_foreground(st):
             trace(bundle, a.stage, "refocus-before-action", "focus", {})

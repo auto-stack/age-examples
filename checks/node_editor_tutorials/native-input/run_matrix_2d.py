@@ -300,13 +300,116 @@ check("p19.home_reset", PRIST and abs(c6[0] - PRIST[0]) <= 8 and abs(c6[1] - PRI
 obs("p19", {"panel": {"zoom2d": 1.0}},
     {"panel": {"zoom2d": 1.0}}, note="final reset; exit doc hash checked at close")
 
-# ---- gap note
-obs("p1", {"grid": "composite evidence requires grid toggle"},
-    {"grid": "NOT EXECUTED: grid button below panel fold; real wheel cannot scroll "
-             "panel (6-point pixel-diff negative); posted probe scrolls it "
-             "(GAP-AG027-01)"})
-obs("p0", {"grid_button": "unreachable"},
-    {"grid_button": "GAP-AG027-01"}, note="dup anchor")
+# ---- e1-e4: save family (real input, session-owned copies; PLAN-026).
+# The panel is back at top (p0 scrolled it up), so the scene-path field and
+# Save/Save as buttons are visible. Field content is replaced via ctrl+a +
+# unicode typing (hotkey command); Save writes to the field path.
+import hashlib as _hashlib
+BASELINE_SHA_2D = ("145619962d43c9f420f50b594f2f168bd70fc770aaccff2b02b91c2f2b849bab")
+RUNNER = json.load(open(B / "driver-state.json"))["runner"]
+sha_file = lambda p: _hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+COPY1 = B / SUB / "saves" / "session-copy1.agscene"
+COPY2 = B / SUB / "saves" / "session-copy2.agscene"
+
+
+def set_path_and_click(label, path_text, stage):
+    # click the path field (right under the status text), select all, type
+    # the new path, then click the named button on the Open/Save/Save as/New
+    # row (positions calibrated against the panel render at scale 2.0)
+    fx, fy = CX + int(1000 * 2), CY + int(60 * 2)
+    run(["click", "--stage", stage, "--x", str(fx), "--y", str(fy)])
+    time.sleep(0.3)
+    run(["hotkey", "--stage", stage, "--code", "a", "--button", "ctrl",
+         "--x", str(fx), "--y", str(fy)])
+    time.sleep(0.2)
+    run(["key", "--stage", stage, "--code", "f", "--x", str(fx), "--y", str(fy),
+         "--text", path_text])
+    time.sleep(0.3)
+    by = CY + int(100 * 2)
+    bxs = {"Open": 838, "Save": 896, "Save as": 950, "New": 1012}
+    run(["click", "--stage", stage, "--x", str(CX + bxs[label] * 2),
+         "--y", str(by)])
+    time.sleep(0.8)
+
+
+# e1: drag circle to world (-35,10) again (shortened p5b..p7 at zoom 1.0:
+# screen delta (+44,-22) = world (+20,+10)), then Save to copy1
+run(["drag", "--stage", "e1", "--x1", str(CX + 620), "--y1", str(CY + 390),
+     "--x2", str(CX + 664), "--y2", str(CY + 368), "--button", "l",
+     "--steps", "8"])
+time.sleep(0.6)
+e1shot = shot("dragged", "e1")
+set_path_and_click("Save", str(COPY1), "e1")
+check("e1.saved", COPY1.is_file() and COPY1.stat().st_size > 0,
+      f"copy1 exists ({COPY1.stat().st_size if COPY1.is_file() else 0} B)")
+if COPY1.is_file():
+    saved = json.loads(COPY1.read_text(encoding="utf-8"))
+
+    def _row_translation(doc, want):
+        for obj in doc.get("objects") or doc.get("rows") or []:
+            if want in json.dumps(obj):
+                return obj.get("translation")
+        return None
+    tr = _row_translation(saved, "circle")
+    check("e1.parsed_translation", tr is not None,
+          f"row3 translation parsed: {tr}")
+    obs("e1", {"saved": {"row3.translation": [-35.0, 10.0]}},
+        {"saved": {"row3.translation": tr, "path": str(COPY1),
+                   "bytes": COPY1.stat().st_size}},
+        note="drag + Save via real input; artifact parsed")
+
+# e2: SaveAs second copy; original product bytes unchanged
+set_path_and_click("Save as", str(COPY2), "e2")
+check("e2.saved", COPY2.is_file() and COPY2.stat().st_size > 0,
+      "copy2 exists")
+if COPY1.is_file() and COPY2.is_file():
+    same = sha_file(COPY1) == sha_file(COPY2)
+    base = B / SUB / "baseline-scene.agscene"
+    check("e2.same_family", same, f"copy1==copy2 bytes: {same}")
+    check("e2.baseline_untouched",
+          sha_file(base) == BASELINE_SHA_2D,
+          "committed product baseline unchanged")
+    obs("e2", {"saved": {"copy2": "same document family",
+                         "baseline": "unchanged"}},
+        {"saved": {"copy2_bytes": COPY2.stat().st_size,
+                   "same_bytes": same,
+                   "baseline_sha": sha_file(base)[:16]}})
+
+# e3: close the window (real close), relaunch --open copy1, verify reopen
+run(["close"])
+time.sleep(2.0)
+run(["launch", "--runner", RUNNER, "--scene", str(COPY1), "--sub", SUB,
+     "--frames", "2000000"])
+time.sleep(4.0)
+re_shot = shot("reopen", "e3")
+c7 = circle(re_shot)
+check("e3.reopened", c7 is not None,
+      f"copy1 reopened, circle at ({c7[0]},{c7[1]})" if c7 else "no circle")
+obs("e3", {"reopen": {"circle": "at world (-35,10) screen pos"}},
+    {"reopen": {"circle": [c7[0], c7[1], c7[2]] if c7 else None,
+                "evidence_record": "the reopened window's own "
+                                   "evidence-record-reopen.json is captured "
+                                   "on its close (checker: "
+                                   "expected_reopen_document_sha256)"}},
+    note="close + relaunch --open copy1")
+
+# e4: move/rename copy1 on disk, open from the new path
+COPY3 = B / SUB / "saves" / "session-copy1-renamed.agscene"
+COPY3.write_bytes(COPY1.read_bytes())
+run(["close"])
+time.sleep(2.0)
+run(["launch", "--runner", RUNNER, "--scene", str(COPY3), "--sub", SUB,
+     "--frames", "2000000"])
+time.sleep(4.0)
+e4shot = shot("renamed", "e4")
+c8 = circle(e4shot)
+check("e4.renamed_reopen", c8 is not None,
+      f"renamed copy reopens, circle at ({c8[0]},{c8[1]})" if c8 else "none")
+obs("e4", {"reopen": {"renamed": "opens identically from the new path"}},
+    {"reopen": {"circle": [c8[0], c8[1], c8[2]] if c8 else None,
+                "path": str(COPY3)}},
+    note="move/rename copy1 -> open from new path; baseline untouched "
+         "(re-verified at e2)")
 
 print()
 failed = [n for n, ok, _ in RESULTS if not ok]
