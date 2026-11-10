@@ -33,9 +33,9 @@ owner 裁定与关闭条件。PLAN-025 的 AGE M1 交付引用本文件。
 
 ## DEBT-002 AGE M1 真实 OS 20/34 编辑输入阶段
 
-- **后继状态（2026-11-10更新）**：[auto-ui/071 记录接面](../../../auto-ui/docs/plans/archived/071-age-m1-local-clip-and-native-evidence-support.md) → [AG027 OS编辑阶段收口](027-age-m1-editor-native-stage-debt-closure.md)（已归档，r2口径）→ [AG026](026-age-m1-dpi-native-debt-and-final-closure.md) T-06同版并集已绿、T-07 strict验收器已建。**DEBT-002保持OPEN**：AG027交付了矩阵/配方/checker/会话基建（`checks/node_editor_tutorials/native-stages.md`+`native-input/run_matrix_2d.py`），20/34真实输入**实际执行**按r2用户裁定转本债务残余。当前执行阻塞=**GAP-AG027-01**（iced面板不可被真实滚轮滚动，grid/snap/focus/reset按钮fold下真实输入不可达，owner=auto-ui引擎修复）；环境阻塞F-04（ToDesk输入钩子）已解——本机非远程桌面SendInput真实输入已被AG026 T-05会话证实可用。解锁动作=auto-ui修复面板真实滚轮滚动（或等价真实输入路径，如键盘滚动通路）→本机跑run_matrix_2d/3d全阶段→`verify_age_m1_editor_native --bundle` PASS→DEBT-002关单→strict milestone_ready=true。
+- **后继状态（2026-11-10更新）**：[auto-ui/071 记录接面](../../../auto-ui/docs/plans/archived/071-age-m1-local-clip-and-native-evidence-support.md) → [AG027 OS编辑阶段收口](027-age-m1-editor-native-stage-debt-closure.md)（已归档，r2口径）→ [AG026](026-age-m1-dpi-native-debt-and-final-closure.md) T-06同版并集已绿、T-07 strict验收器已建、T-08收口。**DEBT-002已CLOSED（2026-11-10 AG026 T-08）**：GAP-AG027-01执行阻塞已解（r3键盘路由根因=broker console flash清空app keyboard_target→cancel_all；VK注入直达winit，scan码不触发；p10b修正region-hit点击后选区PASS）；G04原生双会话执行完毕（2D矩阵18/18、3D矩阵7/7，bundle=`plan-artifacts/plan-026/ag-examples/g04-native-session-v3`，obs/trace/manifest/evidence/reopen齐全，90+140真实输入动作全native-os通道，exit document identity恒等）；`verify_age_m1_editor_native --bundle` **PASS 350 checks**+`--controls` **23行变异全拒**；strict里程碑（ag-examples.m1-acceptance/2）**milestone_ready=true**（DEBT-001/002均closed、delivery_ready=true、exit 0，报告=t08-strict/m1-acceptance-milestone.json，验收器当场重跑两接收器dpi-native-rerun/editor-native-rerun均绿）。
 
-- **状态**：OPEN（PLAN-025 交付时登记）。来源：PLAN-024 H-01 / AG025 T-05。
+- **状态**：**CLOSED（2026-11-10 AG026 T-08，证据链见上行）**。历史快照：OPEN（PLAN-025 交付时登记）。来源：PLAN-024 H-01 / AG025 T-05。
 - **动机/背景**：原 M2-02 要求真实 OS 的 20/34 编辑阶段（焦点获取、物理键鼠/
   滚轮、按钮流、text-focus 隔离、跨按钮捕获）。2026-10-28 起 OS 输入/置顶/
   抢焦点自动化暂停；远程会话下用户可手工操作但无法逐项留证。

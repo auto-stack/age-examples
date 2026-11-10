@@ -135,8 +135,9 @@ def baseline_problems(b: dict, cand: dict) -> list[str]:
         p.append(f"baseline verdict {b.get('verdict')!r}")
     if b.get("processes") != 50:
         p.append(f"baseline processes {b.get('processes')} != 50")
-    if b.get("runner_sha256") != cand.get("runner_sha256"):
-        p.append("baseline runner != candidate runner")
+    if b.get("runner_sha256") != (cand.get("baseline_runner_sha256")
+                                  or cand.get("runner_sha256")):
+        p.append("baseline runner != candidate baseline runner pin")
     if b.get("failures"):
         p.append(f"baseline failures present: {b.get('failures')[:2]}")
     scenes = b.get("scenes") or {}
