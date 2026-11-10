@@ -216,7 +216,7 @@ obs("p9", {"world": {"circle_translation": [-55.0, 0.0]}},
 # ---- p9b/p10: Home reset (keyboard command equivalent of Reset button).
 # PLAN-026: a real viewport click first — the p8 Undo panel click moved the
 # keyboard target to the panel; Home only fires with keyboard_target == two.
-run(["click", "--stage", "p10", "--x", str(CX + int(c3[0] + 209)), "--y", str(CY + int(c3[1] + 254))])
+run(["click", "--stage", "p10", "--x", str(CX + int(c3[0])), "--y", str(CY + int(c3[1]))])
 time.sleep(0.3)
 run(["key", "--stage", "p10", "--code", "home", "--x", str(CX + 400), "--y", str(CY + 200)])
 time.sleep(0.6)
@@ -229,8 +229,8 @@ obs("p10", {"panel": {"zoom2d": 1.0}},
     {"panel": {"zoom2d": 1.0, "via": "Home key = view-reset command (button GAP-AG027-01)"}})
 
 # ---- p10b: click-select the circle
-run(["click", "--stage", "p10b", "--x", str(int(c4[0] + 209)),
-     "--y", str(int(c4[1] + 254))])
+run(["click", "--stage", "p10b", "--x", str(int(c4[0])),
+     "--y", str(int(c4[1]))])
 time.sleep(0.6)
 sel = shot("select", "p10b")
 from PIL import Image
@@ -246,8 +246,8 @@ obs("p10b", {"selection": "circle row3 picked by real click"},
 
 # ---- p11/p12: real F key focus.
 # PLAN-026: re-click the circle (select + keyboard target two), then F.
-run(["click", "--stage", "p11", "--x", str(int(c4[0] + 209)),
-     "--y", str(int(c4[1] + 254))])
+run(["click", "--stage", "p11", "--x", str(int(c4[0])),
+     "--y", str(int(c4[1]))])
 time.sleep(0.3)
 run(["key", "--stage", "p11", "--code", "f", "--x", str(CX + 400), "--y", str(CY + 200)])
 time.sleep(0.8)
@@ -289,7 +289,7 @@ obs("p17", {"isolation": "F/Home while text field focused must not move viewport
 run(["click", "--stage", "p17", "--x", str(CX + 800), "--y", str(CY + 380)])  # leave field
 
 # ---- p18/p19: Home reset to finish
-run(["click", "--stage", "p18", "--x", str(CX + int(e1[0] + 209)), "--y", str(CY + int(e1[1] + 254))])
+run(["click", "--stage", "p18", "--x", str(CX + int(e1[0])), "--y", str(CY + int(e1[1]))])
 time.sleep(0.3)
 run(["key", "--stage", "p18", "--code", "home", "--x", str(CX + 400), "--y", str(CY + 200)])
 time.sleep(0.6)
@@ -381,6 +381,10 @@ time.sleep(2.0)
 run(["launch", "--runner", RUNNER, "--scene", str(COPY1), "--sub", SUB,
      "--frames", "2000000"])
 time.sleep(4.0)
+HWND = json.load(open(B / "driver-state.json"))["hwnd"]
+_pt2 = _wt.POINT(0, 0)
+_u.ClientToScreen(HWND, ctypes.byref(_pt2))
+CX, CY = _pt2.x, _pt2.y
 re_shot = shot("reopen", "e3")
 c7 = circle(re_shot)
 check("e3.reopened", c7 is not None,
@@ -401,6 +405,10 @@ time.sleep(2.0)
 run(["launch", "--runner", RUNNER, "--scene", str(COPY3), "--sub", SUB,
      "--frames", "2000000"])
 time.sleep(4.0)
+HWND = json.load(open(B / "driver-state.json"))["hwnd"]
+_pt3 = _wt.POINT(0, 0)
+_u.ClientToScreen(HWND, ctypes.byref(_pt3))
+CX, CY = _pt3.x, _pt3.y
 e4shot = shot("renamed", "e4")
 c8 = circle(e4shot)
 check("e4.renamed_reopen", c8 is not None,

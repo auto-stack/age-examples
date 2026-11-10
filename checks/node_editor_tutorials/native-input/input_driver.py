@@ -44,6 +44,7 @@ MOUSEEVENTF = {"move": 0x0001, "abs": 0x8000, "ldown": 0x0002, "lup": 0x0004,
                "wheel": 0x0800}
 BTN = {"l": ("ldown", "lup"), "m": ("mdown", "mup"), "r": ("rdown", "rup")}
 SCAN = {"f": 0x21, "esc": 0x01, "home": 0x47, "p": 0x19}
+VK = {"f": 0x46, "esc": 0x1B, "home": 0x24, "p": 0x50, "a": 0x41}
 INPUT_MOUSE, INPUT_KEYBOARD = 0, 1
 KEYEVENTF_SCANCODE, KEYEVENTF_KEYUP = 0x0008, 0x0002
 
@@ -80,6 +81,14 @@ def send_mouse(flags: int, x: int | None = None, y: int | None = None,
 
 KEYEVENTF_EXTENDEDKEY = 0x0001
 EXTENDED_SCANS = {"home": 0x47}
+
+
+def send_vk(vk: int, up: bool = False) -> None:
+    inp = INPUT(type=INPUT_KEYBOARD)
+    inp.ki.wVk = vk
+    inp.ki.dwFlags = KEYEVENTF_KEYUP if up else 0
+    if not u.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT)):
+        raise SystemExit("SendInput(vk) failed")
 
 
 def send_key(scan: int, up: bool = False, ext: bool = False) -> None:
@@ -291,9 +300,11 @@ def main() -> int:
         mscan = {"ctrl": 0x1D, "alt": 0x38, "shift": 0x2A}[mod]
         send_key(mscan)
         time.sleep(0.04)
-        send_key(SCAN[a.code])
-        time.sleep(0.05)
-        send_key(SCAN[a.code], up=True)
+        vk = VK.get(a.code)
+        if vk is not None:
+            send_vk(vk); time.sleep(0.05); send_vk(vk, up=True)
+        else:
+            send_key(SCAN[a.code]); time.sleep(0.05); send_key(SCAN[a.code], up=True)
         time.sleep(0.04)
         send_key(mscan, up=True)
         trace(bundle, a.stage, f"hotkey-{mod}-{a.code}", "key",
@@ -333,9 +344,11 @@ def main() -> int:
             time.sleep(0.035)
         if a.code:
             ensure_on_top(st, a.x2, a.y2)
-            send_key(SCAN[a.code])
-            time.sleep(0.05)
-            send_key(SCAN[a.code], up=True)
+            vk = VK.get(a.code)
+            if vk is not None:
+                send_vk(vk); time.sleep(0.05); send_vk(vk, up=True)
+            else:
+                send_key(SCAN[a.code]); time.sleep(0.05); send_key(SCAN[a.code], up=True)
             trace(bundle, a.stage, f"key-{a.code}-held", "key", {"scan": SCAN[a.code]})
         time.sleep(0.10)
         send_mouse(MOUSEEVENTF[btn[1]])
