@@ -49,7 +49,7 @@ Status: delivered（ag-examples PLAN-021 delivered `9afe257`；canonical 已落�
 | G-M03 | root 按钮 → Auto 状态 → UI 文字 + 2D quad 位移（像素新旧址）+ 3D cylinder 投影位移 |
 | G-M04 | `layer2d`/`layer3d` 点击各自回传 UI 点击计数且不动 root 计数；按钮消费不穿透；Tab/Enter 适配器映射存在，应用级焦点遍历/原生捕获属 D-02 pending（本包未宣称） |
 | G-M05 | 两个同定义 `Dial` 实例点击 2:1 状态隔离；显式 step N 次 = N 次 owner 推进（root `Life.Tick`） |
-| G-M06 | 真窗 resize 480×560→640×640 后重读真实布局继续路由；本机 DPI scale=2.0 全程 posted 坐标=逻辑×scale；**第二真实 scale 与 DPI 真切换未证（H-07 pending）** |
+| G-M06 | 真窗 resize 480×560→640×640 后重读真实布局继续路由；本机 DPI scale=2.0 全程 posted 坐标=逻辑×scale；第二真实 scale 与 DPI 真切换已由 AG026 双档原生会话实证（2026-11-10，2.0⇄2.5 同窗真实 ScaleFactorChanged；N5 resize 新位命中 0→1、N6 跨档 1→2+oob 不变、逻辑布局跨档不变<0.4px，见 §7） |
 | G-M07 | `if .show` 卸载 Dial a 的呈现/区域：live 4→3、b 与 root 区域继续；重挂=新挂载代次、实例状态保留、旧代次事件具名拒绝；Stop/新 Run `stale_rejected=1` |
 | G-M08 | 冷包 A→B：B 无生产者根冷建 generator/window、冷再生字节一致、消费 `--check`、真窗探针、改 Auto 源 world 变化、坏件拒绝→精确修复 |
 | G-M09 | 旧九项同版矩阵与 `verify_m2_release` 扩展（见 §4） |
@@ -137,3 +137,30 @@ Status: delivered（ag-examples PLAN-021 delivered `9afe257`；canonical 已落�
 - 原生 SendInput/置顶/抢焦点自动化仍受 2026-10-28 暂停政策约束；posted 与离屏
   分层记录，不互相冒充。手工 `--manual` 配方与 checker 在 PLAN-025 scope。
 
+
+## 7. 原生双真实 DPI 与逐项语义实证（PLAN-026，2026-11-10）
+
+H-07 的应用级部分已在本示例的真实窗口上实证关闭（债务登记见 `docs/plans/
+debts.md` DEBT-001，状态 CLOSED）：
+
+- **会话**：公司本机 MateView 物理屏，用户在场授权；UIA 操作系统设置管线真实
+  切档 2.0⇄2.5（注册表路径无效已实测排除），同一窗口经历真实
+  `ScaleFactorChanged`；run_id `m1-mixed-regions-1794279621-1`；runner
+  `mixed_regions_window` `1d0bad67…` 自绑候选 C（auto-ui `4ebc51ce`）。
+- **逐项人工语义（N1..N6，观察人 zhaop）**：N1 Tab+Enter 恰一次激活、N2 越界
+  点击零变化、N3 失焦后旧焦点 Enter 不重放、N5 resize 后新位命中 0→1、N6 跨
+  档重复 1→2+oob 不变（逻辑布局跨档不变 <0.4px 实测）。N4 原"离窗取消"文本与
+  引擎 canonical"按下即派发"冲突，经 auto-ui/PLAN-076（交付 `8b4ff336`，
+  SD-01/SD-02）codified：区域交互命中即派发不可撤回、N4 收窄为"空白区按下→
+  离窗→窗外释放无激活无区域点击"；AG026 凭 append-only 重判门（原 fail 结论
+  逐字保留、候选/交付双绑定）重判 N4=pass。
+- **应用级 clip/越界**：UI071 离屏 oracle `m1_native_evidence_support` 9/9 +
+  每档真窗 ROI 行核验（physical==logical×行 scale、scissor 在区域内、越界点击
+  计数恒等）。
+- **判读入口**：`tools/verify_age_m1_dpi_native.py --bundle <session-bundle>`
+  168 检查全绿（controls 25 行灵敏度）；strict 消费=
+  `verify_m1_acceptance --strict-milestone --dpi-native <bundle-checked>`。
+- **边界**：空白区取消路径未在候选 C runner 上原生复现（由交付引擎回归 +
+  UI076 原生会话覆盖，见 bundle `rejudgment.json` coverage_boundary）；
+  posted/离屏分层不回改，本节不冒充 posted 层证据。上文 §5/§6 的"H-07 未闭"
+  表述为 2026-11-07 历史快照，以本节为准。

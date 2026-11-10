@@ -12,6 +12,19 @@ Status: candidate（ag-examples PLAN-024 T-05 审计交付；AG025 T-02 据此�
 > resource_meta `615ff446…`；54 canonical `4753cd65…`。下文的 `9c13cca4`
 > 证据身份保留为历史；当前候选的实测结果见 §13 与 PLAN-025 §9。H-09①/H-12/
 > H-13/H-14/H-15 已在当前候选上闭合；H-01/H-07 原生门仍 pending。
+>
+> 2026-11-10 AG026 T-06 重钉摘要（候选 C；按 age-m1-acceptance §3 失效规则
+> 一次同版窗口在候选 C 重测原必要并集并全绿）：当前候选 = auto-ui
+> `4ebc51cefa2b0e97e24997407bc6a19b45caf630`（UI071 clip oracle 交付
+> a20fa04d 已含；UI076 交付 `8b4ff336` 为其后嗣，交互/派发语义零变化）+
+> auto-lang `30b396d72` + SDK681（不变）；generator `495d8f8e…`、runner
+> `b237fb84…`、window `1d0bad67…`、resource_meta `fe13c3a5…`、54 canonical
+> `0fc74890…`；workspace Cargo.lock blob ids 与 `5a53b789` 相同。
+> **H-07 已闭**（AG026 双档原生 bundle：两真实 scale 2.0⇄2.5 同窗真实切换、
+> 应用级 clip/越界独立 oracle、N1..N6 逐项人工语义；N4 经 UI076 codified
+> 语义 append-only 重判 pass，接收器 168 检查全绿）；**H-01 仍 pending**
+>（DEBT-002 OPEN；阻塞=auto-ui GAP-AG027-01 iced 面板真实滚轮修复 → G04
+> 原生 20/34 会话 → `verify_age_m1_editor_native` PASS）。历史重钉段保留为记录。
 
 ## 0. 范围、权威与结论
 
@@ -69,6 +82,9 @@ Status: candidate（ag-examples PLAN-024 T-05 审计交付；AG025 T-02 据此�
 | canonical（054，当前） | `node-mixed-regions-lifecycle.md` `4753cd65…` @5a53b789 | 5a53b789 blob 实算 | 当前候选内可证 |
 | canonical（019 交付） | `m2-unified-release.md` `601a457a…` @`3daf2eb` | `bdfaa8bf:…` blob 实算 | 交付时值；本次对账更新后的落主 SHA 由 merge 收据记录 |
 | canonical（021 交付） | `mixed-ui-2d-3d-application.md` `d54bb534…` @`9afe257` | `bdfaa8bf:…` blob 实算 | 021 merge 收据 SHA 栏为空，本表核出交付值；同上 |
+
+候选 C（2026-11-10 AG026 T-06 重钉，当前活身份）各行值见本文件头部 2026-11-10
+重钉摘要；本表保留 AG025 行作为历史身份记录，不就地改写。
 
 ### 2.2 原 M1 历史 tag（不可证部分）
 

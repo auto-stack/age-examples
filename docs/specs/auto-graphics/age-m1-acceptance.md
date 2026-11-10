@@ -23,18 +23,21 @@ AGE M1 的验收对象是“原 M2 功能面在新 AGE 候选上的同版交付�
 4. canonical/src/Spec 与实际交付一致并落主；归档/清理收据齐；
 5. 不 tag、不发布、不更名（除非另有合同）。
 
-## 1. 候选身份（2026-11-07）
+## 1. 候选身份（2026-11-10 AG026 更新为候选 C；2026-11-07 AG025 原钉见文末历史行）
 
 | 项 | 值 |
 |---|---|
-| engine | auto-ui `5a53b789`（= `9c13cca4` + PLAN-065 `55c20a86` + PLAN-066 `5a53b789`） |
-| language | auto-lang `30b396d72` |
-| SDK | `7b987ca8` / 681 文件 / 17 本地包（受检快照；Git 对象不可达，按快照内容证明） |
-| generator | `node2d-lower` `d41f41d9…`（本计划 scope 重建） |
-| runner | `autographics-authoring` `71a95437…` |
-| window | `mixed_regions_window` `93f82722…` |
-| resource_meta | `615ff446…` |
-| 054 canonical | `node-mixed-regions-lifecycle.md` `4753cd65…` |
+| engine | auto-ui `4ebc51ce`（候选 C；UI071 clip oracle 交付 a20fa04d 已含；UI076 交付 `8b4ff336` 为其后嗣且交互/派发语义零变化——N4 语义收窄+记录器 scale 轨迹修复，diff 审计仅触及记录器/检查表文本/校验器） |
+| language | auto-lang `30b396d72`（不变） |
+| SDK | `7b987ca8` / 681 文件 / 17 本地包（不变） |
+| generator | `node2d-lower` `495d8f8e…`（4ebc51ce 树重建） |
+| runner | `autographics-authoring` `b237fb84…`（活锁 runner 身份即 authoring 二进制） |
+| window | `mixed_regions_window` `1d0bad67…`（= AG026 双档会话 bundle 自绑 runner） |
+| resource_meta | `fe13c3a5…` |
+| 054 canonical | `node-mixed-regions-lifecycle.md` `0fc74890…` |
+| workspace locks | pilot `d396672d…` / driver `3e1d8d3a…`（Git blob，`5a53b789` 与 `4ebc51ce` 相同——依赖锁文件未变） |
+
+历史（AG025 原钉，2026-11-07）：engine `5a53b789`（= `9c13cca4` + PLAN-065 `55c20a86` + PLAN-066 `5a53b789`）、generator `d41f41d9…`、runner `71a95437…`、window `93f82722…`、resource_meta `615ff446…`、canonical `4753cd65…`。候选一变（`5a53b789`→`4ebc51ce`）触发本文件 §3 失效规则；AG026 T-06 已于 2026-11-10 一次同版窗口在候选 C 重测原必要并集并全绿（13 活锁+5 工具常量重钉、22 入口 10/10 oracle、12 包门、两游戏各 6 变异、showcase 8 契约+posted 真窗、manifest 87 checks、50 进程基线、寿命 1/1+7/7+21/21）。
 
 ## 2. 验收门目录
 
@@ -47,7 +50,7 @@ AGE M1 的验收对象是“原 M2 功能面在新 AGE 候选上的同版交付�
 | 两游戏 | `verify_game2d/3d.py --controls` | 8/11 oracle + 6 mutation + 包闭环 |
 | M2-10 | `showcases/ui-2d-3d/tools/verify.py --controls` | 8 契约（每例单进程）+ 真窗 posted 探针 + 交付入口控制 + 包门 |
 | 同版基线 | `t06_baseline.py`（50 进程） | 绑定候选 runner；document/capture 稳定；资源不随重复增长；首红与重放分别保留 |
-| 原生 OS | 手工 `--manual` 配方（OS 输入自动化暂停时）+ 候选绑定的 provenance sidecar | 真实 OS 事件计数门槛（tabs/enters/clicks/focus/blur/resize）+ posted 契约分层 + Run 寿命；**第二真实 scale、应用级 clip 与逐项人工语义未闭 = DEBT-001**（open）；posted 不得抵扣，M1-ready 不签 |
+| 原生 OS | `verify_m1_acceptance --strict-milestone --dpi-native <bundle-checked> --editor-native <report>`（PLAN-026 T-07 起，schema `ag-examples.m1-acceptance/2`）；历史 /1 形态（`--manual` 配方 + provenance sidecar）保留不回退 | 双债务各自**当前候选绑定**实证 bundle 经接收器当场重跑 PASS：DEBT-001=AG026 双档原生 bundle（N1..N6 逐项+双真实 scale+应用级 clip+越界独立断言）；DEBT-002=AG027 G04 原生 20/34 会话 bundle。旧 waiver marker 只记 `waived_debts`、**永不**贡献 milestone_ready；posted/synthetic 不得抵扣 |
 
 ## 3. 复用与失效
 
@@ -58,21 +61,33 @@ AGE M1 的验收对象是“原 M2 功能面在新 AGE 候选上的同版交付�
 - 候选一变（引擎/语言/SDK/生成器/runner 任一），21 子入口+两游戏+showcase
   收据与 12 包门全部失效，须在同一冻结窗口重跑；不得用旧 SHA 冒新证据。
 
-## 4. 当前未证边界（2026-11-07）
+## 4. 当前未证边界（2026-11-10 AG026 更新）
 
 - **H-01**：真实 OS 的 20/34 编辑输入阶段（焦点、物理键鼠/滚轮、按钮流、
   text-focus 隔离、跨按钮捕获）未证；引擎侧 20/34 stage 表与 Auto 操作已证。
-  该缺口登记为 **DEBT-002**，不因本次交付而关闭。
-- **H-07**：应用级真实 Tab/Enter 一次一事件、blur/焦点捕获、第二真实 DPI
-  scale、clip/越界独立断言未证；posted 真窗（scale=2.0）仅是分层证据。
-  真实 OS 事件报告已取得并由 sidecar 绑定候选，但第二 scale/clip/逐项语义
-  登记为 **DEBT-001**（owner 2026-11-07 裁定转债务），不因本次交付而关闭。
-- **H-03**：新候选的独立 final 未做（属 review 阶段）。
+  该缺口登记为 **DEBT-002（OPEN）**。当前执行阻塞=GAP-AG027-01（iced 面板
+  不可被真实滚轮滚动，grid/snap/focus/reset 按钮真实输入不可达，owner
+  auto-ui 引擎修复）；环境阻塞 F-04（远程桌面输入钩子）已解（AG026 T-05
+  同机 SendInput 真实输入会话成功）。解除路径：auto-ui 修复面板真实滚轮
+  （或等价真实输入通路）→ 本机跑 `native-input/run_matrix_2d.py`/3D 同构
+  runner 全阶段 → `verify_age_m1_editor_native --bundle` PASS。
+- **H-07**：**已闭（2026-11-10，AG026）**。两个真实 DPI scale（2.0⇄2.5 同窗
+  真实 ScaleFactorChanged，UIA OS 管线切档、用户在场授权）、应用级 clip/越界
+  独立 oracle（clip-oracle 9/9 + 每档 ROI 行）、N1..N6 逐项人工语义全 PASS；
+  N4 经 UI076 codified 语义（SD-01/SD-02）append-only 重判 = pass。证据=
+  `plan-artifacts/plan-026/ag-examples/session-bundle`（runner 1d0bad67 自绑
+  候选 C），strict 消费入口=`verify_m1_acceptance --strict-milestone
+  --dpi-native`。coverage_boundary 具名：空白区取消路径未在候选 C runner 上
+  原生复现，由交付引擎回归 + UI076 原生会话覆盖（bundle rejudgment.json）。
+- **H-03**：候选 C 的独立 final 未做（属 review 阶段，AG026 T-09）。
 - 历史限制（具名保留）：M1 tag 注释源不可读（H-02）、旧 exact runner 缺失
   （H-05/H-08）、048 ui-ab 再生成 drift（H-11）、批回归 due（H-04）。
 
 ## 5. 结论规则
 
-在 §4 的 H-01/H-07 关闭并取得独立 final `pass` 之前，**不得**声明
-`AGE M1-ready`，不得把本文件当成已签收据。关闭时必须提供：实际命令/操作、
-独立预期、原始工件路径、绑定 commit/SHA，以及“posted/离屏/原生”分层标注。
+在 §4 的 H-01 关闭（H-07 已于 2026-11-10 实证关闭）并取得独立 final `pass`
+之前，**不得**声明 `AGE M1-ready`，不得把本文件当成已签收据。strict 里程碑
+模式（`ag-examples.m1-acceptance/2`）对每债务要求当前候选绑定的实证 bundle
+并当场重跑接收器/checker；任何 `docs/plans/debts.md` waiver marker 只记
+`waived_debts`，不构成关闭。关闭时必须提供：实际命令/操作、独立预期、原始
+工件路径、绑定 commit/SHA，以及“posted/离屏/原生”分层标注。
