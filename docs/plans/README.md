@@ -10,9 +10,9 @@ M2另有两项独立硬门：980完整传统AutoUI（原widget/store源、纯UI 
 |---|---|---|
 | [AG028 两游戏发行](archived/028-age-games-windows-binary-and-resource-release.md) | archived r1，11/11 | 两exe＋资源Windows便携ZIP已交，最终文件REL-DELIVERY-001持有待用户接管 |
 | [AG027 OS编辑20/34](archived/027-age-m1-editor-native-stage-debt-closure.md) | archived/r2，10/10；交付4bfbb15 | 配方/checker/输入工具/校准/posted对照锚/findings落主；真实OS执行+真实负控=DEBT-002残余（非远程桌面会话一次闭单，见age-m1-editor-native-evidence §3/§5） |
-| [AG026 双DPI与最终签章](026-age-m1-dpi-native-debt-and-final-closure.md) | drafting r1，0/11 | UI071前置已交，最终仍需同窗双scale环境及027正式交付 |
+| [AG026 双DPI与最终签章](archived/026-age-m1-dpi-native-debt-and-final-closure.md) | archived r1，10/11（交付9264fac） | DEBT-001/002已实证关闭、strict milestone_ready=true；T-11清理后按AC-08签M1-ready，不自动tag |
 
-上游[UI071](../../../auto-ui/docs/plans/archived/071-age-m1-local-clip-and-native-evidence-support.md)9/9、[UI072](../../../auto-ui/docs/plans/archived/072-age-games-standalone-windows-player.md)10/10已交。原024/025维持归档，DEBT-001/002仍OPEN，M1-ready未签；当前只剩026一份M1收口执行合同（027已r2交付归档，残余入DEBT-002）。两游戏发行作为用户追加成果已交，不替原生债务验收。
+上游[UI071](../../../auto-ui/docs/plans/archived/071-age-m1-local-clip-and-native-evidence-support.md)9/9、[UI072](../../../auto-ui/docs/plans/archived/072-age-games-standalone-windows-player.md)10/10已交。原024/025维持归档；**DEBT-001/002已于2026-11-10实证关闭**（AG026 T-08 strict里程碑 milestone_ready=true，交付9264fac，证据bundle具名持有于plan-artifacts/plan-026）；M1-ready待AG026 T-11清理收尾后按AC-08签，不自动tag/发布。两游戏发行作为用户追加成果已交，不替原生债务验收。
 
 [完整路线](../../../auto-ui/docs/design/autographics/age-three-milestones-and-ace-m2.md)。本次只修订规划/排程，不修改实现或启动构建/测试，不重开归档Plan；原11-08暂停M2规划的说明对本轮文档修订不再适用。
 
