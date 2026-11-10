@@ -180,3 +180,18 @@ plan-026 G04 native session r3, worktree 0bbde63):
 | F-07 | Window scale is not stable across launches (2.0 vs 2.25) and the window may drift mid-run; the runner must read GetClientRect/1200 scale and re-measure per stage. Blob crop coords == client physical coords; correct click = `CX+crop_x` (+209/+254 was a double-counted frame offset). | SCALE-adaptive matrix + per-stage refresh() |
 | F-08 | The iced field ignores Ctrl+A/Home/End/Backspace on this candidate; a click's caret lands at the click position in the scrolled content (unpredictable). Deterministic field fill = click field left edge + iterative Delete-forward shrink (4×), then unicode type (which replaces nothing but inserts at the caret — so the field must be emptied first). "Save" writes storage.path (the opened file); session copies must use "Save as". | live e1/e2 iterations |
 
+**r4 (2026-11-10) — acceptance assembly complete**: `run_matrix_2d.py` (18/18)
+and `run_matrix_3d.py` (7/7) both green, and
+`tools/verify_age_m1_editor_native.py --bundle <g04-native-session-v3>` **PASS
+(350 checks)** with `--controls` PASS (23 rows). Assembly notes: the checker's
+REQUIRED stages are flat p0..p19 / p0..p33 (p1b/p10b/p4b carry no
+observation rows); every stage row needs expected/actual/observer/channel and
+real screenshot entries; numeric actuals live at the top level of `actual`
+(zoom2d / circle.dx,dy / circle_translation / row3.translation as a pair);
+`trace.jsonl` lives under `bundle/<sub>/`; the session authors `manifest.json`
+(run_id, candidate engine/runner/lang/sdk, window scale_factor, authorization,
+project scene/exits hashes) and adapts the app's evidence-record window
+`scale`→`scale_factor` (same real value). The 3D panel's viewport section
+sits at the bottom of the long scrollable (21 notches vs 11 for 2D;
+vision-calibrated 3D grid row at logical (839,660)).
+

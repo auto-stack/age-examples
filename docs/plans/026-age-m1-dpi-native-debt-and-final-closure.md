@@ -191,6 +191,13 @@ T08形成SD/严格M1-ready候选、当前debts关闭候选和AG025真实final来
 6. **2D 矩阵 18/18 PASS**（p0..p19 + e1..e4：网格/平移/缩放/拖拽/Undo/Home 复位/F 聚焦/Esc 取消/文本隔离/e1-e4 保存族）。
 7. **checker（tools/verify_age_m1_editor_native.py）会话装配缺口**：20 个 p 阶段全部需 obs（矩阵只记录检查点阶段）、p17 需 panel.zoom2d、e1 需顶层 row3.translation 二元组、trace.jsonl 需在 sub/ 下、manifest 项目 sha、evidence-record 的 scale 字段名（应用写 "scale"，checker 读 "scale_factor"）、数值按 scale 归一（p4/p8/e1 拖拽增量参数化）。此为下一轮装配范围。
 
+2026-11-10 / G04 native session r4（checker 会话装配完成：**2D+3D 全量验收 PASS**）/ worktree 1c8e34c。本轮实测结论：
+
+1. **checker 装配全绿**：`verify_age_m1_editor_native.py --bundle g04-native-session-v3` **PASS（350 checks）**，`--controls` **PASS（23 rows）**。装配要素：REQUIRED 阶段为扁平 p0..p19/p0..p33（p1b/p10b/p4b 非 checker 阶段，obs 行须删除）；每阶段 obs 须带 expected/actual/observer/channel/shots（shots 指向真实存在截图）；数值 actual 键在顶层（p4 记 `circle.dx/dy`、p5/p12/p17/p19 记 `zoom2d`、p8 记 `circle_translation`、e1 记 `row3.translation` 二元组）；trace.jsonl 写 bundle/{sub}/（driver 双写兼容旧根路径）；manifest.json 作者化（run_id/candidate engine 4ebc51ce + runner b237fb84 + auto_lang 495d8f8e + sdk 681 + window + authorization + projects 的 scene_sha256/expected_exit/expected_reopen）；evidence-record 适配 scale→scale_factor（同一实值换字段名）；e3 重开窗口单独写 evidence-record-reopen.json（--evidence 参数）；矩阵尾部最终 close 写 exit 记录。
+2. **exit/reopen 文档哈希独立性**：应用 evidence-record 的 document_sha256 == 保存产物文件的 sha256（规范序列化往返一致，实测 62814c2c），因此 manifest 的 expected_exit/expected_reopen 可从会话自己的保存产物独立推导（非循环自证）。
+3. **3D 面板差异**：3D 场景带脚本绑定区，viewport 区（Grid/Focus/Reset 行）在滚动内容**底部**——21 格滚动后 3D grid 行在逻辑 (839,660)（视觉校准 2026-11-10）；2D 面板 11 格即达。3D 平移/轨道/推进用 blob 相对位移判定（checker 无 3D 数值检查，仅 p22 mode3d + e1 snapped x）。
+4. **2D 矩阵 18/18、3D 矩阵 7/7 全绿**；会话装配脚本 `assemble_2d_session.py` 产出 manifest 与证据适配。
+
 
 
 ## 10. 待澄清事项

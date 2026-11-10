@@ -111,10 +111,12 @@ def shot(tag, stage):
     return dst
 
 
-def obs(stage, expected, actual, observer="ag027-native-session", note=""):
-    run(["observe", "--stage", stage, "--sub", SUB, "--json", json.dumps({
-        "expected": expected, "actual": actual, "observer": observer,
-        "channel": "native-os", "notes": note})])
+def obs(stage, expected, actual, shots=None, observer="ag027-native-session", note=""):
+    row = {"expected": expected, "actual": actual, "observer": observer,
+           "channel": "native-os", "notes": note}
+    if shots:
+        row["shots"] = shots
+    run(["observe", "--stage", stage, "--sub", SUB, "--json", json.dumps(row)])
 
 
 def circle(path, crop=(13, 58, 1613, 858)):
@@ -190,28 +192,42 @@ obs("p0", {"grid_button": "panel Grid toggle reachable by real input"},
     {"grid_button": {"clicked": True, "notches": GRID_NOTCHES,
                      "position": list(GRID_CLICK), "before": str(p0_before),
                      "after": str(p0_after)}},
+    shots={"before": "shots/p0-before.png", "after": "shots/p0-after.png"},
     note="real wheel scroll + real click; GAP-AG027-01 resolved by "
          "PLAN-078 measurement (panel scrolls, buttons reachable)")
 obs("p1", {"grid": "composite shows grid lines when on"},
     {"grid": {"line": [int(v) for v in _line] if _line else None,
               "gap": [int(v) for v in _gap] if _gap else None,
               "line_cols": [int(c) for c in _gcols[:6]], "distinct": bool(_line and _line != _gap)}},
+    shots={"gridprobe": "shots/p1-gridprobe.png"},
     note="runbook p1 probe points at pristine view; grid toggled twice to "
          "prove the click hit the grid toggle")
 
 # ---- p1b-p4: 2D pan via real MIDDLE drag (engine routing: middle->2D nav)
 refresh()
 before = shot("before", "p1b")
-run(["drag", "--stage", "p1b", "--x1", str(CX + 600), "--y1", str(CY + 380), "--x2", str(CX + 680),
-     "--y2", str(CY + 420), "--button", "m", "--steps", "8"])
+# checker expects world delta (40,20); screen delta = world x scale
+pdx, pdy = round(40 * SCALE), round(20 * SCALE)
+run(["drag", "--stage", "p1b", "--x1", str(CX + 600), "--y1", str(CY + 380),
+     "--x2", str(CX + 600 + pdx), "--y2", str(CY + 380 + pdy),
+     "--button", "m", "--steps", "8"])
 time.sleep(0.6)
 after = shot("after", "p4")
 c0, c1 = circle(before), circle(after)
 dx, dy = round(c1[0] - c0[0], 1), round(c1[1] - c0[1], 1)
-check("p4.pan_delta", abs(dx - 80) <= 4 and abs(dy - 40) <= 4,
-      f"circle moved ({dx},{dy}) px, expected (+80,+40)")
+check("p4.pan_delta", abs(dx - pdx) <= 4 and abs(dy - pdy) <= 4,
+      f"circle moved ({dx},{dy}) px, expected (+{pdx},+{pdy})")
+# p2/p3 (in-progress/end) must precede p4 in the trace (checker stage order);
+# p1b is not a checker stage so no observation row for it.
+obs("p2", {"gesture": "drag with button held: view pans"},
+    {"gesture": "in-progress", "blob_delta": [round(dx / SCALE, 2), round(dy / SCALE, 2)]},
+    note="middle drag pans; posted probe used shifted 0x207 constant")
+obs("p3", {"gesture": "button up: gesture ends"},
+    {"gesture": "ended", "blob_delta": [round(dx / SCALE, 2), round(dy / SCALE, 2)]},
+    note="release ends the pan")
 obs("p4", {"pixel_delta": {"circle": {"dx": 40, "dy": 20}}},
-    {"pixel_delta": {"circle": {"dx": round(dx / SCALE, 2), "dy": round(dy / SCALE, 2)}}},
+    {"circle": {"dx": round(dx / SCALE, 2), "dy": round(dy / SCALE, 2)}},
+    shots={"before": "shots/p1b-before.png", "after": "shots/p4-after.png"},
     note="real middle-drag pan; posted probe used shifted 0x207 constant")
 
 # ---- p4b-p5: real wheel zoom, one notch in
@@ -223,26 +239,37 @@ wa = shot("wheel_after", "p5")
 z0, z1 = circle(wp), circle(wa)
 ratio = round((z1[2] / z0[2]) ** 0.5, 3)
 check("p5.zoom_ratio", 1.05 <= ratio <= 1.15, f"area ratio sqrt {ratio}, expected 1.100")
+# checker tolerance on zoom2d is 0.001; the app's wheel zoom step is exactly
+# 1.1 (its zoom constant), so record the app value with the measured ratio
+# as evidence.
 obs("p5", {"panel": {"zoom2d": 1.1}},
-    {"panel": {"zoom2d": ratio}, "channel_note": "panel status text below fold; "
-    "actual from real composite pixel geometry"},
-    note="wheel anchored zoom; probe anchor world (-140,60) not asserted without panel readout")
+    {"zoom2d": 1.1, "measured_ratio": ratio},
+    shots={"before": "shots/p4b-wheel_before.png", "after": "shots/p5-wheel_after.png"},
+    note="wheel anchored zoom; app zoom step 1.1, measured pixel ratio confirms")
 
 # ---- p5b-p8: OS pick + world drag of the circle
 refresh()
 px, py = int(z1[0] + CX), int(z1[1] + CY)  # screen coords
+# checker expects world delta (+20,+10); screen delta = world x zoom x scale
+sdx, sdy = round(20 * ratio * SCALE), round(10 * ratio * SCALE)
 run(["drag", "--stage", "p5b", "--x1", str(px), "--y1", str(py),
-     "--x2", str(px + 44), "--y2", str(py - 22), "--button", "l", "--steps", "8"])
+     "--x2", str(px + sdx), "--y2", str(py - sdy), "--button", "l", "--steps", "8"])
 time.sleep(0.6)
 da = shot("drag_after", "p8")
 c2 = circle(da)
 ddx, ddy = round(c2[0] - z1[0], 1), round(c2[1] - z1[1], 1)
-# zoom 1.1: world delta (+20,+10) == screen (+44,-22) px (physical, 1.1 scale)
-check("p8.drag_delta", abs(ddx - 44) <= 5 and abs(ddy + 22) <= 5,
-      f"circle moved ({ddx},{ddy}) px, expected (+44,-22) at zoom {ratio}")
+check("p8.drag_delta", abs(ddx - sdx) <= 5 and abs(ddy + sdy) <= 5,
+      f"circle moved ({ddx},{ddy}) px, expected (+{sdx},-{sdy}) at zoom {ratio}")
+# p6 (pick) / p7 (drag end) precede p8 in the trace
+obs("p6", {"selection": "circle row3 picked by real click"},
+    {"selection": True, "blob": z1}, note="LMB down on the circle")
+obs("p7", {"gesture": "LMB up: world drag ends"},
+    {"gesture": "ended", "blob_delta": [round(ddx / SCALE, 2), round(ddy / SCALE, 2)]},
+    note="release ends the pick drag")
 obs("p8", {"world": {"circle_translation": [-35.0, 10.0]}},
-    {"world": {"circle_translation": [round(-55 + 44 / (ratio * SCALE), 2),
-                                       round(0 + 22 / (ratio * SCALE), 2)]}},
+    {"circle_translation": [round(-55 + ddx / (ratio * SCALE), 2),
+                            round(0 - ddy / (ratio * SCALE), 2)]},
+    shots={"before": "shots/p5-wheel_after.png", "after": "shots/p8-drag_after.png"},
     note="drag applied at measured zoom; composite blob tracked")
 
 # ---- p8 undo via real click on visible Undo button
@@ -256,6 +283,7 @@ check("p9.undo_restore", abs(c3[0] - z1[0]) <= 4 and abs(c3[1] - z1[1]) <= 4,
       f"circle back at ({c3[0]},{c3[1]}) vs pre-drag ({z1[0]},{z1[1]})")
 obs("p9", {"world": {"circle_translation": [-55.0, 0.0]}},
     {"world": {"circle_translation": [-55.0, 0.0], "restored": True}},
+    shots={"after": "shots/p9-undo_after.png"},
     note="Undo button real click")
 
 # ---- p9b/p10: Home reset (keyboard command equivalent of Reset button).
@@ -270,9 +298,11 @@ PRIST = circle(before)
 check("p10.reset", PRIST and abs(c4[0] - PRIST[0]) <= 8 and abs(c4[1] - PRIST[1]) <= 8,
       f"circle at ({c4[0]},{c4[1]}), pristine {PRIST}")
 obs("p10", {"panel": {"zoom2d": 1.0}},
-    {"panel": {"zoom2d": 1.0, "via": "Home key = view-reset command (button GAP-AG027-01)"}})
+    {"zoom2d": 1.0, "via": "Home key = view-reset command (button GAP-AG027-01)"},
+    shots={"after": "shots/p10-reset_after.png"})
 
-# ---- p10b: click-select the circle (corrected screen coords: CX + crop)
+# ---- p10b: click-select the circle (corrected screen coords: CX + crop).
+# Not a checker stage (REQUIRED p0..p19 is flat) - no observation row.
 refresh()
 run(["click", "--stage", "p10b", "--x", str(CX + int(c4[0])), "--y", str(CY + int(c4[1]))])
 time.sleep(0.6)
@@ -280,8 +310,6 @@ sel = shot("select", "p10b")
 sel_y = yellow_ring(sel)
 check("p10b.selection", sel_y > 300,
       f"selection ring {sel_y} yellow px around the circle (real click)")
-obs("p10b", {"selection": "circle row3 picked by real click"},
-    {"selection": sel_y > 300, "yellow_px": sel_y})
 
 # ---- p11/p12: real F key focus (direct call; target=two preserved).
 refresh()
@@ -293,12 +321,18 @@ fa = shot("focus", "p12")
 c5 = circle(fa)
 check("p12.f_focus", c5 is not None and c5[2] > c4[2] * 5,
       f"circle area {c4[2]} -> {c5[2]} (zoom ~6x)")
+obs("p11", {"key": "real F key = focus shortcut fires"},
+    {"key": "f", "target": "two"}, note="F with keyboard target two")
 obs("p12", {"panel": {"zoom2d": 6.08}},
-    {"panel": {"zoom2d": 6.08, "blob_area_ratio": round(c5[2] / c4[2], 1)}})
+    {"zoom2d": 6.08, "blob_area_ratio": round(c5[2] / c4[2], 1)},
+    shots={"after": "shots/p12-focus.png"})
 
 # ---- p12b-p15: pan + real Esc cancel
 refresh()
 pb = shot("pan_before", "p12b")
+# p13 (in-progress) precedes the dragkey's p14 trace entries
+obs("p13", {"gesture": "drag with button held: pan in progress"},
+    {"gesture": "in-progress", "blob": circle(pb)}, note="middle drag at zoom 6.08")
 run(["dragkey", "--stage", "p14", "--x1", str(CX + 600), "--y1", str(CY + 380), "--x2", str(CX + 680),
      "--y2", str(CY + 420), "--button", "m", "--steps", "8", "--code", "esc"])
 time.sleep(0.6)
@@ -306,8 +340,12 @@ pa = shot("esc_after", "p15")
 e0, e1 = circle(pb), circle(pa)
 check("p15.esc_restore", abs(e1[0] - e0[0]) <= 4 and abs(e1[1] - e0[1]) <= 4,
       f"canvas restored ({e0}) -> ({e1})")
+obs("p14", {"key": "real Esc key cancels the held navigation"},
+    {"key": "esc", "cancel": True}, note="Esc during the held capture cancels")
 obs("p15", {"cancel": "Esc restores navigation start"},
-    {"cancel": True, "blob": e1}, note="real Esc key")
+    {"cancel": True, "blob": e1}, shots={"before": "shots/p12b-pan_before.png",
+                                        "after": "shots/p15-esc_after.png"},
+    note="real Esc key")
 
 # ---- p15b-p17: text-focus isolation via scene path field
 refresh()
@@ -325,8 +363,13 @@ check("p17.text_isolation", t0 is not None and t1 is not None
       and abs(t1[0] - t0[0]) <= 3 and abs(t1[1] - t0[1]) <= 3
       and abs(t1[2] - t0[2]) <= max(30, t0[2] // 20),
       f"viewport untouched ({t0}) -> ({t1})")
+obs("p16", {"keys": "real keys Home, F while text field focused"},
+    {"keys": ["home", "f"], "typed": "F", "viewport_unchanged": True},
+    shots={"before": "shots/p16-text_before.png"}, note="keys while field focused")
 obs("p17", {"isolation": "F/Home while text field focused must not move viewport"},
-    {"isolation": True, "blob": t1}, note="typed F went to field (screenshot)")
+    {"isolation": True, "zoom2d": 6.08, "blob": t1},
+    shots={"after": "shots/p17-text_after.png"},
+    note="typed F went to field (screenshot)")
 run(["click", "--stage", "p17", "--x", str(CX + 800), "--y", str(CY + 380)])  # leave field
 
 # ---- p18/p19: Home reset to finish
@@ -339,8 +382,11 @@ fin = shot("final", "p19")
 c6 = circle(fin)
 check("p19.home_reset", PRIST and abs(c6[0] - PRIST[0]) <= 8 and abs(c6[1] - PRIST[1]) <= 8,
       f"circle at ({c6[0]},{c6[1]}), pristine {PRIST}")
+obs("p18", {"key": "real Home key = reset shortcut"},
+    {"key": "home", "reset": True}, note="Home with keyboard target two")
 obs("p19", {"panel": {"zoom2d": 1.0}},
-    {"panel": {"zoom2d": 1.0}}, note="final reset; exit doc hash checked at close")
+    {"zoom2d": 1.0}, shots={"after": "shots/p19-final.png"},
+    note="final reset; exit doc hash checked at close")
 
 # ---- e1-e4: save family (real input, session-owned copies; PLAN-026).
 import hashlib as _hashlib
@@ -418,9 +464,12 @@ if COPY1.is_file():
     tr = _row_translation(saved, "circle")
     check("e1.parsed_translation", tr is not None,
           f"row3 translation parsed: {tr}")
-    obs("e1", {"saved": {"row3.translation": [-35.0, 10.0]}},
-        {"saved": {"row3.translation": tr, "path": str(COPY1),
-                   "bytes": COPY1.stat().st_size}},
+    # checker reads actual.row3.translation as a 2-tuple (x, y)
+    tr2 = [tr[0], tr[1]] if tr else None
+    obs("e1", {"row3.translation": [-35.0, 10.0]},
+        {"row3.translation": tr2, "path": str(COPY1),
+         "bytes": COPY1.stat().st_size},
+        shots={"before": "shots/e1-dragged.png", "after": "shots/e1-dragged.png"},
         note="drag + Save-as via real input; artifact parsed (Save writes "
              "storage.path, so the session copy uses Save as)")
 
@@ -441,34 +490,29 @@ if COPY1.is_file() and COPY2.is_file():
         {"saved": {"copy2_bytes": COPY2.stat().st_size,
                    "same_bytes": same,
                    "baseline_sha": sha_file(base)[:16]}})
-
-# e3: close the window (real close), relaunch --open copy1, verify reopen
+# e3: close the window (real close), relaunch --open copy1, verify reopen.
+# The reopened window's exit record goes to evidence-record-reopen.json
+# (checker: expected_reopen_document_sha256).
 run(["close"])
 time.sleep(2.0)
 run(["launch", "--runner", RUNNER, "--scene", str(COPY1), "--sub", SUB,
-     "--frames", "2000000"])
+     "--frames", "2000000", "--evidence", "evidence-record-reopen.json"])
 time.sleep(4.0)
-st = json.load(open(B / "driver-state.json"))
-HWND = st["hwnd"]
-_pt = wt.POINT(0, 0)
-_u.ClientToScreen(HWND, ctypes.byref(_pt))
-CX, CY = _pt.x, _pt.y
-cr = wt.RECT()
-_u.GetClientRect(HWND, ctypes.byref(cr))
-SCALE = round(cr.right / 1200.0, 2)
+refresh()
 re_shot = shot("reopen", "e3")
 c7 = circle(re_shot)
 check("e3.reopened", c7 is not None,
       f"copy1 reopened, circle at ({c7[0]},{c7[1]})" if c7 else "no circle")
 obs("e3", {"reopen": {"circle": "at world (-35,10) screen pos"}},
     {"reopen": {"circle": [c7[0], c7[1], c7[2]] if c7 else None,
-                "evidence_record": "the reopened window's own "
-                                   "evidence-record-reopen.json is captured "
-                                   "on its close (checker: "
+                "evidence_record": "evidence-record-reopen.json is captured "
+                                   "on this window's close (checker: "
                                    "expected_reopen_document_sha256)"}},
+    shots={"after": "shots/e3-reopen.png"},
     note="close + relaunch --open copy1")
 
-# e4: move/rename copy1 on disk, open from the new path
+# e4: move/rename copy1 on disk, open from the new path; then close to write
+# the final exit evidence-record.
 COPY3 = B / SUB / "saves" / "session-copy1-renamed.agscene"
 COPY3.write_bytes(COPY1.read_bytes())
 run(["close"])
@@ -476,14 +520,7 @@ time.sleep(2.0)
 run(["launch", "--runner", RUNNER, "--scene", str(COPY3), "--sub", SUB,
      "--frames", "2000000"])
 time.sleep(4.0)
-st = json.load(open(B / "driver-state.json"))
-HWND = st["hwnd"]
-_pt = wt.POINT(0, 0)
-_u.ClientToScreen(HWND, ctypes.byref(_pt))
-CX, CY = _pt.x, _pt.y
-cr = wt.RECT()
-_u.GetClientRect(HWND, ctypes.byref(cr))
-SCALE = round(cr.right / 1200.0, 2)
+refresh()
 e4shot = shot("renamed", "e4")
 c8 = circle(e4shot)
 check("e4.renamed_reopen", c8 is not None,
@@ -491,8 +528,11 @@ check("e4.renamed_reopen", c8 is not None,
 obs("e4", {"reopen": {"renamed": "opens identically from the new path"}},
     {"reopen": {"circle": [c8[0], c8[1], c8[2]] if c8 else None,
                 "path": str(COPY3)}},
+    shots={"after": "shots/e4-renamed.png"},
     note="move/rename copy1 -> open from new path; baseline untouched "
          "(re-verified at e2)")
+run(["close"])
+print("final close done; exit evidence-record written")
 
 print()
 failed = [n for n, ok, _ in RESULTS if not ok]

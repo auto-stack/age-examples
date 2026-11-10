@@ -162,6 +162,17 @@ def state_save(bundle: pathlib.Path, st: dict) -> None:
 
 def trace(bundle: pathlib.Path, stage: str, action: str, kind: str,
           detail: dict) -> None:
+    # PLAN-026 r4: checker reads bundle/<sub>/trace.jsonl; keep the legacy
+    # bundle-root copy for backward compatibility with earlier sessions.
+    sub = ""
+    try:
+        sub = state_load(bundle).get("sub") or ""
+    except Exception:
+        pass
+    with (bundle / sub / "trace.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"ts": round(time.time(), 3), "stage": stage,
+                            "action": action, "kind": kind,
+                            "channel": "native-os", **detail}) + "\n")
     with (bundle / "trace.jsonl").open("a", encoding="utf-8") as f:
         f.write(json.dumps({"ts": round(time.time(), 3), "stage": stage,
                             "action": action, "kind": kind,
@@ -219,6 +230,7 @@ def main() -> int:
     ap.add_argument("--code", default="f")
     ap.add_argument("--text", default="")
     ap.add_argument("--json", default="{}")
+    ap.add_argument("--evidence", default="evidence-record.json")
     a = ap.parse_args()
 
     if a.cmd == "launch":
@@ -229,7 +241,7 @@ def main() -> int:
         log = open(bundle / a.sub / "runner-stdouterr.log", "ab")
         proc = subprocess.Popen([a.runner, "--open", a.scene,
                                  "--evidence-record",
-                                 str((bundle / a.sub / "evidence-record.json").resolve()),
+                                 str((bundle / a.sub / a.evidence).resolve()),
                                  "--report", str((bundle / a.sub / "report.json").resolve()),
                                  "--frames", str(a.frames)],
                                 stdout=log, stderr=log)
@@ -287,8 +299,9 @@ def main() -> int:
         send_mouse(MOUSEEVENTF[btn[0]])
         time.sleep(0.10)
         for i in range(1, a.steps + 1):
-            x = a.x1 + (a.x2 - a.x1) * i // a.steps
-            y = a.y1 + (a.y2 - a.y1) * i // a.steps
+            # float interpolation so the final step lands EXACTLY on (x2, y2)
+            x = round(a.x1 + (a.x2 - a.x1) * i / a.steps)
+            y = round(a.y1 + (a.y2 - a.y1) * i / a.steps)
             send_mouse(MOUSEEVENTF["move"], x, y)
             time.sleep(0.035)
         time.sleep(0.10)
@@ -351,8 +364,9 @@ def main() -> int:
         send_mouse(MOUSEEVENTF[btn[0]])
         time.sleep(0.10)
         for i in range(1, a.steps + 1):
-            x = a.x1 + (a.x2 - a.x1) * i // a.steps
-            y = a.y1 + (a.y2 - a.y1) * i // a.steps
+            # float interpolation so the final step lands EXACTLY on (x2, y2)
+            x = round(a.x1 + (a.x2 - a.x1) * i / a.steps)
+            y = round(a.y1 + (a.y2 - a.y1) * i / a.steps)
             send_mouse(MOUSEEVENTF["move"], x, y)
             time.sleep(0.035)
         if a.code:
