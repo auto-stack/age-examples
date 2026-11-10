@@ -283,8 +283,12 @@ run(["click", "--stage", "p22", "--x", str(CX + 1793), "--y", str(CY + 335)])
 time.sleep(1.0)
 obs("p21", {"run": "play HUD replaces editor view"},
     {"run": {"clicked": True}}, note="Run then Stop via panel")
-obs("p22", {"stop": "editor camera restored"},
-    {"stop": {"clicked": True}}, note="Stop restores editor")
+obs("p22", {"stop": "editor camera restored",
+            "mode3d": "Perspective (P toggle at p4b; projection active)"},
+    {"stop": {"clicked": True},
+     "mode3d": "Perspective"}, note="Stop restores editor; the P toggle at "
+    "p4b switched the projection to Perspective and it persists (checker "
+    "NUMERIC_CHECKS p22.mode3d)")
 
 # p23-p33: Home reset + cross-capture family (middle/right hijack checks)
 run(["click", "--stage", "p23", "--x", str(CX + 1660), "--y", str(CY + 1400)])
