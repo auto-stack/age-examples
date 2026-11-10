@@ -8,8 +8,7 @@ owner 裁定与关闭条件。PLAN-025 的 AGE M1 交付引用本文件。
 ## DEBT-001 AGE M1 第二真实 DPI scale 与应用级 clip 断言
 
 - **后继状态（2026-11-08更新）**：[auto-ui/071 本机剪裁与取证支撑](../../../auto-ui/docs/plans/archived/071-age-m1-local-clip-and-native-evidence-support.md) → [AG026 双DPI与最终收口](026-age-m1-dpi-native-debt-and-final-closure.md)。UI071已交付a20fa04d（9/9），本机合成clip/只读记录支撑已就绪；真实双scale/逐项语义仍待AG026外部门，本债务保持OPEN。
-
-- **状态**：OPEN（PLAN-025 交付时登记）。来源：PLAN-024 H-07 / AG025 T-04。
+- **状态（2026-11-10更新）**：**CLOSED**（AG026 T-05双档原生会话+消费UI076重判N4后关单；commit链=候选C会话bundle + 接收器重判门ed71cba + 同版并集7a52079）。历史快照：OPEN（PLAN-025 交付时登记）。来源：PLAN-024 H-07 / AG025 T-04。
 - **动机/背景**：H-07 要求“两个真实 DPI scale 下命中/布局一致”和“应用级
   剪裁/越界独立断言”。当前执行环境是远程桌面虚拟显示：单一 1920×1280 逻辑
   显示、winit scale=2.0 一档；用户确认远程虚拟桌面**无法切换显示缩放**，
@@ -20,22 +19,21 @@ owner 裁定与关闭条件。PLAN-025 的 AGE M1 交付引用本文件。
   （`plan-artifacts/plan-025/ag-examples/native/manual-scale200/manual-native-gate.json`，
   tabs=8/enters=2/clicks=5/focus_lost=8/cursor_left=9/resizes=8/scales=[2.0]，
   auto_pass=false）。
-- **缺口**：第二真实 scale 的事件/布局证据；应用级 clip/越界像素断言；
-  N1–N6 的人工语义逐项确认（用户完成了真实操作，但未逐项记录数字）。
+- **缺口**：无（原三项缺口全闭：第二真实scale事件/布局证据、应用级clip/越界断言、N1–N6逐项人工语义。coverage_boundary具名=空白区取消路径未在候选C runner上原生复现，由交付引擎回归+UI076原生会话覆盖，见bundle rejudgment.json）。
+- **关闭证据（2026-11-10，AG026）**：公司本机MateView物理屏会话（用户在场授权；UIA管线真实OS切档2.0⇄2.5同窗ScaleFactorChanged实测；run_id=m1-mixed-regions-1794279621-1；runner=mixed_regions_window 1d0bad67自绑候选C 4ebc51ce）：**N1/N2/N3/N5/N6全PASS**（toggle恰一次、oob零变化、失焦Enter不重放、resize新位命中0→1、跨档1→2+oob不变+逻辑布局跨档不变<0.4px实测）+ 应用级clip/越界独立oracle（clip-oracle 9/9 + 每档ROI行核验）；**N4**经auto-ui/PLAN-076（交付8b4ff336，SD-01/SD-02 codified：区域按下即派发=canonical、N4收窄为空白区取消路径）凭append-only重判门重判=pass（会话cp8-12 canonical对照+引擎回归双路径绿+交互代码4ebc51ce..8b4ff336零变化diff审计）；接收器168检查全绿（controls 25行=3新负控+重判正控）。bundle=plan-artifacts/plan-026/ag-examples/session-bundle（含rejudgment.json）；strict消费入口=`verify_m1_acceptance --strict-milestone --dpi-native <bundle-checked>`。
 - **owner**：用户（环境/设备）；引擎侧 clip oracle 归 auto-ui owner。
-- **关闭条件**：在能提供两个真实 DPI scale 的机器/会话上重跑 `--manual`
-  门（两档事件 + 人观察），并为混合区域 clip/越界提供应用级独立 oracle
-  （内容 harness 或引擎公开访问器）。
+- **关闭条件**：已满足（见关闭证据）。历史文本保留追溯：在能提供两个真实 DPI scale 的机器/会话上重跑 `--manual` 门（两档事件 + 人观察），并为混合区域 clip/越界提供应用级独立 oracle。
 - **owner 裁定（2026-11-07）**：远程虚拟桌面无法设置 DPI；该门转为本债务，
-  PLAN-025 以其余全部实测门交付，**不签 M1-ready**。
+  PLAN-025 以其余全部实测门交付，**不签 M1-ready**。（历史裁定；2026-11-10实证关单后本债务不再依赖该豁免——PLAN-026 T-07 strict里程碑模式对任何waiver marker不采信，仅认当前候选绑定的实证bundle。）
 
 <!-- age-m1-waiver: DEBT-001,DEBT-002 owner=user ruling=2026-11-07 -->
+<!-- 历史裁定记录（AG025 F-03修复口径，owner=user ruling=2026-11-07）。2026-11-10起：DEBT-001已实证关单（上行）；DEBT-002仍OPEN且**不**被本marker豁免——strict里程碑（ag-examples.m1-acceptance/2）对waiver不采信，仅认当前候选绑定的实证bundle。 -->
 
 ---
 
 ## DEBT-002 AGE M1 真实 OS 20/34 编辑输入阶段
 
-- **后继状态（2026-11-08更新）**：[auto-ui/071 记录接面](../../../auto-ui/docs/plans/archived/071-age-m1-local-clip-and-native-evidence-support.md) → [AG027 OS编辑阶段收口](027-age-m1-editor-native-stage-debt-closure.md)，实际交付后供[AG026](026-age-m1-dpi-native-debt-and-final-closure.md)最终集成。UI071已交付；AG027现executing3/10，T01–03已完成，不等待AG026；T04实际OS阶段记录等待可用前台/解锁会话，阶段实测未闭，本债务保持OPEN。
+- **后继状态（2026-11-10更新）**：[auto-ui/071 记录接面](../../../auto-ui/docs/plans/archived/071-age-m1-local-clip-and-native-evidence-support.md) → [AG027 OS编辑阶段收口](027-age-m1-editor-native-stage-debt-closure.md)（已归档，r2口径）→ [AG026](026-age-m1-dpi-native-debt-and-final-closure.md) T-06同版并集已绿、T-07 strict验收器已建。**DEBT-002保持OPEN**：AG027交付了矩阵/配方/checker/会话基建（`checks/node_editor_tutorials/native-stages.md`+`native-input/run_matrix_2d.py`），20/34真实输入**实际执行**按r2用户裁定转本债务残余。当前执行阻塞=**GAP-AG027-01**（iced面板不可被真实滚轮滚动，grid/snap/focus/reset按钮fold下真实输入不可达，owner=auto-ui引擎修复）；环境阻塞F-04（ToDesk输入钩子）已解——本机非远程桌面SendInput真实输入已被AG026 T-05会话证实可用。解锁动作=auto-ui修复面板真实滚轮滚动（或等价真实输入路径，如键盘滚动通路）→本机跑run_matrix_2d/3d全阶段→`verify_age_m1_editor_native --bundle` PASS→DEBT-002关单→strict milestone_ready=true。
 
 - **状态**：OPEN（PLAN-025 交付时登记）。来源：PLAN-024 H-01 / AG025 T-05。
 - **动机/背景**：原 M2-02 要求真实 OS 的 20/34 编辑阶段（焦点获取、物理键鼠/
