@@ -2,8 +2,8 @@
  "schema": "ag-examples.engine-lock/1",
  "engine": {
   "repository": "auto-ui (ag-examples consumer of auto-ui/PLAN-023 delivery 32d7a81)",
-  "commit": "5a53b7895b899fa39f75e09a586cf0a63bbb8e29",
-  "delivery_commit": "5a53b7895b899fa39f75e09a586cf0a63bbb8e29",
+  "commit": "4ebc51cefa2b0e97e24997407bc6a19b45caf630",
+  "delivery_commit": "4ebc51cefa2b0e97e24997407bc6a19b45caf630",
   "sdk_pin": "7b987ca8b12f2eec3c076a1bfbf3ff4663aa8467",
   "sdk_files": 681,
   "sdk_local_packages": 17,
@@ -13,13 +13,13 @@
    "autographics-prototype/Cargo.lock": "bc7287b5c63e70d3fcacc8b6d08b82e9d2d33eb6"
   },
   "workspace_locks_note": "PLAN-019 T-03 re-pin: candidate tree (fc82061c) git blob ids, verified against .wt/ag-019/auto-ui working tree",
-  "delivery_note": " | PLAN-021 T-06: re-pinned to the extended-M2 candidate 2571556e (auto-ui PLAN-054 delivery, independent final 7121fd42; auto-lang 30b396d72, SDK681); the fc82061c PLAN-019 evidence stays historical in its archive and is not rewritten. | PLAN-064 delivery 9c13cca4: character3d invisible-solid fix landed on auto-ui master (ff-only from reviewed 95b254d2; range-diff equal; master advanced to f9eaca5c). Rebuilt binaries at the 064 tree; products stay byte-identical. | AG025 T-03 re-pin: candidate auto-ui 5a53b789 contains PLAN-065 55c20a86 and PLAN-066 5a53b789; generator/runner/resource_meta rebuilt from that tree in the plan-025 scope (auto-lang 30b396d72 sibling, SDK681); canonical node-mixed-regions-lifecycle advanced 1278171c -> 4753cd65."
+  "delivery_note": " | PLAN-021 T-06: re-pinned to the extended-M2 candidate 2571556e (auto-ui PLAN-054 delivery, independent final 7121fd42; auto-lang 30b396d72, SDK681); the fc82061c PLAN-019 evidence stays historical in its archive and is not rewritten. | PLAN-064 delivery 9c13cca4: character3d invisible-solid fix landed on auto-ui master (ff-only from reviewed 95b254d2; range-diff equal; master advanced to f9eaca5c). Rebuilt binaries at the 064 tree; products stay byte-identical. | AG025 T-03 re-pin: candidate auto-ui 5a53b789 contains PLAN-065 55c20a86 and PLAN-066 5a53b789; generator/runner/resource_meta rebuilt from that tree in the plan-025 scope (auto-lang 30b396d72 sibling, SDK681); canonical node-mixed-regions-lifecycle advanced 1278171c -> 4753cd65. | AG026 T-06 re-pin: candidate C auto-ui 4ebc51ce (PLAN-071 clip oracle + PLAN-076 native semantics/spec delivery both ancestors; auto-lang 30b396d72, SDK681 unchanged; canonical node-mixed-regions-lifecycle 4753cd65 -> 0fc74890). Generator/runner/window rebuilt from the plan-026 sibling tree debug profile; workspace Cargo.lock blob ids unchanged (dependency lockfiles identical 5a53b789..4ebc51ce)."
  },
  "generator": {
   "binary": "node2d-lower",
   "profile": "components-2d-game",
-  "sha256": "d41f41d969130a067b58b51eca016cc056dda8179402d351691dc5d907f90c2c",
-  "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot; CARGO_TARGET_DIR outside the engine tree) | PLAN-021 T-06 re-pin: rebuilt at 2571556e (auto-lang 30b396d72), generator sha db9ad2ff20afc219 | PLAN-064 re-pin: rebuilt at 9c13cca4 (auto-lang 30b396d72) | AG025 T-03 re-pin: rebuilt at 5a53b789 (auto-lang 30b396d72), sha d41f41d9",
+  "sha256": "495d8f8e8f97e3f627834bc83328d65471b96ddc674cd00cfcec1e0d14955923",
+  "build": "cargo build --locked --offline --bin node2d-lower (in experimental/autographics-node2d-pilot; CARGO_TARGET_DIR outside the engine tree) | PLAN-021 T-06 re-pin: rebuilt at 2571556e (auto-lang 30b396d72), generator sha db9ad2ff20afc219 | PLAN-064 re-pin: rebuilt at 9c13cca4 (auto-lang 30b396d72) | AG025 T-03 re-pin: rebuilt at 5a53b789 (auto-lang 30b396d72), sha d41f41d9 | AG026 T-06 re-pin: rebuilt at 4ebc51cefa2b (node2d-lower), sha 495d8f8e8f97",
   "language_dependencies": {
    "auto-lang": "30b396d720f5b3e12730bbd8b0a26bdb3e7f89f4"
   },
@@ -45,8 +45,8 @@
  },
  "runner": {
   "binary": "autographics-authoring",
-  "sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e",
-  "build": "cargo build --locked --offline --bin autographics-authoring (in experimental/autographics-auto-driver after prepare_sdk --from-snapshot; CARGO_TARGET_DIR outside the engine tree) | PLAN-021 T-06 re-pin: rebuilt at 2571556e, runner sha 01ae80004f48a5d9 | PLAN-064 re-pin: rebuilt at 9c13cca4",
+  "sha256": "b237fb8471a0f7a37d39b99e1d617f225f8139aac95e5df5adb19c2bfbed4dd3",
+  "build": "cargo build --locked --offline --bin autographics-authoring (in experimental/autographics-auto-driver after prepare_sdk --from-snapshot; CARGO_TARGET_DIR outside the engine tree) | PLAN-021 T-06 re-pin: rebuilt at 2571556e, runner sha 01ae80004f48a5d9 | PLAN-064 re-pin: rebuilt at 9c13cca4 | AG026 T-06 re-pin: rebuilt at 4ebc51cefa2b (authoring runner), sha b237fb8471a0",
   "consumer_verified": [
    "PLAN-006 T-04: prepare_sdk --from-snapshot PASS in the pinned engine tree (681 files, 17 local packages, UI/Man/old package absent; transient gitignored .sdk-source removed after the build)",
    "PLAN-006 T-04: controlled offline build in an independent scratch target dir (exit 0); sha256 recorded above. Launch/acceptance consumption of this runner is recorded by T-05 against the final products",

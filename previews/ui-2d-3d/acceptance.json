@@ -24,10 +24,10 @@
  "engine_lock": "engine-locks/auto-ui-054.json",
  "engine_plan": "auto-ui/PLAN-054",
  "identity": {
-  "canonical_spec_sha256": "4753cd6538c34dd84c4374bc37ed59c3a23f6361b79f7dcf3de235b071d2183e",
-  "engine_commit": "5a53b7895b899fa39f75e09a586cf0a63bbb8e29",
-  "generator_sha256": "d41f41d969130a067b58b51eca016cc056dda8179402d351691dc5d907f90c2c",
-  "runner_sha256": "93f8272289f1b17f6add2f8f3473151d592f0aa26f332fe567853700a5278dc0"
+  "canonical_spec_sha256": "0fc748907406b3f86851031d664b5531dea31329aca353ace1098f4d18934d9a",
+  "engine_commit": "4ebc51cefa2b0e97e24997407bc6a19b45caf630",
+  "generator_sha256": "495d8f8e8f97e3f627834bc83328d65471b96ddc674cd00cfcec1e0d14955923",
+  "runner_sha256": "1d0bad678614524df4470b6b945835fc478dfa3cf112181de18ea1570ba43caa"
  },
  "negative_controls": [
   "side>640: refused",

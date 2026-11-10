@@ -1,6 +1,6 @@
 {
  "schema": "ag-examples.acceptance/1",
- "engine_runner_sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e",
+ "engine_runner_sha256": "b237fb8471a0f7a37d39b99e1d617f225f8139aac95e5df5adb19c2bfbed4dd3",
  "subentries": {
   "g12/audio": {
    "passed": true,
@@ -33,7 +33,7 @@
     {
      "name": "native_stream_observed",
      "passed": true,
-     "detail": "real default-device stream observed consuming the generated chain: device '\u626c\u58f0\u5668 (ToDesk Virtual Audio)' rate 44100 ch 2 (F32), nonzero submitted frames 970, 970 written this observation, ring match Some((\"head\", 0, 970)) at tolerance, deadline misses 0; STANDING NAMED GAP (Plan D-04, verbatim): the observed device is a remote-desktop VIRTUAL speaker \u2014 the observation covers samples submitted into t"
+     "detail": "real default-device stream observed consuming the generated chain: device 'MateView (NVIDIA High Definition Audio)' rate 48000 ch 2 (F32), nonzero submitted frames 1056, 1056 written this observation, ring match Some((\"head\", 0, 1024)) at tolerance, deadline misses 0; STANDING NAMED GAP (Plan D-04, verbatim): the observed device is a remote-desktop VIRTUAL speaker \u2014 the observation covers samples "
     },
     {
      "name": "pause_step_stop_new_run_lifecycle",

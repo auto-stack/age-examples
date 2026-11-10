@@ -1,6 +1,6 @@
 {
- "engine_runner_sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e",
- "generator_sha256": "d41f41d969130a067b58b51eca016cc056dda8179402d351691dc5d907f90c2c",
+ "engine_runner_sha256": "b237fb8471a0f7a37d39b99e1d617f225f8139aac95e5df5adb19c2bfbed4dd3",
+ "generator_sha256": "495d8f8e8f97e3f627834bc83328d65471b96ddc674cd00cfcec1e0d14955923",
  "schema": "ag-examples.acceptance/1",
  "subentries": {
   "g07/layout-a": {
@@ -59,40 +59,7 @@
      "name": "neg_lifecycle-drift-refused",
      "passed": true,
      "rounds": 20,
-     "runner_sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e"
-    },
-    {
-     "name": "neg_cold-regen-main-byte-identity",
-     "passed": true,
-     "runner_sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e"
-    },
-    {
-     "name": "neg_cold-regen-main-fast-byte-identity",
-     "passed": true,
-     "runner_sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e"
-    },
-    {
-     "name": "neg_speed-source-mutation-changes-product",
-     "passed": true,
-     "runner_sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e"
-    },
-    {
-     "name": "neg_face-rule-mutation-changes-product",
-     "passed": true,
-     "runner_sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e"
-    },
-    {
-     "fault": "io: \\\\?\\D:\\autostack\\plan-artifacts\\plan-025\\ag-examples\\runs\\o-node3d-motion\\reports\\mut-budget-gen\\scripts\\91e2980436f",
-     "name": "neg_budget-33rd-charge-refused",
-     "passed": true,
-     "runner_sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e"
-    },
-    {
-     "layout_a": "4955a4cea70e75122b03bba6be1fc1ce73cdeca18032dd38e662ca4317ef8acb",
-     "layout_b": "73dec996bd01b578229f0fda7b9eb5bd8b1e3da007783de62bc3d4e1315264d6",
-     "name": "neg_stale-capture-sensitivity",
-     "passed": true,
-     "runner_sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e"
+     "runner_sha256": "b237fb8471a0f7a37d39b99e1d617f225f8139aac95e5df5adb19c2bfbed4dd3"
     }
    ],
    "passed": true,

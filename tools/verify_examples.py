@@ -163,7 +163,22 @@ class Runner:
                     "error": f"no report written; stderr: "
                              f"{proc.stderr.decode('utf-8', 'replace')[:200]}"}
         else:
-            data = json.loads(rpt.read_text(encoding="utf-8"))
+            # PLAN-026 T-06: a fresh report can briefly stay locked by a
+            # kernel/AV handle on Windows right after the engine exits;
+            # bounded retry instead of failing the whole battery on it.
+            # (The earlier candidate-C failures were a different cause: the
+            # windowed driver binary writes a directory-form report; the
+            # runner for these batteries is the authoring binary.)
+            import time
+            data = None
+            for attempt in range(5):
+                try:
+                    data = json.loads(rpt.read_text(encoding="utf-8"))
+                    break
+                except PermissionError:
+                    if attempt == 4:
+                        raise
+                    time.sleep(0.4 * (attempt + 1))
         data["_exit"] = proc.returncode
         data["_stderr"] = proc.stderr.decode("utf-8", "replace")[:400]
         data["_png"] = str(rpt.with_suffix(".png").resolve())

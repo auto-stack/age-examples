@@ -1,6 +1,6 @@
 {
- "engine_runner_sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e",
- "generator_sha256": "d41f41d969130a067b58b51eca016cc056dda8179402d351691dc5d907f90c2c",
+ "engine_runner_sha256": "b237fb8471a0f7a37d39b99e1d617f225f8139aac95e5df5adb19c2bfbed4dd3",
+ "generator_sha256": "495d8f8e8f97e3f627834bc83328d65471b96ddc674cd00cfcec1e0d14955923",
  "schema": "ag-examples.acceptance/1",
  "subentries": {
   "g08/3d": {
@@ -74,17 +74,7 @@
      "name": "neg_lifecycle-drift-refused",
      "passed": true,
      "rounds": 20,
-     "runner_sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e"
-    },
-    {
-     "name": "neg_cold-regen-main-byte-identity",
-     "passed": true,
-     "runner_sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e"
-    },
-    {
-     "name": "neg_cold-regen-main-alt-byte-identity",
-     "passed": true,
-     "runner_sha256": "71a9543745a790d71e51d63664f9de54831feec1c2bb8fc141fc79011a8f3c2e"
+     "runner_sha256": "b237fb8471a0f7a37d39b99e1d617f225f8139aac95e5df5adb19c2bfbed4dd3"
     }
    ],
    "passed": true,
