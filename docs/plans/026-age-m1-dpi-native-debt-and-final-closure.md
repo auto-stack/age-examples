@@ -119,6 +119,9 @@ T08形成SD/严格M1-ready候选、当前debts关闭候选和AG025真实final来
 
 ## 9. 复审记录
 
+2026-11-10 / stage: goal | plan_id: PLAN-026 | plan_revision: r1 | round: 11 | from: work(等待r2) | to: blocked(桌面资源) | status: executing(7/11) | outcome: blocked | worktree: D:/autostack/.wt/ag-026/ag-examples | commit: 0ca1ffc | note: 等待轮 3/3（截图证实桌面仍被并发 agent 会话占用——"把 handoff-autolang/README.md..."活跃做长时窗口机制诊断：SetWindowsHookEx/SubclassingAdapter/accesskit/240s sleep 循环，工作中 42 分）。按等待轮上限标记 **blocked**：G04 原生会话的桌面 SendInput 自动化在桌面被并发占用期间不可安全执行。checkpoint 全保留（worktree 0ca1ffc：2D 矩阵 8/11 实测+e 族+3D runner 35 阶段就绪；主检出 0357d59）。**解锁动作=桌面空闲时段以同目标恢复**：诊断 p10/p12/p19 Home/F 键盘路由→2D 11/11→e1-e4+3D 35 阶段活跑→双 bundle→verify_age_m1_editor_native PASS→DEBT-002 关单→T-08 签章→T-09 复审→T-10/T-11 落主→strict M1-ready | waiting_round: 3/3 | next: user（桌面空闲后恢复，或指定专用执行时段）
+## 9. 复审记录
+
 2026-11-10 / stage: goal | plan_id: PLAN-026 | plan_revision: r1 | round: 10 | from: work(等待) | to: work(等待r2) | status: executing(7/11) | outcome: waiting | worktree: D:/autostack/.wt/ag-026/ag-examples | commit: 0ca1ffc（p22 mode3d 字段） | note: 截图证实桌面仍被并发会话占用（"继续完成计划1000"活跃交付中，auto-lang cargo 测试执行）；等待轮 2/3；等待期小项完成=p22 观测补 checker NUMERIC 所需 mode3d 字段；无桌面可做工作已全部落地（e 族/3D runner/工具修复均 committed） | waiting_round: 2/3 | next: user（桌面空闲后自动续跑；或指令改变执行时段）
 ## 9. 复审记录
 
