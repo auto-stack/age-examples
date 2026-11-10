@@ -1,8 +1,9 @@
 # AGE M1 验收合同（PLAN-025 SD-03）
 
-Status: candidate（ag-examples PLAN-025 T-07 交付；由独立 final 复核后才可作为
-落主知识。本文只描述**已验证的支持域、证据身份与未证边界**，不把计划本身写成
-产品能力，也不替代原 M2-01..10/G-M01..09/G2/G3/Gallery 的既有合同。）
+Status: delivered / AGE M1-ready（2026-11-10，AG026 独立 final 两轮后 pass，
+交付 9264fac、归档 a008be1、清理收据 70d6e36；用户本日显式授权核验后打
+`v0.6-AGE-M1` 标签）。本文只描述**已验证的支持域、证据身份与未证边界**，不把计划本身写成
+产品能力，也不替代原 M2-01..10/G-M01..09/G2/G3/Gallery 的既有合同。
 
 ## 0. 范围与判据
 
@@ -21,7 +22,7 @@ AGE M1 的验收对象是“原 M2 功能面在新 AGE 候选上的同版交付�
    对同一义务有区分 oracle”时保留，且逐项具名；
 3. 同树独立 final `pass`（绑定 plan_revision 与 reviewed commit）；
 4. canonical/src/Spec 与实际交付一致并落主；归档/清理收据齐；
-5. 不 tag、不发布、不更名（除非另有合同）。
+5. tag、发布、更名分别遵守显式授权；本次用户指令只授权核验通过后的 M1 tag。
 
 ## 1. 候选身份（2026-11-10 AG026 更新为候选 C；2026-11-07 AG025 原钉见文末历史行）
 
@@ -82,14 +83,22 @@ AGE M1 的验收对象是“原 M2 功能面在新 AGE 候选上的同版交付�
   候选 C），strict 消费入口=`verify_m1_acceptance --strict-milestone
   --dpi-native`。coverage_boundary 具名：空白区取消路径未在候选 C runner 上
   原生复现，由交付引擎回归 + UI076 原生会话覆盖（bundle rejudgment.json）。
-- **H-03**：候选 C 的独立 final 未做（属 review 阶段，AG026 T-09）。
+- **H-03**：**已闭（2026-11-10，AG026 T-09）**。轮 1 在 3b389fe 发现
+  F-AG026-01/02，修复 1e0d752 后独立轮 2 `pass`；落主 9264fac 与复审
+  基线代码/Spec/债务内容一致，归档与清理收据见 AG026 §9 round 14/15。
 - 历史限制（具名保留）：M1 tag 注释源不可读（H-02）、旧 exact runner 缺失
   （H-05/H-08）、048 ui-ab 再生成 drift（H-11）、批回归 due（H-04）。
 
 ## 5. 结论规则
 
-在取得独立 final `pass`（§4 H-01/H-07 已于 2026-11-10 实证关闭）之前，
-**不得**声明 `AGE M1-ready`，不得把本文件当成已签收据。strict 里程碑
+当前结论（2026-11-10）：H-01/H-07/H-03 均已闭，独立 final `pass`、落主、
+归档与清理完成；最终 `landing-smoke-r2/m1-acceptance-milestone.json` 为
+`delivery_ready=true`、`milestone_ready=true`、`pending=[]`，两债务各自
+`closed=true`，故冻结候选 C 达到 **AGE M1-ready**。标签绑定 §1 的语言/引擎
+提交和 ag-examples 签章文档提交；不把三个仓库此后的 HEAD/WIP 纳入本次验收，
+也不宣称 ACE 或 AGE M2 已完成。签章证据哈希与跨仓身份见 AG026 §9 签章记录。
+
+任何后继候选仍须满足独立 final `pass` 与 §3 失效规则。strict 里程碑
 模式（`ag-examples.m1-acceptance/2`）对每债务要求当前候选绑定的实证 bundle
 并当场重跑接收器/checker；任何 `docs/plans/debts.md` waiver marker 只记
 `waived_debts`，不构成关闭。关闭时必须提供：实际命令/操作、独立预期、原始
