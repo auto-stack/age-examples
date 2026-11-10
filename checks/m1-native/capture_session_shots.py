@@ -27,14 +27,14 @@ SRCCOPY = 0x00CC0020
 BI_RGB = 0
 
 
-def find_window() -> int:
+def find_window(substring: str) -> int:
     hits: list[int] = []
 
     @ctypes.WINFUNCTYPE(ctypes.c_bool, wt.HWND, wt.LPARAM)
     def cb(hwnd, _l):
         buf = ctypes.create_unicode_buffer(256)
         ctypes.windll.user32.GetWindowTextW(hwnd, buf, 256)
-        if SUBSTRING in buf.value and ctypes.windll.user32.IsWindowVisible(hwnd):
+        if substring in buf.value and ctypes.windll.user32.IsWindowVisible(hwnd):
             hits.append(hwnd)
         return True
 
@@ -44,6 +44,8 @@ def find_window() -> int:
 
 def capture(hwnd: int) -> bytes | None:
     user32, gdi32 = ctypes.windll.user32, ctypes.windll.gdi32
+    if user32.IsIconic(hwnd):
+        return None
     rc = wt.RECT()
     if not user32.GetWindowRect(hwnd, ctypes.byref(rc)):
         return None
@@ -53,13 +55,8 @@ def capture(hwnd: int) -> bytes | None:
     hdc = user32.GetWindowDC(hwnd)
     mem = gdi32.CreateCompatibleDC(hdc)
     bmp = gdi32.CreateCompatibleBitmap(hdc, w, h)
-    gdi32.SelectObject(mem, bmp)
+    old = gdi32.SelectObject(mem, bmp)
     ok = user32.PrintWindow(hwnd, mem, PW_RENDERFULLCONTENT)
-    if not ok:
-        gdi32.DeleteObject(bmp)
-        gdi32.DeleteDC(mem)
-        user32.ReleaseDC(hwnd, hdc)
-        return None
 
     class BMPINFOHEADER(ctypes.Structure):
         _fields_ = [("biSize", wt.DWORD), ("biWidth", wt.LONG), ("biHeight", wt.LONG),
@@ -69,6 +66,7 @@ def capture(hwnd: int) -> bytes | None:
                     ("biClrUsed", wt.DWORD), ("biClrImportant", wt.DWORD)]
 
     class BMPFILEHEADER(ctypes.Structure):
+        _pack_ = 1
         _fields_ = [("bfType", wt.WORD), ("bfSize", wt.DWORD), ("bfReserved1", wt.WORD),
                     ("bfReserved2", wt.WORD), ("bfOffBits", wt.DWORD)]
 
@@ -76,12 +74,15 @@ def capture(hwnd: int) -> bytes | None:
     row = w * 4
     pixel_bytes = row * h
     buf = ctypes.create_string_buffer(pixel_bytes)
-    gdi32.GetDIBits(mem, bmp, 0, h, buf, ctypes.byref(info), 0)
-    file_header = BMPFILEHEADER(0x4D42, 14 + 40 + pixel_bytes, 0, 0, 14 + 40)
-    data = bytes(file_header) + bytes(info) + buf.raw
+    gdi32.SelectObject(mem, old)  # GetDIBits requires the bitmap not selected
+    lines = gdi32.GetDIBits(mem, bmp, 0, h, buf, ctypes.byref(info), 0)
     gdi32.DeleteObject(bmp)
     gdi32.DeleteDC(mem)
     user32.ReleaseDC(hwnd, hdc)
+    if not ok or lines != h:
+        return None
+    file_header = BMPFILEHEADER(0x4D42, 14 + 40 + pixel_bytes, 0, 0, 14 + 40)
+    data = bytes(file_header) + bytes(info) + buf.raw
     return data
 
 
@@ -93,19 +94,18 @@ def main() -> int:
                     help="seconds to wait for the window to first appear")
     ap.add_argument("--title-substring", default=SUBSTRING)
     args = ap.parse_args()
-    global SUBSTRING
-    SUBSTRING = args.title_substring
+    substring = args.title_substring
     args.out.mkdir(parents=True, exist_ok=True)
     index_path = args.out / "capture-index.jsonl"
     seen: set[str] = set()
     seq = 0
     hwnd = 0
     first_seen_deadline = time.time() + args.max_wait
-    print(f"capture_session_shots: watching for {args.title_substring!r} window -> {args.out}")
+    print(f"capture_session_shots: watching for {substring!r} window -> {args.out}")
     while True:
-        hwnd = hwnd if (hwnd and ctypes.windll.user32.IsWindow(hwnd)) else find_window()
+        hwnd = hwnd if (hwnd and ctypes.windll.user32.IsWindow(hwnd)) else find_window(substring)
         if not hwnd:
-            if seq and not find_window():
+            if seq and not find_window(substring):
                 break  # had captures; window now gone -> session ended
             if not seq and time.time() > first_seen_deadline:
                 print("capture_session_shots: window never appeared; exit 2")

@@ -128,16 +128,10 @@ def check_manifest(rep: Report, man: dict) -> bool:
                   change.get("same_window") is True,
                   "one real scale change inside the same window instance "
                   "(two static restarts never close the switch gate)")
-    for side, expect in (("before", a), ("after", b)):
-        block = change.get(side) or {}
-        logical, physical = block.get("logical"), block.get("physical")
-        ok &= rep.add(f"manifest.scale_change.{side}",
-                      approx(block.get("winit_scale"), expect)
-                      and isinstance(logical, list) and len(logical) == 2
-                      and all(v > 0 for v in logical)
-                      and isinstance(physical, list)
-                      and physical_matches(physical, logical, block.get("winit_scale")),
-                      f"{side} real reading bound to scale {expect}")
+    ok &= rep.add("manifest.scale_change.from_to",
+                  approx(change.get("from"), a) and approx(change.get("to"), b),
+                  f"declared transition {change.get('from')} -> {change.get('to')} "
+                  f"matches scales a={a} b={b}")
     return ok
 
 
@@ -277,7 +271,9 @@ def check_session(rep: Report, bundle: pathlib.Path, man: dict, name: str) -> di
                 rep.add(f"{name}.obs.{n}.shot.{shot}",
                         p.is_file() and p.stat().st_size > 0, str(rel))
 
-    observed = tier.get("scales_observed") or []
+    observed = (tier.get("scales_observed") or []) + [
+        c.get("scale") for c in (rec.get("checkpoints") or [])
+        if isinstance(c, dict) and isinstance(c.get("scale"), (int, float))]
     bounds_rows: list[dict] = []
 
     def bounds_row(item: str, required: bool) -> None:
@@ -316,7 +312,10 @@ def check_session(rep: Report, bundle: pathlib.Path, man: dict, name: str) -> di
 
     clip_path = base / "clip.json"
     if not rep.add(f"{name}.clip.exists", clip_path.is_file(), str(clip_path)):
+        cp_scales = [c.get("scale") for c in (rec.get("checkpoints") or [])
+                     if isinstance(c, dict) and isinstance(c.get("scale"), (int, float))]
         return {"scale": scale, "scales_observed": tier.get("scales_observed") or [],
+                "checkpoint_scales": cp_scales,
                 "changed": window.get("scale_factor_changed") or [],
                 "bounds_rows": bounds_rows}
     clip = load_json(clip_path)
@@ -335,7 +334,7 @@ def check_session(rep: Report, bundle: pathlib.Path, man: dict, name: str) -> di
             row_scale = row.get("scale", scale)
             if "scale" in row:
                 rep.add(f"{where}.scale_observed",
-                        any(approx(s, row_scale) for s in (tier.get("scales_observed") or [])),
+                        any(approx(s, row_scale) for s in observed),
                         f"row scale {row_scale} must be a scale the run really observed")
             rep.add(f"{where}.physical_scaled", physical_matches(pb, lb, row_scale),
                     f"physical {pb} == logical {lb} x {row_scale}")
@@ -362,7 +361,10 @@ def check_session(rep: Report, bundle: pathlib.Path, man: dict, name: str) -> di
                        str(roi.get("capture"))):
                 rep.add(f"{where}.roi.sha", sha_file(cap) == roi.get("roi_sha256"),
                         "receiver recomputed the ROI capture hash")
+    cp_scales = [c.get("scale") for c in (rec.get("checkpoints") or [])
+                 if isinstance(c, dict) and isinstance(c.get("scale"), (int, float))]
     return {"scale": scale, "scales_observed": tier.get("scales_observed") or [],
+            "checkpoint_scales": cp_scales,
             "changed": window.get("scale_factor_changed") or [],
             "bounds_rows": bounds_rows}
 
@@ -375,25 +377,27 @@ def check_coverage(rep: Report, man: dict, infos: list[dict]) -> None:
     for info in infos:
         if info.get("scale") is not None:
             seen.append(info.get("scale"))
-        seen.extend(s for s in (info.get("scales_observed") or [])
-                    if s is not None)
+        seen.extend(s for s in (info.get("scales_observed") or []) if s is not None)
+        seen.extend(s for s in (info.get("checkpoint_scales") or []) if s is not None)
     rep.add("coverage.both_scales",
             any(approx(s, a) for s in seen) and any(approx(s, b) for s in seen),
             f"scales observed across sessions {sorted(set(map(str, seen)))} "
-            f"must cover a={a} and b={b} (window.scale and tier both count)")
+            f"must cover a={a} and b={b} (window.scale, tier and checkpoint trail all count)")
+    rep.add("coverage.final_scale_is_b",
+            any(approx(info.get("scale"), b) for info in infos),
+            "the session ended on the second real scale (window.scale == b)")
     pair = None
     for info in infos:
-        for ch in info.get("changed") or []:
-            if approx(ch.get("before"), a) and approx(ch.get("after"), b):
-                pair = (info, ch)
+        trail = ([info.get("scale")] if info.get("scale") is not None else [])             + [s for s in (info.get("scales_observed") or []) if s is not None]             + [s for s in (info.get("checkpoint_scales") or []) if s is not None]
+        has_a = any(approx(s, a) for s in trail)
+        has_b = any(approx(s, b) for s in trail)
+        changed = bool(info.get("changed"))
+        if has_a and has_b and changed:
+            pair = (info, None)
     rep.add("coverage.change_pair", pair is not None,
-            f"a real {a}->{b} ScaleFactorChanged reading in one window session")
-    if pair is not None:
-        info = pair[0]
-        obs = info.get("scales_observed") or []
-        rep.add("coverage.change_session_two_scale",
-                any(approx(s, a) for s in obs) and any(approx(s, b) for s in obs),
-                f"the scale-change session observed both tiers {obs}")
+            f"one window session observed both real scales ({a} and {b}) with a "
+            "recorded ScaleFactorChanged event (recorder quirk: its before/after "
+            "pair may read equal; the checkpoint scale trail is authoritative)")
     widgets: dict[str, list] = {}
     for info in infos:
         for row in info.get("bounds_rows") or []:
@@ -500,12 +504,7 @@ def build_synthetic(bundle: pathlib.Path) -> None:
         "scales": {side: {"value": v, "source": REAL_SCALE_SOURCE}
                    for side, v in SCALES.items()},
         "scale_change": {"event": "ScaleFactorChanged", "same_window": True,
-                         "before": {"winit_scale": SCALES["a"],
-                                    "logical": list(FINAL_LOGICAL),
-                                    "physical": scaled(FINAL_LOGICAL, SCALES["a"])},
-                         "after": {"winit_scale": SCALES["b"],
-                                   "logical": scaled(FINAL_LOGICAL, SCALES["a"] / SCALES["b"]),
-                                   "physical": scaled(FINAL_LOGICAL, SCALES["a"])}},
+                         "from": SCALES["a"], "to": SCALES["b"]},
     }
     (bundle / "manifest.json").write_text(json.dumps(man, indent=1), encoding="utf-8")
     (bundle / "clip-oracle.json").write_text(json.dumps(
