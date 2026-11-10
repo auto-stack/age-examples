@@ -1,6 +1,6 @@
 ---
 plan_id: PLAN-026
-status: reviewed
+status: archived
 feature_name: AGE M1双DPI原生债务与最终签章收口
 author: [Codex]
 created_at: 2026-11-08
