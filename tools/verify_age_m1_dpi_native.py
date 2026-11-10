@@ -183,6 +183,78 @@ def check_clip_oracle(rep: Report, bundle: pathlib.Path, man: dict) -> None:
                 f"clip oracle fixture pin == delivered {name}")
 
 
+# ------------------------------------------------------- semantics re-judgment
+# PLAN-076 (auto-ui, delivery 8b4ff336de4bff6317616db70aef967da3e86c64) codified
+# the N4 checklist semantics (SD-01/SD-02): region interactions dispatch at
+# press (054 canonical, not retractable on leave) and N4 narrows to the
+# empty-space cancel path. A recorded human 'fail' under the pre-076 text may
+# be re-judged only through a strict append-only entry — the original
+# conclusions stay in the bundle verbatim and the entry binds the delivered
+# revision and the same candidate runner identity.
+REJUDGMENT_SCHEMA = "ag-examples.dpi-native-rejudgment/1"
+REJUDGMENT_ITEM = "N4"
+REJUDGMENT_SEMANTICS_PLAN = "auto-ui/PLAN-076"
+CODIFIED_N4 = ("press on empty UI space, leave the window and release outside: "
+               "no button activates and no region click is dispatched")
+
+
+def load_rejudgment(bundle: pathlib.Path) -> dict:
+    path = bundle / "rejudgment.json"
+    if not path.is_file():
+        return {}
+    try:
+        data = load_json(path)
+    except Exception:
+        return {}
+    entries = {}
+    for entry in data.get("entries") or []:
+        if isinstance(entry, dict) and entry.get("session") and entry.get("item"):
+            entries[(str(entry["session"]), str(entry["item"]))] = entry
+    return entries
+
+
+def check_rejudgment(rep: Report, man: dict, session: str, item: str,
+                     row: dict, obs_row: dict, entry: dict) -> bool:
+    prefix = f"rejudgment.{session}.{item}"
+    ok = rep.add(f"{prefix}.schema", entry.get("schema") == REJUDGMENT_SCHEMA,
+                 "re-judgment entry schema")
+    ok &= rep.add(f"{prefix}.item", item == REJUDGMENT_ITEM,
+                  f"only {REJUDGMENT_ITEM} has a codified revised semantics; "
+                  "any further revision needs its own pinned text here")
+    original = entry.get("original_checklist_conclusion")
+    original_obs = entry.get("original_observation_conclusion")
+    ok &= rep.add(
+        f"{prefix}.original_verbatim",
+        isinstance(original, str) and original.startswith("fail")
+        and original == (row or {}).get("conclusion")
+        and original_obs == (obs_row or {}).get("conclusion"),
+        "recorded 'fail' conclusions must stay in place verbatim (append-only "
+        "re-judgment; a rewritten row or empty conclusion is tampering)")
+    ok &= rep.add(f"{prefix}.codified_expected",
+                  entry.get("codified_expected") == CODIFIED_N4,
+                  "entry must quote the codified N4 semantics verbatim "
+                  f"({REJUDGMENT_SEMANTICS_PLAN} SD-01)")
+    basis = entry.get("semantics_basis") or {}
+    commit = str(basis.get("delivery_commit") or "")
+    ok &= rep.add(f"{prefix}.semantics_basis",
+                  basis.get("plan") == REJUDGMENT_SEMANTICS_PLAN
+                  and len(commit) == 40
+                  and all(c in "0123456789abcdef" for c in commit),
+                  "delivery binding: owner plan + 40-hex delivery commit")
+    evidence = entry.get("evidence") or {}
+    ok &= rep.add(f"{prefix}.candidate_binding",
+                  evidence.get("candidate_runner_sha256")
+                  == (man.get("candidate") or {}).get("window_runner_sha256"),
+                  "re-judgment bound to the same candidate runner identity")
+    ok &= rep.add(f"{prefix}.observer", entry.get("observer") == man.get("observer"),
+                  "re-judgment signed by the bundle's accountable observer")
+    ok &= rep.add(f"{prefix}.coverage_boundary", bool(entry.get("coverage_boundary")),
+                  "uncovered ground must be named, not implied")
+    ok &= rep.add(f"{prefix}.conclusion", entry.get("rejudged_conclusion") == "pass",
+                  "re-judged conclusion recorded")
+    return bool(ok)
+
+
 # ---------------------------------------------------------------- sessions
 def check_session(rep: Report, bundle: pathlib.Path, man: dict, name: str) -> dict | None:
     base = bundle / "sessions" / name
@@ -238,15 +310,25 @@ def check_session(rep: Report, bundle: pathlib.Path, man: dict, name: str) -> di
     rep.add(f"{name}.observer", bool(observer) and observer == man.get("observer"),
             "recorder observer == bundle observer")
     items = rec.get("checklist_items") or {}
-    for n in CHECKLIST:
-        row = items.get(n) or {}
-        rep.add(f"{name}.checklist.{n}", row.get("conclusion") == "pass",
-                f"human conclusion 'pass' required (got {row.get('conclusion')!r})")
-
     obs = {}
     obs_path = base / "observations.json"
-    if rep.add(f"{name}.observations.exists", obs_path.is_file(), str(obs_path)):
+    has_obs = rep.add(f"{name}.observations.exists", obs_path.is_file(), str(obs_path))
+    if has_obs:
         obs = load_json(obs_path).get("items") or {}
+    rj_entries = load_rejudgment(bundle)
+    rj_ok: dict[str, bool] = {}
+    for n in CHECKLIST:
+        rj = rj_entries.get((name, n))
+        if rj is not None:
+            rj_ok[n] = check_rejudgment(rep, man, name, n, items.get(n) or {},
+                                        obs.get(n) or {}, rj)
+    for n in CHECKLIST:
+        row = items.get(n) or {}
+        ok = row.get("conclusion") == "pass" or rj_ok.get(n, False)
+        rep.add(f"{name}.checklist.{n}", ok,
+                f"human conclusion 'pass' required (got {row.get('conclusion')!r})")
+
+    if has_obs:
         for n in CHECKLIST:
             row = obs.get(n)
             if not rep.add(f"{name}.obs.{n}.present", isinstance(row, dict),
@@ -257,7 +339,8 @@ def check_session(rep: Report, bundle: pathlib.Path, man: dict, name: str) -> di
             rep.add(f"{name}.obs.{n}.actual",
                     isinstance(row.get("actual"), dict) and row["actual"],
                     "actual observed values recorded")
-            rep.add(f"{name}.obs.{n}.conclusion", row.get("conclusion") == "pass",
+            rep.add(f"{name}.obs.{n}.conclusion",
+                    row.get("conclusion") == "pass" or rj_ok.get(n, False),
                     "human conclusion 'pass'")
             rep.add(f"{name}.obs.{n}.observer", row.get("observer") == man.get("observer"),
                     "row observer == bundle observer")
@@ -647,6 +730,35 @@ def mutate(bundle: pathlib.Path, cls: str) -> None:
     elif cls == "missing-shot":
         (sa / "shots" / "N1-after.png").unlink()
         return
+    elif cls.startswith("rejudgment-"):
+        # N4 records the original human 'fail' (the real F-N4-01 finding text),
+        # then a re-judgment entry is attached per the delivered PLAN-076
+        # semantics; the subclass decides whether the gate must accept or
+        # reject it.
+        fail_text = ("fail: F-N4-01 region interactions dispatch at press; "
+                     "leave-cancel unreachable during winit capture (owner auto-ui)")
+        entry = {
+            "schema": REJUDGMENT_SCHEMA, "session": "scale-a", "item": "N4",
+            "original_checklist_conclusion": fail_text,
+            "original_observation_conclusion": fail_text,
+            "codified_expected": CODIFIED_N4,
+            "semantics_basis": {"plan": REJUDGMENT_SEMANTICS_PLAN,
+                                "delivery_commit": "d" * 40},
+            "evidence": {"candidate_runner_sha256":
+                         (man.get("candidate") or {}).get("window_runner_sha256")},
+            "coverage_boundary": "synthetic control",
+            "observer": "controls",
+            "rejudged_conclusion": "pass",
+        }
+        recorded = fail_text + " (edited)" if cls == "rejudgment-tampered" else fail_text
+        if cls != "rejudgment-spoof-pass":
+            rec_a["checklist_items"]["N4"]["conclusion"] = recorded
+            obs_a["items"]["N4"]["conclusion"] = recorded
+            (sa / "observations.json").write_text(json.dumps(obs_a), encoding="utf-8")
+        if cls == "rejudgment-wrong-text":
+            entry["codified_expected"] = CODIFIED_N4 + " (paraphrased)"
+        (bundle / "rejudgment.json").write_text(
+            json.dumps({"entries": [entry]}, indent=1), encoding="utf-8")
     else:
         raise SystemExit(f"unknown control class {cls}")
     man_path.write_text(json.dumps(man, indent=1), encoding="utf-8")
@@ -661,7 +773,13 @@ CONTROL_CLASSES = (
     "wrong-runner-sha", "runner-missing", "physical-mismatch",
     "bounds-unscaled", "oob-inside", "wrong-row-scale", "missing-clip",
     "stale-legacy", "missing-shot",
+    # re-judgment gate sensitivity (PLAN-076 semantics consumption)
+    "rejudgment-tampered", "rejudgment-spoof-pass", "rejudgment-wrong-text",
 )
+
+# mutated bundles that must still verify (the gate accepts a well-formed,
+# verbatim-preserving re-judgment of the recorded finding)
+POSITIVE_CONTROL_CLASSES = ("rejudgment-accept",)
 
 
 def run_controls(out: pathlib.Path) -> int:
@@ -691,6 +809,13 @@ def run_controls(out: pathlib.Path) -> int:
         rejected = not rep.passed()
         rows.append({"class": cls, "ok": rejected, "failed": rep.value()["failed"]})
         failed |= not rejected
+    for cls in POSITIVE_CONTROL_CLASSES:
+        b = fresh()
+        mutate(b, cls)
+        rep = Report()
+        verify_bundle(rep, b)
+        rows.append({"class": cls, "ok": rep.passed(), "failed": rep.value()["failed"]})
+        failed |= not rep.passed()
     (out / "controls-report.json").write_text(json.dumps(rows, indent=1),
                                               encoding="utf-8")
     for row in rows:

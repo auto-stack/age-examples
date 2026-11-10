@@ -29,7 +29,7 @@ auto-ui `m1_evidence::validate`（UI071 交付）：
 
 | 原义务 | 原来源 | 旧证据（不重开） | 本配方入口 |
 |---|---|---|---|
-| H-07 / N1–N5（Tab+Enter 恰一次、外侧点击不变、失焦旧焦点不激活、离窗取消按下、resize 命中新位置） | PLAN-066 T-02 手工检查表（`MIXED_MANUAL_CHECKLIST`） | AG025 `manual-native-gate.json`（scale=2.0 单档、事件数、`auto_pass=false`） | 每 scale 会话 `checklist_items` + `observations.json` N1..N5 行 |
+| H-07 / N1–N5（Tab+Enter 恰一次、外侧点击不变、失焦旧焦点不激活、离窗取消按下、resize 命中新位置） | PLAN-066 T-02 手工检查表（`MIXED_MANUAL_CHECKLIST`） | AG025 `manual-native-gate.json`（scale=2.0 单档、事件数、`auto_pass=false`） | 每 scale 会话 `checklist_items` + `observations.json` N1..N5 行。N4 语义经 auto-ui/PLAN-076（交付 8b4ff336，SD-01/SD-02）收窄：区域交互按下即派发为 canonical（离窗不撤回已派发交互），N4 改为空白区按下→离窗→窗外释放无激活无区域点击；旧文本下记录的 fail 按交付语义凭 `rejudgment.json` 重判（§5） |
 | N6（第二 DPI scale 重复） | 同上 | 无（AG025 未取得） | 切换后会话同类检查 + `tier.scales_observed` 双档 |
 | 应用级 clip/越界 | G-M06；`public_hud.rs` HUD 锚点 scissor（不可替代） | UI071 离屏 oracle `m1_native_evidence_support`（已交付） | `clip-oracle.json` 收据 + 每 scale `clip.json` 真窗行 |
 | DPI 真切换 | G-M06（scale=2.0 仅 posted） | 无（远程虚拟显示单档） | `manifest.scale_change` + 记录器 `window.scale_factor_changed` |
@@ -122,11 +122,20 @@ auto-ui `m1_evidence::validate`（UI071 交付）：
   physical 恒等式、scissor 在区域内、越界点击在所有区域外、前后计数
   相等、ROI 截图存在且接收器重算 sha 一致。
 - `clip-oracle.json`：`passed=true`、`runner_sha256`== 候选、fixture 冻结值。
+- `rejudgment.json`（可选，append-only）：对记录在案的人工 `fail` 结论按
+  已交付语义修订重判。entries[]：`schema=ag-examples.dpi-native-rejudgment/1`、
+  `session/item`（当前仅 N4）、`original_checklist_conclusion`/
+  `original_observation_conclusion` 必须逐字等于 bundle 内原行且以 `fail`
+  开头（原行不得改写，改写即篡改）、`codified_expected` 逐字等于交付文本
+  （PLAN-076 SD-01）、`semantics_basis.{plan=auto-ui/PLAN-076,delivery_commit
+  40hex}`、`evidence.candidate_runner_sha256`== 候选、`observer`== bundle
+  观察人、`coverage_boundary` 非空（未覆盖面必须具名）、
+  `rejudged_conclusion="pass"`。判语本身属 T-09 独立复审对象。
 
-## 6. 判决与负控（接收器灵敏度，`--controls` 20 行）
+## 6. 判决与负控（接收器灵敏度，`--controls` 25 行）
 
-valid 绿；以下逐类必须拒（`--controls` 21 行）：`drop-session`（缺第二档会话）、
-`same-scale`（两档同值）、`no-scale-change`（无同窗真实切换）、`simulated-scale`
+valid 绿；以下逐类必须拒：`drop-session`（缺第二档会话）、`same-scale`
+（两档同值）、`no-scale-change`（无同窗真实切换）、`simulated-scale`
 （scale 来源非 OS）、`missing-item`（缺 N 行）、`empty-conclusion`（空结论）、
 `no-observer`（无观察人）、`posted-fake`（posted 通道）、`auto-pass-true`（伪记录）、
 `failure-swallowed`（吞 timeout）、`wrong-fixture-hash`（fixture 副本被改）、
@@ -134,7 +143,10 @@ valid 绿；以下逐类必须拒（`--controls` 21 行）：`drop-session`（�
 `physical-mismatch`（窗口恒等式破坏）、`bounds-unscaled`（复制未缩放 bounds）、
 `oob-inside`（越界点击落在区域内/计数变化）、`wrong-row-scale`（行 scale 非真实
 观察档）、`missing-clip`（缺 clip 阶段）、`stale-legacy`（旧 schema 报告）、
-`missing-shot`（截图缺失）。
+`missing-shot`（截图缺失）、`rejudgment-tampered`（重判后原 fail 行被改写）、
+`rejudgment-spoof-pass`（对已 pass 项伪造重判）、`rejudgment-wrong-text`
+（引用非交付语义文本）。另 `rejudgment-accept` 为正向对照：格式合规、
+原文逐字保留的重判必须放行（捆绑总绿）。
 
 ## 7. 失效与边界
 
