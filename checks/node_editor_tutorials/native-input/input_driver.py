@@ -43,8 +43,9 @@ MOUSEEVENTF = {"move": 0x0001, "abs": 0x8000, "ldown": 0x0002, "lup": 0x0004,
                "rdown": 0x0008, "rup": 0x0010, "mdown": 0x0020, "mup": 0x0040,
                "wheel": 0x0800}
 BTN = {"l": ("ldown", "lup"), "m": ("mdown", "mup"), "r": ("rdown", "rup")}
-SCAN = {"f": 0x21, "esc": 0x01, "home": 0x47, "p": 0x19}
-VK = {"f": 0x46, "esc": 0x1B, "home": 0x24, "p": 0x50, "a": 0x41}
+SCAN = {"f": 0x21, "esc": 0x01, "home": 0x47, "p": 0x19, "backspace": 0x0E}
+VK = {"f": 0x46, "esc": 0x1B, "home": 0x24, "p": 0x50, "a": 0x41,
+      "backspace": 0x08, "delete": 0x2E, "end": 0x23}
 INPUT_MOUSE, INPUT_KEYBOARD = 0, 1
 KEYEVENTF_SCANCODE, KEYEVENTF_KEYUP = 0x0008, 0x0002
 
@@ -108,21 +109,30 @@ def ensure_foreground(st: dict) -> bool:
     """Real-input precondition: our window must own the keyboard focus.
 
     Returns True if focus was already correct; re-foregrounds (Alt-tap +
-    SetForegroundWindow, the same window-management tier as the original
-    probe's focus_window) once and returns False if it had to act.
+    AttachThreadInput + SetForegroundWindow, the same window-management tier
+    as the original probe's focus_window) with up to 3 attempts.
     """
     hwnd = st["hwnd"]
-    if u.GetForegroundWindow() == hwnd:
-        return True
-    u.keybd_event(0x12, 0, 0, 0)
-    time.sleep(0.04)
-    u.SetForegroundWindow(hwnd)
-    u.keybd_event(0x12, 0, 2, 0)
-    time.sleep(0.7)
-    ok = u.GetForegroundWindow() == hwnd
-    if not ok:
-        raise SystemExit("could not bring editor window to foreground; aborting action")
-    return False
+    for _ in range(3):
+        if u.GetForegroundWindow() == hwnd:
+            return True
+        fg = u.GetForegroundWindow()
+        fg_thread = wt.DWORD(0)
+        u.GetWindowThreadProcessId(fg, ctypes.byref(fg_thread))
+        my_thread = ctypes.windll.kernel32.GetCurrentThreadId()
+        u.keybd_event(0x12, 0, 0, 0)
+        time.sleep(0.04)
+        attached = False
+        if fg_thread.value and fg_thread.value != my_thread:
+            attached = bool(u.AttachThreadInput(my_thread, fg_thread.value, True))
+        u.SetForegroundWindow(hwnd)
+        if attached:
+            u.AttachThreadInput(my_thread, fg_thread.value, False)
+        u.keybd_event(0x12, 0, 2, 0)
+        time.sleep(0.7)
+        if u.GetForegroundWindow() == hwnd:
+            return False
+    raise SystemExit("could not bring editor window to foreground; aborting action")
 
 
 u.WindowFromPoint.argtypes = [wt.POINT]
@@ -297,8 +307,11 @@ def main() -> int:
             send_mouse(MOUSEEVENTF["move"], a.x, a.y)
             time.sleep(0.08)
         mod = a.button or "ctrl"
-        mscan = {"ctrl": 0x1D, "alt": 0x38, "shift": 0x2A}[mod]
-        send_key(mscan)
+        # PLAN-026 r3: modifier must be wVk (scan-code modifiers do not reach
+        # winit; a bare 'a' then lands as a typed character instead of
+        # Ctrl+A select-all).
+        mvk = {"ctrl": 0x11, "alt": 0x12, "shift": 0x10}[mod]
+        send_vk(mvk)
         time.sleep(0.04)
         vk = VK.get(a.code)
         if vk is not None:
@@ -306,7 +319,7 @@ def main() -> int:
         else:
             send_key(SCAN[a.code]); time.sleep(0.05); send_key(SCAN[a.code], up=True)
         time.sleep(0.04)
-        send_key(mscan, up=True)
+        send_vk(mvk, up=True)
         trace(bundle, a.stage, f"hotkey-{mod}-{a.code}", "key",
               {"mod": mod, "code": a.code})
         print("hotkeyed")
@@ -368,11 +381,26 @@ def main() -> int:
         else:
             r = st["rect"]
             ensure_on_top(st, (r[0] + r[2]) // 2, (r[1] + r[3]) // 2)
-        scan = SCAN[a.code]
-        ext = scan in EXTENDED_SCANS.values() and a.code in EXTENDED_SCANS
-        send_key(scan, ext=ext)
-        time.sleep(0.05)
-        send_key(scan, up=True, ext=ext)
+        vk = VK.get(a.code) if a.code else None
+        if vk is not None:
+            # PLAN-026 r3: scan-code injection (even with EXTENDEDKEY) does not
+            # reach winit on this candidate; wVk injection does (dragkey Esc).
+            for _ in range(max(1, a.count)):
+                send_vk(vk)
+                time.sleep(0.03)
+                send_vk(vk, up=True)
+                time.sleep(0.03)
+            scan = 0
+        elif a.code:
+            scan = SCAN[a.code]
+            for _ in range(max(1, a.count)):
+                send_key(scan)
+                time.sleep(0.03)
+                send_key(scan, up=True)
+                time.sleep(0.03)
+        else:
+            # PLAN-026 r3: --code "" types the text only (no leading key).
+            scan = 0
         for ch in a.text:
             if ord(ch) > 126:
                 continue
@@ -381,10 +409,10 @@ def main() -> int:
             inp.ki.dwFlags = 0x0004  # KEYEVENTF_UNICODE
             if not u.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT)):
                 raise SystemExit(f"unicode send failed for {ch!r}")
-            time.sleep(0.03)
+            time.sleep(0.02)
             inp.ki.dwFlags = 0x0004 | 0x0002
             u.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT))
-            time.sleep(0.05)
+            time.sleep(0.03)
         trace(bundle, a.stage, f"key-{a.code}", "key",
               {"scan": scan, "typed": a.text})
         print("keyed")

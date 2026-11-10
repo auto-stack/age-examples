@@ -169,3 +169,14 @@ run `native-input/run_matrix_2d.py --bundle <dir>` (2D; 3D runner follows the
 same pattern) in a local desktop session, then
 `tools/verify_age_m1_editor_native.py --bundle <dir>`. Everything else in
 this recipe is frozen and toolled.
+
+**r3 (2026-11-10) execution findings — 2D matrix 18/18 green** (evidence:
+plan-026 G04 native session r3, worktree 0bbde63):
+
+| id | finding | anchor |
+|---|---|---|
+| F-05 | The session_broker's explorer console flash sends the editor `Focused(false)`, clearing the app's internal keyboard_target (`window_focus_lost`→`cancel_all`); SetForegroundWindow restores OS foreground only. Target-gated commands (Home/F, `keyboard_target==two`) therefore never fire through the broker. **Direct input_driver invocation in the interactive desktop session (no console) preserves the target** — Home/F then fire (F: 9834→366519 px focus; Home: pristine reset). Esc is ungated (`viewport.rs` key() cancels unconditionally) which is why the dragkey Esc always worked. | input_driver direct vs broker; authoring Focused(false) path; live A/B |
+| F-06 | Scan-code key injection (with KEYEVENTF_SCANCODE/EXTENDEDKEY) does not reach winit on this candidate; wVk injection does (Home 0x24/F 0x46/Esc 0x1B proven). | key/hotkey/dragkey VK switch; live F/Home |
+| F-07 | Window scale is not stable across launches (2.0 vs 2.25) and the window may drift mid-run; the runner must read GetClientRect/1200 scale and re-measure per stage. Blob crop coords == client physical coords; correct click = `CX+crop_x` (+209/+254 was a double-counted frame offset). | SCALE-adaptive matrix + per-stage refresh() |
+| F-08 | The iced field ignores Ctrl+A/Home/End/Backspace on this candidate; a click's caret lands at the click position in the scrolled content (unpredictable). Deterministic field fill = click field left edge + iterative Delete-forward shrink (4×), then unicode type (which replaces nothing but inserts at the caret — so the field must be emptied first). "Save" writes storage.path (the opened file); session copies must use "Save as". | live e1/e2 iterations |
+

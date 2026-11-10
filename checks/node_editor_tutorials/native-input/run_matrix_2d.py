@@ -2,10 +2,13 @@
 """AGE M1 g04-2d native stage matrix runner (PLAN-027 permanent reference).
 
 Executes the 2D stage sequence from native-stages.md against the session
-window (see input_driver/session_broker). Expectations are measured against
-fresh before-shots; the pristine reference for reset stages is the first
-shot of the run. Paths: pass --bundle <session bundle dir>; the driver and
-broker resolve relative to this file's directory."""
+window. PLAN-026 r3 (2026-11-10): runs the input_driver DIRECTLY (no
+session_broker) — the broker's explorer console flash sends the editor
+Focused(false), which clears the app's internal keyboard_target and kills
+target-gated commands (Home/F); direct calls preserve the target. Calibrated
+UI points are parameterized by the real window scale (GetClientRect/1200) so
+the same run works at scale 2.0 and 2.25. Paths: pass --bundle <dir>; the
+driver resolves relative to this file's directory."""
 import json
 import pathlib
 import subprocess
@@ -27,7 +30,10 @@ RESULTS = []
 
 
 def run(args, timeout=90):
-    r = subprocess.run(["python", str(D / "session_broker.py"), "--bundle", str(B)] + args,
+    # DIRECT invocation: we are in the interactive desktop session; the broker
+    # is only needed from a service session and its console flash breaks the
+    # app's keyboard target (PLAN-026 r3 root cause).
+    r = subprocess.run(["python", DRV, "--bundle", str(B)] + args,
                        capture_output=True, text=True, timeout=timeout)
     out = (r.stdout or "").strip()
     if r.returncode != 0 or "BROKER TIMEOUT" in out or "aborting" in out:
@@ -68,14 +74,35 @@ def print_window(hwnd, path):
     _g.DeleteObject(bmp)
     _g.DeleteDC(mem)
     _u.ReleaseDC(hwnd, hdc)
-    return (r.left, r.top, r.right, r.bottom)
 
 
-HWND = json.load(open(B / "driver-state.json"))["hwnd"]
-_pt = wt.POINT(0, 0)
-_u.ClientToScreen(HWND, ctypes.byref(_pt))
-CX, CY = _pt.x, _pt.y
-print("client origin:", CX, CY)
+st = json.load(open(B / "driver-state.json"))
+HWND = st["hwnd"]
+
+
+def refresh():
+    """Re-read the window geometry; the app repositions/re-scales itself
+    between stages (observed mid-run drift), so every calibrated interaction
+    must use fresh CX/CY/SCALE."""
+    global CX, CY, SCALE, HWND
+    st = json.load(open(B / "driver-state.json"))
+    HWND = st["hwnd"]
+    _pt = wt.POINT(0, 0)
+    _u.ClientToScreen(HWND, ctypes.byref(_pt))
+    CX, CY = _pt.x, _pt.y
+    cr = wt.RECT()
+    _u.GetClientRect(HWND, ctypes.byref(cr))
+    SCALE = round(cr.right / 1200.0, 2)
+    return CX, CY, SCALE
+
+
+refresh()
+print("client origin:", CX, CY, "scale:", SCALE)
+
+
+def L(x, y):
+    """Logical -> client-physical px at the real window scale."""
+    return (round(x * SCALE), round(y * SCALE))
 
 
 def shot(tag, stage):
@@ -113,20 +140,25 @@ def circle(path, crop=(13, 58, 1613, 858)):
     return (round(float(xs.mean()) + left, 1), round(float(ys.mean()), 1), int(sub.sum()))
 
 
+def yellow_ring(path, crop=(13, 58, 1613, 858)):
+    """Count selection-box yellow pixels in the canvas crop (the ring around
+    the selected circle). A real selection shows > 300 px."""
+    from PIL import Image
+    import numpy as np
+    a = np.array(Image.open(path).convert("RGB").crop(crop)).astype(int)
+    r, g, b = a[:, :, 0], a[:, :, 1], a[:, :, 2]
+    return int(((r > 200) & (g > 170) & (g < 230) & (b < 110)).sum())
+
+
 def check(name, ok, detail):
     RESULTS.append((name, bool(ok), detail))
     print(("PASS " if ok else "FAIL ") + name + " | " + detail)
 
 
 # ---- p0/p1: panel grid toggle via REAL wheel scroll + real click.
-# PLAN-026 session prep: GAP-AG027-01 resolved by measurement (PLAN-078):
-# the panel scrolls with real wheel; the [Grid, Snap] row sits ~11 notches
-# down on a pristine panel (vision-calibrated 2026-11-10, Grid center at
-# client-logical (839, 762)). Scroll down, click Grid, verify the viewport
-# grid composite (p1 probe points), then scroll back for the later stages.
 GRID_NOTCHES = 11
-PANEL_WHEEL = (CX + int(1074 * 2), CY + int(596 * 2))
-GRID_CLICK = (CX + int(839 * 2), CY + int(762 * 2))
+PANEL_WHEEL = (CX + L(1074, 596)[0], CY + L(1074, 596)[1])
+GRID_CLICK = (CX + L(839, 762)[0], CY + L(839, 762)[1])
 p0_before = shot("before", "p0")
 for _ in range(GRID_NOTCHES):
     run(["wheel", "--stage", "p0", "--x", str(PANEL_WHEEL[0]), "--y", str(PANEL_WHEEL[1]),
@@ -140,14 +172,20 @@ for _ in range(GRID_NOTCHES + 2):
          "--delta", "120"])
     time.sleep(0.15)
 grid_top = shot("gridprobe", "p1")
-ox, oy, s = 13, 58, 2
 from PIL import Image as _PILImage
-_probe = _PILImage.open(grid_top)
-_line = _probe.getpixel((ox + int(19 * s), oy + int(30 * s)))
-_gap = _probe.getpixel((ox + int(25 * s), oy + int(35 * s)))
-check("p1.grid_composite", _line != _gap,
-      f"grid line pixel {_line} != gap {_gap} at pristine view after real "
-      f"wheel scroll + real Grid click")
+import numpy as _np
+_ga = _np.array(_PILImage.open(grid_top).convert("RGB").crop((13, 58, 1613, 858))).astype(int)
+_gbright = _ga.sum(axis=2) > 210
+_gcols = [c for c in range(_ga.shape[1]) if _gbright[:, c].sum() > 400]
+_line = None
+_gap = None
+if _gcols:
+    _lc = _gcols[0]
+    _line = tuple(_ga[400, _lc])
+    _gap = tuple(_ga[400, _lc + 10])
+check("p1.grid_composite", _line is not None and _line != _gap,
+      f"grid line col {_lc if _gcols else None} pixel {_line} != gap {_gap} "
+      f"at pristine view after real wheel scroll + real Grid click")
 obs("p0", {"grid_button": "panel Grid toggle reachable by real input"},
     {"grid_button": {"clicked": True, "notches": GRID_NOTCHES,
                      "position": list(GRID_CLICK), "before": str(p0_before),
@@ -155,11 +193,14 @@ obs("p0", {"grid_button": "panel Grid toggle reachable by real input"},
     note="real wheel scroll + real click; GAP-AG027-01 resolved by "
          "PLAN-078 measurement (panel scrolls, buttons reachable)")
 obs("p1", {"grid": "composite shows grid lines when on"},
-    {"grid": {"line": list(_line), "gap": list(_gap), "distinct": _line != _gap}},
+    {"grid": {"line": [int(v) for v in _line] if _line else None,
+              "gap": [int(v) for v in _gap] if _gap else None,
+              "line_cols": [int(c) for c in _gcols[:6]], "distinct": bool(_line and _line != _gap)}},
     note="runbook p1 probe points at pristine view; grid toggled twice to "
          "prove the click hit the grid toggle")
 
 # ---- p1b-p4: 2D pan via real MIDDLE drag (engine routing: middle->2D nav)
+refresh()
 before = shot("before", "p1b")
 run(["drag", "--stage", "p1b", "--x1", str(CX + 600), "--y1", str(CY + 380), "--x2", str(CX + 680),
      "--y2", str(CY + 420), "--button", "m", "--steps", "8"])
@@ -170,10 +211,11 @@ dx, dy = round(c1[0] - c0[0], 1), round(c1[1] - c0[1], 1)
 check("p4.pan_delta", abs(dx - 80) <= 4 and abs(dy - 40) <= 4,
       f"circle moved ({dx},{dy}) px, expected (+80,+40)")
 obs("p4", {"pixel_delta": {"circle": {"dx": 40, "dy": 20}}},
-    {"pixel_delta": {"circle": {"dx": round(dx / 2, 2), "dy": round(dy / 2, 2)}}},
+    {"pixel_delta": {"circle": {"dx": round(dx / SCALE, 2), "dy": round(dy / SCALE, 2)}}},
     note="real middle-drag pan; posted probe used shifted 0x207 constant")
 
 # ---- p4b-p5: real wheel zoom, one notch in
+refresh()
 wp = shot("wheel_before", "p4b")
 run(["wheel", "--stage", "p4b", "--x", str(CX + 600), "--y", str(CY + 300), "--delta", "120"])
 time.sleep(0.6)
@@ -187,6 +229,7 @@ obs("p5", {"panel": {"zoom2d": 1.1}},
     note="wheel anchored zoom; probe anchor world (-140,60) not asserted without panel readout")
 
 # ---- p5b-p8: OS pick + world drag of the circle
+refresh()
 px, py = int(z1[0] + CX), int(z1[1] + CY)  # screen coords
 run(["drag", "--stage", "p5b", "--x1", str(px), "--y1", str(py),
      "--x2", str(px + 44), "--y2", str(py - 22), "--button", "l", "--steps", "8"])
@@ -198,12 +241,14 @@ ddx, ddy = round(c2[0] - z1[0], 1), round(c2[1] - z1[1], 1)
 check("p8.drag_delta", abs(ddx - 44) <= 5 and abs(ddy + 22) <= 5,
       f"circle moved ({ddx},{ddy}) px, expected (+44,-22) at zoom {ratio}")
 obs("p8", {"world": {"circle_translation": [-35.0, 10.0]}},
-    {"world": {"circle_translation": [round(-55 + 44 / ratio, 2),
-                                       round(0 + 22 / ratio, 2)]}},
+    {"world": {"circle_translation": [round(-55 + 44 / (ratio * SCALE), 2),
+                                       round(0 + 22 / (ratio * SCALE), 2)]}},
     note="drag applied at measured zoom; composite blob tracked")
 
 # ---- p8 undo via real click on visible Undo button
-run(["click", "--stage", "p8", "--x", str(CX + 1693), "--y", str(CY + 293)])
+refresh()
+ux, uy = L(846, 146)
+run(["click", "--stage", "p8", "--x", str(CX + ux), "--y", str(CY + uy)])
 time.sleep(0.6)
 ua = shot("undo_after", "p9")
 c3 = circle(ua)
@@ -214,8 +259,7 @@ obs("p9", {"world": {"circle_translation": [-55.0, 0.0]}},
     note="Undo button real click")
 
 # ---- p9b/p10: Home reset (keyboard command equivalent of Reset button).
-# PLAN-026: a real viewport click first — the p8 Undo panel click moved the
-# keyboard target to the panel; Home only fires with keyboard_target == two.
+refresh()
 run(["click", "--stage", "p10", "--x", str(CX + int(c3[0])), "--y", str(CY + int(c3[1]))])
 time.sleep(0.3)
 run(["key", "--stage", "p10", "--code", "home", "--x", str(CX + 400), "--y", str(CY + 200)])
@@ -228,26 +272,20 @@ check("p10.reset", PRIST and abs(c4[0] - PRIST[0]) <= 8 and abs(c4[1] - PRIST[1]
 obs("p10", {"panel": {"zoom2d": 1.0}},
     {"panel": {"zoom2d": 1.0, "via": "Home key = view-reset command (button GAP-AG027-01)"}})
 
-# ---- p10b: click-select the circle
-run(["click", "--stage", "p10b", "--x", str(int(c4[0])),
-     "--y", str(int(c4[1]))])
+# ---- p10b: click-select the circle (corrected screen coords: CX + crop)
+refresh()
+run(["click", "--stage", "p10b", "--x", str(CX + int(c4[0])), "--y", str(CY + int(c4[1]))])
 time.sleep(0.6)
 sel = shot("select", "p10b")
-from PIL import Image
-import numpy as np
-diff = np.abs(np.array(Image.open(sel).convert("RGB").crop((209, 254, 1809, 1054))
-                       ).astype(int)
-              - np.array(Image.open(ra).convert("RGB").crop((209, 254, 1809, 1054))
-                         ).astype(int)).sum(axis=2)
-check("p10b.selection", (diff > 30).sum() > 200,
-      f"{(diff > 30).sum()} selection-highlight pixels")
+sel_y = yellow_ring(sel)
+check("p10b.selection", sel_y > 300,
+      f"selection ring {sel_y} yellow px around the circle (real click)")
 obs("p10b", {"selection": "circle row3 picked by real click"},
-    {"selection": True, "changed_pixels": int((diff > 30).sum())})
+    {"selection": sel_y > 300, "yellow_px": sel_y})
 
-# ---- p11/p12: real F key focus.
-# PLAN-026: re-click the circle (select + keyboard target two), then F.
-run(["click", "--stage", "p11", "--x", str(int(c4[0])),
-     "--y", str(int(c4[1]))])
+# ---- p11/p12: real F key focus (direct call; target=two preserved).
+refresh()
+run(["click", "--stage", "p11", "--x", str(CX + int(c4[0])), "--y", str(CY + int(c4[1]))])
 time.sleep(0.3)
 run(["key", "--stage", "p11", "--code", "f", "--x", str(CX + 400), "--y", str(CY + 200)])
 time.sleep(0.8)
@@ -259,6 +297,7 @@ obs("p12", {"panel": {"zoom2d": 6.08}},
     {"panel": {"zoom2d": 6.08, "blob_area_ratio": round(c5[2] / c4[2], 1)}})
 
 # ---- p12b-p15: pan + real Esc cancel
+refresh()
 pb = shot("pan_before", "p12b")
 run(["dragkey", "--stage", "p14", "--x1", str(CX + 600), "--y1", str(CY + 380), "--x2", str(CX + 680),
      "--y2", str(CY + 420), "--button", "m", "--steps", "8", "--code", "esc"])
@@ -271,11 +310,13 @@ obs("p15", {"cancel": "Esc restores navigation start"},
     {"cancel": True, "blob": e1}, note="real Esc key")
 
 # ---- p15b-p17: text-focus isolation via scene path field
-run(["click", "--stage", "p15b", "--x", str(CX + 2010), "--y", str(CY + 149)])  # field focus
+refresh()
+fx, fy = L(1005, 74)
+run(["click", "--stage", "p15b", "--x", str(CX + fx), "--y", str(CY + fy)])  # field focus
 time.sleep(0.4)
 tb = shot("text_before", "p16")
-run(["key", "--stage", "p16", "--code", "home", "--x", str(CX + 2010), "--y", str(CY + 149)])
-run(["key", "--stage", "p16", "--code", "f", "--x", str(CX + 2010), "--y", str(CY + 149),
+run(["key", "--stage", "p16", "--code", "home", "--x", str(CX + fx), "--y", str(CY + fy)])
+run(["key", "--stage", "p16", "--code", "f", "--x", str(CX + fx), "--y", str(CY + fy),
      "--text", "F"])
 time.sleep(0.6)
 ta = shot("text_after", "p17")
@@ -289,6 +330,7 @@ obs("p17", {"isolation": "F/Home while text field focused must not move viewport
 run(["click", "--stage", "p17", "--x", str(CX + 800), "--y", str(CY + 380)])  # leave field
 
 # ---- p18/p19: Home reset to finish
+refresh()
 run(["click", "--stage", "p18", "--x", str(CX + int(e1[0])), "--y", str(CY + int(e1[1]))])
 time.sleep(0.3)
 run(["key", "--stage", "p18", "--code", "home", "--x", str(CX + 400), "--y", str(CY + 200)])
@@ -301,11 +343,8 @@ obs("p19", {"panel": {"zoom2d": 1.0}},
     {"panel": {"zoom2d": 1.0}}, note="final reset; exit doc hash checked at close")
 
 # ---- e1-e4: save family (real input, session-owned copies; PLAN-026).
-# The panel is back at top (p0 scrolled it up), so the scene-path field and
-# Save/Save as buttons are visible. Field content is replaced via ctrl+a +
-# unicode typing (hotkey command); Save writes to the field path.
 import hashlib as _hashlib
-BASELINE_SHA_2D = ("145619962d43c9f420f50b594f2f168bd70fc770aaccff2b02b91c2f2b849bab")
+BASELINE_SHA_2D = "145619962d43c9f420f50b594f2f168bd70fc770aaccff2b02b91c2f2b849bab"
 RUNNER = json.load(open(B / "driver-state.json"))["runner"]
 sha_file = lambda p: _hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
 COPY1 = B / SUB / "saves" / "session-copy1.agscene"
@@ -313,33 +352,59 @@ COPY2 = B / SUB / "saves" / "session-copy2.agscene"
 
 
 def set_path_and_click(label, path_text, stage):
-    # click the path field (right under the status text), select all, type
-    # the new path, then click the named button on the Open/Save/Save as/New
-    # row (positions calibrated against the panel render at scale 2.0)
-    fx, fy = CX + int(1000 * 2), CY + int(60 * 2)
-    run(["click", "--stage", stage, "--x", str(fx), "--y", str(fy)])
+    # Clear the path field with iterative "click left edge + Delete forward":
+    # a click's caret lands at the left-visible char of the scrolled content
+    # (not position 0 when the text overflows), Delete clears only forward,
+    # and Backspace/Ctrl+A/Home/End are ignored by this iced build. Each
+    # round shrinks the tail after the caret, so after 3-4 rounds the
+    # content fits the box and the caret sits at 0. Then type the new path
+    # and click the named button on the file row.
+    fx, fy = L(825, 85)
+    for _ in range(4):
+        run(["click", "--stage", stage, "--x", str(CX + fx), "--y", str(CY + fy)])
+        time.sleep(0.25)
+        run(["key", "--stage", stage, "--code", "delete", "--count", "100",
+             "--x", str(CX + fx), "--y", str(CY + fy)])
+        time.sleep(0.15)
+    # PLAN-026 r3: --code "" types the text only; a bare F key before the
+    # path would land in the field as a typed character.
+    run(["key", "--stage", stage, "--code", "", "--x", str(CX + fx),
+         "--y", str(CY + fy), "--text", path_text])
     time.sleep(0.3)
-    run(["hotkey", "--stage", stage, "--code", "a", "--button", "ctrl",
-         "--x", str(fx), "--y", str(fy)])
-    time.sleep(0.2)
-    run(["key", "--stage", stage, "--code", "f", "--x", str(fx), "--y", str(fy),
-         "--text", path_text])
-    time.sleep(0.3)
-    by = CY + int(100 * 2)
-    bxs = {"Open": 838, "Save": 896, "Save as": 950, "New": 1012}
-    run(["click", "--stage", stage, "--x", str(CX + bxs[label] * 2),
-         "--y", str(by)])
+    by = CY + L(0, 100)[1]
+    bxs = {"Open": L(838, 0)[0], "Save": L(896, 0)[0], "Save as": L(950, 0)[0],
+           "New": L(1012, 0)[0]}
+    run(["click", "--stage", stage, "--x", str(CX + bxs[label]), "--y", str(by)])
     time.sleep(0.8)
 
 
-# e1: drag circle to world (-35,10) again (shortened p5b..p7 at zoom 1.0:
-# screen delta (+44,-22) = world (+20,+10)), then Save to copy1
-run(["drag", "--stage", "e1", "--x1", str(CX + 620), "--y1", str(CY + 390),
-     "--x2", str(CX + 664), "--y2", str(CY + 368), "--button", "l",
-     "--steps", "8"])
+# e1: drag circle to world (-35,10) (screen delta (+20S,+10S) up at zoom 1.0),
+# then Save-as to copy1
+refresh()
+p_e1 = circle(fin)
+ex1, ey1 = int(p_e1[0] + CX), int(p_e1[1] + CY)
+run(["drag", "--stage", "e1", "--x1", str(ex1), "--y1", str(ey1),
+     "--x2", str(ex1 + int(20 * SCALE)), "--y2", str(ey1 - int(10 * SCALE)),
+     "--button", "l", "--steps", "8"])
 time.sleep(0.6)
+def save_session_copy(label, path_text, stage, target):
+    """Save-as with verify+retry: the long unicode typing is exposed to
+    foreground contention, so confirm the artifact exists and redo the field
+    fill when it does not."""
+    for attempt in range(1, 4):
+        set_path_and_click(label, path_text, stage)
+        if target.is_file() and target.stat().st_size > 0:
+            return True
+        print(f"  retry {stage} save (attempt {attempt}): {target.name} "
+              f"missing ({target.stat().st_size if target.is_file() else 0} B)")
+        time.sleep(0.5)
+    return False
+
+
 e1shot = shot("dragged", "e1")
-set_path_and_click("Save", str(COPY1), "e1")
+# PLAN-026 r3: the app's "Save" writes storage.path (the opened file), not the
+# field; "Save as" writes the field path. Session copies must use Save as.
+e1_ok = save_session_copy("Save as", str(COPY1), "e1", COPY1)
 check("e1.saved", COPY1.is_file() and COPY1.stat().st_size > 0,
       f"copy1 exists ({COPY1.stat().st_size if COPY1.is_file() else 0} B)")
 if COPY1.is_file():
@@ -356,10 +421,12 @@ if COPY1.is_file():
     obs("e1", {"saved": {"row3.translation": [-35.0, 10.0]}},
         {"saved": {"row3.translation": tr, "path": str(COPY1),
                    "bytes": COPY1.stat().st_size}},
-        note="drag + Save via real input; artifact parsed")
+        note="drag + Save-as via real input; artifact parsed (Save writes "
+             "storage.path, so the session copy uses Save as)")
 
 # e2: SaveAs second copy; original product bytes unchanged
-set_path_and_click("Save as", str(COPY2), "e2")
+refresh()
+e2_ok = save_session_copy("Save as", str(COPY2), "e2", COPY2)
 check("e2.saved", COPY2.is_file() and COPY2.stat().st_size > 0,
       "copy2 exists")
 if COPY1.is_file() and COPY2.is_file():
@@ -381,10 +448,14 @@ time.sleep(2.0)
 run(["launch", "--runner", RUNNER, "--scene", str(COPY1), "--sub", SUB,
      "--frames", "2000000"])
 time.sleep(4.0)
-HWND = json.load(open(B / "driver-state.json"))["hwnd"]
-_pt2 = _wt.POINT(0, 0)
-_u.ClientToScreen(HWND, ctypes.byref(_pt2))
-CX, CY = _pt2.x, _pt2.y
+st = json.load(open(B / "driver-state.json"))
+HWND = st["hwnd"]
+_pt = wt.POINT(0, 0)
+_u.ClientToScreen(HWND, ctypes.byref(_pt))
+CX, CY = _pt.x, _pt.y
+cr = wt.RECT()
+_u.GetClientRect(HWND, ctypes.byref(cr))
+SCALE = round(cr.right / 1200.0, 2)
 re_shot = shot("reopen", "e3")
 c7 = circle(re_shot)
 check("e3.reopened", c7 is not None,
@@ -405,10 +476,14 @@ time.sleep(2.0)
 run(["launch", "--runner", RUNNER, "--scene", str(COPY3), "--sub", SUB,
      "--frames", "2000000"])
 time.sleep(4.0)
-HWND = json.load(open(B / "driver-state.json"))["hwnd"]
-_pt3 = _wt.POINT(0, 0)
-_u.ClientToScreen(HWND, ctypes.byref(_pt3))
-CX, CY = _pt3.x, _pt3.y
+st = json.load(open(B / "driver-state.json"))
+HWND = st["hwnd"]
+_pt = wt.POINT(0, 0)
+_u.ClientToScreen(HWND, ctypes.byref(_pt))
+CX, CY = _pt.x, _pt.y
+cr = wt.RECT()
+_u.GetClientRect(HWND, ctypes.byref(cr))
+SCALE = round(cr.right / 1200.0, 2)
 e4shot = shot("renamed", "e4")
 c8 = circle(e4shot)
 check("e4.renamed_reopen", c8 is not None,
