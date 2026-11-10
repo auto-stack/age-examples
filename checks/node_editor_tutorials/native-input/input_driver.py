@@ -78,10 +78,18 @@ def send_mouse(flags: int, x: int | None = None, y: int | None = None,
         raise SystemExit("SendInput(mouse) failed")
 
 
-def send_key(scan: int, up: bool = False) -> None:
+KEYEVENTF_EXTENDEDKEY = 0x0001
+EXTENDED_SCANS = {"home": 0x47}
+
+
+def send_key(scan: int, up: bool = False, ext: bool = False) -> None:
     inp = INPUT(type=INPUT_KEYBOARD)
     inp.ki.wScan = scan
     inp.ki.dwFlags = KEYEVENTF_SCANCODE | (KEYEVENTF_KEYUP if up else 0)
+    if ext or scan in (0x47,) and not up:
+        pass
+    if ext:
+        inp.ki.dwFlags |= KEYEVENTF_EXTENDEDKEY
     if not u.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT)):
         raise SystemExit("SendInput(key) failed")
 
@@ -284,6 +292,37 @@ def main() -> int:
         print("wheeled")
         return 0
 
+    if a.cmd == "dragkey":
+        # PLAN-026: press button -> move -> send key WHILE HELD -> release
+        # (runbook p13/p14: Esc must land during the held navigation capture).
+        if not ensure_foreground(st):
+            trace(bundle, a.stage, "refocus-before-action", "focus", {})
+        ensure_on_top(st, a.x1, a.y1)
+        ensure_on_top(st, a.x2, a.y2)
+        btn = BTN[a.button]
+        send_mouse(MOUSEEVENTF["move"], a.x1, a.y1)
+        time.sleep(0.08)
+        send_mouse(MOUSEEVENTF[btn[0]])
+        time.sleep(0.10)
+        for i in range(1, a.steps + 1):
+            x = a.x1 + (a.x2 - a.x1) * i // a.steps
+            y = a.y1 + (a.y2 - a.y1) * i // a.steps
+            send_mouse(MOUSEEVENTF["move"], x, y)
+            time.sleep(0.035)
+        if a.code:
+            ensure_on_top(st, a.x2, a.y2)
+            send_key(SCAN[a.code])
+            time.sleep(0.05)
+            send_key(SCAN[a.code], up=True)
+            trace(bundle, a.stage, f"key-{a.code}-held", "key", {"scan": SCAN[a.code]})
+        time.sleep(0.10)
+        send_mouse(MOUSEEVENTF[btn[1]])
+        trace(bundle, a.stage, f"dragkey-{a.button}", "mouse",
+              {"from": [a.x1, a.y1], "to": [a.x2, a.y2], "steps": a.steps,
+               "key": a.code})
+        print("dragkeyed")
+        return 0
+
     if a.cmd == "key":
         if not ensure_foreground(st):
             trace(bundle, a.stage, "refocus-before-action", "focus", {})
@@ -295,9 +334,10 @@ def main() -> int:
             r = st["rect"]
             ensure_on_top(st, (r[0] + r[2]) // 2, (r[1] + r[3]) // 2)
         scan = SCAN[a.code]
-        send_key(scan)
+        ext = scan in EXTENDED_SCANS.values() and a.code in EXTENDED_SCANS
+        send_key(scan, ext=ext)
         time.sleep(0.05)
-        send_key(scan, up=True)
+        send_key(scan, up=True, ext=ext)
         for ch in a.text:
             if ord(ch) > 126:
                 continue

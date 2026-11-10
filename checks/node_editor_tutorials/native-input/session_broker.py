@@ -23,7 +23,7 @@ cmd = D / f"broker-{rid}.cmd"
 args = " ".join(f'"{a}"' for a in sys.argv[1:])
 cmd.write_text(
     f'@echo off\r\ncd /d "{D}"\r\n'
-    f'"{sys.executable}" "{D / "native_driver.py"}" {args} > "{out}" 2>&1\r\n'
+    f'"{sys.executable}" "{D / "input_driver.py"}" {args} > "{out}" 2>&1\r\n'
     f'echo done> "{done}"\r\n',
     encoding="utf-8")
 subprocess.run(["explorer.exe", str(cmd)], check=False)

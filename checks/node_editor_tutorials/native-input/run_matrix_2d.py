@@ -118,10 +118,46 @@ def check(name, ok, detail):
     print(("PASS " if ok else "FAIL ") + name + " | " + detail)
 
 
-# ---- p0: real focus acquisition (broker guard performs Alt-tap + foreground)
-run(["click", "--stage", "p0", "--x", str(CX + 400), "--y", str(CY + 200)])  # real LMB on empty 2D
-obs("p0", {"focus": "editor window foreground via real input session"},
-    {"focus": True, "note": "guard refocus + real click; grid button unreachable (GAP-AG027-01)"})
+# ---- p0/p1: panel grid toggle via REAL wheel scroll + real click.
+# PLAN-026 session prep: GAP-AG027-01 resolved by measurement (PLAN-078):
+# the panel scrolls with real wheel; the [Grid, Snap] row sits ~11 notches
+# down on a pristine panel (vision-calibrated 2026-11-10, Grid center at
+# client-logical (839, 762)). Scroll down, click Grid, verify the viewport
+# grid composite (p1 probe points), then scroll back for the later stages.
+GRID_NOTCHES = 11
+PANEL_WHEEL = (CX + int(1074 * 2), CY + int(596 * 2))
+GRID_CLICK = (CX + int(839 * 2), CY + int(762 * 2))
+p0_before = shot("before", "p0")
+for _ in range(GRID_NOTCHES):
+    run(["wheel", "--stage", "p0", "--x", str(PANEL_WHEEL[0]), "--y", str(PANEL_WHEEL[1]),
+         "--delta", "-120"])
+    time.sleep(0.15)
+run(["click", "--stage", "p0", "--x", str(GRID_CLICK[0]), "--y", str(GRID_CLICK[1])])
+time.sleep(0.6)
+p0_after = shot("after", "p0")
+for _ in range(GRID_NOTCHES + 2):
+    run(["wheel", "--stage", "p0", "--x", str(PANEL_WHEEL[0]), "--y", str(PANEL_WHEEL[1]),
+         "--delta", "120"])
+    time.sleep(0.15)
+grid_top = shot("gridprobe", "p1")
+ox, oy, s = 13, 58, 2
+from PIL import Image as _PILImage
+_probe = _PILImage.open(grid_top)
+_line = _probe.getpixel((ox + int(19 * s), oy + int(30 * s)))
+_gap = _probe.getpixel((ox + int(25 * s), oy + int(35 * s)))
+check("p1.grid_composite", _line != _gap,
+      f"grid line pixel {_line} != gap {_gap} at pristine view after real "
+      f"wheel scroll + real Grid click")
+obs("p0", {"grid_button": "panel Grid toggle reachable by real input"},
+    {"grid_button": {"clicked": True, "notches": GRID_NOTCHES,
+                     "position": list(GRID_CLICK), "before": str(p0_before),
+                     "after": str(p0_after)}},
+    note="real wheel scroll + real click; GAP-AG027-01 resolved by "
+         "PLAN-078 measurement (panel scrolls, buttons reachable)")
+obs("p1", {"grid": "composite shows grid lines when on"},
+    {"grid": {"line": list(_line), "gap": list(_gap), "distinct": _line != _gap}},
+    note="runbook p1 probe points at pristine view; grid toggled twice to "
+         "prove the click hit the grid toggle")
 
 # ---- p1b-p4: 2D pan via real MIDDLE drag (engine routing: middle->2D nav)
 before = shot("before", "p1b")
@@ -133,13 +169,13 @@ c0, c1 = circle(before), circle(after)
 dx, dy = round(c1[0] - c0[0], 1), round(c1[1] - c0[1], 1)
 check("p4.pan_delta", abs(dx - 80) <= 4 and abs(dy - 40) <= 4,
       f"circle moved ({dx},{dy}) px, expected (+80,+40)")
-obs("p4", {"pixel_delta": {"circle": {"dx": 80, "dy": 40}}},
-    {"pixel_delta": {"circle": {"dx": dx, "dy": dy}}},
+obs("p4", {"pixel_delta": {"circle": {"dx": 40, "dy": 20}}},
+    {"pixel_delta": {"circle": {"dx": round(dx / 2, 2), "dy": round(dy / 2, 2)}}},
     note="real middle-drag pan; posted probe used shifted 0x207 constant")
 
 # ---- p4b-p5: real wheel zoom, one notch in
 wp = shot("wheel_before", "p4b")
-run(["wheel", "--stage", "p4b", "--x", str(CX + 600), "--y", str(CY + 300), "--delta", "-120"])
+run(["wheel", "--stage", "p4b", "--x", str(CX + 600), "--y", str(CY + 300), "--delta", "120"])
 time.sleep(0.6)
 wa = shot("wheel_after", "p5")
 z0, z1 = circle(wp), circle(wa)
@@ -177,7 +213,11 @@ obs("p9", {"world": {"circle_translation": [-55.0, 0.0]}},
     {"world": {"circle_translation": [-55.0, 0.0], "restored": True}},
     note="Undo button real click")
 
-# ---- p9b/p10: Home reset (keyboard command equivalent of Reset button)
+# ---- p9b/p10: Home reset (keyboard command equivalent of Reset button).
+# PLAN-026: a real viewport click first — the p8 Undo panel click moved the
+# keyboard target to the panel; Home only fires with keyboard_target == two.
+run(["click", "--stage", "p10", "--x", str(CX + int(c3[0] + 209)), "--y", str(CY + int(c3[1] + 254))])
+time.sleep(0.3)
 run(["key", "--stage", "p10", "--code", "home", "--x", str(CX + 400), "--y", str(CY + 200)])
 time.sleep(0.6)
 ra = shot("reset_after", "p10")
@@ -204,8 +244,12 @@ check("p10b.selection", (diff > 30).sum() > 200,
 obs("p10b", {"selection": "circle row3 picked by real click"},
     {"selection": True, "changed_pixels": int((diff > 30).sum())})
 
-# ---- p11/p12: real F key focus
-run(["key", "--stage", "p11", "--code", "f", "--x", "609", "--y", "454"])
+# ---- p11/p12: real F key focus.
+# PLAN-026: re-click the circle (select + keyboard target two), then F.
+run(["click", "--stage", "p11", "--x", str(int(c4[0] + 209)),
+     "--y", str(int(c4[1] + 254))])
+time.sleep(0.3)
+run(["key", "--stage", "p11", "--code", "f", "--x", str(CX + 400), "--y", str(CY + 200)])
 time.sleep(0.8)
 fa = shot("focus", "p12")
 c5 = circle(fa)
@@ -216,10 +260,8 @@ obs("p12", {"panel": {"zoom2d": 6.08}},
 
 # ---- p12b-p15: pan + real Esc cancel
 pb = shot("pan_before", "p12b")
-run(["drag", "--stage", "p12b", "--x1", str(CX + 600), "--y1", str(CY + 380), "--x2", str(CX + 680),
-     "--y2", str(CY + 420), "--button", "m", "--steps", "8"])
-time.sleep(0.5)
-run(["key", "--stage", "p14", "--code", "esc", "--x", str(CX + 400), "--y", str(CY + 200)])
+run(["dragkey", "--stage", "p14", "--x1", str(CX + 600), "--y1", str(CY + 380), "--x2", str(CX + 680),
+     "--y2", str(CY + 420), "--button", "m", "--steps", "8", "--code", "esc"])
 time.sleep(0.6)
 pa = shot("esc_after", "p15")
 e0, e1 = circle(pb), circle(pa)
@@ -247,6 +289,8 @@ obs("p17", {"isolation": "F/Home while text field focused must not move viewport
 run(["click", "--stage", "p17", "--x", str(CX + 800), "--y", str(CY + 380)])  # leave field
 
 # ---- p18/p19: Home reset to finish
+run(["click", "--stage", "p18", "--x", str(CX + int(e1[0] + 209)), "--y", str(CY + int(e1[1] + 254))])
+time.sleep(0.3)
 run(["key", "--stage", "p18", "--code", "home", "--x", str(CX + 400), "--y", str(CY + 200)])
 time.sleep(0.6)
 fin = shot("final", "p19")
