@@ -1463,7 +1463,7 @@ def cmd_launch(root: Path, args: argparse.Namespace) -> int:
     argv = build_launch_argv(engine.resolve(), scene.resolve(), behavior, args.frames, report)
     if native:
         if native["mode"] == "static":
-            argv += ["--ac-load", str(module)]
+            argv += ["--ac-load", str(module), "--ac-entry", native["entry_module"]]
         else:
             argv += ["--ac-play-load", str(module), "--ac-play-start"]
     print("launch:", " ".join(argv))

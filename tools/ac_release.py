@@ -9,7 +9,6 @@ from pathlib import Path, PurePosixPath
 
 LOCK_NAME = "ac-release.json"
 SCHEMA = "ag-examples.ac-release/1"
-MODULE_STEMS = {"static": "main", "play": "world", "mixed-regions": "world"}
 
 
 class ReleaseError(ValueError):
@@ -111,7 +110,9 @@ def gallery_inputs(row: dict, scene: Path, behavior: Path | None) -> None:
 
 def module_files(root: Path, row: dict) -> list[tuple[Path, str]]:
     mode = row["mode"]
-    stem = MODULE_STEMS[mode]
+    stem = row.get("entry_module") if mode == "static" else "world"
+    if not isinstance(stem, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]*", stem):
+        raise ReleaseError("AC release has no valid module entry")
     directory = relative_path(row.get("module_dir"))
     if directory.parts[0] != "ac" or len(directory.parts) < 2:
         raise ReleaseError("AC release module directory must be under ac/")
@@ -128,7 +129,18 @@ def module_files(root: Path, row: dict) -> list[tuple[Path, str]]:
     if (not isinstance(image, dict) or image.get("sha256") != row["dll_sha256"]
             or image.get("file", image.get("path")) != dll_name):
         raise ReleaseError(f"AC release receipt does not bind {dll_name}")
-    if mode != "static" and receipt.get("world_abi") != "ac.generated-world/1":
+    if mode == "static":
+        if receipt.get("entry") != f"app::{stem}":
+            raise ReleaseError(f"AC static receipt does not bind entry {stem}")
+        name = (directory / f"{stem}.ac-assets.json").as_posix()
+        path = regular_file(root, name)
+        verify(path, row.get("asset_manifest_sha256"), "asset manifest")
+        manifest = read_json(path)
+        if (manifest.get("abi") != "age.ac.assets/1"
+                or manifest.get("module_sha256") != row["dll_sha256"]):
+            raise ReleaseError("AC asset manifest does not bind the static module")
+        payloads.append((path, name))
+    elif receipt.get("world_abi") != "ac.generated-world/1":
         raise ReleaseError("AC release requires a generated-world receipt")
     return payloads
 
