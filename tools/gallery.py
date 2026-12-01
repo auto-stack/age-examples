@@ -10,6 +10,8 @@ Subcommands:
 
 Python standard library only. The engine binary is never bundled here; users
 pass it explicitly with --engine and its SHA-256 must match engine-lock.json.
+Pass --ac-release with a Windows AC release lock to launch or package its
+prebuilt modules for the same declared variants.
 Normal launches use only the public authoring CLI (--open / --behavior /
 --behavior-api / --frames / --report); probe flags are acceptance-side and are
 never emitted by this tool.
@@ -31,6 +33,7 @@ from types import SimpleNamespace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ac_release
 import gallery_node_authoring as node_authoring  # PLAN-008: generalized node2d routing
 import gallery_g12b as g12b  # PLAN-006: g12/audio migration + g12/hud (components-2d-game)
 
@@ -1356,18 +1359,22 @@ def cmd_launch(root: Path, args: argparse.Namespace) -> int:
     # PLAN-007: a node2d subentry selects its own declared lock.
     lock = lock_for_subentry(root, ex, sub)
     lock_rel = sub_variants(sub)["engine_lock"] if sub_variants(sub) else ex["engine"]["lock"]
+    release_path = getattr(args, "ac_release", None)
+    release = ac_release.load(release_path, "gallery") if release_path else None
+    runner_sha = release[1]["runner_sha256"] if release else lock["runner"]["sha256"]
     digest = sha256_file(engine)
-    if digest != lock["runner"]["sha256"]:
+    if digest != runner_sha:
+        lock_name = release_path if release else lock_rel
         print(f"refusing: engine identity mismatch for {args.subentry}: got sha256 {digest}, "
-              f"{lock_rel} pins {lock['runner']['sha256']}", file=sys.stderr)
+              f"{lock_name} pins {runner_sha}", file=sys.stderr)
         return 2
     scene = check_relative(example_dir, sub["scene"], f"{sub['id']} scene")
     behavior_script = None
     variants = sub_variants(sub)
+    vname = args.variant or (variants["default"] if variants else "main")
     if variants:
         # PLAN-007: --variant selects a DECLARED source/output pair; the bare
         # string is never treated as a scene path for these subentries.
-        vname = args.variant or variants["default"]
         choice = variants["choices"].get(vname)
         if choice is None:
             print(f"refusing: undeclared variant {args.variant!r} for {args.subentry} "
@@ -1384,6 +1391,12 @@ def cmd_launch(root: Path, args: argparse.Namespace) -> int:
     if sub.get("behavior"):
         script = behavior_script or check_relative(example_dir, sub["behavior"]["script"], f"{sub['id']} behavior")
         behavior = {"script_resolved": script, "api": sub["behavior"]["api"]}
+    native = None
+    if release:
+        release_root, release_lock = release
+        native = ac_release.product(release_lock, sub["id"], vname, ("static", "play"))
+        ac_release.gallery_inputs(native, scene, behavior["script_resolved"] if behavior else None)
+        module = ac_release.module_files(release_root, native)[0][0].parent
     if variants and behavior is not None:
         # scene/6 embeds the world source identity; the engine loader wants the
         # bytes materialized at scripts/<sha>.at next to the scene. This is a
@@ -1447,7 +1460,12 @@ def cmd_launch(root: Path, args: argparse.Namespace) -> int:
                             raise GalleryError(
                                 f"{sub['id']}: generated product asset missing or drifted: {blob.name}")
     report = Path(args.report).resolve() if args.report else None
-    argv = build_launch_argv(engine, scene.resolve(), behavior, args.frames, report)
+    argv = build_launch_argv(engine.resolve(), scene.resolve(), behavior, args.frames, report)
+    if native:
+        if native["mode"] == "static":
+            argv += ["--ac-load", str(module)]
+        else:
+            argv += ["--ac-play-load", str(module), "--ac-play-start"]
     print("launch:", " ".join(argv))
     try:
         proc = subprocess.Popen(argv, cwd=str(root))
@@ -1469,10 +1487,30 @@ def cmd_launch(root: Path, args: argparse.Namespace) -> int:
         if data.get("schema") != "autographics-authoring-report/1":
             print(f"report schema drift: {data.get('schema')!r}", file=sys.stderr)
             return 1
-        if data.get("runner_sha256") != lock["runner"]["sha256"]:
+        if data.get("runner_sha256") != runner_sha:
             print("report runner identity mismatch", file=sys.stderr)
             return 1
-        if variants:
+        if native:
+            if data.get("error") is not None or (
+                args.frames is not None and data.get("frames") != args.frames
+            ):
+                print(f"AC run failed: {data.get('error') or 'unexpected frame count'}", file=sys.stderr)
+                return 1
+            if native["mode"] == "static":
+                bound = any(
+                    isinstance(data.get(key), dict) for key in
+                    ("ac_material_project", "ac_model_project", "ac_hierarchy_project", "ac_editor_project")
+                )
+            else:
+                run = data.get("play_runtime") or {}
+                bound = data.get("behavior_backend") == "ac" and (
+                    args.frames is None or run.get("frame") is not None
+                )
+            if not bound:
+                print("AC launch report did not observe the selected backend", file=sys.stderr)
+                return 1
+            print(f"AC report OK: frames={data.get('frames')}")
+        elif variants:
             # PLAN-007 contract §4: a non-interactive node2d launch requires a
             # clean completed run bound to this subentry's runner; probe
             # fields (and `passed`) stay acceptance-side only.
@@ -1553,6 +1591,24 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
     filtered["subentries"] = [row for row in filtered["subentries"] if row["id"].startswith(args.gid + "/")]
     catalog_blob = (json.dumps(filtered, indent=1) + "\n").encode("utf-8")
     entries: list[tuple[Path, str]] = [(root / lock_rel, lock_rel)]
+    native_lock = None
+    release_path = getattr(args, "ac_release", None)
+    if release_path:
+        release_root, release_lock = ac_release.load(release_path, "gallery")
+        products = {}
+        for sub in ex["subentries"]:
+            variants = sub_variants(sub)
+            choices = variants["choices"] if variants else {"main": {"scene": sub["scene"]}}
+            products[sub["id"]] = {}
+            for name, choice in choices.items():
+                row = ac_release.product(release_lock, sub["id"], name, ("static", "play"))
+                scene = check_relative(example_dir, choice["scene"], f"{sub['id']}/{name} scene")
+                behavior = choice.get("behavior") or (sub.get("behavior") or {}).get("script")
+                script = check_relative(example_dir, behavior, f"{sub['id']}/{name} behavior") if behavior else None
+                ac_release.gallery_inputs(row, scene, script)
+                entries.extend(ac_release.module_files(release_root, row))
+                products[sub["id"]][name] = row
+        native_lock = ac_release.lock_bytes({**release_lock, "products": products})
     if (root / "README.md").is_file():
         entries.append((root / "README.md", "README.md"))
     for tool in sorted((root / "tools").glob("*.py")):
@@ -1735,8 +1791,11 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
     # checkout of the same commit.
     text_suffixes = {".at", ".py", ".json", ".md", ".txt", ".rs", ".toml",
                      ".yml", ".yaml", ".cfg"}
-    def _pack_blob(src: Path) -> bytes:
+    def _pack_blob(src: Path, archive_name: str) -> bytes:
         data = src.read_bytes()
+        if native_lock is not None and archive_name.startswith((f"examples/{slug}/", "ac/")):
+            # AC receipts verify the actual compiled closure bytes after extraction.
+            return data
         if src.suffix.lower() in text_suffixes:
             data = data.replace(b"\r\n", b"\n")
         return data
@@ -1749,7 +1808,7 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
                     raise GalleryError(f"package arcname escapes: {arc}")
                 if arc_norm in manifest:
                     raise GalleryError(f"package duplicate arcname: {arc}")
-                blob = _pack_blob(src)
+                blob = _pack_blob(src, arc_norm)
                 manifest[arc_norm] = hashlib.sha256(blob).hexdigest()
                 zf.writestr(zipfile.ZipInfo(arc_norm, date_time=pinned), blob)
             manifest[CATALOG] = hashlib.sha256(catalog_blob).hexdigest()
@@ -1760,6 +1819,9 @@ def cmd_package(root: Path, args: argparse.Namespace) -> int:
             # any checkout (the g12b A->B receipt re-derives the zip sha
             # live).
             zf.writestr(zipfile.ZipInfo(CATALOG, date_time=pinned), catalog_blob)
+            if native_lock is not None:
+                manifest[ac_release.LOCK_NAME] = hashlib.sha256(native_lock).hexdigest()
+                zf.writestr(zipfile.ZipInfo(ac_release.LOCK_NAME, date_time=pinned), native_lock)
             buf = json.dumps({"schema": "ag-examples.package-manifest/1",
                               "files": manifest}, indent=1) + "\n"
             zf.writestr(zipfile.ZipInfo("manifest.json", date_time=(1980, 1, 1, 0, 0, 0)), buf)
@@ -1857,15 +1919,17 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
     l.add_argument("--report")
     l.add_argument("--variant")
     l.add_argument("--timeout", type=int, default=120)
+    l.add_argument("--ac-release", type=Path, help="Windows AC release lock")
     pk = sub.add_parser("package")
     pk.add_argument("gid")
     pk.add_argument("--output", required=True)
+    pk.add_argument("--ac-release", type=Path, help="include this release's prebuilt AC modules")
     args = p.parse_args(argv)
     handlers = {"list": cmd_list, "validate": cmd_validate, "catalog": cmd_catalog,
                 "launch": cmd_launch, "package": cmd_package}
     try:
         return handlers[args.cmd](root, args)
-    except GalleryError as e:
+    except (GalleryError, ac_release.ReleaseError) as e:
         print(f"FAIL: {e}", file=sys.stderr)
         return 1
 

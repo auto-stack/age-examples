@@ -17,6 +17,7 @@ showcase.json）+ 引擎源码闭包（auto-ui driver/prototype/pilot/compiler/d
 
 用法：
   python showcases/ui-2d-3d/tools/package.py --out <DIR>
+  python showcases/ui-2d-3d/tools/package.py --out <DIR> --ac-release <lock>
   python showcases/ui-2d-3d/tools/package.py --controls --out <DIR> \
     --engine-root <auto-ui@9c13cca4> --lang-root <auto-lang@30b396d72>
 """
@@ -37,6 +38,9 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 APP = TOOLS.parent
 REPO = APP.parents[1]
+
+sys.path.insert(0, str(TOOLS))
+from run import ac_tools, check_ac_release
 
 ENGINE_PIECES = [
     ("experimental/autographics-auto-driver", "engine/auto-ui/experimental/autographics-auto-driver"),
@@ -136,6 +140,30 @@ def build_package(out: Path, engine_root: Path, lang_root: Path) -> tuple[Path, 
         "zip_sha256": sha256_file(zpath),
     }
     return zpath, sizes
+
+
+def build_ac_package(out: Path, release: Path) -> Path:
+    ac = ac_tools()
+    lock, modules = check_ac_release(release, APP / "generated" / "mixed-regions")
+    package = out / "ui-2d-3d-ac.zip"
+    entries = list(modules)
+    for path in (APP / "README.md", APP / "showcase.json"):
+        entries.append((path, path.name))
+    for name in ("src", "generated", "tools", "checks"):
+        for path in (APP / name).rglob("*"):
+            relative = path.relative_to(APP).as_posix()
+            if path.is_file() and "__pycache__" not in path.parts:
+                entries.append((ac.regular_file(APP, relative), relative))
+    entries.append((REPO / "tools" / "ac_release.py", "tools/ac_release.py"))
+    pinned = (1980, 1, 1, 0, 0, 0)
+    with zipfile.ZipFile(package, "x", zipfile.ZIP_DEFLATED) as archive:
+        for path, name in sorted(entries, key=lambda item: item[1]):
+            archive.writestr(
+                zipfile.ZipInfo(name, date_time=pinned), path.read_bytes(),
+                compress_type=zipfile.ZIP_DEFLATED,
+            )
+        archive.writestr(zipfile.ZipInfo(ac.LOCK_NAME, date_time=pinned), ac.lock_bytes(lock))
+    return package
 
 
 def run(cmd: list, cwd: Path | None = None, timeout: int = 5400, env: dict | None = None):
@@ -249,8 +277,18 @@ def main() -> int:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--engine-root", type=Path, default=None)
     ap.add_argument("--lang-root", type=Path, default=None)
+    ap.add_argument("--ac-release", type=Path, help="package a checked prebuilt AC module")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.ac_release:
+        if args.controls or args.engine_root or args.lang_root:
+            ap.error("--ac-release selects the prebuilt package")
+        ac = ac_tools()
+        try:
+            print(f"package: {build_ac_package(args.out, args.ac_release)}")
+        except (ac.ReleaseError, OSError) as error:
+            raise SystemExit(str(error)) from error
+        return 0
     engine_root = (args.engine_root or Path("D:/autostack/.wt/ag-021/auto-ui-054")).resolve()
     lang_root = (args.lang_root or Path("D:/autostack/.wt/ag-021/auto-lang")).resolve()
     zpath, sizes = build_package(args.out, engine_root, lang_root)

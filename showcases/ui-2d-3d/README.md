@@ -54,6 +54,17 @@ python showcases/ui-2d-3d/tools/package.py --out <DIR> --engine-root <auto-ui@9c
 再生必须字节一致（`ui.json`/`world.at`/`closure/`；`identity.json` 仅
 `provenance.product` 随输出目录名变化）。
 
+### Windows AC 离线包
+
+AC 发布锁绑定原生成产物、预编译模块、机器回执及 `mixed_regions_window.exe`。
+解包后用锁指定的 Windows x64 运行器启动。指定帧数时会同时记录实际装载的后端。
+
+```powershell
+python showcases/ui-2d-3d/tools/package.py --out <out> --ac-release <release>/ac-release.json
+# 在解包目录执行
+python tools/run.py --engine <mixed_regions_window.exe> --ac-release ac-release.json --frames 120 --report <report-dir>
+```
+
 ## 覆盖（M2-10 / G-M01..09）
 
 同窗三类真实内容；root 按钮 → Auto → UI 文字 + 2D 位移 + 3D 变换；两个区域

@@ -117,6 +117,18 @@ launch opens the real editor/play window (close it to exit); `--frames N
 --report P` bounds an automated run and writes the public report. Probe flags
 are never emitted by this tool.
 
+### Windows AC packages
+
+Supply the AC release lock and the executable it pins. The lock travels with
+the prebuilt modules for the selected example and records each declared
+variant's scene, source, DLL, and module receipt identities.
+
+```powershell
+python tools/gallery.py package g12 --ac-release <release>/ac-release.json --output <out>/g12-ac.zip
+# From the extracted package
+python tools/gallery.py launch g12/hud --engine <runner.exe> --ac-release ac-release.json --frames 120 --report <out>/hud.json
+```
+
 ## Scope and honesty
 
 - Verified platform: windows-native-x64 only. Every other platform is untested.

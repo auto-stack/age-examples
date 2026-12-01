@@ -10,6 +10,7 @@ run.py 只做身份/产物校验与进程启动，不含业务逻辑。
 用法:
   python showcases/ui-2d-3d/tools/run.py --engine <mixed_regions_window.exe>
   python showcases/ui-2d-3d/tools/run.py --check        # 只校验身份/产物
+  python showcases/ui-2d-3d/tools/run.py --engine <exe> --ac-release <lock>
 
 posted/native 探针与验收走 tools/verify.py + checks/（本文件不传 --probe：
 054 交付窗口入口的 --probe 相位绑定其自带夹具，不冒充 AG021 证据）。
@@ -75,12 +76,41 @@ def check_engine(engine: Path) -> str:
     return actual
 
 
+def ac_tools():
+    tools = TOOLS if (TOOLS / "ac_release.py").is_file() else REPO / "tools"
+    if str(tools) not in sys.path:
+        sys.path.insert(0, str(tools))
+    import ac_release
+
+    return ac_release
+
+
+def check_ac_release(path: Path, products: Path) -> tuple[dict, list[tuple[Path, str]]]:
+    ac = ac_tools()
+    root, lock = ac.load(path, "showcase")
+    row = ac.product(lock, "ui-2d-3d", "main", ("mixed-regions",))
+    for filename, field in (
+        ("ui.json", "ui_sha256"),
+        ("world.at", "world_sha256"),
+        ("identity.json", "identity_sha256"),
+    ):
+        ac.verify(ac.regular_file(products, filename), row.get(field), filename)
+    return lock, ac.module_files(root, row)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--engine", type=Path, help="pinned mixed_regions_window executable")
     ap.add_argument("--check", action="store_true", help="validate engine/products identity only")
     ap.add_argument("--app-root", type=Path, default=None)
+    ap.add_argument("--ac-release", type=Path, help="Windows AC release lock")
+    ap.add_argument("--frames", type=int, help="stop an AC window after this many frames")
+    ap.add_argument("--report", type=Path, help="directory for the AC window report")
     args = ap.parse_args()
+    if (args.frames is not None or args.report) and not args.ac_release:
+        ap.error("--frames and --report require --ac-release")
+    if args.frames is not None and (args.frames < 1 or args.report is None):
+        ap.error("--frames requires a positive count and --report")
 
     global PRODUCTS
     if args.app_root:
@@ -88,20 +118,47 @@ def main() -> int:
 
     facts = check_products()
     print(f"products ok: {json.dumps(facts, ensure_ascii=False)}")
+    native = None
+    if args.ac_release:
+        ac = ac_tools()
+        try:
+            native = check_ac_release(args.ac_release, PRODUCTS)
+            if args.engine:
+                engine = ac.regular_file(args.engine.absolute().parent, args.engine.name)
+                ac.verify(engine, native[0]["runner_sha256"], "runner")
+        except ac.ReleaseError as error:
+            raise SystemExit(str(error)) from error
     if args.check:
         return 0
     if not args.engine:
         raise SystemExit("--engine <mixed_regions_window.exe> is required (or use --check)")
-    engine_sha = check_engine(args.engine.resolve())
-    print(f"engine ok: sha256={engine_sha} lock={LOCK.name}")
-
     cmd = [str(args.engine.resolve()),
            "--ui", str(PRODUCTS / "ui.json"),
            "--world", str(PRODUCTS / "world.at")]
+    if native:
+        lock, payloads = native
+        print(f"engine ok: sha256={lock['runner_sha256']} lock={args.ac_release.name}")
+        cmd += ["--ac-load", str(payloads[0][0].parent)]
+        if args.frames is not None:
+            cmd += ["--frames", str(args.frames)]
+        if args.report:
+            cmd += ["--report", str(args.report.resolve())]
+    else:
+        engine_sha = check_engine(args.engine.resolve())
+        print(f"engine ok: sha256={engine_sha} lock={LOCK.name}")
     print("launch:", " ".join(cmd))
-    r = subprocess.run(cmd, cwd=APP)
+    r = subprocess.run(cmd, cwd=args.app_root.resolve() if args.app_root else APP)
     if r.returncode != 0:
         print(f"engine exited {r.returncode}", file=sys.stderr)
+    elif native and args.report:
+        try:
+            report = ac.read_json(args.report / "mixed-regions-native.json")
+        except ac.ReleaseError as error:
+            raise SystemExit(str(error)) from error
+        if (report.get("schema") != "autographics-mixed-regions-run/1"
+                or report.get("behavior_backend") != "ac" or report.get("passed") is not True
+                or (args.frames is not None and report.get("frames") != args.frames)):
+            raise SystemExit("AC Showcase report did not observe the selected backend and frames")
     return r.returncode
 
 
