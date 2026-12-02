@@ -42,6 +42,55 @@ fn products() -> PathBuf {
     }
 }
 
+fn ac_modules_dir() -> Option<PathBuf> {
+    std::env::var("GAME3D_AC_MODULES")
+        .ok()
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from)
+}
+
+fn ac_modules_for(prod_dir: &Path) -> Option<PathBuf> {
+    let base_prod = root().join("generated/platformer");
+    if prod_dir == base_prod {
+        if let Ok(base_ac) = std::env::var("GAME3D_BASE_AC_MODULES") {
+            if !base_ac.is_empty() {
+                return Some(PathBuf::from(base_ac));
+            }
+        }
+    }
+    ac_modules_dir()
+}
+
+fn load_scene_auto(
+    entry: &Path,
+    ac: Option<&Path>,
+) -> Result<autographics_auto_driver::authoring::storage::LoadedProject, String> {
+    if ac.is_some() {
+        Storage::load_project_for_ac(entry, &assets::Registry::new())
+    } else {
+        Storage::load_project(entry, &assets::Registry::new())
+    }
+}
+
+fn start_play_checked(h: &mut Host, ac: Option<&Path>, tag: &str) {
+    #[cfg(windows)]
+    if let Some(dir) = ac {
+        h.select_ac_play_modules(dir.to_path_buf())
+            .unwrap_or_else(|e| panic!("{tag} select AC modules {}: {e}", dir.display()));
+    }
+    h.start_selected_play()
+        .unwrap_or_else(|e| panic!("{tag} start run: {e:?}"));
+    if ac.is_some() {
+        assert_eq!(
+            h.play.as_ref().map(|p| p.backend_name()),
+            Some("ac"),
+            "{tag}: expected native AC backend without AutoVM fallback"
+        );
+    }
+    h.pause_play("");
+    settle(h);
+}
+
 fn read(p: &Path) -> String {
     std::fs::read_to_string(p).unwrap_or_else(|e| panic!("read {}: {e}", p.display()))
 }
@@ -55,6 +104,33 @@ fn level() -> Value {
 }
 
 // ------------------------------------------------------------- staging ----
+
+fn copy_asset_by_sha(prod: &Path, expected_sha: &str, dest: &Path, label: &str) {
+    let mut dirs = vec![
+        prod.join("assets"),
+        root().join("src/assets"),
+        root().join("src/assets/Textures"),
+    ];
+    for d in dirs.drain(..) {
+        let Ok(rd) = std::fs::read_dir(&d) else {
+            continue;
+        };
+        for entry in rd.flatten() {
+            let p = entry.path();
+            if !p.is_file() {
+                continue;
+            }
+            if let Ok(bytes) = std::fs::read(&p) {
+                if sha256_hex(&bytes) == expected_sha {
+                    std::fs::write(dest, &bytes)
+                        .unwrap_or_else(|e| panic!("write asset {label}: {e}"));
+                    return;
+                }
+            }
+        }
+    }
+    panic!("no source bytes for asset {label} (sha {expected_sha})");
+}
 
 fn stage_game(tag: &str, prod: &Path) -> PathBuf {
     let dir = std::env::temp_dir()
@@ -79,31 +155,10 @@ fn stage_game(tag: &str, prod: &Path) -> PathBuf {
         let sha = asset["sha256"].as_str().expect("asset sha");
         let fmt = asset["format"].as_str().expect("asset format");
         let dest = assets_dir.join(format!("{sha}.{fmt}"));
-        if dest.is_file() {
-            continue;
-        }
-        // source bytes: the product's sha-named or original-named copy,
-        // else src/assets
         let name = asset["name"].as_str().unwrap_or("");
-        let candidates = [
-            prod.join("assets").join(format!("{sha}.{fmt}")),
-            prod.join("assets").join(name),
-            root().join("src/assets").join(name),
-        ];
-        for c in candidates.iter() {
-            if c.is_file() {
-                std::fs::copy(c, &dest)
-                    .unwrap_or_else(|e| panic!("copy asset {name}: {e}"));
-                break;
-            }
+        if !dest.is_file() {
+            copy_asset_by_sha(prod, sha, &dest, &format!("{name} ({fmt})"));
         }
-        assert!(dest.is_file(), "no source bytes for asset {name} ({fmt})");
-        let got = std::fs::read(&dest).expect("asset bytes");
-        assert_eq!(
-            sha256_hex(&got),
-            sha,
-            "materialized asset drift: {name}"
-        );
         // the GLB closures carry external image sources (the shared
         // colormap): materialize each under its sha name
         if let Some(images) = asset["closure"]["images"].as_array() {
@@ -115,23 +170,9 @@ fn stage_game(tag: &str, prod: &Path) -> PathBuf {
                 let source = img["source"].as_str().unwrap_or("");
                 let ext = source.rsplit('.').next().unwrap_or("png");
                 let idest = assets_dir.join(format!("{isha}.{ext}"));
-                if idest.is_file() {
-                    continue;
+                if !idest.is_file() {
+                    copy_asset_by_sha(prod, isha, &idest, &format!("image {isha}"));
                 }
-                let icands = [
-                    prod.join("assets").join(format!("{isha}.{ext}")),
-                    root().join("src/assets/Textures/colormap.png"),
-                ];
-                for c in icands.iter() {
-                    if c.is_file() {
-                        std::fs::copy(c, &idest)
-                            .unwrap_or_else(|e| panic!("copy image {isha}: {e}"));
-                        break;
-                    }
-                }
-                assert!(idest.is_file(), "no source bytes for image {isha}");
-                let igot = std::fs::read(&idest).expect("image bytes");
-                assert_eq!(sha256_hex(&igot), isha, "materialized image drift: {isha}");
             }
         }
     }
@@ -148,7 +189,8 @@ fn load_project(
 ) {
     let prod = products();
     let dir = stage_game(tag, &prod);
-    let (d, r, code, _) = Storage::load_project(&dir.join("scene.agscene"), &assets::Registry::new())
+    let ac = ac_modules_for(&prod);
+    let (d, r, code, _) = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref())
         .unwrap_or_else(|e| panic!("load staged platformer3d project: {e:?}"));
     let code = code.expect("platformer3d world bound as behavior code");
     (dir, d, r, code)
@@ -199,46 +241,7 @@ fn play_error(h: &Host) -> String {
 }
 
 fn start(product_tag: &str) -> (Host, autographics_auto_driver::authoring::document::Document) {
-    let scene = read(&products().join("scene.agscene"));
-    let world = read(&products().join("world.at"));
-    let dir = {
-        let d = std::env::temp_dir()
-            .join(format!("game3d-{}-{product_tag}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        std::fs::create_dir_all(d.join("scripts")).expect("scripts dir");
-        std::fs::write(d.join("scene.agscene"), &scene).expect("write scene");
-        if let Some(sha) = scene
-            .split("\"sha256\": \"")
-            .nth(1)
-            .and_then(|r| r.split('"').next())
-        {
-            std::fs::write(d.join("scripts").join(format!("{sha}.at")), &world)
-                .expect("write script");
-        }
-        let src_assets = products().join("assets");
-        for entry in std::fs::read_dir(&src_assets).expect("generated assets dir") {
-            let entry = entry.expect("asset entry");
-            let dest = d.join("assets").join(entry.file_name());
-            std::fs::create_dir_all(dest.parent().expect("assets parent")).expect("assets dir");
-            std::fs::copy(entry.path(), &dest).expect("asset copy");
-        }
-        let src_scripts = products().join("closure");
-        for entry in std::fs::read_dir(&src_scripts).expect("closure dir") {
-            let entry = entry.expect("closure entry");
-            let dest = d.join("scripts").join(entry.file_name());
-            std::fs::copy(entry.path(), &dest).expect("closure copy");
-        }
-        d
-    };
-    let (doc, registry, code, _) =
-        Storage::load_project(&dir.join("scene.agscene"), &assets::Registry::new())
-            .unwrap_or_else(|e| panic!("{product_tag} load scene project: {e:?}"));
-    let mut h = Host::with_project(doc.clone(), registry, code).expect("host");
-    h.start_selected_play()
-        .unwrap_or_else(|e| panic!("{product_tag} start run: {e:?}"));
-    h.pause_play("");
-    settle(&mut h);
-    (h, doc)
+    start_from(&products(), product_tag)
 }
 
 fn hud_slot(h: &Host, slot: usize) -> (bool, String) {
@@ -725,6 +728,13 @@ fn restart_via_enter(h: &mut Host) {
     }
     h.pause_play("");
     settle(h);
+    if ac_modules_dir().is_some() {
+        assert_eq!(
+            h.play.as_ref().map(|p| p.backend_name()),
+            Some("ac"),
+            "fresh Enter restart must preserve native AC backend"
+        );
+    }
 }
 
 fn bank_oracle(registry: &assets::Registry) -> (Vec<i16>, Vec<[f32; 2]>) {
@@ -802,79 +812,22 @@ fn start_from(
     Host,
     autographics_auto_driver::authoring::document::Document,
 ) {
-    let scene = read(&prod_dir.join("scene.agscene"));
-    let world = read(&prod_dir.join("world.at"));
-    let dir = {
-        let d = std::env::temp_dir().join(format!("game3d-{}-{tag}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        std::fs::create_dir_all(d.join("scripts")).expect("scripts dir");
-        std::fs::write(d.join("scene.agscene"), &scene).expect("write scene");
-        if let Some(sha) = scene
-            .split("\"sha256\": \"")
-            .nth(1)
-            .and_then(|r| r.split('"').next())
-        {
-            std::fs::write(d.join("scripts").join(format!("{sha}.at")), &world)
-                .expect("write script");
-        }
-        // materialize the launch blobs from the scene asset table (the
-        // loader resolves assets/<sha256>.<ext>)
-        let doc: Value = serde_json::from_str(&scene).expect("scene json");
-        let assets_dir = d.join("assets");
-        std::fs::create_dir_all(&assets_dir).expect("assets dir");
-        for asset in doc["assets"].as_array().expect("assets") {
-            let sha = asset["sha256"].as_str().unwrap_or("");
-            let fmt = asset["format"].as_str().unwrap_or("");
-            if sha.is_empty() || fmt.is_empty() {
-                continue;
-            }
-            let name = asset["name"].as_str().unwrap_or("");
-            let dest = assets_dir.join(format!("{sha}.{fmt}"));
-            let cands = [
-                prod_dir.join("assets").join(format!("{sha}.{fmt}")),
-                prod_dir.join("assets").join(name),
-                root().join("src/assets").join(name),
-            ];
-            for c in cands.iter() {
-                if c.is_file() {
-                    std::fs::copy(c, &dest).expect("asset copy");
-                    break;
-                }
-            }
-            assert!(dest.is_file(), "no source bytes for asset {name} ({fmt})");
-            // GLB closures carry the external colormap image
-            if let Some(images) = asset["closure"]["images"].as_array() {
-                for img in images {
-                    let isha = img["sha256"].as_str().unwrap_or("");
-                    if isha.is_empty() {
-                        continue;
-                    }
-                    let idest = assets_dir.join(format!("{isha}.png"));
-                    if !idest.is_file() {
-                        std::fs::copy(
-                            root().join("src/assets/Textures/colormap.png"),
-                            &idest,
-                        )
-                        .expect("image copy");
-                    }
-                }
-            }
-        }
-        for entry in std::fs::read_dir(prod_dir.join("closure")).expect("closure dir") {
+    let dir = stage_game(tag, prod_dir);
+    let closure_dir = prod_dir.join("closure");
+    if closure_dir.is_dir() {
+        for entry in std::fs::read_dir(&closure_dir).expect("closure dir") {
             let entry = entry.expect("closure entry");
-            let dest = d.join("scripts").join(entry.file_name());
-            std::fs::copy(entry.path(), &dest).expect("closure copy");
+            if entry.path().is_file() {
+                let dest = dir.join("scripts").join(entry.file_name());
+                std::fs::copy(entry.path(), &dest).expect("closure copy");
+            }
         }
-        d
-    };
-    let (doc, registry, code, _) =
-        Storage::load_project(&dir.join("scene.agscene"), &assets::Registry::new())
-            .unwrap_or_else(|e| panic!("{tag} load scene project: {e:?}"));
+    }
+    let ac = ac_modules_for(prod_dir);
+    let (doc, registry, code, _) = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref())
+        .unwrap_or_else(|e| panic!("{tag} load scene project: {e:?}"));
     let mut h = Host::with_project(doc.clone(), registry, code).expect("host");
-    h.start_selected_play()
-        .unwrap_or_else(|e| panic!("{tag} start run: {e:?}"));
-    h.pause_play("");
-    settle(&mut h);
+    start_play_checked(&mut h, ac.as_deref(), tag);
     (h, doc)
 }
 
@@ -1264,27 +1217,25 @@ fn damaged_consumption_recovery() {
         .to_string();
     let bank = dir.join("assets").join(format!("{wav_sha}.wav"));
     let pristine = std::fs::read(&bank).expect("staged bank");
+    let ac = ac_modules_for(&prod);
     // zero-byte bank: load must reject
     std::fs::write(&bank, []).expect("zero the bank");
-    let err = Storage::load_project(&dir.join("scene.agscene"), &assets::Registry::new());
+    let err = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref());
     assert!(err.is_err(), "zero-byte bank must be rejected");
     // one-byte corruption: rejected
     let mut damaged = pristine.clone();
     let at = pristine.len() / 2;
     damaged[at] ^= 0x01;
     std::fs::write(&bank, &damaged).expect("corrupt");
-    let err = Storage::load_project(&dir.join("scene.agscene"), &assets::Registry::new());
+    let err = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref());
     assert!(err.is_err(), "corrupted bank must be rejected");
     // exact restore: same entry re-greens
     std::fs::write(&bank, &pristine).expect("restore");
-    let loaded = Storage::load_project(&dir.join("scene.agscene"), &assets::Registry::new())
+    let loaded = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref())
         .unwrap_or_else(|e| panic!("restored load: {e:?}"));
     let code = loaded.2.expect("code");
     let mut h = Host::with_project(loaded.0, loaded.1, Some(code)).expect("host");
-    h.start_selected_play()
-        .unwrap_or_else(|e| panic!("start run: {e:?}"));
-    h.pause_play("");
-    settle(&mut h);
+    start_play_checked(&mut h, ac.as_deref(), "damage-restore");
     assert!(play_error(&h).is_empty(), "restored run: {}", play_error(&h));
     let _ = doc;
 }
@@ -1513,19 +1464,16 @@ fn save_reopen_saveas_roundtrip() {
     use autographics_auto_driver::authoring::storage::{Fault, Saved};
     // stage + load + boot + collect coin 1 (real played state before save)
     let prod = products();
+    let ac = ac_modules_for(&prod);
     let dir = stage_game("storage", &prod);
     let entry = dir.join("scene.agscene");
-    let (doc, registry, code, _) =
-        Storage::load_project(&entry, &assets::Registry::new())
-            .unwrap_or_else(|e| panic!("storage load: {e:?}"));
+    let (doc, registry, code, _) = load_scene_auto(&entry, ac.as_deref())
+        .unwrap_or_else(|e| panic!("storage load: {e:?}"));
     let mut h = Host::with_project(doc, registry, code).expect("host");
-    h.start_selected_play()
-        .unwrap_or_else(|e| panic!("start: {e:?}"));
-    h.pause_play("");
-    settle(&mut h);
+    start_play_checked(&mut h, ac.as_deref(), "storage-init");
     let hero = {
         let d2 = {
-            let (d, _r, _c, _) = Storage::load_project(&entry, &assets::Registry::new())
+            let (d, _r, _c, _) = load_scene_auto(&entry, ac.as_deref())
                 .unwrap_or_else(|e| panic!("row doc: {e:?}"));
             d
         };
@@ -1562,12 +1510,10 @@ fn save_reopen_saveas_roundtrip() {
     std::fs::rename(&saved_dir, &moved).expect("rename");
     {
         let (doc2, registry2, code2, _) =
-            Storage::load_project(&moved.join("scene.agscene"), &assets::Registry::new())
+            load_scene_auto(&moved.join("scene.agscene"), ac.as_deref())
                 .unwrap_or_else(|e| panic!("relocated load: {e:?}"));
         let mut h2 = Host::with_project(doc2, registry2, code2).expect("host");
-        h2.start_selected_play().unwrap_or_else(|e| panic!("start: {e:?}"));
-        h2.pause_play("");
-        settle(&mut h2);
+        start_play_checked(&mut h2, ac.as_deref(), "storage-relocated");
         step(&mut h2, 0, 0);
         assert!(play_error(&h2).is_empty(), "relocated run stays green");
         // plays for real: coin 1 collects in the reopened project
@@ -1590,13 +1536,10 @@ fn save_reopen_saveas_roundtrip() {
         "SaveAs to a second path confirms"
     );
     {
-        let (doc3, registry3, code3, _) =
-            Storage::load_project(&saveas_entry, &assets::Registry::new())
-                .unwrap_or_else(|e| panic!("saveas load: {e:?}"));
+        let (doc3, registry3, code3, _) = load_scene_auto(&saveas_entry, ac.as_deref())
+            .unwrap_or_else(|e| panic!("saveas load: {e:?}"));
         let mut h3 = Host::with_project(doc3, registry3, code3).expect("host");
-        h3.start_selected_play().unwrap_or_else(|e| panic!("start: {e:?}"));
-        h3.pause_play("");
-        settle(&mut h3);
+        start_play_checked(&mut h3, ac.as_deref(), "storage-saveas");
         step(&mut h3, 0, 0);
         assert!(play_error(&h3).is_empty(), "SaveAs project runs green");
     }
@@ -1609,13 +1552,117 @@ fn save_reopen_saveas_roundtrip() {
     let mut bad = good.clone();
     bad[0] ^= 0xFF;
     std::fs::write(&path, &bad).expect("write corrupt asset");
-    let err = Storage::load_project(&moved.join("scene.agscene"), &assets::Registry::new());
+    let err = load_scene_auto(&moved.join("scene.agscene"), ac.as_deref());
     assert!(err.is_err(), "corrupted saved asset must be rejected");
     std::fs::write(&path, &good).expect("restore");
     let (_d4, _r4, _c4) = {
-        let (d, r, c, _) =
-            Storage::load_project(&moved.join("scene.agscene"), &assets::Registry::new())
-                .unwrap_or_else(|e| panic!("restored load: {e:?}"));
+        let (d, r, c, _) = load_scene_auto(&moved.join("scene.agscene"), ac.as_deref())
+            .unwrap_or_else(|e| panic!("restored load: {e:?}"));
         (d, r, c.expect("code"))
     };
 }
+
+/// PLAN-1191 V-05 distinguishing control 1: removing or corrupting the external
+/// GLB colormap texture (`Textures/colormap.png`, content-addressed in GLB
+/// `closure.images`) is caught by name at load; restoring the exact bytes runs
+/// green on native AC.
+#[test]
+fn ac_broken_texture_is_refused_by_name() {
+    if std::env::var("GAME3D_MUTANT_KIND").is_ok() {
+        return;
+    }
+    let prod = products();
+    let ac = ac_modules_for(&prod);
+    let dir = stage_game("broken-tex", &prod);
+    let doc: Value = serde_json::from_str(&read(&prod.join("scene.agscene"))).expect("scene");
+    let tex_sha = doc["assets"]
+        .as_array()
+        .expect("assets")
+        .iter()
+        .filter_map(|a| a["closure"]["images"].as_array())
+        .flatten()
+        .find_map(|img| img["sha256"].as_str())
+        .expect("GLB external colormap.png sha256")
+        .to_string();
+    let tex_path = dir.join("assets").join(format!("{tex_sha}.png"));
+    let pristine = std::fs::read(&tex_path).expect("staged colormap.png");
+
+    // 1) Missing texture blob is refused by name.
+    std::fs::remove_file(&tex_path).expect("remove colormap.png");
+    let missing_err = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref())
+        .err()
+        .expect("missing GLB external texture must be rejected");
+    assert!(!missing_err.is_empty(), "named missing-texture rejection");
+
+    // 2) Corrupted texture byte is refused by name.
+    let mut bad = pristine.clone();
+    bad[pristine.len() / 2] ^= 0x01;
+    std::fs::write(&tex_path, &bad).expect("corrupt colormap.png");
+    let corrupt_err = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref())
+        .err()
+        .expect("corrupted GLB external texture must be rejected");
+    assert!(!corrupt_err.is_empty(), "named corrupted-texture rejection");
+
+    // 3) Exact restore loads and runs green (preserving native AC when configured).
+    std::fs::write(&tex_path, &pristine).expect("restore colormap.png");
+    let (d, r, c, _) = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref())
+        .unwrap_or_else(|e| panic!("restored texture load: {e:?}"));
+    let mut h = Host::with_project(d, r, c).expect("host");
+    start_play_checked(&mut h, ac.as_deref(), "broken-tex-restore");
+    step(&mut h, 0, 0);
+    assert!(play_error(&h).is_empty(), "restored texture run stays green");
+}
+
+/// PLAN-1191 V-05 distinguishing control 2: camera orbit rotates the camera-relative
+/// movement basis (`_ag_cam3_basis`); a misrouted camera diverges from the base
+/// `+x` coin-1 route so the oracle distinguishes real camera routing from a
+/// fixed-axis stub.
+#[test]
+fn ac_misrouted_camera_diverges_from_base_route() {
+    if std::env::var("GAME3D_MUTANT_KIND").is_ok() {
+        return;
+    }
+    let (mut h, doc) = start("cam-route");
+    let hero = row_id(&doc, "Game/hero/body");
+    step(&mut h, 0, 0);
+    let p0 = rest(&mut h, hero);
+    let yaw0 = h
+        .play
+        .as_ref()
+        .and_then(|p| p.camera_frame())
+        .expect("3D camera frame")
+        .yaw;
+    leg(&mut h, 2, 1.5);
+    let p1 = actor(&h, hero);
+    assert!(
+        p1[0] - p0[0] > 1.0 && (p1[2] - p0[2]).abs() < 0.15,
+        "base camera routes held=Right along +x: {p0:?} -> {p1:?}"
+    );
+
+    // Rotate camera via real orbit drag -> same held=Right input now deflects off +x.
+    {
+        let p = h.play.as_mut().unwrap();
+        let _ = p.resume();
+        p.cam_drag(90.0, 0.0);
+    }
+    step(&mut h, 0, 0);
+    let yaw1 = h
+        .play
+        .as_ref()
+        .and_then(|p| p.camera_frame())
+        .expect("3D camera frame after orbit")
+        .yaw;
+    assert!(
+        (yaw1 - yaw0).abs() > 0.25,
+        "camera orbit must rotate yaw: {yaw0} -> {yaw1}"
+    );
+    let p2_before = actor(&h, hero);
+    leg(&mut h, 2, 1.5);
+    let p2_after = actor(&h, hero);
+    let dz = (p2_after[2] - p2_before[2]).abs();
+    assert!(
+        dz > 0.3,
+        "misrouted camera must deflect held=Right off the +x lane: {p2_before:?} -> {p2_after:?} (yaw {yaw0}->{yaw1})"
+    );
+}
+

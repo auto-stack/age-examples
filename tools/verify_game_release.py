@@ -119,6 +119,11 @@ def validate_player_json(raw: dict, game: str, spec: dict) -> list[str]:
         errs.append(f"scene {scene!r}")
     if raw.get("profile") != spec["profile"]:
         errs.append(f"profile {raw.get('profile')!r}")
+    if "ac_modules" in raw:
+        ac = raw["ac_modules"]
+        if (not isinstance(ac, str) or not ac or os.path.isabs(ac) or ".." in ac
+                or ac.startswith(("/", "\\"))):
+            errs.append(f"ac_modules {ac!r}")
     d = raw.get("display", {})
     if not (1 <= len(d.get("title", "").encode()) <= 120):
         errs.append("title byte length")
@@ -171,6 +176,31 @@ def structural(zpath: Path) -> dict:
     assert not errs, f"player.json violations: {errs}"
     assert pj["scene"] in mf_files, "scene missing from package"
 
+    ac_info = None
+    if "ac_modules" in pj:
+        ac_rel = pj["ac_modules"].rstrip("/")
+        dll_rel = f"{ac_rel}/world.acmod.dll"
+        rec_rel = f"{ac_rel}/world.acmod.json"
+        assert dll_rel in mf_files, f"AC dll missing from package: {dll_rel}"
+        assert rec_rel in mf_files, f"AC receipt missing from package: {rec_rel}"
+        ac_rec = json.loads(zip_files[rec_rel].decode("utf-8"))
+        assert ac_rec.get("world_abi") == "ac.generated-world/1", (
+            f"AC receipt world_abi mismatch: {ac_rec.get('world_abi')!r}"
+        )
+        dll_sha = sha256_bytes(zip_files[dll_rel])
+        assert dll_sha == ac_rec["module"]["sha256"], "AC dll sha drift vs receipt"
+        assert manifest.get("execution_backend") == "ac", "manifest missing execution_backend=ac"
+        assert manifest["ac_runtime"]["module_sha256"] == dll_sha, "manifest ac_runtime sha drift"
+        assert manifest["ac_runtime"]["world_abi"] == "ac.generated-world/1"
+        dll_imports = pe_imports(zip_files[dll_rel])
+        assert dll_imports == manifest["ac_runtime"]["pe_imports"], "AC dll PE import drift"
+        ac_info = {
+            "world_abi": ac_rec["world_abi"],
+            "module_sha256": dll_sha,
+            "module_bytes": len(zip_files[dll_rel]),
+            "entry_count": len(ac_rec["entries"]),
+        }
+
     assets = {p.split("/")[-1].split(".")[0] for p in mf_files
               if p.startswith("data/assets/")}
     scene_doc = json.loads(blobs[f"{root}/{pj['scene']}"].decode("utf-8"))
@@ -222,6 +252,8 @@ def structural(zpath: Path) -> dict:
     return {"mode": "structural", "package": str(zpath), "game": game,
             "zip_sha256": sha256_file(zpath), "files": len(names),
             "build_id": manifest["build_id"],
+            "execution_backend": "ac" if ac_info is not None else "sdk",
+            **({"ac_runtime": ac_info} if ac_info is not None else {}),
             "exe_embedded_build_path_hits": exe_hits, "result": "PASS"}
 
 
@@ -655,7 +687,13 @@ def play_win_once(product: Path, work: Path, which: str, probe_schedule: Path,
         fresh.append(grab(f"fresh-{i}.png"))
     rec["exit_code"] = close_and_reap(desk, product, hproc)
     log = work / "ud-win" / "player-log.txt"
-    rec["no_fatal"] = "fatal" not in log.read_text(encoding="utf-8", errors="replace")
+    log_text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
+    rec["no_fatal"] = "fatal" not in log_text
+    pj_win = json.loads((product.parent / "player.json").read_text(encoding="utf-8"))
+    if pj_win.get("ac_modules"):
+        rec["backend_ac"] = ("backend=ac" in log_text and "world_abi=ac.generated-world/1" in log_text)
+    else:
+        rec["backend_ac"] = None
     rec.pop("hproc", None)
     rec.pop("t0", None)
     rec.pop("log_tail", None)
@@ -708,7 +746,8 @@ def play_win_once(product: Path, work: Path, which: str, probe_schedule: Path,
     rec["hud_won"] = hud_won
     rec["fresh_reset"] = rec["fresh_vs_probe_scene"] > 0.0
     rec["won_evidence"] = (frozen and hud_won
-                           and rec["exit_code"] == 0 and rec["no_fatal"])
+                           and rec["exit_code"] == 0 and rec["no_fatal"]
+                           and rec.get("backend_ac") is not False)
     return rec
 
 
@@ -722,15 +761,31 @@ def run_controls(zpath: Path, out: Path, receipts: dict):
     with zipfile.ZipFile(zpath) as z:
         z.extractall(extract)
     product = extract / root / f"{root}.exe"
+    pj_root = json.loads((extract / root / "player.json").read_text(encoding="utf-8"))
+    ac_rel = pj_root.get("ac_modules")
+
+    def assert_ac_log(rec, label):
+        if ac_rel:
+            log_path = Path(rec["ud"]) / "player-log.txt"
+            text = (
+                log_path.read_text(encoding="utf-8", errors="replace")
+                if log_path.exists()
+                else rec.get("log_tail", "")
+            )
+            assert "backend=ac" in text and "world_abi=ac.generated-world/1" in text, (
+                f"{label} did not execute on native AC: {text[-300:]!r}"
+            )
 
     pos = run_positive(product, work, "pos1", "ud-pos1")
     assert pos["started"] and pos["clean"], f"isolation launch failed: {pos}"
+    assert_ac_log(pos, "pos1")
     receipts["isolation_launch"] = {k: pos[k] for k in ("started", "clean", "start_seconds", "exit_code")}
 
     cpath = work / "中文 目录" / root
     shutil.copytree(extract / root, cpath)
     pos2 = run_positive(cpath / f"{root}.exe", work, "pos2", "ud-pos2")
     assert pos2["started"] and pos2["clean"], f"Chinese/space path failed: {pos2}"
+    assert_ac_log(pos2, "pos2")
     receipts["relocated_launch"] = {"path": str(cpath.parent),
                                     **{k: pos2[k] for k in ("started", "clean", "start_seconds")}}
 
@@ -744,6 +799,7 @@ def run_controls(zpath: Path, out: Path, receipts: dict):
         os.chmod(p, 0o666 if p.is_file() else 0o777)
     os.chmod(ro, 0o777)
     assert pos3["started"] and pos3["clean"], f"read-only root failed: {pos3}"
+    assert_ac_log(pos3, "pos3")
     receipts["readonly_launch"] = {k: pos3[k] for k in ("started", "clean")}
 
     manifest = json.loads((extract / root / "release-manifest.json").read_text(encoding="utf-8"))
@@ -804,6 +860,24 @@ def run_controls(zpath: Path, out: Path, receipts: dict):
     negative("profile-swap", mut_profile)
     negative("scene-escape", lambda c: mut_player(c, "scene", "../escape.agscene"))
     negative("size-range", lambda c: mut_player(c, "width", 100))
+    if ac_rel:
+        def mut_ac_dll(case):
+            f = case / ac_rel / "world.acmod.dll"
+            d = bytearray(f.read_bytes())
+            d[len(d) // 2] ^= 0x01
+            f.write_bytes(bytes(d))
+
+        def mut_ac_receipt(case):
+            f = case / ac_rel / "world.acmod.json"
+            txt = f.read_text(encoding="utf-8")
+            f.write_text(txt.replace("ac.generated-world/1", "ac.generated-world/999"), encoding="utf-8")
+
+        def mut_ac_missing(case):
+            shutil.rmtree(case / ac_rel)
+
+        negative("corrupt-ac-dll", mut_ac_dll)
+        negative("corrupt-ac-receipt", mut_ac_receipt)
+        negative("missing-ac-dir", mut_ac_missing)
     receipts["negatives"] = negatives
     (work.parent / "controls-partial.json").write_text(
         json.dumps(receipts, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -816,7 +890,16 @@ def run_controls(zpath: Path, out: Path, receipts: dict):
     f.write_bytes((extract / root / corrupt_target).read_bytes())
     rep = run_positive(case / f"{root}.exe", work, "repair", "ud-repair")
     assert rep["started"] and rep["clean"], f"repair relaunch failed: {rep}"
+    assert_ac_log(rep, "repair-asset")
     receipts["repair_relaunch"] = {k: rep[k] for k in ("started", "clean")}
+    if ac_rel:
+        case_ac = work / "neg-corrupt-ac-dll"
+        dll_dst = case_ac / ac_rel / "world.acmod.dll"
+        dll_dst.write_bytes((extract / root / ac_rel / "world.acmod.dll").read_bytes())
+        rep_ac = run_positive(case_ac / f"{root}.exe", work, "repairac", "ud-repair-ac")
+        assert rep_ac["started"] and rep_ac["clean"], f"AC DLL repair relaunch failed: {rep_ac}"
+        assert_ac_log(rep_ac, "repair-ac-dll")
+        receipts["repair_ac_dll_relaunch"] = {k: rep_ac[k] for k in ("started", "clean")}
 
 
 def run_qa_chain(zpath: Path, out: Path, receipts: dict):
@@ -844,6 +927,9 @@ def run_qa_chain(zpath: Path, out: Path, receipts: dict):
     if report.exists():
         rep = json.loads(report.read_text(encoding="utf-8"))
         qa["passed"] = rep.get("passed")
+        qa["behavior_backend"] = rep.get("behavior_backend")
+        qa["ac_world_abi"] = rep.get("ac_world_abi")
+        qa["ac_module_sha256"] = rep.get("ac_module_sha256")
         qa["cases"] = [r.get("case") for r in rep.get("records", [])]
         qa["error"] = rep.get("error")
         aud = [r for r in rep.get("records", []) if r.get("case") == "audio-final"]
@@ -851,6 +937,13 @@ def run_qa_chain(zpath: Path, out: Path, receipts: dict):
     receipts["qa_chain"] = qa
     assert code == 0 and qa.get("passed") is True, f"qa chain failed: {qa}"
     assert not qa.get("error"), f"qa chain error: {qa.get('error')}"
+    manifest_qa = json.loads((extract / root / "release-manifest.json").read_text(encoding="utf-8"))
+    if manifest_qa.get("execution_backend") == "ac":
+        assert qa.get("behavior_backend") == "ac", f"QA did not run on native AC: {qa}"
+        assert qa.get("ac_world_abi") == "ac.generated-world/1", f"QA AC ABI drift: {qa}"
+        assert qa.get("ac_module_sha256") == manifest_qa["ac_runtime"]["module_sha256"], (
+            f"QA AC module sha mismatch: {qa}"
+        )
 
 
 def main() -> int:
