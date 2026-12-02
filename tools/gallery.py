@@ -575,6 +575,10 @@ def load_examples(root: Path, catalog: dict) -> list[dict]:
         raise GalleryError("examples/ directory missing")
     found = {}
     for example_dir in sorted(examples_dir.iterdir()):
+        # PLAN-023: examples/m3/ is the separate AGE-M2 enhanced example namespace
+        # (historical path name) and must never enter or alter the M1 12/22 denominator.
+        if example_dir.is_dir() and example_dir.name == "m3":
+            continue
         meta_path = example_dir / "example.json"
         if not example_dir.is_dir():
             raise GalleryError(f"examples/: unexpected file {example_dir.name}")

@@ -1,0 +1,65 @@
+{
+  "schema": "ag-examples.m2-example/1",
+  "id": "m3/topdown-2d",
+  "plan_id": "PLAN-023",
+  "milestone": "AGE-M2",
+  "historical_path_note": "Directory examples/m3/topdown-2d/ is retained for path stability; milestone identity is AGE-M2 and does not expand the M1 Gallery 12/22 denominator.",
+  "entry_package": "topdown2d::main",
+  "modules": [
+    "src/resources.at",
+    "src/target.at",
+    "src/main.at"
+  ],
+  "assets": [
+    {
+      "path": "assets/atlas.png",
+      "manifest": "assets/atlas.frames.json",
+      "license": "MIT",
+      "license_file": "assets/LICENSE.txt",
+      "generator": "tools/make_atlas.py",
+      "sha256": "ee5ce431c8c0dd8e2c4eeeb6ab42b63701b95f37fce8771d3c0f6d1026771c50",
+      "byte_length": 731
+    }
+  ],
+  "envelope": {
+    "scene_rows": 6,
+    "scene_rows_limit": 128,
+    "model_fields": 7,
+    "model_fields_limit": 8,
+    "component_instances": 3,
+    "callback_credits": 32,
+    "callback_credits_limit": 32
+  },
+  "upstream_sources": {
+    "auto_ui_plan058_commit": "c50c5ff3",
+    "auto_ui_plan058_spec": "docs/specs/auto-graphics/node2d-topdown-composition.md",
+    "auto_ui_plan058_spec_sha256": "de0ef3c9eb8dff2709f8e0c86eeae4dcc81e377ebe223d5d2baf6b3d3f239320",
+    "auto_ui_verified_head": "525a7017b4ab05599630b5c4f24ac441ccb7df71",
+    "sdk_overlay_source": "auto-lang 72b8c0a8f0",
+    "sdk_overlay_json_sha256": "9c113c10f5b74aff78240aec483099967f7f73bfd727d03ec06f624b77505833",
+    "ag_examples_plan022_spec_sha256": "732df14def6c08e49dfc964721689009fafa8fc64cadabc0aa18073c6401fd66",
+    "ag_examples_plan026_signoff_commit": "ea0fc594b2c85620c75b570cda370c31e18b10f0"
+  },
+  "backends": {
+    "av": {
+      "status": "verified_phase",
+      "provider": "ace_av::age_gfx::AgeGfxSession + autographics_auto_driver::authoring::gfx_host_arms::NeutralGfxHost",
+      "profile": "autographics.topdown2d/1"
+    },
+    "ac": {
+      "status": "blocked_upstream",
+      "blocker": "auto-ui/PLAN-103 (drafting 0/8) + ace-native acmod_host.rs missing image2d.png + IF-TOPDOWN-TOUCH-ROUTE",
+      "fallback_policy": "fail_closed_no_av_fallback"
+    },
+    "a2r": {
+      "status": "blocked_upstream",
+      "blocker": "auto-ui/PLAN-103 (drafting 0/8) + ace-a2x-rust lower.rs:1458-1469 rejects VT::Str on AGE host ops",
+      "fallback_policy": "fail_closed_no_av_or_vm_fallback"
+    }
+  },
+  "entrypoints": {
+    "run": "tools/run.py",
+    "verify": "tools/verify.py",
+    "package": "tools/package.py"
+  }
+}
