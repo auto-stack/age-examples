@@ -766,9 +766,14 @@ def run_controls(zpath: Path, out: Path, receipts: dict):
 
     def assert_ac_log(rec, label):
         if ac_rel:
-            tail = rec.get("log_tail", "")
-            assert "backend=ac" in tail and "world_abi=ac.generated-world/1" in tail, (
-                f"{label} did not execute on native AC: {tail!r}"
+            log_path = Path(rec["ud"]) / "player-log.txt"
+            text = (
+                log_path.read_text(encoding="utf-8", errors="replace")
+                if log_path.exists()
+                else rec.get("log_tail", "")
+            )
+            assert "backend=ac" in text and "world_abi=ac.generated-world/1" in text, (
+                f"{label} did not execute on native AC: {text[-300:]!r}"
             )
 
     pos = run_positive(product, work, "pos1", "ud-pos1")
