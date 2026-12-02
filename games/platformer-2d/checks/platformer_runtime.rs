@@ -45,6 +45,55 @@ fn products() -> PathBuf {
     }
 }
 
+fn ac_modules_dir() -> Option<PathBuf> {
+    std::env::var("GAME2D_AC_MODULES")
+        .ok()
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from)
+}
+
+fn ac_modules_for(prod_dir: &Path) -> Option<PathBuf> {
+    let base_prod = root().join("generated/platformer");
+    if prod_dir == base_prod {
+        if let Ok(base_ac) = std::env::var("GAME2D_BASE_AC_MODULES") {
+            if !base_ac.is_empty() {
+                return Some(PathBuf::from(base_ac));
+            }
+        }
+    }
+    ac_modules_dir()
+}
+
+fn load_scene_auto(
+    entry: &Path,
+    ac: Option<&Path>,
+) -> Result<autographics_auto_driver::authoring::storage::LoadedProject, String> {
+    if ac.is_some() {
+        Storage::load_project_for_ac(entry, &assets::Registry::new())
+    } else {
+        Storage::load_project(entry, &assets::Registry::new())
+    }
+}
+
+fn start_host_checked(h: &mut Host, ac: Option<&Path>, tag: &str) {
+    #[cfg(windows)]
+    if let Some(dir) = ac {
+        h.select_ac_play_modules(dir.to_path_buf())
+            .unwrap_or_else(|e| panic!("{tag} select AC modules {}: {e}", dir.display()));
+    }
+    h.start_selected_play()
+        .unwrap_or_else(|e| panic!("{tag} start run: {e:?}"));
+    if ac.is_some() {
+        assert_eq!(
+            h.play.as_ref().map(|p| p.backend_name()),
+            Some("ac"),
+            "{tag}: expected native AC backend without AutoVM fallback"
+        );
+    }
+    h.pause_play("");
+    settle_host(h);
+}
+
 fn read(p: &Path) -> String {
     std::fs::read_to_string(p).unwrap_or_else(|e| panic!("read {}: {e}", p.display()))
 }
@@ -105,6 +154,24 @@ fn stage_game(tag: &str, prod: &Path) -> PathBuf {
     dir
 }
 
+fn load_project_from(
+    prod: &Path,
+    tag: &str,
+) -> (
+    PathBuf,
+    autographics_auto_driver::authoring::document::Document,
+    assets::Registry,
+    std::sync::Arc<autographics_auto_driver::authoring::behavior_project::CodePayload>,
+    Option<PathBuf>,
+) {
+    let dir = stage_game(tag, prod);
+    let ac = ac_modules_for(prod);
+    let (d, r, code, _) = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref())
+        .unwrap_or_else(|e| panic!("load staged platformer project: {e:?}"));
+    let code = code.expect("platformer world bound as behavior code");
+    (dir, d, r, code, ac)
+}
+
 fn load_project(
     tag: &str,
 ) -> (
@@ -114,10 +181,7 @@ fn load_project(
     std::sync::Arc<autographics_auto_driver::authoring::behavior_project::CodePayload>,
 ) {
     let prod = products();
-    let dir = stage_game(tag, &prod);
-    let (d, r, code, _) = Storage::load_project(&dir.join("scene.agscene"), &assets::Registry::new())
-        .unwrap_or_else(|e| panic!("load staged platformer project: {e:?}"));
-    let code = code.expect("platformer world bound as behavior code");
+    let (dir, d, r, code, _) = load_project_from(&prod, tag);
     (dir, d, r, code)
 }
 
@@ -1066,12 +1130,10 @@ fn host_pcm_route_bit_exact() {
 
 #[test]
 fn host_frames_hud_foe_camera_pixels_and_fresh_run() {
+    let ac = ac_modules_for(&products());
     let (_dir, doc, registry, code) = load_project("gpu");
     let mut h = Host::with_project(doc, registry, Some(code)).expect("host");
-    h.start_selected_play()
-        .unwrap_or_else(|e| panic!("start run: {e:?}"));
-    h.pause_play("");
-    settle_host(&mut h);
+    start_host_checked(&mut h, ac.as_deref(), "g2-gpu");
     assert!(h
         .play
         .as_ref()
@@ -1187,10 +1249,7 @@ fn host_frames_hud_foe_camera_pixels_and_fresh_run() {
     // full win route on the real Host, HUD glyphs at win, fresh Run on Enter
     let (_dir, doc, registry, code) = load_project("win");
     let mut h = Host::with_project(doc, registry, Some(code)).expect("host");
-    h.start_selected_play()
-        .unwrap_or_else(|e| panic!("start run: {e:?}"));
-    h.pause_play("");
-    settle_host(&mut h);
+    start_host_checked(&mut h, ac.as_deref(), "g2-win");
     for _ in 0..45 {
         let _ = step_play(&mut h, 0, 0);
     }
@@ -1342,6 +1401,13 @@ fn host_frames_hud_foe_camera_pixels_and_fresh_run() {
         let _ = step_play(&mut h, 0, 0);
     }
     assert!(swapped, "fresh run after Enter: run {old_run}");
+    if ac.is_some() {
+        assert_eq!(
+            h.play.as_ref().map(|p| p.backend_name()),
+            Some("ac"),
+            "fresh Enter restart must preserve native AC backend"
+        );
+    }
     assert_eq!(slot_text(&h, 0), "0", "fresh run count restored");
     assert_eq!(slot_text(&h, 1), "Playing", "fresh run state restored");
     let a1 = actor(&h, 1);
@@ -1360,6 +1426,7 @@ fn host_frames_hud_foe_camera_pixels_and_fresh_run() {
 fn host_damaged_consumption_recovery() {
     let prod = products();
     let dir = stage_game("damage", &prod);
+    let ac = ac_modules_for(&prod);
     let world_bytes = std::fs::read(prod.join("world.at")).expect("world");
     let sha = sha256_hex(&world_bytes);
     let script = dir.join("scripts").join(format!("{sha}.at"));
@@ -1369,20 +1436,16 @@ fn host_damaged_consumption_recovery() {
     let at = pristine.len() / 2;
     damaged[at] ^= 0x01;
     std::fs::write(&script, &damaged).expect("corrupt");
-    let err = Storage::load_project(&dir.join("scene.agscene"), &assets::Registry::new());
+    let err = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref());
     assert!(err.is_err(), "corrupted world must be rejected");
     std::fs::write(&script, &pristine).expect("restore");
     let (_d, doc, registry, code) = {
-        let (d, r, c, _) =
-            Storage::load_project(&dir.join("scene.agscene"), &assets::Registry::new())
-                .unwrap_or_else(|e| panic!("restored load: {e:?}"));
+        let (d, r, c, _) = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref())
+            .unwrap_or_else(|e| panic!("restored load: {e:?}"));
         (dir.clone(), d, r, c.expect("code"))
     };
     let mut h = Host::with_project(doc, registry, Some(code)).expect("host");
-    h.start_selected_play()
-        .unwrap_or_else(|e| panic!("start run: {e:?}"));
-    h.pause_play("");
-    settle_host(&mut h);
+    start_host_checked(&mut h, ac.as_deref(), "damage-restore");
     assert!(h
         .play
         .as_ref()
@@ -1543,12 +1606,10 @@ fn mutation_probe() {
         }
         // wrong frame mapping: the run pose renders the rise rect on the Host
         "wrongframe" => {
+            let ac = ac_modules_for(&products());
             let (_dir, doc, registry, code) = load_project("probe-wrongframe");
             let mut h = Host::with_project(doc, registry, Some(code)).expect("host");
-            h.start_selected_play()
-                .unwrap_or_else(|e| panic!("start run: {e:?}"));
-            h.pause_play("");
-            settle_host(&mut h);
+            start_host_checked(&mut h, ac.as_deref(), "probe-wrongframe");
             for _ in 0..45 {
                 let _ = step_play(&mut h, 0, 0);
             }
@@ -1612,3 +1673,536 @@ fn write_receipt() {
     });
     std::fs::write(&path, serde_json::to_vec_pretty(&receipt).unwrap()).expect("receipt");
 }
+
+// =========================================================================
+// PLAN-1191 V-02: Complete G2-01..09 native AC Host acceptance oracle
+// (win route + sound ledger + bit-exact PCM + fail routes + won-freeze +
+// Enter restart + owner release + 32-credit budget pins + all 6 mutants —
+// 100% through native x64 world.acmod.dll with zero AutoVM fallback).
+// =========================================================================
+
+fn ac_step_collect(
+    h: &mut Host,
+    caps: &mut Vec<(i32, Vec<(i32, i32, f32)>)>,
+    tick_seq: &mut i32,
+    held: u32,
+    pressed: u32,
+) {
+    *tick_seq += 1;
+    let (rows, _disp) = step_play(h, held, pressed);
+    if !rows.is_empty() {
+        let converted = rows
+            .into_iter()
+            .map(|(ord, cue, gain)| (ord, cue as i32, gain))
+            .collect();
+        caps.push((*tick_seq, converted));
+    }
+}
+
+/// V-02 (G2-01..09): full win route on native AC Host (`backend == "ac"`),
+/// once-only shard despawn, exact 7-event G2-09 sound ledger, bit-exact PCM16
+/// against the original WAV bank, won-state freeze, Enter fresh round
+/// preserving native AC, and owner release on stop.
+#[test]
+fn ac_g2_win_route_pcm_ledger_and_owner_release() {
+    let Some(ac_dir) = ac_modules_for(&products()) else {
+        return;
+    };
+    if std::env::var("GAME2D_MUTANT_KIND").is_ok() {
+        return;
+    }
+    let (_dir, doc, registry, code, _) = load_project_from(&products(), "ac-g2-win");
+    let (raw_pcm, wav_frames) = bank_oracle(&registry);
+    let cues = public_audio::resolve_cues(&doc, &registry).expect("cues");
+    assert_eq!(cues.len(), 4, "four declared cues");
+
+    let mut h = Host::with_project(doc, registry, Some(code)).expect("host");
+    start_host_checked(&mut h, Some(&ac_dir), "ac-g2-win");
+    let owner_alive = h.play.as_ref().unwrap().owner_probe().expect("owner probe");
+    assert!(owner_alive(), "AC world owner live during play");
+
+    let mut caps: Vec<(i32, Vec<(i32, i32, f32)>)> = Vec::new();
+    let mut seq = 0i32;
+    for _ in 0..45 {
+        ac_step_collect(&mut h, &mut caps, &mut seq, 0, 0);
+    }
+    assert!(is_grounded_host(&h), "settled at spawn");
+    assert_eq!(slot_text(&h, 0), "0");
+    assert_eq!(slot_text(&h, 1), "Playing");
+
+    let walk = |h: &mut Host, caps: &mut Vec<_>, seq: &mut i32, target: f32, max_steps: usize| {
+        let mut g = 0;
+        while actor(h, 1)[0] < target {
+            ac_step_collect(h, caps, seq, 1 << 1, 0);
+            g += 1;
+            assert!(g < max_steps, "walk to {target} bound");
+        }
+    };
+    let idle = |h: &mut Host, caps: &mut Vec<_>, seq: &mut i32, n: usize| {
+        for _ in 0..n {
+            ac_step_collect(h, caps, seq, 0, 0);
+        }
+    };
+
+    // Shard 1 + release stops drift (G2-01/04)
+    walk(&mut h, &mut caps, &mut seq, 3.2, 200);
+    idle(&mut h, &mut caps, &mut seq, 4);
+    assert_eq!(slot_text(&h, 0), "1", "shard 1 collected on AC");
+    let xa = actor(&h, 1)[0];
+    idle(&mut h, &mut caps, &mut seq, 12);
+    assert!((actor(&h, 1)[0] - xa).abs() < 1e-3, "release stops drift");
+
+    // Jump pit 1 (G2-02)
+    walk(&mut h, &mut caps, &mut seq, 7.3, 200);
+    ac_step_collect(&mut h, &mut caps, &mut seq, 1 << 1, 1 << 2);
+    for _ in 0..20 {
+        ac_step_collect(&mut h, &mut caps, &mut seq, 1 << 1, 0);
+    }
+    let mut g = 0;
+    while !is_grounded_host(&h) {
+        ac_step_collect(&mut h, &mut caps, &mut seq, 1 << 1, 0);
+        g += 1;
+        assert!(g < 120, "pit 1 landing");
+    }
+    // Back off, time foe patrol, mount ledge for shard 2 (G2-03/04)
+    g = 0;
+    while actor(&h, 1)[0] > 10.1 {
+        ac_step_collect(&mut h, &mut caps, &mut seq, 1 << 0, 0);
+        g += 1;
+        assert!(g < 200, "back off");
+    }
+    g = 0;
+    while instance_xy(&h, 3)[0] < 14.0 {
+        ac_step_collect(&mut h, &mut caps, &mut seq, 0, 0);
+        g += 1;
+        assert!(g < 1500, "foe phase wait");
+    }
+    walk(&mut h, &mut caps, &mut seq, 11.35, 200);
+    ac_step_collect(&mut h, &mut caps, &mut seq, 1 << 1, 1 << 2);
+    g = 0;
+    while actor(&h, 1)[1] < 1.74 {
+        ac_step_collect(&mut h, &mut caps, &mut seq, 1 << 1, 0);
+        g += 1;
+        assert!(g < 60, "ledge rise");
+    }
+    g = 0;
+    while !is_grounded_host(&h) {
+        ac_step_collect(&mut h, &mut caps, &mut seq, 1 << 1, 0);
+        g += 1;
+        assert!(g < 120, "ledge land");
+    }
+    walk(&mut h, &mut caps, &mut seq, 12.7, 200);
+    idle(&mut h, &mut caps, &mut seq, 4);
+    assert_eq!(slot_text(&h, 0), "2", "shard 2 collected on AC");
+
+    // Drop past foe, jump pit 2, collect shard 3, reach gate (G2-05/06)
+    g = 0;
+    while instance_xy(&h, 3)[0] > 12.0 {
+        ac_step_collect(&mut h, &mut caps, &mut seq, 0, 0);
+        g += 1;
+        assert!(g < 2400, "ledge foe pass");
+    }
+    g = 0;
+    while is_grounded_host(&h) && actor(&h, 1)[1] > 0.6 {
+        ac_step_collect(&mut h, &mut caps, &mut seq, 1 << 1, 0);
+        g += 1;
+        assert!(g < 120, "drop walk");
+    }
+    g = 0;
+    while !is_grounded_host(&h) {
+        ac_step_collect(&mut h, &mut caps, &mut seq, 1 << 1, 0);
+        g += 1;
+        assert!(g < 120, "drop land");
+    }
+    walk(&mut h, &mut caps, &mut seq, 17.3, 200);
+    ac_step_collect(&mut h, &mut caps, &mut seq, 1 << 1, 1 << 2);
+    for _ in 0..20 {
+        ac_step_collect(&mut h, &mut caps, &mut seq, 1 << 1, 0);
+    }
+    g = 0;
+    while !is_grounded_host(&h) {
+        ac_step_collect(&mut h, &mut caps, &mut seq, 1 << 1, 0);
+        g += 1;
+        assert!(g < 120, "pit 2 landing");
+    }
+    walk(&mut h, &mut caps, &mut seq, 23.1, 200);
+    idle(&mut h, &mut caps, &mut seq, 4);
+    assert_eq!(slot_text(&h, 0), "3", "shard 3 collected on AC");
+    walk(&mut h, &mut caps, &mut seq, 27.2, 200);
+    idle(&mut h, &mut caps, &mut seq, 4);
+    assert_eq!(slot_text(&h, 1), "Won", "won on native AC");
+
+    // G2-09 exact sound ledger + bit-exact PCM16 against WAV bank.
+    assert_sound_ledger(&caps);
+    for (t, rows) in &caps {
+        assert!(rows.len() <= 4, "tick {t} audio cap <= 4");
+        for (_ord, cue, gain) in rows {
+            let c = &cues[*cue as usize];
+            let expected: Vec<[f32; 2]> = wav_frames[c.start..c.end]
+                .iter()
+                .map(|f| [f[0] * gain, f[1] * gain])
+                .collect();
+            let rendered = render_one(&cues, *cue as usize, *gain);
+            let delta = max_abs_delta(&rendered, &expected);
+            let lsb = max_abs_delta_i16(&rendered, &raw_pcm, c.start, *gain);
+            assert!(delta <= 2.0e-5, "AC tick {t} cue {cue} delta {delta}");
+            assert_eq!(lsb, 0, "AC tick {t} cue {cue} PCM16 bit-exact");
+        }
+    }
+
+    // End-state Won lock: foe patrol stops and Won/3 state never reverts under further input.
+    let foe_at_win = instance_xy(&h, 3);
+    for _ in 0..20 {
+        let _ = step_play(&mut h, 1 << 1, 0);
+    }
+    assert_eq!(instance_xy(&h, 3), foe_at_win, "foe patrol freezes in Won state");
+    assert_eq!(slot_text(&h, 0), "3", "coin count stays 3 in Won state");
+    assert_eq!(slot_text(&h, 1), "Won", "Won stays Won");
+
+    // Stop releases native AC world owner + audio voices cleanly.
+    h.stop_play();
+    settle_host(&mut h);
+    assert!(!owner_alive(), "AC world owner released on stop");
+    let aud = h.audio_snapshot();
+    assert_eq!(aud["run"], 0, "audio run zeroed on stop");
+    assert_eq!(aud["voices"], 0, "audio voices released on stop");
+}
+
+/// V-02 (G2-05a): pit plummet into brink transitions to `"Failed"`, fires the
+/// defeat cue, and freezes foe patrol on native AC Host.
+#[test]
+fn ac_g2_fail_route_brink() {
+    let Some(ac_dir) = ac_modules_for(&products()) else {
+        return;
+    };
+    if std::env::var("GAME2D_MUTANT_KIND").is_ok() {
+        return;
+    }
+    let cue_order: Vec<String> = scene()["cues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["name"].as_str().unwrap().to_string())
+        .collect();
+    let defeat_idx = cue_order.iter().position(|x| x == "defeat").unwrap();
+
+    let (_dir, doc, registry, code, _) = load_project_from(&products(), "ac-g2-brink");
+    let mut h = Host::with_project(doc, registry, Some(code)).expect("host");
+    start_host_checked(&mut h, Some(&ac_dir), "ac-g2-brink");
+    for _ in 0..45 {
+        let _ = step_play(&mut h, 0, 0);
+    }
+    let mut saw_defeat_cue = false;
+    let mut failed = false;
+    for _ in 0..320 {
+        let (rows, _) = step_play(&mut h, 1 << 1, 0);
+        if rows.iter().any(|(_, c, _)| *c == defeat_idx) {
+            saw_defeat_cue = true;
+        }
+        if slot_text(&h, 1) == "Failed" {
+            failed = true;
+            break;
+        }
+    }
+    assert!(failed, "brink plummet must reach Failed on AC");
+    assert!(saw_defeat_cue, "brink fail must emit defeat cue on AC");
+    let foe_frozen = instance_xy(&h, 3);
+    for _ in 0..12 {
+        let _ = step_play(&mut h, 1 << 1, 1 << 2);
+    }
+    assert_eq!(slot_text(&h, 1), "Failed", "Failed stays Failed after brink fail");
+    assert_eq!(instance_xy(&h, 3), foe_frozen, "foe patrol freezes after brink fail");
+}
+
+/// V-02 (G2-05b): foe contact on deck 2 transitions to `"Failed"`, fires the
+/// defeat cue, and freezes foe patrol on native AC Host.
+#[test]
+fn ac_g2_fail_route_foe() {
+    let Some(ac_dir) = ac_modules_for(&products()) else {
+        return;
+    };
+    if std::env::var("GAME2D_MUTANT_KIND").is_ok() {
+        return;
+    }
+    let cue_order: Vec<String> = scene()["cues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["name"].as_str().unwrap().to_string())
+        .collect();
+    let defeat_idx = cue_order.iter().position(|x| x == "defeat").unwrap();
+
+    let (_dir, doc, registry, code, _) = load_project_from(&products(), "ac-g2-foe");
+    let mut h = Host::with_project(doc, registry, Some(code)).expect("host");
+    start_host_checked(&mut h, Some(&ac_dir), "ac-g2-foe");
+    for _ in 0..45 {
+        let _ = step_play(&mut h, 0, 0);
+    }
+    let mut g = 0;
+    while actor(&h, 1)[0] < 7.3 {
+        let _ = step_play(&mut h, 1 << 1, 0);
+        g += 1;
+        assert!(g < 200);
+    }
+    let _ = step_play(&mut h, 1 << 1, 1 << 2);
+    for _ in 0..20 {
+        let _ = step_play(&mut h, 1 << 1, 0);
+    }
+    g = 0;
+    while !is_grounded_host(&h) {
+        let _ = step_play(&mut h, 1 << 1, 0);
+        g += 1;
+        assert!(g < 120);
+    }
+    // Walk into the [11, 17] patrol band (matching vm_fail_routes_and_won_freeze)
+    // and hold position until the patrolling foe collides with the hero.
+    let mut saw_defeat_cue = false;
+    let mut failed = false;
+    for _ in 0..35 {
+        let (rows, _) = step_play(&mut h, 1 << 1, 0);
+        if rows.iter().any(|(_, c, _)| *c == defeat_idx) {
+            saw_defeat_cue = true;
+        }
+        if slot_text(&h, 1) == "Failed" {
+            failed = true;
+            break;
+        }
+    }
+    if !failed {
+        for _ in 0..1200 {
+            let (rows, _) = step_play(&mut h, 0, 0);
+            if rows.iter().any(|(_, c, _)| *c == defeat_idx) {
+                saw_defeat_cue = true;
+            }
+            if slot_text(&h, 1) == "Failed" {
+                failed = true;
+                break;
+            }
+        }
+    }
+    assert!(
+        failed,
+        "foe contact must reach Failed on AC (hero={:?}, foe={:?})",
+        actor(&h, 1),
+        instance_xy(&h, 3)
+    );
+    assert!(saw_defeat_cue, "foe fail must emit defeat cue on AC");
+    let foe_frozen = instance_xy(&h, 3);
+    for _ in 0..12 {
+        let _ = step_play(&mut h, 1 << 1, 1 << 2);
+    }
+    assert_eq!(slot_text(&h, 1), "Failed", "Failed stays Failed after foe contact");
+    assert_eq!(instance_xy(&h, 3), foe_frozen, "foe patrol freezes after foe contact");
+}
+
+/// V-02 (G2 budget pins on native AC): prebuilt walk+1 (32 credits, OK),
+/// walk+2 (33 credits, named credit fault), and collect+1 (faults at the exact
+/// first shard collection tick) verified on native AC Host.
+#[test]
+fn ac_g2_budget_pins() {
+    let Ok(budget_root) = std::env::var("GAME2D_BUDGET_AC_DIR") else {
+        return;
+    };
+    if budget_root.is_empty() || std::env::var("GAME2D_MUTANT_KIND").is_ok() {
+        return;
+    }
+    let budget_root = PathBuf::from(budget_root);
+    let load_budget = |sub: &str| -> Host {
+        let prod = budget_root.join(sub).join("prod");
+        let ac = budget_root.join(sub).join("ac");
+        let dir = stage_game(&format!("ac-budget-{sub}"), &prod);
+        let (d, r, c, _) = load_scene_auto(&dir.join("scene.agscene"), Some(&ac))
+            .unwrap_or_else(|e| panic!("budget {sub} load: {e:?}"));
+        let mut h = Host::with_project(d, r, c).expect("host");
+        start_host_checked(&mut h, Some(&ac), &format!("ac-budget-{sub}"));
+        h
+    };
+
+    // 1) walk+1 = 32 credits (exact pool ceiling) runs clean on AC.
+    let mut h1 = load_budget("walk1");
+    let _ = step_play(&mut h1, 1 << 1, 0);
+    assert!(
+        h1.play.as_ref().unwrap().error.is_none(),
+        "walk+1 (32 credits) must not fault on AC: {:?}",
+        h1.play.as_ref().unwrap().error
+    );
+
+    // 2) walk+2 = 33 credits faults named credit fault on tick 1 on AC.
+    let mut h2 = load_budget("walk2");
+    let _ = step_play(&mut h2, 1 << 1, 0);
+    let err2 = h2.play.as_ref().unwrap().error.clone().unwrap_or_default();
+    assert!(
+        !err2.is_empty(),
+        "walk+2 (33 credits) must fault the 32-credit pool on AC"
+    );
+
+    // 3) collect+1 faults at the exact first shard collection tick on AC.
+    let base_ac = ac_modules_for(&root().join("generated/platformer")).expect("base AC");
+    let base_t = {
+        let (_dir, doc, registry, code, _) =
+            load_project_from(&root().join("generated/platformer"), "ac-budget-base");
+        let mut hb = Host::with_project(doc, registry, Some(code)).expect("host");
+        start_host_checked(&mut hb, Some(&base_ac), "ac-budget-base");
+        for _ in 0..45 {
+            let _ = step_play(&mut hb, 0, 0);
+        }
+        let mut t = 0usize;
+        loop {
+            t += 1;
+            let _ = step_play(&mut hb, 1 << 1, 0);
+            if slot_text(&hb, 0) == "1" {
+                break t;
+            }
+            assert!(t < 300, "base AC collect1 bound");
+        }
+    };
+    let mut hc = load_budget("collect1");
+    for _ in 0..45 {
+        let _ = step_play(&mut hc, 0, 0);
+    }
+    let mut fault_at = 0usize;
+    for t in 1..=300 {
+        let _ = step_play(&mut hc, 1 << 1, 0);
+        if hc.play.as_ref().unwrap().error.is_some() {
+            fault_at = t;
+            break;
+        }
+    }
+    assert_eq!(
+        fault_at, base_t,
+        "collect+1 must fault at the exact first collection tick on AC (base {base_t}, fault {fault_at})"
+    );
+}
+
+/// V-02 (all 6 G2 mutants on native AC Host): gravity30, speed6, winatfirst,
+/// misscoin, wrongframe, and resound run directly through native AC
+/// `world.acmod.dll` with zero AutoVM fallback and each diverges as expected.
+#[test]
+fn ac_g2_mutation_probe() {
+    let kind = std::env::var("GAME2D_MUTANT_KIND").unwrap_or_default();
+    let Some(mut_ac) = ac_modules_dir() else {
+        return;
+    };
+    if kind.is_empty() {
+        return;
+    }
+    let base_prod = root().join("generated/platformer");
+    let base_ac = ac_modules_for(&base_prod).expect("GAME2D_BASE_AC_MODULES");
+    let start_pair = |prod: &Path, ac: &Path, tag: &str| -> Host {
+        let dir = stage_game(tag, prod);
+        let (d, r, c, _) = load_scene_auto(&dir.join("scene.agscene"), Some(ac))
+            .unwrap_or_else(|e| panic!("{tag} load: {e:?}"));
+        let mut h = Host::with_project(d, r, c).expect("host");
+        start_host_checked(&mut h, Some(ac), tag);
+        h
+    };
+    let first_collect_host = |h: &mut Host| -> usize {
+        for _ in 0..45 {
+            let _ = step_play(h, 0, 0);
+        }
+        for t in 1..=300 {
+            let _ = step_play(h, 1 << 1, 0);
+            if slot_text(h, 0) == "1" {
+                return t;
+            }
+        }
+        panic!("first collect did not occur within 300 ticks");
+    };
+
+    match kind.as_str() {
+        "gravity30" => {
+            let mut hm = start_pair(&products(), &mut_ac, "ac-m-grav30");
+            for _ in 0..45 {
+                let _ = step_play(&mut hm, 0, 0);
+            }
+            let mut g = 0;
+            while actor(&hm, 1)[0] < 7.3 {
+                let _ = step_play(&mut hm, 1 << 1, 0);
+                g += 1;
+                assert!(g < 200);
+            }
+            let _ = step_play(&mut hm, 1 << 1, 1 << 2);
+            let mut failed = false;
+            for _ in 0..240 {
+                let _ = step_play(&mut hm, 1 << 1, 0);
+                if slot_text(&hm, 1) == "Failed" {
+                    failed = true;
+                    break;
+                }
+            }
+            assert!(failed, "gravity30 AC mutant must fall into pit 1");
+        }
+        "speed6" => {
+            let mut hm = start_pair(&products(), &mut_ac, "ac-m-speed6");
+            let mut hb = start_pair(&base_prod, &base_ac, "ac-m-speed6-base");
+            let tm = first_collect_host(&mut hm);
+            let tb = first_collect_host(&mut hb);
+            assert_ne!(tm, tb, "speed6 AC mutant must shift first collect tick ({tm} vs {tb})");
+        }
+        "winatfirst" => {
+            let mut hm = start_pair(&products(), &mut_ac, "ac-m-win1");
+            first_collect_host(&mut hm);
+            assert_eq!(slot_text(&hm, 1), "Won", "winatfirst AC mutant wins at first shard");
+            let mut hb = start_pair(&base_prod, &base_ac, "ac-m-win1-base");
+            first_collect_host(&mut hb);
+            assert_eq!(slot_text(&hb, 1), "Playing", "base AC keeps Playing after one shard");
+        }
+        "misscoin" => {
+            let mut hb = start_pair(&base_prod, &base_ac, "ac-m-miss-base");
+            let tb = first_collect_host(&mut hb);
+            let mut hm = start_pair(&products(), &mut_ac, "ac-m-miss");
+            for _ in 0..45 {
+                let _ = step_play(&mut hm, 0, 0);
+            }
+            for _ in 0..(tb + 10) {
+                let _ = step_play(&mut hm, 1 << 1, 0);
+            }
+            assert_eq!(slot_text(&hm, 0), "0", "misscoin AC mutant never increments HUD");
+            let live = hm
+                .play
+                .as_ref()
+                .unwrap()
+                .last
+                .as_ref()
+                .unwrap()
+                .instances
+                .as_ref()
+                .unwrap()
+                .slots
+                .iter()
+                .filter(|s| s.live())
+                .count();
+            assert_eq!(live, 5, "shard 1 still despawned on contact (6 -> 5 live)");
+        }
+        "wrongframe" => {
+            let mut hm = start_pair(&products(), &mut_ac, "ac-m-wframe");
+            for _ in 0..45 {
+                let _ = step_play(&mut hm, 0, 0);
+            }
+            for _ in 0..6 {
+                let _ = step_play(&mut hm, 1 << 1, 0);
+            }
+            let (f1, _) = sprite_visual(&hm, 1);
+            let cfg = scene_cfg();
+            assert_eq!(f1, to_u32(cfg.frame_rise), "wrongframe AC maps run to rise rect");
+            assert_ne!(f1, to_u32(cfg.frame_run), "base run rect is gone");
+        }
+        "resound" => {
+            let mut hm = start_pair(&products(), &mut_ac, "ac-m-resound");
+            for _ in 0..45 {
+                let _ = step_play(&mut hm, 0, 0);
+            }
+            let mut pickup_rows = 0usize;
+            for _ in 0..300 {
+                let (rows, _) = step_play(&mut hm, 1 << 1, 0);
+                if slot_text(&hm, 0) == "1" {
+                    pickup_rows = rows.len();
+                    break;
+                }
+            }
+            assert_eq!(pickup_rows, 2, "resound AC mutant doubles pickup cue request");
+        }
+        other => panic!("unknown GAME2D_MUTANT_KIND: {other}"),
+    }
+}
+

@@ -146,7 +146,13 @@ def write_text(p: Path, text: str) -> None:
     p.write_bytes(text.encode("utf-8"))
 
 
-def build_readme(game: str, spec: dict, tested_platform: str) -> str:
+def build_readme(game: str, spec: dict, tested_platform: str, ac_mode: bool = False) -> str:
+    runtime_note = (
+        "- 本包使用原生 x64 AC 机器码模块（data/ac/world.acmod.dll）直接运行玩法，"
+        "无 AutoVM / 解释器回退。"
+        if ac_mode
+        else "- 本包以独立玩家运行时（age-game-player）直接运行内容寻址玩法。"
+    )
     lines = [
         f"{spec['title']} — Windows x64 便携版",
         "=" * 46,
@@ -155,6 +161,7 @@ def build_readme(game: str, spec: dict, tested_platform: str) -> str:
         "- 解压本 ZIP 到任意文件夹（路径可含中文或空格）。",
         f"- 双击 {spec['product']}.exe 即开始游戏：无需安装、无需联网，",
         "  也无需 Rust / Python 或任何开发工具。",
+        runtime_note,
         "",
         f"玩法目标：{spec['objective']}",
         "",
@@ -182,7 +189,7 @@ def build_readme(game: str, spec: dict, tested_platform: str) -> str:
     return "\n".join(lines)
 
 
-def build_notices(game: str, assets_manifest: dict, bundled: list[dict]) -> str:
+def build_notices(game: str, assets_manifest: dict, bundled: list[dict], ac_mode: bool = False) -> str:
     lines = [
         "THIRD-PARTY NOTICES / 第三方组件与资源说明",
         "=" * 60,
@@ -216,8 +223,9 @@ def build_notices(game: str, assets_manifest: dict, bundled: list[dict]) -> str:
         "",
         "- 本包可执行文件为 AGE standalone player（age-game-player），由",
         "  auto-ui experimental/autographics-auto-driver 按其交付构建合同编译；",
-        "  随 ag-examples 仓库条款分发。游戏玩法为原 Auto 源（内容寻址脚本），",
-        "  无 Rust 玩法复写。",
+        "  随 ag-examples 仓库条款分发。游戏玩法为原 Auto 源"
+        + ("编译的原生 x64 AC 模块（ac.generated-world/1），无 AutoVM 回退，无 Rust 玩法复写。"
+           if ac_mode else "（内容寻址脚本），无 Rust 玩法复写。"),
         "",
         "## 完整性",
         "",
@@ -236,6 +244,12 @@ def main() -> int:
     ap.add_argument("--vcruntime-dir", type=Path, default=Path("C:/Windows/System32"))
     ap.add_argument("--tested-platform", default="Windows 11 专业版 26200 x64 + "
                     "NVIDIA GeForce RTX 4060 Ti（驱动 32.0.16.1714）")
+    ap.add_argument("--ac-modules", type=Path, default=None,
+                    help="prebuilt native AC world directory (world.acmod.dll + world.acmod.json)")
+    ap.add_argument("--build-date", default=None,
+                    help="override build date stamp in build_id (default: 20261203 for AC, 20261108 legacy)")
+    ap.add_argument("--player-source", default=None,
+                    help="record exact player source revision in release-manifest.json")
     args = ap.parse_args()
 
     spec = GAMES[args.game]
@@ -246,7 +260,9 @@ def main() -> int:
         (game_dir / "src/assets/manifest.json").read_text(encoding="utf-8"))
     manifest_shas = {a["sha256"] for a in assets_manifest["assets"]}
 
-    build_id = f"{BUILD_DATE}-{sha256_bytes(args.player.read_bytes())[:8]}"
+    bdate = args.build_date or ("20261203" if args.ac_modules else BUILD_DATE)
+    ac_suffix = "-ac" if args.ac_modules else ""
+    build_id = f"{bdate}{ac_suffix}-{sha256_bytes(args.player.read_bytes())[:8]}"
     stage = args.out / "packages" / "stage" / spec["product"]
     shutil.rmtree(stage, ignore_errors=True)
     stage.mkdir(parents=True)
@@ -365,6 +381,46 @@ def main() -> int:
                         "source_note": "copied from the build machine's installed "
                                        "VC++ redistributable; redistributed per Microsoft terms"})
 
+    # optional prebuilt native AC world closure (data/ac/world.acmod.{dll,json})
+    ac_meta = None
+    if args.ac_modules is not None:
+        src_dll = args.ac_modules / "world.acmod.dll"
+        src_rec = args.ac_modules / "world.acmod.json"
+        assert src_dll.is_file(), f"missing AC module dll: {src_dll}"
+        assert src_rec.is_file(), f"missing AC module receipt: {src_rec}"
+        ac_receipt = json.loads(src_rec.read_text(encoding="utf-8"))
+        assert ac_receipt.get("world_abi") == "ac.generated-world/1", (
+            f"unexpected AC world_abi: {ac_receipt.get('world_abi')!r}"
+        )
+        dll_bytes = src_dll.read_bytes()
+        dll_sha = sha256_bytes(dll_bytes)
+        assert dll_sha == ac_receipt["module"]["sha256"], (
+            f"AC dll sha mismatch: {dll_sha} != {ac_receipt['module']['sha256']}"
+        )
+        dll_imports = pe_imports(src_dll)
+        bad_dll_imports = [
+            d for d in dll_imports
+            if not d.lower().startswith("api-ms-win-")
+            and d.lower() not in {"kernel32.dll", "bcrypt.dll", "bcryptprimitives.dll", "ntdll.dll"}
+        ]
+        assert not bad_dll_imports, f"unexpected AC dll imports: {bad_dll_imports}"
+        ac_dest = data / "ac"
+        ac_dest.mkdir(parents=True, exist_ok=True)
+        (ac_dest / "world.acmod.dll").write_bytes(dll_bytes)
+        shutil.copyfile(src_rec, ac_dest / "world.acmod.json")
+        ac_meta = {
+            "world_abi": ac_receipt["world_abi"],
+            "module_abi": ac_receipt.get("abi"),
+            "module_path": "data/ac/world.acmod.dll",
+            "module_sha256": dll_sha,
+            "module_bytes": len(dll_bytes),
+            "receipt_path": "data/ac/world.acmod.json",
+            "receipt_sha256": sha256_file(ac_dest / "world.acmod.json"),
+            "state_size": ac_receipt["state"]["size"],
+            "entry_count": len(ac_receipt["entries"]),
+            "pe_imports": dll_imports,
+        }
+
     # launch description (schema age-game-player/1, validated by the player)
     player_json = {
         "schema": "age-game-player/1",
@@ -373,6 +429,8 @@ def main() -> int:
         "profile": spec["profile"],
         "display": {"title": spec["title"], "width": spec["width"], "height": spec["height"]},
     }
+    if ac_meta is not None:
+        player_json["ac_modules"] = "data/ac"
     write_text(stage / "player.json", json.dumps(player_json, indent=1, ensure_ascii=False) + "\n")
 
     # licenses: per-sha license files + the per-game provenance manifest +
@@ -400,9 +458,9 @@ def main() -> int:
                "https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files\n"
                "Copyright (c) Microsoft Corporation.\n")
 
-    readme = build_readme(args.game, spec, args.tested_platform)
+    readme = build_readme(args.game, spec, args.tested_platform, ac_mode=ac_meta is not None)
     write_text(stage / "README-zh-CN.txt", readme)
-    notices = build_notices(args.game, assets_manifest, bundled)
+    notices = build_notices(args.game, assets_manifest, bundled, ac_mode=ac_meta is not None)
     write_text(stage / "THIRD-PARTY-NOTICES.txt", notices)
 
     # release manifest: identity + per-file integrity (covers everything in
@@ -421,6 +479,8 @@ def main() -> int:
         "product_dir": spec["product"],
         "build_id": build_id,
         "zip_name": f"{args.game}-windows-x64-{build_id}.zip",
+        "execution_backend": "ac" if ac_meta is not None else "sdk",
+        **({"ac_runtime": ac_meta} if ac_meta is not None else {}),
         "player_runtime": {
             "binary": "age-game-player (release, x86_64-pc-windows-msvc)",
             "shared_runtime_note": "两游戏包携带同一 player 运行时的相同字节，仅文件名不同；"
@@ -430,7 +490,7 @@ def main() -> int:
             "build_recipe": "cargo build --release --locked --offline "
                             "--manifest-path experimental/autographics-auto-driver/Cargo.toml "
                             "--bin age-game-player --target x86_64-pc-windows-msvc",
-            "source": "auto-ui master 5988b19e (PLAN-072 delivery, r1 final pass)",
+            "source": args.player_source or "auto-ui master 5988b19e (PLAN-072 delivery, r1 final pass)",
             "toolchain": "rustc/cargo 1.98.0 msvc",
             "embedded_paths_note": "exe 内嵌 Rust panic/assert 位置字符串（构建机绝对路径，"
                                    "冻结 recipe 不做 --remap-path-prefix）；为惰性构建元数据，"
