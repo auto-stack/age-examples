@@ -147,8 +147,21 @@ def main() -> int:
             assert st["crop_phase"] == 1 and abs(st["crop_age"] - 5.0) < 1e-4, st
             assert abs(st["light_energy"] - 1.0) < 1e-4, st
             assert st["focus_target"] == 2, st
+            assert doc["map"]["solid_2_3"] is True and doc["map"]["solid_5_5"] is False, doc
+            assert doc["map"]["visible_tiles"] >= 1, doc
+            assert doc["asset"]["uploaded_meshes"] == 1 and doc["asset"]["shared_instances"] == 2, doc
+            assert doc["pbr_center_px"] != doc["center_px"], doc
+            assert abs(doc["clip"]["x_at_025"] - 2.5) < 1e-4, doc
+            assert abs(doc["clip"]["x_half_blend"] - 7.5) < 1e-4, doc
             mix_outputs[be] = doc
-            return {"ok": True, "center_px": doc["center_px"]}
+            return {
+                "ok": True,
+                "center_px": doc["center_px"],
+                "pbr_center_px": doc["pbr_center_px"],
+                "map": doc["map"],
+                "asset": doc["asset"],
+                "clip": doc["clip"],
+            }
 
         def do_recover(be=be, extra=extra):
             proc = subprocess.run([str(exe), "reset-check", "--project", str(M2_DIR)] + extra, capture_output=True, text=True, timeout=10.0)
@@ -159,12 +172,32 @@ def main() -> int:
         cases.append(run_timed(f"{be}/V-M2-MIX", do_mix))
         cases.append(run_timed(f"{be}/V-M2-RECOVER", do_recover))
 
+    if "av" in backends:
+        def do_body_edit():
+            proc = subprocess.run(
+                [str(exe), "body-edit", "--backend", "av", "--project", str(M2_DIR)],
+                capture_output=True, text=True, timeout=10.0,
+            )
+            if proc.returncode != 0:
+                raise AssertionError(f"av body-edit failed:\n{proc.stdout}\n{proc.stderr}")
+            doc = json.loads(proc.stdout)
+            assert doc["ok"] and doc["same_pid"] and doc["bad_edit_rejected"], doc
+            assert doc["before_phase"] == 1 and doc["after_edit_phase"] == 2, doc
+            assert doc["preserved_phase"] == 2 and doc["recovered_phase"] == 2, doc
+            return doc
+
+        cases.append(run_timed("av/V-M2-BODY-EDIT", do_body_edit))
+
     if len(backends) == 3:
         def do_parity():
             ref = mix_outputs["av"]
             for be in ("ac", "a2r"):
                 assert mix_outputs[be]["state"] == ref["state"]
                 assert mix_outputs[be]["center_px"] == ref["center_px"]
+                assert mix_outputs[be]["pbr_center_px"] == ref["pbr_center_px"]
+                assert mix_outputs[be]["map"] == ref["map"]
+                assert mix_outputs[be]["asset"] == ref["asset"]
+                assert mix_outputs[be]["clip"] == ref["clip"]
             return {"ok": True, "backends": list(backends)}
         cases.append(run_timed("all/V-M2-PARITY", do_parity))
 
