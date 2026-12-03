@@ -1,0 +1,10 @@
+{
+  "schema": "ag-examples.m2-showcase/1",
+  "id": "showcases/ui-2d-3d/m2",
+  "plan": "PLAN-031",
+  "entry": "main",
+  "entry_node": "ShowcaseM2",
+  "modules": ["resources", "light", "probe", "main"],
+  "backends": ["av", "ac", "a2r"],
+  "preserves_m1_showcase": "showcases/ui-2d-3d/{src,generated,checks,tools}"
+}

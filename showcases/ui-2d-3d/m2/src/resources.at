@@ -1,0 +1,8 @@
+// PLAN-031 T-04: M2 showcase resources & constants.
+pub fn growth_stage_secs() f32 {
+    return 30.0
+}
+
+pub fn ambient_level() f32 {
+    return 0.25
+}

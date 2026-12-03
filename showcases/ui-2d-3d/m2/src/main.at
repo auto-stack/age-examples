@@ -1,0 +1,108 @@
+// PLAN-031 T-04: M2 enhanced mixed showcase root node (UI + 2D farming/map + 3D light/PBR/clip).
+use resources: growth_stage_secs, ambient_level
+use light: light_tick_step, clamp_unit
+use probe: RegionProbe
+
+node ShowcaseM2 {
+    model {
+        starts i32 = 0
+        ticks i32 = 0
+        frames i32 = 0
+        crop_phase i32 = 0
+        crop_age f32 = 0.0
+        light_energy f32 = 0.5
+        shadow_on i32 = 1
+        clip_t f32 = 0.0
+        focus_target i32 = 0
+        last_status i32 = 0
+    }
+    msg {
+        PlantCrop
+        TouchA
+        TouchB
+        ToggleShadow
+        Focus2D
+        Focus3D
+        FocusUI
+        RenderFrame
+        Reset
+    }
+    on Life.Start {
+        starts = starts + 1
+    }
+    on Life.Tick {
+        ticks = ticks + 1
+        if crop_phase == 1 || crop_phase == 2 {
+            crop_age = crop_age + 1.0
+            if crop_age >= growth_stage_secs() {
+                crop_age = 0.0
+                crop_phase = crop_phase + 1
+            }
+        }
+        light_energy = clamp_unit(light_energy + light_tick_step())
+        clip_t = clip_t + 0.25
+    }
+    on RenderFrame {
+        frames = frames + 1
+    }
+    on PlantCrop {
+        if crop_phase == 0 {
+            crop_phase = 1
+            crop_age = 0.0
+            last_status = 1
+        }
+    }
+    on TouchA {
+        let d i32 = instance.dispatch(1, "Touch")
+        last_status = d
+    }
+    on TouchB {
+        let d i32 = instance.dispatch(2, "Touch")
+        last_status = d
+    }
+    on ToggleShadow {
+        if shadow_on == 0 {
+            shadow_on = 1
+        } else {
+            shadow_on = 0
+        }
+    }
+    on Focus2D {
+        focus_target = 1
+    }
+    on Focus3D {
+        focus_target = 2
+    }
+    on FocusUI {
+        focus_target = 0
+    }
+    on Reset {
+        starts = 0
+        ticks = 0
+        frames = 0
+        crop_phase = 0
+        crop_age = 0.0
+        light_energy = 0.5
+        shadow_on = 1
+        clip_t = 0.0
+        focus_target = 0
+        last_status = 0
+    }
+    view-2d {
+        shape2d origin {
+            kind: quad
+            position: (0.0, 0.0)
+            size: (0.2, 0.2)
+            visible: true
+            layer: render-only
+        }
+        RegionProbe probe_a {
+            position: (-1.0, 0.0)
+            size: (0.5, 0.5)
+        }
+        RegionProbe probe_b {
+            position: (1.0, 0.0)
+            size: (0.5, 0.5)
+        }
+    }
+}

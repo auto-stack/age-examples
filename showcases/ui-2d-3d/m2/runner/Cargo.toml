@@ -1,0 +1,27 @@
+[workspace]
+
+[package]
+name = "age-showcase-m2-runner"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "PLAN-031 T-04 thin multi-backend runner for showcases/ui-2d-3d/m2"
+
+[[bin]]
+name = "age-showcase-m2-runner"
+path = "src/main.rs"
+
+[dependencies]
+autographics-auto-driver = { path = "../../../../auto-ui/experimental/autographics-auto-driver" }
+agp = { path = "../../../../auto-ui/experimental/autographics-prototype" }
+ace-av = { path = "../../../../auto-ui/experimental/autographics-auto-driver/.sdk-source/experimental/ace/crates/av" }
+ace-av-core = { path = "../../../../auto-ui/experimental/autographics-auto-driver/.sdk-source/experimental/ace/crates/av-core" }
+ace-core = { path = "../../../../auto-ui/experimental/autographics-auto-driver/.sdk-source/experimental/ace/crates/core" }
+ace-lowering = { path = "../../../../auto-ui/experimental/autographics-auto-driver/.sdk-source/experimental/ace/crates/lowering" }
+glam = "0.34"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[profile.dev]
+debug = 0
