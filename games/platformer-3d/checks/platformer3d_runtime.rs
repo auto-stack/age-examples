@@ -42,20 +42,64 @@ fn products() -> PathBuf {
     }
 }
 
-fn ac_modules_dir() -> Option<PathBuf> {
-    std::env::var("GAME3D_AC_MODULES")
-        .ok()
-        .filter(|s| !s.is_empty())
-        .map(PathBuf::from)
+#[derive(Clone)]
+enum NativeModules {
+    Ac(PathBuf),
+    A2r(PathBuf),
 }
 
-fn ac_modules_for(prod_dir: &Path) -> Option<PathBuf> {
+impl NativeModules {
+    fn dir(&self) -> &Path {
+        match self {
+            Self::Ac(p) | Self::A2r(p) => p,
+        }
+    }
+
+    fn backend_name(&self) -> &'static str {
+        match self {
+            Self::Ac(_) => "ac",
+            Self::A2r(_) => "a2r",
+        }
+    }
+}
+
+fn ac_modules_dir() -> Option<NativeModules> {
+    let ac = std::env::var("GAME3D_AC_MODULES")
+        .ok()
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from);
+    let a2r = std::env::var("GAME3D_A2R_MODULES")
+        .ok()
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from);
+    match (ac, a2r) {
+        (Some(_), Some(_)) => {
+            panic!("GAME3D_AC_MODULES and GAME3D_A2R_MODULES are mutually exclusive")
+        }
+        (Some(p), None) => Some(NativeModules::Ac(p)),
+        (None, Some(p)) => Some(NativeModules::A2r(p)),
+        (None, None) => None,
+    }
+}
+
+fn ac_modules_for(prod_dir: &Path) -> Option<NativeModules> {
     let base_prod = root().join("generated/platformer");
     if prod_dir == base_prod {
-        if let Ok(base_ac) = std::env::var("GAME3D_BASE_AC_MODULES") {
-            if !base_ac.is_empty() {
-                return Some(PathBuf::from(base_ac));
+        let base_ac = std::env::var("GAME3D_BASE_AC_MODULES")
+            .ok()
+            .filter(|s| !s.is_empty())
+            .map(PathBuf::from);
+        let base_a2r = std::env::var("GAME3D_BASE_A2R_MODULES")
+            .ok()
+            .filter(|s| !s.is_empty())
+            .map(PathBuf::from);
+        match (base_ac, base_a2r) {
+            (Some(_), Some(_)) => {
+                panic!("GAME3D_BASE_AC_MODULES and GAME3D_BASE_A2R_MODULES are mutually exclusive")
             }
+            (Some(p), None) => return Some(NativeModules::Ac(p)),
+            (None, Some(p)) => return Some(NativeModules::A2r(p)),
+            (None, None) => {}
         }
     }
     ac_modules_dir()
@@ -63,28 +107,38 @@ fn ac_modules_for(prod_dir: &Path) -> Option<PathBuf> {
 
 fn load_scene_auto(
     entry: &Path,
-    ac: Option<&Path>,
+    native: Option<&NativeModules>,
 ) -> Result<autographics_auto_driver::authoring::storage::LoadedProject, String> {
-    if ac.is_some() {
+    if native.is_some() {
         Storage::load_project_for_ac(entry, &assets::Registry::new())
     } else {
         Storage::load_project(entry, &assets::Registry::new())
     }
 }
 
-fn start_play_checked(h: &mut Host, ac: Option<&Path>, tag: &str) {
+fn start_play_checked(h: &mut Host, native: Option<&NativeModules>, tag: &str) {
     #[cfg(windows)]
-    if let Some(dir) = ac {
-        h.select_ac_play_modules(dir.to_path_buf())
-            .unwrap_or_else(|e| panic!("{tag} select AC modules {}: {e}", dir.display()));
+    if let Some(m) = native {
+        match m {
+            NativeModules::Ac(dir) => h.select_ac_play_modules(dir.to_path_buf()),
+            NativeModules::A2r(dir) => h.select_a2r_play_modules(dir.to_path_buf()),
+        }
+        .unwrap_or_else(|e| {
+            panic!(
+                "{tag} select {} modules {}: {e}",
+                m.backend_name(),
+                m.dir().display()
+            )
+        });
     }
     h.start_selected_play()
         .unwrap_or_else(|e| panic!("{tag} start run: {e:?}"));
-    if ac.is_some() {
+    if let Some(m) = native {
         assert_eq!(
             h.play.as_ref().map(|p| p.backend_name()),
-            Some("ac"),
-            "{tag}: expected native AC backend without AutoVM fallback"
+            Some(m.backend_name()),
+            "{tag}: expected native {} backend without AutoVM fallback",
+            m.backend_name()
         );
     }
     h.pause_play("");
@@ -190,7 +244,7 @@ fn load_project(
     let prod = products();
     let dir = stage_game(tag, &prod);
     let ac = ac_modules_for(&prod);
-    let (d, r, code, _) = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref())
+    let (d, r, code, _) = load_scene_auto(&dir.join("scene.agscene"), ac.as_ref())
         .unwrap_or_else(|e| panic!("load staged platformer3d project: {e:?}"));
     let code = code.expect("platformer3d world bound as behavior code");
     (dir, d, r, code)
@@ -728,11 +782,12 @@ fn restart_via_enter(h: &mut Host) {
     }
     h.pause_play("");
     settle(h);
-    if ac_modules_dir().is_some() {
+    if let Some(m) = ac_modules_dir() {
         assert_eq!(
             h.play.as_ref().map(|p| p.backend_name()),
-            Some("ac"),
-            "fresh Enter restart must preserve native AC backend"
+            Some(m.backend_name()),
+            "fresh Enter restart must preserve native {} backend",
+            m.backend_name()
         );
     }
 }
@@ -824,10 +879,10 @@ fn start_from(
         }
     }
     let ac = ac_modules_for(prod_dir);
-    let (doc, registry, code, _) = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref())
+    let (doc, registry, code, _) = load_scene_auto(&dir.join("scene.agscene"), ac.as_ref())
         .unwrap_or_else(|e| panic!("{tag} load scene project: {e:?}"));
     let mut h = Host::with_project(doc.clone(), registry, code).expect("host");
-    start_play_checked(&mut h, ac.as_deref(), tag);
+    start_play_checked(&mut h, ac.as_ref(), tag);
     (h, doc)
 }
 
@@ -1220,22 +1275,22 @@ fn damaged_consumption_recovery() {
     let ac = ac_modules_for(&prod);
     // zero-byte bank: load must reject
     std::fs::write(&bank, []).expect("zero the bank");
-    let err = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref());
+    let err = load_scene_auto(&dir.join("scene.agscene"), ac.as_ref());
     assert!(err.is_err(), "zero-byte bank must be rejected");
     // one-byte corruption: rejected
     let mut damaged = pristine.clone();
     let at = pristine.len() / 2;
     damaged[at] ^= 0x01;
     std::fs::write(&bank, &damaged).expect("corrupt");
-    let err = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref());
+    let err = load_scene_auto(&dir.join("scene.agscene"), ac.as_ref());
     assert!(err.is_err(), "corrupted bank must be rejected");
     // exact restore: same entry re-greens
     std::fs::write(&bank, &pristine).expect("restore");
-    let loaded = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref())
+    let loaded = load_scene_auto(&dir.join("scene.agscene"), ac.as_ref())
         .unwrap_or_else(|e| panic!("restored load: {e:?}"));
     let code = loaded.2.expect("code");
     let mut h = Host::with_project(loaded.0, loaded.1, Some(code)).expect("host");
-    start_play_checked(&mut h, ac.as_deref(), "damage-restore");
+    start_play_checked(&mut h, ac.as_ref(), "damage-restore");
     assert!(play_error(&h).is_empty(), "restored run: {}", play_error(&h));
     let _ = doc;
 }
@@ -1467,13 +1522,13 @@ fn save_reopen_saveas_roundtrip() {
     let ac = ac_modules_for(&prod);
     let dir = stage_game("storage", &prod);
     let entry = dir.join("scene.agscene");
-    let (doc, registry, code, _) = load_scene_auto(&entry, ac.as_deref())
+    let (doc, registry, code, _) = load_scene_auto(&entry, ac.as_ref())
         .unwrap_or_else(|e| panic!("storage load: {e:?}"));
     let mut h = Host::with_project(doc, registry, code).expect("host");
-    start_play_checked(&mut h, ac.as_deref(), "storage-init");
+    start_play_checked(&mut h, ac.as_ref(), "storage-init");
     let hero = {
         let d2 = {
-            let (d, _r, _c, _) = load_scene_auto(&entry, ac.as_deref())
+            let (d, _r, _c, _) = load_scene_auto(&entry, ac.as_ref())
                 .unwrap_or_else(|e| panic!("row doc: {e:?}"));
             d
         };
@@ -1510,10 +1565,10 @@ fn save_reopen_saveas_roundtrip() {
     std::fs::rename(&saved_dir, &moved).expect("rename");
     {
         let (doc2, registry2, code2, _) =
-            load_scene_auto(&moved.join("scene.agscene"), ac.as_deref())
+            load_scene_auto(&moved.join("scene.agscene"), ac.as_ref())
                 .unwrap_or_else(|e| panic!("relocated load: {e:?}"));
         let mut h2 = Host::with_project(doc2, registry2, code2).expect("host");
-        start_play_checked(&mut h2, ac.as_deref(), "storage-relocated");
+        start_play_checked(&mut h2, ac.as_ref(), "storage-relocated");
         step(&mut h2, 0, 0);
         assert!(play_error(&h2).is_empty(), "relocated run stays green");
         // plays for real: coin 1 collects in the reopened project
@@ -1536,10 +1591,10 @@ fn save_reopen_saveas_roundtrip() {
         "SaveAs to a second path confirms"
     );
     {
-        let (doc3, registry3, code3, _) = load_scene_auto(&saveas_entry, ac.as_deref())
+        let (doc3, registry3, code3, _) = load_scene_auto(&saveas_entry, ac.as_ref())
             .unwrap_or_else(|e| panic!("saveas load: {e:?}"));
         let mut h3 = Host::with_project(doc3, registry3, code3).expect("host");
-        start_play_checked(&mut h3, ac.as_deref(), "storage-saveas");
+        start_play_checked(&mut h3, ac.as_ref(), "storage-saveas");
         step(&mut h3, 0, 0);
         assert!(play_error(&h3).is_empty(), "SaveAs project runs green");
     }
@@ -1552,11 +1607,11 @@ fn save_reopen_saveas_roundtrip() {
     let mut bad = good.clone();
     bad[0] ^= 0xFF;
     std::fs::write(&path, &bad).expect("write corrupt asset");
-    let err = load_scene_auto(&moved.join("scene.agscene"), ac.as_deref());
+    let err = load_scene_auto(&moved.join("scene.agscene"), ac.as_ref());
     assert!(err.is_err(), "corrupted saved asset must be rejected");
     std::fs::write(&path, &good).expect("restore");
     let (_d4, _r4, _c4) = {
-        let (d, r, c, _) = load_scene_auto(&moved.join("scene.agscene"), ac.as_deref())
+        let (d, r, c, _) = load_scene_auto(&moved.join("scene.agscene"), ac.as_ref())
             .unwrap_or_else(|e| panic!("restored load: {e:?}"));
         (d, r, c.expect("code"))
     };
@@ -1589,7 +1644,7 @@ fn ac_broken_texture_is_refused_by_name() {
 
     // 1) Missing texture blob is refused by name.
     std::fs::remove_file(&tex_path).expect("remove colormap.png");
-    let missing_err = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref())
+    let missing_err = load_scene_auto(&dir.join("scene.agscene"), ac.as_ref())
         .err()
         .expect("missing GLB external texture must be rejected");
     assert!(!missing_err.is_empty(), "named missing-texture rejection");
@@ -1598,17 +1653,17 @@ fn ac_broken_texture_is_refused_by_name() {
     let mut bad = pristine.clone();
     bad[pristine.len() / 2] ^= 0x01;
     std::fs::write(&tex_path, &bad).expect("corrupt colormap.png");
-    let corrupt_err = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref())
+    let corrupt_err = load_scene_auto(&dir.join("scene.agscene"), ac.as_ref())
         .err()
         .expect("corrupted GLB external texture must be rejected");
     assert!(!corrupt_err.is_empty(), "named corrupted-texture rejection");
 
     // 3) Exact restore loads and runs green (preserving native AC when configured).
     std::fs::write(&tex_path, &pristine).expect("restore colormap.png");
-    let (d, r, c, _) = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref())
+    let (d, r, c, _) = load_scene_auto(&dir.join("scene.agscene"), ac.as_ref())
         .unwrap_or_else(|e| panic!("restored texture load: {e:?}"));
     let mut h = Host::with_project(d, r, c).expect("host");
-    start_play_checked(&mut h, ac.as_deref(), "broken-tex-restore");
+    start_play_checked(&mut h, ac.as_ref(), "broken-tex-restore");
     step(&mut h, 0, 0);
     assert!(play_error(&h).is_empty(), "restored texture run stays green");
 }
