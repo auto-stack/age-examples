@@ -119,11 +119,14 @@ def validate_player_json(raw: dict, game: str, spec: dict) -> list[str]:
         errs.append(f"scene {scene!r}")
     if raw.get("profile") != spec["profile"]:
         errs.append(f"profile {raw.get('profile')!r}")
-    if "ac_modules" in raw:
-        ac = raw["ac_modules"]
-        if (not isinstance(ac, str) or not ac or os.path.isabs(ac) or ".." in ac
-                or ac.startswith(("/", "\\"))):
-            errs.append(f"ac_modules {ac!r}")
+    if "ac_modules" in raw and "a2r_modules" in raw:
+        errs.append("cannot set both ac_modules and a2r_modules")
+    for mod_key in ("ac_modules", "a2r_modules"):
+        if mod_key in raw:
+            val = raw[mod_key]
+            if (not isinstance(val, str) or not val or os.path.isabs(val) or ".." in val
+                    or val.startswith(("/", "\\"))):
+                errs.append(f"{mod_key} {val!r}")
     d = raw.get("display", {})
     if not (1 <= len(d.get("title", "").encode()) <= 120):
         errs.append("title byte length")
@@ -201,6 +204,31 @@ def structural(zpath: Path) -> dict:
             "entry_count": len(ac_rec["entries"]),
         }
 
+    a2r_info = None
+    if "a2r_modules" in pj:
+        a2r_rel = pj["a2r_modules"].rstrip("/")
+        dll_rel = f"{a2r_rel}/world.a2rmod.dll"
+        rec_rel = f"{a2r_rel}/world.a2rmod.json"
+        assert dll_rel in mf_files, f"A2R dll missing from package: {dll_rel}"
+        assert rec_rel in mf_files, f"A2R receipt missing from package: {rec_rel}"
+        a2r_rec = json.loads(zip_files[rec_rel].decode("utf-8"))
+        assert a2r_rec.get("abi") == "a2r.world/1", (
+            f"A2R receipt abi mismatch: {a2r_rec.get('abi')!r}"
+        )
+        dll_sha = sha256_bytes(zip_files[dll_rel])
+        assert dll_sha == a2r_rec["module_sha256"], "A2R dll sha drift vs receipt"
+        assert manifest.get("execution_backend") == "a2r", "manifest missing execution_backend=a2r"
+        assert manifest["a2r_runtime"]["module_sha256"] == dll_sha, "manifest a2r_runtime sha drift"
+        assert manifest["a2r_runtime"]["world_abi"] == "a2r.world/1"
+        dll_imports = pe_imports(zip_files[dll_rel])
+        assert dll_imports == manifest["a2r_runtime"]["pe_imports"], "A2R dll PE import drift"
+        a2r_info = {
+            "world_abi": a2r_rec["abi"],
+            "module_sha256": dll_sha,
+            "module_bytes": len(zip_files[dll_rel]),
+            "entry_count": len(a2r_rec["entries"]),
+        }
+
     assets = {p.split("/")[-1].split(".")[0] for p in mf_files
               if p.startswith("data/assets/")}
     scene_doc = json.loads(blobs[f"{root}/{pj['scene']}"].decode("utf-8"))
@@ -252,8 +280,9 @@ def structural(zpath: Path) -> dict:
     return {"mode": "structural", "package": str(zpath), "game": game,
             "zip_sha256": sha256_file(zpath), "files": len(names),
             "build_id": manifest["build_id"],
-            "execution_backend": "ac" if ac_info is not None else "sdk",
+            "execution_backend": "a2r" if a2r_info is not None else ("ac" if ac_info is not None else "sdk"),
             **({"ac_runtime": ac_info} if ac_info is not None else {}),
+            **({"a2r_runtime": a2r_info} if a2r_info is not None else {}),
             "exe_embedded_build_path_hits": exe_hits, "result": "PASS"}
 
 
@@ -690,7 +719,9 @@ def play_win_once(product: Path, work: Path, which: str, probe_schedule: Path,
     log_text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
     rec["no_fatal"] = "fatal" not in log_text
     pj_win = json.loads((product.parent / "player.json").read_text(encoding="utf-8"))
-    if pj_win.get("ac_modules"):
+    if pj_win.get("a2r_modules"):
+        rec["backend_ac"] = ("backend=a2r" in log_text and "world_abi=a2r.world/1" in log_text)
+    elif pj_win.get("ac_modules"):
         rec["backend_ac"] = ("backend=ac" in log_text and "world_abi=ac.generated-world/1" in log_text)
     else:
         rec["backend_ac"] = None
@@ -763,18 +794,24 @@ def run_controls(zpath: Path, out: Path, receipts: dict):
     product = extract / root / f"{root}.exe"
     pj_root = json.loads((extract / root / "player.json").read_text(encoding="utf-8"))
     ac_rel = pj_root.get("ac_modules")
+    a2r_rel = pj_root.get("a2r_modules")
 
     def assert_ac_log(rec, label):
-        if ac_rel:
+        if ac_rel or a2r_rel:
             log_path = Path(rec["ud"]) / "player-log.txt"
             text = (
                 log_path.read_text(encoding="utf-8", errors="replace")
                 if log_path.exists()
                 else rec.get("log_tail", "")
             )
-            assert "backend=ac" in text and "world_abi=ac.generated-world/1" in text, (
-                f"{label} did not execute on native AC: {text[-300:]!r}"
-            )
+            if a2r_rel:
+                assert "backend=a2r" in text and "world_abi=a2r.world/1" in text, (
+                    f"{label} did not execute on A2R: {text[-300:]!r}"
+                )
+            else:
+                assert "backend=ac" in text and "world_abi=ac.generated-world/1" in text, (
+                    f"{label} did not execute on native AC: {text[-300:]!r}"
+                )
 
     pos = run_positive(product, work, "pos1", "ud-pos1")
     assert pos["started"] and pos["clean"], f"isolation launch failed: {pos}"
@@ -878,6 +915,24 @@ def run_controls(zpath: Path, out: Path, receipts: dict):
         negative("corrupt-ac-dll", mut_ac_dll)
         negative("corrupt-ac-receipt", mut_ac_receipt)
         negative("missing-ac-dir", mut_ac_missing)
+    if a2r_rel:
+        def mut_a2r_dll(case):
+            f = case / a2r_rel / "world.a2rmod.dll"
+            d = bytearray(f.read_bytes())
+            d[len(d) // 2] ^= 0x01
+            f.write_bytes(bytes(d))
+
+        def mut_a2r_receipt(case):
+            f = case / a2r_rel / "world.a2rmod.json"
+            txt = f.read_text(encoding="utf-8")
+            f.write_text(txt.replace("a2r.world/1", "a2r.world/999"), encoding="utf-8")
+
+        def mut_a2r_missing(case):
+            shutil.rmtree(case / a2r_rel)
+
+        negative("corrupt-a2r-dll", mut_a2r_dll)
+        negative("corrupt-a2r-receipt", mut_a2r_receipt)
+        negative("missing-a2r-dir", mut_a2r_missing)
     receipts["negatives"] = negatives
     (work.parent / "controls-partial.json").write_text(
         json.dumps(receipts, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -900,6 +955,14 @@ def run_controls(zpath: Path, out: Path, receipts: dict):
         assert rep_ac["started"] and rep_ac["clean"], f"AC DLL repair relaunch failed: {rep_ac}"
         assert_ac_log(rep_ac, "repair-ac-dll")
         receipts["repair_ac_dll_relaunch"] = {k: rep_ac[k] for k in ("started", "clean")}
+    if a2r_rel:
+        case_a2r = work / "neg-corrupt-a2r-dll"
+        dll_dst = case_a2r / a2r_rel / "world.a2rmod.dll"
+        dll_dst.write_bytes((extract / root / a2r_rel / "world.a2rmod.dll").read_bytes())
+        rep_a2r = run_positive(case_a2r / f"{root}.exe", work, "repaira2r", "ud-repair-a2r")
+        assert rep_a2r["started"] and rep_a2r["clean"], f"A2R DLL repair relaunch failed: {rep_a2r}"
+        assert_ac_log(rep_a2r, "repair-a2r-dll")
+        receipts["repair_a2r_dll_relaunch"] = {k: rep_a2r[k] for k in ("started", "clean")}
 
 
 def run_qa_chain(zpath: Path, out: Path, receipts: dict):
@@ -943,6 +1006,12 @@ def run_qa_chain(zpath: Path, out: Path, receipts: dict):
         assert qa.get("ac_world_abi") == "ac.generated-world/1", f"QA AC ABI drift: {qa}"
         assert qa.get("ac_module_sha256") == manifest_qa["ac_runtime"]["module_sha256"], (
             f"QA AC module sha mismatch: {qa}"
+        )
+    elif manifest_qa.get("execution_backend") == "a2r":
+        assert qa.get("behavior_backend") == "a2r", f"QA did not run on A2R: {qa}"
+        assert qa.get("ac_world_abi") == "a2r.world/1", f"QA A2R ABI drift: {qa}"
+        assert qa.get("ac_module_sha256") == manifest_qa["a2r_runtime"]["module_sha256"], (
+            f"QA A2R module sha mismatch: {qa}"
         )
 
 

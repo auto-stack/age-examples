@@ -45,20 +45,64 @@ fn products() -> PathBuf {
     }
 }
 
-fn ac_modules_dir() -> Option<PathBuf> {
-    std::env::var("GAME2D_AC_MODULES")
-        .ok()
-        .filter(|s| !s.is_empty())
-        .map(PathBuf::from)
+#[derive(Clone)]
+enum NativeModules {
+    Ac(PathBuf),
+    A2r(PathBuf),
 }
 
-fn ac_modules_for(prod_dir: &Path) -> Option<PathBuf> {
+impl NativeModules {
+    fn dir(&self) -> &Path {
+        match self {
+            Self::Ac(p) | Self::A2r(p) => p,
+        }
+    }
+
+    fn backend_name(&self) -> &'static str {
+        match self {
+            Self::Ac(_) => "ac",
+            Self::A2r(_) => "a2r",
+        }
+    }
+}
+
+fn ac_modules_dir() -> Option<NativeModules> {
+    let ac = std::env::var("GAME2D_AC_MODULES")
+        .ok()
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from);
+    let a2r = std::env::var("GAME2D_A2R_MODULES")
+        .ok()
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from);
+    match (ac, a2r) {
+        (Some(_), Some(_)) => {
+            panic!("GAME2D_AC_MODULES and GAME2D_A2R_MODULES are mutually exclusive")
+        }
+        (Some(p), None) => Some(NativeModules::Ac(p)),
+        (None, Some(p)) => Some(NativeModules::A2r(p)),
+        (None, None) => None,
+    }
+}
+
+fn ac_modules_for(prod_dir: &Path) -> Option<NativeModules> {
     let base_prod = root().join("generated/platformer");
     if prod_dir == base_prod {
-        if let Ok(base_ac) = std::env::var("GAME2D_BASE_AC_MODULES") {
-            if !base_ac.is_empty() {
-                return Some(PathBuf::from(base_ac));
+        let base_ac = std::env::var("GAME2D_BASE_AC_MODULES")
+            .ok()
+            .filter(|s| !s.is_empty())
+            .map(PathBuf::from);
+        let base_a2r = std::env::var("GAME2D_BASE_A2R_MODULES")
+            .ok()
+            .filter(|s| !s.is_empty())
+            .map(PathBuf::from);
+        match (base_ac, base_a2r) {
+            (Some(_), Some(_)) => {
+                panic!("GAME2D_BASE_AC_MODULES and GAME2D_BASE_A2R_MODULES are mutually exclusive")
             }
+            (Some(p), None) => return Some(NativeModules::Ac(p)),
+            (None, Some(p)) => return Some(NativeModules::A2r(p)),
+            (None, None) => {}
         }
     }
     ac_modules_dir()
@@ -66,28 +110,32 @@ fn ac_modules_for(prod_dir: &Path) -> Option<PathBuf> {
 
 fn load_scene_auto(
     entry: &Path,
-    ac: Option<&Path>,
+    native: Option<&NativeModules>,
 ) -> Result<autographics_auto_driver::authoring::storage::LoadedProject, String> {
-    if ac.is_some() {
+    if native.is_some() {
         Storage::load_project_for_ac(entry, &assets::Registry::new())
     } else {
         Storage::load_project(entry, &assets::Registry::new())
     }
 }
 
-fn start_host_checked(h: &mut Host, ac: Option<&Path>, tag: &str) {
+fn start_host_checked(h: &mut Host, native: Option<&NativeModules>, tag: &str) {
     #[cfg(windows)]
-    if let Some(dir) = ac {
-        h.select_ac_play_modules(dir.to_path_buf())
-            .unwrap_or_else(|e| panic!("{tag} select AC modules {}: {e}", dir.display()));
+    if let Some(m) = native {
+        match m {
+            NativeModules::Ac(dir) => h.select_ac_play_modules(dir.to_path_buf()),
+            NativeModules::A2r(dir) => h.select_a2r_play_modules(dir.to_path_buf()),
+        }
+        .unwrap_or_else(|e| panic!("{tag} select {} modules {}: {e}", m.backend_name(), m.dir().display()));
     }
     h.start_selected_play()
         .unwrap_or_else(|e| panic!("{tag} start run: {e:?}"));
-    if ac.is_some() {
+    if let Some(m) = native {
         assert_eq!(
             h.play.as_ref().map(|p| p.backend_name()),
-            Some("ac"),
-            "{tag}: expected native AC backend without AutoVM fallback"
+            Some(m.backend_name()),
+            "{tag}: expected native {} backend without AutoVM fallback",
+            m.backend_name()
         );
     }
     h.pause_play("");
@@ -162,11 +210,11 @@ fn load_project_from(
     autographics_auto_driver::authoring::document::Document,
     assets::Registry,
     std::sync::Arc<autographics_auto_driver::authoring::behavior_project::CodePayload>,
-    Option<PathBuf>,
+    Option<NativeModules>,
 ) {
     let dir = stage_game(tag, prod);
     let ac = ac_modules_for(prod);
-    let (d, r, code, _) = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref())
+    let (d, r, code, _) = load_scene_auto(&dir.join("scene.agscene"), ac.as_ref())
         .unwrap_or_else(|e| panic!("load staged platformer project: {e:?}"));
     let code = code.expect("platformer world bound as behavior code");
     (dir, d, r, code, ac)
@@ -1133,7 +1181,7 @@ fn host_frames_hud_foe_camera_pixels_and_fresh_run() {
     let ac = ac_modules_for(&products());
     let (_dir, doc, registry, code) = load_project("gpu");
     let mut h = Host::with_project(doc, registry, Some(code)).expect("host");
-    start_host_checked(&mut h, ac.as_deref(), "g2-gpu");
+    start_host_checked(&mut h, ac.as_ref(), "g2-gpu");
     assert!(h
         .play
         .as_ref()
@@ -1249,7 +1297,7 @@ fn host_frames_hud_foe_camera_pixels_and_fresh_run() {
     // full win route on the real Host, HUD glyphs at win, fresh Run on Enter
     let (_dir, doc, registry, code) = load_project("win");
     let mut h = Host::with_project(doc, registry, Some(code)).expect("host");
-    start_host_checked(&mut h, ac.as_deref(), "g2-win");
+    start_host_checked(&mut h, ac.as_ref(), "g2-win");
     for _ in 0..45 {
         let _ = step_play(&mut h, 0, 0);
     }
@@ -1401,11 +1449,12 @@ fn host_frames_hud_foe_camera_pixels_and_fresh_run() {
         let _ = step_play(&mut h, 0, 0);
     }
     assert!(swapped, "fresh run after Enter: run {old_run}");
-    if ac.is_some() {
+    if let Some(m) = ac.as_ref() {
         assert_eq!(
             h.play.as_ref().map(|p| p.backend_name()),
-            Some("ac"),
-            "fresh Enter restart must preserve native AC backend"
+            Some(m.backend_name()),
+            "fresh Enter restart must preserve native {} backend",
+            m.backend_name()
         );
     }
     assert_eq!(slot_text(&h, 0), "0", "fresh run count restored");
@@ -1436,16 +1485,16 @@ fn host_damaged_consumption_recovery() {
     let at = pristine.len() / 2;
     damaged[at] ^= 0x01;
     std::fs::write(&script, &damaged).expect("corrupt");
-    let err = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref());
+    let err = load_scene_auto(&dir.join("scene.agscene"), ac.as_ref());
     assert!(err.is_err(), "corrupted world must be rejected");
     std::fs::write(&script, &pristine).expect("restore");
     let (_d, doc, registry, code) = {
-        let (d, r, c, _) = load_scene_auto(&dir.join("scene.agscene"), ac.as_deref())
+        let (d, r, c, _) = load_scene_auto(&dir.join("scene.agscene"), ac.as_ref())
             .unwrap_or_else(|e| panic!("restored load: {e:?}"));
         (dir.clone(), d, r, c.expect("code"))
     };
     let mut h = Host::with_project(doc, registry, Some(code)).expect("host");
-    start_host_checked(&mut h, ac.as_deref(), "damage-restore");
+    start_host_checked(&mut h, ac.as_ref(), "damage-restore");
     assert!(h
         .play
         .as_ref()
@@ -1609,7 +1658,7 @@ fn mutation_probe() {
             let ac = ac_modules_for(&products());
             let (_dir, doc, registry, code) = load_project("probe-wrongframe");
             let mut h = Host::with_project(doc, registry, Some(code)).expect("host");
-            start_host_checked(&mut h, ac.as_deref(), "probe-wrongframe");
+            start_host_checked(&mut h, ac.as_ref(), "probe-wrongframe");
             for _ in 0..45 {
                 let _ = step_play(&mut h, 0, 0);
             }
@@ -2009,7 +2058,7 @@ fn ac_g2_budget_pins() {
     let budget_root = PathBuf::from(budget_root);
     let load_budget = |sub: &str| -> Host {
         let prod = budget_root.join(sub).join("prod");
-        let ac = budget_root.join(sub).join("ac");
+        let ac = NativeModules::Ac(budget_root.join(sub).join("ac"));
         let dir = stage_game(&format!("ac-budget-{sub}"), &prod);
         let (d, r, c, _) = load_scene_auto(&dir.join("scene.agscene"), Some(&ac))
             .unwrap_or_else(|e| panic!("budget {sub} load: {e:?}"));
@@ -2088,7 +2137,7 @@ fn ac_g2_mutation_probe() {
     }
     let base_prod = root().join("generated/platformer");
     let base_ac = ac_modules_for(&base_prod).expect("GAME2D_BASE_AC_MODULES");
-    let start_pair = |prod: &Path, ac: &Path, tag: &str| -> Host {
+    let start_pair = |prod: &Path, ac: &NativeModules, tag: &str| -> Host {
         let dir = stage_game(tag, prod);
         let (d, r, c, _) = load_scene_auto(&dir.join("scene.agscene"), Some(ac))
             .unwrap_or_else(|e| panic!("{tag} load: {e:?}"));
