@@ -146,13 +146,19 @@ def write_text(p: Path, text: str) -> None:
     p.write_bytes(text.encode("utf-8"))
 
 
-def build_readme(game: str, spec: dict, tested_platform: str, ac_mode: bool = False) -> str:
-    runtime_note = (
-        "- 本包使用原生 x64 AC 机器码模块（data/ac/world.acmod.dll）直接运行玩法，"
-        "无 AutoVM / 解释器回退。"
-        if ac_mode
-        else "- 本包以独立玩家运行时（age-game-player）直接运行内容寻址玩法。"
-    )
+def build_readme(game: str, spec: dict, tested_platform: str, ac_mode: bool = False, a2r_mode: bool = False) -> str:
+    if a2r_mode:
+        runtime_note = (
+            "- 本包使用 A2R 编译生成的原生 x64 模块（data/a2r/world.a2rmod.dll）直接运行玩法，"
+            "无 AutoVM / 解释器回退。"
+        )
+    elif ac_mode:
+        runtime_note = (
+            "- 本包使用原生 x64 AC 机器码模块（data/ac/world.acmod.dll）直接运行玩法，"
+            "无 AutoVM / 解释器回退。"
+        )
+    else:
+        runtime_note = "- 本包以独立玩家运行时（age-game-player）直接运行内容寻址玩法。"
     lines = [
         f"{spec['title']} — Windows x64 便携版",
         "=" * 46,
@@ -189,7 +195,7 @@ def build_readme(game: str, spec: dict, tested_platform: str, ac_mode: bool = Fa
     return "\n".join(lines)
 
 
-def build_notices(game: str, assets_manifest: dict, bundled: list[dict], ac_mode: bool = False) -> str:
+def build_notices(game: str, assets_manifest: dict, bundled: list[dict], ac_mode: bool = False, a2r_mode: bool = False) -> str:
     lines = [
         "THIRD-PARTY NOTICES / 第三方组件与资源说明",
         "=" * 60,
@@ -224,8 +230,11 @@ def build_notices(game: str, assets_manifest: dict, bundled: list[dict], ac_mode
         "- 本包可执行文件为 AGE standalone player（age-game-player），由",
         "  auto-ui experimental/autographics-auto-driver 按其交付构建合同编译；",
         "  随 ag-examples 仓库条款分发。游戏玩法为原 Auto 源"
-        + ("编译的原生 x64 AC 模块（ac.generated-world/1），无 AutoVM 回退，无 Rust 玩法复写。"
-           if ac_mode else "（内容寻址脚本），无 Rust 玩法复写。"),
+        + ("编译的 A2R x64 模块（a2r.world/1），无 AutoVM 回退，无 Rust 玩法复写。"
+           if a2r_mode else (
+               "编译的原生 x64 AC 模块（ac.generated-world/1），无 AutoVM 回退，无 Rust 玩法复写。"
+               if ac_mode else "（内容寻址脚本），无 Rust 玩法复写。"
+           )),
         "",
         "## 完整性",
         "",
@@ -246,11 +255,16 @@ def main() -> int:
                     "NVIDIA GeForce RTX 4060 Ti（驱动 32.0.16.1714）")
     ap.add_argument("--ac-modules", type=Path, default=None,
                     help="prebuilt native AC world directory (world.acmod.dll + world.acmod.json)")
+    ap.add_argument("--a2r-modules", type=Path, default=None,
+                    help="prebuilt A2R world directory (world.a2rmod.dll + world.a2rmod.json)")
     ap.add_argument("--build-date", default=None,
-                    help="override build date stamp in build_id (default: 20261203 for AC, 20261108 legacy)")
+                    help="override build date stamp in build_id (default: 20261203 for AC/A2R, 20261108 legacy)")
     ap.add_argument("--player-source", default=None,
                     help="record exact player source revision in release-manifest.json")
     args = ap.parse_args()
+    assert not (args.ac_modules is not None and args.a2r_modules is not None), (
+        "--ac-modules and --a2r-modules are mutually exclusive"
+    )
 
     spec = GAMES[args.game]
     game_dir = REPO / "games" / args.game
@@ -260,9 +274,9 @@ def main() -> int:
         (game_dir / "src/assets/manifest.json").read_text(encoding="utf-8"))
     manifest_shas = {a["sha256"] for a in assets_manifest["assets"]}
 
-    bdate = args.build_date or ("20261203" if args.ac_modules else BUILD_DATE)
-    ac_suffix = "-ac" if args.ac_modules else ""
-    build_id = f"{bdate}{ac_suffix}-{sha256_bytes(args.player.read_bytes())[:8]}"
+    bdate = args.build_date or ("20261203" if (args.ac_modules or args.a2r_modules) else BUILD_DATE)
+    mode_suffix = "-a2r" if args.a2r_modules else ("-ac" if args.ac_modules else "")
+    build_id = f"{bdate}{mode_suffix}-{sha256_bytes(args.player.read_bytes())[:8]}"
     stage = args.out / "packages" / "stage" / spec["product"]
     shutil.rmtree(stage, ignore_errors=True)
     stage.mkdir(parents=True)
@@ -401,7 +415,14 @@ def main() -> int:
         bad_dll_imports = [
             d for d in dll_imports
             if not d.lower().startswith("api-ms-win-")
-            and d.lower() not in {"kernel32.dll", "bcrypt.dll", "bcryptprimitives.dll", "ntdll.dll"}
+            and d.lower() not in {
+                "kernel32.dll",
+                "bcrypt.dll",
+                "bcryptprimitives.dll",
+                "ntdll.dll",
+                "vcruntime140.dll",
+                "vcruntime140_1.dll",
+            }
         ]
         assert not bad_dll_imports, f"unexpected AC dll imports: {bad_dll_imports}"
         ac_dest = data / "ac"
@@ -421,6 +442,52 @@ def main() -> int:
             "pe_imports": dll_imports,
         }
 
+    # optional prebuilt A2R world closure (data/a2r/world.a2rmod.{dll,json})
+    a2r_meta = None
+    if args.a2r_modules is not None:
+        src_dll = args.a2r_modules / "world.a2rmod.dll"
+        src_rec = args.a2r_modules / "world.a2rmod.json"
+        assert src_dll.is_file(), f"missing A2R module dll: {src_dll}"
+        assert src_rec.is_file(), f"missing A2R module receipt: {src_rec}"
+        a2r_receipt = json.loads(src_rec.read_text(encoding="utf-8"))
+        assert a2r_receipt.get("abi") == "a2r.world/1", (
+            f"unexpected A2R abi: {a2r_receipt.get('abi')!r}"
+        )
+        dll_bytes = src_dll.read_bytes()
+        dll_sha = sha256_bytes(dll_bytes)
+        assert dll_sha == a2r_receipt["module_sha256"], (
+            f"A2R dll sha mismatch: {dll_sha} != {a2r_receipt['module_sha256']}"
+        )
+        dll_imports = pe_imports(src_dll)
+        bad_dll_imports = [
+            d for d in dll_imports
+            if not d.lower().startswith("api-ms-win-")
+            and d.lower() not in {
+                "kernel32.dll",
+                "bcrypt.dll",
+                "bcryptprimitives.dll",
+                "ntdll.dll",
+                "vcruntime140.dll",
+                "vcruntime140_1.dll",
+            }
+        ]
+        assert not bad_dll_imports, f"unexpected A2R dll imports: {bad_dll_imports}"
+        a2r_dest = data / "a2r"
+        a2r_dest.mkdir(parents=True, exist_ok=True)
+        (a2r_dest / "world.a2rmod.dll").write_bytes(dll_bytes)
+        shutil.copyfile(src_rec, a2r_dest / "world.a2rmod.json")
+        a2r_meta = {
+            "world_abi": a2r_receipt["abi"],
+            "module_abi": a2r_receipt.get("abi"),
+            "module_path": "data/a2r/world.a2rmod.dll",
+            "module_sha256": dll_sha,
+            "module_bytes": len(dll_bytes),
+            "receipt_path": "data/a2r/world.a2rmod.json",
+            "receipt_sha256": sha256_file(a2r_dest / "world.a2rmod.json"),
+            "entry_count": len(a2r_receipt["entries"]),
+            "pe_imports": dll_imports,
+        }
+
     # launch description (schema age-game-player/1, validated by the player)
     player_json = {
         "schema": "age-game-player/1",
@@ -431,6 +498,8 @@ def main() -> int:
     }
     if ac_meta is not None:
         player_json["ac_modules"] = "data/ac"
+    if a2r_meta is not None:
+        player_json["a2r_modules"] = "data/a2r"
     write_text(stage / "player.json", json.dumps(player_json, indent=1, ensure_ascii=False) + "\n")
 
     # licenses: per-sha license files + the per-game provenance manifest +
@@ -458,9 +527,21 @@ def main() -> int:
                "https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files\n"
                "Copyright (c) Microsoft Corporation.\n")
 
-    readme = build_readme(args.game, spec, args.tested_platform, ac_mode=ac_meta is not None)
+    readme = build_readme(
+        args.game,
+        spec,
+        args.tested_platform,
+        ac_mode=ac_meta is not None,
+        a2r_mode=a2r_meta is not None,
+    )
     write_text(stage / "README-zh-CN.txt", readme)
-    notices = build_notices(args.game, assets_manifest, bundled, ac_mode=ac_meta is not None)
+    notices = build_notices(
+        args.game,
+        assets_manifest,
+        bundled,
+        ac_mode=ac_meta is not None,
+        a2r_mode=a2r_meta is not None,
+    )
     write_text(stage / "THIRD-PARTY-NOTICES.txt", notices)
 
     # release manifest: identity + per-file integrity (covers everything in
@@ -479,8 +560,9 @@ def main() -> int:
         "product_dir": spec["product"],
         "build_id": build_id,
         "zip_name": f"{args.game}-windows-x64-{build_id}.zip",
-        "execution_backend": "ac" if ac_meta is not None else "sdk",
+        "execution_backend": "a2r" if a2r_meta is not None else ("ac" if ac_meta is not None else "sdk"),
         **({"ac_runtime": ac_meta} if ac_meta is not None else {}),
+        **({"a2r_runtime": a2r_meta} if a2r_meta is not None else {}),
         "player_runtime": {
             "binary": "age-game-player (release, x86_64-pc-windows-msvc)",
             "shared_runtime_note": "两游戏包携带同一 player 运行时的相同字节，仅文件名不同；"
