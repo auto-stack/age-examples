@@ -28,8 +28,11 @@ python -I examples/m3/topdown-2d/tools/run.py --engine <engine> --backend a2r --
 # Launch live OS window (WASD/Arrows move, Space interact, R restart, Esc quit)
 python -I examples/m3/topdown-2d/tools/run.py --engine <engine> --backend av --window
 
-# Run permanent three-backend verification suite (V-S01..V-S07 across av/ac/a2r)
-python -I examples/m3/topdown-2d/tools/verify.py --engine <engine> --controls --ace-text-runtime-lib <ac_text_runtime.lib>
+# Explicit preparation for verification suite (builds runner + precompiles 1x and 2x native variants)
+python -I examples/m3/topdown-2d/tools/verify.py --engine <engine> --prepare-only --ace-text-runtime-lib <ac_text_runtime.lib>
+
+# Run permanent zero-compile three-backend verification suite (V-S01..V-S07 across av/ac/a2r)
+python -I examples/m3/topdown-2d/tools/verify.py --engine <engine> --controls
 
 # Build and cold-verify offline three-backend packages (mode-(b) source + AC/A2R zero-.rs cold bundles)
 python -I examples/m3/topdown-2d/tools/package.py --engine <engine> --prebuilt <prebuilt> --ace-text-runtime-lib <ac_text_runtime.lib> --out <scope>/pkg --verify-b

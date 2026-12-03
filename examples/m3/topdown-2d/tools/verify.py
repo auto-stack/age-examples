@@ -137,6 +137,18 @@ def copy_project(dst: Path) -> Path:
     return dst
 
 
+def write_speed2x_project(dst: Path) -> Path:
+    """Deterministic speed 8.0 -> 16.0 project variant (source-bound for prebuilt AC/A2R)."""
+    if dst.exists():
+        shutil.rmtree(dst)
+    copy_project(dst)
+    main_at = dst / "src" / "main.at"
+    text = main_at.read_bytes().decode("utf-8")
+    assert "speed f32 = 8.0" in text
+    main_at.write_bytes(text.replace("speed f32 = 8.0", "speed f32 = 16.0", 1).encode("utf-8"))
+    return dst
+
+
 def case_vs01_identity_and_speed_edit(be: Backend) -> dict:
     # 1. Check unmodified project compiles through normal Auto modules & non-fixed names
     _, out, _ = be.run(["check", "--project", str(PROJECT)])
@@ -148,7 +160,9 @@ def case_vs01_identity_and_speed_edit(be: Backend) -> dict:
     assert all(r["layer"] == "collision" for r in info["rows"][1:])
     assert info["atlas_bytes"] == 731
 
-    # 2. Speed 8.0 vs Speed 16.0 (editing Auto source in isolated copy doubles displacement)
+    # 2. Speed 8.0 vs Speed 16.0 (editing Auto source in isolated copy doubles displacement).
+    #    Daily test body performs ZERO compilation: native backends refuse un-prepared edits
+    #    and consume the source-bound speed-2x variant prepared in the explicit --prepare stage.
     script = be.scratch / "speed_script.json"
     script.write_text(json.dumps([{"ix": 1.0, "iy": 0.0}] * 3), encoding="utf-8")
     _, out1, _ = be.run(["run", "--project", str(PROJECT), "--script", str(script), "--scratch", str(be.scratch)])
@@ -157,21 +171,21 @@ def case_vs01_identity_and_speed_edit(be: Backend) -> dict:
 
     refusal = None
     with tempfile.TemporaryDirectory(dir=be.scratch, prefix="speed2x-") as tmp:
-        copy_proj = copy_project(Path(tmp) / "proj")
-        main_at = copy_proj / "src" / "main.at"
-        text = main_at.read_bytes().decode("utf-8")
-        assert "speed f32 = 8.0" in text
-        # A per-run nonce comment makes this a source no cached products can match.
-        nonce = uuid.uuid4().hex
-        edited = text.replace("speed f32 = 8.0", "speed f32 = 16.0", 1) + f"\n// verify nonce {nonce}\n"
-        main_at.write_bytes(edited.encode("utf-8"))
-
+        tmp_root = Path(tmp)
         if be.name in NATIVE:
-            # Old products refuse the edited source: a new source needs its own precompile.
-            rc, _, err = be.run(["check", "--project", str(copy_proj)], expect_ok=False)
+            # Un-prepared source edit (unique nonce) must be refused by stale prebuilt products.
+            unprepared = copy_project(tmp_root / "unprepared")
+            u_main = unprepared / "src" / "main.at"
+            u_text = u_main.read_bytes().decode("utf-8")
+            nonce = uuid.uuid4().hex
+            u_main.write_bytes(
+                (u_text.replace("speed f32 = 8.0", "speed f32 = 16.0", 1) + f"\n// verify nonce {nonce}\n").encode("utf-8")
+            )
+            rc, _, err = be.run(["check", "--project", str(unprepared)], expect_ok=False)
             assert rc != 0 and err.strip(), "edited source must not run on stale products"
             refusal = err.strip().splitlines()[-1][:160]
-            be.prepare(copy_proj)
+
+        copy_proj = write_speed2x_project(tmp_root / "proj")
         _, out2, _ = be.run(["run", "--project", str(copy_proj), "--script", str(script), "--scratch", str(be.scratch)])
         r2 = json.loads(out2)
         assert r2["input_hash"] != r1["input_hash"], "source edit must change the module identity"
@@ -546,7 +560,8 @@ def main() -> int:
     ap.add_argument("--engine", type=Path, required=True, help="materialized auto-ui delivery root (tools/engine_snapshot.py)")
     ap.add_argument("--controls", action="store_true", help="run all V-S01..V-S07 cases on every backend")
     ap.add_argument("--backends", default="av,ac,a2r", help="comma-separated subset of av,ac,a2r")
-    ap.add_argument("--prepare", action="store_true", help="explicitly precompile the native products before the cases")
+    ap.add_argument("--prepare", action="store_true", help="explicitly precompile the runner and native products before the cases")
+    ap.add_argument("--prepare-only", action="store_true", help="run only the explicit preparation stage and exit")
     ap.add_argument("--ace-text-runtime-lib", type=Path, default=None)
     ap.add_argument("--build-dir", type=Path, default=None)
     ap.add_argument("--report", type=Path, default=None)
@@ -566,14 +581,22 @@ def main() -> int:
     names = tuple(n.strip() for n in args.backends.split(",") if n.strip())
     assert names and all(n in BACKENDS for n in names), names
 
-    # Preparation phase (separate from per-case timings per 2026-11-14 test discipline)
+    # Preparation phase (separate from per-case timings per 2026-11-14 test discipline;
+    # daily runs without --prepare/--prepare-only never compile the runner or native modules).
+    do_prepare = args.prepare or args.prepare_only
     t_prep = time.monotonic()
-    exe = run_tool.ensure_runner(PROJECT, engine, build_dir)
+    exe = run_tool.ensure_runner(PROJECT, engine, build_dir, allow_build=do_prepare)
     backends = {n: Backend(n, exe, build_dir / "prebuilt", scratch, args.ace_text_runtime_lib) for n in names}
-    for n in names:
-        if n in NATIVE and args.prepare:
-            backends[n].prepare(PROJECT)
+    if do_prepare:
+        v2_dir = write_speed2x_project(scratch / "_prepared_speed2x")
+        for n in names:
+            if n in NATIVE:
+                backends[n].prepare(PROJECT)
+                backends[n].prepare(v2_dir)
     prep_ms = round((time.monotonic() - t_prep) * 1000.0, 1)
+    if args.prepare_only:
+        print(json.dumps({"ok": True, "prepared": list(names), "prep_ms": prep_ms}, indent=2))
+        return 0
 
     cases = []
     for n in names:

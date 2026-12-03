@@ -62,6 +62,7 @@ def ensure_runner(
     engine: Path,
     build_dir: Path,
     rebuild: bool = False,
+    allow_build: bool = True,
 ) -> Path:
     deps = verify_engine_root(engine)
     runner_src = project / "runner" / "src" / "main.rs"
@@ -150,6 +151,11 @@ debug = 0
             have_stamp = None
 
     if rebuild or not exe.is_file() or have_stamp != want_stamp:
+        if not allow_build:
+            raise SystemExit(
+                f"runner binary missing or stale at {exe}; run explicit preparation first "
+                f"(`tools/run.py --engine {engine} --build-only` or `tools/verify.py --prepare`)"
+            )
         env = os.environ.copy()
         env["CARGO_TARGET_DIR"] = str(target_dir.resolve())
         cmd = [
