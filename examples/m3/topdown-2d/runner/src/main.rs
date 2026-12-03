@@ -103,6 +103,7 @@ fn cmd_check(lane: &mut dyn Lane, project: &Path) -> Result<Json, String> {
         })).collect::<Vec<_>>(),
         "atlas_bytes": atlas_len,
         "atlas_sha256": sha256_hex(&atlas_bytes),
+        "products_dir": lane.products_dir(),
         "language_refusals": lane.language_refusal(&sources)?
     }))
 }

@@ -59,10 +59,18 @@ def default_scene() -> list[BoxRow]:
 
 
 def _clip_pair(a: float, b: float) -> tuple[float, float]:
+    """Bidirectional slab interval (auto-ui D-04 / PLAN-103 `Collider::clip_pair`)."""
     return (a, b) if a <= b else (b, a)
 
 
 def sweep_2d(rows: list[BoxRow], mover_ord: int, dx: float, dy: float) -> dict:
+    """First-contact sweep over Minkowski-shrunk candidates (nearest t, ties by
+    declaration order). ``enter`` is clamped at 0 and touching counts as
+    overlap, so a mover that touches a wall reports ``t=0, start_overlap=True``
+    (the canonical "停位不动" rule). Known consequence recorded as PLAN-023 D-07:
+    with the delivered engine a touching mover is pinned in every direction, so
+    the verification scripts never rely on backing away from a wall.
+    """
     dx, dy = f32(dx), f32(dy)
     mover = rows[mover_ord]
     ox, oy = f32(mover.cx), f32(mover.cy)
@@ -85,6 +93,7 @@ def sweep_2d(rows: list[BoxRow], mover_ord: int, dx: float, dy: float) -> dict:
         if dx != 0.0:
             near = f32(f32(lo_x - ox) / dx)
             far = f32(f32(hi_x - ox) / dx)
+            near, far = _clip_pair(near, far)
             enter = max(enter, near)
             leave = min(leave, far)
             if enter > leave:
@@ -95,6 +104,7 @@ def sweep_2d(rows: list[BoxRow], mover_ord: int, dx: float, dy: float) -> dict:
         if dy != 0.0:
             near = f32(f32(lo_y - oy) / dy)
             far = f32(f32(hi_y - oy) / dy)
+            near, far = _clip_pair(near, far)
             enter = max(enter, near)
             leave = min(leave, far)
             if enter > leave:

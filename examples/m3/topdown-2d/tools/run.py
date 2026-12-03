@@ -179,16 +179,6 @@ def prepare_backend(
     ace_text_runtime_lib: Path | None,
 ) -> dict:
     """Explicit precompile stage for ac/a2r (never triggered implicitly by a test)."""
-    import hashlib
-
-    h = hashlib.sha256()
-    for path in sorted((project / "src").glob("*.at"), key=lambda p: p.name):
-        h.update(path.name.encode())
-        h.update(path.read_bytes())
-    digest = h.hexdigest()[:16]
-    marker = prebuilt_root / digest / "manifest.json"
-    if marker.is_file():
-        return json.loads(marker.read_text(encoding="utf-8"))
     env = os.environ.copy()
     if backend == "ac":
         lib = ace_text_runtime_lib or (
@@ -242,12 +232,16 @@ def main() -> int:
         else project / ".runner-build"
     )
     scratch = args.scratch.resolve() if args.scratch is not None else build_dir / "scratch"
-    exe = ensure_runner(project, engine, build_dir, rebuild=args.rebuild)
+    runner_project = project if (project / "runner" / "src").is_dir() else PROJECT_DEFAULT
+    exe = ensure_runner(runner_project, engine, build_dir, rebuild=args.rebuild)
     prebuilt_root = (args.prebuilt or prebuilt_dir_for(build_dir)).resolve()
     if args.backend != "av":
         prebuilt_root.mkdir(parents=True, exist_ok=True)
         if args.prepare:
-            prepare_backend(exe, args.backend, project, prebuilt_root, args.ace_text_runtime_lib)
+            prep = prepare_backend(exe, args.backend, project, prebuilt_root, args.ace_text_runtime_lib)
+            if not (args.check or args.controls or args.window or args.script or args.os_keys or args.build_only):
+                print(json.dumps(prep, indent=2, ensure_ascii=False))
+                return 0
     if args.build_only:
         print(json.dumps({"ok": True, "backend": args.backend, "runner": str(exe)}, indent=2))
         return 0

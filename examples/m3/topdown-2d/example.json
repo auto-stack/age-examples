@@ -32,32 +32,42 @@
   },
   "upstream_sources": {
     "auto_ui_plan058_commit": "c50c5ff3",
-    "auto_ui_plan058_spec": "docs/specs/auto-graphics/node2d-topdown-composition.md",
-    "auto_ui_plan058_spec_sha256": "de0ef3c9eb8dff2709f8e0c86eeae4dcc81e377ebe223d5d2baf6b3d3f239320",
-    "auto_ui_verified_head": "525a7017b4ab05599630b5c4f24ac441ccb7df71",
-    "sdk_overlay_source": "auto-lang 72b8c0a8f0",
-    "sdk_overlay_json_sha256": "9c113c10f5b74aff78240aec483099967f7f73bfd727d03ec06f624b77505833",
+    "auto_ui_plan103_merge_commit": "a3114d22",
+    "auto_ui_spec": "docs/specs/auto-graphics/node2d-topdown-composition.md",
+    "auto_ui_spec_sha256": "b16af1b0d49590f26675c5bb75701a256ca84827e5cff89f39f484028892edbf",
+    "auto_ui_verified_head": "ed7f92016097dc1cfff718b269976eac9ee12095",
+    "sdk_overlay_source": "auto-lang e314e67b82aeed5692bed79081b2fad4cd5b4d18",
+    "sdk_overlay_files": 1934,
+    "sdk_base_files": 675,
+    "sdk_overlay_json_sha256": "da7aaaf972d6a5c1cf14d574823c3325ebbcb986444db4a12e86ddc28c812e46",
+    "sdk_overlay_d06_note": "PLAN-103 canonical text cites auto-lang 534855a917 (675 base + 1927 overlay); actual consumed auto-ui ed7f9201 pins e314e67b82 (675 base + 1934 overlay) and passes prepare_sdk.py --verify-only",
     "ag_examples_plan022_spec_sha256": "732df14def6c08e49dfc964721689009fafa8fc64cadabc0aa18073c6401fd66",
     "ag_examples_plan026_signoff_commit": "ea0fc594b2c85620c75b570cda370c31e18b10f0"
   },
   "backends": {
     "av": {
-      "status": "verified_phase",
+      "status": "verified",
       "provider": "ace_av::age_gfx::AgeGfxSession + autographics_auto_driver::authoring::gfx_host_arms::NeutralGfxHost",
-      "profile": "autographics.topdown2d/1"
+      "profile": "autographics.topdown2d/1",
+      "identity_kind": "package input hash"
     },
     "ac": {
-      "status": "blocked_upstream",
-      "blocker": "auto-ui/PLAN-103 (drafting 0/8) + ace-native acmod_host.rs missing image2d.png + IF-TOPDOWN-TOUCH-ROUTE",
+      "status": "verified",
+      "provider": "autographics_auto_driver::ac_asset::{AcAssetModule::build_topdown/load_topdown, AcAssetGuest::open_topdown} (ac.mod/1 + ac.host.table/5..6)",
+      "profile": "autographics.topdown2d/1",
+      "identity_kind": "module sha256",
       "fallback_policy": "fail_closed_no_av_fallback"
     },
     "a2r": {
-      "status": "blocked_upstream",
-      "blocker": "auto-ui/PLAN-103 (drafting 0/8) + ace-a2x-rust lower.rs:1458-1469 rejects VT::Str on AGE host ops",
+      "status": "verified",
+      "provider": "autographics_auto_driver::a2r_asset::{A2rAssetModule::build_topdown/load_topdown, A2rAssetGuest::open_topdown} (a2r.mod/1 via ace-a2x-rust -> rustc 1.98.0)",
+      "profile": "autographics.topdown2d/1",
+      "identity_kind": "module sha256",
       "fallback_policy": "fail_closed_no_av_or_vm_fallback"
     }
   },
   "entrypoints": {
+    "engine_snapshot": "tools/engine_snapshot.py",
     "run": "tools/run.py",
     "verify": "tools/verify.py",
     "package": "tools/package.py"

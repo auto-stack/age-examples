@@ -18,12 +18,14 @@ use serde_json::{json, Value as Json};
 use crate::{lane::*, PLAYER_ROW};
 
 /// One AC module per graphics hook (a module binds at most one result hook).
-pub const HOOK_MODULES: [(&str, &str); 5] = [
+pub const HOOK_MODULES: [(&str, &str); 7] = [
     ("scout", "load_atlas"),
     ("scout-peek", "peek"),
     ("scout-sweep-only", "sweep_only"),
     ("scout-frame-after-despawn", "frame_after_despawn"),
     ("scout-load-missing", "load_missing"),
+    ("scout-neg-axis-x", "neg_axis_x"),
+    ("scout-neg-axis-y", "neg_axis_y"),
 ];
 pub const LANTERN_MODULE: &str = "lantern";
 
@@ -222,6 +224,10 @@ impl Lane for AcLane {
         Ok(())
     }
 
+    fn products_dir(&self) -> Option<String> {
+        Some(self.dir.display().to_string())
+    }
+
     fn language_refusal(&self, _sources: &Sources) -> Result<Json, String> {
         // Not applicable on this lane: native lowering admits the source and the
         // host token book refuses a stale query record at dispatch (fault-13).
@@ -280,6 +286,21 @@ impl Lane for AcLane {
             let mut g = self.hook("scout-load-missing")?;
             self.run.state.borrow_mut().begin_callback();
             g.run_graphics_hook_i32(None).err().ok_or("load_missing must refuse")?.to_string()
+        };
+
+        // 5b. Negative-axis sweep (auto-ui D-04 / V-T5): -X and -Y through
+        //     wall_east both report the wall (row 2); pre-fix they skipped it.
+        let negative_axis = {
+            let mut out = serde_json::Map::new();
+            for module in ["scout-neg-axis-x", "scout-neg-axis-y"] {
+                let mut g = self.hook(module)?;
+                self.run.state.borrow_mut().begin_callback();
+                let node = g
+                    .run_graphics_hook_i32(Some(Box::new(MeteredHost(Rc::clone(&self.run.state)))))
+                    .map_err(|e| e.to_string())?;
+                out.insert(module.to_string(), json!(node));
+            }
+            Json::Object(out)
         };
 
         // 6. 20 consecutive fresh Runs.
@@ -373,6 +394,7 @@ impl Lane for AcLane {
             "fault13_callback": err_fault13_callback,
             "fault33": err_fault33,
             "asset": { "atlas_bytes": atlas_len, "missing_error": err_missing },
+            "negative_axis": negative_axis,
             "runs_20": { "count": 20, "all_deterministic": true, "trajectory": first_traj },
             "touch_route": {
                 "last_node_seq": last_node_seq,

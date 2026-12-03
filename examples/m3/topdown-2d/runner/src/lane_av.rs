@@ -399,6 +399,25 @@ impl Lane for AvLane {
             s.run_def(&checked, &peek_sym).err().ok_or("stopped session must refuse")?
         };
 
+        // 5b. Negative-axis sweep (auto-ui D-04 / V-T5): -X and -Y through
+        //     wall_east both report the wall (row 2); pre-fix they skipped it.
+        let negative_axis = {
+            let mut out = serde_json::Map::new();
+            for hook in ["neg_axis_x", "neg_axis_y"] {
+                let sym = fn_def(&self.run.tick_compiled, hook)?;
+                let (mut s, host) = fresh()?;
+                host.borrow_mut().set_dt(DT);
+                s.begin_tick();
+                match s.run_def(&checked, &sym)? {
+                    Value::I32(n) => {
+                        out.insert(hook.to_string(), json!(n));
+                    }
+                    other => return Err(format!("{hook} returned {other:?}")),
+                }
+            }
+            Json::Object(out)
+        };
+
         // 6. 20 consecutive fresh Runs (deterministic trajectories, zero residue)
         let mut first_traj: Option<Vec<[f32; 2]>> = None;
         for run in 1..=20u32 {
@@ -475,6 +494,7 @@ impl Lane for AvLane {
             "fault13_callback": err_fault13_cb,
             "fault13_tick": err_fault13_tick,
             "asset": { "atlas_bytes": atlas_len, "missing_error": err_missing },
+            "negative_axis": negative_axis,
             "stopped_session_error": err_stopped,
             "runs_20": { "count": 20, "all_deterministic": true, "trajectory": first_traj },
             "touch_route": {

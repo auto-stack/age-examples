@@ -70,6 +70,11 @@ pub trait Lane {
     fn reset(&mut self) -> Result<(), String>;
     /// Backend-specific permanent control cases (V-S03 / V-S04 cells).
     fn controls(&mut self) -> Result<Json, String>;
+    /// Directory of this lane's precompiled products (native lanes only).
+    fn products_dir(&self) -> Option<String> {
+        None
+    }
+
     /// Named refusal of a stale query record on this lane's checked compile.
     fn language_refusal(&self, sources: &Sources) -> Result<Json, String>;
 }

@@ -44,6 +44,20 @@ pub fn load_atlas() i32 {
     return img.byte_length
 }
 
+// Negative-axis sweep probes (auto-ui D-04 / V-T5): the mover is parked beside
+// wall_east and swept along -X / -Y through it; both must report the wall (row 2).
+pub fn neg_axis_x() i32 {
+    let moved i32 = row.place(1, 12.0, 0.0)
+    let q Sweep2D = query2d.sweep(1, true, -8.0, 0.0)
+    return q.node
+}
+
+pub fn neg_axis_y() i32 {
+    let moved i32 = row.place(1, 10.0, 6.0)
+    let q Sweep2D = query2d.sweep(1, true, 0.0, -8.0)
+    return q.node
+}
+
 pub fn load_missing() i32 {
     let img Image2D = image2d.png("assets/missing-atlas.png")
     return img.byte_length
@@ -113,6 +127,8 @@ node Scout {
         // at x = 5.0 breaks ties strictly in favour of lower ordinal (4).
         let s Cast2D = query2d.segment(1, true, nx, ny, nx, ny + 2.2)
         // Update facing & walk/idle frame after the final query (021 token discipline).
+        // Zero input faces south on every Tick (model state persists on ac/a2r).
+        facing = 0
         if ix > 0.0 {
             facing = 1
         } else {
