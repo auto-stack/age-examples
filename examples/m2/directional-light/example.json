@@ -1,0 +1,115 @@
+{
+  "schema": "ag-examples.m2-directional-light/1",
+  "id": "m2/directional-light",
+  "plan": "PLAN-030",
+  "upstream_contracts": [
+    "auto-ui/PLAN-080",
+    "auto-lang/PLAN-979",
+    "auto-lang/PLAN-981"
+  ],
+  "entry": "main",
+  "entry_node": "LightRig",
+  "modules": [
+    "resources",
+    "light",
+    "scene",
+    "main"
+  ],
+  "backends": [
+    "av",
+    "ac",
+    "a2r"
+  ],
+  "assets": {
+    "manifest": "assets/assets.manifest.json",
+    "license": "assets/LICENSE.txt",
+    "files": {
+      "caster_cube.json": "2ecc27c07037201c053f6c8df87adc86a86e768af037ff6c0929fe9c32352c4f",
+      "receiver_plane.json": "4f8b5f96d6387dd06c6010b7d7841fa1ac3141eeecd0d39849f43ff0f5118053",
+      "tilted_plane.json": "7fa65fe77bc65999936aff439fb80f90329dddc2fb07bc50e8b370148a241c14"
+    }
+  },
+  "r187_baseline": {
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621,
+    "partial_mappings": {
+      "webgl_shadowmap": {
+        "status": "partial",
+        "covered_by": ["G3-C01", "G3-C02", "G3-C03"],
+        "remaining_gaps": [
+          "full browser/WebGL scene",
+          "animations",
+          "external glTF ShadowmappableMesh.glb",
+          "multi-light / CSM / PCSS"
+        ]
+      },
+      "webgl_geometry_cube": {
+        "status": "partial",
+        "covered_by": ["G3-C04"],
+        "remaining_gaps": [
+          "textured cube",
+          "antialiasing / MSAA",
+          "browser WebGL canvas"
+        ]
+      }
+    }
+  },
+  "capabilities": [
+    {
+      "id": "G3-C01",
+      "source_modules": ["src/main.at", "src/light.at", "src/scene.at"],
+      "ui080_api": ["LightParams::admit", "admit_declared", "LightError::Unsupported"],
+      "backends": ["av", "ac", "a2r"],
+      "assets": ["assets/receiver_plane.json"],
+      "oracle": "V-BACKEND + V-RECOVER (single light cap, second light rejected, 2:1 Marker instance dispatch, source span diagnostic)",
+      "r187_relation": "partial: webgl_shadowmap"
+    },
+    {
+      "id": "G3-C02",
+      "source_modules": ["src/main.at", "src/light.at", "src/resources.at"],
+      "ui080_api": ["LightParams::admit", "shadow_vp_look_at", "AMBIENT=0.25"],
+      "backends": ["av", "ac", "a2r"],
+      "assets": ["assets/receiver_plane.json"],
+      "oracle": "V-LIGHT (CPU Lambert sRGB <= 3/255: energy 0/0.5/1, dir front/45/reverse/up, warm color, Auto tick_step edit)",
+      "r187_relation": "partial: webgl_shadowmap"
+    },
+    {
+      "id": "G3-C03",
+      "source_modules": ["src/main.at"],
+      "ui080_api": ["MeshPipeline::render (2048x2048 Depth32Float hard shadow)"],
+      "backends": ["av", "ac", "a2r"],
+      "assets": ["assets/receiver_plane.json", "assets/caster_cube.json"],
+      "oracle": "V-SHADOW (analytical ray-AABB shadow vs GPU ROI: caster home, move away, flip dir, shadow toggle, disable-shadow-pass negative control)",
+      "r187_relation": "partial: webgl_shadowmap"
+    },
+    {
+      "id": "G3-C04",
+      "source_modules": ["src/main.at", "src/resources.at"],
+      "ui080_api": ["MeshStore::get_or_upload", "MeshPipeline::render"],
+      "backends": ["av", "ac", "a2r"],
+      "assets": ["assets/receiver_plane.json", "assets/caster_cube.json", "assets/tilted_plane.json"],
+      "oracle": "V-LIGHT + V-SHADOW (opaque flat color, inverse-transpose normal on non-uniform scale (2,1,0.5))",
+      "r187_relation": "partial: webgl_geometry_cube"
+    },
+    {
+      "id": "G3-C05",
+      "source_modules": ["src/main.at", "src/light.at", "src/scene.at", "src/resources.at"],
+      "ui080_api": ["compile_age_package_event_program_with_node", "AcAssetModule::build_topdown", "A2rAssetModule::build_topdown"],
+      "backends": ["av", "ac", "a2r"],
+      "assets": ["assets/assets.manifest.json"],
+      "oracle": "V-BACKEND + V-LIGHT (same Auto source across AV/AC/A2R, zero VM fallback in AC/A2R, Auto edit propagates)",
+      "r187_relation": "none (AGE backend obligation)"
+    },
+    {
+      "id": "G3-C06",
+      "source_modules": ["src/main.at", "src/resources.at"],
+      "ui080_api": ["DeviceToken", "UploadCounters", "OffscreenTarget"],
+      "backends": ["av", "ac", "a2r"],
+      "assets": ["assets/assets.manifest.json", "assets/LICENSE.txt"],
+      "oracle": "V-RECOVER + V-PACK (last-good on bad input/asset, 20 rounds Run/Stop/resize, cold bundles, real OS window & key input, corrupt asset repair)",
+      "r187_relation": "none (AGE lifecycle & packaging obligation)"
+    }
+  ]
+}

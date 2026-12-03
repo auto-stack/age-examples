@@ -1,0 +1,17 @@
+// PLAN-030: original procedural mesh asset declarations & frozen render constants.
+// Self-authored flat opaque meshes (MIT license in assets/LICENSE.txt).
+pub fn receiver_asset_name() str {
+    return "assets/receiver_plane.json"
+}
+
+pub fn caster_asset_name() str {
+    return "assets/caster_cube.json"
+}
+
+pub fn tilted_asset_name() str {
+    return "assets/tilted_plane.json"
+}
+
+pub fn fixed_ambient() f32 {
+    return 0.25
+}

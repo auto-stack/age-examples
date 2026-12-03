@@ -1,0 +1,215 @@
+// PLAN-030: normal multi-module Node directional-light & shadow example.
+// Consumes UI080 public typed Light port (`LightParams` / `admit_declared` /
+// `MeshPipeline`) via the same single Auto source across AV, AC, and A2R.
+use resources: receiver_asset_name, caster_asset_name, tilted_asset_name, fixed_ambient
+use light: light_tick_step, max_directional_lights, clamp_energy_step
+use scene: Marker
+
+pub fn peek_row() f32 {
+    return row.world(0, 0)
+}
+
+node LightRig {
+    model {
+        dir_x f32 = -1.0
+        dir_y f32 = 0.0
+        dir_z f32 = 1.0
+        energy f32 = 0.5
+        col_r f32 = 1.0
+        col_g f32 = 1.0
+        col_b f32 = 1.0
+        shadow_on i32 = 1
+        caster_x f32 = 0.0
+        caster_y f32 = 0.0
+        caster_z f32 = 0.0
+        light_count i32 = 1
+        scale_mode i32 = 0
+        last_status i32 = 0
+        bad_nan i32 = 0
+    }
+    msg {
+        SetEnergyZero
+        SetEnergyHalf
+        SetEnergyOne
+        SetDirFront
+        SetDirDiagL
+        SetDirDiagR
+        SetDirReverse
+        SetDirUp
+        SetWarmColor
+        SetWhiteColor
+        ToggleShadow
+        SetShadowOff
+        SetShadowOn
+        MoveCasterAway
+        MoveCasterHome
+        EnableNonUniform
+        DisableNonUniform
+        AddSecondLight
+        SetBadDirZero
+        SetBadDirNan
+        SetBadEnergy
+        PingA
+        PingB
+        Reset
+    }
+    on Life.Tick {
+        energy = clamp_energy_step(energy, light_tick_step())
+    }
+    on SetEnergyZero {
+        energy = 0.0
+        last_status = 1
+    }
+    on SetEnergyHalf {
+        energy = 0.5
+        last_status = 1
+    }
+    on SetEnergyOne {
+        energy = 1.0
+        last_status = 1
+    }
+    on SetDirFront {
+        dir_x = 0.0
+        dir_y = 0.0
+        dir_z = 1.0
+        bad_nan = 0
+        last_status = 2
+    }
+    on SetDirDiagL {
+        dir_x = -1.0
+        dir_y = 0.0
+        dir_z = 1.0
+        bad_nan = 0
+        last_status = 2
+    }
+    on SetDirDiagR {
+        dir_x = 1.0
+        dir_y = 0.0
+        dir_z = 1.0
+        bad_nan = 0
+        last_status = 2
+    }
+    on SetDirReverse {
+        dir_x = 0.0
+        dir_y = 0.0
+        dir_z = -1.0
+        bad_nan = 0
+        last_status = 2
+    }
+    on SetDirUp {
+        dir_x = 0.0
+        dir_y = 1.0
+        dir_z = 0.0
+        bad_nan = 0
+        last_status = 2
+    }
+    on SetWarmColor {
+        col_r = 1.0
+        col_g = 0.5
+        col_b = 0.25
+        last_status = 3
+    }
+    on SetWhiteColor {
+        col_r = 1.0
+        col_g = 1.0
+        col_b = 1.0
+        last_status = 3
+    }
+    on ToggleShadow {
+        if shadow_on == 0 {
+            shadow_on = 1
+        } else {
+            shadow_on = 0
+        }
+        last_status = 4
+    }
+    on SetShadowOff {
+        shadow_on = 0
+        last_status = 4
+    }
+    on SetShadowOn {
+        shadow_on = 1
+        last_status = 4
+    }
+    on MoveCasterAway {
+        caster_x = 0.7
+        caster_y = 0.0
+        caster_z = 0.0
+        last_status = 5
+    }
+    on MoveCasterHome {
+        caster_x = 0.0
+        caster_y = 0.0
+        caster_z = 0.0
+        last_status = 5
+    }
+    on EnableNonUniform {
+        scale_mode = 1
+        last_status = 6
+    }
+    on DisableNonUniform {
+        scale_mode = 0
+        last_status = 6
+    }
+    on AddSecondLight {
+        light_count = max_directional_lights() + 1
+        last_status = -1
+    }
+    on SetBadDirZero {
+        dir_x = 0.0
+        dir_y = 0.0
+        dir_z = 0.0
+        bad_nan = 0
+        last_status = -2
+    }
+    on SetBadDirNan {
+        bad_nan = 1
+        last_status = -3
+    }
+    on SetBadEnergy {
+        energy = 1.5
+        last_status = -4
+    }
+    on PingA {
+        let d i32 = instance.dispatch(1, "Ping")
+        last_status = d
+    }
+    on PingB {
+        let d i32 = instance.dispatch(2, "Ping")
+        last_status = d
+    }
+    on Reset {
+        dir_x = -1.0
+        dir_y = 0.0
+        dir_z = 1.0
+        energy = 0.5
+        col_r = 1.0
+        col_g = 1.0
+        col_b = 1.0
+        shadow_on = 1
+        caster_x = 0.0
+        caster_y = 0.0
+        caster_z = 0.0
+        light_count = 1
+        scale_mode = 0
+        bad_nan = 0
+        last_status = 0
+    }
+    view-2d {
+        shape2d rig_origin {
+            kind: quad
+            position: (0.0, 0.0)
+            size: (0.2, 0.2)
+            visible: true
+            layer: render-only
+        }
+        Marker marker_a {
+            position: (-0.5, 0.0)
+            size: (0.5, 0.5)
+        }
+        Marker marker_b {
+            position: (0.5, 0.0)
+            size: (0.5, 0.5)
+        }
+    }
+}

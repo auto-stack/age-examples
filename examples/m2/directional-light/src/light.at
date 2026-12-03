@@ -1,0 +1,21 @@
+// PLAN-030: pure Auto directional-light constants and helpers.
+// Editing `light_tick_step()` changes the compiled AV / AC / A2R output
+// against the independent CPU Lambert oracle.
+pub fn light_tick_step() f32 {
+    return 0.1
+}
+
+pub fn max_directional_lights() i32 {
+    return 1
+}
+
+pub fn clamp_energy_step(cur f32, delta f32) f32 {
+    let next f32 = cur + delta
+    if next > 1.0 {
+        return 1.0
+    }
+    if next < 0.0 {
+        return 0.0
+    }
+    return next
+}

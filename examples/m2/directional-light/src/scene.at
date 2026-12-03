@@ -1,0 +1,22 @@
+// PLAN-030: local Node component instantiated twice (marker_a, marker_b)
+// to verify isolated per-instance local events (2:1) across AV, AC, and A2R.
+node Marker {
+    model {
+        hits i32 = 0
+    }
+    msg {
+        Ping
+    }
+    on {
+        .Ping -> {
+            .hits = .hits + 1
+        }
+    }
+    view-2d {
+        shape2d dot {
+            kind: quad
+            size: (0.5, 0.5)
+            visible: true
+        }
+    }
+}
