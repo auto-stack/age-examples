@@ -1,18 +1,40 @@
-# AGE内容仓计划管理（当前目录ag-examples）
+# AGE内容仓计划管理（当前目录age-examples）
 
-## AGE两阶段当前规划（2026-11-09）
+## AGE三路线执行合同更新（2026-11-17，仅规划）
 
-用户新方向合并原M2图形增强与M3融合为AGE M2，恢复ACE接入/二维/三维/生产融合的并行规划，仍不实施。UI058/AG023已修订r2（各0/10），979 r5、980 r4、981 r7承共同前门/AV开发/A2R两游戏发行与生产融合；新增图形最终作者链消费981正式接口。国风首可玩切片/正式光影仍待冻结，不以研究或小例冒完成。AG020更名仍是独立维护，不计M1剩余。**用户裁定（2026-11-09）：M2 实施等 M1 收口（AG026 merge + DEBT-002 残余闭单）并完成 M1-ready 签章/tag 之后再启动；在此之前 M2 各计划保持仅规划。**
+[统一strategy](../../../auto-lang/docs/design/strategy/age-m2-three-route-strategy.md) / [公共设计](../../../auto-lang/docs/design/autographics/age-m2-three-route-architecture.md)为当前入口。原计划ID/已完成项保持；UI058 r4、AG023 r4、AG029 r2（executing 2/10、原暂停不自动恢复）、AG030 r2、AG031 r2：首批可AV正式phase交接，随后AC/A2R，原整项全验收不减。**UI080已归档10/10**，旧表仍pending的记录已过时；物理内容仓现age-examples，旧ag-examples是历史路径/身份。
 
-M2另有两项独立硬门：980完整传统AutoUI（原widget/store源、纯UI AV/A2R、全部既有组件/模式）与981完整AGE语法（五view/选择/条件/Start-Tick-Frame/新旧UI互操作），不能以两个游戏/少量基础控件代替；状态均草案，仍仅规划。
+| 新合同（全部drafting r1，0完成） | 范围与承接 |
+|---|---|
+| [UI099 AGE M2图块地图与分块图层AV扩展](../../../auto-ui/docs/plans/099-age-m2-tilemap-chunks-and-layers.md) | 中立实现＋AV整包；AC→A2R沿981/1068，AG031逐cap三端收；0/10 |
+| [UI100 AGE M2场景资源与材质导入AV扩展](../../../auto-ui/docs/plans/100-age-m2-scene-assets-and-material-import.md) | 中立实现＋AV整包；AC→A2R沿981/1068，AG031逐cap三端收；0/10 |
+| [UI101 AGE M2不透明基础PBR与多灯AV扩展](../../../auto-ui/docs/plans/101-age-m2-opaque-pbr-and-multi-light.md) | 中立实现＋AV整包；AC→A2R沿981/1068，AG031逐cap三端收；0/10 |
+| [UI102 AGE M2动画播放状态与片段过渡AV扩展](../../../auto-ui/docs/plans/102-age-m2-transform-clips-and-state-transitions.md) | 中立实现＋AV整包；AC→A2R沿981/1068，AG031逐cap三端收；0/10 |
+
+新版AutoForge四份首批合同在其独立仓[计划索引](../../../auto-forge/docs/plans/README.md)，不重复通用组件、原游戏/研究、语言/后端计划。新增cap/Forge不增加985/A前置，原UI-W1/2/3不等待所有cap。下方旧日期排期是历史快照，不能据此重开已交计划或倒置阶段依赖。
+
+## AGE两阶段当前规划（2026-11-11）
+
+AGE M1已完成AG026独立复审/落主/归档/清理，三仓v0.6-AGE-M1签章已核；DEBT-001/002均closed。原“等M1收口”时机门已闭，但本轮仍只规划、不自动启动实施/素材/构建/真实输入/实施树/发布。物理根仍ag-examples，AG020维护机制/窗口待执行。
+
+AGE M2=E执行发行/G2二维/G3三维/F完整传统UI与生产融合，另核真实OS及增强联合门；不再单设AGE M3。语言979 r8/980 r7/981 r10/984 r7、OS064 r4仍drafting零进度；981十批34任务，原8/9批计数已修。UI058/AG023 r3保小例与原预算，新增国风/光影/联合范围见下表，复用UI055/059与AG022研究而非重复立项。
+
+| 新增唯一合同 | 当前状态 | 边界 |
+|---|---|---|
+| [AG029国风首切片](archived/029-age-farming-first-playable-slice.md) | archived r2，10/10（`eb88c851`） | 纯2D两田种植/生长/收获/Save v1、原创MIT图集、同源AV/AC/A2R与Windows便携包已合入并归档 |
+| [UI080公共光影](../../../auto-ui/docs/plans/archived/080-age-node3d-directional-light-and-shadow.md) | drafting r1，0/10 | 正式单方向光/硬阴影typed服务，复用059研究，不复制语言后端 |
+| [AG030光影内容](030-age-directional-light-content-and-oracles.md) | drafting r1，0/10 | 六项G3-C01..06独立CPU/GPU oracle与双端冷包，621整项覆盖0基线不变 |
+| [AG031联合签章](031-age-m2-joint-acceptance-and-signoff.md) | drafting r1，0/10 | E/G2/G3/F+真实OS+增强混合、独立review和实际交付；不替各owner实施 |
+
+981完成不自动等于AGE M2，ACE M2-A/B与AGE两期分别判定。980完整widget/store/各模式与981完整Node五view/时钟/传统组件互操作、OS064真实桌面/App均为硬门；小例、首帧或进程存在不替验收。当前最小接口/顺序见[完整路线](../../../auto-ui/docs/design/autographics/age-three-milestones-and-ace-m2.md)。
 
 | M1计划 | 状态 | 当前结果/剩余 |
 |---|---|---|
 | [AG028 两游戏发行](archived/028-age-games-windows-binary-and-resource-release.md) | archived r1，11/11 | 两exe＋资源Windows便携ZIP已交，最终文件REL-DELIVERY-001持有待用户接管 |
-| [AG027 OS编辑20/34](archived/027-age-m1-editor-native-stage-debt-closure.md) | archived/r2，10/10；交付4bfbb15 | 配方/checker/输入工具/校准/posted对照锚/findings落主；真实OS执行+真实负控=DEBT-002残余（非远程桌面会话一次闭单，见age-m1-editor-native-evidence §3/§5） |
-| [AG026 双DPI与最终签章](archived/026-age-m1-dpi-native-debt-and-final-closure.md) | archived r1，10/11（交付9264fac） | DEBT-001/002已实证关闭、strict milestone_ready=true；T-11清理后按AC-08签M1-ready，不自动tag |
+| [AG027 OS编辑20/34](archived/027-age-m1-editor-native-stage-debt-closure.md) | archived/r2，10/10；交付4bfbb15 | 配方/checker/输入工具及原发现已交；DEBT-002后来由AG026真实双会话350检查关闭，027原归档不重开 |
+| [AG026 双DPI与最终签章](archived/026-age-m1-dpi-native-debt-and-final-closure.md) | archived r1，11/11（交付9264fac、清理70d6e36、签章ea0fc59） | 双债实证关闭、strict milestone_ready=true，三仓v0.6-AGE-M1已核；本轮不再打标/发布 |
 
-上游[UI071](../../../auto-ui/docs/plans/archived/071-age-m1-local-clip-and-native-evidence-support.md)9/9、[UI072](../../../auto-ui/docs/plans/archived/072-age-games-standalone-windows-player.md)10/10已交。原024/025维持归档；**DEBT-001/002已于2026-11-10实证关闭**（AG026 T-08 strict里程碑 milestone_ready=true，交付9264fac，证据bundle具名持有于plan-artifacts/plan-026）；M1-ready待AG026 T-11清理收尾后按AC-08签，不自动tag/发布。两游戏发行作为用户追加成果已交，不替原生债务验收。
+上游[UI071](../../../auto-ui/docs/plans/archived/071-age-m1-local-clip-and-native-evidence-support.md)9/9、[UI072](../../../auto-ui/docs/plans/archived/072-age-games-standalone-windows-player.md)10/10已交。原024/025维持归档；**DEBT-001/002已于2026-11-10实证关闭**（AG026 T-08 strict里程碑 milestone_ready=true，交付9264fac，证据bundle具名持有于plan-artifacts/plan-026）；AG026 T-11已清理并由用户授权完成M1-ready签章/tag，本轮不重复打标/发布。两游戏发行作为用户追加成果已交，不替原生债务验收。
 
 [完整路线](../../../auto-ui/docs/design/autographics/age-three-milestones-and-ace-m2.md)。本次只修订规划/排程，不修改实现或启动构建/测试，不重开归档Plan；原11-08暂停M2规划的说明对本轮文档修订不再适用。
 
@@ -45,8 +67,8 @@ G10a交付时为11逻辑项/19入口。[004：G10b节点动画与视觉朝向](a
 | [019 M2统一版本与独立发行联验](archived/019-autographics-m2-unified-release-validation.md) | 已交付3daf2eb/独立R2/归档清理；原候选fc82061c两游戏/22入口47变体同版、77/77结构门；原收据明确不称M2完成 | 原合同交付保历史，OS/标签/旧runner/批门等holds保持，不重开019 |
 | [020 AGE内容仓更名](020-age-examples-repository-rename.md) | drafting/r2，0/10；同仓改根、历史号/SHA/schema保留，仅修订默认时机，暂不实施 | 默认019＋021及扩展M2必需门收口后维护窗口；不是021前置 |
 | [021 新语法UI＋2D＋3D综合应用](archived/021-age-mixed-ui-2d-3d-application.md) | archived/r2，10/10；交付 `9afe257`，独立 final `e1495cb`；canonical `mixed-ui-2d-3d-application.md`（AG024 记录 `d379e51c…`）；AG025 已按候选 `5a53b789` 重钉并完成去补槽（Pair 2 槽） | 固定 054 交付；后续消费见 AG025 |
-| [022 国风切片与three.js盘点（历史M3名）](archived/022-age-m3-farming-slice-and-threejs-inventory.md) | archived/r1，10/10；研究/目录需求输入已交，不重做；不等完整游戏/图形效果 | 合并M2复用055/022结论，国风首可玩切片/正式3D光影及首批能力合同仍待冻结 |
-| [023 M2俯视组合小示例](023-age-m3-topdown2d-example.md) | drafting/r2，0/10；同源Node经AV/A2R、Player/两障碍/双Target/精灵/交互及源码冷包；保原M1分母 | T-03等UI058/981正式交付、AG022已交输入与AG026原M1门；不追tip、不扩旧生成器，未实施 |
+| [022 国风切片与three.js盘点（历史M3名）](archived/022-age-m3-farming-slice-and-threejs-inventory.md) | archived/r1，10/10；研究/目录需求输入已交，不重做；不等完整游戏/图形效果 | 合并M2复用055/022结论；国风AG029、公共光影UI080/内容AG030、联合AG031已冻结drafting合同，均未实施 |
+| [023 M2俯视组合小示例](archived/023-age-m3-topdown2d-example.md) | archived/r5，10/10；交付 `1bd4ca4`（AV+AC+A2R 同源三端、`IF-TOPDOWN-TOUCH-ROUTE` 2:1、17/17 零编译验收 ≤9.78s、三份冷包 A→B 零 `.rs`）；canonical `m3-topdown2d-example.md`（`adff761d…`）；保原 M1 12/22/6 分母 | 固定消费 `auto-ui/PLAN-058` + `PLAN-103`（`ed7f9201` / SDK `auto-lang e314e67b82`）、`AG022`/`AG026`；D-07 贴墙钉住边界已交 `auto-ui` owner |
 
 引擎能力分别见[UI012声音](../../../auto-ui/docs/plans/archived/012-autographics-public-audio-and-accepted-cues.md)、[UI013 HUD](../../../auto-ui/docs/plans/archived/013-autographics-public-hud-and-presentation-state.md)。004/005均已交付（005交付master 5996d8f：g12/audio单入口，真实Auto动作/一次cue、混音PCM对照独立直读、native流、32/33边界、A→B双址runtime；SD/ledger151已沉淀auto-lang）；后继内容006及上游HUD的实际状态以各自Plan为准，完整源/资源/原额/验收边界见[共同规划输入](attachments/004/planning/followup-baseline.md)，不消费引擎tip或复用旧runner报告冒充通过。
 
