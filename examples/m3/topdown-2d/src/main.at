@@ -8,9 +8,17 @@
 //   4: lantern_a  (Lantern instance 0, x in [4.0, 5.0], y in [1.5, 2.5])
 //   5: lantern_b  (Lantern instance 1, x in [5.0, 6.0], y in [1.5, 2.5])
 //
+//   Interaction: author-face touch route (auto-lang/PLAN-1193
+//   IF-TOPDOWN-TOUCH-ROUTE, single-callback form). The host schedules
+//   `on RouteTouch` on demand; it re-runs the nearest-Lantern segment from the
+//   current world and sends "Touch" to the instance owning the hit row via
+//   instance.dispatch(row, "Touch"). Each Lantern keeps its own `hits`.
+//
 // Per-Tick shared budget = input.x (1) + input.y (1) + tick.dt (1)
 // + row.world x2 (2) + query2d.sweep (16) + row.place (1)
 // + query2d.segment (8) + render2d.spawn (1) + render2d.frame (1) = 32 credits.
+// RouteTouch is its own callback: row.world x2 (2) + query2d.segment (8)
+// + instance.dispatch (1 on hit) = 11 credits (10 on miss).
 use resources: atlas, idle_south
 use target: Lantern
 
@@ -49,6 +57,36 @@ node Scout {
         speed f32 = 8.0
         facing i32 = 0
         frame_y i32 = 0
+        touches i32 = 0
+    }
+    msg {
+        RouteTouch
+        BadNonInstance
+        BadOob
+        BadMsg
+    }
+    on RouteTouch {
+        let px f32 = row.world(1, 0)
+        let py f32 = row.world(1, 1)
+        let s Cast2D = query2d.segment(1, true, px, py, px, py + 2.2)
+        if s.node >= 0 {
+            let sent i32 = instance.dispatch(s.node, "Touch")
+            touches = touches + sent
+        }
+    }
+    // Frozen negative controls (host-scheduled only in `controls`): each must be
+    // refused by name — not-an-instance / bad-instance / bad-message.
+    on BadNonInstance {
+        let sent i32 = instance.dispatch(0, "Touch")
+        touches = touches + sent
+    }
+    on BadOob {
+        let sent i32 = instance.dispatch(99, "Touch")
+        touches = touches + sent
+    }
+    on BadMsg {
+        let sent i32 = instance.dispatch(4, "NoSuchMsg")
+        touches = touches + sent
     }
     on Life.Tick {
         let ix f32 = input.x()

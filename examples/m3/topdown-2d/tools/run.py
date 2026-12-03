@@ -8,14 +8,12 @@ Usage:
   python examples/m3/topdown-2d/tools/run.py --engine <auto-ui-root> --window [--frames N]
   python examples/m3/topdown-2d/tools/run.py --engine <auto-ui-root> --backend ac|a2r --check
 
-Backends:
-  av  : Active AV lane consuming delivered auto-ui/PLAN-058 + auto-lang/PLAN-981
-        (read-only --engine, zero gameplay logic in runner).
-  ac  : Fails closed (exit 4) — upstream auto-ui/PLAN-103 drafting 0/8 and
-        ace-native acmod_host.rs missing image2d.png (never falls back to AV).
-  a2r : Fails closed (exit 4) — upstream auto-ui/PLAN-103 drafting 0/8 and
-        ace-a2x-rust lower.rs:1458-1469 rejects VT::Str on AGE host ops
-        (never falls back to AV or AutoVM).
+Backends (one author source in src/, zero fallback between lanes):
+  av  : ace_av::age_gfx::AgeGfxSession + NeutralGfxHost (auto-ui/PLAN-058 r8 AV face).
+  ac  : precompiled ac.mod/1 machine modules via AcAssetModule::build_topdown
+        (auto-ui/PLAN-103 + auto-lang/PLAN-1189/1193); needs --prepare once per source.
+  a2r : ace-a2x-rust -> rustc cdylib (a2r.mod/1) via A2rAssetModule::build_topdown
+        (auto-ui/PLAN-103 + auto-lang/PLAN-1193); needs --prepare once per source.
 """
 from __future__ import annotations
 
@@ -134,8 +132,14 @@ debug = 0
     # Stamp tracks runner source + manifest hash so daily test runs reuse the
     # already-built binary without invoking cargo.
     stamp_path = build_dir / "runner.stamp.json"
+    # The stamp covers every runner source file (main.rs + lane/gpu modules).
+    runner_srcs = sorted((project / "runner" / "src").glob("*.rs"))
+    runner_digest = hashlib.sha256()
+    for path in runner_srcs:
+        runner_digest.update(path.name.encode())
+        runner_digest.update(path.read_bytes())
     want_stamp = {
-        "runner_src_sha256": sha256_file(runner_src),
+        "runner_src_sha256": runner_digest.hexdigest(),
         "manifest_sha256": hashlib.sha256(cargo_toml.encode("utf-8")).hexdigest(),
     }
     have_stamp = None
@@ -163,41 +167,54 @@ debug = 0
     return exe
 
 
-def refuse_unready_backend(backend: str) -> int:
-    details = {
-        "ac": {
-            "ok": False,
-            "backend": "ac",
-            "status": "blocked_upstream",
-            "error": "age-topdown2d.backend-unready.ac",
-            "reason": (
-                "AC backend for topdown-2d is blocked on upstream auto-ui/PLAN-103 "
-                "(drafting 0/8: AC/A2R topdown2d consumption + IF-TOPDOWN-TOUCH-ROUTE) "
-                "and ace-native acmod_host.rs omitting image2d.png. "
-                "Refusing to fall back to AV or AutoVM."
-            ),
-        },
-        "a2r": {
-            "ok": False,
-            "backend": "a2r",
-            "status": "blocked_upstream",
-            "error": "age-topdown2d.backend-unready.a2r",
-            "reason": (
-                "A2R backend for topdown-2d is blocked on upstream auto-ui/PLAN-103 "
-                "(drafting 0/8) and ace-a2x-rust lower.rs:1458-1469 rejecting VT::Str "
-                "parameters on AGE host ops (render2d.spawn/frame, image2d.png). "
-                "Refusing to fall back to AV or AutoVM."
-            ),
-        },
-    }
-    print(json.dumps(details[backend], indent=2, ensure_ascii=False), file=sys.stderr)
-    return 4
+def prebuilt_dir_for(build_dir: Path) -> Path:
+    return build_dir / "prebuilt"
+
+
+def prepare_backend(
+    exe: Path,
+    backend: str,
+    project: Path,
+    prebuilt_root: Path,
+    ace_text_runtime_lib: Path | None,
+) -> dict:
+    """Explicit precompile stage for ac/a2r (never triggered implicitly by a test)."""
+    import hashlib
+
+    h = hashlib.sha256()
+    for path in sorted((project / "src").glob("*.at"), key=lambda p: p.name):
+        h.update(path.name.encode())
+        h.update(path.read_bytes())
+    digest = h.hexdigest()[:16]
+    marker = prebuilt_root / digest / "manifest.json"
+    if marker.is_file():
+        return json.loads(marker.read_text(encoding="utf-8"))
+    env = os.environ.copy()
+    if backend == "ac":
+        lib = ace_text_runtime_lib or (
+            Path(env["ACE_TEXT_RUNTIME_LIB"]) if "ACE_TEXT_RUNTIME_LIB" in env else None
+        )
+        if lib is None:
+            raise SystemExit("--ace-text-runtime-lib (or ACE_TEXT_RUNTIME_LIB) is required to prepare AC modules")
+        env["ACE_TEXT_RUNTIME_LIB"] = str(lib.resolve())
+    res = subprocess.run(
+        [str(exe), "prepare", "--backend", backend, "--project", str(project), "--out", str(prebuilt_root)],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode != 0:
+        raise SystemExit(f"{backend} prepare failed:\n{res.stdout}\n{res.stderr}")
+    return json.loads(res.stdout)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="PLAN-023 topdown-2d public launcher")
     ap.add_argument("--engine", type=Path, required=True, help="read-only auto-ui delivery root")
     ap.add_argument("--backend", choices=("av", "ac", "a2r"), default="av")
+    ap.add_argument("--prepare", action="store_true", help="ac/a2r: run the explicit precompile stage")
+    ap.add_argument("--prebuilt", type=Path, default=None, help="ac/a2r prebuilt root (default <build-dir>/prebuilt)")
+    ap.add_argument("--ace-text-runtime-lib", type=Path, default=None)
     ap.add_argument("--project", type=Path, default=PROJECT_DEFAULT)
     ap.add_argument("--build-dir", type=Path, default=None)
     ap.add_argument("--scratch", type=Path, default=None)
@@ -215,9 +232,6 @@ def main() -> int:
     ap.add_argument("--report", type=Path, default=None)
     args = ap.parse_args()
 
-    if args.backend != "av":
-        return refuse_unready_backend(args.backend)
-
     project = args.project.resolve()
     engine = args.engine.resolve()
     build_dir = (
@@ -229,20 +243,28 @@ def main() -> int:
     )
     scratch = args.scratch.resolve() if args.scratch is not None else build_dir / "scratch"
     exe = ensure_runner(project, engine, build_dir, rebuild=args.rebuild)
+    prebuilt_root = (args.prebuilt or prebuilt_dir_for(build_dir)).resolve()
+    if args.backend != "av":
+        prebuilt_root.mkdir(parents=True, exist_ok=True)
+        if args.prepare:
+            prepare_backend(exe, args.backend, project, prebuilt_root, args.ace_text_runtime_lib)
     if args.build_only:
-        print(json.dumps({"ok": True, "backend": "av", "runner": str(exe)}, indent=2))
+        print(json.dumps({"ok": True, "backend": args.backend, "runner": str(exe)}, indent=2))
         return 0
+    common = ["--backend", args.backend]
+    if args.backend != "av":
+        common += ["--prebuilt", str(prebuilt_root)]
 
     if args.check:
-        cmd = [str(exe), "check", "--project", str(project)]
+        cmd = [str(exe), "check", "--project", str(project), *common]
     elif args.controls:
-        cmd = [str(exe), "controls", "--project", str(project)]
+        cmd = [str(exe), "controls", "--project", str(project), *common]
     elif args.window:
-        cmd = [str(exe), "window", "--project", str(project), "--scratch", str(scratch)]
+        cmd = [str(exe), "window", "--project", str(project), "--scratch", str(scratch), *common]
         if args.frames is not None:
             cmd += ["--frames", str(args.frames)]
     else:
-        cmd = [str(exe), "run", "--project", str(project), "--scratch", str(scratch)]
+        cmd = [str(exe), "run", "--project", str(project), "--scratch", str(scratch), *common]
         if args.script is not None:
             cmd += ["--script", str(args.script.resolve())]
         if args.os_keys is not None:
