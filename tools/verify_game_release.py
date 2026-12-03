@@ -1166,7 +1166,7 @@ def play_win_farming(zpath: Path, out: Path, receipts: dict) -> None:
     desk.poke(hwnd1, 480, 360)
     time.sleep(0.15)
     desk.key(hwnd1, "W", True)
-    time.sleep(1.1)
+    time.sleep(1.8)
     desk.key(hwnd1, "W", False)
     time.sleep(0.08)
     desk.key(hwnd1, "SPACE", True)
