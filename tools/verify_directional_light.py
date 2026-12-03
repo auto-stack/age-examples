@@ -442,11 +442,14 @@ def case_v_recover(r: Runner) -> dict:
             rc2, _, _ = r.invoke(["check", "--project", str(PROJECT)], expect_ok=False, prebuilt=bad_pre)
             assert rc2 != 0, f"[{r.backend}] tampered receipt must be refused"
 
-    # 4. 20 rounds Run/Stop/resize + zero-size refusal + epoch + warm mesh invariance
+    return {"ok": True}
+
+
+def case_v_lifecycle(r: Runner) -> dict:
+    # 20 rounds Run/Stop/resize + zero-size refusal + epoch + warm mesh invariance
     _, so_life, _ = r.invoke(["lifecycle", "--project", str(PROJECT), "--rounds", "20"])
     life = parse_json_out(so_life)
     assert life["ok"] is True and life["rounds"] == 20 and life["zero_size_refusal"]
-
     return {"ok": True, "rounds": 20, "device_ordinal": life["device_ordinal"]}
 
 
@@ -479,7 +482,7 @@ def case_v_parity(runners: list[Runner]) -> dict:
 
 def validate_phase_gfx(case_map: dict[str, str], required_backends: tuple[str, ...]) -> None:
     for be in required_backends:
-        for row in ("V-LIGHT", "V-SHADOW", "V-BACKEND", "V-RECOVER"):
+        for row in ("V-LIGHT", "V-SHADOW", "V-BACKEND", "V-RECOVER", "V-LIFECYCLE"):
             key = f"{be}/{row}"
             status = case_map.get(key)
             if status != "pass":
@@ -570,6 +573,7 @@ def main() -> int:
         cases.append(run_timed(f"{r.backend}/V-SHADOW", lambda r=r: case_v_shadow(r)))
         cases.append(run_timed(f"{r.backend}/V-BACKEND", lambda r=r: case_v_backend(r)))
         cases.append(run_timed(f"{r.backend}/V-RECOVER", lambda r=r: case_v_recover(r)))
+        cases.append(run_timed(f"{r.backend}/V-LIFECYCLE", lambda r=r: case_v_lifecycle(r)))
     if len(runners) == 3:
         cases.append(run_timed("all/V-PARITY", lambda: case_v_parity(runners)))
         cases.append(run_timed("V-PHASE-GFX", lambda: case_v_phase_gfx(cases)))
