@@ -1,0 +1,32 @@
+// PLAN-029 (AGE farming first slice): pure Auto rule constants & helpers.
+
+pub fn grow_stage_secs() f32 {
+    return 30.0
+}
+
+pub fn max_inventory() i32 {
+    return 99
+}
+
+pub fn hud_tens_of(v i32) i32 {
+    let clamped i32 = v
+    if clamped < 0 {
+        return 0
+    }
+    if clamped > 99 {
+        return 9
+    }
+    return clamped / 10
+}
+
+pub fn hud_ones_of(v i32) i32 {
+    let clamped i32 = v
+    if clamped < 0 {
+        return 0
+    }
+    if clamped > 99 {
+        return 9
+    }
+    let tens i32 = clamped / 10
+    return clamped - tens * 10
+}

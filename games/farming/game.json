@@ -1,0 +1,58 @@
+{
+  "schema": "ag-examples.game/1",
+  "id": "farming",
+  "plan_id": "PLAN-029",
+  "milestone": "AGE-M2-G2",
+  "entry": "src/main.at",
+  "entry_package": "farming::main",
+  "entry_node": "Farm",
+  "modules": [
+    "src/resources.at",
+    "src/save.at",
+    "src/farm.at",
+    "src/field_view.at",
+    "src/farmer.at",
+    "src/main.at"
+  ],
+  "assets": [
+    {
+      "path": "assets/atlas.png",
+      "manifest": "assets/atlas.frames.json",
+      "license": "MIT",
+      "license_file": "assets/LICENSE.txt",
+      "generator": "tools/make_atlas.py",
+      "sha256": "7fc975e29a0e2f8acb355511982865ceb60fd8d42fd2139b7f023a03072cb0bd",
+      "byte_length": 1192
+    }
+  ],
+  "envelope": {
+    "scene_rows": 6,
+    "scene_rows_limit": 16,
+    "model_instances": 4,
+    "model_instances_limit": 4,
+    "callback_credits": 32,
+    "callback_credits_limit": 32
+  },
+  "upstream_sources": {
+    "ag_examples_plan023_delivery": "1bd4ca40800237f266b371e848130d76e5bf6f30",
+    "auto_ui_plan058_commit": "c50c5ff3",
+    "auto_ui_plan103_merge_commit": "a3114d22",
+    "auto_ui_verified_head": "ed7f92016097dc1cfff718b269976eac9ee12095",
+    "sdk_overlay_source": "auto-lang e314e67b82aeed5692bed79081b2fad4cd5b4d18",
+    "sdk_overlay_files": 1934,
+    "sdk_base_files": 675,
+    "auto_ui_spec": "../../auto-ui/docs/specs/auto-graphics/node2d-topdown-composition.md",
+    "engine_profile": "autographics.topdown2d/1",
+    "m2a08": "signed (985: W1-AV 2026-11-29, W2-AC 2026-12-01, W3-A2R 2026-12-01)"
+  },
+  "verify": {
+    "controls": "python games/farming/tools/verify_farming.py --backend av --controls --out <scope>/av",
+    "oracle": "games/farming/tools/oracle.py",
+    "receipt": "previews/farming/acceptance.json"
+  },
+  "package": {
+    "tool": "python tools/package_game_release.py --game farming --player <runner> --a2r-modules <prebuilt> --out <scope>",
+    "cold_tool": "python games/farming/tools/package_farming.py --engine <engine> --prebuilt <prebuilt> --out <scope>",
+    "artifact": "farming-windows-x64-<build_id>.zip"
+  }
+}

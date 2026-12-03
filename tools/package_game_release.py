@@ -68,6 +68,20 @@ GAMES = {
             "退出：Esc 键或点击窗口关闭按钮",
         ],
     },
+    "farming": {
+        "product": "Farming",
+        "profile": "topdown2d",
+        "title": "国风种田首切片",
+        "width": 960,
+        "height": 720,
+        "objective": "在两块农田间移动，使用种子播种、等待成熟并收获作物（支持 F5 存档 / F9 读档）",
+        "controls": [
+            "移动：W / A / S / D 或方向键",
+            "交互（播种 / 收获）：空格键或 E 键",
+            "存档 / 读档：F5 原子保存进度，F9 校验后恢复",
+            "暂停 / 退出：P 键暂停，Esc 键或点击窗口关闭按钮退出",
+        ],
+    },
 }
 
 
@@ -245,6 +259,166 @@ def build_notices(game: str, assets_manifest: dict, bundled: list[dict], ac_mode
     return "\n".join(lines)
 
 
+def package_farming(args, spec: dict) -> int:
+    assert args.a2r_modules is not None or args.ac_modules is not None, (
+        "--game farming requires --a2r-modules or --ac-modules (zero AV fallback)"
+    )
+    game_dir = REPO / "games" / "farming"
+    is_a2r = args.a2r_modules is not None
+    backend = "a2r" if is_a2r else "ac"
+    mod_src_root = args.a2r_modules if is_a2r else args.ac_modules
+    bdate = args.build_date or "20261203"
+    exe_bytes = args.player.read_bytes()
+    exe_sha = sha256_bytes(exe_bytes)
+    build_id = f"{bdate}-{backend}-{exe_sha[:8]}"
+
+    stage = args.out / "packages" / "stage" / spec["product"]
+    shutil.rmtree(stage, ignore_errors=True)
+    stage.mkdir(parents=True)
+
+    # 1. Stage project source & MIT pixel atlas
+    proj_dst = stage / "data" / "project"
+    shutil.copytree(game_dir / "src", proj_dst / "src")
+    shutil.copytree(game_dir / "assets", proj_dst / "assets")
+    shutil.copy2(game_dir / "game.json", proj_dst / "game.json")
+
+    # 2. Stage prebuilt A2R or AC modules (excluding any .rs/.pdb/target/)
+    digest_dirs = [d for d in mod_src_root.iterdir() if d.is_dir() and (d / backend).is_dir()]
+    assert len(digest_dirs) == 1, f"expected 1 {backend} digest dir under {mod_src_root}, got {digest_dirs}"
+    digest_dir = digest_dirs[0]
+    mod_dst = stage / "data" / backend / digest_dir.name / backend
+    shutil.copytree(
+        digest_dir / backend,
+        mod_dst,
+        ignore=shutil.ignore_patterns("target", "*.pdb", "*.rs", "*.d", "*.rlib"),
+    )
+    dll_metas = []
+    allowed_dll_imports = {
+        "kernel32.dll", "bcrypt.dll", "bcryptprimitives.dll",
+        "ntdll.dll", "vcruntime140.dll", "vcruntime140_1.dll",
+    }
+    for dll in sorted(mod_dst.rglob("*.dll")):
+        imp = pe_imports(dll)
+        bad = [d for d in imp if not d.lower().startswith("api-ms-win-") and d.lower() not in allowed_dll_imports]
+        assert not bad, f"unexpected imports in {dll.name}: {bad}"
+        dll_metas.append({
+            "path": dll.relative_to(stage).as_posix(),
+            "sha256": sha256_file(dll),
+            "bytes": dll.stat().st_size,
+            "pe_imports": imp,
+        })
+    assert dll_metas, f"no {backend} DLLs staged under {mod_dst}"
+
+    # 3. Runtime exe & PE import check
+    imports = pe_imports(args.player)
+    non_system = [d for d in imports if d in NON_SYSTEM_DLLS]
+    other_non_system = [
+        d for d in imports
+        if d.lower() not in {x.lower() for x in NON_SYSTEM_DLLS}
+        and not d.lower().startswith("api-ms-win-")
+        and d.lower() not in {
+            "advapi32.dll", "kernel32.dll", "shell32.dll", "user32.dll",
+            "bcrypt.dll", "bcryptprimitives.dll", "combase.dll", "crypt32.dll",
+            "dwmapi.dll", "gdi32.dll", "imm32.dll", "iphlpapi.dll", "ntdll.dll",
+            "netapi32.dll", "ole32.dll", "oleaut32.dll", "opengl32.dll",
+            "pdh.dll", "powrprof.dll", "psapi.dll", "secur32.dll",
+            "uxtheme.dll", "ws2_32.dll",
+        }
+    ]
+    assert not other_non_system, f"unexpected non-system imports: {other_non_system}"
+    (stage / f"{spec['product']}.exe").write_bytes(exe_bytes)
+
+    bundled = []
+    for dll in non_system:
+        src = args.vcruntime_dir / dll
+        assert src.exists(), f"runtime dll {dll} not found in {args.vcruntime_dir}"
+        shutil.copyfile(src, stage / dll)
+        bundled.append({
+            "name": dll,
+            "sha256": sha256_file(stage / dll),
+            "bytes": (stage / dll).stat().st_size,
+            "version": file_version(stage / dll),
+        })
+
+    # 4. player.json (age-farming-player/1)
+    player_json = {
+        "schema": "age-farming-player/1",
+        "game_id": "farming",
+        "project": "data/project",
+        "profile": spec["profile"],
+        "display": {"title": spec["title"], "width": spec["width"], "height": spec["height"]},
+        ("a2r_modules" if is_a2r else "ac_modules"): f"data/{backend}",
+    }
+    write_text(stage / "player.json", json.dumps(player_json, indent=2, ensure_ascii=False) + "\n")
+
+    # 5. Licenses, README, notices
+    licenses = stage / "licenses"
+    licenses.mkdir(parents=True, exist_ok=True)
+    write_text(licenses / "MIT-atlas.txt", "Self-authored deterministic pixel atlas (PLAN-029) under MIT license.\n")
+    write_text(
+        licenses / "VCRUNTIME140-redistribution.txt",
+        "VCRUNTIME140.dll redistributed under Microsoft Visual C++ Redistributable terms.\n",
+    )
+    write_text(stage / "README-zh-CN.txt", build_readme("farming", spec, args.tested_platform, ac_mode=not is_a2r, a2r_mode=is_a2r))
+    write_text(
+        stage / "THIRD-PARTY-NOTICES.txt",
+        f"THIRD-PARTY NOTICES ({spec['title']})\n"
+        f"- assets/atlas.png: self-authored MIT pixel art (tools/make_atlas.py)\n"
+        f"- VCRUNTIME140.dll: Microsoft Visual C++ Redistributable\n",
+    )
+
+    # 6. release-manifest.json
+    files = [
+        {"path": p.relative_to(stage).as_posix(), "bytes": p.stat().st_size, "sha256": sha256_file(p)}
+        for p in sorted(stage.rglob("*"))
+        if p.is_file() and p.name != "release-manifest.json"
+    ]
+    manifest = {
+        "schema": SCHEMA,
+        "package_kind": "windows-binary-portable",
+        "game": "farming",
+        "product_dir": spec["product"],
+        "build_id": build_id,
+        "zip_name": f"farming-windows-x64-{build_id}.zip",
+        "execution_backend": backend,
+        "modules": dll_metas,
+        "player_runtime": {
+            "binary": "age-farming-runner (release, x86_64-pc-windows-msvc)",
+            "exe_sha256": exe_sha,
+            "exe_bytes": len(exe_bytes),
+            "source": args.player_source or "PLAN-029 age-farming-runner",
+        },
+        "pe_imports": imports,
+        "bundled_runtime_dlls": bundled,
+        "files": files,
+    }
+    write_text(stage / "release-manifest.json", json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+
+    zdir = args.out / "packages"
+    zpath = zdir / manifest["zip_name"]
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for p in sorted(stage.rglob("*")):
+            if p.is_file():
+                arc = p.relative_to(stage.parent)
+                zi = zipfile.ZipInfo(arc.as_posix(), (1980, 1, 1, 0, 0, 0))
+                zi.compress_type = zipfile.ZIP_DEFLATED
+                zi.external_attr = 0o644 << 16
+                z.writestr(zi, p.read_bytes())
+    receipt = {
+        "game": "farming",
+        "build_id": build_id,
+        "zip": str(zpath),
+        "zip_bytes": zpath.stat().st_size,
+        "zip_sha256": sha256_file(zpath),
+        "stage": str(stage),
+        "manifest": str(stage / "release-manifest.json"),
+        "files": len(files),
+    }
+    (zdir / "package-receipt-farming.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+    print(json.dumps(receipt, indent=2))
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--game", required=True, choices=sorted(GAMES))
@@ -267,6 +441,8 @@ def main() -> int:
     )
 
     spec = GAMES[args.game]
+    if args.game == "farming":
+        return package_farming(args, spec)
     game_dir = REPO / "games" / args.game
     gen = game_dir / "generated" / "platformer"
     ident = json.loads((gen / "identity.json").read_text(encoding="utf-8"))

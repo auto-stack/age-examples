@@ -1,0 +1,30 @@
+# Independent workspace (never a member of any parent workspace).
+[workspace]
+
+[package]
+name = "age-farming-runner"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "PLAN-029 thin multi-backend runner for games/farming (zero gameplay logic)"
+
+[[bin]]
+name = "age-farming-runner"
+path = "src/main.rs"
+
+[dependencies]
+autographics-auto-driver = { path = "../../../../auto-ui/experimental/autographics-auto-driver" }
+agp = { path = "../../../../auto-ui/experimental/autographics-prototype" }
+ace-av = { path = "../../../../auto-ui/experimental/autographics-auto-driver/.sdk-source/experimental/ace/crates/av" }
+ace-av-core = { path = "../../../../auto-ui/experimental/autographics-auto-driver/.sdk-source/experimental/ace/crates/av-core" }
+ace-core = { path = "../../../../auto-ui/experimental/autographics-auto-driver/.sdk-source/experimental/ace/crates/core" }
+ace-lowering = { path = "../../../../auto-ui/experimental/autographics-auto-driver/.sdk-source/experimental/ace/crates/lowering" }
+glam = "0.34"
+png = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+winit = "0.30.13"
+
+[profile.dev]
+debug = 0

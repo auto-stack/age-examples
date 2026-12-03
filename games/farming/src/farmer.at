@@ -1,0 +1,165 @@
+// PLAN-029 (AGE farming first slice): farmer movement, facing, target query,
+// and pressed-edge latch.
+//
+// Movement contract (plan §5):
+//   - 4.0 units/s, diagonal normalized (* 0.70710677), opposite inputs cancel
+//   - at most one sweep per Tick stopping at first wall contact (no auto-slide)
+//   - nearest-valid-target segment query (length 2.0 along facing, strict < tie-break)
+//   - bad dt (dt < 0 || dt > 1 || NaN/Inf) rejected with zero movement/publish
+//   - 021 token discipline: no Stmt::Assign before query2d.segment is read after it
+//   - per-Tick budget: input.x(1) + input.y(1) + tick.dt(1) + row.world x2(2)
+//     + query2d.sweep(16) + row.place(1) + query2d.segment(8)
+//     + render2d.spawn(1) + render2d.frame(1) = 32 credits <= 32.
+
+fn clamp_dt(dt f32) f32 {
+    if dt < 0.0 {
+        return 0.0
+    }
+    if dt > 1.0 {
+        return 0.0
+    }
+    if dt != dt {
+        return 0.0
+    }
+    return dt
+}
+
+fn norm_axis(a f32, b f32) f32 {
+    if a != 0.0 {
+        if b != 0.0 {
+            return a * 0.70710677
+        }
+    }
+    return a
+}
+
+fn next_dir(ix f32, iy f32, cur i32) i32 {
+    if ix > 0.0 {
+        return 1
+    }
+    if ix < 0.0 {
+        return 3
+    }
+    if iy > 0.0 {
+        return 2
+    }
+    if iy < 0.0 {
+        return 0
+    }
+    return cur
+}
+
+fn seg_end_x(nx f32, dir i32) f32 {
+    if dir == 1 {
+        return nx + 2.0
+    }
+    if dir == 3 {
+        return nx - 2.0
+    }
+    return nx
+}
+
+fn seg_end_y(ny f32, dir i32) f32 {
+    if dir == 2 {
+        return ny + 2.0
+    }
+    if dir == 0 {
+        return ny - 2.0
+    }
+    return ny
+}
+
+node Farmer {
+    model {
+        vx f32 = 0.0
+        vy f32 = 0.0
+        speed f32 = 4.0
+        facing i32 = 0
+        frame_y i32 = 0
+        target_row i32 = -1
+        edge_prev i32 = 0
+        interact_edge i32 = 0
+    }
+    msg {
+        SampleEdge
+        ClearLatch
+    }
+    on SampleEdge {
+        let btn bool = input.pressed(0)
+        interact_edge = 0
+        if btn {
+            if edge_prev == 0 {
+                interact_edge = 1
+            }
+            edge_prev = 1
+        } else {
+            edge_prev = 0
+        }
+    }
+    on ClearLatch {
+        edge_prev = 0
+        interact_edge = 0
+    }
+    on Life.Tick {
+        let ix f32 = input.x()
+        let iy f32 = input.y()
+        let dt f32 = tick.dt()
+        let px f32 = row.world(1, 0)
+        let py f32 = row.world(1, 1)
+        let eff_dt f32 = clamp_dt(dt)
+        let nvx f32 = norm_axis(ix, iy)
+        let nvy f32 = norm_axis(iy, ix)
+        let dx f32 = nvx * speed * eff_dt
+        let dy f32 = nvy * speed * eff_dt
+        let q Sweep2D = query2d.sweep(1, true, dx, dy)
+        let nx f32 = px + dx * q.t
+        let ny f32 = py + dy * q.t
+        let placed i32 = row.place(1, nx, ny)
+        let dir i32 = next_dir(ix, iy, facing)
+        let tx f32 = seg_end_x(nx, dir)
+        let ty f32 = seg_end_y(ny, dir)
+        let s Cast2D = query2d.segment(1, true, nx, ny, tx, ty)
+        // Post-segment model updates (021 token discipline: gen == 2).
+        facing = dir
+        frame_y = 0
+        if nx != px {
+            frame_y = 4
+        }
+        if ny != py {
+            frame_y = 4
+        }
+        let frame_ord i32 = dir + frame_y
+        if dt >= 0.0 {
+            if dt <= 1.0 {
+                let token i32 = render2d.spawn("farmer", nx, ny)
+                let framed i32 = render2d.frame(token, "assets/atlas.png", frame_ord, 0)
+            }
+        }
+        vx = nx - px
+        vy = ny - py
+        if ix != 0.0 {
+            if nx == px {
+                target_row = -2
+            } else {
+                target_row = s.node
+            }
+        } else {
+            if iy != 0.0 {
+                if ny == py {
+                    target_row = -2
+                } else {
+                    target_row = s.node
+                }
+            } else {
+                target_row = s.node
+            }
+        }
+    }
+    view-2d {
+        shape2d body {
+            kind: quad
+            size: (0.8, 0.8)
+            visible: true
+        }
+    }
+}

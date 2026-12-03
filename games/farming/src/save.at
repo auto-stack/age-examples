@@ -1,0 +1,123 @@
+// PLAN-029 (AGE farming first slice): Save v1 validation rules in Auto.
+// Host only provides generic JSON/file/atomic-replace services (973); all
+// domain validity checks live here in the single Auto source.
+//
+// Return codes:
+//   0 = valid v1 save
+//   1 = wrong version (!= 1)
+//   2 = inventory out of range (seed or harvested outside 0..99)
+//   3 = invalid field phase (outside 0..3)
+//   4 = invalid field age (non-finite, <0, >=30, or non-zero when empty/ripe)
+//   5 = invalid player position (non-finite, outside courtyard, or overlapping walls/fields)
+
+pub fn validate_save_v1(
+    version i32,
+    seed i32,
+    harvested i32,
+    phase_a i32,
+    age_a f32,
+    phase_b i32,
+    age_b f32,
+    px f32,
+    py f32
+) i32 {
+    if version != 1 {
+        return 1
+    }
+    if seed < 0 {
+        return 2
+    }
+    if seed > 99 {
+        return 2
+    }
+    if harvested < 0 {
+        return 2
+    }
+    if harvested > 99 {
+        return 2
+    }
+    if phase_a < 0 {
+        return 3
+    }
+    if phase_a > 3 {
+        return 3
+    }
+    if phase_b < 0 {
+        return 3
+    }
+    if phase_b > 3 {
+        return 3
+    }
+    if age_a != age_a {
+        return 4
+    }
+    if age_a < 0.0 {
+        return 4
+    }
+    if age_a >= 30.0 {
+        return 4
+    }
+    if phase_a == 0 {
+        if age_a != 0.0 {
+            return 4
+        }
+    }
+    if phase_a == 3 {
+        if age_a != 0.0 {
+            return 4
+        }
+    }
+    if age_b != age_b {
+        return 4
+    }
+    if age_b < 0.0 {
+        return 4
+    }
+    if age_b >= 30.0 {
+        return 4
+    }
+    if phase_b == 0 {
+        if age_b != 0.0 {
+            return 4
+        }
+    }
+    if phase_b == 3 {
+        if age_b != 0.0 {
+            return 4
+        }
+    }
+    if px != px {
+        return 5
+    }
+    if py != py {
+        return 5
+    }
+    // Courtyard non-blocking bounds for 0.8x0.8 farmer:
+    // wall_west occupies x in [0, 0.5] -> farmer center x >= 0.9;
+    // wall_south occupies y in [0, 0.5] -> farmer center y >= 0.9;
+    // courtyard extent 8x8 -> x <= 7.6, y <= 7.6.
+    if px < 0.9 {
+        return 5
+    }
+    if px > 7.6 {
+        return 5
+    }
+    if py < 0.9 {
+        return 5
+    }
+    if py > 7.6 {
+        return 5
+    }
+    // Reject positions overlapping field_a (2.0, 6.0, 1x1) or field_b (2.0, 7.0, 1x1)
+    // expanded by farmer half-extents (0.4, 0.4) => x in (1.1, 2.9), y in (5.1, 7.9).
+    if px > 1.1 {
+        if px < 2.9 {
+            if py > 5.1 {
+                if py < 7.9 {
+                    return 5
+                }
+            }
+        }
+    }
+    return 0
+}

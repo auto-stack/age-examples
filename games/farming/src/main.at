@@ -1,0 +1,569 @@
+// PLAN-029 (AGE farming first slice): root Farm module.
+//
+// Scene (6 rows <= 16, plan §5 frozen):
+//   0: ground     (layer: render-only, pale-rice 8x8 courtyard, non-blocking)
+//   1: farmer     (Farmer instance, entrance (2.0, 2.0))
+//   2: field_a    (FieldView instance, cell (2.0, 6.0))
+//   3: field_b    (FieldView instance, cell (2.0, 7.0))
+//   4: wall_south (static blocker, courtyard south edge)
+//   5: wall_west  (static blocker, courtyard west edge)
+//
+// Farm solely owns business state (plan §2): seed=2, harvested=0,
+// phase_a/b (0 empty / 1 sprout / 2 leaf / 3 ripe), age_a/b in [0,30);
+// 30s per growth stage, 60s ripe; growth only in active Run logic ticks;
+// dt must be finite and 0<=dt<=1 (bad dt rejected with no growth/publish).
+use resources: atlas, ground_tile, field_empty_f, farmer_idle_s, wall_tile
+use farm: grow_stage_secs, max_inventory, hud_tens_of, hud_ones_of
+use save: validate_save_v1
+use farmer: Farmer
+use field_view: FieldView
+
+// Budget / lifecycle negative-control hooks (identical pattern to AG023):
+pub fn peek() f32 {
+    return row.world(1, 0)
+}
+
+pub fn sweep_only() i32 {
+    let q Sweep2D = query2d.sweep(1, true, 0.0, 0.0)
+    return q.node
+}
+
+pub fn frame_after_despawn() i32 {
+    let token i32 = render2d.spawn("field_a", 2.0, 6.0)
+    let gone i32 = render2d.despawn(token)
+    let framed i32 = render2d.frame(token, "assets/atlas.png", 8, 0)
+    return framed
+}
+
+pub fn load_atlas() i32 {
+    let img Image2D = image2d.png("assets/atlas.png")
+    return img.byte_length
+}
+
+pub fn load_missing() i32 {
+    let img Image2D = image2d.png("assets/missing-atlas.png")
+    return img.byte_length
+}
+
+pub fn neg_axis_x() i32 {
+    let moved i32 = row.place(1, 3.0, 4.0)
+    let q Sweep2D = query2d.sweep(1, true, -4.0, 0.0)
+    return q.node
+}
+
+pub fn neg_axis_y() i32 {
+    let moved i32 = row.place(1, 4.0, 3.0)
+    let q Sweep2D = query2d.sweep(1, true, 0.0, -4.0)
+    return q.node
+}
+
+fn is_valid_dt(dt f32) i32 {
+    if dt < 0.0 {
+        return 0
+    }
+    if dt > 1.0 {
+        return 0
+    }
+    if dt != dt {
+        return 0
+    }
+    return 1
+}
+
+node Farm {
+    model {
+        seed i32 = 2
+        harvested i32 = 0
+        phase_a i32 = 0
+        age_a f32 = 0.0
+        phase_b i32 = 0
+        age_b f32 = 0.0
+        hud_tens i32 = 0
+        hud_ones i32 = 0
+        last_status i32 = 0
+        // Staging slots for atomic Save/Load v1 validation before commit.
+        s_ver i32 = 0
+        s_seed i32 = 0
+        s_harv i32 = 0
+        s_pa i32 = 0
+        s_aa f32 = 0.0
+        s_pb i32 = 0
+        s_ab f32 = 0.0
+        s_px f32 = 0.0
+        s_py f32 = 0.0
+    }
+    msg {
+        InteractS
+        InteractE
+        InteractN
+        InteractW
+        LoadStageVer
+        LoadStageSeed
+        LoadStageHarv
+        LoadStageFieldA
+        LoadStageFieldB
+        LoadStagePos
+        LoadCommit
+        BadNonInstance
+        BadOob
+        BadMsg
+    }
+    on BadNonInstance {
+        let sent i32 = instance.dispatch(0, "SyncEmpty")
+        last_status = sent
+    }
+    on BadOob {
+        let sent i32 = instance.dispatch(99, "SyncEmpty")
+        last_status = sent
+    }
+    on BadMsg {
+        let sent i32 = instance.dispatch(2, "NoSuchMsg")
+        last_status = sent
+    }
+    on LoadStageVer {
+        s_ver = input.space()
+    }
+    on LoadStageSeed {
+        s_seed = input.space()
+    }
+    on LoadStageHarv {
+        s_harv = input.space()
+    }
+    on LoadStageFieldA {
+        s_pa = input.space()
+        s_aa = input.x()
+    }
+    on LoadStageFieldB {
+        s_pb = input.space()
+        s_ab = input.x()
+    }
+    on LoadStagePos {
+        s_px = input.x()
+        s_py = input.y()
+    }
+    on LoadCommit {
+        let code i32 = validate_save_v1(s_ver, s_seed, s_harv, s_pa, s_aa, s_pb, s_ab, s_px, s_py)
+        if code != 0 {
+            last_status = -(10 + code)
+        } else {
+            seed = s_seed
+            harvested = s_harv
+            phase_a = s_pa
+            age_a = s_aa
+            phase_b = s_pb
+            age_b = s_ab
+            hud_tens = hud_tens_of(s_harv)
+            hud_ones = hud_ones_of(s_harv)
+            let placed i32 = row.place(1, s_px, s_py)
+            if s_pa == 0 {
+                let da i32 = instance.dispatch(2, "SyncEmpty")
+            } else {
+                if s_pa == 1 {
+                    let da i32 = instance.dispatch(2, "SyncSprout")
+                } else {
+                    if s_pa == 2 {
+                        let da i32 = instance.dispatch(2, "SyncLeaf")
+                    } else {
+                        let da i32 = instance.dispatch(2, "SyncRipe")
+                    }
+                }
+            }
+            if s_pb == 0 {
+                let db i32 = instance.dispatch(3, "SyncEmpty")
+            } else {
+                if s_pb == 1 {
+                    let db i32 = instance.dispatch(3, "SyncSprout")
+                } else {
+                    if s_pb == 2 {
+                        let db i32 = instance.dispatch(3, "SyncLeaf")
+                    } else {
+                        let db i32 = instance.dispatch(3, "SyncRipe")
+                    }
+                }
+            }
+            last_status = 10
+        }
+    }
+    on InteractS {
+        let px f32 = row.world(1, 0)
+        let py f32 = row.world(1, 1)
+        let s Cast2D = query2d.segment(1, true, px, py, px, py - 2.0)
+        if !s.hit {
+            last_status = -1
+        } else {
+            if s.node == 2 {
+                if phase_a == 0 {
+                    if seed > 0 {
+                        seed = seed - 1
+                        phase_a = 1
+                        age_a = 0.0
+                        let d i32 = instance.dispatch(2, "SyncSprout")
+                        last_status = 1
+                    } else {
+                        last_status = -2
+                    }
+                } else {
+                    if phase_a == 3 {
+                        if harvested < max_inventory() {
+                            harvested = harvested + 1
+                            hud_tens = hud_tens_of(harvested)
+                            hud_ones = hud_ones_of(harvested)
+                            phase_a = 0
+                            age_a = 0.0
+                            let d i32 = instance.dispatch(2, "SyncEmpty")
+                            last_status = 2
+                        } else {
+                            last_status = -4
+                        }
+                    } else {
+                        last_status = -3
+                    }
+                }
+            } else {
+                if s.node == 3 {
+                    if phase_b == 0 {
+                        if seed > 0 {
+                            seed = seed - 1
+                            phase_b = 1
+                            age_b = 0.0
+                            let d i32 = instance.dispatch(3, "SyncSprout")
+                            last_status = 1
+                        } else {
+                            last_status = -2
+                        }
+                    } else {
+                        if phase_b == 3 {
+                            if harvested < max_inventory() {
+                                harvested = harvested + 1
+                                hud_tens = hud_tens_of(harvested)
+                                hud_ones = hud_ones_of(harvested)
+                                phase_b = 0
+                                age_b = 0.0
+                                let d i32 = instance.dispatch(3, "SyncEmpty")
+                                last_status = 2
+                            } else {
+                                last_status = -4
+                            }
+                        } else {
+                            last_status = -3
+                        }
+                    }
+                } else {
+                    last_status = -1
+                }
+            }
+        }
+    }
+    on InteractE {
+        let px f32 = row.world(1, 0)
+        let py f32 = row.world(1, 1)
+        let s Cast2D = query2d.segment(1, true, px, py, px + 2.0, py)
+        if !s.hit {
+            last_status = -1
+        } else {
+            if s.node == 2 {
+                if phase_a == 0 {
+                    if seed > 0 {
+                        seed = seed - 1
+                        phase_a = 1
+                        age_a = 0.0
+                        let d i32 = instance.dispatch(2, "SyncSprout")
+                        last_status = 1
+                    } else {
+                        last_status = -2
+                    }
+                } else {
+                    if phase_a == 3 {
+                        if harvested < max_inventory() {
+                            harvested = harvested + 1
+                            hud_tens = hud_tens_of(harvested)
+                            hud_ones = hud_ones_of(harvested)
+                            phase_a = 0
+                            age_a = 0.0
+                            let d i32 = instance.dispatch(2, "SyncEmpty")
+                            last_status = 2
+                        } else {
+                            last_status = -4
+                        }
+                    } else {
+                        last_status = -3
+                    }
+                }
+            } else {
+                if s.node == 3 {
+                    if phase_b == 0 {
+                        if seed > 0 {
+                            seed = seed - 1
+                            phase_b = 1
+                            age_b = 0.0
+                            let d i32 = instance.dispatch(3, "SyncSprout")
+                            last_status = 1
+                        } else {
+                            last_status = -2
+                        }
+                    } else {
+                        if phase_b == 3 {
+                            if harvested < max_inventory() {
+                                harvested = harvested + 1
+                                hud_tens = hud_tens_of(harvested)
+                                hud_ones = hud_ones_of(harvested)
+                                phase_b = 0
+                                age_b = 0.0
+                                let d i32 = instance.dispatch(3, "SyncEmpty")
+                                last_status = 2
+                            } else {
+                                last_status = -4
+                            }
+                        } else {
+                            last_status = -3
+                        }
+                    }
+                } else {
+                    last_status = -1
+                }
+            }
+        }
+    }
+    on InteractN {
+        let px f32 = row.world(1, 0)
+        let py f32 = row.world(1, 1)
+        let s Cast2D = query2d.segment(1, true, px, py, px, py + 2.0)
+        if !s.hit {
+            last_status = -1
+        } else {
+            if s.node == 2 {
+                if phase_a == 0 {
+                    if seed > 0 {
+                        seed = seed - 1
+                        phase_a = 1
+                        age_a = 0.0
+                        let d i32 = instance.dispatch(2, "SyncSprout")
+                        last_status = 1
+                    } else {
+                        last_status = -2
+                    }
+                } else {
+                    if phase_a == 3 {
+                        if harvested < max_inventory() {
+                            harvested = harvested + 1
+                            hud_tens = hud_tens_of(harvested)
+                            hud_ones = hud_ones_of(harvested)
+                            phase_a = 0
+                            age_a = 0.0
+                            let d i32 = instance.dispatch(2, "SyncEmpty")
+                            last_status = 2
+                        } else {
+                            last_status = -4
+                        }
+                    } else {
+                        last_status = -3
+                    }
+                }
+            } else {
+                if s.node == 3 {
+                    if phase_b == 0 {
+                        if seed > 0 {
+                            seed = seed - 1
+                            phase_b = 1
+                            age_b = 0.0
+                            let d i32 = instance.dispatch(3, "SyncSprout")
+                            last_status = 1
+                        } else {
+                            last_status = -2
+                        }
+                    } else {
+                        if phase_b == 3 {
+                            if harvested < max_inventory() {
+                                harvested = harvested + 1
+                                hud_tens = hud_tens_of(harvested)
+                                hud_ones = hud_ones_of(harvested)
+                                phase_b = 0
+                                age_b = 0.0
+                                let d i32 = instance.dispatch(3, "SyncEmpty")
+                                last_status = 2
+                            } else {
+                                last_status = -4
+                            }
+                        } else {
+                            last_status = -3
+                        }
+                    }
+                } else {
+                    last_status = -1
+                }
+            }
+        }
+    }
+    on InteractW {
+        let px f32 = row.world(1, 0)
+        let py f32 = row.world(1, 1)
+        let s Cast2D = query2d.segment(1, true, px, py, px - 2.0, py)
+        if !s.hit {
+            last_status = -1
+        } else {
+            if s.node == 2 {
+                if phase_a == 0 {
+                    if seed > 0 {
+                        seed = seed - 1
+                        phase_a = 1
+                        age_a = 0.0
+                        let d i32 = instance.dispatch(2, "SyncSprout")
+                        last_status = 1
+                    } else {
+                        last_status = -2
+                    }
+                } else {
+                    if phase_a == 3 {
+                        if harvested < max_inventory() {
+                            harvested = harvested + 1
+                            hud_tens = hud_tens_of(harvested)
+                            hud_ones = hud_ones_of(harvested)
+                            phase_a = 0
+                            age_a = 0.0
+                            let d i32 = instance.dispatch(2, "SyncEmpty")
+                            last_status = 2
+                        } else {
+                            last_status = -4
+                        }
+                    } else {
+                        last_status = -3
+                    }
+                }
+            } else {
+                if s.node == 3 {
+                    if phase_b == 0 {
+                        if seed > 0 {
+                            seed = seed - 1
+                            phase_b = 1
+                            age_b = 0.0
+                            let d i32 = instance.dispatch(3, "SyncSprout")
+                            last_status = 1
+                        } else {
+                            last_status = -2
+                        }
+                    } else {
+                        if phase_b == 3 {
+                            if harvested < max_inventory() {
+                                harvested = harvested + 1
+                                hud_tens = hud_tens_of(harvested)
+                                hud_ones = hud_ones_of(harvested)
+                                phase_b = 0
+                                age_b = 0.0
+                                let d i32 = instance.dispatch(3, "SyncEmpty")
+                                last_status = 2
+                            } else {
+                                last_status = -4
+                            }
+                        } else {
+                            last_status = -3
+                        }
+                    }
+                } else {
+                    last_status = -1
+                }
+            }
+        }
+    }
+    on Life.Tick {
+        let dt f32 = tick.dt()
+        let grow i32 = is_valid_dt(dt)
+        if grow == 0 {
+            last_status = -5
+        } else {
+            let stage_len f32 = grow_stage_secs()
+            if phase_a == 1 {
+                age_a = age_a + dt
+                if age_a >= stage_len {
+                    phase_a = 2
+                    age_a = age_a - stage_len
+                    let d i32 = instance.dispatch(2, "SyncLeaf")
+                }
+            } else {
+                if phase_a == 2 {
+                    age_a = age_a + dt
+                    if age_a >= stage_len {
+                        phase_a = 3
+                        age_a = 0.0
+                        let d i32 = instance.dispatch(2, "SyncRipe")
+                    }
+                }
+            }
+            if phase_b == 1 {
+                age_b = age_b + dt
+                if age_b >= stage_len {
+                    phase_b = 2
+                    age_b = age_b - stage_len
+                    let d i32 = instance.dispatch(3, "SyncLeaf")
+                }
+            } else {
+                if phase_b == 2 {
+                    age_b = age_b + dt
+                    if age_b >= stage_len {
+                        phase_b = 3
+                        age_b = 0.0
+                        let d i32 = instance.dispatch(3, "SyncRipe")
+                    }
+                }
+            }
+            // Field stage sprites (Farm renders; FieldView holds no business copy).
+            let ax f32 = row.world(2, 0)
+            let ay f32 = row.world(2, 1)
+            let bx f32 = row.world(3, 0)
+            let by f32 = row.world(3, 1)
+            let ord_a i32 = 8 + phase_a
+            let token_a i32 = render2d.spawn("field_a", ax, ay)
+            let frame_a i32 = render2d.frame(token_a, "assets/atlas.png", ord_a, 0)
+            let ord_b i32 = 8 + phase_b
+            let token_b i32 = render2d.spawn("field_b", bx, by)
+            let frame_b i32 = render2d.frame(token_b, "assets/atlas.png", ord_b, 0)
+            // HUD: seed count + harvested (tens.ones), pixel digits from atlas (15..24).
+            let seed_ones i32 = hud_ones_of(seed)
+            let dseed i32 = 15 + seed_ones
+            let hud1 i32 = render2d.spawn("hud_seed", 0.5, 7.5)
+            let hud1f i32 = render2d.frame(hud1, "assets/atlas.png", dseed, 0)
+            let dtens i32 = 15 + hud_tens
+            let hud2 i32 = render2d.spawn("hud_tens", 1.0, 7.5)
+            let hud2f i32 = render2d.frame(hud2, "assets/atlas.png", dtens, 0)
+            let dones i32 = 15 + hud_ones
+            let hud3 i32 = render2d.spawn("hud_ones", 1.5, 7.5)
+            let hud3f i32 = render2d.frame(hud3, "assets/atlas.png", dones, 0)
+        }
+    }
+    view-2d {
+        shape2d ground {
+            kind: quad
+            position: (4.0, 4.0)
+            size: (8.0, 8.0)
+            visible: true
+            layer: render-only
+            image: atlas
+            frame: ground_tile
+        }
+        Farmer farmer {
+            position: (2.0, 2.0)
+            size: (0.8, 0.8)
+        }
+        FieldView field_a {
+            position: (2.0, 6.0)
+            size: (1.0, 1.0)
+        }
+        FieldView field_b {
+            position: (2.0, 7.0)
+            size: (1.0, 1.0)
+        }
+        shape2d wall_south {
+            kind: quad
+            position: (4.0, 0.25)
+            size: (8.0, 0.5)
+            image: atlas
+            frame: wall_tile
+        }
+        shape2d wall_west {
+            kind: quad
+            position: (0.25, 4.0)
+            size: (0.5, 8.0)
+            image: atlas
+            frame: wall_tile
+        }
+    }
+}

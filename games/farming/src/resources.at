@@ -1,0 +1,37 @@
+// PLAN-029 (AGE farming first slice): named sprite atlas & frame resources.
+// Self-authored 160x160 PNG generated deterministically by tools/make_atlas.py
+// (MIT license in assets/LICENSE.txt; zero external asset downloads).
+//
+// Declaration order == render2d.frame ordinal order (0..24):
+//   0..7   farmer idle S,E,N,W / walk S,E,N,W
+//   8..11  field empty, sprout, leaf, ripe
+//   12     target box
+//   13     ground tile (pale rice)
+//   14     wall tile (gray courtyard tile)
+//   15..24 digits 0..9
+let atlas = image2d.png("assets/atlas.png")
+let farmer_idle_s = frame2d.at(atlas, 0, 0, 32, 32)
+let farmer_idle_e = frame2d.at(atlas, 32, 0, 32, 32)
+let farmer_idle_n = frame2d.at(atlas, 64, 0, 32, 32)
+let farmer_idle_w = frame2d.at(atlas, 96, 0, 32, 32)
+let farmer_walk_s = frame2d.at(atlas, 0, 32, 32, 32)
+let farmer_walk_e = frame2d.at(atlas, 32, 32, 32, 32)
+let farmer_walk_n = frame2d.at(atlas, 64, 32, 32, 32)
+let farmer_walk_w = frame2d.at(atlas, 96, 32, 32, 32)
+let field_empty_f = frame2d.at(atlas, 0, 64, 32, 32)
+let field_sprout_f = frame2d.at(atlas, 32, 64, 32, 32)
+let field_leaf_f = frame2d.at(atlas, 64, 64, 32, 32)
+let field_ripe_f = frame2d.at(atlas, 96, 64, 32, 32)
+let target_box = frame2d.at(atlas, 128, 64, 32, 32)
+let ground_tile = frame2d.at(atlas, 128, 0, 32, 32)
+let wall_tile = frame2d.at(atlas, 128, 32, 32, 32)
+let digit_0 = frame2d.at(atlas, 0, 96, 32, 32)
+let digit_1 = frame2d.at(atlas, 32, 96, 32, 32)
+let digit_2 = frame2d.at(atlas, 64, 96, 32, 32)
+let digit_3 = frame2d.at(atlas, 96, 96, 32, 32)
+let digit_4 = frame2d.at(atlas, 128, 96, 32, 32)
+let digit_5 = frame2d.at(atlas, 0, 128, 32, 32)
+let digit_6 = frame2d.at(atlas, 32, 128, 32, 32)
+let digit_7 = frame2d.at(atlas, 64, 128, 32, 32)
+let digit_8 = frame2d.at(atlas, 96, 128, 32, 32)
+let digit_9 = frame2d.at(atlas, 128, 128, 32, 32)

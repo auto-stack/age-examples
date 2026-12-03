@@ -1,0 +1,415 @@
+{
+  "schema": "ag-examples.farming.atlas/1",
+  "file": "assets/atlas.png",
+  "width": 160,
+  "height": 160,
+  "tile_size": 32,
+  "sha256": "7fc975e29a0e2f8acb355511982865ceb60fd8d42fd2139b7f023a03072cb0bd",
+  "byte_length": 1192,
+  "license": "MIT",
+  "license_file": "assets/LICENSE.txt",
+  "generator": "tools/make_atlas.py",
+  "ordinal_note": "Order matches src/resources.at frame2d declarations; render2d.frame ordinal == ord.",
+  "frames": [
+    {
+      "ord": 0,
+      "name": "farmer_idle_s",
+      "col": 0,
+      "row": 0,
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        46,
+        112,
+        96,
+        255
+      ]
+    },
+    {
+      "ord": 1,
+      "name": "farmer_idle_e",
+      "col": 1,
+      "row": 0,
+      "x": 32,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        63,
+        125,
+        115,
+        255
+      ]
+    },
+    {
+      "ord": 2,
+      "name": "farmer_idle_n",
+      "col": 2,
+      "row": 0,
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        80,
+        138,
+        134,
+        255
+      ]
+    },
+    {
+      "ord": 3,
+      "name": "farmer_idle_w",
+      "col": 3,
+      "row": 0,
+      "x": 96,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        49,
+        151,
+        109,
+        255
+      ]
+    },
+    {
+      "ord": 4,
+      "name": "farmer_walk_s",
+      "col": 0,
+      "row": 1,
+      "x": 0,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        66,
+        124,
+        128,
+        255
+      ]
+    },
+    {
+      "ord": 5,
+      "name": "farmer_walk_e",
+      "col": 1,
+      "row": 1,
+      "x": 32,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        83,
+        137,
+        103,
+        255
+      ]
+    },
+    {
+      "ord": 6,
+      "name": "farmer_walk_n",
+      "col": 2,
+      "row": 1,
+      "x": 64,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        52,
+        150,
+        122,
+        255
+      ]
+    },
+    {
+      "ord": 7,
+      "name": "farmer_walk_w",
+      "col": 3,
+      "row": 1,
+      "x": 96,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        69,
+        123,
+        97,
+        255
+      ]
+    },
+    {
+      "ord": 8,
+      "name": "field_empty",
+      "col": 0,
+      "row": 2,
+      "x": 0,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        100,
+        68,
+        45,
+        255
+      ]
+    },
+    {
+      "ord": 9,
+      "name": "field_sprout",
+      "col": 1,
+      "row": 2,
+      "x": 32,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        100,
+        68,
+        45,
+        255
+      ]
+    },
+    {
+      "ord": 10,
+      "name": "field_leaf",
+      "col": 2,
+      "row": 2,
+      "x": 64,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        100,
+        68,
+        45,
+        255
+      ]
+    },
+    {
+      "ord": 11,
+      "name": "field_ripe",
+      "col": 3,
+      "row": 2,
+      "x": 96,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        100,
+        68,
+        45,
+        255
+      ]
+    },
+    {
+      "ord": 12,
+      "name": "target_box",
+      "col": 4,
+      "row": 2,
+      "x": 128,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "ord": 13,
+      "name": "ground_tile",
+      "col": 4,
+      "row": 0,
+      "x": 128,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        232,
+        221,
+        196,
+        255
+      ]
+    },
+    {
+      "ord": 14,
+      "name": "wall_tile",
+      "col": 4,
+      "row": 1,
+      "x": 128,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        112,
+        114,
+        122,
+        255
+      ]
+    },
+    {
+      "ord": 15,
+      "name": "digit_0",
+      "col": 0,
+      "row": 3,
+      "x": 0,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        44,
+        42,
+        40,
+        255
+      ]
+    },
+    {
+      "ord": 16,
+      "name": "digit_1",
+      "col": 1,
+      "row": 3,
+      "x": 32,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        240,
+        236,
+        226,
+        255
+      ]
+    },
+    {
+      "ord": 17,
+      "name": "digit_2",
+      "col": 2,
+      "row": 3,
+      "x": 64,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        240,
+        236,
+        226,
+        255
+      ]
+    },
+    {
+      "ord": 18,
+      "name": "digit_3",
+      "col": 3,
+      "row": 3,
+      "x": 96,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        240,
+        236,
+        226,
+        255
+      ]
+    },
+    {
+      "ord": 19,
+      "name": "digit_4",
+      "col": 4,
+      "row": 3,
+      "x": 128,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        240,
+        236,
+        226,
+        255
+      ]
+    },
+    {
+      "ord": 20,
+      "name": "digit_5",
+      "col": 0,
+      "row": 4,
+      "x": 0,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        240,
+        236,
+        226,
+        255
+      ]
+    },
+    {
+      "ord": 21,
+      "name": "digit_6",
+      "col": 1,
+      "row": 4,
+      "x": 32,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        240,
+        236,
+        226,
+        255
+      ]
+    },
+    {
+      "ord": 22,
+      "name": "digit_7",
+      "col": 2,
+      "row": 4,
+      "x": 64,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        240,
+        236,
+        226,
+        255
+      ]
+    },
+    {
+      "ord": 23,
+      "name": "digit_8",
+      "col": 3,
+      "row": 4,
+      "x": 96,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        240,
+        236,
+        226,
+        255
+      ]
+    },
+    {
+      "ord": 24,
+      "name": "digit_9",
+      "col": 4,
+      "row": 4,
+      "x": 128,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "body_rgba": [
+        240,
+        236,
+        226,
+        255
+      ]
+    }
+  ]
+}

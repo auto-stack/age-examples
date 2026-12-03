@@ -1,0 +1,35 @@
+// PLAN-029 (AGE farming first slice): display-only field view definition.
+// Two same-defined instances (rows 2/3) carry NO business state — Farm solely
+// owns both fields' phase/age (plan §2: "FieldView只显示对应田事实").
+node FieldView {
+    model {
+        visual_frame i32 = 8
+    }
+    msg {
+        SyncEmpty
+        SyncSprout
+        SyncLeaf
+        SyncRipe
+    }
+    on {
+        .SyncEmpty -> {
+            .visual_frame = 8
+        }
+        .SyncSprout -> {
+            .visual_frame = 9
+        }
+        .SyncLeaf -> {
+            .visual_frame = 10
+        }
+        .SyncRipe -> {
+            .visual_frame = 11
+        }
+    }
+    view-2d {
+        shape2d soil {
+            kind: quad
+            size: (1.0, 1.0)
+            visible: true
+        }
+    }
+}

@@ -52,9 +52,15 @@ GAMES = {
     "Platformer3D": dict(
         game="platformer-3d", profile="components3d",
         title="Platformer 3D（立体平台）", driver="legs"),
+    "Farming": dict(
+        game="farming", profile="topdown2d",
+        title="国风种田首切片", driver="farming"),
 }
 
-VK = {"A": 0x41, "D": 0x44, "W": 0x57, "S": 0x53, "SPACE": 0x20, "ENTER": 0x0D}
+VK = {
+    "A": 0x41, "D": 0x44, "W": 0x57, "S": 0x53,
+    "SPACE": 0x20, "ENTER": 0x0D, "F5": 0x74, "F9": 0x78, "ESC": 0x1B,
+}
 WM_KEYDOWN, WM_KEYUP, WM_CLOSE = 0x100, 0x101, 0x10
 
 
@@ -137,9 +143,55 @@ def validate_player_json(raw: dict, game: str, spec: dict) -> list[str]:
     return errs
 
 
+def structural_farming(zpath: Path, names: list[str], blobs: dict[str, bytes], manifest: dict) -> dict:
+    root = "Farming"
+    assert manifest["schema"] == "ag-examples.game-release/1"
+    assert manifest["game"] == "farming"
+    assert manifest["package_kind"] == "windows-binary-portable"
+    assert manifest["build_id"] in zpath.name and manifest["zip_name"] == zpath.name
+    for n in names:
+        assert not n.endswith((".rs", ".pdb", ".rlib", ".d")) and "/target/" not in f"/{n}/", (
+            f"forbidden dev artifact in release zip: {n}"
+        )
+    mf_files = {f["path"]: f for f in manifest["files"]}
+    zip_files = {
+        n[len(root) + 1:]: blobs[n]
+        for n in names
+        if not n.endswith("/") and n != f"{root}/release-manifest.json"
+    }
+    assert set(mf_files) == set(zip_files), (
+        f"file set mismatch: only-mf={set(mf_files) - set(zip_files)} only-zip={set(zip_files) - set(mf_files)}"
+    )
+    for p, f in mf_files.items():
+        assert sha256_bytes(zip_files[p]) == f["sha256"], f"{p} sha drift"
+        assert len(zip_files[p]) == f["bytes"], f"{p} size drift"
+    exe = zip_files["Farming.exe"]
+    assert sha256_bytes(exe) == manifest["player_runtime"]["exe_sha256"]
+    imports = pe_imports(exe)
+    assert imports == manifest["pe_imports"], "PE import drift"
+    bundled = {d["name"]: d for d in manifest["bundled_runtime_dlls"]}
+    if "VCRUNTIME140.dll" in imports:
+        assert "VCRUNTIME140.dll" in bundled
+    pj = json.loads(blobs[f"{root}/player.json"])
+    assert pj.get("schema") == "age-farming-player/1"
+    assert pj.get("game_id") == "farming"
+    assert pj.get("project") == "data/project"
+    assert "a2r_modules" in pj or "ac_modules" in pj, "farming player.json must declare a2r_modules or ac_modules"
+    return {
+        "mode": "structural",
+        "package": str(zpath),
+        "game": "farming",
+        "zip_sha256": sha256_file(zpath),
+        "files": len(names),
+        "build_id": manifest["build_id"],
+        "execution_backend": manifest["execution_backend"],
+        "result": "PASS",
+    }
+
+
 def structural(zpath: Path) -> dict:
     name = zpath.name
-    assert name.startswith(("platformer-2d-windows-x64-", "platformer-3d-windows-x64-")), name
+    assert name.startswith(("platformer-2d-windows-x64-", "platformer-3d-windows-x64-", "farming-windows-x64-")), name
     game = name.rsplit("-windows-x64-", 1)[0]
     with zipfile.ZipFile(zpath) as z:
         names = z.namelist()
@@ -148,6 +200,8 @@ def structural(zpath: Path) -> dict:
     spec = GAMES.get(root)
     assert spec is not None, f"unexpected package root {root}"
     manifest = json.loads(blobs[f"{root}/release-manifest.json"])
+    if root == "Farming":
+        return structural_farming(zpath, names, blobs, manifest)
     assert manifest["schema"] == "ag-examples.game-release/1"
     assert manifest["game"] == game
     assert manifest["package_kind"] == "windows-binary-portable"
@@ -1015,6 +1069,158 @@ def run_qa_chain(zpath: Path, out: Path, receipts: dict):
         )
 
 
+def run_controls_farming(zpath: Path, out: Path, receipts: dict) -> None:
+    import subprocess
+    work = out / "国风 种田 试玩"
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True)
+    extract = work / "extract"
+    with zipfile.ZipFile(zpath) as z:
+        z.extractall(extract)
+    root_dir = extract / "Farming"
+    exe = root_dir / "Farming.exe"
+    cwd = work / "cwd_foreign"
+    cwd.mkdir(parents=True)
+    env = sanitized_env()
+
+    def launch_portable(target_exe: Path, tag: str, expect_ok: bool = True) -> dict:
+        t0 = time.perf_counter()
+        rep = work / f"rep_{tag}.json"
+        ud = work / f"ud_{tag}"
+        proc = subprocess.run(
+            [str(target_exe), "--portable", "--frames", "4", "--user-data-dir", str(ud), "--qa-report", str(rep)],
+            cwd=str(cwd),
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=10.0,
+        )
+        elapsed = round(time.perf_counter() - t0, 3)
+        assert elapsed <= 10.0, f"{tag} exceeded 10s: {elapsed}s"
+        if expect_ok:
+            assert proc.returncode == 0, f"{tag} failed:\n{proc.stdout}\n{proc.stderr}"
+            data = json.loads(rep.read_text(encoding="utf-8"))
+            assert data["ok"] is True and data["frames"] == 4
+            return {"tag": tag, "elapsed_s": elapsed, "backend": data["backend"], "ok": True}
+        assert proc.returncode != 0, f"{tag} unexpectedly succeeded!"
+        return {"tag": tag, "elapsed_s": elapsed, "refused": True, "stderr": proc.stderr.strip()[:200]}
+
+    res = [launch_portable(exe, "clean_ch_space", expect_ok=True)]
+
+    # Damaged atlas -> refusal -> repair -> recovery
+    atlas = root_dir / "data/project/assets/atlas.png"
+    atlas_orig = atlas.read_bytes()
+    atlas.write_bytes(b"badpng")
+    res.append(launch_portable(exe, "bad_atlas", expect_ok=False))
+    atlas.write_bytes(atlas_orig)
+    res.append(launch_portable(exe, "repair_atlas", expect_ok=True))
+
+    # Damaged module DLL -> refusal -> repair -> recovery
+    dlls = sorted((root_dir / "data").rglob("*.dll"))
+    assert dlls, "no prebuilt DLL found in Farming package"
+    target_dll = dlls[0]
+    dll_orig = target_dll.read_bytes()
+    b = bytearray(dll_orig)
+    b[len(b) // 2] ^= 0xFF
+    target_dll.write_bytes(bytes(b))
+    res.append(launch_portable(exe, "bad_dll", expect_ok=False))
+    target_dll.write_bytes(dll_orig)
+    res.append(launch_portable(exe, "repair_dll", expect_ok=True))
+
+    receipts["controls_farming"] = res
+
+
+def play_win_farming(zpath: Path, out: Path, receipts: dict) -> None:
+    t0 = time.perf_counter()
+    work = out / "win_farming"
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True)
+    extract = work / "extract"
+    with zipfile.ZipFile(zpath) as z:
+        z.extractall(extract)
+    exe = extract / "Farming" / "Farming.exe"
+    manifest = json.loads((extract / "Farming" / "release-manifest.json").read_text(encoding="utf-8"))
+    be = manifest["execution_backend"]
+    title = f"国风种田首切片 ({be})"
+
+    desk = Desk(f"ag029-farming-{os.getpid()}")
+    env = sanitized_env()
+    cwd = work / "cwd"
+    cwd.mkdir(parents=True)
+    ud = work / "ud"
+    save_file = work / "save-v1.json"
+    rep1 = work / "rep1.json"
+    rep2 = work / "rep2.json"
+
+    # Session 1: walk north toward field_a, plant (SPACE), save (F5), exit (ESC)
+    _, hproc1 = desk.launch(
+        exe,
+        ["--portable", "--user-data-dir", str(ud), "--save-path", str(save_file), "--qa-report", str(rep1)],
+        env,
+        cwd,
+    )
+    hwnd1 = desk.find_window(title, timeout=8.0)
+    assert hwnd1, f"window {title!r} did not appear"
+    desk.poke(hwnd1, 480, 360)
+    time.sleep(0.15)
+    desk.key(hwnd1, "W", True)
+    time.sleep(1.1)
+    desk.key(hwnd1, "W", False)
+    time.sleep(0.08)
+    desk.key(hwnd1, "SPACE", True)
+    time.sleep(0.08)
+    desk.key(hwnd1, "SPACE", False)
+    time.sleep(0.08)
+    desk.key(hwnd1, "F5", True)
+    time.sleep(0.08)
+    desk.key(hwnd1, "F5", False)
+    time.sleep(0.08)
+    desk.key(hwnd1, "ESC", True)
+    desk.key(hwnd1, "ESC", False)
+    code1 = desk.wait_exit(hproc1, 8.0)
+    assert code1 == 0, f"Farming session 1 exit={code1}"
+    r1 = json.loads(rep1.read_text(encoding="utf-8"))
+    assert r1["frames"] > 0 and r1["save_count"] >= 1, f"session 1 unexpected: {r1}"
+    assert r1["final_state"]["phase_a"] == 1 and r1["final_state"]["seed"] == 1, f"plant did not land: {r1}"
+    assert save_file.exists(), "save-v1.json was not written"
+
+    # Session 2: reopen, load (F9), verify exact state restored, exit (ESC)
+    _, hproc2 = desk.launch(
+        exe,
+        ["--portable", "--user-data-dir", str(ud), "--save-path", str(save_file), "--qa-report", str(rep2)],
+        env,
+        cwd,
+    )
+    hwnd2 = desk.find_window(title, timeout=8.0)
+    assert hwnd2, f"session 2 window {title!r} did not appear"
+    desk.poke(hwnd2, 480, 360)
+    time.sleep(0.15)
+    desk.key(hwnd2, "F9", True)
+    time.sleep(0.08)
+    desk.key(hwnd2, "F9", False)
+    time.sleep(0.1)
+    desk.key(hwnd2, "ESC", True)
+    desk.key(hwnd2, "ESC", False)
+    code2 = desk.wait_exit(hproc2, 8.0)
+    assert code2 == 0, f"Farming session 2 exit={code2}"
+    r2 = json.loads(rep2.read_text(encoding="utf-8"))
+    assert r2["load_count"] >= 1, f"load did not trigger: {r2}"
+    assert r2["final_state"]["phase_a"] == 1 and r2["final_state"]["seed"] == 1, f"load state mismatch: {r2}"
+
+    elapsed = round(time.perf_counter() - t0, 3)
+    assert elapsed <= 10.0, f"play_win_farming exceeded 10s: {elapsed}s"
+    receipts["play_win_farming"] = {
+        "ok": True,
+        "backend": be,
+        "elapsed_s": elapsed,
+        "session1_frames": r1["frames"],
+        "session2_frames": r2["frames"],
+        "restored_state": r2["final_state"],
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--package", required=True, type=Path)
@@ -1033,6 +1239,17 @@ def main() -> int:
     rec = structural(args.package)
     receipts["structural"] = rec
     print(json.dumps(rec, ensure_ascii=False))
+    if rec.get("game") == "farming":
+        if args.controls:
+            run_controls_farming(args.package, args.out, receipts)
+            print("controls PASS")
+        if args.play_win:
+            play_win_farming(args.package, args.out, receipts)
+            print(json.dumps(receipts["play_win_farming"], ensure_ascii=False))
+        (args.out / "verify-receipt.json").write_text(
+            json.dumps(receipts, indent=1, ensure_ascii=False), encoding="utf-8")
+        print("VERIFY PASS")
+        return 0
     if args.controls:
         run_controls(args.package, args.out, receipts)
         print("controls PASS")
