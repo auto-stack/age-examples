@@ -1,6 +1,6 @@
 # AGE M2 联合验收合同（PLAN-031 SD-01）
 
-Status: candidate_ready / pending final review & landing (PLAN-031 SD-01)
+Status: delivered / AGE M2-ready (2026-12-06, landed `93b9f90e85720475bd47c7e15357167a1a49f321`, independent final review PASS via `b9459240-ddd5-499c-98ed-4f98548b3aa7`, `age-m2-acceptance.json` sha256 `e4e705153dbbb1cbf4ad4a663bd5505a91034b7be3635b17c21e53a638b8a211`, `milestone_ready=true`)
 
 本文只描述 **AGE M2 已验证的支持域、统一候选身份、必需门来源与具名边界**，不替代各能力 owner 规范，也不以 `candidate_ready` 冒充 `milestone_ready`。
 
@@ -63,4 +63,4 @@ AGE 只分 M1 与 M2（M1 见 [age-m1-acceptance.md](age-m1-acceptance.md)，`ve
 
 ## 5. 结论规则
 
-本文件在 `T-06` 阶段冻结为 `candidate_ready / pending final review & landing`；仅当 `T-07` 独立复审 `PASS`、`T-08` 合入 `master`、`T-09` `verify_age_m2.py` 输出 `milestone_ready=true` 且 `T-10` 清理对账完成后，方更新为 `delivered / AGE M2-ready`。
+本文件已于 2026-12-06 完成 `T-07` 独立终审（`PASS`，`b9459240-ddd5-499c-98ed-4f98548b3aa7`）、`T-08` 合入 `master`（`93b9f90e85720475bd47c7e15357167a1a49f321`）、`T-09` `verify_age_m2.py` 终验（`candidate_ready=true`, `milestone_ready=true`, `21/21` work gates, `errors=[]`, `13/13` controls, `age-m2-acceptance.json` sha256 `e4e705153dbbb1cbf4ad4a663bd5505a91034b7be3635b17c21e53a638b8a211`）及 `T-10` 清理收口，正式签章为 **`delivered / AGE M2-ready`**。
