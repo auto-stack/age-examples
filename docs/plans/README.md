@@ -24,7 +24,7 @@ AGE M2=E执行发行/G2二维/G3三维/F完整传统UI与生产融合，另核�
 | [AG029国风首切片](archived/029-age-farming-first-playable-slice.md) | archived r2，10/10（`eb88c851`） | 纯2D两田种植/生长/收获/Save v1、原创MIT图集、同源AV/AC/A2R与Windows便携包已合入并归档 |
 | [UI080公共光影](../../../auto-ui/docs/plans/archived/080-age-node3d-directional-light-and-shadow.md) | drafting r1，0/10 | 正式单方向光/硬阴影typed服务，复用059研究，不复制语言后端 |
 | [AG030光影内容](archived/030-age-directional-light-content-and-oracles.md) | archived r2，10/10（`99a17243`） | 六项G3-C01..06独立CPU/GPU oracle、AV/AC/A2R同源三端与冷包已合入并归档，621整项覆盖0基线不变 |
-| [AG031联合签章](031-age-m2-joint-acceptance-and-signoff.md) | drafting r1，0/10 | E/G2/G3/F+真实OS+增强混合、独立review和实际交付；不替各owner实施 |
+| [AG031联合签章](archived/031-age-m2-joint-acceptance-and-signoff.md) | archived r2，10/10（`93b9f90e` / AGE M2-ready） | E/G2/G3/F+真实OS+增强混合、独立review与实际交付已合入并归档（`age-m2-acceptance.md`） |
 
 981完成不自动等于AGE M2，ACE M2-A/B与AGE两期分别判定。980完整widget/store/各模式与981完整Node五view/时钟/传统组件互操作、OS064真实桌面/App均为硬门；小例、首帧或进程存在不替验收。当前最小接口/顺序见[完整路线](../../../auto-ui/docs/design/autographics/age-three-milestones-and-ace-m2.md)。
 
