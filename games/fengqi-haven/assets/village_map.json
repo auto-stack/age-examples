@@ -1,0 +1,2077 @@
+{
+  "schema": "fengqi-haven.village-map/1",
+  "title": "风栖桃源 · 青溪村",
+  "width": 36,
+  "height": 26,
+  "spawn": {
+    "x": 9.8,
+    "y": 10.2
+  },
+  "ground": [
+    [
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_5",
+      "grass_4",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "grass_4",
+      "grass_4",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_5",
+      "grass_4",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "water_1",
+      "water_2",
+      "water_0",
+      "grass_1",
+      "grass_0",
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_5"
+    ],
+    [
+      "grass_2",
+      "grass_4",
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_4",
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "water_2",
+      "water_0",
+      "water_1",
+      "grass_2",
+      "grass_5",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_4",
+      "grass_4",
+      "grass_1"
+    ],
+    [
+      "grass_3",
+      "grass_2",
+      "grass_4",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "grass_4",
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_4",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "grass_4",
+      "grass_5",
+      "water_0",
+      "water_1",
+      "water_2",
+      "grass_4",
+      "grass_5",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_4",
+      "grass_0"
+    ],
+    [
+      "grass_0",
+      "grass_1",
+      "grass_5",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "grass_4",
+      "grass_0",
+      "grass_4",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_5",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_4",
+      "water_1",
+      "water_2",
+      "water_0",
+      "grass_0",
+      "grass_4",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_5",
+      "grass_3"
+    ],
+    [
+      "grass_1",
+      "grass_0",
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "grass_4",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "grass_4",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "grass_4",
+      "water_2",
+      "water_0",
+      "water_1",
+      "grass_1",
+      "grass_4",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_5",
+      "grass_2"
+    ],
+    [
+      "grass_2",
+      "grass_5",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_3",
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "grass_4",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_3",
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "water_0",
+      "water_1",
+      "water_2",
+      "grass_5",
+      "grass_4",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_0",
+      "grass_1"
+    ],
+    [
+      "grass_3",
+      "grass_5",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_4",
+      "grass_0",
+      "grass_4",
+      "grass_2",
+      "grass_1",
+      "grass_4",
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_5",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_4",
+      "grass_0",
+      "water_0",
+      "water_1",
+      "water_2",
+      "grass_4",
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_5",
+      "grass_1",
+      "grass_0"
+    ],
+    [
+      "grass_0",
+      "grass_4",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_5",
+      "grass_4",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_4",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_5",
+      "grass_4",
+      "water_1",
+      "water_2",
+      "water_0",
+      "grass_5",
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_4",
+      "grass_2",
+      "grass_3"
+    ],
+    [
+      "grass_1",
+      "grass_4",
+      "grass_4",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_5",
+      "stone_2",
+      "stone_1",
+      "stone_0",
+      "stone_3",
+      "stone_2",
+      "stone_1",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "grass_4",
+      "grass_4",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_5",
+      "grass_2",
+      "water_2",
+      "water_0",
+      "water_1",
+      "grass_5",
+      "grass_4",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "grass_4",
+      "grass_4",
+      "grass_2"
+    ],
+    [
+      "grass_5",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_0",
+      "stone_1",
+      "stone_2",
+      "stone_3",
+      "stone_0",
+      "stone_1",
+      "stone_2",
+      "grass_3",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_0",
+      "grass_1",
+      "water_0",
+      "water_1",
+      "water_2",
+      "grass_1",
+      "grass_2",
+      "stone_3",
+      "stone_0",
+      "stone_1",
+      "stone_2",
+      "grass_3",
+      "grass_0",
+      "grass_1"
+    ],
+    [
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "grass_1",
+      "stone_0",
+      "stone_3",
+      "stone_2",
+      "stone_1",
+      "stone_0",
+      "stone_3",
+      "grass_2",
+      "grass_1",
+      "stone_0",
+      "stone_3",
+      "stone_2",
+      "stone_1",
+      "stone_0",
+      "grass_4",
+      "grass_5",
+      "grass_1",
+      "grass_0",
+      "water_1",
+      "water_2",
+      "water_0",
+      "grass_0",
+      "grass_3",
+      "stone_2",
+      "stone_1",
+      "stone_0",
+      "stone_3",
+      "grass_2",
+      "grass_1",
+      "grass_0"
+    ],
+    [
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "grass_4",
+      "grass_0",
+      "grass_4",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "stone_1",
+      "stone_2",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "stone_3",
+      "stone_0",
+      "stone_1",
+      "stone_2",
+      "stone_3",
+      "grass_0",
+      "grass_4",
+      "grass_2",
+      "grass_3",
+      "water_2",
+      "water_0",
+      "water_1",
+      "grass_3",
+      "grass_0",
+      "stone_1",
+      "stone_2",
+      "stone_3",
+      "stone_0",
+      "grass_1",
+      "grass_2",
+      "grass_4"
+    ],
+    [
+      "grass_4",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "dirt_0",
+      "dirt_1",
+      "dirt_0",
+      "dirt_1",
+      "dirt_0",
+      "dirt_1",
+      "dirt_0",
+      "dirt_1",
+      "stone_0",
+      "stone_3",
+      "stone_2",
+      "stone_1",
+      "stone_0",
+      "stone_3",
+      "stone_2",
+      "stone_1",
+      "stone_0",
+      "stone_3",
+      "stone_2",
+      "water_0",
+      "water_1",
+      "water_2",
+      "stone_2",
+      "stone_1",
+      "stone_0",
+      "stone_3",
+      "stone_2",
+      "grass_4",
+      "grass_0",
+      "grass_3",
+      "grass_2"
+    ],
+    [
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "dirt_1",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "stone_3",
+      "stone_0",
+      "stone_1",
+      "stone_2",
+      "stone_3",
+      "stone_0",
+      "stone_1",
+      "stone_2",
+      "stone_3",
+      "stone_0",
+      "stone_1",
+      "stone_2",
+      "stone_3",
+      "stone_0",
+      "stone_1",
+      "water_1",
+      "water_2",
+      "water_0",
+      "stone_1",
+      "stone_2",
+      "stone_3",
+      "stone_0",
+      "stone_1",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_4"
+    ],
+    [
+      "grass_4",
+      "grass_2",
+      "grass_1",
+      "grass_4",
+      "grass_5",
+      "dirt_0",
+      "soil_wet_0",
+      "soil_wet_1",
+      "soil_wet_0",
+      "soil_wet_1",
+      "soil_dry_0",
+      "soil_wet_1",
+      "grass_3",
+      "grass_2",
+      "grass_4",
+      "stone_0",
+      "stone_3",
+      "stone_2",
+      "stone_1",
+      "stone_0",
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "water_2",
+      "water_0",
+      "water_1",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_4",
+      "grass_0",
+      "grass_4",
+      "grass_2",
+      "grass_1",
+      "grass_4"
+    ],
+    [
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_4",
+      "dirt_1",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_4",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_5",
+      "grass_4",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "grass_3",
+      "water_0",
+      "water_1",
+      "water_2",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_5",
+      "grass_4",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5"
+    ],
+    [
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_5",
+      "grass_4",
+      "dirt_0",
+      "soil_wet_0",
+      "soil_dry_1",
+      "soil_wet_0",
+      "soil_dry_1",
+      "soil_dry_0",
+      "soil_wet_1",
+      "grass_1",
+      "grass_0",
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_5",
+      "grass_4",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "water_1",
+      "water_2",
+      "water_0",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_5"
+    ],
+    [
+      "grass_2",
+      "grass_4",
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "dirt_1",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_4",
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_4",
+      "water_2",
+      "water_0",
+      "water_1",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_4",
+      "grass_4",
+      "grass_1"
+    ],
+    [
+      "grass_3",
+      "grass_2",
+      "grass_4",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "grass_4",
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_4",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "grass_4",
+      "water_0",
+      "water_1",
+      "water_2",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_4",
+      "grass_0"
+    ],
+    [
+      "grass_0",
+      "grass_1",
+      "grass_5",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "grass_4",
+      "grass_0",
+      "grass_4",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_5",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "water_1",
+      "water_2",
+      "water_0",
+      "grass_4",
+      "grass_0",
+      "grass_4",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_5",
+      "grass_3"
+    ],
+    [
+      "grass_1",
+      "grass_0",
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "grass_4",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "grass_4",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_4",
+      "water_1",
+      "water_2",
+      "water_0",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "grass_4",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_5",
+      "grass_2"
+    ],
+    [
+      "grass_2",
+      "grass_5",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_3",
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "grass_4",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_3",
+      "grass_4",
+      "water_2",
+      "water_0",
+      "water_1",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "grass_4",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_0",
+      "grass_1"
+    ],
+    [
+      "grass_3",
+      "grass_5",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_4",
+      "grass_0",
+      "grass_4",
+      "grass_2",
+      "grass_1",
+      "grass_4",
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_5",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_4",
+      "water_0",
+      "water_1",
+      "water_2",
+      "grass_1",
+      "grass_4",
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_5",
+      "grass_1",
+      "grass_0"
+    ],
+    [
+      "grass_0",
+      "grass_4",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_5",
+      "grass_4",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_4",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_5",
+      "water_1",
+      "water_2",
+      "water_0",
+      "grass_2",
+      "grass_5",
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_4",
+      "grass_2",
+      "grass_3"
+    ],
+    [
+      "grass_1",
+      "grass_4",
+      "grass_4",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_5",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_3",
+      "grass_5",
+      "grass_4",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "grass_4",
+      "grass_4",
+      "grass_2",
+      "grass_1",
+      "grass_0",
+      "grass_5",
+      "water_2",
+      "water_0",
+      "water_1",
+      "grass_3",
+      "grass_5",
+      "grass_4",
+      "grass_0",
+      "grass_3",
+      "grass_2",
+      "grass_1",
+      "grass_4",
+      "grass_4",
+      "grass_2"
+    ],
+    [
+      "grass_5",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_4",
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "grass_3",
+      "grass_0",
+      "grass_1",
+      "grass_2",
+      "grass_5",
+      "grass_0",
+      "water_0",
+      "water_1",
+      "water_2",
+      "grass_4",
+      "grass_1",
+      "grass_2",
+      "grass_3",
+      "grass_0",
+      "grass_4",
+      "grass_5",
+      "grass_3",
+      "grass_0",
+      "grass_1"
+    ]
+  ],
+  "plots": [
+    {
+      "id": 0,
+      "tx": 6,
+      "ty": 14,
+      "stage": 3,
+      "watered": true,
+      "age": 0.0
+    },
+    {
+      "id": 1,
+      "tx": 7,
+      "ty": 14,
+      "stage": 3,
+      "watered": true,
+      "age": 0.0
+    },
+    {
+      "id": 2,
+      "tx": 8,
+      "ty": 14,
+      "stage": 3,
+      "watered": true,
+      "age": 0.0
+    },
+    {
+      "id": 3,
+      "tx": 9,
+      "ty": 14,
+      "stage": 2,
+      "watered": true,
+      "age": 0.0
+    },
+    {
+      "id": 4,
+      "tx": 10,
+      "ty": 14,
+      "stage": 2,
+      "watered": false,
+      "age": 0.0
+    },
+    {
+      "id": 5,
+      "tx": 11,
+      "ty": 14,
+      "stage": 1,
+      "watered": true,
+      "age": 0.0
+    },
+    {
+      "id": 6,
+      "tx": 6,
+      "ty": 16,
+      "stage": 1,
+      "watered": true,
+      "age": 0.0
+    },
+    {
+      "id": 7,
+      "tx": 7,
+      "ty": 16,
+      "stage": 1,
+      "watered": false,
+      "age": 0.0
+    },
+    {
+      "id": 8,
+      "tx": 8,
+      "ty": 16,
+      "stage": 0,
+      "watered": true,
+      "age": 0.0
+    },
+    {
+      "id": 9,
+      "tx": 9,
+      "ty": 16,
+      "stage": 0,
+      "watered": false,
+      "age": 0.0
+    },
+    {
+      "id": 10,
+      "tx": 10,
+      "ty": 16,
+      "stage": 0,
+      "watered": false,
+      "age": 0.0
+    },
+    {
+      "id": 11,
+      "tx": 11,
+      "ty": 16,
+      "stage": 2,
+      "watered": true,
+      "age": 0.0
+    }
+  ],
+  "entities": [
+    {
+      "id": "farmhouse",
+      "sprite": "farmhouse",
+      "x": 9.8,
+      "foot_y": 8.4,
+      "w": 6.8,
+      "h": 6.3,
+      "coll": [
+        6.7,
+        5.8,
+        12.9,
+        8.2
+      ],
+      "shadow": [
+        6.4,
+        2.2
+      ]
+    },
+    {
+      "id": "teahouse",
+      "sprite": "teahouse",
+      "x": 31.0,
+      "foot_y": 9.6,
+      "w": 5.8,
+      "h": 5.3,
+      "coll": [
+        28.4,
+        6.8,
+        33.6,
+        9.4
+      ],
+      "shadow": [
+        5.4,
+        1.9
+      ]
+    },
+    {
+      "id": "bridge",
+      "sprite": "bridge",
+      "x": 25.5,
+      "foot_y": 13.8,
+      "w": 4.2,
+      "h": 2.75,
+      "coll": null,
+      "is_bridge": true,
+      "shadow": null
+    },
+    {
+      "id": "well",
+      "sprite": "well",
+      "x": 17.2,
+      "foot_y": 11.6,
+      "w": 2.1,
+      "h": 2.45,
+      "coll": [
+        16.3,
+        10.6,
+        18.1,
+        11.6
+      ],
+      "shadow": [
+        2.0,
+        0.85
+      ]
+    },
+    {
+      "id": "elder",
+      "sprite": "elder_s_0",
+      "x": 18.7,
+      "foot_y": 11.8,
+      "w": 1.375,
+      "h": 1.75,
+      "coll": [
+        18.3,
+        11.2,
+        19.1,
+        11.8
+      ],
+      "shadow": [
+        1.0,
+        0.45
+      ]
+    },
+    {
+      "id": "lantern_home_l",
+      "sprite": "lantern_post",
+      "x": 7.1,
+      "foot_y": 8.9,
+      "w": 1.35,
+      "h": 2.25,
+      "coll": [
+        6.85,
+        8.5,
+        7.35,
+        8.9
+      ],
+      "lantern": [
+        7.1,
+        7.3
+      ],
+      "shadow": [
+        0.9,
+        0.4
+      ]
+    },
+    {
+      "id": "lantern_plaza",
+      "sprite": "lantern_post",
+      "x": 15.2,
+      "foot_y": 11.7,
+      "w": 1.35,
+      "h": 2.25,
+      "coll": [
+        14.95,
+        11.3,
+        15.45,
+        11.7
+      ],
+      "lantern": [
+        15.2,
+        10.1
+      ],
+      "shadow": [
+        0.9,
+        0.4
+      ]
+    },
+    {
+      "id": "lantern_bridge",
+      "sprite": "lantern_post",
+      "x": 22.8,
+      "foot_y": 11.9,
+      "w": 1.35,
+      "h": 2.25,
+      "coll": [
+        22.55,
+        11.5,
+        23.05,
+        11.9
+      ],
+      "lantern": [
+        22.8,
+        10.3
+      ],
+      "shadow": [
+        0.9,
+        0.4
+      ]
+    },
+    {
+      "id": "lantern_tea",
+      "sprite": "lantern_post",
+      "x": 28.1,
+      "foot_y": 10.2,
+      "w": 1.35,
+      "h": 2.25,
+      "coll": [
+        27.85,
+        9.8,
+        28.35,
+        10.2
+      ],
+      "lantern": [
+        28.1,
+        8.6
+      ],
+      "shadow": [
+        0.9,
+        0.4
+      ]
+    },
+    {
+      "id": "jars_home",
+      "sprite": "jars_bucket",
+      "x": 12.6,
+      "foot_y": 8.8,
+      "w": 1.55,
+      "h": 1.45,
+      "coll": [
+        12.0,
+        8.2,
+        13.2,
+        8.8
+      ],
+      "shadow": [
+        1.4,
+        0.55
+      ]
+    },
+    {
+      "id": "haystack_1",
+      "sprite": "haystack",
+      "x": 13.8,
+      "foot_y": 15.8,
+      "w": 1.9,
+      "h": 1.65,
+      "coll": [
+        13.0,
+        14.9,
+        14.6,
+        15.8
+      ],
+      "shadow": [
+        1.8,
+        0.65
+      ]
+    },
+    {
+      "id": "haystack_2",
+      "sprite": "haystack",
+      "x": 15.3,
+      "foot_y": 16.4,
+      "w": 1.75,
+      "h": 1.55,
+      "coll": [
+        14.6,
+        15.6,
+        16.0,
+        16.4
+      ],
+      "shadow": [
+        1.65,
+        0.6
+      ]
+    },
+    {
+      "id": "fence_6.0_18.0",
+      "sprite": "fence_h",
+      "x": 6.0,
+      "foot_y": 18.0,
+      "w": 2.0,
+      "h": 1.5,
+      "coll": [
+        5.1,
+        17.45,
+        6.9,
+        18.0
+      ],
+      "shadow": [
+        1.8,
+        0.45
+      ]
+    },
+    {
+      "id": "fence_8.0_18.0",
+      "sprite": "fence_h",
+      "x": 8.0,
+      "foot_y": 18.0,
+      "w": 2.0,
+      "h": 1.5,
+      "coll": [
+        7.1,
+        17.45,
+        8.9,
+        18.0
+      ],
+      "shadow": [
+        1.8,
+        0.45
+      ]
+    },
+    {
+      "id": "fence_10.0_18.0",
+      "sprite": "fence_h",
+      "x": 10.0,
+      "foot_y": 18.0,
+      "w": 2.0,
+      "h": 1.5,
+      "coll": [
+        9.1,
+        17.45,
+        10.9,
+        18.0
+      ],
+      "shadow": [
+        1.8,
+        0.45
+      ]
+    },
+    {
+      "id": "fence_12.0_18.0",
+      "sprite": "fence_h",
+      "x": 12.0,
+      "foot_y": 18.0,
+      "w": 2.0,
+      "h": 1.5,
+      "coll": [
+        11.1,
+        17.45,
+        12.9,
+        18.0
+      ],
+      "shadow": [
+        1.8,
+        0.45
+      ]
+    },
+    {
+      "id": "fence_14.5_8.6",
+      "sprite": "fence_h",
+      "x": 14.5,
+      "foot_y": 8.6,
+      "w": 2.0,
+      "h": 1.5,
+      "coll": [
+        13.6,
+        8.049999999999999,
+        15.4,
+        8.6
+      ],
+      "shadow": [
+        1.8,
+        0.45
+      ]
+    },
+    {
+      "id": "peach_0",
+      "sprite": "peach_tree",
+      "x": 4.2,
+      "foot_y": 10.6,
+      "w": 3.8,
+      "h": 4.25,
+      "coll": [
+        3.7,
+        9.95,
+        4.7,
+        10.549999999999999
+      ],
+      "shadow": [
+        3.0,
+        1.0
+      ]
+    },
+    {
+      "id": "peach_1",
+      "sprite": "peach_tree",
+      "x": 20.6,
+      "foot_y": 8.8,
+      "w": 3.8,
+      "h": 4.25,
+      "coll": [
+        20.1,
+        8.15,
+        21.1,
+        8.75
+      ],
+      "shadow": [
+        3.0,
+        1.0
+      ]
+    },
+    {
+      "id": "peach_2",
+      "sprite": "peach_tree",
+      "x": 29.8,
+      "foot_y": 16.2,
+      "w": 3.8,
+      "h": 4.25,
+      "coll": [
+        29.3,
+        15.549999999999999,
+        30.3,
+        16.15
+      ],
+      "shadow": [
+        3.0,
+        1.0
+      ]
+    },
+    {
+      "id": "peach_3",
+      "sprite": "peach_tree",
+      "x": 32.8,
+      "foot_y": 14.8,
+      "w": 3.8,
+      "h": 4.25,
+      "coll": [
+        32.3,
+        14.15,
+        33.3,
+        14.75
+      ],
+      "shadow": [
+        3.0,
+        1.0
+      ]
+    },
+    {
+      "id": "peach_4",
+      "sprite": "peach_tree",
+      "x": 28.5,
+      "foot_y": 18.4,
+      "w": 3.8,
+      "h": 4.25,
+      "coll": [
+        28.0,
+        17.75,
+        29.0,
+        18.349999999999998
+      ],
+      "shadow": [
+        3.0,
+        1.0
+      ]
+    },
+    {
+      "id": "peach_5",
+      "sprite": "peach_tree",
+      "x": 18.5,
+      "foot_y": 19.2,
+      "w": 3.8,
+      "h": 4.25,
+      "coll": [
+        18.0,
+        18.55,
+        19.0,
+        19.15
+      ],
+      "shadow": [
+        3.0,
+        1.0
+      ]
+    },
+    {
+      "id": "peach_6",
+      "sprite": "peach_tree",
+      "x": 3.5,
+      "foot_y": 20.5,
+      "w": 3.8,
+      "h": 4.25,
+      "coll": [
+        3.0,
+        19.85,
+        4.0,
+        20.45
+      ],
+      "shadow": [
+        3.0,
+        1.0
+      ]
+    },
+    {
+      "id": "willow_0",
+      "sprite": "willow",
+      "x": 22.5,
+      "foot_y": 6.8,
+      "w": 4.0,
+      "h": 4.5,
+      "coll": [
+        21.95,
+        6.1,
+        23.05,
+        6.75
+      ],
+      "shadow": [
+        3.3,
+        1.1
+      ]
+    },
+    {
+      "id": "willow_1",
+      "sprite": "willow",
+      "x": 22.2,
+      "foot_y": 16.6,
+      "w": 4.0,
+      "h": 4.5,
+      "coll": [
+        21.65,
+        15.900000000000002,
+        22.75,
+        16.55
+      ],
+      "shadow": [
+        3.3,
+        1.1
+      ]
+    },
+    {
+      "id": "willow_2",
+      "sprite": "willow",
+      "x": 22.4,
+      "foot_y": 21.5,
+      "w": 4.0,
+      "h": 4.5,
+      "coll": [
+        21.849999999999998,
+        20.8,
+        22.95,
+        21.45
+      ],
+      "shadow": [
+        3.3,
+        1.1
+      ]
+    },
+    {
+      "id": "willow_3",
+      "sprite": "willow",
+      "x": 28.4,
+      "foot_y": 5.2,
+      "w": 4.0,
+      "h": 4.5,
+      "coll": [
+        27.849999999999998,
+        4.5,
+        28.95,
+        5.15
+      ],
+      "shadow": [
+        3.3,
+        1.1
+      ]
+    },
+    {
+      "id": "willow_4",
+      "sprite": "willow",
+      "x": 2.5,
+      "foot_y": 5.8,
+      "w": 4.0,
+      "h": 4.5,
+      "coll": [
+        1.95,
+        5.1,
+        3.05,
+        5.75
+      ],
+      "shadow": [
+        3.3,
+        1.1
+      ]
+    },
+    {
+      "id": "willow_5",
+      "sprite": "willow",
+      "x": 13.5,
+      "foot_y": 4.2,
+      "w": 4.0,
+      "h": 4.5,
+      "coll": [
+        12.95,
+        3.5,
+        14.05,
+        4.15
+      ],
+      "shadow": [
+        3.3,
+        1.1
+      ]
+    },
+    {
+      "id": "bamboo_0",
+      "sprite": "bamboo",
+      "x": 5.2,
+      "foot_y": 5.6,
+      "w": 2.9,
+      "h": 3.85,
+      "coll": [
+        4.45,
+        4.949999999999999,
+        5.95,
+        5.55
+      ],
+      "shadow": [
+        2.4,
+        0.85
+      ]
+    },
+    {
+      "id": "bamboo_1",
+      "sprite": "bamboo",
+      "x": 7.8,
+      "foot_y": 4.5,
+      "w": 2.9,
+      "h": 3.85,
+      "coll": [
+        7.05,
+        3.85,
+        8.55,
+        4.45
+      ],
+      "shadow": [
+        2.4,
+        0.85
+      ]
+    },
+    {
+      "id": "bamboo_2",
+      "sprite": "bamboo",
+      "x": 10.8,
+      "foot_y": 4.3,
+      "w": 2.9,
+      "h": 3.85,
+      "coll": [
+        10.05,
+        3.65,
+        11.55,
+        4.25
+      ],
+      "shadow": [
+        2.4,
+        0.85
+      ]
+    },
+    {
+      "id": "bamboo_3",
+      "sprite": "bamboo",
+      "x": 16.2,
+      "foot_y": 5.2,
+      "w": 2.9,
+      "h": 3.85,
+      "coll": [
+        15.45,
+        4.55,
+        16.95,
+        5.15
+      ],
+      "shadow": [
+        2.4,
+        0.85
+      ]
+    },
+    {
+      "id": "bamboo_4",
+      "sprite": "bamboo",
+      "x": 33.5,
+      "foot_y": 5.8,
+      "w": 2.9,
+      "h": 3.85,
+      "coll": [
+        32.75,
+        5.1499999999999995,
+        34.25,
+        5.75
+      ],
+      "shadow": [
+        2.4,
+        0.85
+      ]
+    },
+    {
+      "id": "bamboo_5",
+      "sprite": "bamboo",
+      "x": 33.8,
+      "foot_y": 19.8,
+      "w": 2.9,
+      "h": 3.85,
+      "coll": [
+        33.05,
+        19.150000000000002,
+        34.55,
+        19.75
+      ],
+      "shadow": [
+        2.4,
+        0.85
+      ]
+    },
+    {
+      "id": "bamboo_6",
+      "sprite": "bamboo",
+      "x": 8.0,
+      "foot_y": 22.8,
+      "w": 2.9,
+      "h": 3.85,
+      "coll": [
+        7.25,
+        22.150000000000002,
+        8.75,
+        22.75
+      ],
+      "shadow": [
+        2.4,
+        0.85
+      ]
+    },
+    {
+      "id": "bamboo_7",
+      "sprite": "bamboo",
+      "x": 15.0,
+      "foot_y": 22.6,
+      "w": 2.9,
+      "h": 3.85,
+      "coll": [
+        14.25,
+        21.950000000000003,
+        15.75,
+        22.55
+      ],
+      "shadow": [
+        2.4,
+        0.85
+      ]
+    },
+    {
+      "id": "bush_0",
+      "sprite": "bush",
+      "x": 4.5,
+      "foot_y": 13.5,
+      "w": 1.85,
+      "h": 1.5,
+      "coll": [
+        3.85,
+        13.0,
+        5.15,
+        13.45
+      ],
+      "shadow": [
+        1.7,
+        0.6
+      ]
+    },
+    {
+      "id": "bush_1",
+      "sprite": "bush",
+      "x": 4.2,
+      "foot_y": 16.8,
+      "w": 1.85,
+      "h": 1.5,
+      "coll": [
+        3.5500000000000003,
+        16.3,
+        4.8500000000000005,
+        16.75
+      ],
+      "shadow": [
+        1.7,
+        0.6
+      ]
+    },
+    {
+      "id": "bush_2",
+      "sprite": "bush",
+      "x": 19.6,
+      "foot_y": 15.6,
+      "w": 1.85,
+      "h": 1.5,
+      "coll": [
+        18.950000000000003,
+        15.1,
+        20.25,
+        15.549999999999999
+      ],
+      "shadow": [
+        1.7,
+        0.6
+      ]
+    },
+    {
+      "id": "bush_3",
+      "sprite": "bush",
+      "x": 21.2,
+      "foot_y": 10.6,
+      "w": 1.85,
+      "h": 1.5,
+      "coll": [
+        20.55,
+        10.1,
+        21.849999999999998,
+        10.549999999999999
+      ],
+      "shadow": [
+        1.7,
+        0.6
+      ]
+    },
+    {
+      "id": "bush_4",
+      "sprite": "bush",
+      "x": 27.6,
+      "foot_y": 15.8,
+      "w": 1.85,
+      "h": 1.5,
+      "coll": [
+        26.950000000000003,
+        15.3,
+        28.25,
+        15.75
+      ],
+      "shadow": [
+        1.7,
+        0.6
+      ]
+    },
+    {
+      "id": "bush_5",
+      "sprite": "bush",
+      "x": 32.6,
+      "foot_y": 18.6,
+      "w": 1.85,
+      "h": 1.5,
+      "coll": [
+        31.950000000000003,
+        18.1,
+        33.25,
+        18.55
+      ],
+      "shadow": [
+        1.7,
+        0.6
+      ]
+    },
+    {
+      "id": "bush_6",
+      "sprite": "bush",
+      "x": 12.2,
+      "foot_y": 20.5,
+      "w": 1.85,
+      "h": 1.5,
+      "coll": [
+        11.549999999999999,
+        20.0,
+        12.85,
+        20.45
+      ],
+      "shadow": [
+        1.7,
+        0.6
+      ]
+    },
+    {
+      "id": "bush_7",
+      "sprite": "bush",
+      "x": 21.0,
+      "foot_y": 22.2,
+      "w": 1.85,
+      "h": 1.5,
+      "coll": [
+        20.35,
+        21.7,
+        21.65,
+        22.15
+      ],
+      "shadow": [
+        1.7,
+        0.6
+      ]
+    }
+  ],
+  "water_colliders": [
+    [
+      25.0,
+      0.0,
+      28.0,
+      1.0
+    ],
+    [
+      25.0,
+      1.0,
+      28.0,
+      2.0
+    ],
+    [
+      25.0,
+      2.0,
+      28.0,
+      3.0
+    ],
+    [
+      25.0,
+      3.0,
+      28.0,
+      4.0
+    ],
+    [
+      25.0,
+      4.0,
+      28.0,
+      5.0
+    ],
+    [
+      25.0,
+      5.0,
+      28.0,
+      6.0
+    ],
+    [
+      24.0,
+      6.0,
+      27.0,
+      7.0
+    ],
+    [
+      24.0,
+      7.0,
+      27.0,
+      8.0
+    ],
+    [
+      24.0,
+      8.0,
+      27.0,
+      9.0
+    ],
+    [
+      24.0,
+      9.0,
+      27.0,
+      10.0
+    ],
+    [
+      24.0,
+      10.0,
+      27.0,
+      11.0
+    ],
+    [
+      24.0,
+      11.0,
+      27.0,
+      12.0
+    ],
+    [
+      24.0,
+      15.0,
+      27.0,
+      16.0
+    ],
+    [
+      24.0,
+      16.0,
+      27.0,
+      17.0
+    ],
+    [
+      24.0,
+      17.0,
+      27.0,
+      18.0
+    ],
+    [
+      24.0,
+      18.0,
+      27.0,
+      19.0
+    ],
+    [
+      24.0,
+      19.0,
+      27.0,
+      20.0
+    ],
+    [
+      23.0,
+      20.0,
+      26.0,
+      21.0
+    ],
+    [
+      23.0,
+      21.0,
+      26.0,
+      22.0
+    ],
+    [
+      23.0,
+      22.0,
+      26.0,
+      23.0
+    ],
+    [
+      23.0,
+      23.0,
+      26.0,
+      24.0
+    ],
+    [
+      23.0,
+      24.0,
+      26.0,
+      25.0
+    ],
+    [
+      23.0,
+      25.0,
+      26.0,
+      26.0
+    ]
+  ]
+}

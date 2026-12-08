@@ -1,0 +1,34 @@
+{
+  "schema": "age-game/1",
+  "id": "fengqi-haven",
+  "title": "风栖桃源 (Windrest Haven)",
+  "perspective": "3/4-oblique-topdown",
+  "tile_px": 32,
+  "modules": [
+    "src/village.at",
+    "src/crops.at",
+    "src/farmer.at",
+    "src/main.at"
+  ],
+  "assets": [
+    "assets/terrain.png",
+    "assets/structures.png",
+    "assets/props.png",
+    "assets/actors.png",
+    "assets/ui.png",
+    "assets/atlas.manifest.json",
+    "assets/village_map.json",
+    "assets/audio/bgm_village.wav",
+    "assets/audio/sfx_step_grass.wav",
+    "assets/audio/sfx_step_stone.wav",
+    "assets/audio/sfx_step_wood.wav",
+    "assets/audio/sfx_plant.wav",
+    "assets/audio/sfx_water.wav",
+    "assets/audio/sfx_harvest.wav",
+    "assets/audio/sfx_talk_open.wav",
+    "assets/audio/sfx_dusk.wav",
+    "assets/audio/voice_elder_0.mp3",
+    "assets/audio/voice_elder_1.mp3",
+    "assets/audio/voice_elder_2.mp3"
+  ]
+}

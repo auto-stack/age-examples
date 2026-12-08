@@ -1,0 +1,78 @@
+// 《风栖桃源》 (Windrest Haven) — 主包入口 (ACE AutoVM 统一编译运行)
+use village: toggle_dusk, water_anim_frame
+use farmer: step_dx, step_dy, next_facing, walk_frame_idx, action_duration_ms, action_frame_idx, npc_talk_frame_idx, bubble_dot_frame
+use crops: crop_next_stage, crop_next_age, interact_next_stage, interact_next_watered, interact_seed_delta, interact_harvest_delta, interact_action_kind
+
+pub fn vm_step_dx(ix f32, iy f32, dt f32) f32 {
+    return step_dx(ix, iy, dt)
+}
+
+pub fn vm_step_dy(ix f32, iy f32, dt f32) f32 {
+    return step_dy(ix, iy, dt)
+}
+
+pub fn vm_next_facing(ix f32, iy f32, cur i32) i32 {
+    return next_facing(ix, iy, cur)
+}
+
+pub fn vm_walk_frame(timer_ms i32, moving i32) i32 {
+    return walk_frame_idx(timer_ms, moving)
+}
+
+pub fn vm_crop_next_stage(stage i32, age f32, dt f32, watered i32) i32 {
+    return crop_next_stage(stage, age, dt, watered)
+}
+
+pub fn vm_crop_next_age(stage i32, age f32, dt f32, watered i32) f32 {
+    return crop_next_age(stage, age, dt, watered)
+}
+
+pub fn vm_interact_stage(stage i32, watered i32, seeds i32) i32 {
+    return interact_next_stage(stage, watered, seeds)
+}
+
+pub fn vm_interact_watered(stage i32, watered i32, seeds i32) i32 {
+    return interact_next_watered(stage, watered, seeds)
+}
+
+pub fn vm_interact_seed_delta(stage i32, watered i32, seeds i32) i32 {
+    return interact_seed_delta(stage, watered, seeds)
+}
+
+pub fn vm_interact_harvest_delta(stage i32) i32 {
+    return interact_harvest_delta(stage)
+}
+
+pub fn vm_toggle_dusk(cur i32) i32 {
+    return toggle_dusk(cur)
+}
+
+pub fn vm_water_frame(elapsed_ms i32) i32 {
+    return water_anim_frame(elapsed_ms)
+}
+
+pub fn vm_interact_action(stage i32, watered i32, seeds i32) i32 {
+    return interact_action_kind(stage, watered, seeds)
+}
+
+pub fn vm_action_duration_ms(action i32) i32 {
+    return action_duration_ms(action)
+}
+
+pub fn vm_action_frame(action i32, elapsed_ms i32) i32 {
+    return action_frame_idx(action, elapsed_ms)
+}
+
+pub fn vm_npc_talk_frame(elapsed_ms i32, talking i32) i32 {
+    return npc_talk_frame_idx(elapsed_ms, talking)
+}
+
+pub fn vm_bubble_dot_frame(elapsed_ms i32) i32 {
+    return bubble_dot_frame(elapsed_ms)
+}
+
+node WindrestVillage {
+    model {
+        ready i32 = 1
+    }
+}

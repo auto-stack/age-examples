@@ -1,0 +1,940 @@
+//! World state driven by live ACE AutoVM (`src/*.at`) with axis-separated
+//! sliding collision, Y-sort entity ordering, and 4-beat walk animation.
+
+use std::collections::HashMap;
+use std::fs;
+use std::path::Path;
+
+use serde::Deserialize;
+
+use crate::auto_vm::AutoVm;
+
+pub const ACTION_NONE: i32 = 0;
+pub const ACTION_PLANT: i32 = 1;
+pub const ACTION_WATER: i32 = 2;
+pub const ACTION_HARVEST: i32 = 3;
+pub const ACTION_TALK: i32 = 4;
+pub const TALK_LINE_COUNT: usize = 3;
+
+#[derive(Debug, Clone)]
+pub struct FxParticle {
+    pub sprite: &'static str,
+    pub x: f32,
+    pub y: f32,
+    pub vx: f32,
+    pub vy: f32,
+    pub gravity: f32,
+    pub age: f32,
+    pub max_age: f32,
+    pub size: f32,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct AtlasEntry {
+    pub atlas: String,
+    pub rect: [u32; 4],
+    pub world_size: [f32; 2],
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct AtlasFileInfo {
+    pub sha256: String,
+    pub bytes: usize,
+    pub size: [u32; 2],
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct AtlasManifest {
+    pub schema: String,
+    pub tile_px: u32,
+    pub atlases: HashMap<String, AtlasFileInfo>,
+    pub sprites: HashMap<String, AtlasEntry>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct SpawnPoint {
+    pub x: f32,
+    pub y: f32,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct FarmPlot {
+    pub tx: usize,
+    pub ty: usize,
+    pub stage: u8, // 0=empty, 1=sprout, 2=leaf, 3=ripe
+    pub watered: bool,
+    pub age: f32,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct MapEntity {
+    pub sprite: String,
+    pub x: f32,
+    pub foot_y: f32,
+    pub w: f32,
+    pub h: f32,
+    pub coll: Option<[f32; 4]>,
+    #[serde(default)]
+    pub is_bridge: bool,
+    pub shadow: Option<[f32; 2]>,
+    pub lantern: Option<[f32; 2]>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct VillageMap {
+    pub schema: String,
+    pub width: usize,
+    pub height: usize,
+    pub spawn: SpawnPoint,
+    pub ground: Vec<Vec<String>>,
+    pub plots: Vec<FarmPlot>,
+    pub entities: Vec<MapEntity>,
+    pub water_colliders: Vec<[f32; 4]>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Facing {
+    South,
+    North,
+    East,
+    West,
+}
+
+impl Facing {
+    fn from_i32(v: i32) -> Self {
+        match v {
+            1 => Self::North,
+            2 => Self::East,
+            3 => Self::West,
+            _ => Self::South,
+        }
+    }
+
+    fn as_i32(self) -> i32 {
+        match self {
+            Self::South => 0,
+            Self::North => 1,
+            Self::East => 2,
+            Self::West => 3,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AudioEvent {
+    Footstep(&'static str),
+    Plant,
+    Water,
+    Harvest,
+    TalkLine(usize),
+    TalkClose,
+    DuskChanged(bool),
+}
+
+#[derive(Debug, Clone)]
+pub struct Petal {
+    pub x: f32,
+    pub y: f32,
+    pub vx: f32,
+    pub vy: f32,
+    pub phase: f32,
+}
+
+pub struct World {
+    pub vm: AutoVm,
+    pub map: VillageMap,
+    pub manifest: AtlasManifest,
+    pub player_x: f32,
+    pub player_foot_y: f32,
+    pub facing: Facing,
+    pub walk_timer: f32,
+    pub is_moving: bool,
+    pub seeds: u32,
+    pub harvested: u32,
+    pub is_dusk: bool,
+    pub elapsed: f32,
+    pub cam_x: f32,
+    pub cam_y: f32,
+    pub petals: Vec<Petal>,
+    pub active_action: i32,
+    pub action_timer: f32,
+    pub talk_line: usize,
+    pub fx_particles: Vec<FxParticle>,
+    pub elder_pos: [f32; 2],
+    pub audio_events: Vec<AudioEvent>,
+    last_walk_beat: i32,
+    colliders: Vec<[f32; 4]>,
+}
+
+impl World {
+    pub fn load(project_root: &Path) -> Result<Self, String> {
+        let vm = AutoVm::compile_project(project_root)?;
+
+        let assets = project_root.join("assets");
+        let manifest_raw = fs::read_to_string(assets.join("atlas.manifest.json"))
+            .map_err(|e| format!("read atlas.manifest.json: {e}"))?;
+        let manifest: AtlasManifest = serde_json::from_str(&manifest_raw)
+            .map_err(|e| format!("parse atlas.manifest.json: {e}"))?;
+        if manifest.schema != "fengqi-haven.atlas-manifest/1" || manifest.tile_px != 32 {
+            return Err(format!("unsupported atlas manifest schema/tile_px: {}", manifest.schema));
+        }
+        for (name, info) in &manifest.atlases {
+            if info.bytes == 0 || info.size[0] == 0 || info.size[1] == 0 {
+                return Err(format!("invalid atlas dimensions for {name}"));
+            }
+        }
+
+        let map_raw = fs::read_to_string(assets.join("village_map.json"))
+            .map_err(|e| format!("read village_map.json: {e}"))?;
+        let map: VillageMap = serde_json::from_str(&map_raw)
+            .map_err(|e| format!("parse village_map.json: {e}"))?;
+        if map.schema != "fengqi-haven.village-map/1" {
+            return Err(format!("unsupported map schema: {}", map.schema));
+        }
+
+        let mut colliders = map.water_colliders.clone();
+        for ent in &map.entities {
+            if let Some(c) = ent.coll {
+                colliders.push(c);
+            }
+        }
+
+        let mut petals = Vec::with_capacity(28);
+        for i in 0..28 {
+            let fi = i as f32;
+            petals.push(Petal {
+                x: ((i * 73 % 340) as f32) * 0.1 + 1.0,
+                y: ((i * 47 % 240) as f32) * 0.1 + 1.0,
+                vx: 0.45 + (fi % 5.0) * 0.12,
+                vy: 0.35 + (fi % 3.0) * 0.14,
+                phase: fi * 0.7,
+            });
+        }
+
+        let elder_pos = map
+            .entities
+            .iter()
+            .find(|e| e.sprite == "elder_s_0")
+            .map(|e| [e.x, e.foot_y])
+            .unwrap_or([18.7, 11.8]);
+
+        let mut world = Self {
+            vm,
+            player_x: map.spawn.x,
+            player_foot_y: map.spawn.y,
+            facing: Facing::South,
+            walk_timer: 0.0,
+            is_moving: false,
+            seeds: 8,
+            harvested: 0,
+            is_dusk: false,
+            elapsed: 0.0,
+            cam_x: 0.0,
+            cam_y: 0.0,
+            petals,
+            active_action: ACTION_NONE,
+            action_timer: 0.0,
+            talk_line: 0,
+            fx_particles: Vec::new(),
+            elder_pos,
+            audio_events: Vec::new(),
+            last_walk_beat: 0,
+            colliders,
+            map,
+            manifest,
+        };
+        world.snap_camera(20.0, 11.25);
+        Ok(world)
+    }
+
+    pub fn snap_camera(&mut self, view_w: f32, view_h: f32) {
+        let max_x = (self.map.width as f32 - view_w).max(0.0);
+        let max_y = (self.map.height as f32 - view_h).max(0.0);
+        self.cam_x = (self.player_x - view_w * 0.5).clamp(0.0, max_x);
+        self.cam_y = (self.player_foot_y - 0.6 - view_h * 0.5).clamp(0.0, max_y);
+    }
+
+    fn hits_collider(&self, x: f32, foot_y: f32) -> bool {
+        let half_w = 0.32f32;
+        let top_y = foot_y - 0.45;
+        let left = x - half_w;
+        let right = x + half_w;
+        if left < 0.5 || right > (self.map.width as f32 - 0.5) {
+            return true;
+        }
+        if top_y < 0.8 || foot_y > (self.map.height as f32 - 0.5) {
+            return true;
+        }
+        for c in &self.colliders {
+            if right > c[0] && left < c[2] && foot_y > c[1] && top_y < c[3] {
+                return true;
+            }
+        }
+        false
+    }
+
+    pub fn toggle_dusk(&mut self) {
+        self.is_dusk = self.vm.toggle_dusk(self.is_dusk);
+        self.audio_events.push(AudioEvent::DuskChanged(self.is_dusk));
+    }
+
+    pub fn drain_audio_events(&mut self) -> Vec<AudioEvent> {
+        std::mem::take(&mut self.audio_events)
+    }
+
+    pub fn surface_step_sfx(&self) -> &'static str {
+        for ent in &self.map.entities {
+            if ent.is_bridge
+                && (self.player_x - ent.x).abs() <= ent.w * 0.5
+                && self.player_foot_y >= ent.foot_y - ent.h
+                && self.player_foot_y <= ent.foot_y
+            {
+                return "sfx_step_wood";
+            }
+        }
+        let tx = (self.player_x.floor() as isize).clamp(0, self.map.width as isize - 1) as usize;
+        let ty = ((self.player_foot_y - 0.1).floor() as isize)
+            .clamp(0, self.map.height as isize - 1) as usize;
+        if self.map.ground[ty][tx].starts_with("stone_") {
+            "sfx_step_stone"
+        } else {
+            "sfx_step_grass"
+        }
+    }
+
+    pub fn close_talk(&mut self) {
+        if self.active_action == ACTION_TALK {
+            self.active_action = ACTION_NONE;
+            self.action_timer = 0.0;
+            self.talk_line = 0;
+            self.audio_events.push(AudioEvent::TalkClose);
+        }
+    }
+
+    pub fn water_phase(&self) -> usize {
+        self.vm.water_frame(self.elapsed)
+    }
+
+    pub fn near_elder(&self) -> bool {
+        (self.player_x - self.elder_pos[0]).hypot(self.player_foot_y - self.elder_pos[1]) <= 2.4
+    }
+
+    pub fn elder_sprite(&self) -> &'static str {
+        match self
+            .vm
+            .npc_talk_frame(self.action_timer, self.active_action == ACTION_TALK)
+        {
+            1 => "elder_talk_0",
+            2 => "elder_talk_1",
+            _ => "elder_s_0",
+        }
+    }
+
+    pub fn bubble_sprite(&self) -> &'static str {
+        match self.vm.bubble_dot_frame(self.elapsed) {
+            1 => "bubble_talk_1",
+            2 => "bubble_talk_2",
+            _ => "bubble_talk_0",
+        }
+    }
+
+    pub fn dialogue_reveal(&self) -> f32 {
+        (self.action_timer / 0.55).clamp(0.05, 1.0)
+    }
+
+    fn spawn_action_fx(&mut self, action: i32, tx: f32, ty: f32) {
+        match action {
+            ACTION_PLANT => {
+                for i in 0..7 {
+                    let offset = (i as f32 - 3.0) * 0.14;
+                    let sx = (self.player_x + tx) * 0.5 + offset * 0.4;
+                    let sy = self.player_foot_y - 0.55;
+                    self.fx_particles.push(FxParticle {
+                        sprite: "fx_seed",
+                        x: sx,
+                        y: sy,
+                        vx: (tx + offset - sx) * 2.1,
+                        vy: -1.1 - ((i % 3) as f32) * 0.35,
+                        gravity: 5.4,
+                        age: 0.0,
+                        max_age: 0.52,
+                        size: 0.30,
+                    });
+                }
+            }
+            ACTION_WATER => {
+                for i in 0..9 {
+                    let spread = (i as f32 - 4.0) * 0.18;
+                    self.fx_particles.push(FxParticle {
+                        sprite: "fx_water_drop",
+                        x: tx + spread * 0.35,
+                        y: ty - 0.45 - ((i % 3) as f32) * 0.12,
+                        vx: spread * 1.4,
+                        vy: -1.45 - ((i % 2) as f32) * 0.45,
+                        gravity: 6.2,
+                        age: 0.0,
+                        max_age: 0.58,
+                        size: 0.32,
+                    });
+                }
+            }
+            ACTION_HARVEST => {
+                self.fx_particles.push(FxParticle {
+                    sprite: "fx_rice_popup",
+                    x: tx,
+                    y: ty - 0.45,
+                    vx: 0.0,
+                    vy: -1.25,
+                    gravity: 0.6,
+                    age: 0.0,
+                    max_age: 0.72,
+                    size: 0.78,
+                });
+                for i in 0..6 {
+                    let angle = (i as f32) * std::f32::consts::TAU / 6.0;
+                    self.fx_particles.push(FxParticle {
+                        sprite: "fx_harvest_sparkle",
+                        x: tx + angle.cos() * 0.25,
+                        y: ty - 0.35 + angle.sin() * 0.18,
+                        vx: angle.cos() * 1.35,
+                        vy: angle.sin() * 0.9 - 0.85,
+                        gravity: 1.4,
+                        age: 0.0,
+                        max_age: 0.62,
+                        size: 0.40,
+                    });
+                }
+            }
+            _ => {}
+        }
+    }
+
+    pub fn step(&mut self, ix: f32, iy: f32, dt: f32) {
+        let dt = dt.clamp(0.0, 0.1);
+        self.elapsed += dt;
+
+        // Update floating peach petals
+        let mw = self.map.width as f32;
+        let mh = self.map.height as f32;
+        for p in &mut self.petals {
+            p.phase += dt * 1.8;
+            p.x += (p.vx + p.phase.sin() * 0.18) * dt;
+            p.y += p.vy * dt;
+            if p.x > mw {
+                p.x -= mw;
+            }
+            if p.y > mh {
+                p.y -= mh;
+            }
+        }
+
+        // Update action FX particles
+        for fx in &mut self.fx_particles {
+            fx.age += dt;
+            fx.vy += fx.gravity * dt;
+            fx.x += fx.vx * dt;
+            fx.y += fx.vy * dt;
+        }
+        self.fx_particles.retain(|fx| fx.age < fx.max_age);
+
+        // Advance watered crops via ACE AutoVM (`crops.at`)
+        for plot in &mut self.map.plots {
+            let next_stage = self.vm.crop_next_stage(plot.stage, plot.age, dt, plot.watered);
+            let next_age = self.vm.crop_next_age(plot.stage, plot.age, dt, plot.watered);
+            plot.stage = next_stage;
+            plot.age = next_age;
+        }
+
+        // Active action/conversation state machine
+        let has_move_input = ix.abs() > 0.001 || iy.abs() > 0.001;
+        let mut allow_move = true;
+        if self.active_action == ACTION_TALK {
+            if has_move_input {
+                self.active_action = ACTION_NONE;
+                self.action_timer = 0.0;
+                self.audio_events.push(AudioEvent::TalkClose);
+            } else {
+                self.action_timer += dt;
+                self.is_moving = false;
+                allow_move = false;
+            }
+        } else if self.active_action != ACTION_NONE {
+            self.action_timer += dt;
+            self.is_moving = false;
+            allow_move = false;
+            if self.action_timer >= self.vm.action_duration_secs(self.active_action) {
+                self.active_action = ACTION_NONE;
+                self.action_timer = 0.0;
+            }
+        }
+
+        // Movement & facing via ACE AutoVM (`farmer.at`)
+        if allow_move && has_move_input {
+            let dx = self.vm.step_dx(ix, iy, dt);
+            let dy = self.vm.step_dy(ix, iy, dt);
+
+            if !self.hits_collider(self.player_x + dx, self.player_foot_y) {
+                self.player_x += dx;
+            }
+            if !self.hits_collider(self.player_x, self.player_foot_y + dy) {
+                self.player_foot_y += dy;
+            }
+
+            self.facing = Facing::from_i32(self.vm.next_facing(ix, iy, self.facing.as_i32()));
+            self.is_moving = true;
+            let wf = self.vm.walk_frame(self.walk_timer, true);
+            if (wf == 1 || wf == 2) && wf != self.last_walk_beat {
+                let sfx = self.surface_step_sfx();
+                self.audio_events.push(AudioEvent::Footstep(sfx));
+            }
+            self.last_walk_beat = wf;
+            self.walk_timer += dt;
+        } else {
+            self.is_moving = false;
+            self.last_walk_beat = 0;
+            if !has_move_input {
+                self.walk_timer = 0.0;
+            }
+        }
+
+        // Smooth camera follow clamped to map bounds
+        let view_w = 20.0;
+        let view_h = 11.25;
+        let max_x = (self.map.width as f32 - view_w).max(0.0);
+        let max_y = (self.map.height as f32 - view_h).max(0.0);
+        let target_cx = (self.player_x - view_w * 0.5).clamp(0.0, max_x);
+        let target_cy = (self.player_foot_y - 0.6 - view_h * 0.5).clamp(0.0, max_y);
+        let lerp = (dt * 8.0).min(1.0);
+        self.cam_x += (target_cx - self.cam_x) * lerp;
+        self.cam_y += (target_cy - self.cam_y) * lerp;
+    }
+
+    pub fn target_plot_index(&self) -> Option<usize> {
+        let (dx, dy) = match self.facing {
+            Facing::South => (0.0, 0.85),
+            Facing::North => (0.0, -0.85),
+            Facing::East => (0.85, 0.0),
+            Facing::West => (-0.85, 0.0),
+        };
+        let reach_x = self.player_x + dx;
+        let reach_y = self.player_foot_y - 0.15 + dy;
+        let mut best: Option<(usize, f32)> = None;
+        for (i, plot) in self.map.plots.iter().enumerate() {
+            let cx = plot.tx as f32 + 0.5;
+            let cy = plot.ty as f32 + 0.5;
+            let dist_sq = (cx - reach_x).powi(2) + (cy - reach_y).powi(2);
+            if dist_sq <= 1.15 && best.is_none_or(|(_, bd)| dist_sq < bd) {
+                best = Some((i, dist_sq));
+            }
+        }
+        best.map(|(i, _)| i)
+    }
+
+    pub fn interact(&mut self) -> bool {
+        if self.active_action == ACTION_TALK {
+            if self.talk_line + 1 < TALK_LINE_COUNT {
+                self.talk_line += 1;
+                self.action_timer = 0.0;
+                self.audio_events.push(AudioEvent::TalkLine(self.talk_line));
+            } else {
+                self.active_action = ACTION_NONE;
+                self.action_timer = 0.0;
+                self.talk_line = 0;
+                self.audio_events.push(AudioEvent::TalkClose);
+            }
+            return true;
+        }
+
+        if self.near_elder() {
+            let dx = self.elder_pos[0] - self.player_x;
+            let dy = self.elder_pos[1] - self.player_foot_y;
+            self.facing = Facing::from_i32(self.vm.next_facing(dx, dy, self.facing.as_i32()));
+            self.active_action = ACTION_TALK;
+            self.talk_line = 0;
+            self.action_timer = 0.0;
+            self.is_moving = false;
+            self.walk_timer = 0.0;
+            self.audio_events.push(AudioEvent::TalkLine(0));
+            return true;
+        }
+
+        let Some(idx) = self.target_plot_index() else {
+            return false;
+        };
+        let plot = &mut self.map.plots[idx];
+        let old_stage = plot.stage;
+        let old_watered = plot.watered;
+
+        let action_kind = self.vm.interact_action(old_stage, old_watered, self.seeds);
+        let new_stage = self.vm.interact_stage(old_stage, old_watered, self.seeds);
+        let new_watered = self.vm.interact_watered(old_stage, old_watered, self.seeds);
+        let seed_delta = self.vm.interact_seed_delta(old_stage, old_watered, self.seeds);
+        let harvest_delta = self.vm.interact_harvest_delta(old_stage);
+
+        if new_stage == old_stage && new_watered == old_watered && harvest_delta == 0 {
+            return false;
+        }
+
+        plot.stage = new_stage;
+        plot.watered = new_watered;
+        if new_stage != old_stage {
+            plot.age = 0.0;
+        }
+        let tx = plot.tx;
+        let ty = plot.ty;
+        self.map.ground[ty][tx] = if new_watered {
+            format!("soil_wet_{}", (tx + ty) % 2)
+        } else {
+            format!("soil_dry_{}", (tx + ty) % 2)
+        };
+
+        self.seeds = ((self.seeds as i32) + seed_delta).clamp(0, 99) as u32;
+        self.harvested = ((self.harvested as i32) + harvest_delta).clamp(0, 99) as u32;
+
+        if action_kind != ACTION_NONE {
+            self.active_action = action_kind;
+            self.action_timer = 0.0;
+            self.is_moving = false;
+            self.walk_timer = 0.0;
+            self.spawn_action_fx(action_kind, tx as f32 + 0.5, ty as f32 + 0.5);
+            match action_kind {
+                ACTION_PLANT => self.audio_events.push(AudioEvent::Plant),
+                ACTION_WATER => self.audio_events.push(AudioEvent::Water),
+                ACTION_HARVEST => self.audio_events.push(AudioEvent::Harvest),
+                _ => {}
+            }
+        }
+        true
+    }
+
+    pub fn player_sprite_and_flip(&self) -> (&'static str, bool) {
+        if self.active_action != ACTION_NONE {
+            let frame = self.vm.action_frame(self.active_action, self.action_timer);
+            let flip = self.facing == Facing::West;
+            return match self.active_action {
+                ACTION_PLANT => (if frame == 0 { "farmer_plant_0" } else { "farmer_plant_1" }, flip),
+                ACTION_WATER => (if frame == 0 { "farmer_water_0" } else { "farmer_water_1" }, flip),
+                ACTION_HARVEST => (if frame == 0 { "farmer_harvest_0" } else { "farmer_harvest_1" }, flip),
+                ACTION_TALK => (if frame == 0 { "farmer_talk_0" } else { "farmer_talk_1" }, flip),
+                _ => ("farmer_s_0", false),
+            };
+        }
+        let step_idx = self.vm.walk_frame(self.walk_timer, self.is_moving);
+        match self.facing {
+            Facing::South => match step_idx {
+                1 => ("farmer_s_1", false),
+                2 => ("farmer_s_2", false),
+                _ => ("farmer_s_0", false),
+            },
+            Facing::North => match step_idx {
+                1 => ("farmer_n_1", false),
+                2 => ("farmer_n_2", false),
+                _ => ("farmer_n_0", false),
+            },
+            Facing::East => match step_idx {
+                1 => ("farmer_e_1", false),
+                2 => ("farmer_e_2", false),
+                _ => ("farmer_e_0", false),
+            },
+            Facing::West => match step_idx {
+                1 => ("farmer_e_1", true),
+                2 => ("farmer_e_2", true),
+                _ => ("farmer_e_0", true),
+            },
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn project_root() -> std::path::PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf()
+    }
+
+    #[test]
+    fn loads_map_and_manifest_cleanly() {
+        let world = World::load(&project_root()).expect("world load");
+        assert_eq!(world.map.width, 36);
+        assert_eq!(world.map.height, 26);
+        assert_eq!(world.map.plots.len(), 12);
+        assert!(world.manifest.sprites.contains_key("farmhouse"));
+        assert!(world.manifest.sprites.contains_key("teahouse"));
+        assert!(world.manifest.sprites.contains_key("farmer_e_2"));
+    }
+
+    #[test]
+    fn ace_av_compiles_and_executes_auto_sources() {
+        let mut world = World::load(&project_root()).expect("world load");
+        assert!(!world.is_dusk);
+        world.toggle_dusk();
+        assert!(world.is_dusk);
+        world.toggle_dusk();
+        assert!(!world.is_dusk);
+    }
+
+    #[test]
+    fn mutating_farmer_at_speed_changes_ace_av_movement() {
+        let base = project_root();
+        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let tmp = std::env::temp_dir().join(format!("fengqi_mut_{nonce}"));
+        fs::create_dir_all(tmp.join("src")).unwrap();
+        for name in ["village.at", "crops.at", "main.at"] {
+            fs::copy(base.join("src").join(name), tmp.join("src").join(name)).unwrap();
+        }
+        let farmer_src = fs::read_to_string(base.join("src").join("farmer.at")).unwrap();
+        assert!(farmer_src.contains("4.6"));
+        fs::write(tmp.join("src").join("farmer.at"), farmer_src.replace("4.6", "9.2")).unwrap();
+
+        let vm_base = AutoVm::compile_project(&base).unwrap();
+        let vm_fast = AutoVm::compile_project(&tmp).unwrap();
+        let dx_base = vm_base.step_dx(1.0, 0.0, 0.1);
+        let dx_fast = vm_fast.step_dx(1.0, 0.0, 0.1);
+        let _ = fs::remove_dir_all(&tmp);
+        assert!((dx_fast - dx_base * 2.0).abs() < 1e-4, "expected 2x speed from farmer.at: {dx_base} vs {dx_fast}");
+    }
+
+    #[test]
+    fn walk_animation_cycles_frames_while_moving() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.facing = Facing::East;
+        assert_eq!(world.player_sprite_and_flip().0, "farmer_e_0");
+        // Walk east in 1/16s increments to observe 8 FPS 4-beat cycle (0 -> 1 -> 0 -> 2)
+        let mut seen = Vec::new();
+        for _ in 0..8 {
+            world.step(1.0, 0.0, 0.0625);
+            seen.push(world.player_sprite_and_flip().0);
+        }
+        assert!(seen.contains(&"farmer_e_0"), "seen: {seen:?}");
+        assert!(seen.contains(&"farmer_e_1"), "seen: {seen:?}");
+        assert!(seen.contains(&"farmer_e_2"), "seen: {seen:?}");
+        world.step(0.0, 0.0, 0.016);
+        assert_eq!(world.player_sprite_and_flip().0, "farmer_e_0");
+    }
+
+    #[test]
+    fn sliding_collision_prevents_walking_into_creek_but_crosses_bridge() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.player_x = 23.2;
+        world.player_foot_y = 13.3;
+        for _ in 0..45 {
+            world.step(1.0, 0.0, 1.0 / 60.0);
+        }
+        assert!(world.player_x > 25.5, "should cross bridge over creek: x={}", world.player_x);
+
+        world.player_x = 23.2;
+        world.player_foot_y = 17.0;
+        for _ in 0..45 {
+            world.step(1.0, 0.0, 1.0 / 60.0);
+        }
+        assert!(world.player_x < 24.0, "creek bank should block crossing: x={}", world.player_x);
+    }
+
+    #[test]
+    fn farming_plant_water_harvest_cycle_works() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.player_x = 9.5;
+        world.player_foot_y = 15.65;
+        world.facing = Facing::South;
+        let seeds_before = world.seeds;
+        assert!(world.interact(), "should plant seed on empty plot 9");
+        assert_eq!(world.seeds, seeds_before - 1);
+        assert_eq!(world.map.plots[9].stage, 1);
+
+        assert!(world.interact(), "should water sprout on plot 9");
+        assert!(world.map.plots[9].watered);
+
+        world.player_x = 6.5;
+        world.player_foot_y = 13.65;
+        world.facing = Facing::South;
+        let harv_before = world.harvested;
+        assert!(world.interact(), "should harvest ripe plot 0");
+        assert_eq!(world.harvested, harv_before + 1);
+        assert_eq!(world.map.plots[0].stage, 0);
+    }
+
+    #[test]
+    fn farming_actions_trigger_timed_animations_and_particles() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.player_x = 9.5;
+        world.player_foot_y = 15.65;
+        world.facing = Facing::South;
+
+        // 1. Planting
+        assert!(world.interact());
+        assert_eq!(world.active_action, ACTION_PLANT);
+        assert_eq!(world.player_sprite_and_flip().0, "farmer_plant_0");
+        assert!(!world.fx_particles.is_empty());
+        for _ in 0..5 {
+            world.step(0.0, 0.0, 0.06);
+        }
+        assert_eq!(world.player_sprite_and_flip().0, "farmer_plant_1");
+        for _ in 0..6 {
+            world.step(0.0, 0.0, 0.06);
+        }
+        assert_eq!(world.active_action, ACTION_NONE);
+
+        // 2. Watering
+        assert!(world.interact());
+        assert_eq!(world.active_action, ACTION_WATER);
+        assert_eq!(world.player_sprite_and_flip().0, "farmer_water_0");
+        assert!(!world.fx_particles.is_empty());
+        for _ in 0..4 {
+            world.step(0.0, 0.0, 0.06);
+        }
+        assert_eq!(world.player_sprite_and_flip().0, "farmer_water_1");
+        for _ in 0..8 {
+            world.step(0.0, 0.0, 0.06);
+        }
+        assert_eq!(world.active_action, ACTION_NONE);
+
+        // 3. Harvesting
+        world.player_x = 6.5;
+        world.player_foot_y = 13.65;
+        assert!(world.interact());
+        assert_eq!(world.active_action, ACTION_HARVEST);
+        assert_eq!(world.player_sprite_and_flip().0, "farmer_harvest_0");
+        assert!(!world.fx_particles.is_empty());
+        for _ in 0..6 {
+            world.step(0.0, 0.0, 0.055);
+        }
+        assert_eq!(world.player_sprite_and_flip().0, "farmer_harvest_1");
+        for _ in 0..8 {
+            world.step(0.0, 0.0, 0.06);
+        }
+        assert_eq!(world.active_action, ACTION_NONE);
+    }
+
+    #[test]
+    fn elder_conversation_animates_and_advances_dialogue() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.player_x = world.elder_pos[0];
+        world.player_foot_y = world.elder_pos[1] + 1.2;
+        assert!(world.near_elder());
+        assert!(world.interact());
+        assert_eq!(world.active_action, ACTION_TALK);
+        assert_eq!(world.talk_line, 0);
+
+        let mut elder_seen = Vec::new();
+        let mut farmer_seen = Vec::new();
+        for _ in 0..10 {
+            world.step(0.0, 0.0, 0.07);
+            elder_seen.push(world.elder_sprite());
+            farmer_seen.push(world.player_sprite_and_flip().0);
+        }
+        assert!(elder_seen.contains(&"elder_talk_0"));
+        assert!(elder_seen.contains(&"elder_talk_1"));
+        assert!(farmer_seen.contains(&"farmer_talk_0"));
+        assert!(farmer_seen.contains(&"farmer_talk_1"));
+
+        // Advance lines 0 -> 1 -> 2 -> closed
+        assert!(world.interact());
+        assert_eq!(world.talk_line, 1);
+        assert!(world.interact());
+        assert_eq!(world.talk_line, 2);
+        assert!(world.interact());
+        assert_eq!(world.active_action, ACTION_NONE);
+
+        // Walking exits conversation smoothly
+        assert!(world.interact());
+        assert_eq!(world.active_action, ACTION_TALK);
+        world.step(0.0, 1.0, 0.05);
+        assert_eq!(world.active_action, ACTION_NONE);
+    }
+
+    #[test]
+    fn audio_events_emit_for_footsteps_farming_talk_and_dusk() {
+        let mut world = World::load(&project_root()).expect("world load");
+
+        // 1. Stone plaza footstep
+        world.player_x = 18.0;
+        world.player_foot_y = 13.0;
+        world.step(1.0, 0.0, 0.05);
+        let evs = world.drain_audio_events();
+        assert!(evs.contains(&AudioEvent::Footstep("sfx_step_stone")), "evs={evs:?}");
+
+        // 2. Wooden bridge footstep
+        world.player_x = 25.5;
+        world.player_foot_y = 13.3;
+        world.step(1.0, 0.0, 0.05);
+        assert_eq!(world.surface_step_sfx(), "sfx_step_wood");
+
+        // 3. Dusk toggle event
+        world.toggle_dusk();
+        assert!(world.drain_audio_events().contains(&AudioEvent::DuskChanged(true)));
+
+        // 4. Plant -> Water -> Harvest events
+        world.player_x = 9.5;
+        world.player_foot_y = 15.65;
+        world.facing = Facing::South;
+        assert!(world.interact());
+        assert!(world.drain_audio_events().contains(&AudioEvent::Plant));
+        for _ in 0..10 {
+            world.step(0.0, 0.0, 0.07);
+        }
+        assert!(world.interact());
+        assert!(world.drain_audio_events().contains(&AudioEvent::Water));
+
+        world.active_action = ACTION_NONE;
+        world.player_x = 6.5;
+        world.player_foot_y = 13.65;
+        assert!(world.interact());
+        assert!(world.drain_audio_events().contains(&AudioEvent::Harvest));
+
+        // 5. Talk voice line events + close
+        world.active_action = ACTION_NONE;
+        world.player_x = world.elder_pos[0];
+        world.player_foot_y = world.elder_pos[1] + 1.2;
+        assert!(world.interact());
+        assert!(world.drain_audio_events().contains(&AudioEvent::TalkLine(0)));
+        assert!(world.interact());
+        assert!(world.drain_audio_events().contains(&AudioEvent::TalkLine(1)));
+        assert!(world.interact());
+        assert!(world.drain_audio_events().contains(&AudioEvent::TalkLine(2)));
+        assert!(world.interact());
+        assert!(world.drain_audio_events().contains(&AudioEvent::TalkClose));
+    }
+
+    #[test]
+    fn all_game_audio_assets_decode_and_play_in_agp_mock_engine() {
+        let root = project_root();
+        let mut engine = agp::audio::AudioEngine::new_mock(44100);
+        let aud = root.join("assets").join("audio");
+
+        for key in [
+            "bgm_village",
+            "sfx_step_grass",
+            "sfx_step_stone",
+            "sfx_step_wood",
+            "sfx_plant",
+            "sfx_water",
+            "sfx_harvest",
+            "sfx_talk_open",
+            "sfx_dusk",
+        ] {
+            engine
+                .load_file(key, &aud.join(format!("{key}.wav")))
+                .unwrap_or_else(|e| panic!("failed loading {key}.wav: {e}"));
+        }
+        for i in 0..3 {
+            let key = format!("voice_elder_{i}");
+            let mp3 = aud.join(format!("{key}.mp3"));
+            assert!(mp3.is_file(), "expected neural MP3 {}", mp3.display());
+            engine
+                .load_file(&key, &mp3)
+                .unwrap_or_else(|e| panic!("failed loading {}: {e}", mp3.display()));
+        }
+
+        engine.play_bgm("bgm_village", 0.36).expect("play bgm");
+        engine.play_sfx("sfx_plant", 0.72, 1.0).expect("play plant");
+        engine.play_sfx("sfx_water", 0.72, 1.0).expect("play water");
+        engine.play_sfx("sfx_harvest", 0.78, 1.0).expect("play harvest");
+        engine.play_voice("voice_elder_0", 0.95).expect("play elder voice");
+        assert!(engine.is_ducked());
+        engine.stop_voice();
+        assert!(!engine.is_ducked());
+        assert!(engine.toggle_mute());
+    }
+}

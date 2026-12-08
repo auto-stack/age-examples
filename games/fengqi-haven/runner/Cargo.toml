@@ -1,0 +1,27 @@
+[workspace]
+
+[package]
+name = "fengqi-haven-runner"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "fengqi-haven-runner"
+path = "src/main.rs"
+
+[dependencies]
+agp = { path = "D:/autostack/auto-ui/experimental/autographics-prototype" }
+ace-core = { path = "D:/autostack/auto-lang/experimental/ace/crates/core" }
+ace-lowering = { path = "D:/autostack/auto-lang/experimental/ace/crates/lowering" }
+ace-av-core = { path = "D:/autostack/auto-lang/experimental/ace/crates/av-core" }
+glam = "0.34"
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+wgpu = "27.0.1"
+winit = "0.30.13"
+
+[profile.dev]
+debug = 0

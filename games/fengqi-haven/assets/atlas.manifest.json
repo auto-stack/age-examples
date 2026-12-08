@@ -1,0 +1,1088 @@
+{
+  "schema": "fengqi-haven.atlas-manifest/1",
+  "tile_px": 32,
+  "atlases": {
+    "terrain.png": {
+      "sha256": "b3a5af5eae36fef99a8e7a6a9de7c6606355cffbfbcf48c6452a300552946e71",
+      "bytes": 41366,
+      "size": [
+        512,
+        512
+      ]
+    },
+    "structures.png": {
+      "sha256": "02ab717fd6c12d0d866506516526e1e635ce8ba0e1ee719d6cb42b1971cf124b",
+      "bytes": 214750,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "props.png": {
+      "sha256": "fbcda21f7c592d7538ea322cc40d63cabd69bb0cdb364c014e22e9fe14f2b214",
+      "bytes": 58622,
+      "size": [
+        512,
+        512
+      ]
+    },
+    "actors.png": {
+      "sha256": "25359bf3a9cf2d943fcbd06859ed2633fba6fa2cc84c9faaf9c527b406350606",
+      "bytes": 92912,
+      "size": [
+        512,
+        512
+      ]
+    },
+    "ui.png": {
+      "sha256": "0d0deca8b914d26ad7571b2b14e52d4cf6c8ccb9d48ce10fb598ee7b76b9130a",
+      "bytes": 44226,
+      "size": [
+        512,
+        512
+      ]
+    }
+  },
+  "sprites": {
+    "grass_0": {
+      "atlas": "terrain.png",
+      "rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "grass_1": {
+      "atlas": "terrain.png",
+      "rect": [
+        32,
+        0,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "grass_2": {
+      "atlas": "terrain.png",
+      "rect": [
+        64,
+        0,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "grass_3": {
+      "atlas": "terrain.png",
+      "rect": [
+        96,
+        0,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "grass_4": {
+      "atlas": "terrain.png",
+      "rect": [
+        128,
+        0,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "grass_5": {
+      "atlas": "terrain.png",
+      "rect": [
+        160,
+        0,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "stone_0": {
+      "atlas": "terrain.png",
+      "rect": [
+        0,
+        32,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "stone_1": {
+      "atlas": "terrain.png",
+      "rect": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "stone_2": {
+      "atlas": "terrain.png",
+      "rect": [
+        64,
+        32,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "stone_3": {
+      "atlas": "terrain.png",
+      "rect": [
+        96,
+        32,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "dirt_0": {
+      "atlas": "terrain.png",
+      "rect": [
+        128,
+        32,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "dirt_1": {
+      "atlas": "terrain.png",
+      "rect": [
+        160,
+        32,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "soil_dry_0": {
+      "atlas": "terrain.png",
+      "rect": [
+        0,
+        64,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "soil_wet_0": {
+      "atlas": "terrain.png",
+      "rect": [
+        64,
+        64,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "soil_dry_1": {
+      "atlas": "terrain.png",
+      "rect": [
+        32,
+        64,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "soil_wet_1": {
+      "atlas": "terrain.png",
+      "rect": [
+        96,
+        64,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "water_0": {
+      "atlas": "terrain.png",
+      "rect": [
+        0,
+        96,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "water_1": {
+      "atlas": "terrain.png",
+      "rect": [
+        32,
+        96,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "water_2": {
+      "atlas": "terrain.png",
+      "rect": [
+        64,
+        96,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "shadow_oval": {
+      "atlas": "terrain.png",
+      "rect": [
+        0,
+        128,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "lantern_glow": {
+      "atlas": "terrain.png",
+      "rect": [
+        32,
+        128,
+        64,
+        64
+      ],
+      "world_size": [
+        2.2,
+        2.2
+      ]
+    },
+    "target_reticle": {
+      "atlas": "terrain.png",
+      "rect": [
+        96,
+        128,
+        32,
+        32
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "petal": {
+      "atlas": "terrain.png",
+      "rect": [
+        128,
+        128,
+        16,
+        16
+      ],
+      "world_size": [
+        0.28,
+        0.28
+      ]
+    },
+    "solid_white": {
+      "atlas": "terrain.png",
+      "rect": [
+        160,
+        128,
+        16,
+        16
+      ],
+      "world_size": [
+        1.0,
+        1.0
+      ]
+    },
+    "digit_0": {
+      "atlas": "terrain.png",
+      "rect": [
+        0,
+        192,
+        16,
+        16
+      ],
+      "world_size": [
+        0.35,
+        0.35
+      ]
+    },
+    "digit_1": {
+      "atlas": "terrain.png",
+      "rect": [
+        16,
+        192,
+        16,
+        16
+      ],
+      "world_size": [
+        0.35,
+        0.35
+      ]
+    },
+    "digit_2": {
+      "atlas": "terrain.png",
+      "rect": [
+        32,
+        192,
+        16,
+        16
+      ],
+      "world_size": [
+        0.35,
+        0.35
+      ]
+    },
+    "digit_3": {
+      "atlas": "terrain.png",
+      "rect": [
+        48,
+        192,
+        16,
+        16
+      ],
+      "world_size": [
+        0.35,
+        0.35
+      ]
+    },
+    "digit_4": {
+      "atlas": "terrain.png",
+      "rect": [
+        64,
+        192,
+        16,
+        16
+      ],
+      "world_size": [
+        0.35,
+        0.35
+      ]
+    },
+    "digit_5": {
+      "atlas": "terrain.png",
+      "rect": [
+        80,
+        192,
+        16,
+        16
+      ],
+      "world_size": [
+        0.35,
+        0.35
+      ]
+    },
+    "digit_6": {
+      "atlas": "terrain.png",
+      "rect": [
+        96,
+        192,
+        16,
+        16
+      ],
+      "world_size": [
+        0.35,
+        0.35
+      ]
+    },
+    "digit_7": {
+      "atlas": "terrain.png",
+      "rect": [
+        112,
+        192,
+        16,
+        16
+      ],
+      "world_size": [
+        0.35,
+        0.35
+      ]
+    },
+    "digit_8": {
+      "atlas": "terrain.png",
+      "rect": [
+        128,
+        192,
+        16,
+        16
+      ],
+      "world_size": [
+        0.35,
+        0.35
+      ]
+    },
+    "digit_9": {
+      "atlas": "terrain.png",
+      "rect": [
+        144,
+        192,
+        16,
+        16
+      ],
+      "world_size": [
+        0.35,
+        0.35
+      ]
+    },
+    "farmhouse": {
+      "atlas": "structures.png",
+      "rect": [
+        0,
+        0,
+        224,
+        208
+      ],
+      "world_size": [
+        7.0,
+        6.5
+      ]
+    },
+    "teahouse": {
+      "atlas": "structures.png",
+      "rect": [
+        240,
+        0,
+        192,
+        176
+      ],
+      "world_size": [
+        6.0,
+        5.5
+      ]
+    },
+    "willow": {
+      "atlas": "structures.png",
+      "rect": [
+        0,
+        224,
+        128,
+        144
+      ],
+      "world_size": [
+        4.0,
+        4.5
+      ]
+    },
+    "peach_tree": {
+      "atlas": "structures.png",
+      "rect": [
+        144,
+        224,
+        128,
+        144
+      ],
+      "world_size": [
+        4.0,
+        4.5
+      ]
+    },
+    "bamboo": {
+      "atlas": "structures.png",
+      "rect": [
+        288,
+        224,
+        96,
+        128
+      ],
+      "world_size": [
+        3.0,
+        4.0
+      ]
+    },
+    "bush": {
+      "atlas": "structures.png",
+      "rect": [
+        400,
+        224,
+        64,
+        52
+      ],
+      "world_size": [
+        2.0,
+        1.625
+      ]
+    },
+    "bridge": {
+      "atlas": "props.png",
+      "rect": [
+        0,
+        0,
+        128,
+        84
+      ],
+      "world_size": [
+        4.0,
+        2.625
+      ]
+    },
+    "well": {
+      "atlas": "props.png",
+      "rect": [
+        136,
+        0,
+        72,
+        84
+      ],
+      "world_size": [
+        2.25,
+        2.625
+      ]
+    },
+    "lantern_post": {
+      "atlas": "props.png",
+      "rect": [
+        216,
+        0,
+        48,
+        80
+      ],
+      "world_size": [
+        1.5,
+        2.5
+      ]
+    },
+    "haystack": {
+      "atlas": "props.png",
+      "rect": [
+        272,
+        0,
+        64,
+        56
+      ],
+      "world_size": [
+        2.0,
+        1.75
+      ]
+    },
+    "jars_bucket": {
+      "atlas": "props.png",
+      "rect": [
+        344,
+        0,
+        56,
+        52
+      ],
+      "world_size": [
+        1.75,
+        1.625
+      ]
+    },
+    "fence_h": {
+      "atlas": "props.png",
+      "rect": [
+        408,
+        0,
+        64,
+        48
+      ],
+      "world_size": [
+        2.0,
+        1.5
+      ]
+    },
+    "crop_sprout": {
+      "atlas": "props.png",
+      "rect": [
+        0,
+        92,
+        40,
+        40
+      ],
+      "world_size": [
+        1.25,
+        1.25
+      ]
+    },
+    "crop_leaf": {
+      "atlas": "props.png",
+      "rect": [
+        48,
+        92,
+        44,
+        48
+      ],
+      "world_size": [
+        1.375,
+        1.5
+      ]
+    },
+    "crop_ripe": {
+      "atlas": "props.png",
+      "rect": [
+        100,
+        92,
+        48,
+        52
+      ],
+      "world_size": [
+        1.5,
+        1.625
+      ]
+    },
+    "farmer_s_0": {
+      "atlas": "actors.png",
+      "rect": [
+        0,
+        0,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "farmer_s_1": {
+      "atlas": "actors.png",
+      "rect": [
+        56,
+        0,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "farmer_s_2": {
+      "atlas": "actors.png",
+      "rect": [
+        112,
+        0,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "farmer_n_0": {
+      "atlas": "actors.png",
+      "rect": [
+        168,
+        0,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "farmer_n_1": {
+      "atlas": "actors.png",
+      "rect": [
+        224,
+        0,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "farmer_n_2": {
+      "atlas": "actors.png",
+      "rect": [
+        280,
+        0,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "farmer_e_0": {
+      "atlas": "actors.png",
+      "rect": [
+        336,
+        0,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "farmer_e_1": {
+      "atlas": "actors.png",
+      "rect": [
+        392,
+        0,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "farmer_e_2": {
+      "atlas": "actors.png",
+      "rect": [
+        0,
+        64,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "elder_s_0": {
+      "atlas": "actors.png",
+      "rect": [
+        56,
+        64,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "farmer_plant_0": {
+      "atlas": "actors.png",
+      "rect": [
+        112,
+        64,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "farmer_plant_1": {
+      "atlas": "actors.png",
+      "rect": [
+        168,
+        64,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "farmer_water_0": {
+      "atlas": "actors.png",
+      "rect": [
+        224,
+        64,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "farmer_water_1": {
+      "atlas": "actors.png",
+      "rect": [
+        280,
+        64,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "farmer_harvest_0": {
+      "atlas": "actors.png",
+      "rect": [
+        336,
+        64,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "farmer_harvest_1": {
+      "atlas": "actors.png",
+      "rect": [
+        392,
+        64,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "farmer_talk_0": {
+      "atlas": "actors.png",
+      "rect": [
+        0,
+        128,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "farmer_talk_1": {
+      "atlas": "actors.png",
+      "rect": [
+        56,
+        128,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "elder_talk_0": {
+      "atlas": "actors.png",
+      "rect": [
+        112,
+        128,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "elder_talk_1": {
+      "atlas": "actors.png",
+      "rect": [
+        168,
+        128,
+        52,
+        60
+      ],
+      "world_size": [
+        1.625,
+        1.875
+      ]
+    },
+    "fx_seed": {
+      "atlas": "ui.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "world_size": [
+        0.3,
+        0.3
+      ]
+    },
+    "fx_water_drop": {
+      "atlas": "ui.png",
+      "rect": [
+        24,
+        0,
+        16,
+        16
+      ],
+      "world_size": [
+        0.32,
+        0.32
+      ]
+    },
+    "fx_harvest_sparkle": {
+      "atlas": "ui.png",
+      "rect": [
+        48,
+        0,
+        16,
+        16
+      ],
+      "world_size": [
+        0.38,
+        0.38
+      ]
+    },
+    "fx_rice_popup": {
+      "atlas": "ui.png",
+      "rect": [
+        72,
+        0,
+        32,
+        32
+      ],
+      "world_size": [
+        0.75,
+        0.75
+      ]
+    },
+    "bubble_talk_0": {
+      "atlas": "ui.png",
+      "rect": [
+        120,
+        0,
+        32,
+        28
+      ],
+      "world_size": [
+        0.95,
+        0.84
+      ]
+    },
+    "bubble_talk_1": {
+      "atlas": "ui.png",
+      "rect": [
+        160,
+        0,
+        32,
+        28
+      ],
+      "world_size": [
+        0.95,
+        0.84
+      ]
+    },
+    "bubble_talk_2": {
+      "atlas": "ui.png",
+      "rect": [
+        200,
+        0,
+        32,
+        28
+      ],
+      "world_size": [
+        0.95,
+        0.84
+      ]
+    },
+    "dialogue_box": {
+      "atlas": "ui.png",
+      "rect": [
+        16,
+        48,
+        480,
+        96
+      ],
+      "world_size": [
+        15.0,
+        3.0
+      ]
+    },
+    "dialogue_line_0": {
+      "atlas": "ui.png",
+      "rect": [
+        16,
+        168,
+        360,
+        36
+      ],
+      "world_size": [
+        11.25,
+        1.125
+      ]
+    },
+    "dialogue_line_1": {
+      "atlas": "ui.png",
+      "rect": [
+        16,
+        212,
+        360,
+        36
+      ],
+      "world_size": [
+        11.25,
+        1.125
+      ]
+    },
+    "dialogue_line_2": {
+      "atlas": "ui.png",
+      "rect": [
+        16,
+        256,
+        360,
+        36
+      ],
+      "world_size": [
+        11.25,
+        1.125
+      ]
+    }
+  }
+}

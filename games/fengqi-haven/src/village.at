@@ -1,0 +1,25 @@
+// 《风栖桃源》村落与环境规则模块 (ACE AutoVM 执行)
+pub fn map_width() i32 {
+    return 36
+}
+
+pub fn map_height() i32 {
+    return 26
+}
+
+pub fn plot_count() i32 {
+    return 12
+}
+
+pub fn toggle_dusk(cur i32) i32 {
+    if cur == 0 {
+        return 1
+    }
+    return 0
+}
+
+pub fn water_anim_frame(elapsed_ms i32) i32 {
+    let step i32 = elapsed_ms / 450
+    let q i32 = step / 3
+    return step - q * 3
+}

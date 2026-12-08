@@ -1,0 +1,34 @@
+# 《风栖桃源》（Windrest Haven）
+
+基于 **AGE (`agp::render2d::oblique2d`)** 与 **ACE AutoVM (`ace-core` / `ace-lowering` / `ace-av-core`)** 的国风高像素 3/4 斜俯视角村落展示工程。
+
+## 画面与技术特色
+
+- **AGE 公共 3/4 斜俯视角管线**：消费 `auto-ui` 的 `agp::render2d::oblique2d`（`Oblique2dRenderer` + `SpriteAnimClip`），支持四通道渲染（`Ground` → `Overlays` → `Y-Sorted Entities` → `Atmosphere`）与 `2048×2048` 锐利像素图集。
+- **真实 ACE AutoVM 驱动**：`src/{village,crops,farmer,main}.at` 由原生宿主在启动时实时通过 `compile_age_package` → `lower_checked_owned` → `verify_mir` → `encode_abc` → `verify_abc` 编译为字节码，在 `ace_av_core::execute_entry` 上驱动移动、朝向、4 拍行走动画、播种/浇水/采摘动作动画、村长交谈动画与作物生长交互。
+- **完整 5 套角色动作与特效动画**：走动（4 向 9 帧跨步摆臂）、播种（弯腰撒种 + 金色谷种抛洒粒子）、浇水（木勺倾水 + 碧蓝水花飞溅粒子）、采摘（弯腰挥镰 + 高举金黄稻束 + 升起稻穗与星芒粒子）、村长交谈（主角与村长双帧对话动作 + 跳动气泡 `...` + 江南宣纸中文对话框逐字显示）。
+- **江南音乐、分材质音效与对话语音（`agp::audio`）**：基于 AGE 引擎 `agp::audio::AudioEngine`（`kira 0.9`），播放 125 BPM 轻快欢愉的江南丝竹春日配乐（`bgm_village.wav`），按草地/青石板/木桥触发差异化脚步声、播种/浇水/采摘/昼夜风铃音效，以及村长 3 句自然温厚老者男声中文配音（`voice_elder_{0..2}.mp3`，播放时自动压低背景音乐 ducking）。
+- **零 Python 原生启动**：直接双击 `FengqiHaven.exe`、`launch.cmd` 或 `cargo run --release` 启动窗口。
+
+## 操作说明
+
+- `W / A / S / D` 或方向键：8 向移动（支持墙体与溪流滑移碰撞）
+- `Space` / `E`：靠近村长时交谈并逐句推进对话；面向农田块时执行耕作（空地播种 → 浇水湿润 → 成熟采摘）
+- `T`：切换 **晨光（Morning） / 暮色（Dusk）** 光照氛围
+- `M`：静音 / 恢复全部音乐、音效与语音
+- `F12`：保存当前窗口截图
+- `Esc`：退出
+
+## 快速运行（零 Python）
+
+```powershell
+# 方式 1：直接启动原生可执行文件
+.\games\fengqi-haven\FengqiHaven.exe
+
+# 方式 2：通过 launch.cmd 或 cargo 直接运行
+.\games\fengqi-haven\launch.cmd
+cargo run --release --manifest-path games/fengqi-haven/runner/Cargo.toml -- --window
+
+# 运行单元测试（含 .at 源码变异验证）
+cargo test --manifest-path games/fengqi-haven/runner/Cargo.toml
+```

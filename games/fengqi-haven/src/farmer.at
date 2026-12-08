@@ -1,0 +1,126 @@
+// 《风栖桃源》主角移动、朝向与 4 拍行走动画帧模块 (ACE AutoVM 执行)
+pub fn move_speed() f32 {
+    return 4.6
+}
+
+pub fn norm_axis(a f32, b f32) f32 {
+    if a != 0.0 {
+        if b != 0.0 {
+            return a * 0.70710677
+        }
+    }
+    return a
+}
+
+pub fn step_dx(ix f32, iy f32, dt f32) f32 {
+    return norm_axis(ix, iy) * move_speed() * dt
+}
+
+pub fn step_dy(ix f32, iy f32, dt f32) f32 {
+    return norm_axis(iy, ix) * move_speed() * dt
+}
+
+fn abs_f32(v f32) f32 {
+    if v < 0.0 {
+        return 0.0 - v
+    }
+    return v
+}
+
+// 0=South, 1=North, 2=East, 3=West
+pub fn next_facing(ix f32, iy f32, cur i32) i32 {
+    let ax f32 = abs_f32(ix)
+    let ay f32 = abs_f32(iy)
+    if ax > ay {
+        if ix > 0.0 {
+            return 2
+        }
+        return 3
+    }
+    if iy > 0.0 {
+        return 0
+    }
+    if iy < 0.0 {
+        return 1
+    }
+    return cur
+}
+
+// 4-beat walk cycle starting immediately on left step:
+// 1 (step L) -> 0 (pass/idle) -> 2 (step R) -> 0 (pass/idle)
+pub fn walk_frame_idx(timer_ms i32, moving i32) i32 {
+    if moving == 0 {
+        return 0
+    }
+    let beat i32 = timer_ms / 135
+    let q i32 = beat / 4
+    let phase i32 = beat - q * 4
+    if phase == 0 {
+        return 1
+    }
+    if phase == 2 {
+        return 2
+    }
+    return 0
+}
+
+// Action IDs: 0=None, 1=Plant, 2=Water, 3=Harvest, 4=Talk
+pub fn action_duration_ms(action i32) i32 {
+    if action == 1 {
+        return 550
+    }
+    if action == 2 {
+        return 650
+    }
+    if action == 3 {
+        return 650
+    }
+    return 0
+}
+
+pub fn action_frame_idx(action i32, elapsed_ms i32) i32 {
+    if action == 1 {
+        if elapsed_ms < 240 {
+            return 0
+        }
+        return 1
+    }
+    if action == 2 {
+        let beat i32 = elapsed_ms / 180
+        let q i32 = beat / 2
+        return beat - q * 2
+    }
+    if action == 3 {
+        if elapsed_ms < 260 {
+            return 0
+        }
+        return 1
+    }
+    if action == 4 {
+        let beat i32 = elapsed_ms / 260
+        let q i32 = beat / 2
+        return beat - q * 2
+    }
+    return 0
+}
+
+// 0=idle (elder_s_0), 1=elder_talk_0, 2=elder_talk_1
+pub fn npc_talk_frame_idx(elapsed_ms i32, talking i32) i32 {
+    if talking == 0 {
+        return 0
+    }
+    let beat i32 = elapsed_ms / 280
+    let q i32 = beat / 2
+    let p i32 = beat - q * 2
+    if p == 0 {
+        return 1
+    }
+    return 2
+}
+
+// 0 -> 1 -> 2 animated speech bubble dots
+pub fn bubble_dot_frame(elapsed_ms i32) i32 {
+    let beat i32 = elapsed_ms / 260
+    let q i32 = beat / 3
+    return beat - q * 3
+}

@@ -1,0 +1,3 @@
+All visual assets in `games/fengqi-haven/assets/` (`terrain.png`, `structures.png`, `props.png`, `actors.png`, `ui.png`, `atlas.manifest.json`, `village_map.json`) were generated via Doubao-Seedream-5.5 (`arkcli +gen`) and deterministically post-processed/packed by `tools/pack_assets.py` and `tools/build_map.py` for the Windrest Haven (《风栖桃源》) AGE showcase (PLAN-032).
+
+All audio assets under `games/fengqi-haven/assets/audio/` (`bgm_village.wav`, `sfx_*.wav`) were procedurally synthesized by `tools/build_audio.py`, and `voice_elder_{0..2}.mp3` natural elderly male Chinese dialogue lines were synthesized using `edge-tts` (`zh-CN-YunjianNeural`) for zero-runtime-cost offline playback.

@@ -1,0 +1,105 @@
+// 《风栖桃源》农作物生长与耕作状态机模块 (ACE AutoVM 执行)
+pub fn grow_stage_secs() f32 {
+    return 12.0
+}
+
+pub fn crop_next_stage(stage i32, age f32, dt f32, watered i32) i32 {
+    if watered == 0 {
+        return stage
+    }
+    if stage == 1 {
+        if age + dt >= grow_stage_secs() {
+            return 2
+        }
+        return 1
+    }
+    if stage == 2 {
+        if age + dt >= grow_stage_secs() {
+            return 3
+        }
+        return 2
+    }
+    return stage
+}
+
+pub fn crop_next_age(stage i32, age f32, dt f32, watered i32) f32 {
+    if watered == 0 {
+        return age
+    }
+    if stage == 1 {
+        if age + dt >= grow_stage_secs() {
+            return 0.0
+        }
+        return age + dt
+    }
+    if stage == 2 {
+        if age + dt >= grow_stage_secs() {
+            return 0.0
+        }
+        return age + dt
+    }
+    return age
+}
+
+pub fn interact_next_stage(stage i32, watered i32, seeds i32) i32 {
+    if stage == 0 {
+        if seeds > 0 {
+            return 1
+        }
+        return 0
+    }
+    if stage == 3 {
+        return 0
+    }
+    return stage
+}
+
+pub fn interact_next_watered(stage i32, watered i32, seeds i32) i32 {
+    if stage == 0 {
+        return watered
+    }
+    if stage == 3 {
+        return 0
+    }
+    if watered == 0 {
+        return 1
+    }
+    return watered
+}
+
+pub fn interact_seed_delta(stage i32, watered i32, seeds i32) i32 {
+    if stage == 0 {
+        if seeds > 0 {
+            return -1
+        }
+        return 0
+    }
+    if stage == 3 {
+        return 1
+    }
+    return 0
+}
+
+pub fn interact_harvest_delta(stage i32) i32 {
+    if stage == 3 {
+        return 1
+    }
+    return 0
+}
+
+// Action IDs: 0=None, 1=Plant, 2=Water, 3=Harvest
+pub fn interact_action_kind(stage i32, watered i32, seeds i32) i32 {
+    if stage == 0 {
+        if seeds > 0 {
+            return 1
+        }
+        return 0
+    }
+    if stage == 3 {
+        return 3
+    }
+    if watered == 0 {
+        return 2
+    }
+    return 0
+}
