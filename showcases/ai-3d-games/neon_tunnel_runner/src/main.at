@@ -1,9 +1,13 @@
-use tunnel_math: ring_xform, ring_color, gate_xform, gate_color, pylon_xform
+use tunnel_math: ring_xform, ring_color, pylon_xform, boulder_xform, boulder_color, shard_xform, shard_color
 
 node NeonTunnelRunner {
     msg {
         Left
         Right
+        SteerLeft
+        SteerRight
+        SteerRelease
+        PhysicsStep
         Shield
         Hit
         Recover
@@ -11,17 +15,19 @@ node NeonTunnelRunner {
     }
     model {
         var lane int = 0
+        var steer int = 0
         var ship_x float = 0.0
+        var ship_vx float = 0.0
         var bank float = 0.0
         var shield_on bool = false
         var shield_alpha float = 0.02
         var damaged bool = false
         var hit_energy float = 0.0
-        var bloom_strength float = 1.15
-        var exposure float = 1.18
-        var hull_r float = 0.25
-        var hull_g float = 0.88
-        var hull_b float = 1.0
+        var bloom_strength float = 0.36
+        var exposure float = 0.96
+        var hull_r float = 0.52
+        var hull_g float = 0.78
+        var hull_b float = 0.92
     }
     on {
         .Left -> {
@@ -29,117 +35,146 @@ node NeonTunnelRunner {
                 .lane = .lane - 1
             }
             .ship_x = (.lane as float) * 1.55
-            .bank = 0.32
+            .ship_vx = 0.0
+            .bank = 0.30
         }
         .Right -> {
             if .lane < 1 {
                 .lane = .lane + 1
             }
             .ship_x = (.lane as float) * 1.55
-            .bank = -0.32
+            .ship_vx = 0.0
+            .bank = -0.30
+        }
+        .SteerLeft -> {
+            .steer = -1
+        }
+        .SteerRight -> {
+            .steer = 1
+        }
+        .SteerRelease -> {
+            .steer = 0
+        }
+        .PhysicsStep -> {
+            let accel = (.steer as float) * 20.0
+            let next_vx = (.ship_vx + accel * 0.016667) * 0.88
+            let raw_x = .ship_x + next_vx * 0.016667
+            let clamped_x = if raw_x < -2.05 {
+                -2.05
+            } else if raw_x > 2.05 {
+                2.05
+            } else {
+                raw_x
+            }
+            let clamped_vx = if raw_x < -2.05 || raw_x > 2.05 { 0.0 } else { next_vx }
+            .ship_vx = clamped_vx
+            .ship_x = clamped_x
+            .bank = -.ship_vx * 0.10
         }
         .Shield -> {
             .shield_on = !.shield_on
-            .shield_alpha = if .shield_on { 0.52 } else { 0.02 }
-            .bloom_strength = if .shield_on { 1.75 } else { 1.15 }
+            .shield_alpha = if .shield_on { 0.38 } else { 0.02 }
+            .bloom_strength = if .shield_on { 0.55 } else { 0.36 }
         }
         .Hit -> {
             .damaged = true
-            .hit_energy = 16.0
-            .exposure = 1.48
-            .bloom_strength = 2.05
-            .hull_r = 1.0
-            .hull_g = 0.25
-            .hull_b = 0.20
+            .hit_energy = 5.5
+            .exposure = 1.08
+            .bloom_strength = 0.68
+            .hull_r = 0.95
+            .hull_g = 0.36
+            .hull_b = 0.28
         }
         .Recover -> {
             .damaged = false
             .hit_energy = 0.0
-            .exposure = 1.18
-            .bloom_strength = if .shield_on { 1.75 } else { 1.15 }
-            .hull_r = 0.25
-            .hull_g = 0.88
-            .hull_b = 1.0
+            .exposure = 0.96
+            .bloom_strength = if .shield_on { 0.55 } else { 0.36 }
+            .hull_r = 0.52
+            .hull_g = 0.78
+            .hull_b = 0.92
         }
         .Restart -> {
             .lane = 0
+            .steer = 0
             .ship_x = 0.0
+            .ship_vx = 0.0
             .bank = 0.0
             .shield_on = false
             .shield_alpha = 0.02
             .damaged = false
             .hit_energy = 0.0
-            .bloom_strength = 1.15
-            .exposure = 1.18
-            .hull_r = 0.25
-            .hull_g = 0.88
-            .hull_b = 1.0
+            .bloom_strength = 0.36
+            .exposure = 0.96
+            .hull_r = 0.52
+            .hull_g = 0.78
+            .hull_b = 0.92
         }
     }
     view-3d {
         camera3d cam {
-            eye: (.ship_x * 0.45, 1.35, 6.4)
-            target: (.ship_x * 0.25, 0.15, -14.0)
+            eye: (.ship_x * 0.55, 1.40, 6.4)
+            target: (.ship_x * 0.30, 0.15, -18.0)
             fov: 58.0
         }
         hemisphereLight hemi {
-            sky_color: (0.14, 0.18, 0.34)
-            ground_color: (0.04, 0.02, 0.08)
-            energy: 0.45
+            sky_color: (0.22, 0.28, 0.42)
+            ground_color: (0.07, 0.06, 0.10)
+            energy: 0.65
         }
         directionalLight key {
-            direction: (0.35, 0.65, 0.7)
-            color: (0.85, 0.92, 1.0)
-            energy: 0.75
+            direction: (0.45, 0.75, 0.55)
+            color: (0.96, 0.94, 0.90)
+            energy: 1.15
         }
-        pointLight neon_cyan {
-            position: (-2.4, 1.6, -2.0)
-            color: (0.1, 0.9, 1.0)
-            energy: 14.0
-            distance: 22.0
-            decay: 2.0
+        pointLight starlight_cool {
+            position: (-2.6, 1.8, -4.0)
+            color: (0.35, 0.72, 0.95)
+            energy: 5.5
+            distance: 28.0
+            decay: 1.8
         }
-        pointLight neon_magenta {
-            position: (2.4, 1.6, -12.0)
-            color: (1.0, 0.18, 0.78)
-            energy: 16.0
-            distance: 24.0
-            decay: 2.0
+        pointLight nebula_warm {
+            position: (2.6, 1.4, -18.0)
+            color: (0.88, 0.48, 0.32)
+            energy: 5.0
+            distance: 32.0
+            decay: 1.8
         }
         pointLight hit_flare {
             position: (.ship_x, 0.8, 2.2)
-            color: (1.0, 0.22, 0.12)
+            color: (1.0, 0.36, 0.22)
             energy: .hit_energy
             distance: 9.0
             decay: 2.0
         }
         fog3d mist {
             mode: "linear"
-            color: (0.02, 0.02, 0.07)
-            near: 8.0
-            far: 44.0
+            color: (0.015, 0.022, 0.042)
+            near: 12.0
+            far: 64.0
         }
         postfx3d post {
             tonemapping: "aces"
             exposure: .exposure
             bloom_enabled: true
-            bloom_threshold: 0.72
+            bloom_threshold: 0.92
             bloom_strength: .bloom_strength
-            bloom_radius: 0.65
+            bloom_radius: 0.45
         }
         instancedMesh tunnel_rings {
             kind: "torus"
-            radius: 3.1
-            tube: 0.09
+            radius: 3.45
+            tube: 0.055
             radial_segments: 12
             tubular_segments: 32
             count: 24
             time: 0.0
             transform: ring_xform
             color: ring_color
-            metallic: 0.85
-            roughness: 0.18
-            emissive: (0.2, 0.95, 1.2)
+            metallic: 0.65
+            roughness: 0.35
+            emissive: (0.04, 0.14, 0.24)
         }
         instancedMesh guide_rails {
             kind: "box"
@@ -149,40 +184,59 @@ node NeonTunnelRunner {
             count: 16
             time: 0.0
             transform: pylon_xform
-            color: (0.18, 0.55, 0.95)
-            metallic: 0.75
-            roughness: 0.25
-            emissive: (0.1, 0.45, 0.9)
+            color: (0.20, 0.38, 0.56)
+            metallic: 0.60
+            roughness: 0.38
+            emissive: (0.03, 0.10, 0.18)
         }
-        instancedMesh obstacle_gates {
-            kind: "box"
-            width: 1.15
-            height: 1.5
-            depth: 0.48
-            count: 12
+        instancedMesh asteroid_boulders {
+            kind: "sphere"
+            radius: 0.58
+            width_segments: 7
+            height_segments: 5
+            count: 8
             time: 0.0
-            transform: gate_xform
-            color: gate_color
-            metallic: 0.55
-            roughness: 0.3
-            emissive: (1.6, 0.25, 0.6)
-            albedo_map: "textures/hull_albedo.png"
-            normal_map: "textures/hull_normal.png"
-            emissive_map: "textures/hull_emissive.png"
-            roughness_map: "textures/hull_roughness.png"
-            normal_scale: 1.15
+            transform: boulder_xform
+            color: boulder_color
+            metallic: 0.12
+            roughness: 0.88
+            emissive: (0.35, 0.18, 0.10)
+            albedo_map: "textures/asteroid_albedo.png"
+            normal_map: "textures/asteroid_normal.png"
+            emissive_map: "textures/asteroid_emissive.png"
+            roughness_map: "textures/asteroid_roughness.png"
+            normal_scale: 1.8
+        }
+        instancedMesh asteroid_shards {
+            kind: "cylinder"
+            radius_top: 0.14
+            radius_bottom: 0.54
+            height: 1.20
+            radial_segments: 6
+            count: 4
+            time: 0.0
+            transform: shard_xform
+            color: shard_color
+            metallic: 0.22
+            roughness: 0.78
+            emissive: (0.42, 0.20, 0.10)
+            albedo_map: "textures/asteroid_albedo.png"
+            normal_map: "textures/asteroid_normal.png"
+            emissive_map: "textures/asteroid_emissive.png"
+            roughness_map: "textures/asteroid_roughness.png"
+            normal_scale: 1.6
         }
         primitive3d craft_hull {
             kind: "cone"
-            radius: 0.36
+            radius: 0.34
             height: 1.25
             radial_segments: 16
             position: (.ship_x, -0.35, 1.8)
             rotation: (-1.5707963, 0.0, .bank)
             color: (.hull_r, .hull_g, .hull_b)
             metallic: 0.82
-            roughness: 0.22
-            emissive: (0.15, 0.55, 0.85)
+            roughness: 0.24
+            emissive: (0.08, 0.28, 0.42)
             albedo_map: "textures/hull_albedo.png"
             normal_map: "textures/hull_normal.png"
             emissive_map: "textures/hull_emissive.png"
@@ -191,7 +245,7 @@ node NeonTunnelRunner {
         }
         primitive3d craft_wing {
             kind: "box"
-            width: 1.35
+            width: 1.32
             height: 0.08
             depth: 0.42
             position: (.ship_x, -0.42, 2.05)
@@ -199,7 +253,7 @@ node NeonTunnelRunner {
             color: (.hull_r, .hull_g, .hull_b)
             metallic: 0.78
             roughness: 0.28
-            emissive: (0.12, 0.35, 0.65)
+            emissive: (0.06, 0.20, 0.34)
             albedo_map: "textures/hull_albedo.png"
             normal_map: "textures/hull_normal.png"
             emissive_map: "textures/hull_emissive.png"
@@ -207,13 +261,13 @@ node NeonTunnelRunner {
         }
         primitive3d energy_shield {
             kind: "sphere"
-            radius: 0.88
+            radius: 0.86
             segments: 20
             position: (.ship_x, -0.35, 1.85)
-            color: (0.2, 0.95, 1.0)
+            color: (0.35, 0.85, 0.98)
             metallic: 0.1
             roughness: 0.15
-            emissive: (0.3, 1.4, 1.8)
+            emissive: (0.14, 0.58, 0.78)
             opacity: .shield_alpha
             transparent: true
             blending: "additive"

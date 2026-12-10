@@ -26,6 +26,10 @@
   "controls": [
     "Left",
     "Right",
+    "SteerLeft",
+    "SteerRight",
+    "SteerRelease",
+    "PhysicsStep",
     "Shield",
     "Hit",
     "Recover",
@@ -39,7 +43,11 @@
       "textures/hull_albedo.png": "7a62433c6b6878513f37082105c569df087e674f4fb8d97e381230ae5922ab18",
       "textures/hull_normal.png": "5e25e59e7fe29b729137b68747935d97bffb760e6c2935b34ebbcd8fae708d5c",
       "textures/hull_emissive.png": "9fc317e28aa3b45c69d074a07de1d8c61738a0c5fd966db1ff1a91aecd6a4d09",
-      "textures/hull_roughness.png": "0a1394ae069f1da927f92109c00a8e3a12d38cf21a492723c6734e5d300338e4"
+      "textures/hull_roughness.png": "0a1394ae069f1da927f92109c00a8e3a12d38cf21a492723c6734e5d300338e4",
+      "textures/asteroid_albedo.png": "ce355ab72fd6f95b2ca2d2a61417af13577a25af440360f808df211c0b84c615",
+      "textures/asteroid_normal.png": "14774330502abd8a160cfe5f72b371b8a7b479c33b28e18db78913cf83ef4e7c",
+      "textures/asteroid_roughness.png": "29cf659555dc06f1754c0029338ad35ff62b61e243dc9d8475a78d023b26b454",
+      "textures/asteroid_emissive.png": "b723ece177ef1386818b7dc0e4f08ad5de0d2f06554ec43f4dccd07f0613a8cc"
     },
     "external_assets": []
   }
