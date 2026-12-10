@@ -1,0 +1,53 @@
+use std.age_math3d.Mat4
+use std.age_math3d.Vec3
+
+fn belt_side(index int) float {
+    if index % 2 == 0 { return -1.0 }
+    return 1.0
+}
+
+fn asteroid_transform(index int, time float) Mat4 {
+    let i = index.to(i64)
+    let x = belt_side(index) * (2.4 + math3d.rand01(17i64, i) * 7.0)
+    let y = -1.0 + math3d.rand01(43i64, i) * 7.0
+    let z = -15.0 + math3d.rand01(71i64, i) * 21.0
+    let size = 0.19 + math3d.value_noise3(x * 0.6, y * 0.6, z * 0.6, 51i64) * 0.6
+    return math3d.mat4_from_trs(
+        math3d.vec3(x, y, z),
+        math3d.quat_from_axis_angle(math3d.vec3(0.0, 1.0, 0.0), x + time),
+        math3d.vec3(size, size * 0.71, size * 1.25)
+    )
+}
+
+fn asteroid_color(index int, time float) Vec3 {
+    let tint = math3d.rand01(89i64, index.to(i64)) * 0.18
+    return math3d.vec3(0.24 + tint, 0.25 + tint, 0.43 + tint)
+}
+
+node FlyAsteroidBelt {
+    view-3d {
+        cameraController3d flight {
+            mode: "fly"
+            target: (0.0, 1.7, 9.0)
+            damping: 0.0
+            move_speed: 5.0
+            pointer_lock: true
+        }
+        primitive3d amber_beacon {
+            kind: "box"
+            width: 1.0
+            height: 1.0
+            depth: 1.0
+            position: (0.0, 1.7, 1.9)
+            color: (1.0, 0.36, 0.06)
+        }
+        instancedMesh belt {
+            kind: "sphere"
+            radius: 1.0
+            count: 128
+            time: 0.0
+            transform: asteroid_transform
+            color: asteroid_color
+        }
+    }
+}

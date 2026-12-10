@@ -1,0 +1,98 @@
+use std.age_math3d.Vec3
+
+fn shade(name str, selected str, hovered str, idle float, active float, highlight float) float {
+    if name == selected { return active }
+    if name == hovered { return highlight }
+    return idle
+}
+
+fn offset(seed i64, index i64) float {
+    return (math3d.rand01(seed, index) - 0.5) * 0.5
+}
+
+node InteractiveCubes {
+    msg {
+        RaycastMove(bool, str, int, Vec3, Vec3, float)
+        RaycastDown(bool, str, int, Vec3, Vec3, float)
+    }
+    model {
+        var hovered str = ""
+        var selected str = ""
+    }
+    on {
+        .RaycastMove(hit bool, id str, index int, point Vec3, normal Vec3, distance float) -> {
+            .hovered = id
+        }
+        .RaycastDown(hit bool, id str, index int, point Vec3, normal Vec3, distance float) -> {
+            if hit { .selected = id }
+        }
+    }
+    view-3d {
+        camera3d camera {
+            eye: (0.0, 0.0, 8.0)
+            target: (0.0, 0.0, 0.0)
+            fov: 48.0
+        }
+        hemisphereLight light {
+            sky_color: (0.92, 0.97, 1.0)
+            ground_color: (0.28, 0.32, 0.42)
+            energy: 1.05
+        }
+        primitive3d center {
+            kind: "box"
+            width: 1.5
+            height: 1.5
+            depth: 1.5
+            pickable: true
+            color: (
+                shade("center", .selected, .hovered, 0.12, 1.0, 1.0),
+                shade("center", .selected, .hovered, 0.52, 0.09, 0.72),
+                shade("center", .selected, .hovered, 0.88, 0.04, 0.08)
+            )
+        }
+        primitive3d left_high {
+            kind: "box"
+            position: (-2.2 + offset(187i64, 1i64), 1.25, -0.5)
+            rotation: (0.3, 0.4, 0.1)
+            pickable: true
+            color: (
+                shade("left_high", .selected, .hovered, 0.54, 1.0, 1.0),
+                shade("left_high", .selected, .hovered, 0.36, 0.09, 0.72),
+                shade("left_high", .selected, .hovered, 0.82, 0.04, 0.08)
+            )
+        }
+        primitive3d left_low {
+            kind: "box"
+            position: (-2.1, -1.5 + offset(187i64, 2i64), -0.7)
+            rotation: (0.5, 0.15, -0.1)
+            pickable: true
+            color: (
+                shade("left_low", .selected, .hovered, 0.12, 1.0, 1.0),
+                shade("left_low", .selected, .hovered, 0.65, 0.09, 0.72),
+                shade("left_low", .selected, .hovered, 0.43, 0.04, 0.08)
+            )
+        }
+        primitive3d right_high {
+            kind: "box"
+            position: (2.3, 1.35 + offset(187i64, 3i64), -0.6)
+            rotation: (-0.3, 0.55, 0.1)
+            pickable: true
+            color: (
+                shade("right_high", .selected, .hovered, 0.18, 1.0, 1.0),
+                shade("right_high", .selected, .hovered, 0.71, 0.09, 0.72),
+                shade("right_high", .selected, .hovered, 0.63, 0.04, 0.08)
+            )
+        }
+        primitive3d right_low {
+            kind: "box"
+            position: (2.25 + offset(187i64, 4i64), -1.42, -0.25)
+            rotation: (0.35, -0.3, 0.2)
+            pickable: true
+            color: (
+                shade("right_low", .selected, .hovered, 0.62, 1.0, 1.0),
+                shade("right_low", .selected, .hovered, 0.43, 0.09, 0.72),
+                shade("right_low", .selected, .hovered, 0.87, 0.04, 0.08)
+            )
+        }
+    }
+}

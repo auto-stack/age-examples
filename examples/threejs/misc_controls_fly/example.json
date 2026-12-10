@@ -1,0 +1,36 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/misc_controls_fly",
+  "plan": "PLAN-040",
+  "wave": "W2-1",
+  "upstream_contracts": [
+    "auto-ui/PLAN-175",
+    "IF-AGE-GFX-AV/W2-1"
+  ],
+  "upstream_r187": {
+    "number": 6,
+    "id": "misc_controls_fly",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "bfac9b0ff3a3f7f58bbb21db73cb09ff9de005d9dd85386228fdcface4f10f8a",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "FlyAsteroidBelt",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "使用可重复噪声生成程序化小行星和前景标记。",
+    "省略原例浏览器辅助界面与外部资产。"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_assets": []
+  }
+}

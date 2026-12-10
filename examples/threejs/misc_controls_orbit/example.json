@@ -1,0 +1,36 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/misc_controls_orbit",
+  "plan": "PLAN-040",
+  "wave": "W2-1",
+  "upstream_contracts": [
+    "auto-ui/PLAN-175",
+    "IF-AGE-GFX-AV/W2-1"
+  ],
+  "upstream_r187": {
+    "number": 8,
+    "id": "misc_controls_orbit",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "8306652ef227f92be38219cc2a9c09f5ef4f9d77dce84a6641358bfe53aec405",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "OrbitPyramids",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "保留阻尼、缩放与俯仰限制，使用程序化四边锥和固定调色。",
+    "原例的屏幕空间平移不在 W2-1 Orbit 控制契约中。"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_assets": []
+  }
+}

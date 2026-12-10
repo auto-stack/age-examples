@@ -1,0 +1,36 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgl_instancing_raycast",
+  "plan": "PLAN-040",
+  "wave": "W2-1",
+  "upstream_contracts": [
+    "auto-ui/PLAN-175",
+    "IF-AGE-GFX-AV/W2-1"
+  ],
+  "upstream_r187": {
+    "number": 45,
+    "id": "webgl_instancing_raycast",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "9f5488f1c20afcb93a09c8ab6e4440ab681ce706c8ce904e46b2c51a40cad3cd",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "InstancingRaycast",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "保留单批实例拾取和颜色更新，使用球形网格与固定排列。",
+    "原例的 GUI 和 Stats 面板由播放器的统计 JSON 替代。"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_assets": []
+  }
+}

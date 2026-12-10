@@ -1,0 +1,65 @@
+node PointerLockPlatforms {
+    view-3d {
+        cameraController3d walk {
+            mode: "first_person"
+            target: (0.0, 1.45, 8.0)
+            damping: 0.0
+            move_speed: 4.5
+            pointer_lock: true
+        }
+        hemisphereLight room {
+            sky_color: (0.89, 0.96, 1.0)
+            ground_color: (0.30, 0.23, 0.35)
+            energy: 1.15
+        }
+        primitive3d floor {
+            kind: "plane"
+            width: 18.0
+            depth: 22.0
+            double_sided: true
+            position: (0.0, -0.7, 0.0)
+            rotation: (-1.5707963, 0.0, 0.0)
+            color: (0.24, 0.34, 0.42)
+        }
+        primitive3d amber_crate {
+            kind: "box"
+            width: 1.1
+            height: 2.1
+            depth: 1.0
+            position: (0.0, 0.35, 1.5)
+            color: (0.98, 0.35, 0.06)
+        }
+        primitive3d lower_step {
+            kind: "box"
+            width: 2.2
+            height: 0.6
+            depth: 2.0
+            position: (-2.5, -0.4, 0.95)
+            color: (0.15, 0.61, 0.68)
+        }
+        primitive3d upper_step {
+            kind: "box"
+            width: 2.2
+            height: 1.2
+            depth: 2.0
+            position: (-2.5, -0.1, -1.05)
+            color: (0.18, 0.73, 0.7)
+        }
+        primitive3d far_step {
+            kind: "box"
+            width: 2.2
+            height: 1.8
+            depth: 2.0
+            position: (-2.5, 0.2, -3.05)
+            color: (0.22, 0.86, 0.65)
+        }
+        primitive3d right_wall {
+            kind: "box"
+            width: 1.1
+            height: 2.75
+            depth: 4.5
+            position: (3.4, 0.68, -1.0)
+            color: (0.34, 0.31, 0.58)
+        }
+    }
+}

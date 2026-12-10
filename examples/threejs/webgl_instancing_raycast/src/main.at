@@ -1,0 +1,52 @@
+use std.age_math3d.Mat4
+use std.age_math3d.Vec3
+
+var selected int = -1
+
+fn select_instance(index int) int {
+    selected = index
+    return selected
+}
+
+fn lattice_transform(index int, time float) Mat4 {
+    let x = (index % 40 - 20).to(f32) * 0.43
+    let y = (index / 40 - 12).to(f32) * 0.43
+    return math3d.mat4_from_trs(
+        math3d.vec3(x, y, 0.0),
+        math3d.quat_from_axis_angle(math3d.vec3(0.0, 1.0, 0.0), time),
+        math3d.vec3(1.0, 1.0, 1.0)
+    )
+}
+
+fn lattice_color(index int, time float) Vec3 {
+    if index == selected { return math3d.vec3(1.0, 0.08, 0.03) }
+    let tint = (index % 5).to(f32) * 0.025
+    return math3d.vec3(0.13 + tint, 0.44 + tint, 0.76 + tint)
+}
+
+node InstancingRaycast {
+    msg { RaycastDown(bool, str, int, Vec3, Vec3, float) }
+    on {
+        .RaycastDown(hit bool, id str, index int, point Vec3, normal Vec3, distance float) -> {
+            if hit && id == "lattice" { let changed = select_instance(index) }
+        }
+    }
+    view-3d {
+        cameraController3d camera {
+            mode: "orbit"
+            target: (0.0, 0.0, 0.0)
+            distance: 17.0
+            min_distance: 11.0
+            max_distance: 27.0
+        }
+        instancedMesh lattice {
+            kind: "sphere"
+            radius: 0.16
+            count: 1000
+            time: 0.0
+            transform: lattice_transform
+            color: lattice_color
+            pickable: true
+        }
+    }
+}
