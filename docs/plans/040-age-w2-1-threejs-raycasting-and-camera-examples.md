@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-040
-status: drafting
+status: executing
 feature_name: AGE W2-1 Three.js 官方射线拾取与相机控制器示例复刻（轨道 A 第四批）
 author: [Antigravity]
 created_at: 2026-12-10
-updated_at: 2026-12-10
+updated_at: 2026-12-11
 plan_revision: 1
-current_step: 0
+current_step: 1
 total_steps: 10
 depends_on: [age-examples/PLAN-036, auto-ui/PLAN-175]
 supersedes_spec_components: []
@@ -20,7 +20,7 @@ touched_goals: [GOAL-008]
 
 2026-12-10 首版执行合同，`drafting` / `0/10`。本计划仅规划，尚未创建工作树、修改示例或运行脚本。
 
-作为 [auto-ui/PLAN-175](../../../auto-ui/docs/plans/175-age-w2-1-raycasting-camera-controls-and-math3d.md) 的内容仓协同 Plan，在 `examples/threejs/` 落地 **`W2-1` 对应的 5 个 Three.js r187 官方示例复刻与独立交互 Oracle**。
+作为 [auto-ui/PLAN-175](../../../auto-ui/docs/plans/archive/175-age-w2-1-raycasting-camera-controls-and-math3d.md) 的内容仓协同 Plan，在 `examples/threejs/` 落地 **`W2-1` 对应的 5 个 Three.js r187 官方示例复刻与独立交互 Oracle**。
 
 ## 1. 目标
 
@@ -81,7 +81,7 @@ touched_goals: [GOAL-008]
 
 | T | owner_stage | 前置 | 动作 / 交付 | AC | 状态 |
 |---|---|---|---|---|---|
-| T-01 | work | `PLAN-175` 落主及用户授权 | 创建 `D:\autostack\.wt\ag-040`（`plan-ag-040-dev`），冻结 5 例 r187 清单与上游 `age-scene-player` 二进制 | AC-01 | [ ] |
+| T-01 | work | `PLAN-175` 落主及用户授权 | 创建专属工作树，冻结 5 例 r187 清单与上游 `age-scene-player` 二进制 | AC-01 | [x] |
 | T-02 | work | T-01 | 编写 `webgl_interactive_cubes` 与 `webgl_instancing_raycast` 示例与输入脚本 | AC-02 | [ ] |
 | T-03 | work | T-01 | 编写 `misc_controls_orbit`、`misc_controls_pointerlock`、`misc_controls_fly` 示例 | AC-02 | [ ] |
 | T-04 | work | T-02/03 | 编写 `tools/verify_threejs_w2_1.py` 并运行全部正控与 Resize/命中 Oracle | AC-03 | [ ] |
@@ -92,4 +92,8 @@ touched_goals: [GOAL-008]
 | T-09 | merge | T-08 | 沉淀 Spec、更新索引与路线图并归档至 `archived/040` | AC-07 | [ ] |
 | T-10 | merge | T-09 | 清理 `ag-040` 工作树、分支与临时验证目录 | AC-07 | [ ] |
 
-预定唯一工作树：`D:\autostack\.wt\ag-040`（分支 `plan-ag-040-dev`，尚未创建）。
+## 9. 执行记录
+
+2026-12-11，T-01 已启动。`auto-ui/PLAN-175` 已落至 `auto-ui@f505bf21957ec4a18d34b26eca86156bd6564aaf`，对应 `auto-lang@a60f9a6e4f8ca450422e53ea1eb189dc0faffa2c`。已创建并关联本聊天的唯一实施工作树为 `C:/Users/zhaop/.codex/worktrees/ag-040/age-examples`，分支 `codex/ag-040-raycasting-camera-examples`，基线 `8036d2c6eb3d755172975265825e3be90e3e7ca9`。
+
+按 §3 核对的 5 个 r187 入口 SHA-256 均与冻结清单一致。清单文件 SHA-256 为 `dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c`。上游主线发行与入口复测通过，已锁定 `D:/autostack/plan-artifacts/plan-040/bin/age-scene-player.exe`，SHA-256 为 `0AFD45D5818652CE7267F011641BFD9AB11C1A61B1EFE14E1B6DE73716E80854`。T-01 完成，冻结输入记录于同一临时范围的 `inputs.json`。
