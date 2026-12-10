@@ -7,6 +7,7 @@
 | 本仓 Plan | 范围与前置 | 状态 |
 |---|---|---|
 | [PLAN-033](archived/033-age-w1-1-threejs-geometry-and-instancing-examples.md) | W1-1 首批 4 个 r187 几何与实例化示例复刻（固定消费 [auto-ui/PLAN-163](../../../auto-ui/docs/plans/archive/163-age-w1-1-procedural-geometry-instancing-and-math3d.md) 正式交付） | archived r2, 10/10（`93fc980`；`threejs-w1-1-geometry-instancing.md`；AV `7/7 <= 4.20s` + M1 `12/22/6` 零回归，保留 `albedo_map`/IBL/`OrbitControls`/AC & A2R 边界） |
+| [PLAN-034](archived/034-age-w1-2-threejs-lighting-and-environment-examples.md) | W1-2 第二批 6 个 r187 光照、天空、IBL 与雾效示例复刻（固定消费 [auto-ui/PLAN-164](../../../auto-ui/docs/plans/archive/164-age-w1-2-lighting-sky-ibl-and-fog.md) 正式交付） | archived r2, 10/10（`d8068b6`；`threejs-w1-2-lighting-environment.md`；AV `9/9 <= 5.18s` + `PLAN-033` `7/7` + M1 `12/22/6` 零回归，严格保持 `0/621`） |
 
 ## AGE三路线执行合同更新（2026-11-17，仅规划）
 
