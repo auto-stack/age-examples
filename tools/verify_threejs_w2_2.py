@@ -112,7 +112,7 @@ class Player:
         camera = prefix.with_suffix(".camera.json")
         project = project or THREEJS / name / "src"
         outputs = (png, physics, stats, camera)
-        before = [sha(file) if file.exists() else None for file in outputs] if rejection else []
+        before = [sha(file) for file in outputs] if rejection else []
         start = time.perf_counter()
         result = subprocess.run([self.executable, project, png, "--physics", "--physics-json", physics,
                                  "--stats-json", stats, "--interaction-json", camera, *actions],
@@ -121,7 +121,7 @@ class Player:
         print(f"{name} {state} {elapsed:.3f}s exit={result.returncode}", flush=True)
         if rejection:
             assert result.returncode and all(text in result.stderr for text in rejection), result.stderr
-            assert [sha(file) if file.exists() else None for file in outputs] == before
+            assert [sha(file) for file in outputs] == before, f"{state} changed the last good outputs"
             return None
         assert result.returncode == 0, result.stderr
         return Frame(sha(png), json.loads(physics.read_bytes()), json.loads(stats.read_bytes()),
@@ -159,6 +159,7 @@ def instancing(player):
     first_heights = [body["position"][1] for body in original]
     last_heights = [body["position"][1] for body in final]
     assert all(abs(height - 0.125) < 0.009 for height in last_heights)
+    assert all(abs(speed) < 0.01 for body in final for speed in body["velocity"])
     assert statistics.pvariance(last_heights) < statistics.pvariance(first_heights) * 0.001
     assert settled.physics["tick"] == 128 and settled.physics["body_count"] == 257
     assert all((frame.stats["draw_calls"], frame.stats["instances"]) == (1, 256) for frame in (initial, settled))
@@ -221,7 +222,9 @@ def vehicle(player):
         assert frame.body("car")["position"][2] > -0.8 and driver["speed"] > 2.0
         assert len(driver["wheels"]) == 4 and any(wheel["grounded"] for wheel in driver["wheels"])
     braked = player.run(VEHICLE, "braked", first + drive(0.8, 0.34) + ticks(84) + drive(0.0, 0.0, 1.0) + ticks(60))
-    assert braked.physics["vehicles"]["driver"]["speed"] < right.physics["vehicles"]["driver"]["speed"] * 0.4
+    brake_speed = abs(braked.physics["vehicles"]["driver"]["speed"])
+    turn_speed = abs(right.physics["vehicles"]["driver"]["speed"])
+    assert brake_speed < turn_speed * 0.4, (brake_speed, turn_speed)
     ramp = player.run(VEHICLE, "ramp", first + drive(0.8, 0.0) + ticks(126))
     ramp_pos = ramp.body("car")["position"]
     assert ramp_pos[1] > 1.25 and ramp_pos[2] > 5.0, ramp_pos
@@ -234,12 +237,14 @@ def negative_controls(player):
     bad_size = player.output / "invalid-collider"
     shutil.copytree(THREEJS / BASIC, bad_size, dirs_exist_ok=True)
     code = bad_size / "src/main.at"
-    code.write_text(code.read_text(encoding="utf-8").replace("(0.4, 0.4, 0.4)", "(0.0, 0.4, 0.4)"), encoding="utf-8")
+    code.write_text(code.read_text(encoding="utf-8").replace("(0.4, 0.4, 0.4)", "(-0.1, 0.4, 0.4)"), encoding="utf-8")
+    player.run(BASIC, "invalid")
     player.run(BASIC, "invalid", project=bad_size / "src", rejection=("base_shape", "half_extents"))
     too_many = player.output / "over-budget"
     shutil.copytree(THREEJS / INSTANCING / "src", too_many, dirs_exist_ok=True)
     code = too_many / "main.at"
     code.write_text(code.read_text(encoding="utf-8").replace("count: 256", "count: 4097"), encoding="utf-8")
+    player.run(INSTANCING, "over-budget")
     player.run(INSTANCING, "over-budget", project=too_many, rejection=("physics.budget", "too many rigid bodies"))
 
 
