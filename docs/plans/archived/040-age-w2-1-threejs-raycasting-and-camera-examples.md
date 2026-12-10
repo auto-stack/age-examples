@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-040
-status: executing
+status: archived
 feature_name: AGE W2-1 Three.js 官方射线拾取与相机控制器示例复刻（轨道 A 第四批）
 author: [Antigravity]
 created_at: 2026-12-10
 updated_at: 2026-12-11
 plan_revision: 1
-current_step: 1
+current_step: 9
 total_steps: 10
 depends_on: [age-examples/PLAN-036, auto-ui/PLAN-175]
 supersedes_spec_components: []
@@ -18,9 +18,11 @@ touched_goals: [GOAL-008]
 
 ## 0. 变更摘要
 
+2026-12-11，五个 W2-1 AV 示例已交付。主线复验通过，归档清理记录见 §9。
+
 2026-12-10 首版执行合同，`drafting` / `0/10`。本计划仅规划，尚未创建工作树、修改示例或运行脚本。
 
-作为 [auto-ui/PLAN-175](../../../auto-ui/docs/plans/archive/175-age-w2-1-raycasting-camera-controls-and-math3d.md) 的内容仓协同 Plan，在 `examples/threejs/` 落地 **`W2-1` 对应的 5 个 Three.js r187 官方示例复刻与独立交互 Oracle**。
+作为 [auto-ui/PLAN-175](../../../../auto-ui/docs/plans/archive/175-age-w2-1-raycasting-camera-controls-and-math3d.md) 的内容仓协同 Plan，在 `examples/threejs/` 落地 **`W2-1` 对应的 5 个 Three.js r187 官方示例复刻与独立交互 Oracle**。
 
 ## 1. 目标
 
@@ -49,7 +51,7 @@ touched_goals: [GOAL-008]
 
 ## 3. 需求分析与 r187 冻结条目核对
 
-* **基线身份**：`age-examples@2153756`；冻结目录来源 [threejs-r187-coverage.md](../design/threejs-r187-coverage.md)（`7e89746a687bb88271253698fa108b1dd59825d0`）。
+* **基线身份**：`age-examples@2153756`；冻结目录来源 [threejs-r187-coverage.md](../../design/threejs-r187-coverage.md)（`7e89746a687bb88271253698fa108b1dd59825d0`）。
 
 | r187 ID | 冻结入口 SHA256 | r187 核心机制 | AGE W2-1 AV 复刻边界 |
 |---|---|---|---|
@@ -82,14 +84,14 @@ touched_goals: [GOAL-008]
 | T | owner_stage | 前置 | 动作 / 交付 | AC | 状态 |
 |---|---|---|---|---|---|
 | T-01 | work | `PLAN-175` 落主及用户授权 | 创建专属工作树，冻结 5 例 r187 清单与上游 `age-scene-player` 二进制 | AC-01 | [x] |
-| T-02 | work | T-01 | 编写 `webgl_interactive_cubes` 与 `webgl_instancing_raycast` 示例与输入脚本 | AC-02 | [ ] |
-| T-03 | work | T-01 | 编写 `misc_controls_orbit`、`misc_controls_pointerlock`、`misc_controls_fly` 示例 | AC-02 | [ ] |
-| T-04 | work | T-02/03 | 编写 `tools/verify_threejs_w2_1.py` 并运行全部正控与 Resize/命中 Oracle | AC-03 | [ ] |
-| T-05 | work | T-04 | 运行负控恢复、仓外中文空格冷跑、`verify_wave1_gate.py` 与 `gallery.py` 回归 | AC-04 | [ ] |
-| T-06 | work | T-05 | 起草 `SD-01` Spec、登记保留差异并干净提交工作树 | AC-05 | [ ] |
-| T-07 | review | T-06 | 独立只读 `research` 子代理复审并闭环全部发现 | AC-06 | [ ] |
-| T-08 | merge | T-07 pass | 主仓复跑并 `--ff-only` 合入 `master` | AC-07 | [ ] |
-| T-09 | merge | T-08 | 沉淀 Spec、更新索引与路线图并归档至 `archived/040` | AC-07 | [ ] |
+| T-02 | work | T-01 | 编写 `webgl_interactive_cubes` 与 `webgl_instancing_raycast` 示例与输入脚本 | AC-02 | [x] |
+| T-03 | work | T-01 | 编写 `misc_controls_orbit`、`misc_controls_pointerlock`、`misc_controls_fly` 示例 | AC-02 | [x] |
+| T-04 | work | T-02/03 | 编写 `tools/verify_threejs_w2_1.py` 并运行全部正控与 Resize/命中 Oracle | AC-03 | [x] |
+| T-05 | work | T-04 | 运行负控恢复、仓外中文空格冷跑、`verify_wave1_gate.py` 与 `gallery.py` 回归 | AC-04 | [x] |
+| T-06 | work | T-05 | 起草 `SD-01` Spec、登记保留差异并干净提交工作树 | AC-05 | [x] |
+| T-07 | review | T-06 | 独立只读 `research` 子代理复审并闭环全部发现 | AC-06 | [x] |
+| T-08 | merge | T-07 pass | 主仓复跑并 `--ff-only` 合入 `master` | AC-07 | [x] |
+| T-09 | merge | T-08 | 沉淀 Spec、更新索引与路线图并归档至 `archived/040` | AC-07 | [x] |
 | T-10 | merge | T-09 | 清理 `ag-040` 工作树、分支与临时验证目录 | AC-07 | [ ] |
 
 ## 9. 执行记录
@@ -97,3 +99,30 @@ touched_goals: [GOAL-008]
 2026-12-11，T-01 已启动。`auto-ui/PLAN-175` 已落至 `auto-ui@f505bf21957ec4a18d34b26eca86156bd6564aaf`，对应 `auto-lang@a60f9a6e4f8ca450422e53ea1eb189dc0faffa2c`。已创建并关联本聊天的唯一实施工作树为 `C:/Users/zhaop/.codex/worktrees/ag-040/age-examples`，分支 `codex/ag-040-raycasting-camera-examples`，基线 `8036d2c6eb3d755172975265825e3be90e3e7ca9`。
 
 按 §3 核对的 5 个 r187 入口 SHA-256 均与冻结清单一致。清单文件 SHA-256 为 `dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c`。上游主线发行与入口复测通过，已锁定 `D:/autostack/plan-artifacts/plan-040/bin/age-scene-player.exe`，SHA-256 为 `0AFD45D5818652CE7267F011641BFD9AB11C1A61B1EFE14E1B6DE73716E80854`。T-01 完成，冻结输入记录于同一临时范围的 `inputs.json`。
+
+### W2-1 示例与控制验收
+
+- 五个示例皆从实际 AV 播放器入口加载。初次启动发现普通网格颜色需三项 Float 表达式，`rand01` 的参数需显式 `i64`。改用标量通道和 `i64` 字面量，点中普通方块，坐标 `(0, 0, 0.75)`，法线 `(0, 0, 1)`，距离 `7.25`。
+- 首轮全套脚本发现 Orbit 两帧相机一致，画面仍受示例本身的实例时间旋转影响。将示例阵列设为静止后，保留原像素等值断言并通过。第二轮原样复验到达两项负控，将 `pickable` 类型诊断核对为 `expected bool, found i32`。脚本随后复用已有 PNG 解码和像素取样，完整回放 9.661 秒。独立帧渲染与已返回帧的像素验证重叠后，当前代码完整回放 8.137 秒，18 个播放器变体单项 1.066–1.538 秒，Gallery 1.242 秒，两个拒绝与恢复分别 1.856 / 1.912 秒。
+- 1000 实例命中索引 `500`，渲染统计为 1 次 draw call，像素差落在 `(236, 156, 244, 164)`。Resize 和 1.5 倍 DPR 的两次命中坐标相同。Orbit 极限俯仰 `-1.259897` 弧度，FPS / Fly 前景色面积从 9450 / 3364 增至 12868 / 4865。Follow 跟踪目标与相机在时间步内同向收敛。仓外中文空格路径文件与同输入正常路径的 PNG 及见证完全一致。
+- 5 例场景及元数据、验证器与 `SD-01` 草案已提交 `18a100aaaf545e51900db5d01509bd1740c20914`，实施树干净。最终复审待 Wave 1 回归完成。
+- 独立预审发现只缩放也会改变 `eye.x`，会漏检 Orbit 水平拖拽失效。候选 `04534cab97f539e40ab5ebc67140f81388fe2af3` 改用 Orbit 方位角，补充 FPS/Fly 的归一化俯仰与 Follow 阻尼预期，并实测先选中再点击空白保留选中帧。完整回放 7.761 秒，五例和 Gallery `12/22/6` 全部通过。
+
+### Wave 1 回归
+
+- `tools/gallery.py validate --all` 通过，计数 `12/22/6`。`tools/verify_wave1_gate.py --controls` 已排队，使用同一发行播放器。
+- 首次等待执行槽 1502.759 秒。结束等待时 `PLAN-1327` 的 nextest 仍在运行，Wave 1 用例未开始。已重新排队，保留相同播放器与命令。
+- 第二次等待 462.039 秒后开始执行。`verify_wave1_gate.py --controls` 完整通过，测试包装 204.250 秒，外层命令 204.393 秒。三个代表场景及 `neon_tunnel_runner` 四态的 AV、AC、A2R 像素差均为 0。缺失预编译目录和 AC/A2R 收据篡改均具名拒绝。Wave 1 三批轨道 A 分别 26.610 / 27.250 / 24.780 秒，全通过，Gallery 1.010 秒，计数 `12/22/6`，`r187_full_coverage_count = 0 / 621`。
+- 工作阶段冻结在 `04534cab97f539e40ab5ebc67140f81388fe2af3`。实施代码、判据和 `SD-01` 草案已提交，工作树干净。当前主线 `39bfba074a05898cb94fd6f8ad5e06d5126a6da8` 相对实施父提交只含本计划冻结记录与目录状态，移交正式独立复审。
+
+### 独立复审通过
+
+独立只读复审对冻结候选给出 `PASS`。核对当前主线只增加计划文档，两份实施补丁等价。复审核对 8 个控制及边界行为、两项负控、Wave 1 三端证据和 `SD-01` blob `aaab4e137b4a138529c763f5edac5ac3578a90c6`。无未关闭发现，进入主线交付。
+
+### 主线交付
+
+受审实施和复审文档共三条补丁，重基后的 `git range-diff` 均等价。以 `--ff-only` 合入 `age-examples@29e2326f556164f5de17726bd8ac443951ae352e`。规范主线 blob 与受审值 `aaab4e137b4a138529c763f5edac5ac3578a90c6` 相同。主线用锁定播放器复跑 W2-1 全套控制在 7.631 秒内通过，仍命中实例 500，像素差范围 `(236, 156, 244, 164)`。Wave 1 的受审回归输入和入口与主线一致。
+
+### 工件清理
+
+待核查工作树、分支和临时验证范围。
