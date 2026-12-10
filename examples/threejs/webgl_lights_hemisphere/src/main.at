@@ -1,0 +1,103 @@
+node LightsHemisphere {
+    msg { ToggleHemi }
+    model {
+        var sky_r float = 0.12
+        var sky_g float = 0.62
+        var sky_b float = 1.0
+        var gnd_r float = 0.95
+        var gnd_g float = 0.48
+        var gnd_b float = 0.10
+    }
+    on {
+        .ToggleHemi -> {
+            .sky_r = 1.0
+            .sky_g = 0.42
+            .sky_b = 0.10
+            .gnd_r = 0.12
+            .gnd_g = 0.35
+            .gnd_b = 0.95
+        }
+    }
+    view-3d {
+        camera3d cam {
+            eye: (0.0, 0.3, 6.2)
+            target: (0.0, 0.25, 0.0)
+            fov: 45.0
+        }
+        hemisphereLight hemi {
+            sky_color: (.sky_r, .sky_g, .sky_b)
+            ground_color: (.gnd_r, .gnd_g, .gnd_b)
+            energy: 1.35
+        }
+        directionalLight sun {
+            direction: (0.35, 0.55, 0.75)
+            color: (1.0, 0.96, 0.90)
+            energy: 0.75
+        }
+        sky3d sky {
+            sun_direction: (0.35, 0.42, -0.82)
+            turbidity: 4.5
+            rayleigh: 2.0
+            mie_coefficient: 0.005
+            mie_directional_g: 0.8
+            exposure: 0.55
+        }
+        fog3d fog {
+            mode: "linear"
+            color: (0.70, 0.82, 0.94)
+            near: 8.0
+            far: 20.0
+        }
+        primitive3d ground {
+            kind: "plane"
+            width: 32.0
+            depth: 32.0
+            double_sided: true
+            position: (0.0, -1.5, 0.0)
+            rotation: (-1.5707963, 0.0, 0.0)
+            color: (0.85, 0.78, 0.68)
+            metallic: 0.0
+            roughness: 0.95
+        }
+        primitive3d center_sphere {
+            kind: "sphere"
+            radius: 1.35
+            width_segments: 36
+            height_segments: 24
+            position: (0.0, 0.35, 0.0)
+            color: (0.95, 0.95, 0.95)
+            metallic: 0.0
+            roughness: 0.88
+        }
+        primitive3d left_wing {
+            kind: "capsule"
+            radius: 0.18
+            height: 1.2
+            position: (-1.75, 0.55, -0.2)
+            rotation: (0.1, 0.0, 1.15)
+            color: (0.95, 0.55, 0.45)
+            metallic: 0.05
+            roughness: 0.65
+        }
+        primitive3d right_wing {
+            kind: "capsule"
+            radius: 0.18
+            height: 1.2
+            position: (1.75, 0.55, -0.2)
+            rotation: (0.1, 0.0, -1.15)
+            color: (0.95, 0.55, 0.45)
+            metallic: 0.05
+            roughness: 0.65
+        }
+        primitive3d far_pillar {
+            kind: "box"
+            width: 1.4
+            height: 3.5
+            depth: 1.4
+            position: (-8.0, 1.2, -13.0)
+            color: (0.15, 0.12, 0.10)
+            metallic: 0.0
+            roughness: 0.9
+        }
+    }
+}

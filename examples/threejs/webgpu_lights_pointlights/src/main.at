@@ -1,0 +1,122 @@
+use std.age_math3d.Mat4
+
+fn orbit_cube(i int, t float) Mat4 {
+    let fi = i as float
+    let a = fi * 0.261799 + t * 1.8
+    let x = math3d.cos(a) * 3.4
+    let z = math3d.sin(a) * 3.4
+    let y = math3d.sin(a * 2.0) * 0.45 - 0.8
+    let q = math3d.quat_from_axis_angle(math3d.vec3(0.0, 1.0, 0.0), a)
+    return math3d.mat4_from_trs(math3d.vec3(x, y, z), q, math3d.vec3(0.32, 0.32, 0.32))
+}
+
+node WebgpuPointLights {
+    msg { ShiftLights }
+    model {
+        var left_r float = 1.0
+        var left_g float = 0.08
+        var left_b float = 0.35
+        var right_r float = 0.10
+        var right_g float = 0.72
+        var right_b float = 1.0
+    }
+    on {
+        .ShiftLights -> {
+            .left_r = 0.15
+            .left_g = 1.0
+            .left_b = 0.25
+            .right_r = 1.0
+            .right_g = 0.20
+            .right_b = 0.10
+        }
+    }
+    view-3d {
+        camera3d cam {
+            eye: (0.0, 1.8, 7.2)
+            target: (0.0, 0.0, 0.0)
+            fov: 45.0
+        }
+        pointLight left_top {
+            position: (-2.2, 1.1, 2.2)
+            color: (.left_r, .left_g, .left_b)
+            energy: 14.0
+            distance: 10.0
+            decay: 2.0
+        }
+        pointLight right_top {
+            position: (2.2, 1.1, 2.2)
+            color: (.right_r, .right_g, .right_b)
+            energy: 14.0
+            distance: 10.0
+            decay: 2.0
+        }
+        pointLight left_bot {
+            position: (-2.2, -1.0, 2.4)
+            color: (0.25, 0.95, 0.35)
+            energy: 8.0
+            distance: 9.0
+            decay: 2.0
+        }
+        pointLight right_bot {
+            position: (2.2, -1.0, 2.4)
+            color: (1.0, 0.75, 0.15)
+            energy: 8.0
+            distance: 9.0
+            decay: 2.0
+        }
+        primitive3d floor {
+            kind: "plane"
+            width: 24.0
+            depth: 24.0
+            double_sided: true
+            position: (0.0, -1.8, 0.0)
+            rotation: (-1.5707963, 0.0, 0.0)
+            color: (0.65, 0.65, 0.70)
+            metallic: 0.1
+            roughness: 0.45
+        }
+        primitive3d centerpiece {
+            kind: "sphere"
+            radius: 1.4
+            width_segments: 40
+            height_segments: 28
+            position: (0.0, 0.1, 0.0)
+            color: (0.95, 0.95, 0.95)
+            metallic: 0.20
+            roughness: 0.22
+        }
+        primitive3d halo {
+            kind: "torus"
+            radius: 1.9
+            tube: 0.12
+            position: (0.0, 0.1, 0.0)
+            rotation: (1.2, 0.2, 0.0)
+            color: (0.92, 0.92, 0.94)
+            metallic: 0.65
+            roughness: 0.20
+        }
+        primitive3d bulb_left {
+            kind: "sphere"
+            radius: 0.22
+            position: (-2.2, 1.1, 2.2)
+            color: (0.1, 0.1, 0.1)
+            emissive: (.left_r, .left_g, .left_b)
+        }
+        primitive3d bulb_right {
+            kind: "sphere"
+            radius: 0.22
+            position: (2.2, 1.1, 2.2)
+            color: (0.1, 0.1, 0.1)
+            emissive: (.right_r, .right_g, .right_b)
+        }
+        instancedMesh satellites {
+            kind: "box"
+            count: 24
+            time: 0.0
+            transform: orbit_cube
+            color: (0.88, 0.88, 0.92)
+            metallic: 0.35
+            roughness: 0.28
+        }
+    }
+}

@@ -1,0 +1,55 @@
+node WebgpuEnvMaps {
+    msg { DimEnv }
+    model {
+        var env_intensity float = 1.35
+    }
+    on {
+        .DimEnv -> {
+            .env_intensity = 0.35
+        }
+    }
+    view-3d {
+        camera3d cam {
+            eye: (0.0, 0.2, 6.4)
+            target: (0.0, 0.0, 0.0)
+            fov: 45.0
+        }
+        envLight ibl {
+            kind: "room"
+            intensity: .env_intensity
+            sky_color: (0.25, 0.55, 0.98)
+            horizon_color: (0.82, 0.72, 0.62)
+            ground_color: (0.14, 0.11, 0.09)
+        }
+        primitive3d chrome_smooth {
+            kind: "sphere"
+            radius: 0.9
+            width_segments: 36
+            height_segments: 24
+            position: (-2.2, 0.0, 0.0)
+            color: (0.95, 0.95, 0.96)
+            metallic: 1.0
+            roughness: 0.06
+        }
+        primitive3d metal_rough {
+            kind: "sphere"
+            radius: 0.9
+            width_segments: 36
+            height_segments: 24
+            position: (0.0, 0.0, 0.0)
+            color: (0.95, 0.95, 0.96)
+            metallic: 1.0
+            roughness: 0.90
+        }
+        primitive3d ceramic_gloss {
+            kind: "sphere"
+            radius: 0.9
+            width_segments: 36
+            height_segments: 24
+            position: (2.2, 0.0, 0.0)
+            color: (0.88, 0.36, 0.24)
+            metallic: 0.0
+            roughness: 0.14
+        }
+    }
+}
