@@ -1,0 +1,66 @@
+node WebgpuTonemapping {
+    msg {
+        DimExposure
+        BrightExposure
+    }
+    model {
+        var exp float = 1.0
+    }
+    on {
+        .DimExposure -> {
+            .exp = 0.3
+        }
+        .BrightExposure -> {
+            .exp = 2.6
+        }
+    }
+    view-3d {
+        camera3d cam {
+            eye: (0.0, 0.4, 4.8)
+            target: (0.0, 0.0, 0.0)
+            fov: 45.0
+        }
+        postfx3d post {
+            tonemapping: "aces"
+            exposure: .exp
+            bloom_enabled: false
+        }
+        sky3d sky {
+            sun_direction: (0.3, 0.35, -0.9)
+            turbidity: 4.5
+            rayleigh: 2.0
+            mie_coefficient: 0.005
+            mie_directional_g: 0.8
+            exposure: 0.7
+        }
+        envLight ibl {
+            kind: "sky"
+            intensity: 1.4
+        }
+        directionalLight sun {
+            direction: (0.4, 0.7, 0.6)
+            color: (1.0, 0.92, 0.82)
+            energy: 4.2
+        }
+        primitive3d hdr_sphere {
+            kind: "sphere"
+            radius: 0.9
+            position: (-1.0, 0.0, 0.0)
+            color: (0.95, 0.78, 0.55)
+            metallic: 0.85
+            roughness: 0.2
+            emissive: (2.2, 1.0, 0.3)
+        }
+        primitive3d hdr_torus {
+            kind: "torus"
+            radius: 0.75
+            tube: 0.25
+            position: (1.1, 0.0, 0.0)
+            rotation: (0.5, 0.4, 0.0)
+            color: (0.4, 0.75, 0.98)
+            metallic: 0.6
+            roughness: 0.25
+            emissive: (0.6, 1.4, 2.4)
+        }
+    }
+}

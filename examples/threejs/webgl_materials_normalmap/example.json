@@ -1,0 +1,42 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgl_materials_normalmap",
+  "plan": "PLAN-035",
+  "wave": "W1-3",
+  "upstream_contracts": [
+    "auto-ui/PLAN-165",
+    "auto-lang/age3d.materials-postfx.v1"
+  ],
+  "upstream_r187": {
+    "number": 149,
+    "id": "webgl_materials_normalmap",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "60d920cef908de10d41e946cf0b28c3ff8dff431e310274ba0626f3307983d3b",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "WebglMaterialsNormalmap",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "Uses procedural sphere and UV relief plane with offline CC0 procedural PNG maps instead of external LeePerrySmith.glb",
+    "AC/A2R backend parity deferred to Wave 1 closing gate"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "license": "CC0-1.0",
+    "procedural_textures": {
+      "textures/albedo.png": "dc6ef77259edf9c6d60a5d6456deca4b0db680b26dbbcf8993eac40dc04e24f4",
+      "textures/normal.png": "9b84a869f51ae38503a97a72f788298f1140a526b368553e2dc580220e278b30",
+      "textures/roughness.png": "1becf98ea83b83c8c283bc282bf16b274be300ec9a1db742ec6d726818760b08"
+    },
+    "external_assets": []
+  }
+}

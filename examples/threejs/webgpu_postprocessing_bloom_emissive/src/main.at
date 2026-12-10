@@ -1,0 +1,70 @@
+node WebgpuPostprocessingBloomEmissive {
+    msg {
+        NoBloom
+        GlowPulse
+    }
+    model {
+        var bloom bool = true
+        var strength float = 1.2
+        var exp float = 1.1
+    }
+    on {
+        .NoBloom -> {
+            .bloom = false
+        }
+        .GlowPulse -> {
+            .bloom = true
+            .strength = 2.8
+            .exp = 1.5
+        }
+    }
+    view-3d {
+        camera3d cam {
+            eye: (0.0, 0.0, 4.8)
+            target: (0.0, 0.0, 0.0)
+            fov: 45.0
+        }
+        hemisphereLight hemi {
+            sky_color: (0.15, 0.18, 0.24)
+            ground_color: (0.05, 0.05, 0.07)
+            energy: 0.3
+        }
+        directionalLight key {
+            direction: (0.3, 0.5, 0.8)
+            color: (1.0, 0.96, 0.92)
+            energy: 0.4
+        }
+        postfx3d post {
+            tonemapping: "aces"
+            exposure: .exp
+            bloom_enabled: .bloom
+            bloom_threshold: 0.75
+            bloom_strength: .strength
+            bloom_radius: 0.85
+        }
+        primitive3d emissive_plate {
+            kind: "plane"
+            width: 1.5
+            height: 1.5
+            position: (-1.05, 0.0, 0.0)
+            color: (0.3, 0.35, 0.42)
+            metallic: 0.65
+            roughness: 0.4
+            emissive: (5.8, 3.6, 1.4)
+            albedo_map: "textures/albedo_panel.png"
+            roughness_map: "textures/roughness_panel.png"
+            emissive_map: "textures/emissive_circuit.png"
+        }
+        primitive3d matte_box {
+            kind: "box"
+            width: 1.2
+            height: 1.2
+            depth: 0.8
+            position: (1.15, 0.0, 0.0)
+            color: (0.18, 0.20, 0.24)
+            metallic: 0.1
+            roughness: 0.85
+            emissive: (0.0, 0.0, 0.0)
+        }
+    }
+}

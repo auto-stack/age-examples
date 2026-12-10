@@ -1,0 +1,59 @@
+node WebgpuPostprocessingBloom {
+    msg {
+        BloomOff
+        SuperBloom
+    }
+    model {
+        var bloom bool = true
+        var strength float = 1.1
+    }
+    on {
+        .BloomOff -> {
+            .bloom = false
+        }
+        .SuperBloom -> {
+            .bloom = true
+            .strength = 2.6
+        }
+    }
+    view-3d {
+        camera3d cam {
+            eye: (0.0, 0.0, 5.0)
+            target: (0.0, 0.0, 0.0)
+            fov: 45.0
+        }
+        postfx3d post {
+            tonemapping: "aces"
+            exposure: 1.0
+            bloom_enabled: .bloom
+            bloom_threshold: 0.9
+            bloom_strength: .strength
+            bloom_radius: 0.85
+        }
+        directionalLight key {
+            direction: (0.4, 0.7, 0.8)
+            color: (1.0, 0.95, 0.9)
+            energy: 1.2
+        }
+        primitive3d ion_core {
+            kind: "sphere"
+            radius: 0.45
+            position: (0.0, 0.0, 0.0)
+            color: (0.2, 0.4, 0.6)
+            metallic: 0.5
+            roughness: 0.3
+            emissive: (7.5, 3.0, 0.7)
+        }
+        primitive3d ion_ring {
+            kind: "torus"
+            radius: 0.95
+            tube: 0.14
+            position: (0.0, 0.0, 0.0)
+            rotation: (0.45, 0.35, 0.0)
+            color: (0.3, 0.6, 0.9)
+            metallic: 0.8
+            roughness: 0.2
+            emissive: (2.2, 5.2, 8.5)
+        }
+    }
+}

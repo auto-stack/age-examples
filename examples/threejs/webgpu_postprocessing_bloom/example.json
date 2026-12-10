@@ -1,0 +1,37 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgpu_postprocessing_bloom",
+  "plan": "PLAN-035",
+  "wave": "W1-3",
+  "upstream_contracts": [
+    "auto-ui/PLAN-165",
+    "auto-lang/age3d.materials-postfx.v1"
+  ],
+  "upstream_r187": {
+    "number": 144,
+    "id": "webgpu_postprocessing_bloom",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "298e5809e048ab7b344e0c059a559bcfcae2fd8f2fae5d5b70262d7dcbbe154c",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "WebgpuPostprocessingBloom",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "Replaces external PrimaryIonDrive.glb with procedural glowing sphere core and torus ring",
+    "AC/A2R backend parity deferred to Wave 1 closing gate"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "license": "CC0-1.0",
+    "external_assets": []
+  }
+}

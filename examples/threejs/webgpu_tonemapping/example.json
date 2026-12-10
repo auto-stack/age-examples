@@ -1,0 +1,37 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgpu_tonemapping",
+  "plan": "PLAN-035",
+  "wave": "W1-3",
+  "upstream_contracts": [
+    "auto-ui/PLAN-165",
+    "auto-lang/age3d.materials-postfx.v1"
+  ],
+  "upstream_r187": {
+    "number": 208,
+    "id": "webgpu_tonemapping",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "a45985a37e268f9b6da4b457cf8853bf14ca440c5496893f0e00782c333b4994",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "WebgpuTonemapping",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "Uses procedural sky3d + envLight IBL + high-energy emissive primitives instead of external VeniceSunset / RoyalEsplanade HDR textures",
+    "AC/A2R backend parity deferred to Wave 1 closing gate"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "license": "CC0-1.0",
+    "external_assets": []
+  }
+}

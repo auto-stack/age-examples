@@ -1,0 +1,59 @@
+node WebglMaterialsNormalmap {
+    msg {
+        ScaleZero
+        StrongBump
+    }
+    model {
+        var bump float = 0.35
+    }
+    on {
+        .ScaleZero -> {
+            .bump = 0.0
+        }
+        .StrongBump -> {
+            .bump = 1.5
+        }
+    }
+    view-3d {
+        camera3d cam {
+            eye: (0.0, 0.0, 5.0)
+            target: (0.0, 0.0, 0.0)
+            fov: 45.0
+        }
+        hemisphereLight hemi {
+            sky_color: (0.2, 0.22, 0.26)
+            ground_color: (0.08, 0.07, 0.06)
+            energy: 0.35
+        }
+        directionalLight sun {
+            direction: (0.94, 0.16, 0.30)
+            color: (1.0, 0.94, 0.85)
+            energy: 2.4
+        }
+        primitive3d relief_panel {
+            kind: "plane"
+            width: 2.8
+            height: 2.8
+            position: (-0.85, 0.0, 0.0)
+            color: (0.95, 0.92, 0.88)
+            metallic: 0.15
+            roughness: 0.6
+            normal_scale: .bump
+            albedo_map: "textures/albedo.png"
+            normal_map: "textures/normal.png"
+            roughness_map: "textures/roughness.png"
+        }
+        primitive3d hero_sphere {
+            kind: "sphere"
+            radius: 0.85
+            position: (1.65, 0.0, 0.0)
+            color: (0.9, 0.85, 0.8)
+            metallic: 0.2
+            roughness: 0.45
+            normal_scale: .bump
+            albedo_map: "textures/albedo.png"
+            normal_map: "textures/normal.png"
+            roughness_map: "textures/roughness.png"
+        }
+    }
+}

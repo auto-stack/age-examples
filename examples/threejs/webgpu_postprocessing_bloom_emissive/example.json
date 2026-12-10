@@ -1,0 +1,42 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgpu_postprocessing_bloom_emissive",
+  "plan": "PLAN-035",
+  "wave": "W1-3",
+  "upstream_contracts": [
+    "auto-ui/PLAN-165",
+    "auto-lang/age3d.materials-postfx.v1"
+  ],
+  "upstream_r187": {
+    "number": 145,
+    "id": "webgpu_postprocessing_bloom_emissive",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "c5c189ae139746d82a3f2ba1b39141bacc3a92f35d1356fed5c49ed093ee46b4",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "WebgpuPostprocessingBloomEmissive",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "Uses CC0 offline procedural emissive_circuit / albedo / roughness PNGs alongside a non-emissive dark matte box contrast block",
+    "AC/A2R backend parity deferred to Wave 1 closing gate"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "license": "CC0-1.0",
+    "procedural_textures": {
+      "textures/albedo_panel.png": "dfa730ece0679d52abbf245c24ae64bb63222d52a638a769fb6643f8cd92bf37",
+      "textures/roughness_panel.png": "8c2841b1fae4525aeb8581539e458e67610dc168a45c860e93c80771736f3448",
+      "textures/emissive_circuit.png": "2aa10645ea7160054ac76fcbf758338c0f78b1f7ee8dd074f6aba964fd5c4d5b"
+    },
+    "external_assets": []
+  }
+}
