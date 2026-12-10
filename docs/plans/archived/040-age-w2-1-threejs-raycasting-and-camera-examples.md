@@ -6,7 +6,7 @@ author: [Antigravity]
 created_at: 2026-12-10
 updated_at: 2026-12-11
 plan_revision: 1
-current_step: 9
+current_step: 10
 total_steps: 10
 depends_on: [age-examples/PLAN-036, auto-ui/PLAN-175]
 supersedes_spec_components: []
@@ -92,7 +92,7 @@ touched_goals: [GOAL-008]
 | T-07 | review | T-06 | 独立只读 `research` 子代理复审并闭环全部发现 | AC-06 | [x] |
 | T-08 | merge | T-07 pass | 主仓复跑并 `--ff-only` 合入 `master` | AC-07 | [x] |
 | T-09 | merge | T-08 | 沉淀 Spec、更新索引与路线图并归档至 `archived/040` | AC-07 | [x] |
-| T-10 | merge | T-09 | 清理 `ag-040` 工作树、分支与临时验证目录 | AC-07 | [ ] |
+| T-10 | merge | T-09 | 清理 `ag-040` 工作树、分支与临时验证目录 | AC-07 | [x] |
 
 ## 9. 执行记录
 
@@ -125,4 +125,4 @@ touched_goals: [GOAL-008]
 
 ### 工件清理
 
-待核查工作树、分支和临时验证范围。
+核对专属工作树 `clean` 且提交已在主线，移除工作树、合入分支和空组。按登记核对 `D:/autostack/plan-artifacts/plan-040` 的字面绝对路径及 reparse point，清理 479 个文件、50,399,110 字节，并复核目录已不存在。AutoUI 路线图与两仓计划索引已更新。
