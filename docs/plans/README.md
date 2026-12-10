@@ -12,6 +12,7 @@
 | [PLAN-036](archived/036-age-w1-closing-gate-track-b-and-three-backend.md) | Wave 1 收口门：轨道 B 旗舰游戏 `neon_tunnel_runner` + W1 代表例 AV/AC/A2R 三端同源总验收（提交 `cd45ff4`，`verify_wave1_gate.py --controls` 144.63s 通过，AV/AC/A2R `max_diff = 0`；协同已归档 [auto-ui/PLAN-170](../../../auto-ui/docs/plans/archive/170-age-w1-ac-a2r-three-backend-parity.md)） | archived r1, 10/10 |
 | [PLAN-037](archived/037-neon-tunnel-runner-playable-window-polish.md) | 旗舰 3D 游戏 `neon_tunnel_runner` 实窗可玩打磨与一键桌面启动器（提交 `521d22a`，`verify_wave1_gate.py --controls` 147.52s 通过；协同已归档 [auto-ui/PLAN-171](../../../auto-ui/docs/plans/archive/171-age-3d-interactive-game-window.md)） | archived r1, 7/7 |
 | [PLAN-038](archived/038-neon-tunnel-runner-gameplay-and-visual-overhaul.md) | 旗舰 3D 游戏体验重塑：护眼深空配色、曲折隧道、双型陨石障碍与线性平滑转向（提交 `5d6c369`，`verify_wave1_gate.py --controls` 137.42s 通过；协同已归档 [auto-ui/PLAN-173](../../../auto-ui/docs/plans/archive/173-age-3d-window-smooth-steering-and-multi-obstacles.md)） | archived r1, 7/7 |
+| [PLAN-039](archived/039-neon-tunnel-runner-explosion-fx-and-direct-exe.md) | 旗舰 3D 游戏四层 3D 撞击爆炸特效与可双击 `.exe` 直启（提交 `5383fcc`，`verify_wave1_gate.py --controls` 213.52s 通过；协同已归档 [auto-ui/PLAN-174](../../../auto-ui/docs/plans/archive/174-age-3d-window-direct-exe-and-explosion-fx.md)） | archived r1, 7/7 |
 
 ## AGE三路线执行合同更新（2026-11-17，仅规划）
 
