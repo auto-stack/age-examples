@@ -114,6 +114,11 @@ def camera_distance(frame):
     return math.dist(camera["eye"], camera["target"])
 
 
+def orbit_azimuth(frame):
+    eye, target = (frame.witness["camera"][key] for key in ("eye", "target"))
+    return math.atan2(eye[0] - target[0], eye[2] - target[2])
+
+
 def color_area(frame):
     _, _, pixels = frame.pixels()
     return sum(r > 95 and r > 1.45 * g and r > 1.75 * b for r, g, b, _ in pixels)
@@ -147,8 +152,10 @@ def check_frames(frame, controls):
     assert_center_pick(frame("cubes-hover").witness["picks"][0])
     assert_center_pick(frame("cubes-click").witness["picks"][0])
     miss = frame("cubes-miss")
-    assert not miss.witness["picks"][0]["hit"]
-    assert frame("cubes-idle").png.read_bytes() == miss.png.read_bytes()
+    first_pick, blank_pick = miss.witness["picks"]
+    assert_center_pick(first_pick)
+    assert not blank_pick["hit"] and blank_pick["instance_id"] is None, blank_pick
+    assert frame("cubes-click").png.read_bytes() == miss.png.read_bytes()
     view = frame("cubes-resize").witness
     assert view["physical_size"] == [1280, 720] and view["scale_factor"] == 1.5 and len(view["picks"]) == 2, view
     for pick in view["picks"]:
@@ -165,7 +172,7 @@ def check_frames(frame, controls):
     still, zero, orbit, limit = (frame(f"orbit-{name}") for name in ("idle", "zero", "drag", "limit"))
     assert still.witness["camera"] == zero.witness["camera"] and still.png.read_bytes() == zero.png.read_bytes()
     assert camera_distance(orbit) < camera_distance(still) - 1.0, orbit.witness
-    assert abs(still.witness["camera"]["eye"][0] - orbit.witness["camera"]["eye"][0]) > 0.5
+    assert orbit_azimuth(still) - orbit_azimuth(orbit) > 0.1, orbit.witness
     assert still.png.read_bytes() != orbit.png.read_bytes()
     position = limit.witness["camera"]
     pitch = math.asin((position["target"][1] - position["eye"][1]) / camera_distance(limit))
@@ -178,6 +185,7 @@ def check_frames(frame, controls):
         assert idle_area > 0 and moved_area > idle_area * 1.2, (mode, idle_area, moved_area)
         start, end = original.witness["camera"], moved.witness["camera"]
         assert end["eye"][2] < start["eye"][2] - 0.6 and abs(end["target"][0] - end["eye"][0]) > 0.02, end
+        assert (end["target"][1] - end["eye"][1]) / camera_distance(moved) > 0.015, end
         if mode == "fps":
             assert abs(end["eye"][1] - start["eye"][1]) < 0.001, end
             unlocked = frame("fps-unlocked").witness
@@ -187,7 +195,9 @@ def check_frames(frame, controls):
         areas[mode] = [idle_area, moved_area]
 
     follow = frame("follow").witness["camera"]
-    assert 2.7 < follow["target"][0] < 2.9 and abs(follow["eye"][0] - follow["target"][0]) < 0.001, follow
+    expected_follow = 4.0 * (1.0 - math.exp(-12.0 * 0.1))
+    assert abs(follow["target"][0] - expected_follow) < 0.001, follow
+    assert abs(follow["eye"][0] - follow["target"][0]) < 0.001, follow
     if controls:
         cold, normal = frame("cubes-cold"), frame("cubes-click")
         assert cold.png.read_bytes() == normal.png.read_bytes()
@@ -259,7 +269,7 @@ def main():
         "cubes-idle": (cubes, []),
         "cubes-hover": (cubes, ["--pointer-move", "240,160"]),
         "cubes-click": (cubes, ["--pointer-down", "240,160"]),
-        "cubes-miss": (cubes, ["--pointer-down", "8,8"]),
+        "cubes-miss": (cubes, ["--pointer-down", "240,160", "--pointer-down", "8,8"]),
         "cubes-resize": (cubes, [
             "--resize", "800x600", "--pointer-down", "400,300",
             "--resize", "1280x720", "--scale", "1.5", "--pointer-down", "426.666667,240",
