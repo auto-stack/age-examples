@@ -1,5 +1,13 @@
 # AGE内容仓计划管理（当前目录age-examples）
 
+## AGE 后 M2 3D 增强：Three.js 能力复刻（2026-12-10）
+
+依据 [AGE 后 M2 3D 架构设计](../../../auto-ui/docs/design/autographics/age-3d-threejs-wgpu-architecture.md) 与 [AGE 后 M2 3D 能力增强路线图](../../../auto-ui/docs/design/autographics/age-3d-enhancement-roadmap.md)，按轨道 A（`examples/threejs/` r187 官方复刻）与轨道 B（`showcases/ai-3d-games/` 社区 AI 3D 游戏复刻）逐波验证：
+
+| 本仓 Plan | 范围与前置 | 状态 |
+|---|---|---|
+| [PLAN-033](archived/033-age-w1-1-threejs-geometry-and-instancing-examples.md) | W1-1 首批 4 个 r187 几何与实例化示例复刻（固定消费 [auto-ui/PLAN-163](../../../auto-ui/docs/plans/archive/163-age-w1-1-procedural-geometry-instancing-and-math3d.md) 正式交付） | archived r2, 10/10（`93fc980`；`threejs-w1-1-geometry-instancing.md`；AV `7/7 <= 4.20s` + M1 `12/22/6` 零回归，保留 `albedo_map`/IBL/`OrbitControls`/AC & A2R 边界） |
+
 ## AGE三路线执行合同更新（2026-11-17，仅规划）
 
 [统一strategy](../../../auto-lang/docs/design/strategy/age-m2-three-route-strategy.md) / [公共设计](../../../auto-lang/docs/design/autographics/age-m2-three-route-architecture.md)为当前入口。原计划ID/已完成项保持；UI058 r4、AG023 r4、AG029 r2（executing 2/10、原暂停不自动恢复）、AG030 r2、AG031 r2：首批可AV正式phase交接，随后AC/A2R，原整项全验收不减。**UI080已归档10/10**，旧表仍pending的记录已过时；物理内容仓现age-examples，旧ag-examples是历史路径/身份。
