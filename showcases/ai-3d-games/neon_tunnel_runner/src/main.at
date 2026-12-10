@@ -6,6 +6,7 @@ node NeonTunnelRunner {
         Right
         Shield
         Hit
+        Recover
         Restart
     }
     model {
@@ -50,6 +51,15 @@ node NeonTunnelRunner {
             .hull_r = 1.0
             .hull_g = 0.25
             .hull_b = 0.20
+        }
+        .Recover -> {
+            .damaged = false
+            .hit_energy = 0.0
+            .exposure = 1.18
+            .bloom_strength = if .shield_on { 1.75 } else { 1.15 }
+            .hull_r = 0.25
+            .hull_g = 0.88
+            .hull_b = 1.0
         }
         .Restart -> {
             .lane = 0

@@ -28,6 +28,7 @@
     "Right",
     "Shield",
     "Hit",
+    "Recover",
     "Restart"
   ],
   "assets": {

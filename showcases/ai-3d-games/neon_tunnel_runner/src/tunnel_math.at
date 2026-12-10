@@ -8,8 +8,10 @@ pub fn ring_xform(i int, t float) Mat4 {
     let twist = t * 0.45 + fi * 0.22
     let pulse = 1.0 + 0.08 * math3d.sin(t * 2.2 + fi * 0.5)
     let pos = math3d.vec3(0.0, 0.15, z)
-    let rot = math3d.quat_from_axis_angle(math3d.vec3(0.0, 0.0, 1.0), twist)
-    let scl = math3d.vec3(pulse, pulse, 1.0)
+    let upright = math3d.quat_from_axis_angle(math3d.vec3(1.0, 0.0, 0.0), 1.5707963)
+    let spin = math3d.quat_from_axis_angle(math3d.vec3(0.0, 0.0, 1.0), twist)
+    let rot = math3d.quat_mul(spin, upright)
+    let scl = math3d.vec3(pulse, 1.0, pulse)
     return math3d.mat4_from_trs(pos, rot, scl)
 }
 

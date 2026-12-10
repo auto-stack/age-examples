@@ -11,11 +11,28 @@ Pure Auto/AGE synthwave 3D endless tunnel runner replicating the community AI-ge
   - Banking lane-following `camera3d`, dual cyan/magenta neon `pointLight`s, reactive `hit_flare` point light, `hemisphereLight`, `directionalLight`, and linear synthwave `fog3d`.
 - **W1-3 (`age3d.materials-postfx.v1`)**:
   - CC0 offline procedural PBR textures (`hull_albedo.png`, `hull_normal.png`, `hull_emissive.png`, `hull_roughness.png`), additive transparent energy shield, and ACES HDR Bloom (`postfx3d`).
-- **Playable State Machine & AV / AC / A2R Parity (`PLAN-170`)**:
-  - Scalar reactive messages: `Left`, `Right`, `Shield`, `Hit`, `Restart`.
+- **Playable State Machine & AV / AC / A2R Parity (`PLAN-170` / `PLAN-171`)**:
+  - Scalar reactive messages: `Left`, `Right`, `Shield`, `Hit`, `Recover`, `Restart`.
   - Identical output across AV, AC (`--ac-modules` / `--ac-load`), and A2R (`--a2r-modules` / `--a2r-load`).
 
-## Running Manually
+## Playing in Desktop Game Window
+
+Launch the playable real-time GPU window directly (`age-3d-window.exe`, defaults to AC native execution on Windows):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File D:\autostack\age-examples\showcases\ai-3d-games\neon_tunnel_runner\play.ps1
+```
+
+Optional backend/size overrides: `-Backend av|ac|a2r -Size 1280x720`.
+
+**Keyboard Controls**:
+- `Left` / `A`, `Right` / `D`: Steer lanes
+- `Space` / `W` / `Shift`: Activate / toggle energy shield (deflects obstacle hits for `+150` score)
+- `P`: Pause / Resume
+- `R` / `Enter` (on Game Over): Restart run
+- `Esc`: Quit
+
+## Running Headless Parity Captures Manually
 
 ```powershell
 $player = "D:\autostack\auto-ui\crates\autographics-auto-driver\target\release\age-scene-player.exe"
