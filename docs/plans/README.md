@@ -13,6 +13,10 @@
 | [PLAN-037](archived/037-neon-tunnel-runner-playable-window-polish.md) | 旗舰 3D 游戏 `neon_tunnel_runner` 实窗可玩打磨与一键桌面启动器（提交 `521d22a`，`verify_wave1_gate.py --controls` 147.52s 通过；协同已归档 [auto-ui/PLAN-171](../../../auto-ui/docs/plans/archive/171-age-3d-interactive-game-window.md)） | archived r1, 7/7 |
 | [PLAN-038](archived/038-neon-tunnel-runner-gameplay-and-visual-overhaul.md) | 旗舰 3D 游戏体验重塑：护眼深空配色、曲折隧道、双型陨石障碍与线性平滑转向（提交 `5d6c369`，`verify_wave1_gate.py --controls` 137.42s 通过；协同已归档 [auto-ui/PLAN-173](../../../auto-ui/docs/plans/archive/173-age-3d-window-smooth-steering-and-multi-obstacles.md)） | archived r1, 7/7 |
 | [PLAN-039](archived/039-neon-tunnel-runner-explosion-fx-and-direct-exe.md) | 旗舰 3D 游戏四层 3D 撞击爆炸特效与可双击 `.exe` 直启（提交 `5383fcc`，`verify_wave1_gate.py --controls` 213.52s 通过；协同已归档 [auto-ui/PLAN-174](../../../auto-ui/docs/plans/archive/174-age-3d-window-direct-exe-and-explosion-fx.md)） | archived r1, 7/7 |
+| [PLAN-040](040-age-w2-1-threejs-raycasting-and-camera-examples.md) | W2-1 射线拾取与相机控制器 5 例 r187 轨道 A 复刻（固定消费 [auto-ui/PLAN-175](../../../auto-ui/docs/plans/175-age-w2-1-raycasting-camera-controls-and-math3d.md)） | drafting r1, 0/10 |
+| [PLAN-041](041-age-w2-2-threejs-rapier3d-physics-examples.md) | W2-2 Rapier3D 物理 4 例 r187 轨道 A 复刻（固定消费 [auto-ui/PLAN-176](../../../auto-ui/docs/plans/176-age-w2-2-rapier3d-physics-service.md)） | drafting r1, 0/10 |
+| [PLAN-042](042-age-w2-3-threejs-particles-and-skinning-examples.md) | W2-3 Billboard 粒子与骨骼蒙皮/变形 4 例 r187 轨道 A 复刻（固定消费 [auto-ui/PLAN-177](../../../auto-ui/docs/plans/177-age-w2-3-billboard-particles-and-skinned-mesh.md)） | drafting r1, 0/10 |
+| [PLAN-043](043-age-w2-closing-gate-track-b-and-three-backend.md) | Wave 2 收口门（二）：轨道 B 物理/FPS 游戏复刻（`arena_fps_bot` + `arcade_rally_3d`）与 W2 AV/AC/A2R 三端总验收（协同 [auto-ui/PLAN-178](../../../auto-ui/docs/plans/178-age-w2-ac-a2r-three-backend-parity.md)） | drafting r1, 0/10 |
 
 ## AGE三路线执行合同更新（2026-11-17，仅规划）
 
