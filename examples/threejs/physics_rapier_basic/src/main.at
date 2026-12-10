@@ -1,0 +1,93 @@
+node FallingShapes {
+    view-3d {
+        cameraController3d orbit {
+            mode: "orbit"
+            target: (0.0, 1.1, 0.0)
+            distance: 9.5
+            min_distance: 4.0
+            max_distance: 18.0
+            yaw: 0.5
+            pitch: -0.46
+        }
+        camera3d viewpoint {
+            eye: (6.0, 4.5, 8.0)
+            target: (0.0, 1.5, 0.0)
+        }
+        hemisphereLight skylight { energy: 1.2 }
+        physicsWorld3d simulation {
+            seed: 187
+            max_substeps: 8
+        }
+        primitive3d floor_visual {
+            kind: "box"
+            position: (0.0, -0.2, 0.0)
+            width: 8.0
+            height: 0.4
+            depth: 8.0
+            albedo_map: "assets/checker.png"
+        }
+        primitive3d base_visual {
+            kind: "box"
+            position: (-0.9, 1.8, 0.0)
+            width: 0.8
+            height: 0.8
+            depth: 0.8
+            color: (0.12, 0.55, 0.90)
+        }
+        primitive3d upper_visual {
+            kind: "box"
+            position: (-0.9, 3.0, 0.0)
+            width: 0.8
+            height: 0.8
+            depth: 0.8
+            color: (0.91, 0.38, 0.15)
+        }
+        primitive3d marble_visual {
+            kind: "sphere"
+            position: (1.5, 3.5, 0.0)
+            radius: 0.35
+            color: (0.76, 0.20, 0.65)
+        }
+        rigidBody3d floor {
+            target_node: "floor_visual"
+            body_type: "fixed"
+        }
+        rigidBody3d base {
+            target_node: "base_visual"
+            body_type: "dynamic"
+        }
+        rigidBody3d upper {
+            target_node: "upper_visual"
+            body_type: "dynamic"
+        }
+        rigidBody3d marble {
+            target_node: "marble_visual"
+            body_type: "dynamic"
+        }
+        collider3d floor_shape {
+            body: "floor"
+            shape: "box"
+            half_extents: (4.0, 0.2, 4.0)
+            friction: 0.8
+            restitution: 0.5
+        }
+        collider3d base_shape {
+            body: "base"
+            shape: "box"
+            half_extents: (0.4, 0.4, 0.4)
+            friction: 0.8
+        }
+        collider3d upper_shape {
+            body: "upper"
+            shape: "box"
+            half_extents: (0.4, 0.4, 0.4)
+            friction: 0.8
+        }
+        collider3d marble_shape {
+            body: "marble"
+            shape: "sphere"
+            radius: 0.35
+            restitution: 0.7
+        }
+    }
+}

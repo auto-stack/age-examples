@@ -1,0 +1,175 @@
+node RampWalk {
+    msg {
+        TriggerEnter(str, int, str, int)
+        TriggerExit(str, int, str, int)
+    }
+    model { var signal float = 0.14 }
+    on {
+        .TriggerEnter(sensor str, sensor_index int, body str, body_index int) -> {
+            if sensor == "gate" && sensor_index == -1 && body == "player" && body_index == -1 {
+                .signal = 1.0
+            }
+        }
+        .TriggerExit(sensor str, sensor_index int, body str, body_index int) -> {
+            if sensor == "gate" && sensor_index == -1 && body == "player" && body_index == -1 {
+                .signal = 0.22
+            }
+        }
+    }
+    view-3d {
+        cameraController3d follow {
+            mode: "follow"
+            target_node: "player_mesh"
+            target: (0.0, 0.50, 0.0)
+            distance: 4.4
+            min_distance: 2.2
+            max_distance: 8.0
+            yaw: -1.5707963
+            pitch: -0.36
+            damping: 8.0
+        }
+        physicsWorld3d simulation {
+            max_substeps: 8
+        }
+        camera3d camera {
+            eye: (12.0, 10.0, 20.0)
+            target: (2.0, 0.5, 4.0)
+        }
+        hemisphereLight ambient {
+            energy: 1.3
+        }
+        primitive3d floor_mesh {
+            kind: "box"
+            position: (0.000000, -0.200000, 0.000000)
+            rotation: (0.000000, 0.000000, 0.000000)
+            width: 36.000000
+            height: 0.400000
+            depth: 16.000000
+            color: (0.4, 0.55, 0.8)
+        }
+        rigidBody3d floor {
+            target_node: "floor_mesh"
+            body_type: "fixed"
+        }
+        collider3d floor_shape {
+            body: "floor"
+            shape: "box"
+            half_extents: (18.000000, 0.200000, 8.000000)
+            friction: 0.85
+            is_sensor: false
+        }
+        primitive3d step_mesh {
+            kind: "box"
+            position: (1.800000, 0.100000, 0.000000)
+            rotation: (0.000000, 0.000000, 0.000000)
+            width: 1.200000
+            height: 0.200000
+            depth: 4.000000
+            color: (0.4, 0.55, 0.8)
+        }
+        rigidBody3d step {
+            target_node: "step_mesh"
+            body_type: "fixed"
+        }
+        collider3d step_shape {
+            body: "step"
+            shape: "box"
+            half_extents: (0.600000, 0.100000, 2.000000)
+            friction: 0.85
+            is_sensor: false
+        }
+        primitive3d ramp_mesh {
+            kind: "box"
+            position: (4.300000, 0.650000, 0.000000)
+            rotation: (0.000000, 0.000000, 0.523599)
+            width: 2.800000
+            height: 0.240000
+            depth: 4.000000
+            color: (0.4, 0.55, 0.8)
+        }
+        rigidBody3d ramp {
+            target_node: "ramp_mesh"
+            body_type: "fixed"
+        }
+        collider3d ramp_shape {
+            body: "ramp"
+            shape: "box"
+            half_extents: (1.400000, 0.120000, 2.000000)
+            friction: 0.85
+            is_sensor: false
+        }
+        primitive3d steep_mesh {
+            kind: "box"
+            position: (7.100000, 1.700000, 0.000000)
+            rotation: (0.000000, 0.000000, 1.186824)
+            width: 3.100000
+            height: 0.240000
+            depth: 4.000000
+            color: (0.4, 0.55, 0.8)
+        }
+        rigidBody3d steep {
+            target_node: "steep_mesh"
+            body_type: "fixed"
+        }
+        collider3d steep_shape {
+            body: "steep"
+            shape: "box"
+            half_extents: (1.550000, 0.120000, 2.000000)
+            friction: 0.85
+            is_sensor: false
+        }
+        primitive3d beacon {
+            kind: "box"
+            position: (1.10, 1.80, -1.10)
+            width: 0.20
+            height: 0.36
+            depth: 0.20
+            color: (.signal, 0.32, 0.27)
+            emissive: (.signal, 0.04, 0.02)
+        }
+        primitive3d gate_mesh {
+            kind: "box"
+            position: (1.000000, 1.000000, 0.000000)
+            rotation: (0.000000, 0.000000, 0.000000)
+            width: 0.200000
+            height: 2.000000
+            depth: 2.000000
+            color: (0.4, 0.55, 0.8)
+            transparent: true
+            opacity: 0.2
+        }
+        rigidBody3d gate {
+            target_node: "gate_mesh"
+            body_type: "fixed"
+        }
+        collider3d gate_shape {
+            body: "gate"
+            shape: "box"
+            half_extents: (0.100000, 1.000000, 1.000000)
+            friction: 0.85
+            is_sensor: true
+        }
+        primitive3d player_mesh {
+            kind: "capsule"
+            position: (0.0, 0.82, 0.0)
+            radius: 0.35
+            height: 0.90
+            color: (0.9, 0.3, 0.2)
+        }
+        rigidBody3d player {
+            target_node: "player_mesh"
+            body_type: "kinematic"
+        }
+        collider3d player_shape {
+            body: "player"
+            shape: "capsule"
+            half_height: 0.45
+            radius: 0.35
+        }
+        characterController3d walker {
+            body: "player"
+            half_height: 0.45
+            radius: 0.35
+        }
+    }
+}

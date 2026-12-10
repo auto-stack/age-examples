@@ -1,0 +1,36 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/physics_rapier_character_controller",
+  "plan": "PLAN-041",
+  "wave": "W2-2",
+  "upstream_contracts": [
+    "auto-ui/PLAN-176",
+    "IF-AGE-GFX-AV/W2-2"
+  ],
+  "upstream_r187": {
+    "number": 11,
+    "id": "physics_rapier_character_controller",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "6668411b03d10da6d200635d86969d26b8ea64c47cd42f803ce5fe97420a5ac3",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "RampWalk",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "使用胶囊角色、跟随镜头与场景指示灯。"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_assets": [],
+    "local_files": []
+  }
+}

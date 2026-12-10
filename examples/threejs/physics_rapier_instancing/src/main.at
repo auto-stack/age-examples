@@ -1,0 +1,82 @@
+use std.age_math3d.Mat4
+use std.age_math3d.Vec3
+
+fn placement(index int, time float) Mat4 {
+    let x = (index % 16 - 8).to(f32) * 0.55
+    let y = 2.5 + (index % 7).to(f32) * 0.13
+    let z = (index / 16 - 8).to(f32) * 0.55
+    return math3d.mat4_from_trs(
+        math3d.vec3(x, y, z),
+        math3d.quat_from_axis_angle(math3d.vec3(0.0, 1.0, 0.0), 0.0),
+        math3d.vec3(1.0, 1.0, 1.0))
+}
+
+fn tint(index int, time float) Vec3 {
+    let offset = (index % 7).to(f32) * 0.06
+    return math3d.vec3(0.14 + offset, 0.61 - offset * 0.55, 0.86 - offset * 0.35)
+}
+
+node FallingLattice {
+    view-3d {
+        cameraController3d orbit {
+            mode: "orbit"
+            target: (0.0, 0.65, 0.0)
+            distance: 13.5
+            min_distance: 7.0
+            max_distance: 22.0
+            yaw: 0.58
+            pitch: -0.62
+        }
+        primitive3d ground_visual {
+            kind: "box"
+            width: 18.0
+            height: 0.5
+            depth: 18.0
+            position: (0.0, -0.25, 0.0)
+            transparent: true
+            opacity: 0.0
+        }
+        rigidBody3d ground {
+            target_node: "ground_visual"
+            body_type: "fixed"
+        }
+        collider3d ground_shape {
+            body: "ground"
+            shape: "box"
+            half_extents: (9.0, 0.25, 9.0)
+            friction: 0.8
+        }
+
+        physicsWorld3d simulation {
+            max_substeps: 32
+        }
+        camera3d camera {
+            eye: (12.0, 10.0, 20.0)
+            target: (2.0, 0.5, 4.0)
+        }
+        hemisphereLight ambient {
+            energy: 1.3
+        }
+        instancedMesh grid {
+            kind: "box"
+            width: 0.25
+            height: 0.25
+            depth: 0.25
+            count: 256
+            transform: placement
+            color: tint
+        }
+        rigidBody3d cubes {
+            target_node: "grid"
+            body_type: "dynamic"
+        }
+        collider3d small_box {
+            body: "cubes"
+            shape: "box"
+            half_extents: (0.125000, 0.125000, 0.125000)
+            friction: 0.85
+            is_sensor: false
+            mass: 1.000000
+        }
+    }
+}
