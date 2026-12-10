@@ -6,7 +6,7 @@ author: [Antigravity]
 created_at: 2026-12-10
 updated_at: 2026-12-10
 plan_revision: 1
-current_step: 9
+current_step: 10
 total_steps: 10
 depends_on: [age-examples/PLAN-040, auto-ui/PLAN-176]
 supersedes_spec_components: []
@@ -85,7 +85,7 @@ touched_goals: [GOAL-008]
 | T-07 | review | T-06 | 独立只读 `research` 子代理复审并闭环全部发现 | AC-06 | [x] |
 | T-08 | merge | T-07 pass | 主仓复跑并 `--ff-only` 合入 `master` | AC-07 | [x] |
 | T-09 | merge | T-08 | 沉淀 Spec、更新索引与路线图并归档至 `archived/041` | AC-07 | [x] |
-| T-10 | merge | T-09 | 清理 `ag-041` 工作树、分支与临时验证目录 | AC-07 | [ ] |
+| T-10 | merge | T-09 | 清理 `ag-041` 工作树、分支与临时验证目录 | AC-07 | [x] |
 
 唯一执行工作树为 `C:/Users/zhaop/.codex/worktrees/ag-041/age-examples`，分支 `codex/ag-041-rapier-examples`。
 
@@ -110,3 +110,5 @@ T-07 受影响的独立复审 PASS，绑定 d2ec46ae6c8159dfc231c2b02b542d944a1e
 T-08 主线从 bc2a746af01605b5c370e13abc2fd44fdfc02c97 快进至 b4721b180ccfe7189a63255f2269020b102a1926。主线规范与复审 Git blob 相同。发行播放器主线四例完整控制 6.204 秒通过，Gallery 1.040 秒通过并保有 12/22/6。
 
 T-09 已发布规范、交付报告和复审记录。Guard 清理回执归 T-10。[交付报告](../../reports/041-age-w2-2-threejs-rapier3d-physics-examples.md) · [独立复审](../../reviews/041-age-w2-2-threejs-rapier3d-physics-examples.md)
+
+T-10 清理回执。确认专属工作树干净且已合入，经 Windows Guard 清理工作树、已合入分支、空的父目录和登记的暂存目录。删除 510 个文件、5448127 逻辑字节。两个路径及专属分支均已回读为不存在。AutoUI 路线和索引的归档链接由 647f25ef 更新。
