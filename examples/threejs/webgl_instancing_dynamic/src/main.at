@@ -1,0 +1,16 @@
+use wave: instance_transform, instance_color
+
+node InstancingDynamic {
+    view-3d {
+        instancedMesh dynamic_boxes {
+            kind: "box"
+            width: 1.0
+            height: 1.0
+            depth: 1.0
+            count: 1000
+            time: 0.0
+            transform: instance_transform
+            color: instance_color
+        }
+    }
+}

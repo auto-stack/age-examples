@@ -1,0 +1,44 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgl_instancing_performance",
+  "plan": "PLAN-033",
+  "wave": "W1-1",
+  "upstream_contracts": [
+    "auto-ui/PLAN-163",
+    "auto-lang/std::age_math3d"
+  ],
+  "upstream_r187": {
+    "number": 44,
+    "id": "webgl_instancing_performance",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "241ca59d6decbeb027fb17a13a89b364c626141bbb18fabda594a832e7514e2d",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "InstancingPerf",
+  "modules": [
+    "layout",
+    "main"
+  ],
+  "ab_benchmark": {
+    "instanced16": "bench/instanced16",
+    "naive16": "bench/naive16",
+    "count": 16
+  },
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "OrbitControls / lil-gui interactive mode toggle (deferred to W2-1; A/B variants provided as bench/instanced16 and bench/naive16)",
+    "BufferGeometryLoader Suzanne JSON loading (uses procedural torus geometry in W1-1)",
+    "MeshNormalMaterial (uses directional Lambert shading matching instancing.wgsl)",
+    "AC/A2R parity (deferred to Wave 1 closing gate)"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_assets": []
+  }
+}

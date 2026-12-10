@@ -1,0 +1,22 @@
+use std.age_math3d.Mat4
+use std.age_math3d.Vec3
+
+pub fn bench16_transform(i int, t float) Mat4 {
+    let ix = i % 4
+    let iz = i / 4
+    let x = ((ix as float) - 1.5) * 1.35
+    let z = ((iz as float) - 1.5) * 1.35
+    let rx = 0.45 + (ix as float) * 0.15
+    let ry = 0.30 + (iz as float) * 0.15
+    let q = math3d.quat_from_euler_xyz(rx, ry, 0.0)
+    return math3d.mat4_from_trs(math3d.vec3(x, 0.0, z), q, math3d.vec3(1.0, 1.0, 1.0))
+}
+
+pub fn bench16_color(i int, t float) Vec3 {
+    let ix = i % 4
+    let iz = i / 4
+    let r = 0.20 + (ix as float) * 0.22
+    let g = 0.30 + (iz as float) * 0.18
+    let b = 0.85 - (ix as float) * 0.18
+    return math3d.vec3(r, g, b)
+}

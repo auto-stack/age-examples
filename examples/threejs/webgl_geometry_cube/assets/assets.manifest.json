@@ -1,0 +1,22 @@
+{
+  "schema": "ag-examples.assets-manifest/1",
+  "license": "CC0-1.0",
+  "generator": "tools/generate_threejs_w1_1_assets.py",
+  "files": {
+    "uv_calibration_quadrants.png": {
+      "sha256": "61054382257a20525bccf498ca53e94c491e6e01f730663436800fd5a3436506",
+      "bytes": 1324,
+      "width": 256,
+      "height": 256,
+      "format": "RGBA8",
+      "license": "CC0-1.0",
+      "description": "256x256 4-quadrant UV calibration texture for webgl_geometry_cube"
+    },
+    "LICENSE.txt": {
+      "sha256": "ccd914cc99d7051b196f897f9981e1e08074ae2a3ecf5afd2ebaf0447e1cb495",
+      "bytes": 313,
+      "license": "CC0-1.0",
+      "description": "Offline procedural asset license declaration"
+    }
+  }
+}

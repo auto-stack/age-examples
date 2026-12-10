@@ -1,0 +1,17 @@
+use layout: perf_transform, perf_color
+
+node InstancingPerf {
+    view-3d {
+        instancedMesh perf_toruses {
+            kind: "torus"
+            radius: 0.45
+            tube: 0.16
+            radial_segments: 10
+            tubular_segments: 16
+            count: 1000
+            time: 0.0
+            transform: perf_transform
+            color: perf_color
+        }
+    }
+}

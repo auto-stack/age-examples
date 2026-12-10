@@ -1,0 +1,39 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgl_instancing_dynamic",
+  "plan": "PLAN-033",
+  "wave": "W1-1",
+  "upstream_contracts": [
+    "auto-ui/PLAN-163",
+    "auto-lang/std::age_math3d"
+  ],
+  "upstream_r187": {
+    "number": 43,
+    "id": "webgl_instancing_dynamic",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "1bb7cdf50e4d63065ec00435aa3f912fbc6329ffdfa104118ca557cf91593d92",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "InstancingDynamic",
+  "modules": [
+    "wave",
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "RoomEnvironment IBL / PMREMGenerator (deferred to W1-2)",
+    "OrbitControls / interactive GUI controls (deferred to W2-1)",
+    "MeshStandardMaterial full PBR roughness/metalness on instancedMesh (Lambert directional light in W1-1)",
+    "AC/A2R parity (deferred to Wave 1 closing gate)"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_assets": []
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgl_geometries",
+  "plan": "PLAN-033",
+  "wave": "W1-1",
+  "upstream_contracts": [
+    "auto-ui/PLAN-163",
+    "auto-lang/std::age_math3d"
+  ],
+  "upstream_r187": {
+    "number": 23,
+    "id": "webgl_geometries",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "5f6d3a380d650a9c0a50d9603c34be4506a6e96fa1396f47a745f16462622b73",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "GeometriesGallery",
+  "modules": [
+    "layout",
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "primitives_covered": [
+    "box",
+    "sphere",
+    "cylinder",
+    "cone",
+    "capsule",
+    "plane",
+    "torus"
+  ],
+  "retained_gaps": [
+    "albedo_map texture binding on primitive3d (UV grid calibration texture staged in assets/ with SHA-256 manifest; primitive3d shader uses linear color tint in W1-1)",
+    "ParametricGeometry, LatheGeometry, IcosahedronGeometry, CircleGeometry, RingGeometry",
+    "browser WebGL canvas / requestAnimationFrame",
+    "AC/A2R parity (deferred to Wave 1 closing gate)"
+  ],
+  "assets": {
+    "manifest": "assets/assets.manifest.json",
+    "license": "assets/LICENSE.txt",
+    "files": {
+      "uv_grid_calibration.png": "6d61c133d8a9428634f5ceb7821066d8976cae87bfd1a5687a690625064ee5e5"
+    }
+  }
+}

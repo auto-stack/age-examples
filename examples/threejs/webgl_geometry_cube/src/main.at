@@ -1,0 +1,28 @@
+use motion: next_angle_x, next_angle_y
+
+node GeometryCube {
+    msg {
+        Step
+    }
+    model {
+        var angle_x float = 0.0
+        var angle_y float = 0.0
+    }
+    on {
+        .Step -> {
+            .angle_x = next_angle_x(.angle_x)
+            .angle_y = next_angle_y(.angle_y)
+        }
+    }
+    view-3d {
+        primitive3d cube {
+            kind: "box"
+            width: 3.2
+            height: 3.2
+            depth: 3.2
+            position: (0.0, 0.0, 0.0)
+            rotation: (.angle_x, .angle_y, 0.0)
+            color: (0.86, 0.58, 0.28)
+        }
+    }
+}

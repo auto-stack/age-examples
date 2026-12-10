@@ -1,0 +1,7 @@
+pub fn tilt_plane_x() float {
+    return math3d.deg_to_rad(-22.0)
+}
+
+pub fn tilt_torus_x() float {
+    return math3d.deg_to_rad(52.0)
+}

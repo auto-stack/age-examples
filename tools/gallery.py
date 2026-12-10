@@ -575,9 +575,9 @@ def load_examples(root: Path, catalog: dict) -> list[dict]:
         raise GalleryError("examples/ directory missing")
     found = {}
     for example_dir in sorted(examples_dir.iterdir()):
-        # PLAN-023 / PLAN-030: examples/m2/ and examples/m3/ are separate AGE-M2 enhanced
-        # example namespaces and must never enter or alter the M1 12/22 denominator.
-        if example_dir.is_dir() and example_dir.name in ("m2", "m3"):
+        # PLAN-023 / PLAN-030 / PLAN-033: examples/m2/, examples/m3/, and examples/threejs/
+        # are separate post-M1 example namespaces and must never alter the M1 12/22 denominator.
+        if example_dir.is_dir() and example_dir.name in ("m2", "m3", "threejs"):
             continue
         meta_path = example_dir / "example.json"
         if not example_dir.is_dir():
@@ -1351,6 +1351,8 @@ def cmd_launch(root: Path, args: argparse.Namespace) -> int:
         return 2
     ex_by_id = {}
     for example_dir in sorted((root / "examples").iterdir()):
+        if example_dir.is_dir() and example_dir.name in ("m2", "m3", "threejs"):
+            continue
         ex = load_json(example_dir / "example.json", "example")
         for sub in ex["subentries"]:
             ex_by_id[sub["id"]] = (example_dir, sub, ex)

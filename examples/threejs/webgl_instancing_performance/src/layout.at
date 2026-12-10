@@ -1,0 +1,25 @@
+use std.age_math3d.Mat4
+use std.age_math3d.Vec3
+
+pub fn perf_transform(i int, t float) Mat4 {
+    let ix = i % 10
+    let iy = (i / 10) % 10
+    let iz = i / 100
+    let x = ((ix as float) - 4.5) * 0.56
+    let y = ((iy as float) - 4.5) * 0.44
+    let z = ((iz as float) - 4.5) * 0.56
+    let rx = 0.35 + (ix as float) * 0.28 + t * 0.5
+    let ry = 0.25 + (iy as float) * 0.31 + (iz as float) * 0.19
+    let q = math3d.quat_from_euler_xyz(rx, ry, 0.0)
+    return math3d.mat4_from_trs(math3d.vec3(x, y, z), q, math3d.vec3(0.42, 0.42, 0.42))
+}
+
+pub fn perf_color(i int, t float) Vec3 {
+    let ix = i % 10
+    let iy = (i / 10) % 10
+    let iz = i / 100
+    let r = 0.25 + ((ix as float) / 9.0) * 0.70
+    let g = 0.25 + ((iy as float) / 9.0) * 0.65
+    let b = 0.30 + ((iz as float) / 9.0) * 0.65
+    return math3d.vec3(r, g, b)
+}

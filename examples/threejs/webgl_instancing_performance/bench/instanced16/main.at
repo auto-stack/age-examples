@@ -1,0 +1,17 @@
+use bench: bench16_transform, bench16_color
+
+node InstancingBench16 {
+    view-3d {
+        instancedMesh grid_instanced {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            count: 16
+            time: 0.0
+            transform: bench16_transform
+            color: bench16_color
+        }
+    }
+}

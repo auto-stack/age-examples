@@ -1,0 +1,22 @@
+{
+  "schema": "ag-examples.assets-manifest/1",
+  "license": "CC0-1.0",
+  "generator": "tools/generate_threejs_w1_1_assets.py",
+  "files": {
+    "uv_grid_calibration.png": {
+      "sha256": "6d61c133d8a9428634f5ceb7821066d8976cae87bfd1a5687a690625064ee5e5",
+      "bytes": 21412,
+      "width": 256,
+      "height": 256,
+      "format": "RGBA8",
+      "license": "CC0-1.0",
+      "description": "256x256 8x8 UV grid calibration texture for webgl_geometries"
+    },
+    "LICENSE.txt": {
+      "sha256": "ccd914cc99d7051b196f897f9981e1e08074ae2a3ecf5afd2ebaf0447e1cb495",
+      "bytes": 313,
+      "license": "CC0-1.0",
+      "description": "Offline procedural asset license declaration"
+    }
+  }
+}

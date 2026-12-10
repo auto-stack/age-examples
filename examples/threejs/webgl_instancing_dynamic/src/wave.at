@@ -1,0 +1,37 @@
+use std.age_math3d.Mat4
+use std.age_math3d.Vec3
+
+pub fn instance_transform(i int, t float) Mat4 {
+    let ix = i % 10
+    let iy = (i / 10) % 10
+    let iz = i / 100
+    let fx = ((ix as float) - 4.5) * 0.52
+    let fy_base = ((iy as float) - 4.5) * 0.42
+    let fz = ((iz as float) - 4.5) * 0.52
+    let phase = fx * 1.1 + fz * 0.9 + t * 2.5
+    let fy = fy_base + math3d.sin(phase) * 0.35
+    let rot = math3d.quat_from_euler_xyz(
+        t * 0.8 + fx * 0.35,
+        t * 1.2 + fy_base * 0.35,
+        fz * 0.30
+    )
+    return math3d.mat4_from_trs(
+        math3d.vec3(fx, fy, fz),
+        rot,
+        math3d.vec3(0.32, 0.32, 0.32)
+    )
+}
+
+pub fn instance_color(i int, t float) Vec3 {
+    let ix = i % 10
+    let iy = (i / 10) % 10
+    let iz = i / 100
+    let fx = (ix as float) / 9.0
+    let fy = (iy as float) / 9.0
+    let fz = (iz as float) / 9.0
+    let pulse = 0.5 + 0.5 * math3d.sin(t * 2.4 + fx * 3.1415926)
+    let r = math3d.clamp(math3d.lerp(0.18, 0.95, fx * (1.0 - pulse * 0.5) + pulse * 0.4), 0.1, 0.98)
+    let g = math3d.clamp(0.22 + 0.70 * fy * (0.5 + 0.5 * math3d.cos(t * 1.9 + fz * 2.5)), 0.1, 0.98)
+    let b = math3d.clamp(0.25 + 0.70 * (1.0 - fz) * (0.5 + 0.5 * math3d.sin(t * 1.5 - fy * 2.2)), 0.1, 0.98)
+    return math3d.vec3(r, g, b)
+}

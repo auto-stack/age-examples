@@ -1,0 +1,15 @@
+pub fn cube_speed_x() float {
+    return 0.15
+}
+
+pub fn cube_speed_y() float {
+    return 0.25
+}
+
+pub fn next_angle_x(cur float) float {
+    return cur + cube_speed_x()
+}
+
+pub fn next_angle_y(cur float) float {
+    return cur + cube_speed_y()
+}

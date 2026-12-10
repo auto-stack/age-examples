@@ -1,0 +1,42 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgl_geometry_cube",
+  "plan": "PLAN-033",
+  "wave": "W1-1",
+  "upstream_contracts": [
+    "auto-ui/PLAN-163",
+    "auto-lang/std::age_math3d"
+  ],
+  "upstream_r187": {
+    "number": 28,
+    "id": "webgl_geometry_cube",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "022a3727ba58f70020ab9a48ac27d510e4881426f75db6d5838f044e1ed18430",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "GeometryCube",
+  "modules": [
+    "motion",
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "albedo_map texture binding on primitive3d (UV0 calibration texture staged in assets/ with SHA-256 manifest; primitive3d shader uses linear color tint in W1-1)",
+    "antialiasing / MSAA",
+    "browser WebGL canvas / requestAnimationFrame",
+    "AC/A2R parity (deferred to Wave 1 closing gate)"
+  ],
+  "assets": {
+    "manifest": "assets/assets.manifest.json",
+    "license": "assets/LICENSE.txt",
+    "files": {
+      "uv_calibration_quadrants.png": "61054382257a20525bccf498ca53e94c491e6e01f730663436800fd5a3436506"
+    }
+  }
+}

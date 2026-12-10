@@ -1,0 +1,164 @@
+node NaiveBench16 {
+    view-3d {
+        primitive3d item_00 {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            position: (-2.0250, 0.0, -2.0250)
+            rotation: (0.4500, 0.3000, 0.0)
+            color: (0.2000, 0.3000, 0.8500)
+        }
+        primitive3d item_01 {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            position: (-0.6750, 0.0, -2.0250)
+            rotation: (0.6000, 0.3000, 0.0)
+            color: (0.4200, 0.3000, 0.6700)
+        }
+        primitive3d item_02 {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            position: (0.6750, 0.0, -2.0250)
+            rotation: (0.7500, 0.3000, 0.0)
+            color: (0.6400, 0.3000, 0.4900)
+        }
+        primitive3d item_03 {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            position: (2.0250, 0.0, -2.0250)
+            rotation: (0.9000, 0.3000, 0.0)
+            color: (0.8600, 0.3000, 0.3100)
+        }
+        primitive3d item_04 {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            position: (-2.0250, 0.0, -0.6750)
+            rotation: (0.4500, 0.4500, 0.0)
+            color: (0.2000, 0.4800, 0.8500)
+        }
+        primitive3d item_05 {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            position: (-0.6750, 0.0, -0.6750)
+            rotation: (0.6000, 0.4500, 0.0)
+            color: (0.4200, 0.4800, 0.6700)
+        }
+        primitive3d item_06 {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            position: (0.6750, 0.0, -0.6750)
+            rotation: (0.7500, 0.4500, 0.0)
+            color: (0.6400, 0.4800, 0.4900)
+        }
+        primitive3d item_07 {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            position: (2.0250, 0.0, -0.6750)
+            rotation: (0.9000, 0.4500, 0.0)
+            color: (0.8600, 0.4800, 0.3100)
+        }
+        primitive3d item_08 {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            position: (-2.0250, 0.0, 0.6750)
+            rotation: (0.4500, 0.6000, 0.0)
+            color: (0.2000, 0.6600, 0.8500)
+        }
+        primitive3d item_09 {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            position: (-0.6750, 0.0, 0.6750)
+            rotation: (0.6000, 0.6000, 0.0)
+            color: (0.4200, 0.6600, 0.6700)
+        }
+        primitive3d item_10 {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            position: (0.6750, 0.0, 0.6750)
+            rotation: (0.7500, 0.6000, 0.0)
+            color: (0.6400, 0.6600, 0.4900)
+        }
+        primitive3d item_11 {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            position: (2.0250, 0.0, 0.6750)
+            rotation: (0.9000, 0.6000, 0.0)
+            color: (0.8600, 0.6600, 0.3100)
+        }
+        primitive3d item_12 {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            position: (-2.0250, 0.0, 2.0250)
+            rotation: (0.4500, 0.7500, 0.0)
+            color: (0.2000, 0.8400, 0.8500)
+        }
+        primitive3d item_13 {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            position: (-0.6750, 0.0, 2.0250)
+            rotation: (0.6000, 0.7500, 0.0)
+            color: (0.4200, 0.8400, 0.6700)
+        }
+        primitive3d item_14 {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            position: (0.6750, 0.0, 2.0250)
+            rotation: (0.7500, 0.7500, 0.0)
+            color: (0.6400, 0.8400, 0.4900)
+        }
+        primitive3d item_15 {
+            kind: "torus"
+            radius: 0.32
+            tube: 0.12
+            radial_segments: 10
+            tubular_segments: 16
+            position: (2.0250, 0.0, 2.0250)
+            rotation: (0.9000, 0.7500, 0.0)
+            color: (0.8600, 0.8400, 0.3100)
+        }
+    }
+}

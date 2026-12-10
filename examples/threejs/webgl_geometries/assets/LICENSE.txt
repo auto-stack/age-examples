@@ -1,0 +1,6 @@
+CC0 1.0 Universal (Public Domain Dedication)
+
+These calibration textures are procedurally generated offline by
+tools/generate_threejs_w1_1_assets.py inside the age-examples repository.
+No external Three.js repository binary textures (crate.gif / uv_grid_opengl.jpg)
+are redistributed or fetched from the network.
