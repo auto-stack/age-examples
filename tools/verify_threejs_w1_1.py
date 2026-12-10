@@ -7,7 +7,7 @@ examples/threejs/ against landed auto-ui/PLAN-163 (`age-scene-player --instancin
   - V-CUBE: webgl_geometry_cube CPU ray-box + Lambert sRGB Oracle, animation steps, source edit
   - V-GEOMS: webgl_geometries 7-primitive CPU projection ROIs, hemisphere lighting, delete negative control
   - V-INST-DYN: webgl_instancing_dynamic 1000-instance single-draw-call evolution over --tick
-  - V-INST-PERF: webgl_instancing_performance N=1000 timing + N=64 INSTANCED vs NAIVE pixel parity & DrawCall drop
+  - V-INST-PERF: webgl_instancing_performance N=1000 timing + N=16 INSTANCED vs NAIVE pixel parity & DrawCall drop
   - V-RECOVER-COLD: negative controls, last-good preservation, out-of-repo CJK+space cold run
 """
 from __future__ import annotations
