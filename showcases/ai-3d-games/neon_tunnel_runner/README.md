@@ -17,13 +17,17 @@ Pure Auto/AGE deep-space 3D curved tunnel runner with calm starlight visuals, pr
 
 ## Playing in Desktop Game Window
 
-Launch the playable real-time GPU window directly (`age-3d-window.exe`, defaults to AC native execution on Windows):
+Launch the playable real-time GPU window **directly via `.exe`** (reads [game.json](game.json) automatically with zero CLI arguments):
+
+```powershell
+D:\autostack\age-examples\showcases\ai-3d-games\neon_tunnel_runner\neon-tunnel-runner.exe
+```
+
+Or via `play.ps1` (supports `-Backend av|ac|a2r -Size 1280x720`):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File D:\autostack\age-examples\showcases\ai-3d-games\neon_tunnel_runner\play.ps1
 ```
-
-Optional backend/size overrides: `-Backend av|ac|a2r -Size 1280x720`.
 
 **Keyboard Controls**:
 - `Left` / `A`, `Right` / `D` (Hold): Smooth continuous linear steering with banking

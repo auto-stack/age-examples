@@ -9,6 +9,7 @@ node NeonTunnelRunner {
         SteerRelease
         PhysicsStep
         Shield
+        ShieldBurst
         Hit
         Recover
         Restart
@@ -28,6 +29,35 @@ node NeonTunnelRunner {
         var hull_r float = 0.52
         var hull_g float = 0.78
         var hull_b float = 0.92
+        var blast_active bool = false
+        var blast_age float = 1.0
+        var blast_x float = 0.0
+        var blast_r float = 1.0
+        var blast_g float = 0.48
+        var blast_b float = 0.14
+        var blast_em_r float = 1.6
+        var blast_em_g float = 0.72
+        var blast_em_b float = 0.20
+        var blast_scale float = 0.001
+        var blast_alpha float = 0.0
+        var ring_scale float = 0.001
+        var ring_alpha float = 0.0
+        var ring_rot_z float = 0.0
+        var shard_x_far float = 0.0
+        var shard_x_mid float = 0.0
+        var shard_y_hi float = -0.30
+        var shard_y_mid float = -0.30
+        var shard_y_lo float = -0.30
+        var shard_z float = 12.0
+        var shard_spin float = 0.0
+        var shard_scale float = 0.001
+        var shard_sy float = 0.001
+        var shard_sz float = 0.001
+        var shake_x float = 0.0
+        var shake_y float = 0.0
+        var shake_cx float = 0.0
+        var shake_cy float = 0.0
+        var shake_tick int = 0
     }
     on {
         .Left -> {
@@ -70,20 +100,145 @@ node NeonTunnelRunner {
             .ship_vx = clamped_vx
             .ship_x = clamped_x
             .bank = -.ship_vx * 0.10
+
+            if .blast_active {
+                let next_age = .blast_age + 0.016667
+                if next_age >= 0.65 {
+                    .blast_active = false
+                    .blast_age = 1.0
+                    .blast_scale = 0.001
+                    .blast_alpha = 0.0
+                    .ring_scale = 0.001
+                    .ring_alpha = 0.0
+                    .ring_rot_z = 0.0
+                    .shard_scale = 0.001
+                    .shard_sy = 0.001
+                    .shard_sz = 0.001
+                    .shard_z = 12.0
+                    .shake_x = 0.0
+                    .shake_y = 0.0
+                    .shake_cx = 0.0
+                    .shake_cy = 0.0
+                    .hit_energy = 0.0
+                    .exposure = 0.96
+                    .bloom_strength = if .shield_on { 0.55 } else { 0.36 }
+                } else {
+                    .blast_age = next_age
+                    let u = next_age / 0.65
+                    let inv = 1.0 - u
+                    let inv2 = inv * inv
+                    let dist = u * 2.85
+                    let drop = u * u * 1.35
+                    .blast_scale = 0.30 + u * 1.75
+                    .blast_alpha = inv2 * 0.90
+                    .ring_scale = 0.35 + u * 3.10
+                    .ring_alpha = inv * 0.85
+                    .ring_rot_z = next_age * 4.4
+                    .shard_x_far = dist * 0.95
+                    .shard_x_mid = dist * 0.36
+                    .shard_y_hi = -0.30 + dist * 0.88 - drop
+                    .shard_y_mid = -0.30 + dist * 0.45 - drop
+                    .shard_y_lo = -0.30 - dist * 0.36 - drop
+                    .shard_z = 1.75 - u * 0.85
+                    .shard_spin = next_age * 11.0
+                    let sc = 0.02 + inv * 0.22
+                    .shard_scale = sc
+                    .shard_sy = sc * 0.75
+                    .shard_sz = sc * 1.35
+                    .hit_energy = inv2 * 11.0
+                    let base_bloom = if .shield_on { 0.55 } else { 0.36 }
+                    .bloom_strength = base_bloom + inv2 * 0.48
+                    .exposure = 0.96 + inv2 * 0.16
+
+                    .shake_tick = .shake_tick + 1
+                    let s_inv = if u < 0.55 { 1.0 - u / 0.55 } else { 0.0 }
+                    let amp = s_inv * s_inv * 0.24
+                    let ph = .shake_tick % 4
+                    let sx = if ph == 0 { amp } else if ph == 1 { -amp * 0.8 } else if ph == 2 { -amp } else { amp * 0.8 }
+                    let sy = if ph == 0 { amp * 0.6 } else if ph == 1 { amp * 0.9 } else if ph == 2 { -amp * 0.6 } else { -amp * 0.9 }
+                    .shake_x = sx
+                    .shake_y = sy
+                    .shake_cx = sx * 0.4
+                    .shake_cy = sy * 0.4
+                }
+            }
         }
         .Shield -> {
             .shield_on = !.shield_on
             .shield_alpha = if .shield_on { 0.38 } else { 0.02 }
             .bloom_strength = if .shield_on { 0.55 } else { 0.36 }
         }
+        .ShieldBurst -> {
+            .hit_energy = 6.5
+            .exposure = 1.04
+            .bloom_strength = 0.72
+            .blast_active = true
+            .blast_age = 0.08
+            .blast_x = .ship_x
+            .blast_r = 0.35
+            .blast_g = 0.88
+            .blast_b = 1.0
+            .blast_em_r = 0.55
+            .blast_em_g = 1.32
+            .blast_em_b = 1.55
+            .blast_scale = 0.62
+            .blast_alpha = 0.82
+            .ring_scale = 0.95
+            .ring_alpha = 0.88
+            .ring_rot_z = 0.35
+            .shard_x_far = 0.45
+            .shard_x_mid = 0.18
+            .shard_y_hi = 0.12
+            .shard_y_mid = -0.08
+            .shard_y_lo = -0.48
+            .shard_z = 1.75
+            .shard_spin = 1.1
+            .shard_scale = 0.18
+            .shard_sy = 0.14
+            .shard_sz = 0.24
+            .shake_x = 0.09
+            .shake_y = 0.05
+            .shake_cx = 0.036
+            .shake_cy = 0.020
+            .shake_tick = 1
+        }
         .Hit -> {
             .damaged = true
-            .hit_energy = 5.5
-            .exposure = 1.08
-            .bloom_strength = 0.68
+            .hit_energy = 11.0
+            .exposure = 1.12
+            .bloom_strength = 0.85
             .hull_r = 0.95
             .hull_g = 0.36
             .hull_b = 0.28
+            .blast_active = true
+            .blast_age = 0.08
+            .blast_x = .ship_x
+            .blast_r = 1.0
+            .blast_g = 0.48
+            .blast_b = 0.14
+            .blast_em_r = 1.60
+            .blast_em_g = 0.72
+            .blast_em_b = 0.20
+            .blast_scale = 0.65
+            .blast_alpha = 0.88
+            .ring_scale = 0.85
+            .ring_alpha = 0.82
+            .ring_rot_z = 0.30
+            .shard_x_far = 0.40
+            .shard_x_mid = 0.15
+            .shard_y_hi = 0.05
+            .shard_y_mid = -0.13
+            .shard_y_lo = -0.47
+            .shard_z = 1.75
+            .shard_spin = 0.8
+            .shard_scale = 0.22
+            .shard_sy = 0.165
+            .shard_sz = 0.30
+            .shake_x = 0.18
+            .shake_y = 0.10
+            .shake_cx = 0.072
+            .shake_cy = 0.040
+            .shake_tick = 1
         }
         .Recover -> {
             .damaged = false
@@ -109,12 +264,41 @@ node NeonTunnelRunner {
             .hull_r = 0.52
             .hull_g = 0.78
             .hull_b = 0.92
+            .blast_active = false
+            .blast_age = 1.0
+            .blast_x = 0.0
+            .blast_r = 1.0
+            .blast_g = 0.48
+            .blast_b = 0.14
+            .blast_em_r = 1.6
+            .blast_em_g = 0.72
+            .blast_em_b = 0.20
+            .blast_scale = 0.001
+            .blast_alpha = 0.0
+            .ring_scale = 0.001
+            .ring_alpha = 0.0
+            .ring_rot_z = 0.0
+            .shard_x_far = 0.0
+            .shard_x_mid = 0.0
+            .shard_y_hi = -0.30
+            .shard_y_mid = -0.30
+            .shard_y_lo = -0.30
+            .shard_z = 12.0
+            .shard_spin = 0.0
+            .shard_scale = 0.001
+            .shard_sy = 0.001
+            .shard_sz = 0.001
+            .shake_x = 0.0
+            .shake_y = 0.0
+            .shake_cx = 0.0
+            .shake_cy = 0.0
+            .shake_tick = 0
         }
     }
     view-3d {
         camera3d cam {
-            eye: (.ship_x * 0.55, 1.40, 6.4)
-            target: (.ship_x * 0.30, 0.15, -18.0)
+            eye: (.ship_x * 0.55 + .shake_x, 1.40 + .shake_y, 6.4)
+            target: (.ship_x * 0.30 + .shake_cx, 0.15 + .shake_cy, -18.0)
             fov: 58.0
         }
         hemisphereLight hemi {
@@ -143,10 +327,10 @@ node NeonTunnelRunner {
         }
         pointLight hit_flare {
             position: (.ship_x, 0.8, 2.2)
-            color: (1.0, 0.36, 0.22)
+            color: (.blast_r, .blast_g, .blast_b)
             energy: .hit_energy
-            distance: 9.0
-            decay: 2.0
+            distance: 11.0
+            decay: 1.8
         }
         fog3d mist {
             mode: "linear"
@@ -271,6 +455,115 @@ node NeonTunnelRunner {
             opacity: .shield_alpha
             transparent: true
             blending: "additive"
+        }
+        primitive3d blast_fireball {
+            kind: "sphere"
+            radius: 0.95
+            segments: 16
+            position: (.blast_x, -0.30, .shard_z)
+            scale: (.blast_scale, .blast_scale, .blast_scale)
+            color: (.blast_r, .blast_g, .blast_b)
+            metallic: 0.05
+            roughness: 0.4
+            emissive: (.blast_em_r, .blast_em_g, .blast_em_b)
+            opacity: .blast_alpha
+            transparent: true
+            blending: "additive"
+        }
+        primitive3d blast_shockwave {
+            kind: "torus"
+            radius: 0.72
+            tube: 0.07
+            radial_segments: 10
+            tubular_segments: 24
+            position: (.blast_x, -0.30, .shard_z)
+            rotation: (1.5707963, 0.25, .ring_rot_z)
+            scale: (.ring_scale, 1.0, .ring_scale)
+            color: (.blast_r, .blast_g, .blast_b)
+            metallic: 0.1
+            roughness: 0.25
+            emissive: (.blast_em_r, .blast_em_g, .blast_em_b)
+            opacity: .ring_alpha
+            transparent: true
+            blending: "additive"
+        }
+        primitive3d blast_shard_1 {
+            kind: "box"
+            width: 1.0
+            height: 1.0
+            depth: 1.0
+            position: (.blast_x + .shard_x_far, .shard_y_mid, .shard_z)
+            rotation: (.shard_spin, .shard_spin, 0.3)
+            scale: (.shard_scale, .shard_sy, .shard_sz)
+            color: (.blast_r, .blast_g, .blast_b)
+            metallic: 0.2
+            roughness: 0.5
+            emissive: (.blast_em_r, .blast_em_g, .blast_em_b)
+        }
+        primitive3d blast_shard_2 {
+            kind: "box"
+            width: 1.0
+            height: 1.0
+            depth: 1.0
+            position: (.blast_x - .shard_x_far, .shard_y_mid, .shard_z)
+            rotation: (.shard_spin, -.shard_spin, 0.6)
+            scale: (.shard_scale, .shard_sz, .shard_sy)
+            color: (.blast_r, .blast_g, .blast_b)
+            metallic: 0.2
+            roughness: 0.5
+            emissive: (.blast_em_r, .blast_em_g, .blast_em_b)
+        }
+        primitive3d blast_shard_3 {
+            kind: "box"
+            width: 1.0
+            height: 1.0
+            depth: 1.0
+            position: (.blast_x + .shard_x_mid, .shard_y_hi, .shard_z)
+            rotation: (-.shard_spin, .shard_spin, 0.9)
+            scale: (.shard_sy, .shard_scale, .shard_sz)
+            color: (.blast_r, .blast_g, .blast_b)
+            metallic: 0.2
+            roughness: 0.5
+            emissive: (.blast_em_r, .blast_em_g, .blast_em_b)
+        }
+        primitive3d blast_shard_4 {
+            kind: "box"
+            width: 1.0
+            height: 1.0
+            depth: 1.0
+            position: (.blast_x - .shard_x_mid, .shard_y_hi, .shard_z)
+            rotation: (.shard_spin, .shard_spin, -0.5)
+            scale: (.shard_sz, .shard_scale, .shard_sy)
+            color: (.blast_r, .blast_g, .blast_b)
+            metallic: 0.2
+            roughness: 0.5
+            emissive: (.blast_em_r, .blast_em_g, .blast_em_b)
+        }
+        primitive3d blast_shard_5 {
+            kind: "box"
+            width: 1.0
+            height: 1.0
+            depth: 1.0
+            position: (.blast_x + .shard_x_far, .shard_y_lo, .shard_z)
+            rotation: (-.shard_spin, -.shard_spin, 0.2)
+            scale: (.shard_sy, .shard_sz, .shard_scale)
+            color: (.blast_r, .blast_g, .blast_b)
+            metallic: 0.2
+            roughness: 0.5
+            emissive: (.blast_em_r, .blast_em_g, .blast_em_b)
+        }
+        primitive3d blast_shard_6 {
+            kind: "box"
+            width: 1.0
+            height: 1.0
+            depth: 1.0
+            position: (.blast_x - .shard_x_far, .shard_y_lo, .shard_z)
+            rotation: (.shard_spin, -.shard_spin, -0.8)
+            scale: (.shard_sz, .shard_sy, .shard_scale)
+            color: (.blast_r, .blast_g, .blast_b)
+            metallic: 0.2
+            roughness: 0.5
+            emissive: (.blast_em_r, .blast_em_g, .blast_em_b)
         }
     }
 }

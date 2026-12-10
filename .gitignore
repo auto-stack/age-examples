@@ -41,3 +41,5 @@ games/**/generated/**/assets/
 # checkout neither validates nor launches (PLAN-010 precedent).
 !examples/g10-textured-models/textures/generated/**/assets/*
 !examples/g10-textured-models/animation/generated/**/assets/*
+# Standalone direct-launch desktop player executables placed next to showcase game.json are local build artifacts.
+*.exe

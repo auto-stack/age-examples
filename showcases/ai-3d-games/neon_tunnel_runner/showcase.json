@@ -31,6 +31,7 @@
     "SteerRelease",
     "PhysicsStep",
     "Shield",
+    "ShieldBurst",
     "Hit",
     "Recover",
     "Restart"

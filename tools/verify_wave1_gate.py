@@ -169,7 +169,7 @@ def case_v_track_b_game(player_bin: Path, work: Path) -> dict:
     _, ready_stats, _, _, _ = run_player(
         player_bin, src_dir, ready_av, "--postfx", [], [], stats_path=ready_stats_p
     )
-    if ready_stats.get("draw_calls") != 7 or ready_stats.get("instances") != 55:
+    if ready_stats.get("draw_calls") != 15 or ready_stats.get("instances") != 63:
         raise AssertionError(f"unexpected neon_tunnel_runner ready stats: {ready_stats}")
 
     _, _, _, _, ac_prep_dt = run_player(
