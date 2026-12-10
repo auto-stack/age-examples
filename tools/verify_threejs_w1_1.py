@@ -793,12 +793,17 @@ def case_v_recover(player_bin: Path, work: Path) -> dict:
         assert rc_nan != 0 and ("procedural-nonfinite" in se_nan or "did not succeed" in se_nan), f"expected nonfinite error: {se_nan}"
         neg_records["nan_transform"] = "rejected(procedural-nonfinite)"
 
-        # 1d. Unsupported AC backend with --instancing
+        # 1d. PLAN-170 landed AC parity + fail-closed missing --ac-load dir
+        ac_mod_dir = tmp / "ac_mod"
         rc_ac, _, se_ac, _ = run_cmd(
-            [str(player_bin), str(cube_src), str(tmp / "ac.png"), "--instancing", "--ac-modules", str(cube_src)]
+            [str(player_bin), str(cube_src), str(tmp / "ac.png"), "--instancing", "--ac-modules", str(ac_mod_dir)]
         )
-        assert rc_ac != 0 and "instancing.backend-unsupported" in se_ac, f"expected backend-unsupported: {se_ac}"
-        neg_records["unsupported_ac"] = "rejected(instancing.backend-unsupported)"
+        assert rc_ac == 0, f"expected AC --instancing parity to succeed: {se_ac}"
+        rc_miss_ac, _, _, _ = run_cmd(
+            [str(player_bin), str(cube_src), str(tmp / "ac_miss.png"), "--instancing", "--ac-load", str(tmp / "missing_ac")]
+        )
+        assert rc_miss_ac != 0, "expected missing --ac-load dir to fail"
+        neg_records["ac_load_missing"] = "rejected(missing_ac_load_dir)"
 
         # 1e. Missing main.at
         empty_dir = tmp / "no_main"

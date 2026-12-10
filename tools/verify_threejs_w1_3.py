@@ -610,18 +610,28 @@ def case_v_recover(player_bin: Path, work: Path) -> dict:
             )
         assert sha256_file(good_png) == good_sha
 
-        # 3. AC backend rejected with postfx.backend-unsupported (order: --postfx --ac-modules DIR)
+        # 3. PLAN-170 landed AC parity + fail-closed missing --ac-load dir
         (tmp_src / "main.at").write_text(orig_at, encoding="utf-8")
         ac_png = Path(td) / "ac.png"
+        ac_mod_dir = Path(td) / "ac_mod"
         rc_ac, _, se_ac, _ = run_cmd([
             str(player_bin),
             str(tmp_src),
             str(ac_png),
             "--postfx",
             "--ac-modules",
-            str(tmp_src),
+            str(ac_mod_dir),
         ])
-        assert rc_ac != 0 and "postfx.backend-unsupported" in se_ac, f"got: {se_ac}"
+        assert rc_ac == 0 and ac_png.read_bytes() == good_png.read_bytes(), f"got: {se_ac}"
+        rc_miss_ac, _, _, _ = run_cmd([
+            str(player_bin),
+            str(tmp_src),
+            ac_png,
+            "--postfx",
+            "--ac-load",
+            str(Path(td) / "missing_ac"),
+        ])
+        assert rc_miss_ac != 0, "expected missing --ac-load dir to fail"
 
         # 4. Recovery on valid source reproduces byte-identical PNG
         run_player(player_bin, tmp_src, good_png)

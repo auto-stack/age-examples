@@ -1,0 +1,45 @@
+{
+  "schema": "ag-examples.ai-3d-game-track-b/1",
+  "id": "showcases/ai-3d-games/neon_tunnel_runner",
+  "plan": "PLAN-036",
+  "wave": "W1-Closing-Gate",
+  "upstream_contracts": [
+    "auto-ui/PLAN-163",
+    "auto-ui/PLAN-164",
+    "auto-ui/PLAN-165",
+    "auto-ui/PLAN-170",
+    "auto-lang/age3d.procedural-instancing.v1",
+    "auto-lang/age3d.lighting-env.v1",
+    "auto-lang/age3d.materials-postfx.v1"
+  ],
+  "entry": "main",
+  "entry_node": "NeonTunnelRunner",
+  "modules": [
+    "main",
+    "tunnel_math"
+  ],
+  "backends": [
+    "av",
+    "ac",
+    "a2r"
+  ],
+  "controls": [
+    "Left",
+    "Right",
+    "Shield",
+    "Hit",
+    "Restart"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_glb": false,
+    "license": "CC0-1.0",
+    "procedural_textures": {
+      "textures/hull_albedo.png": "7a62433c6b6878513f37082105c569df087e674f4fb8d97e381230ae5922ab18",
+      "textures/hull_normal.png": "5e25e59e7fe29b729137b68747935d97bffb760e6c2935b34ebbcd8fae708d5c",
+      "textures/hull_emissive.png": "9fc317e28aa3b45c69d074a07de1d8c61738a0c5fd966db1ff1a91aecd6a4d09",
+      "textures/hull_roughness.png": "0a1394ae069f1da927f92109c00a8e3a12d38cf21a492723c6734e5d300338e4"
+    },
+    "external_assets": []
+  }
+}

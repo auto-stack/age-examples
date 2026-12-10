@@ -620,12 +620,17 @@ def case_v_recover(player_bin: Path, work: Path) -> dict:
         run_player(player_bin, tmp_src, good_png)
         assert sha256_file(good_png) == good_sha, "restored source must produce identical PNG"
 
-        # 4. --lighting-env --ac-modules rejected
+        # 4. PLAN-170 landed AC parity + fail-closed missing --ac-load dir
         ac_png = Path(td) / "ac.png"
+        ac_mod_dir = Path(td) / "ac_mod"
         rc_ac, _, se_ac, _ = run_cmd(
-            [str(player_bin), str(tmp_src), str(ac_png), "--lighting-env", "--ac-modules", str(tmp_src)]
+            [str(player_bin), str(tmp_src), str(ac_png), "--lighting-env", "--ac-modules", str(ac_mod_dir)]
         )
-        assert rc_ac != 0 and "lighting-env.backend-unsupported" in se_ac, se_ac
+        assert rc_ac == 0 and ac_png.read_bytes() == good_png.read_bytes(), se_ac
+        rc_miss_ac, _, _, _ = run_cmd(
+            [str(player_bin), str(tmp_src), ac_png, "--lighting-env", "--ac-load", str(Path(td) / "missing_ac")]
+        )
+        assert rc_miss_ac != 0, "expected missing --ac-load dir to fail"
 
         # 5. Missing main.at rejected
         (tmp_src / "main.at").unlink()
