@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-043
-status: execution_done
+status: reviewed
 feature_name: AGE Wave 2 收口门（二）：轨道 B 物理/FPS 综合游戏复刻与 W2 AV/AC/A2R 三端总验收
 author: [Antigravity]
 created_at: 2026-12-10
 updated_at: 2026-12-10
 plan_revision: 2
-current_step: 7
+current_step: 8
 total_steps: 10
 depends_on: [age-examples/PLAN-040, age-examples/PLAN-041, age-examples/PLAN-042, auto-ui/PLAN-178]
 supersedes_spec_components: []
@@ -68,7 +68,7 @@ touched_goals: [GOAL-008]
 | T-05 | work | T-04 | 编写 `tools/verify_wave2_gate.py`（W2 代表例 + 游戏多态 AV/AC/A2R + 负控 + W1/W2 全回归） | AC-02/03 | [x] |
 | T-06 | work | T-05 | 执行 `python tools/verify_wave2_gate.py --controls` 全绿通过 | AC-02/03 | [x] |
 | T-07 | work | T-06 | 撰写 `wave2-closing-gate-and-track-b-games.md` Spec 并干净提交工作树 | AC-04 | [x] |
-| T-08 | review | T-07 | 独立只读 `research` 子代理复审并闭环全部发现 | AC-05 | [ ] |
+| T-08 | review | T-07 | 独立只读 `research` 子代理复审并闭环全部发现 | AC-05 | [x] |
 | T-09 | merge | T-08 pass | `--ff-only` 合入 `age-examples` `master` 并在主仓复跑 `verify_wave2_gate.py --controls` | AC-06 | [ ] |
 | T-10 | merge | T-09 | 归档 `PLAN-043`、更新索引与路线图（标记 Wave 2 里程碑完成），清理 `ag-043` 工作树与分支 | AC-06 | [ ] |
 
@@ -97,3 +97,11 @@ T-05 14 个游戏与示例状态已完成 AV/AC/A2R 预备及冷载对照，开�
 T-06 发行播放器全门禁 254.148000 秒通过。14 个状态共 42 张三端配对 PNG 的最大通道差均为 0，交互、物理、特效见证相同。四项负控全保旧输出，CC0 素材十件逐一验哈希。Wave 1 三端门禁 173.503288 秒通过，Wave 2 三批轨道 A 控制分别为 5.863988、5.908832 和 5.156113 秒。Gallery 0.853552 秒通过，冻结计数 0 / 621。前次开发版 W1 计时超出保持原收据，本轮释放环境与原门槛下通过。
 
 T-07 实施及三份规范冻结，补齐已审用例的源/资产、场景能力、真实控制、预编译收据和错误身份。Scope 为批准 r2 blob eca527c18ae54cd33613fda85ee0d208d3fdf9d4。待 T-08 独立只读复审。
+
+T-08 首轮 needs_fix，弹丸门禁需要调用实际发射路径，并明确确认竞技场回合与赛车圈时完成。修订采用与实窗共用的发射事务，校验离轴方向、实体碰撞和第四发命中后墙。完整圈与漏过港区对照在同一区域分别测出 194 和 0 个计时灯像素。修订播放器和窗口构建 119.811906 秒。
+
+T-06 修订发行门禁用时 246.750949 秒，15 组交互状态的 AV/AC/A2R 最大像素差 0，104 份配对文件见证一致，四项负控保留原输出。Wave 1 与三批 Wave 2 轨道 A 分别 169.897453、5.483044、5.884901、5.054013 秒，全通过。Gallery 0.822563 秒，0 / 621。两份修订发行窗体分别在 0.897533 和 0.999608 秒出现，并接受输入、重置和正常关闭。
+
+T-08 定向独立复审 PASS。绑定 Examples 71cc241485ec8f4ac37574f3d950f2b460d57e5d、AutoUI d1d8d84d9858bfe536e70a21ff24b72531cad2d8、AutoLang 9b59d8f4bf6485a8e86d1412edc986710c55a5fd。AutoLang 机械重基到只有 Plan 记录变化的 4657403ae9376189e312955f18138fdd532324b3，候选为 63d640a61add7e9e42a10b0ae6fbcdf1b10fd4e2，range-diff 等价且规范 blob 一致。修订播放器 SHA-256 3AD88089C0E183C8C93E2FC13549C5761B6D62DFF6AF42E371CF2CFA65A95352，窗口 SHA-256 266A2C17E94034363B5B4153C07EC94259F382F7047118AA3B8F811B71A29659。[独立终审](../reviews/043-age-w2-closing-gate-track-b-and-three-backend.md)
+
+T-09 覆盖源、AV、原生、A2X 和 lowering 的明确并集已在冻结语言候选上开始显式准备。组超时、Linux 排除与运行时配置沿用仓库固定义。快进合入、默认分支发行和复验仍待。
