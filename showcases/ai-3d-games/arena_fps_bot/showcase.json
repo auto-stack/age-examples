@@ -1,0 +1,61 @@
+{
+  "schema": "ag-examples.ai-3d-game-track-b/1",
+  "id": "showcases/ai-3d-games/arena_fps_bot",
+  "title": "Signal Bastion",
+  "plan": "PLAN-043",
+  "wave": "W2-Closing-Gate",
+  "upstream_contracts": [
+    "auto-ui/PLAN-175",
+    "auto-ui/PLAN-176",
+    "auto-ui/PLAN-177",
+    "auto-ui/PLAN-178"
+  ],
+  "entry": "main",
+  "entry_node": "SignalBastion",
+  "modules": [
+    "main",
+    "resources"
+  ],
+  "backends": [
+    "av",
+    "ac",
+    "a2r"
+  ],
+  "controls": [
+    "WASD",
+    "Space",
+    "LeftMouse",
+    "RightMouse",
+    "R"
+  ],
+  "assets": {
+    "procedural_only": false,
+    "external_assets": [],
+    "local_files": [
+      {
+        "path": "assets/ion-pulse.wav",
+        "license": "CC0-1.0",
+        "sha256": "783dd9a8f0926a666f177b90132ced9af53b5404d048dbaf53b59b84a118271b",
+        "origin": "Original short ion pulse with a synthesized transient."
+      },
+      {
+        "path": "assets/ion-spark.png",
+        "license": "CC0-1.0",
+        "sha256": "a55260f799a81312924c1d6a15c73994f33cd933be49067f9cd9b8204f86b1b5",
+        "origin": "Original ion sprite with a radial halo and four-point core."
+      },
+      {
+        "path": "assets/plasma-pulse.wav",
+        "license": "CC0-1.0",
+        "sha256": "53dd9fbc477e83125a4c82b85cc55b3dabadfe54e1becbedd86c30e34f0da816",
+        "origin": "Original synthesized plasma pulse."
+      },
+      {
+        "path": "assets/sentinel.glb",
+        "license": "CC0-1.0",
+        "sha256": "ffdfb8854090dc72c433fef4bbd76ea5ccb2feb4a82b595587d4becb00fe1190",
+        "origin": "Original Harbor Sentinel with eight joints and the Idle, Patrol and Stagger clips."
+      }
+    ]
+  }
+}

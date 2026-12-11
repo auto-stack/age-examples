@@ -1,0 +1,72 @@
+{
+  "schema": "ag-examples.ai-3d-game-track-b/1",
+  "id": "showcases/ai-3d-games/arcade_rally_3d",
+  "title": "Prism Coast Rally",
+  "plan": "PLAN-043",
+  "wave": "W2-Closing-Gate",
+  "upstream_contracts": [
+    "auto-ui/PLAN-175",
+    "auto-ui/PLAN-176",
+    "auto-ui/PLAN-177",
+    "auto-ui/PLAN-178"
+  ],
+  "entry": "main",
+  "entry_node": "PrismCoast",
+  "modules": [
+    "main",
+    "resources"
+  ],
+  "backends": [
+    "av",
+    "ac",
+    "a2r"
+  ],
+  "controls": [
+    "WASD",
+    "ArrowKeys",
+    "Space",
+    "R"
+  ],
+  "assets": {
+    "procedural_only": false,
+    "external_assets": [],
+    "local_files": [
+      {
+        "path": "assets/coastal-asphalt.png",
+        "license": "CC0-1.0",
+        "sha256": "b5ea76fd73bf34b371b160004ac156c4b51578ed80f4ebaa7b26fae3ff476fd2",
+        "origin": "Original asphalt grain with cool gray aggregate."
+      },
+      {
+        "path": "assets/coral-arrow.glb",
+        "sha256": "8990e875695190d8373ad20348633ba747c81bdaabcfba9f6c0d2ca980da603c",
+        "license": "CC0-1.0",
+        "origin": "Original Coral Arrow rally car chassis with an aerodynamic body and five materials."
+      },
+      {
+        "path": "assets/grid-marking.png",
+        "license": "CC0-1.0",
+        "sha256": "14eb09ee2625d594a057480d3a3aec4bf5aca95ac8879c213943c3611bd259e4",
+        "origin": "Original finish line checker in white and midnight blue."
+      },
+      {
+        "path": "assets/motor-loop.wav",
+        "license": "CC0-1.0",
+        "sha256": "ad1ebb3090700bf342be058f0f705c401e13ef2e9e18faefe73e1c041d4118b0",
+        "origin": "Original phase-aligned harmonic engine loop."
+      },
+      {
+        "path": "assets/throttle-flare.png",
+        "license": "CC0-1.0",
+        "sha256": "a55260f799a81312924c1d6a15c73994f33cd933be49067f9cd9b8204f86b1b5",
+        "origin": "Original additive spark sprite for the boost trail."
+      },
+      {
+        "path": "assets/tire-dust.png",
+        "license": "CC0-1.0",
+        "sha256": "631ac48615e23ce7c55baf44d2215c3b2df3006f00f3164a1478c26f0bacb1b8",
+        "origin": "Original granular tire dust sprite."
+      }
+    ]
+  }
+}

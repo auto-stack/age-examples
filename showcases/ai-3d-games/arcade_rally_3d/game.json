@@ -1,0 +1,11 @@
+{
+  "project": "src",
+  "profile": "wave2",
+  "backend": "av",
+  "size": "1280x720",
+  "title": "Prism Coast Rally",
+  "game": "none",
+  "audio": {
+    "drive_loop": "assets/motor-loop.wav"
+  }
+}

@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-043
-status: drafting
+status: executing
 feature_name: AGE Wave 2 收口门（二）：轨道 B 物理/FPS 综合游戏复刻与 W2 AV/AC/A2R 三端总验收
 author: [Antigravity]
 created_at: 2026-12-10
 updated_at: 2026-12-10
 plan_revision: 2
-current_step: 0
+current_step: 3
 total_steps: 10
 depends_on: [age-examples/PLAN-040, age-examples/PLAN-041, age-examples/PLAN-042, auto-ui/PLAN-178]
 supersedes_spec_components: []
@@ -20,7 +20,7 @@ touched_goals: [GOAL-008]
 
 2026-12-10 `r2` 修订（`drafting` / `0/10`，尚未创建工作树、编写游戏源码或运行门禁）：依据 [AGE 3D 旗舰示例游戏演进路线图](../../../auto-ui/docs/design/autographics/age-3d-flagship-games-roadmap.md) 已冻结的 `D-01 = B`（阳光海滨彩虹赛道）与 `D-02`（直接在 Wave 2 `PLAN-043` 按旗舰标准落地，保留旧 `neon_tunnel_runner` 不删除），将原两款轨道 B 游戏升级对齐至 Stage 1（高速 3D 赛车漂移）与 Stage 2（CS 枪感 × Quake 立体机动 FPS）旗舰规格。
 
-参照 Wave 1 收口门 [PLAN-036](archived/036-age-w1-closing-gate-track-b-and-three-backend.md) 成功范式，固定消费 [auto-ui/PLAN-178](../../../auto-ui/docs/plans/178-age-w2-ac-a2r-three-backend-parity.md) 与轨道 A 三批内容 `PLAN-040/041/042`，完成 **Wave 2 轨道 B 社区 AI 3D 游戏综合复刻 + 全套 W2 能力 AV / AC / A2R 三端总验收**。
+参照 Wave 1 收口门 [PLAN-036](archived/036-age-w1-closing-gate-track-b-and-three-backend.md) 成功范式，固定消费 [auto-ui/PLAN-178](../../../auto-ui/docs/plans/archive/178-age-w2-ac-a2r-three-backend-parity.md) 与轨道 A 三批内容 `PLAN-040/041/042`，完成 **Wave 2 轨道 B 社区 AI 3D 游戏综合复刻 + 全套 W2 能力 AV / AC / A2R 三端总验收**。
 
 ## 1. 目标
 
@@ -61,9 +61,9 @@ touched_goals: [GOAL-008]
 
 | T | owner_stage | 前置 | 动作 / 交付 | AC | 状态 |
 |---|---|---|---|---|---|
-| T-01 | work | `auto-ui/PLAN-178` 与 `PLAN-040..042` 均已归档 | 创建 `D:\autostack\.wt\ag-043`（`plan-ag-043-dev`），锁定 `release/age-scene-player.exe` 与 `release/age-3d-window.exe` | AC-01 | [ ] |
-| T-02 | work | T-01 | 为 `arena_fps_bot` 与 `arcade_rally_3d` 生成离线 CC0 资产（贴图/骨骼靶标）与 `game.json`/`showcase.json` | AC-01 | [ ] |
-| T-03 | work | T-02 | 编写 `arena_fps_bot` 与 `arcade_rally_3d` 完整可玩 Auto 源码并冒烟验证桌面试玩与爆炸/物理/拾取体验 | AC-01 | [ ] |
+| T-01 | work | `auto-ui/PLAN-178` 与 `PLAN-040..042` 均已归档 | 创建 `D:\autostack\.wt\ag-043`（`plan-ag-043-dev`），锁定 `release/age-scene-player.exe` 与 `release/age-3d-window.exe` | AC-01 | [x] |
+| T-02 | work | T-01 | 为 `arena_fps_bot` 与 `arcade_rally_3d` 生成离线 CC0 资产（贴图/骨骼靶标）与 `game.json`/`showcase.json` | AC-01 | [x] |
+| T-03 | work | T-02 | 编写 `arena_fps_bot` 与 `arcade_rally_3d` 完整可玩 Auto 源码并冒烟验证桌面试玩与爆炸/物理/拾取体验 | AC-01 | [x] |
 | T-04 | work | T-03 | 用 `age-3d-window.exe` 验证两款游戏零参数实窗交互与 `Restart` 状态复位 | AC-01 | [ ] |
 | T-05 | work | T-04 | 编写 `tools/verify_wave2_gate.py`（W2 代表例 + 游戏多态 AV/AC/A2R + 负控 + W1/W2 全回归） | AC-02/03 | [ ] |
 | T-06 | work | T-05 | 执行 `python tools/verify_wave2_gate.py --controls` 全绿通过 | AC-02/03 | [ ] |
@@ -73,3 +73,19 @@ touched_goals: [GOAL-008]
 | T-10 | merge | T-09 | 归档 `PLAN-043`、更新索引与路线图（标记 Wave 2 里程碑完成），清理 `ag-043` 工作树与分支 | AC-06 | [ ] |
 
 预定唯一工作树：`D:\autostack\.wt\ag-043`（分支 `plan-ag-043-dev`，尚未创建）。
+
+## 6. 执行记录
+
+T-01 冻结合约 r2 与旗舰路线图，保留原创资产、赛车海滨主题与旧隧道游戏的既定决策。前置 PLAN-040、041、042 与 178 已归档。工作树 C:/Users/zhaop/.codex/worktrees/ag-043/age-examples，基线 c45aff681b643172099a2dfbd7a58e6301237214，分支 codex/ag-043-wave2-closing-gate。批准 Plan Git blob eca527c18ae54cd33613fda85ee0d208d3fdf9d4。
+
+发行工具及两份运行支持库已校验，发行副本与精确身份在 D:/autostack/plan-artifacts/age-examples-043/engine-lock.json。播放器 SHA-256 0AAEF3405B437F4A97B246E0D45D6C25A3869D16EA7F14850A8AFDD32C084414，窗口 SHA-256 DAB2354AAF73F16FC53FDE54441AF340E6722AC8B8ABDE82C4EF1CC612C7B6EE。
+
+T-02 两款独立游戏说明和 CC0 素材清单已生成。原创新车模型包含车体、座舱、扰流板等五种材质。机器人模型使用八关节与 Idle、Patrol、Stagger 三段动作，纹理和粒子图均离线生成。用冻结发行播放器在 AV 下实测了两份作者组合。
+
+T-03 作者场景实测发现上一发行中独立移动的第一人称相机无法跟随 Rapier 角色。使用两个配套工作树补齐角色相机锚定、跟随车辆朝向与横滚、带独立深度的相机空间图形、传感器速度和事件粒子。两款游戏逻辑仍由 Auto 源声明并验证。配套 Rust 源码、规范和固定组证明随候选验收。
+
+T-03 两款纯 Auto 游戏实现已提交。竞技场三次射线命中结束回合，右键弹丸的 Sensor 命中和 24 粒子爆发通过，跳板将角色抬至 3.572399 米，第一人称相机同步偏移。赛车四段检查点实测顺序正确，速度由 6.0 增至 15.170731 米/秒，加速尾焰 36 粒子。腾空帧为 3.608889 米且四轮离地，制动转向的四轮取向不同。离线音效新增 CC0 校验。
+
+T-04 发行候选构建中。开发版 Windows 私有桌面已验证两个零参数入口、按键行动及 R 重置。修订后的高 DPI 截图证据中，FPS 移动和重置相对初帧平均 RGB 差分别为 5.5529 和 0.0380，赛车为 10.9435 和 2.3897。早期复跑收据保留了截图取样和进程句柄修正。
+
+T-05 门禁草案已运行 14 个三端状态。基线判据已校对：同轴离地的两只轮子在对称姿态可以同转角，分别验证几何位置和制动转向轮转动。AC/A2R 四项负控均具名拒绝且保持已有文件。Wave 1 与三批轨道 A 控制正在重跑。

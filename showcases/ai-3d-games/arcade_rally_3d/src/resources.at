@@ -1,0 +1,1 @@
+let racer = model3d.glb("assets/coral-arrow.glb")

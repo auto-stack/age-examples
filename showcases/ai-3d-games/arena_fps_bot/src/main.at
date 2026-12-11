@@ -1,0 +1,986 @@
+use std.age_math3d.Vec3
+use resources: sentinel
+
+fn indicator(count int, position int) float {
+    if count > position { return 1.0 }
+    return 0.08
+}
+
+node SignalBastion {
+    msg {
+        RaycastDown(bool, str, int, Vec3, Vec3, float)
+        TriggerEnter(str, int, str, int)
+        ProjectileLaunch
+    }
+    model {
+        var ticks int = 0
+        var hits int = 0
+        var faults int = 0
+        var charge int = 6
+        var lockout int = 0
+        var recoil float = 0.0
+        var impact float = 0.0
+        var hit_x float = 0.0
+        var hit_y float = 0.0
+        var hit_z float = 0.0
+        var bot_x float = 0.0
+        var bot_y float = 0.0
+        var pad_pulse float = 0.12
+        var completed bool = false
+        var bolt_glow float = 0.0
+        var bolt_hit bool = false
+    }
+    on {
+        Life.Tick -> {
+            .ticks = .ticks + 1
+            if .lockout > 0 { .lockout = .lockout - 1 }
+            if .charge == 0 && .lockout == 0 { .charge = 6 }
+            .recoil = math3d.damp(.recoil, 0.0, 12.0, 0.016666667)
+            .impact = math3d.damp(.impact, 0.0, 8.0, 0.016666667)
+            .pad_pulse = math3d.damp(.pad_pulse, 0.12, 5.0, 0.016666667)
+            .bolt_glow = math3d.damp(.bolt_glow, 0.0, 2.4, 0.016666667)
+            if !.completed {
+                .bot_x = math3d.sin(.ticks as float * 0.021) * 1.25
+            }
+        }
+        .ProjectileLaunch -> {
+            .bolt_glow = 1.0
+            .bolt_hit = false
+            .recoil = 0.80
+        }
+        .RaycastDown(hit bool, id str, index int, point Vec3, normal Vec3, range float) -> {
+            if !.completed && .charge > 0 && .lockout == 0 {
+                .charge = .charge - 1
+                .lockout = 12
+                .recoil = 1.0
+                if .charge == 0 { .lockout = 55 }
+                if hit && range < 35.0 {
+                    .hit_x = point.x
+                    .hit_y = point.y
+                    .hit_z = point.z
+                    .impact = 1.0
+                    if id == "target_proxy" {
+                        .hits = .hits + 1
+                        .completed = .hits == 3
+                        if .completed { .bot_y = -6.0 }
+                    } else {
+                        .faults = .faults + 1
+                    }
+                }
+            }
+        }
+        .TriggerEnter(sensor str, sensor_index int, body str, body_index int) -> {
+            if sensor == "launch_zone" && body == "player" {
+                .pad_pulse = 2.7
+            }
+            if sensor == "plasma_bolt" && body == "sentinel_target" && !.completed && !.bolt_hit {
+                .bolt_hit = true
+                .hits = .hits + 1
+                .completed = .hits == 3
+                if .completed { .bot_y = -6.0 }
+            }
+        }
+    }
+    view-3d {
+        sky3d daylight {
+            sun_direction: (0.53, 0.68, -0.4)
+            turbidity: 2.4
+            rayleigh: 2.4
+            mie_coefficient: 0.005
+            mie_directional_g: 0.76
+            exposure: 1.08
+        }
+        camera3d lens {
+            fov: 71.0 + .recoil * 1.1
+        }
+        cameraController3d pilot {
+            mode: "first_person"
+            target_node: "player_proxy"
+            target: (0.0, 0.56, 0.0)
+            pointer_lock: true
+            look_sensitivity: 0.0029
+            damping: 0.0
+        }
+        hemisphereLight fill {
+            sky_color: (0.53, 0.73, 0.91)
+            ground_color: (0.37, 0.28, 0.19)
+            energy: 1.20
+        }
+        directionalLight sun {
+            direction: (0.48, 0.84, 0.17)
+            color: (1.0, 0.89, 0.71)
+            energy: 2.20
+        }
+        fog3d sea_air {
+            mode: "linear"
+            color: (0.45, 0.68, 0.83)
+            near: 27.0
+            far: 72.0
+        }
+        postfx3d tone {
+            tonemapping: "aces"
+            bloom_enabled: true
+            bloom_threshold: 1.0
+            bloom_strength: 0.22
+            bloom_radius: 0.37
+        }
+        physicsWorld3d training { max_substeps: 8 }
+        primitive3d terrace {
+            kind: "box"
+            position: (0.0, -0.28, 0.0)
+            width: 25.0
+            height: 0.56
+            depth: 31.0
+            color: (0.46, 0.43, 0.38)
+            roughness: 0.9
+            pickable: true
+        }
+        rigidBody3d ground_body {
+            target_node: "terrace"
+            body_type: "fixed"
+        }
+        collider3d ground {
+            body: "ground_body"
+            shape: "box"
+            half_extents: (12.5, 0.28, 15.5)
+        }
+        primitive3d north_wall {
+            kind: "box"
+            position: (0.0, 2.8, -13.3)
+            width: 25.0
+            height: 5.6
+            depth: 1.5
+            color: (0.76, 0.62, 0.44)
+            pickable: true
+        }
+        rigidBody3d north_body {
+            target_node: "north_wall"
+            body_type: "fixed"
+        }
+        collider3d north_shape {
+            body: "north_body"
+            shape: "box"
+            half_extents: (12.5, 2.8, 0.75)
+        }
+        primitive3d freight {
+            kind: "box"
+            position: (-3.6, 0.95, -0.2)
+            width: 2.8
+            height: 1.9
+            depth: 3.0
+            color: (0.17, 0.31, 0.39)
+            metallic: 0.38
+            roughness: 0.55
+            pickable: true
+        }
+        rigidBody3d freight_body {
+            target_node: "freight"
+            body_type: "fixed"
+        }
+        collider3d freight_shape {
+            body: "freight_body"
+            shape: "box"
+            half_extents: (1.4, 0.95, 1.5)
+        }
+        primitive3d overlook {
+            kind: "box"
+            position: (5.3, 1.35, -6.4)
+            width: 6.0
+            height: 2.7
+            depth: 6.0
+            color: (0.65, 0.52, 0.39)
+            pickable: true
+        }
+        rigidBody3d overlook_body {
+            target_node: "overlook"
+            body_type: "fixed"
+        }
+        collider3d overlook_shape {
+            body: "overlook_body"
+            shape: "box"
+            half_extents: (3.0, 1.35, 3.0)
+        }
+        primitive3d approach_ramp {
+            kind: "box"
+            position: (5.3, 1.35, -1.2)
+            rotation: (0.55, 0.0, 0.0)
+            width: 3.5
+            height: 0.18
+            depth: 5.2
+            color: (0.42, 0.45, 0.46)
+            pickable: true
+        }
+        rigidBody3d approach_body {
+            target_node: "approach_ramp"
+            body_type: "fixed"
+        }
+        collider3d approach_shape {
+            body: "approach_body"
+            shape: "box"
+            half_extents: (1.75, 0.09, 2.6)
+        }
+        primitive3d launch_pad {
+            kind: "cylinder"
+            position: (4.65, 0.10, 4.4)
+            radius: 1.15
+            height: 0.15
+            color: (0.08, 0.4, 0.5)
+            emissive: (0.06, .pad_pulse * 0.55, .pad_pulse * 0.79)
+        }
+        rigidBody3d launch_zone {
+            target_node: "launch_pad"
+            body_type: "fixed"
+            trigger_velocity: (0.0, 11.2, -3.8)
+        }
+        collider3d launch_sensor {
+            body: "launch_zone"
+            shape: "box"
+            half_extents: (1.04, 0.58, 1.04)
+            is_sensor: true
+        }
+        primitive3d player_proxy {
+            kind: "capsule"
+            position: (0.0, 0.90, 8.4)
+            radius: 0.31
+            height: 0.98
+            opacity: 0.0
+            transparent: true
+        }
+        rigidBody3d player {
+            target_node: "player_proxy"
+            body_type: "kinematic"
+        }
+        collider3d capsule {
+            body: "player"
+            shape: "capsule"
+            half_height: 0.49
+            radius: 0.31
+        }
+        characterController3d controls {
+            body: "player"
+            half_height: 0.49
+            radius: 0.31
+            jump_speed: 8.8
+        }
+        primitive3d target_proxy {
+            kind: "box"
+            position: (.bot_x, 1.0 + .bot_y, -1.5)
+            width: 1.14
+            height: 1.78
+            depth: 0.60
+            opacity: 0.0
+            transparent: true
+            pickable: true
+        }
+        rigidBody3d sentinel_target {
+            target_node: "target_proxy"
+            body_type: "kinematic"
+        }
+        collider3d sentinel_shape {
+            body: "sentinel_target"
+            shape: "box"
+            half_extents: (0.57, 0.89, 0.30)
+        }
+        primitive3d plasma_mesh {
+            kind: "sphere"
+            position: (0.0, -15.0, 8.4)
+            radius: 0.13
+            segments: 12
+            color: (0.24, 0.89, 1.0)
+            emissive: (0.19, 0.95, 1.4)
+            opacity: .bolt_glow
+            transparent: true
+        }
+        rigidBody3d plasma_bolt {
+            target_node: "plasma_mesh"
+            body_type: "dynamic"
+            ccd_enabled: true
+        }
+        collider3d plasma_trigger {
+            body: "plasma_bolt"
+            shape: "sphere"
+            radius: 0.16
+            mass: 0.12
+            is_sensor: true
+        }
+        model3d harbor_sentinel {
+            model: sentinel
+            deform: true
+            position: (.bot_x, .bot_y + 0.05, -1.5)
+            clip: "Patrol"
+            blend_to: "Idle"
+            blend_weight: 0.18
+        }
+        // Yard structure and range markings.
+        primitive3d west_bulkhead {
+            kind: "box"
+            position: (-11.80000, 1.75000, -1.50000)
+            width: 1.25000
+            height: 3.50000
+            depth: 24.70000
+            color: (0.65000, 0.54000, 0.43000)
+            roughness: 0.72
+            pickable: true
+        }
+        rigidBody3d west_edge {
+            target_node: "west_bulkhead"
+            body_type: "fixed"
+        }
+        collider3d west_shape {
+            body: "west_edge"
+            shape: "box"
+            half_extents: (0.625, 1.75, 12.35)
+        }
+        primitive3d west_pillar_0 {
+            kind: "box"
+            position: (-11.05000, 2.04000, -10.80000)
+            width: 0.62000
+            height: 4.08000
+            depth: 0.58000
+            color: (0.44000, 0.47000, 0.45000)
+            roughness: 0.72
+            pickable: true
+        }
+        primitive3d west_pillar_1 {
+            kind: "box"
+            position: (-11.05000, 2.04000, -5.10000)
+            width: 0.62000
+            height: 4.08000
+            depth: 0.58000
+            color: (0.44000, 0.47000, 0.45000)
+            roughness: 0.72
+            pickable: true
+        }
+        primitive3d west_pillar_2 {
+            kind: "box"
+            position: (-11.05000, 2.04000, 0.60000)
+            width: 0.62000
+            height: 4.08000
+            depth: 0.58000
+            color: (0.44000, 0.47000, 0.45000)
+            roughness: 0.72
+            pickable: true
+        }
+        primitive3d west_pillar_3 {
+            kind: "box"
+            position: (-11.05000, 2.04000, 6.30000)
+            width: 0.62000
+            height: 4.08000
+            depth: 0.58000
+            color: (0.44000, 0.47000, 0.45000)
+            roughness: 0.72
+            pickable: true
+        }
+        primitive3d west_pillar_4 {
+            kind: "box"
+            position: (-11.05000, 2.04000, 11.80000)
+            width: 0.62000
+            height: 4.08000
+            depth: 0.58000
+            color: (0.44000, 0.47000, 0.45000)
+            roughness: 0.72
+            pickable: true
+        }
+        primitive3d west_upper_0 {
+            kind: "box"
+            position: (-4.70000, 6.19000, -11.70000)
+            width: 1.24000
+            height: 1.35000
+            depth: 1.13000
+            color: (0.52000, 0.60000, 0.60000)
+            roughness: 0.72
+            pickable: true
+        }
+        primitive3d west_upper_1 {
+            kind: "box"
+            position: (-6.45000, 6.19000, -11.70000)
+            width: 1.24000
+            height: 1.35000
+            depth: 1.13000
+            color: (0.52000, 0.60000, 0.60000)
+            roughness: 0.72
+            pickable: true
+        }
+        primitive3d west_upper_2 {
+            kind: "box"
+            position: (-8.20000, 6.19000, -11.70000)
+            width: 1.24000
+            height: 1.35000
+            depth: 1.13000
+            color: (0.52000, 0.60000, 0.60000)
+            roughness: 0.72
+            pickable: true
+        }
+        primitive3d east_bulkhead {
+            kind: "box"
+            position: (11.80000, 1.75000, -1.50000)
+            width: 1.25000
+            height: 3.50000
+            depth: 24.70000
+            color: (0.65000, 0.54000, 0.43000)
+            roughness: 0.72
+            pickable: true
+        }
+        rigidBody3d east_edge {
+            target_node: "east_bulkhead"
+            body_type: "fixed"
+        }
+        collider3d east_shape {
+            body: "east_edge"
+            shape: "box"
+            half_extents: (0.625, 1.75, 12.35)
+        }
+        primitive3d east_pillar_0 {
+            kind: "box"
+            position: (11.05000, 2.04000, -10.80000)
+            width: 0.62000
+            height: 4.08000
+            depth: 0.58000
+            color: (0.44000, 0.47000, 0.45000)
+            roughness: 0.72
+            pickable: true
+        }
+        primitive3d east_pillar_1 {
+            kind: "box"
+            position: (11.05000, 2.04000, -5.10000)
+            width: 0.62000
+            height: 4.08000
+            depth: 0.58000
+            color: (0.44000, 0.47000, 0.45000)
+            roughness: 0.72
+            pickable: true
+        }
+        primitive3d east_pillar_2 {
+            kind: "box"
+            position: (11.05000, 2.04000, 0.60000)
+            width: 0.62000
+            height: 4.08000
+            depth: 0.58000
+            color: (0.44000, 0.47000, 0.45000)
+            roughness: 0.72
+            pickable: true
+        }
+        primitive3d east_pillar_3 {
+            kind: "box"
+            position: (11.05000, 2.04000, 6.30000)
+            width: 0.62000
+            height: 4.08000
+            depth: 0.58000
+            color: (0.44000, 0.47000, 0.45000)
+            roughness: 0.72
+            pickable: true
+        }
+        primitive3d east_pillar_4 {
+            kind: "box"
+            position: (11.05000, 2.04000, 11.80000)
+            width: 0.62000
+            height: 4.08000
+            depth: 0.58000
+            color: (0.44000, 0.47000, 0.45000)
+            roughness: 0.72
+            pickable: true
+        }
+        primitive3d east_upper_0 {
+            kind: "box"
+            position: (4.70000, 6.19000, -11.70000)
+            width: 1.24000
+            height: 1.35000
+            depth: 1.13000
+            color: (0.52000, 0.60000, 0.60000)
+            roughness: 0.72
+            pickable: true
+        }
+        primitive3d east_upper_1 {
+            kind: "box"
+            position: (6.45000, 6.19000, -11.70000)
+            width: 1.24000
+            height: 1.35000
+            depth: 1.13000
+            color: (0.52000, 0.60000, 0.60000)
+            roughness: 0.72
+            pickable: true
+        }
+        primitive3d east_upper_2 {
+            kind: "box"
+            position: (8.20000, 6.19000, -11.70000)
+            width: 1.24000
+            height: 1.35000
+            depth: 1.13000
+            color: (0.52000, 0.60000, 0.60000)
+            roughness: 0.72
+            pickable: true
+        }
+        primitive3d slat_0 {
+            kind: "box"
+            position: (-7.30000, 3.17000, -12.52000)
+            width: 0.20000
+            height: 0.94000
+            depth: 0.09000
+            color: (0.23000, 0.37000, 0.41000)
+            roughness: 0.72
+        }
+        primitive3d slat_1 {
+            kind: "box"
+            position: (-6.75000, 3.17000, -12.52000)
+            width: 0.20000
+            height: 0.94000
+            depth: 0.09000
+            color: (0.23000, 0.37000, 0.41000)
+            roughness: 0.72
+        }
+        primitive3d slat_2 {
+            kind: "box"
+            position: (-6.20000, 3.17000, -12.52000)
+            width: 0.20000
+            height: 0.94000
+            depth: 0.09000
+            color: (0.23000, 0.37000, 0.41000)
+            roughness: 0.72
+        }
+        primitive3d slat_3 {
+            kind: "box"
+            position: (6.20000, 3.17000, -12.52000)
+            width: 0.20000
+            height: 0.94000
+            depth: 0.09000
+            color: (0.23000, 0.37000, 0.41000)
+            roughness: 0.72
+        }
+        primitive3d slat_4 {
+            kind: "box"
+            position: (6.75000, 3.17000, -12.52000)
+            width: 0.20000
+            height: 0.94000
+            depth: 0.09000
+            color: (0.23000, 0.37000, 0.41000)
+            roughness: 0.72
+        }
+        primitive3d slat_5 {
+            kind: "box"
+            position: (7.30000, 3.17000, -12.52000)
+            width: 0.20000
+            height: 0.94000
+            depth: 0.09000
+            color: (0.23000, 0.37000, 0.41000)
+            roughness: 0.72
+        }
+        primitive3d floor_stripe_0 {
+            kind: "box"
+            position: (-2.45000, 0.01900, 6.80000)
+            width: 0.08000
+            height: 0.02800
+            depth: 1.40000
+            color: (0.79000, 0.66000, 0.41000)
+            roughness: 0.72
+        }
+        primitive3d floor_stripe_1 {
+            kind: "box"
+            position: (-2.45000, 0.01900, 4.00000)
+            width: 0.08000
+            height: 0.02800
+            depth: 1.40000
+            color: (0.79000, 0.66000, 0.41000)
+            roughness: 0.72
+        }
+        primitive3d floor_stripe_2 {
+            kind: "box"
+            position: (-2.45000, 0.01900, 1.20000)
+            width: 0.08000
+            height: 0.02800
+            depth: 1.40000
+            color: (0.79000, 0.66000, 0.41000)
+            roughness: 0.72
+        }
+        primitive3d floor_stripe_3 {
+            kind: "box"
+            position: (-2.45000, 0.01900, -1.60000)
+            width: 0.08000
+            height: 0.02800
+            depth: 1.40000
+            color: (0.79000, 0.66000, 0.41000)
+            roughness: 0.72
+        }
+        primitive3d floor_stripe_4 {
+            kind: "box"
+            position: (-2.45000, 0.01900, -4.40000)
+            width: 0.08000
+            height: 0.02800
+            depth: 1.40000
+            color: (0.79000, 0.66000, 0.41000)
+            roughness: 0.72
+        }
+        primitive3d floor_stripe_5 {
+            kind: "box"
+            position: (-2.45000, 0.01900, -7.20000)
+            width: 0.08000
+            height: 0.02800
+            depth: 1.40000
+            color: (0.79000, 0.66000, 0.41000)
+            roughness: 0.72
+        }
+        primitive3d cargo_rib_0 {
+            kind: "box"
+            position: (-4.70000, 0.96000, 1.32000)
+            width: 0.11000
+            height: 1.66000
+            depth: 0.09000
+            color: (0.39000, 0.52000, 0.54000)
+            roughness: 0.72
+        }
+        primitive3d cargo_rib_1 {
+            kind: "box"
+            position: (-4.23000, 0.96000, 1.32000)
+            width: 0.11000
+            height: 1.66000
+            depth: 0.09000
+            color: (0.39000, 0.52000, 0.54000)
+            roughness: 0.72
+        }
+        primitive3d cargo_rib_2 {
+            kind: "box"
+            position: (-3.76000, 0.96000, 1.32000)
+            width: 0.11000
+            height: 1.66000
+            depth: 0.09000
+            color: (0.39000, 0.52000, 0.54000)
+            roughness: 0.72
+        }
+        primitive3d blue_door {
+            kind: "box"
+            position: (0.00000, 1.43000, -12.48000)
+            width: 3.16000
+            height: 2.86000
+            depth: 0.16000
+            color: (0.13000, 0.25000, 0.33000)
+            roughness: 0.72
+        }
+        primitive3d door_signal {
+            kind: "box"
+            position: (0.00000, 2.99000, -12.37000)
+            width: 2.20000
+            height: 0.09000
+            depth: 0.11000
+            color: (0.14000, 0.80000, 0.75000)
+            roughness: 0.72
+            emissive: (0.13000, 0.55000, 0.46000)
+        }
+
+        pointLight impact_light {
+            position: (.hit_x, .hit_y, .hit_z + 0.16)
+            color: (0.2, 0.73, 1.0)
+            energy: .impact * 8.0
+            distance: 5.5
+        }
+        primitive3d impact_ring {
+            kind: "torus"
+            position: (.hit_x, .hit_y, .hit_z + 0.1)
+            radius: 0.24
+            opacity: .impact * 0.84
+            emissive: (0.34, 0.9, 1.0)
+            transparent: true
+            blending: "additive"
+        }
+        particleEmitter3d pad_ions {
+            position: (4.65, 0.24, 4.4)
+            emit_shape: "sphere"
+            emit_radius: 0.85
+            rate: 28.0
+            max_particles: 64
+            lifetime_min: 0.64
+            lifetime_max: 1.16
+            velocity_min: (-0.18, 0.55, -0.18)
+            velocity_max: (0.18, 1.30, 0.18)
+            size_start: 0.065
+            size_end: 0.012
+            color_start: (0.21, 0.72, 1.0)
+            albedo_map: "assets/ion-spark.png"
+            seed: 59
+        }
+
+        particleEmitter3d muzzle_ions {
+            position: (0.227, -0.153, -0.83)
+            view_space: true
+            burst_event: "RaycastDown"
+            burst_event_count: 9
+            max_particles: 36
+            lifetime_min: 0.10
+            lifetime_max: 0.22
+            velocity_min: (-0.42, -0.28, -0.8)
+            velocity_max: (0.44, 0.53, 0.3)
+            size_start: 0.032
+            size_end: 0.008
+            color_start: (0.55, 1.24, 1.55)
+            blending: "additive"
+            albedo_map: "assets/ion-spark.png"
+            seed: 103
+        }
+        particleEmitter3d contact_sparks {
+            position: (0.0, 0.0, 0.04)
+            burst_event: "RaycastHit"
+            burst_event_count: 16
+            max_particles: 96
+            lifetime_min: 0.22
+            lifetime_max: 0.48
+            velocity_min: (-2.4, -0.5, 0.2)
+            velocity_max: (2.4, 2.6, 1.7)
+            gravity: (0.0, -7.0, 0.0)
+            size_start: 0.074
+            size_end: 0.014
+            color_start: (0.22, 1.05, 1.46)
+            blending: "additive"
+            albedo_map: "assets/ion-spark.png"
+            seed: 157
+        }
+        particleEmitter3d bolt_sparks {
+            target_node: "plasma_mesh"
+            burst_event: "TriggerEnter"
+            burst_source: "plasma_bolt"
+            burst_event_count: 24
+            max_particles: 72
+            lifetime_min: 0.24
+            lifetime_max: 0.52
+            velocity_min: (-2.0, -0.9, -1.4)
+            velocity_max: (2.0, 2.4, 1.7)
+            gravity: (0.0, -4.0, 0.0)
+            size_start: 0.095
+            size_end: 0.012
+            color_start: (0.24, 0.71, 1.53)
+            blending: "additive"
+            albedo_map: "assets/ion-spark.png"
+            seed: 229
+        }
+
+        // Camera-space range display and ion carbine.
+        primitive3d reticle_upper {
+            kind: "box"
+            position: (0.0, 0.014 + .recoil * 0.007, -0.30)
+            width: 0.00200
+            height: 0.00800
+            depth: 0.00100
+            color: (0.78000, 0.94000, 0.92000)
+            roughness: 0.72
+            view_space: true
+            emissive: (0.54000, 0.70000, 0.66000)
+        }
+        primitive3d reticle_lower {
+            kind: "box"
+            position: (0.0, -0.014 - .recoil * 0.007, -0.30)
+            width: 0.00200
+            height: 0.00800
+            depth: 0.00100
+            color: (0.78000, 0.94000, 0.92000)
+            roughness: 0.72
+            view_space: true
+            emissive: (0.54000, 0.70000, 0.66000)
+        }
+        primitive3d reticle_left {
+            kind: "box"
+            position: (-0.014 - .recoil * 0.007, 0.0, -0.30)
+            width: 0.00800
+            height: 0.00200
+            depth: 0.00100
+            color: (0.78000, 0.94000, 0.92000)
+            roughness: 0.72
+            view_space: true
+            emissive: (0.54000, 0.70000, 0.66000)
+        }
+        primitive3d reticle_right {
+            kind: "box"
+            position: (0.014 + .recoil * 0.007, 0.0, -0.30)
+            width: 0.00800
+            height: 0.00200
+            depth: 0.00100
+            color: (0.78000, 0.94000, 0.92000)
+            roughness: 0.72
+            view_space: true
+            emissive: (0.54000, 0.70000, 0.66000)
+        }
+        primitive3d receiver {
+            kind: "box"
+            position: (0.23, -0.177 - .recoil * 0.020, -0.50 + .recoil * 0.035)
+            width: 0.15700
+            height: 0.09300
+            depth: 0.30000
+            color: (0.10000, 0.18000, 0.24000)
+            roughness: 0.72
+            view_space: true
+            metallic: 0.37
+        }
+        primitive3d forward_shroud {
+            kind: "box"
+            position: (0.226, -0.159 + .recoil * 0.014, -0.694 + .recoil * 0.028)
+            width: 0.10400
+            height: 0.07000
+            depth: 0.19000
+            color: (0.32000, 0.39000, 0.40000)
+            roughness: 0.72
+            view_space: true
+            metallic: 0.39
+        }
+        primitive3d rail {
+            kind: "box"
+            position: (0.226, -0.109 + .recoil * 0.015, -0.622 + .recoil * 0.034)
+            width: 0.08000
+            height: 0.02000
+            depth: 0.27500
+            color: (0.04500, 0.06500, 0.08300)
+            roughness: 0.72
+            view_space: true
+        }
+        primitive3d charge_strip {
+            kind: "box"
+            position: (0.219, -0.115 + .recoil * 0.018, -0.572 + .recoil * 0.038)
+            width: 0.03000
+            height: 0.00900
+            depth: 0.06400
+            color: (0.21000, 0.82000, 0.77000)
+            roughness: 0.72
+            view_space: true
+            emissive: (0.12000, 0.57000, 0.50000)
+        }
+        primitive3d grip {
+            kind: "box"
+            position: (0.248, -0.251 - .recoil * 0.019, -0.485 + .recoil * 0.032)
+            width: 0.09200
+            height: 0.14000
+            depth: 0.09000
+            color: (0.06500, 0.08000, 0.09700)
+            roughness: 0.72
+            view_space: true
+            rotation: (-0.30, 0.0, 0.0)
+        }
+        primitive3d muzzle_glow {
+            kind: "box"
+            position: (0.227, -0.156 + .recoil * 0.019, -0.808 + .recoil * 0.030)
+            width: 0.08300
+            height: 0.07500
+            depth: 0.05500
+            color: (0.60000, 0.95000, 1.00000)
+            roughness: 0.72
+            view_space: true
+            emissive: (0.29000, 1.10000, 1.40000)
+            opacity: .recoil * .recoil
+            transparent: true
+            blending: "additive"
+        }
+        primitive3d charge_backplate {
+            kind: "box"
+            position: (-0.33200, -0.22500, -0.42700)
+            width: 0.18600
+            height: 0.05100
+            depth: 0.01500
+            color: (0.05000, 0.08700, 0.10700)
+            roughness: 0.72
+            view_space: true
+        }
+        primitive3d cell_0 {
+            kind: "box"
+            position: (-0.39900, -0.22200, -0.41100)
+            width: 0.01800
+            height: 0.02100
+            depth: 0.00700
+            color: (0.17000, 0.51000, 0.62000)
+            roughness: 0.72
+            view_space: true
+            emissive: (0.04, 0.55 * indicator(.charge, 0), 0.68 * indicator(.charge, 0))
+        }
+        primitive3d cell_1 {
+            kind: "box"
+            position: (-0.37300, -0.22200, -0.41100)
+            width: 0.01800
+            height: 0.02100
+            depth: 0.00700
+            color: (0.17000, 0.51000, 0.62000)
+            roughness: 0.72
+            view_space: true
+            emissive: (0.04, 0.55 * indicator(.charge, 1), 0.68 * indicator(.charge, 1))
+        }
+        primitive3d cell_2 {
+            kind: "box"
+            position: (-0.34700, -0.22200, -0.41100)
+            width: 0.01800
+            height: 0.02100
+            depth: 0.00700
+            color: (0.17000, 0.51000, 0.62000)
+            roughness: 0.72
+            view_space: true
+            emissive: (0.04, 0.55 * indicator(.charge, 2), 0.68 * indicator(.charge, 2))
+        }
+        primitive3d cell_3 {
+            kind: "box"
+            position: (-0.32100, -0.22200, -0.41100)
+            width: 0.01800
+            height: 0.02100
+            depth: 0.00700
+            color: (0.17000, 0.51000, 0.62000)
+            roughness: 0.72
+            view_space: true
+            emissive: (0.04, 0.55 * indicator(.charge, 3), 0.68 * indicator(.charge, 3))
+        }
+        primitive3d cell_4 {
+            kind: "box"
+            position: (-0.29500, -0.22200, -0.41100)
+            width: 0.01800
+            height: 0.02100
+            depth: 0.00700
+            color: (0.17000, 0.51000, 0.62000)
+            roughness: 0.72
+            view_space: true
+            emissive: (0.04, 0.55 * indicator(.charge, 4), 0.68 * indicator(.charge, 4))
+        }
+        primitive3d cell_5 {
+            kind: "box"
+            position: (-0.26900, -0.22200, -0.41100)
+            width: 0.01800
+            height: 0.02100
+            depth: 0.00700
+            color: (0.17000, 0.51000, 0.62000)
+            roughness: 0.72
+            view_space: true
+            emissive: (0.04, 0.55 * indicator(.charge, 5), 0.68 * indicator(.charge, 5))
+        }
+        primitive3d score_backplate {
+            kind: "box"
+            position: (0.00000, 0.24500, -0.42900)
+            width: 0.18400
+            height: 0.03400
+            depth: 0.01600
+            color: (0.03400, 0.06900, 0.08400)
+            roughness: 0.72
+            view_space: true
+        }
+        primitive3d score_0 {
+            kind: "box"
+            position: (-0.05200, 0.24400, -0.41400)
+            width: 0.03400
+            height: 0.01600
+            depth: 0.00700
+            color: (0.10000, 0.27000, 0.32000)
+            roughness: 0.72
+            view_space: true
+            emissive: (0.10, 0.71 * indicator(.hits, 0), 0.56 * indicator(.hits, 0))
+        }
+        primitive3d score_1 {
+            kind: "box"
+            position: (0.00000, 0.24400, -0.41400)
+            width: 0.03400
+            height: 0.01600
+            depth: 0.00700
+            color: (0.10000, 0.27000, 0.32000)
+            roughness: 0.72
+            view_space: true
+            emissive: (0.10, 0.71 * indicator(.hits, 1), 0.56 * indicator(.hits, 1))
+        }
+        primitive3d score_2 {
+            kind: "box"
+            position: (0.05200, 0.24400, -0.41400)
+            width: 0.03400
+            height: 0.01600
+            depth: 0.00700
+            color: (0.10000, 0.27000, 0.32000)
+            roughness: 0.72
+            view_space: true
+            emissive: (0.10, 0.71 * indicator(.hits, 2), 0.56 * indicator(.hits, 2))
+        }
+    }
+}

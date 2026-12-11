@@ -1,0 +1,17 @@
+{
+  "project": "src",
+  "profile": "wave2",
+  "backend": "av",
+  "size": "1280x720",
+  "title": "Signal Bastion",
+  "game": "none",
+  "projectile": {
+    "body": "plasma_bolt",
+    "speed": 32.0,
+    "cooldown_seconds": 0.65
+  },
+  "audio": {
+    "primary": "assets/ion-pulse.wav",
+    "secondary": "assets/plasma-pulse.wav"
+  }
+}
