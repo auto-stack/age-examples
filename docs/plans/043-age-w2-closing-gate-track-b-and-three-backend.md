@@ -5,7 +5,7 @@ feature_name: AGE Wave 2 收口门（二）：轨道 B 物理/FPS 综合游戏�
 author: [Antigravity]
 created_at: 2026-12-10
 updated_at: 2026-12-10
-plan_revision: 1
+plan_revision: 2
 current_step: 0
 total_steps: 10
 depends_on: [age-examples/PLAN-040, age-examples/PLAN-041, age-examples/PLAN-042, auto-ui/PLAN-178]
@@ -18,15 +18,15 @@ touched_goals: [GOAL-008]
 
 ## 0. 变更摘要
 
-2026-12-10 首版执行合同，`drafting` / `0/10`。本计划仅规划，尚未创建工作树、编写游戏源码或运行门禁。
+2026-12-10 `r2` 修订（`drafting` / `0/10`，尚未创建工作树、编写游戏源码或运行门禁）：依据 [AGE 3D 旗舰示例游戏演进路线图](../../../auto-ui/docs/design/autographics/age-3d-flagship-games-roadmap.md) 已冻结的 `D-01 = B`（阳光海滨彩虹赛道）与 `D-02`（直接在 Wave 2 `PLAN-043` 按旗舰标准落地，保留旧 `neon_tunnel_runner` 不删除），将原两款轨道 B 游戏升级对齐至 Stage 1（高速 3D 赛车漂移）与 Stage 2（CS 枪感 × Quake 立体机动 FPS）旗舰规格。
 
 参照 Wave 1 收口门 [PLAN-036](archived/036-age-w1-closing-gate-track-b-and-three-backend.md) 成功范式，固定消费 [auto-ui/PLAN-178](../../../auto-ui/docs/plans/178-age-w2-ac-a2r-three-backend-parity.md) 与轨道 A 三批内容 `PLAN-040/041/042`，完成 **Wave 2 轨道 B 社区 AI 3D 游戏综合复刻 + 全套 W2 能力 AV / AC / A2R 三端总验收**。
 
 ## 1. 目标
 
-1. **落地 2 款 Wave 2 轨道 B 可玩社区 AI 3D 游戏复刻（`showcases/ai-3d-games/`）**——均配置 `game.json` 支持零参数独立 `.exe` 直启与完整交互 HUD：
-   * **主力旗舰 `arena_fps_bot`**（对标 Three.js r187 `#1 / games_fps` 与社区 AI 低多边形竞技场射击游戏）：整合 `FirstPerson` 指针锁定视角、`rapier3d` `characterController3d`（台阶/斜坡/跳跃/碰撞）、物理投射弹丸与射线命中判定、`particleEmitter3d` 枪口火花与击中爆炸粒子、以及带骨骼动画的 CC0 原创巡逻机器人靶标。
-   * **载具伴随例 `arcade_rally_3d`**（社区 AI 3D 街机拉力赛复刻）：整合 `rapier3d` `vehicleController3d` 四轮悬架、阻尼 `Follow` 相机、跳台坡道 Trigger 检查点计时与尘埃/刹车火花 Billboard 粒子。
+1. **落地 2 款 Wave 2 轨道 B 旗舰级可玩 3D 游戏（`showcases/ai-3d-games/`，同时完整保留旧 `neon_tunnel_runner` 不删除）**——均配置 `game.json` 支持零参数独立 `.exe` 直启与完整交互 HUD：
+   * **Stage 2 旗舰 `arena_fps_bot`（立体战术竞技场 FPS — CS 枪感 × Quake 立体机动）**：融合 CS（明朗阳光建筑几何、掩体对枪、精致第一人称枪模 Viewmodel 后坐力）与 Quake III / `OpenArena` / `Xonotic` 立体多层空间及 **Jump Pad 能量跳板**高空 360° 拉枪体验；整合 `FirstPerson` 指针锁定视角、`rapier3d` `characterController3d`（台阶/斜坡/跳跃/跳板触发）、射线命中与投射弹丸判定、`particleEmitter3d` 枪口火花与击中爆炸粒子，以及硬表面战术机甲/带骨骼动画 CC0 巡逻机器人靶标。
+   * **Stage 1 旗舰 `arcade_rally_3d`（高速 3D 赛车漂移 — 阳光海滨彩虹赛道，`D-01 = B`）**：参考《马力欧赛车》/`SuperTuxKart` 明快全年龄视觉（晴朗蓝天碧海、彩虹/海滨高架大坡道、鲜艳刚体车漆与四轮独立转向/滚动、加速带），整合 `rapier3d` `vehicleController3d` 四轮悬架与漂移手感、带甩尾侧倾（Roll）与氮气动态 FOV 拉宽的阻尼 `Follow` 相机、跳台坡道 Trigger 检查点计时与尘埃/刹车火花/氮气尾焰 Billboard 粒子 + HDR Bloom。
 2. **建立 Wave 2 统一三端总门禁 `tools/verify_wave2_gate.py --controls`**：
    * 覆盖 `W2-1`、`W2-2`、`W2-3` 代表性跨切例及 2 款轨道 B 游戏多交互姿态在 **AV / AC（`--ac-modules` + `--ac-load`）/ A2R（`--a2r-modules` + `--a2r-load`）** 下的逐像素（`max_channel_diff <= 2`）与物理 witness 一致性对比。
    * 执行 AC/A2R 收据篡改与缺失预编译目录负向控制、回归 `verify_threejs_w2_1..3 --controls`（13 个 W2 轨道 A 例）、`verify_wave1_gate.py --controls`（Wave 1 三端 15 例 + `neon_tunnel_runner`）与 `tools/gallery.py validate --all`（严格保持 `r187_full_coverage_count = 0 / 621`）。
@@ -42,7 +42,8 @@ touched_goals: [GOAL-008]
 
 * **基线身份**：`age-examples@2153756`。
 * **锚定参考**：
-  * Three.js r187 `#1 / games_fps`（冻结 SHA256 `693a33bedc395d5a5b3f9f08108c9d14df8604db30e3cdcf47ebbc501b399cc3`）与社区 MIT/CC0 AI Three.js FPS / 街机赛车玩法规格（严禁搬运外部无许可模型或贴图）。
+  * [AGE 3D 旗舰示例游戏演进路线图](../../../auto-ui/docs/design/autographics/age-3d-flagship-games-roadmap.md)（`r2`，已冻结 Stage 1 `D-01 = B` 阳光海滨彩虹赛道与 `D-02` 直接纳入 Wave 2 `PLAN-043` 旗舰标准落地、保留 `neon_tunnel_runner`）。
+  * Three.js r187 `#1 / games_fps`（冻结 SHA256 `693a33bedc395d5a5b3f9f08108c9d14df8604db30e3cdcf47ebbc501b399cc3`）与 `SuperTuxKart` / `Urban Terror` / `OpenArena` 等开源 MIT/CC0 玩法规格（严禁搬运外部无许可模型或贴图）。
   * 直接继承 `PLAN-037..039` 沉淀的 `age-3d-window` 零参数 `game.json` 直启与 `.gitignore` `*.exe` 约定，两款游戏均可开箱即玩。
 
 ## 4. 验收标准
