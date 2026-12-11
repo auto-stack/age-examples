@@ -119,3 +119,9 @@ T-09 三仓 `--ff-only` 到主线。
 T-10 归档计划并更新索引、增强路线图与旗舰路线图。工作树与材料清理在归档后以独立收据落档。
 
 [交付报告](../../reports/043-age-w2-closing-gate-track-b-and-three-backend.md) · [独立复审](../../reviews/043-age-w2-closing-gate-track-b-and-three-backend.md)。
+
+### 清理完成
+
+归档提交 `8f55b939f19a9dcbb26ff81fc30e6cb8b6bb542c`。增强及旗舰路线图提交 `7326173006d69525b53cb1f15d76c2c03f169d5f`。三个已合入工作树均通过新鲜路径守卫后移除，三个开发分支及空组目录已移除。
+
+计划工作材料的 23631 个文件、12678546110 字节从活动材料目录移入 Windows 回收站。已校验两款主仓游戏启动器及发行播放器、窗口文件的 SHA-256。主仓发行、复盘及基线证据保留在注册归档 `age-examples-043-fixed-and-release.zip`，SHA-256 `26de7955266f968b3fbec59a46b87cfe20f37b9b7ca7ac3b030d8ebe4b22176d`。固定组 5068 项都有终态，21 项已有失败待对应维护计划处理。
