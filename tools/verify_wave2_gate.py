@@ -20,6 +20,7 @@ from verify_wave1_gate import (
     compare_png_pixels,
     sha256_file,
 )
+from verify_threejs_w1_1 import decode_rgba_png
 
 ROOT = Path(__file__).resolve().parents[1]
 THREE = ROOT / "examples" / "threejs"
@@ -50,12 +51,12 @@ def ticks(groups):
 
 FPS_CLEAR = [
     "--pointer-down", "240,160", *ticks(2), "--pointer-down", "248,160",
-    *ticks(2), "--pointer-down", "255,160",
+    *ticks(2), "--pointer-down", "255,160", "--pointer-down", "255,160",
 ]
 FPS_PAD = [*teleport("player", [4.65, 0.83, 4.4]), *ticks(3)]
 FPS_BOLT = [
-    "--send", "ProjectileLaunch", *teleport("plasma_bolt", [0, 1.46, 7.72]),
-    *velocity("plasma_bolt", [0, 0, -32]), *ticks(4),
+    "--lock", "true", "--look", "13,0", "--step", "0.017",
+    "--launch-projectile", "plasma_bolt,32", *ticks(4),
 ]
 RALLY_BOOST = [*teleport("car", [0, 0.85, -3.63]), *velocity("car", [0, 0, 6]), *drive(), *ticks(2)]
 RALLY_CREST = [
@@ -66,6 +67,12 @@ RALLY_LAP = [
     *RALLY_BOOST,
     *teleport("car", [8.8, 3.3, 33.6]), *velocity("car", [0, 0, 0]), "--step", "0.040",
     *teleport("car", [18, 0.85, -5.0]), *velocity("car", [0, 0, 0]), "--step", "0.040",
+    *teleport("car", [0, 0.85, -13.1]), *velocity("car", [0, 0, 0]), "--step", "0.040",
+]
+RALLY_MISSED_GATE = [
+    *RALLY_BOOST,
+    *teleport("car", [8.8, 3.3, 33.6]), *velocity("car", [0, 0, 0]), "--step", "0.040",
+    *teleport("car", [18, 0.85, -1.0]), *velocity("car", [0, 0, 0]), "--step", "0.040",
     *teleport("car", [0, 0.85, -13.1]), *velocity("car", [0, 0, 0]), "--step", "0.040",
 ]
 
@@ -94,6 +101,7 @@ CASES = (
     ("rally", "crest", RALLY_CREST),
     ("rally", "brake", RALLY_BRAKE),
     ("rally", "lap", RALLY_LAP),
+    ("rally", "missed-gate", RALLY_MISSED_GATE),
     ("rally", "restart", [*RALLY_BOOST, "--send", "Restart"]),
 )
 
@@ -252,7 +260,9 @@ def game_oracles(frames):
         )
 
     clear = witnesses("fps", "clear")
-    assert [pick["node_id"] for pick in clear["interaction"]["picks"]] == ["target_proxy"] * 3
+    picks = [pick["node_id"] for pick in clear["interaction"]["picks"]]
+    assert picks == ["target_proxy", "target_proxy", "target_proxy", "north_wall"], picks
+    assert body(clear, "sentinel_target")["position"][1] == -5.0
     assert clear["effects"]["emitters"]["contact_sparks"]["active_particles"] > 0
     assert clear["effects"]["emitters"]["muzzle_ions"]["active_particles"] > 0
     launch = witnesses("fps", "launch")
@@ -265,6 +275,10 @@ def game_oracles(frames):
     bolt = witnesses("fps", "bolt")
     assert triggered(bolt, "plasma_bolt", "sentinel_target")
     assert bolt["effects"]["emitters"]["bolt_sparks"]["active_particles"] > 0
+    aim = bolt["interaction"]["camera"]
+    shot = body(bolt, "plasma_bolt")["velocity"]
+    assert aim["target"][0] > aim["eye"][0] and shot[0] > 1.0
+    assert abs(shot[0] - 32.0 * (aim["target"][0] - aim["eye"][0])) < 0.01
     boost = witnesses("rally", "boost")
     assert triggered(boost, "boost_zone", "car") and body(boost, "car")["velocity"][2] > 12
     assert boost["effects"]["emitters"]["tail_flare"]["active_particles"] == 36
@@ -282,6 +296,16 @@ def game_oracles(frames):
     gates = [event["first"]["name"] for event in lap["physics"]["events"]
              if event["kind"] == "TriggerEnter" and event["second"]["name"] == "car"]
     assert gates == ["boost_zone", "cliff_zone", "harbor_zone", "grid_zone"], gates
+    def lap_lamp(view):
+        width, height, pixels = decode_rgba_png(frames["rally", view]["png"])
+        return sum(
+            red > 110 and blue > 90 and green < 0.76 * red and green < 0.80 * blue
+            for y in range(height // 9, height * 2 // 5)
+            for red, green, blue, _ in pixels[y * width + width // 5:y * width + width * 9 // 20]
+        )
+
+    complete_lamp, missed_lamp = lap_lamp("lap"), lap_lamp("missed-gate")
+    assert complete_lamp > 24 and missed_lamp * 3 < complete_lamp, (complete_lamp, missed_lamp)
     for name in ("fps", "rally"):
         idle, restart = frames[name, "idle"], frames[name, "restart"]
         assert idle["sha256"] == restart["sha256"], name
@@ -290,6 +314,7 @@ def game_oracles(frames):
     return {"fps_hits": 3, "fps_projectile_hit": True, "fps_jump_y": player["position"][1],
             "rally_boost_z_speed": body(boost, "car")["velocity"][2],
             "rally_brake_z_speed": brake["velocity"][2], "rally_checkpoint_order": gates,
+            "completed_lap_lamp_pixels": complete_lamp, "missed_gate_lamp_pixels": missed_lamp,
             "restart_images_match": True}
 
 

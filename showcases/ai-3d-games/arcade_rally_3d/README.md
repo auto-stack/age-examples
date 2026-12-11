@@ -1,6 +1,6 @@
 # Prism Coast Rally
 
-Drive the Coral Arrow over Rainbow Pier and back along the seawall. Follow the lit boost stripe, cliff checkpoint and harbor checkpoint before crossing the checkered grid. The split timer keeps the best completed lap.
+Drive the Coral Arrow over Rainbow Pier and back along the seawall. Follow the lit boost stripe, cliff checkpoint and harbor checkpoint before crossing the checkered grid. The split timer keeps the best completed lap. Its purple lamp confirms a valid lap.
 
 Double-click `arcade-rally-3d.exe` in this folder. The AGE window reads [game.json](game.json) and the complete track runs offline.
 
