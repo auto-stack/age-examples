@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-043
-status: reviewed
+status: archived
 feature_name: AGE Wave 2 收口门（二）：轨道 B 物理/FPS 综合游戏复刻与 W2 AV/AC/A2R 三端总验收
 author: [Antigravity]
 created_at: 2026-12-10
 updated_at: 2026-12-10
 plan_revision: 2
-current_step: 8
+current_step: 10
 total_steps: 10
 depends_on: [age-examples/PLAN-040, age-examples/PLAN-041, age-examples/PLAN-042, auto-ui/PLAN-178]
 supersedes_spec_components: []
@@ -18,9 +18,9 @@ touched_goals: [GOAL-008]
 
 ## 0. 变更摘要
 
-2026-12-10 `r2` 修订（`drafting` / `0/10`，尚未创建工作树、编写游戏源码或运行门禁）：依据 [AGE 3D 旗舰示例游戏演进路线图](../../../auto-ui/docs/design/autographics/age-3d-flagship-games-roadmap.md) 已冻结的 `D-01 = B`（阳光海滨彩虹赛道）与 `D-02`（直接在 Wave 2 `PLAN-043` 按旗舰标准落地，保留旧 `neon_tunnel_runner` 不删除），将原两款轨道 B 游戏升级对齐至 Stage 1（高速 3D 赛车漂移）与 Stage 2（CS 枪感 × Quake 立体机动 FPS）旗舰规格。
+2026-12-10 `r2` 修订（`drafting` / `0/10`，尚未创建工作树、编写游戏源码或运行门禁）：依据 [AGE 3D 旗舰示例游戏演进路线图](../../../../auto-ui/docs/design/autographics/age-3d-flagship-games-roadmap.md) 已冻结的 `D-01 = B`（阳光海滨彩虹赛道）与 `D-02`（直接在 Wave 2 `PLAN-043` 按旗舰标准落地，保留旧 `neon_tunnel_runner` 不删除），将原两款轨道 B 游戏升级对齐至 Stage 1（高速 3D 赛车漂移）与 Stage 2（CS 枪感 × Quake 立体机动 FPS）旗舰规格。
 
-参照 Wave 1 收口门 [PLAN-036](archived/036-age-w1-closing-gate-track-b-and-three-backend.md) 成功范式，固定消费 [auto-ui/PLAN-178](../../../auto-ui/docs/plans/archive/178-age-w2-ac-a2r-three-backend-parity.md) 与轨道 A 三批内容 `PLAN-040/041/042`，完成 **Wave 2 轨道 B 社区 AI 3D 游戏综合复刻 + 全套 W2 能力 AV / AC / A2R 三端总验收**。
+参照 Wave 1 收口门 [PLAN-036](036-age-w1-closing-gate-track-b-and-three-backend.md) 成功范式，固定消费 [auto-ui/PLAN-178](../../../../auto-ui/docs/plans/archive/178-age-w2-ac-a2r-three-backend-parity.md) 与轨道 A 三批内容 `PLAN-040/041/042`，完成 **Wave 2 轨道 B 社区 AI 3D 游戏综合复刻 + 全套 W2 能力 AV / AC / A2R 三端总验收**。
 
 ## 1. 目标
 
@@ -42,7 +42,7 @@ touched_goals: [GOAL-008]
 
 * **基线身份**：`age-examples@2153756`。
 * **锚定参考**：
-  * [AGE 3D 旗舰示例游戏演进路线图](../../../auto-ui/docs/design/autographics/age-3d-flagship-games-roadmap.md)（`r2`，已冻结 Stage 1 `D-01 = B` 阳光海滨彩虹赛道与 `D-02` 直接纳入 Wave 2 `PLAN-043` 旗舰标准落地、保留 `neon_tunnel_runner`）。
+  * [AGE 3D 旗舰示例游戏演进路线图](../../../../auto-ui/docs/design/autographics/age-3d-flagship-games-roadmap.md)（`r2`，已冻结 Stage 1 `D-01 = B` 阳光海滨彩虹赛道与 `D-02` 直接纳入 Wave 2 `PLAN-043` 旗舰标准落地、保留 `neon_tunnel_runner`）。
   * Three.js r187 `#1 / games_fps`（冻结 SHA256 `693a33bedc395d5a5b3f9f08108c9d14df8604db30e3cdcf47ebbc501b399cc3`）与 `SuperTuxKart` / `Urban Terror` / `OpenArena` 等开源 MIT/CC0 玩法规格（严禁搬运外部无许可模型或贴图）。
   * 直接继承 `PLAN-037..039` 沉淀的 `age-3d-window` 零参数 `game.json` 直启与 `.gitignore` `*.exe` 约定，两款游戏均可开箱即玩。
 
@@ -69,8 +69,8 @@ touched_goals: [GOAL-008]
 | T-06 | work | T-05 | 执行 `python tools/verify_wave2_gate.py --controls` 全绿通过 | AC-02/03 | [x] |
 | T-07 | work | T-06 | 撰写 `wave2-closing-gate-and-track-b-games.md` Spec 并干净提交工作树 | AC-04 | [x] |
 | T-08 | review | T-07 | 独立只读 `research` 子代理复审并闭环全部发现 | AC-05 | [x] |
-| T-09 | merge | T-08 pass | `--ff-only` 合入 `age-examples` `master` 并在主仓复跑 `verify_wave2_gate.py --controls` | AC-06 | [ ] |
-| T-10 | merge | T-09 | 归档 `PLAN-043`、更新索引与路线图（标记 Wave 2 里程碑完成），清理 `ag-043` 工作树与分支 | AC-06 | [ ] |
+| T-09 | merge | T-08 pass | `--ff-only` 合入 `age-examples` `master` 并在主仓复跑 `verify_wave2_gate.py --controls` | AC-06 | [x] |
+| T-10 | merge | T-09 | 归档 `PLAN-043`、更新索引与路线图（标记 Wave 2 里程碑完成），清理 `ag-043` 工作树与分支 | AC-06 | [x] |
 
 预定唯一工作树：`D:\autostack\.wt\ag-043`（分支 `plan-ag-043-dev`，尚未创建）。
 
@@ -102,6 +102,20 @@ T-08 首轮 needs_fix，弹丸门禁需要调用实际发射路径，并明确�
 
 T-06 修订发行门禁用时 246.750949 秒，15 组交互状态的 AV/AC/A2R 最大像素差 0，104 份配对文件见证一致，四项负控保留原输出。Wave 1 与三批 Wave 2 轨道 A 分别 169.897453、5.483044、5.884901、5.054013 秒，全通过。Gallery 0.822563 秒，0 / 621。两份修订发行窗体分别在 0.897533 和 0.999608 秒出现，并接受输入、重置和正常关闭。
 
-T-08 定向独立复审 PASS。绑定 Examples 71cc241485ec8f4ac37574f3d950f2b460d57e5d、AutoUI d1d8d84d9858bfe536e70a21ff24b72531cad2d8、AutoLang 9b59d8f4bf6485a8e86d1412edc986710c55a5fd。AutoLang 机械重基到只有 Plan 记录变化的 4657403ae9376189e312955f18138fdd532324b3，候选为 63d640a61add7e9e42a10b0ae6fbcdf1b10fd4e2，range-diff 等价且规范 blob 一致。修订播放器 SHA-256 3AD88089C0E183C8C93E2FC13549C5761B6D62DFF6AF42E371CF2CFA65A95352，窗口 SHA-256 266A2C17E94034363B5B4153C07EC94259F382F7047118AA3B8F811B71A29659。[独立终审](../reviews/043-age-w2-closing-gate-track-b-and-three-backend.md)
+T-08 定向独立复审 PASS。绑定 Examples 71cc241485ec8f4ac37574f3d950f2b460d57e5d、AutoUI d1d8d84d9858bfe536e70a21ff24b72531cad2d8、AutoLang 9b59d8f4bf6485a8e86d1412edc986710c55a5fd。AutoLang 机械重基到只有 Plan 记录变化的 4657403ae9376189e312955f18138fdd532324b3，候选为 63d640a61add7e9e42a10b0ae6fbcdf1b10fd4e2，range-diff 等价且规范 blob 一致。修订播放器 SHA-256 3AD88089C0E183C8C93E2FC13549C5761B6D62DFF6AF42E371CF2CFA65A95352，窗口 SHA-256 266A2C17E94034363B5B4153C07EC94259F382F7047118AA3B8F811B71A29659。[独立终审](../../reviews/043-age-w2-closing-gate-track-b-and-three-backend.md)
 
 T-09 覆盖源、AV、原生、A2X 和 lowering 的明确并集已在冻结语言候选上开始显式准备。组超时、Linux 排除与运行时配置沿用仓库固定义。快进合入、默认分支发行和复验仍待。
+
+## 交付收据
+
+T-09 三仓 `--ff-only` 到主线。
+
+- `auto-lang` `63d640a61add7e9e42a10b0ae6fbcdf1b10fd4e2`。
+- `auto-ui` `d1d8d84d9858bfe536e70a21ff24b72531cad2d8`。
+- `age-examples` `c1eb367984c81977768a01cf0e24c7ade1b9ae67`。
+
+主仓 `verify_wave2_gate.py --controls` 312.955 秒通过，15 组状态三端最大像素通道差 0，四项负控、Wave 1、13 个 Wave 2 轨道 A 示例与 Gallery 通过，r187 完整覆盖 0 / 621。两款 Windows 发行零参数启动、输入、重置与退出已复验。AutoLang 固定组原始结果和存量差异详见交付报告。
+
+T-10 归档计划并更新索引、增强路线图与旗舰路线图。工作树与材料清理在归档后以独立收据落档。
+
+[交付报告](../../reports/043-age-w2-closing-gate-track-b-and-three-backend.md) · [独立复审](../../reviews/043-age-w2-closing-gate-track-b-and-three-backend.md)。
