@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-043
-status: executing
+status: execution_done
 feature_name: AGE Wave 2 收口门（二）：轨道 B 物理/FPS 综合游戏复刻与 W2 AV/AC/A2R 三端总验收
 author: [Antigravity]
 created_at: 2026-12-10
 updated_at: 2026-12-10
 plan_revision: 2
-current_step: 5
+current_step: 7
 total_steps: 10
 depends_on: [age-examples/PLAN-040, age-examples/PLAN-041, age-examples/PLAN-042, auto-ui/PLAN-178]
 supersedes_spec_components: []
@@ -66,8 +66,8 @@ touched_goals: [GOAL-008]
 | T-03 | work | T-02 | 编写 `arena_fps_bot` 与 `arcade_rally_3d` 完整可玩 Auto 源码并冒烟验证桌面试玩与爆炸/物理/拾取体验 | AC-01 | [x] |
 | T-04 | work | T-03 | 用 `age-3d-window.exe` 验证两款游戏零参数实窗交互与 `Restart` 状态复位 | AC-01 | [x] |
 | T-05 | work | T-04 | 编写 `tools/verify_wave2_gate.py`（W2 代表例 + 游戏多态 AV/AC/A2R + 负控 + W1/W2 全回归） | AC-02/03 | [x] |
-| T-06 | work | T-05 | 执行 `python tools/verify_wave2_gate.py --controls` 全绿通过 | AC-02/03 | [ ] |
-| T-07 | work | T-06 | 撰写 `wave2-closing-gate-and-track-b-games.md` Spec 并干净提交工作树 | AC-04 | [ ] |
+| T-06 | work | T-05 | 执行 `python tools/verify_wave2_gate.py --controls` 全绿通过 | AC-02/03 | [x] |
+| T-07 | work | T-06 | 撰写 `wave2-closing-gate-and-track-b-games.md` Spec 并干净提交工作树 | AC-04 | [x] |
 | T-08 | review | T-07 | 独立只读 `research` 子代理复审并闭环全部发现 | AC-05 | [ ] |
 | T-09 | merge | T-08 pass | `--ff-only` 合入 `age-examples` `master` 并在主仓复跑 `verify_wave2_gate.py --controls` | AC-06 | [ ] |
 | T-10 | merge | T-09 | 归档 `PLAN-043`、更新索引与路线图（标记 Wave 2 里程碑完成），清理 `ag-043` 工作树与分支 | AC-06 | [ ] |
@@ -93,3 +93,7 @@ T-05 门禁草案已运行 14 个三端状态。基线判据已校对：同轴�
 T-04 冻结发行构建 1753.480003 秒。AutoUI e1d4889bda72893b05e663fe6d51f3d35ce3bedf，AutoLang 9b59d8f4bf6485a8e86d1412edc986710c55a5fd。播放器 SHA-256 CD7CD5D5DF3757969CB7893A10A8F090D49FDF20ED22A930E3A07F71729FF7CB，窗口 SHA-256 771896B53937022B1021E463D88DFDAF66209D0EE749939761166BAEBC9D4DF5。去掉开发工具环境变量后，两个本地游戏均以零参数在 Windows 实窗进入，约 1.404 秒与 1.199 秒。实际窗口接受射击、移动及重置并正常退出，收据保存在 windows-release-candidate。
 
 T-05 14 个游戏与示例状态已完成 AV/AC/A2R 预备及冷载对照，开发版的 42 张配对 PNG 字节一致。四条收据篡改及空目录负控均按具名诊断拒绝并保留已有输出。W2-1..3 三批控制分别耗时 9.876、10.877、6.650 秒，全通过。W1 调试版组合的一次 V-POINTS 实测 10.047 秒，超出既有 10 秒门槛；发行候选保持原限额重跑。T-06 正在执行发行工具的完整总门禁。
+
+T-06 发行播放器全门禁 254.148000 秒通过。14 个状态共 42 张三端配对 PNG 的最大通道差均为 0，交互、物理、特效见证相同。四项负控全保旧输出，CC0 素材十件逐一验哈希。Wave 1 三端门禁 173.503288 秒通过，Wave 2 三批轨道 A 控制分别为 5.863988、5.908832 和 5.156113 秒。Gallery 0.853552 秒通过，冻结计数 0 / 621。前次开发版 W1 计时超出保持原收据，本轮释放环境与原门槛下通过。
+
+T-07 实施及三份规范冻结，补齐已审用例的源/资产、场景能力、真实控制、预编译收据和错误身份。Scope 为批准 r2 blob eca527c18ae54cd33613fda85ee0d208d3fdf9d4。待 T-08 独立只读复审。
