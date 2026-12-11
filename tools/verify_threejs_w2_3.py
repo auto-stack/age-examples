@@ -147,7 +147,9 @@ def sprite_areas(path):
                     if neighbor in remaining:
                         remaining.remove(neighbor)
                         queue.append(neighbor)
-        if 4 <= len(xs) <= 32 and min(xs) != max(xs) and min(ys) != max(ys):
+        span_x, span_y = max(xs) - min(xs) + 1, max(ys) - min(ys) + 1
+        short, long = sorted((span_x, span_y))
+        if 4 <= len(xs) <= 32 and short >= 2 and long <= 1.5 * short and len(xs) >= 0.45 * span_x * span_y:
             areas.append(len(xs))
     return areas
 
@@ -156,7 +158,8 @@ def changed_pixels(before, after, threshold=10):
     width, height, initial = decode_rgba_png(before)
     later_width, later_height, final = decode_rgba_png(after)
     assert (width, height) == (later_width, later_height)
-    return [(i % width, i // width) for i, (a, b) in enumerate(zip(initial, final))
+    return [(i % width, i // width, sum(b[:3]) - sum(a[:3]))
+            for i, (a, b) in enumerate(zip(initial, final))
             if max(abs(x - y) for x, y in zip(a[:3], b[:3])) > threshold]
 
 
@@ -191,6 +194,10 @@ def particles(player, controls):
     assert late.hashes == repeat.hashes
     assert early.digest() != late.digest()
     assert all(frame.stats["draw_calls"] == 3 for frame in (early, late))
+    def brightness(particle):
+        red, green, blue, alpha = particle["color"]
+        return alpha * (0.2126 * red + 0.7152 * green + 0.0722 * blue)
+
     for emitter, size_direction in (("cinders", -1), ("plume", 1)):
         before, after = [frame.effects["emitters"][emitter] for frame in (early, late)]
         assert before["seed"] == after["seed"] and 20 < before["active_particles"] < after["active_particles"]
@@ -198,9 +205,12 @@ def particles(player, controls):
         assert median(p["position"][1] for p in last) - median(p["position"][1] for p in first) > 0.35
         assert size_direction * (median(p["size"] for p in last) - median(p["size"] for p in first)) > 0.04
         assert median(p["color"][3] for p in first) - median(p["color"][3] for p in last) > 0.1
+        assert median(map(brightness, first)) - median(map(brightness, last)) > 0.06
     if controls:
         dark = player.run(PARTICLES, "bloom-off", ["--step", "1.2", "--send", "BloomOff"])
-        assert dark.effects == late.effects and len(changed_pixels(dark.png, late.png, 3)) > 40
+        changes = changed_pixels(dark.png, late.png, 3)
+        assert dark.effects == late.effects and len(changes) > 40
+        assert sum(delta for _, _, delta in changes) > 1000
 
 
 def blending(player):
@@ -217,7 +227,7 @@ def blending(player):
             assert all(abs(math.hypot(*matrix[i:i+3]) - 1.0) < 0.01 for i in (0, 4, 8))
     shifts = [changed_pixels(frames[0].png, frame.png) for frame in frames[1:]]
     assert 400 < len(shifts[0]) < len(shifts[1]), tuple(map(len, shifts))
-    assert min(y for _, y in shifts[1]) > 105
+    assert all(195 <= x <= 285 and 105 <= y <= 235 for shift in shifts for x, y, _ in shift)
     run = player.run(BLENDING, "run", pose("Run", 1.0))
     assert run.model()["blend_to"] == "Run" and run.digest() != frames[2].digest()
 
@@ -232,7 +242,8 @@ def morph(player, controls):
     assert before["joints"] == after["joints"] and before["morph_weights"] == [0.0]
     assert after["morph_weights"] == [1.0] and zero.model()["elapsed"] == full.model()["elapsed"] == 0.25
     diff = changed_pixels(zero.png, full.png)
-    assert len(diff) > 700 and max(y for _, y in diff) < 175, len(diff)
+    assert len(diff) > 700
+    assert all(200 <= x <= 280 and 70 <= y <= 170 for x, y, _ in diff)
     assert frozen.hashes == zero.hashes
     if controls:
         player.run(MORPH, "base", pose("Run", 0.5, [0.4, 0.6]), rejected=("deformation.morph_weights",))
