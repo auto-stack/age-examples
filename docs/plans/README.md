@@ -15,7 +15,7 @@
 | [PLAN-039](archived/039-neon-tunnel-runner-explosion-fx-and-direct-exe.md) | 旗舰 3D 游戏四层 3D 撞击爆炸特效与可双击 `.exe` 直启（提交 `5383fcc`，`verify_wave1_gate.py --controls` 213.52s 通过；协同已归档 [auto-ui/PLAN-174](../../../auto-ui/docs/plans/archive/174-age-3d-window-direct-exe-and-explosion-fx.md)） | archived r1, 7/7 |
 | [PLAN-040](archived/040-age-w2-1-threejs-raycasting-and-camera-examples.md) | W2-1 射线拾取与相机控制器 5 例 r187 轨道 A 复刻（固定消费 [auto-ui/PLAN-175](../../../auto-ui/docs/plans/archive/175-age-w2-1-raycasting-camera-controls-and-math3d.md)） | archived r1, 10/10 |
 | [PLAN-041](archived/041-age-w2-2-threejs-rapier3d-physics-examples.md) | W2-2 Rapier3D 物理 4 例 r187 轨道 A 复刻（固定消费 [auto-ui/PLAN-176](../../../auto-ui/docs/plans/archive/176-age-w2-2-rapier3d-physics-service.md)） | archived r1, 10/10 |
-| [PLAN-042](archived/042-age-w2-3-threejs-particles-and-skinning-examples.md) | W2-3 Billboard 粒子与骨骼蒙皮/变形 4 例 r187 轨道 A 复刻（固定消费 [auto-ui/PLAN-177](../../../auto-ui/docs/plans/archive/177-age-w2-3-billboard-particles-and-skinned-mesh.md)） | archived r1, 9/10 |
+| [PLAN-042](archived/042-age-w2-3-threejs-particles-and-skinning-examples.md) | W2-3 Billboard 粒子与骨骼蒙皮/变形 4 例 r187 轨道 A 复刻（固定消费 [auto-ui/PLAN-177](../../../auto-ui/docs/plans/archive/177-age-w2-3-billboard-particles-and-skinned-mesh.md)） | archived r1, 10/10 |
 | [PLAN-043](043-age-w2-closing-gate-track-b-and-three-backend.md) | Wave 2 收口门（二）：轨道 B 物理/FPS 游戏复刻（`arena_fps_bot` + `arcade_rally_3d`）与 W2 AV/AC/A2R 三端总验收（协同 [auto-ui/PLAN-178](../../../auto-ui/docs/plans/178-age-w2-ac-a2r-three-backend-parity.md)） | drafting r1, 0/10 |
 
 ## AGE三路线执行合同更新（2026-11-17，仅规划）

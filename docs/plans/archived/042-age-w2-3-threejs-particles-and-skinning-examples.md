@@ -6,7 +6,7 @@ author: [Antigravity]
 created_at: 2026-12-10
 updated_at: 2026-12-10
 plan_revision: 1
-current_step: 9
+current_step: 10
 total_steps: 10
 depends_on: [age-examples/PLAN-040, auto-ui/PLAN-177]
 supersedes_spec_components: []
@@ -84,7 +84,7 @@ touched_goals: [GOAL-008]
 | T-07 | review | T-06 | 独立只读 `research` 子代理复审并闭环全部发现 | AC-06 | [x] |
 | T-08 | merge | T-07 pass | 主仓复跑并 `--ff-only` 合入 `master` | AC-07 | [x] |
 | T-09 | merge | T-08 | 沉淀 Spec、更新索引与路线图并归档至 `archived/042` | AC-07 | [x] |
-| T-10 | merge | T-09 | 清理 `ag-042` 工作树、分支与临时验证目录 | AC-07 | [ ] |
+| T-10 | merge | T-09 | 清理 `ag-042` 工作树、分支与临时验证目录 | AC-07 | [x] |
 
 预定唯一工作树：`D:\autostack\.wt\ag-042`（分支 `plan-ag-042-dev`，尚未创建）。
 
@@ -113,3 +113,5 @@ T-07 受影响项独立复审 PASS，绑定修订候选 149547d8e7e7b9984aa29e39
 T-08 主线从 4412551e5aeee08100fed8a56c3684302bbb3c89 快进至 b09a86eeb1c75f61f9b99048e657fc74deb0c0da。规范 Git blob 与独立复审精确一致。主线以冻结发行播放器复跑四例和控制，共 5.209 秒。Gallery 以相同原始入口核对 12/22/6，耗时 1.069 秒。
 
 T-09 发布规范、报告与归档计划。Guard 清理回执由 T-10 完成。[交付报告](../../reports/042-age-w2-3-threejs-particles-and-skinning-examples.md) · [独立复审](../../reviews/042-age-w2-3-threejs-particles-and-skinning-examples.md)
+
+T-10 清理回执。专属工作树和登记范围均通过 Windows Guard。Git 已合入分支、专属工作树与空父目录已删除，暂存范围清理 494 个文件、6087174 逻辑字节。工作树及暂存范围回读均不存在。AutoUI 的归档链接与已交付标记由 c53740ec 更新。
