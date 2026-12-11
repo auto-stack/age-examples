@@ -1,0 +1,27 @@
+node BeaconCloud {
+    view-3d {
+        cameraController3d viewpoint {
+            mode: "orbit"
+            target: (0.0, 1.4, 0.0)
+            distance: 8.0
+            damping: 0.0
+        }
+        particleEmitter3d stars {
+            position: (0.0, 1.4, 0.0)
+            emit_shape: "sphere"
+            emit_radius: 2.4
+            rate: 0.0
+            burst_count: 1024
+            max_particles: 1024
+            lifetime_min: 8.0
+            size_start: 0.078
+            size_end: 0.078
+            velocity_min: (0.0, 0.0, 0.0)
+            velocity_max: (0.0, 0.0, 0.0)
+            gravity: (0.0, 0.0, 0.0)
+            color_start: (0.38, 0.73, 1.0)
+            albedo_map: "assets/star.png"
+            seed: 187
+        }
+    }
+}

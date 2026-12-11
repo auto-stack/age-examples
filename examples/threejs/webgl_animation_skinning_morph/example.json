@@ -1,0 +1,44 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgl_animation_skinning_morph",
+  "plan": "PLAN-042",
+  "wave": "W2-3",
+  "upstream_contracts": [
+    "auto-ui/PLAN-177",
+    "IF-AGE-GFX-AV/W2-3"
+  ],
+  "upstream_r187": {
+    "number": 5,
+    "id": "webgl_animation_skinning_morph",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "f91f205125aba93ca5c248415c96f68366a410e68a41b0aa601e8cb89de46e1a",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "RobotStage",
+  "modules": [
+    "main",
+    "resources"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "原创机械体的骨骼动作与一个 Expansion Morph Target 同时作用于模型。作者的 time_scale=0.0 固定动作时间。"
+  ],
+  "assets": {
+    "procedural_only": false,
+    "external_assets": [],
+    "local_files": [
+      {
+        "path": "assets/sparring-robot.glb",
+        "license": "CC0-1.0",
+        "sha256": "2ccd4ee3551330a72941a81458af4797f5e2157f4a6e5853ab2eaab2019a1b70",
+        "origin": "原创程序化机械体，九关节、三材质、Idle/Walk/Run 及 Expansion Morph Target。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgl_points_billboards",
+  "plan": "PLAN-042",
+  "wave": "W2-3",
+  "upstream_contracts": [
+    "auto-ui/PLAN-177",
+    "IF-AGE-GFX-AV/W2-3"
+  ],
+  "upstream_r187": {
+    "number": 190,
+    "id": "webgl_points_billboards",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "c26f1566bc4a027afd79202f6caee8abe3079cd6037fda281bf31c69f19f6faf",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "BeaconCloud",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "Orbit 相机观察 1024 个同一纹理的 Billboard，固定种子保留粒子身份。"
+  ],
+  "assets": {
+    "procedural_only": false,
+    "external_assets": [],
+    "local_files": [
+      {
+        "path": "assets/star.png",
+        "license": "CC0-1.0",
+        "sha256": "6ffc1b2cb2c7ee7b068bc2bd3ba1e864526cba8e6c5ad11b620828c645f1e204",
+        "origin": "原创 48×48 RGBA 星形透明精灵，径向弱化和四光瓣。"
+      }
+    ]
+  }
+}

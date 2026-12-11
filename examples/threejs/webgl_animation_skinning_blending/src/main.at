@@ -1,0 +1,18 @@
+use resources: actor
+node SurveyStage {
+    view-3d {
+        camera3d viewpoint {
+            eye: (3.0, 2.4, 5.1)
+            target: (0.0, 1.0, 0.0)
+        }
+        hemisphereLight lighting { energy: 1.6 }
+        model3d actor_mesh {
+            model: actor
+            deform: true
+            position: (0.0, 0.0, 0.0)
+            clip: "Idle"
+            blend_to: "Walk"
+            blend_weight: 0.0
+        }
+    }
+}

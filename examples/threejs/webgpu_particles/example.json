@@ -1,0 +1,49 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgpu_particles",
+  "plan": "PLAN-042",
+  "wave": "W2-3",
+  "upstream_contracts": [
+    "auto-ui/PLAN-177",
+    "IF-AGE-GFX-AV/W2-3"
+  ],
+  "upstream_r187": {
+    "number": 131,
+    "id": "webgpu_particles",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "e3958d85a426462311b58543c95ff62a32eaf8faa98f1d35563c24a86624699d",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "EmitterPair",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "火花使用加色混合，烟羽使用透明混合。两个发射器共享深度及 HDR Bloom。"
+  ],
+  "assets": {
+    "procedural_only": false,
+    "external_assets": [],
+    "local_files": [
+      {
+        "path": "assets/halo.png",
+        "license": "CC0-1.0",
+        "sha256": "a120a8e8d20b6a07a34498127fb5dabc2bea2965649317aa09bffd51613330d8",
+        "origin": "原创 48×48 RGBA 光晕透明精灵，径向弱化。"
+      },
+      {
+        "path": "assets/smoke.png",
+        "license": "CC0-1.0",
+        "sha256": "84e67055db3741d0165b52d5be18b445c4309ea60d0958617bbcc54ae337fa69",
+        "origin": "原创 48×48 RGBA 烟雾精灵，径向弱化与周期透明纹理。"
+      }
+    ]
+  }
+}

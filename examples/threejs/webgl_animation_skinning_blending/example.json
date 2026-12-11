@@ -1,0 +1,44 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgl_animation_skinning_blending",
+  "plan": "PLAN-042",
+  "wave": "W2-3",
+  "upstream_contracts": [
+    "auto-ui/PLAN-177",
+    "IF-AGE-GFX-AV/W2-3"
+  ],
+  "upstream_r187": {
+    "number": 2,
+    "id": "webgl_animation_skinning_blending",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "f258936939ce2940dad1f8f21e6a9fba70edea5dd4a7327a51e93c77b113d8f8",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "SurveyStage",
+  "modules": [
+    "main",
+    "resources"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "原创双足测绘员的 Idle、Walk、Run 动作用九个关节。SetModelPose 可以独立选择混合目标与采样时间。"
+  ],
+  "assets": {
+    "procedural_only": false,
+    "external_assets": [],
+    "local_files": [
+      {
+        "path": "assets/survey-pilot.glb",
+        "license": "CC0-1.0",
+        "sha256": "ae079247ce67d0d0c8faccc789248d4cd73586c6050b6b2633b3c637f8a58ae6",
+        "origin": "原创程序化双足测绘员，九关节、三材质、Idle/Walk/Run。"
+      }
+    ]
+  }
+}

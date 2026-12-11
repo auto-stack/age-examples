@@ -1,0 +1,78 @@
+node EmitterPair {
+    msg { BloomOff }
+    model { var bloom bool = true }
+    on { .BloomOff -> { .bloom = false } }
+    view-3d {
+        camera3d viewpoint {
+            eye: (3.9, 2.7, 5.8)
+            target: (0.0, 1.1, 0.0)
+            fov: 39.0
+        }
+        postfx3d hdr {
+            tonemapping: "aces"
+            exposure: 1.05
+            bloom_enabled: .bloom
+            bloom_threshold: 0.32
+            bloom_strength: 1.0
+            bloom_radius: 0.7
+        }
+        hemisphereLight fill {
+            sky_color: (0.43, 0.58, 0.76)
+            ground_color: (0.16, 0.13, 0.20)
+            energy: 1.05
+        }
+        primitive3d basin {
+            kind: "cylinder"
+            radius: 0.54
+            height: 0.26
+            position: (0.0, 0.03, 0.0)
+            color: (0.07, 0.12, 0.17)
+            metallic: 0.75
+            roughness: 0.28
+        }
+        particleEmitter3d cinders {
+            position: (0.0, 0.2, 0.0)
+            emit_shape: "sphere"
+            emit_radius: 0.19
+            burst_count: 34
+            rate: 13.0
+            max_particles: 128
+            lifetime_min: 1.5
+            lifetime_max: 1.8
+            velocity_min: (-0.16, 0.60, -0.16)
+            velocity_max: (0.16, 0.86, 0.16)
+            gravity: (0.0, 0.35, 0.0)
+            size_start: 0.22
+            size_end: 0.075
+            color_start: (1.0, 0.64, 0.12)
+            color_end: (1.0, 0.09, 0.01)
+            alpha_start: 0.85
+            alpha_end: 0.02
+            albedo_map: "assets/halo.png"
+            blending: "additive"
+            seed: 211
+        }
+        particleEmitter3d plume {
+            position: (0.0, 0.45, 0.0)
+            emit_shape: "sphere"
+            emit_radius: 0.21
+            burst_count: 28
+            rate: 9.0
+            max_particles: 96
+            lifetime_min: 2.0
+            lifetime_max: 2.4
+            velocity_min: (-0.15, 0.34, -0.11)
+            velocity_max: (0.19, 0.53, 0.13)
+            gravity: (0.07, 0.24, 0.0)
+            size_start: 0.32
+            size_end: 0.82
+            color_start: (0.44, 0.46, 0.52)
+            color_end: (0.15, 0.21, 0.32)
+            alpha_start: 0.43
+            alpha_end: 0.04
+            albedo_map: "assets/smoke.png"
+            blending: "alpha"
+            seed: 367
+        }
+    }
+}
