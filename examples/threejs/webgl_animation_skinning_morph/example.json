@@ -27,7 +27,8 @@
     "av"
   ],
   "retained_gaps": [
-    "原创机械体的骨骼动作与一个 Expansion Morph Target 同时作用于模型。作者的 time_scale=0.0 固定动作时间。"
+    "原创机械体的骨骼动作与一个 Expansion Morph Target 同时作用于模型。作者的 time_scale=0.0 固定动作时间。",
+    "原创机械体只提供 Expansion 外壳变形通道，其他表情与控制呈现沿用 r187 覆盖表。"
   ],
   "assets": {
     "procedural_only": false,

@@ -26,7 +26,8 @@
     "av"
   ],
   "retained_gaps": [
-    "Orbit 相机观察 1024 个同一纹理的 Billboard，固定种子保留粒子身份。"
+    "Orbit 相机观察 1024 个同一纹理的 Billboard，固定种子保留粒子身份。",
+    "验收覆盖单张原创精灵、固定种子与 Orbit，粒子数量和纹理变化控件留在覆盖表逐项评估。"
   ],
   "assets": {
     "procedural_only": false,

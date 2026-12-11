@@ -26,7 +26,8 @@
     "av"
   ],
   "retained_gaps": [
-    "火花使用加色混合，烟羽使用透明混合。两个发射器共享深度及 HDR Bloom。"
+    "火花使用加色混合，烟羽使用透明混合。两个发射器共享深度及 HDR Bloom。",
+    "以固定步进和两种混合模式覆盖生命周期，WebGPU TSL 节点级能力沿用 r187 覆盖表。"
   ],
   "assets": {
     "procedural_only": false,

@@ -27,7 +27,8 @@
     "av"
   ],
   "retained_gaps": [
-    "原创双足测绘员的 Idle、Walk、Run 动作用九个关节。SetModelPose 可以独立选择混合目标与采样时间。"
+    "原创双足测绘员的 Idle、Walk、Run 动作用九个关节。SetModelPose 可以独立选择混合目标与采样时间。",
+    "使用原创测绘员和类型化姿态命令。验收覆盖三个动作及混合权重，骨架可视化和作者面板沿用 r187 覆盖表。"
   ],
   "assets": {
     "procedural_only": false,
