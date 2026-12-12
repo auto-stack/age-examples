@@ -8,7 +8,7 @@
 - **真实 ACE AutoVM 驱动**：`src/{village,crops,farmer,main}.at` 由原生宿主在启动时实时通过 `compile_age_package` → `lower_checked_owned` → `verify_mir` → `encode_abc` → `verify_abc` 编译为字节码，在 `ace_av_core::execute_entry` 上驱动移动、朝向、4 拍行走动画、播种/浇水/采摘动作动画、村长交谈动画与作物生长交互。
 - **完整 5 套角色动作与特效动画**：走动（4 向 9 帧跨步摆臂）、播种（弯腰撒种 + 金色谷种抛洒粒子）、浇水（木勺倾水 + 碧蓝水花飞溅粒子）、采摘（弯腰挥镰 + 高举金黄稻束 + 升起稻穗与星芒粒子）、村长交谈（主角与村长双帧对话动作 + 跳动气泡 `...` + 江南宣纸中文对话框逐字显示）。
 - **江南音乐、分材质音效与对话语音（`agp::audio`）**：基于 AGE 引擎 `agp::audio::AudioEngine`（`kira 0.9`），播放 125 BPM 轻快欢愉的江南丝竹春日配乐（`bgm_village.wav`），按草地/青石板/木桥触发差异化脚步声、播种/浇水/采摘/昼夜风铃音效，以及村长 3 句自然温厚老者男声中文配音（`voice_elder_{0..2}.mp3`，播放时自动压低背景音乐 ducking）。
-- **零 Python 原生启动**：直接双击 `FengqiHaven.exe`、`launch.cmd` 或 `cargo run --release` 启动窗口。
+- **零 Python 原生启动**：直接双击 `WindrestHaven.exe`、`launch.cmd` 或 `cargo run --release` 启动窗口。
 
 ## 操作说明
 
@@ -23,12 +23,12 @@
 
 ```powershell
 # 方式 1：直接启动原生可执行文件
-.\games\fengqi-haven\FengqiHaven.exe
+.\games\windrest-haven\WindrestHaven.exe
 
 # 方式 2：通过 launch.cmd 或 cargo 直接运行
-.\games\fengqi-haven\launch.cmd
-cargo run --release --manifest-path games/fengqi-haven/runner/Cargo.toml -- --window
+.\games\windrest-haven\launch.cmd
+cargo run --release --manifest-path games/windrest-haven/runner/Cargo.toml -- --window
 
 # 运行单元测试（含 .at 源码变异验证）
-cargo test --manifest-path games/fengqi-haven/runner/Cargo.toml
+cargo test --manifest-path games/windrest-haven/runner/Cargo.toml
 ```

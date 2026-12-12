@@ -1,5 +1,24 @@
 # AGE内容设计索引
 
+## AGE 后 M2 2D 能力增强与《风栖桃源》旗舰路线（2026-12-12，当前）
+
+| 设计 | 范围 |
+|---|---|
+| [AGE 后 M2 2D 能力增强与《风栖桃源》旗舰路线图](../../../auto-ui/docs/design/autographics/age-2d-enhancement-roadmap.md) | 2026-12-12 target-state r1：四波 2D 引擎/工具与旗舰演进（`TileSetV2`/`AutoTile`/`AutoBump`/等距/2.5D 跳跃/`rapier2d`/光影/背包/`age-2d-studio`），首批立项 `PLAN-196` / `PLAN-054` |
+| [《风栖桃源》（WindRest Haven）](games/windrest-haven.md) | 2D 旗舰作品（`games/windrest-haven/`），演进目标为国风《星露谷物语》级完整 2D 游戏 |
+
+## AGE M2三路线当前入口（2026-11-17，仅规划）
+
+| 设计 | 范围 |
+|---|---|
+| [统一strategy](../../../auto-lang/docs/design/strategy/age-m2-three-route-strategy.md) | R1生产UI替代、R2首批后2D/3D增强、R3新版AutoForge；A/B和三波有向交接 |
+| [共同架构](../../../auto-lang/docs/design/autographics/age-m2-three-route-architecture.md) | 单一Schema/Node、typed资源/事件/FFI、阶段来源与真实验收边界 |
+| [引擎详细合同](../../../auto-ui/docs/design/autographics/age-m2-engine-extension-contract.md) | UI099–102四有界AV合同；AC/A2R由981/1068既有owner承接，AG031增量required |
+| [AutoForge产品架构](../../../auto-forge/docs/design/architecture.md) | 工程/源码往返/隔离预览/恢复/Agent不可信提案；新仓独立产品 |
+| [AutoForge首批执行路线](../../../auto-forge/docs/strategy/roadmap.md) | 001→002→003先AV整包，004先AC阶段再A2R，不反卡985/A或AG031 |
+
+UI080已归档10/10，保有限单方向光/硬阴影的实际已交范围；旧M3/M4文件名和下方日期状态为历史映射，当前调度以上述入口及Plan实际正式来源为准。
+
 | 设计 | 状态 |
 |---|---|
 | [M3俯视二维组合小例](m3-topdown2d-example.md) | AG023草案；准备可先，正式接线等UI058/AG022实际交付与M2收口，原分母保持 |

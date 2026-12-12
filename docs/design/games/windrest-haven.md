@@ -4,7 +4,7 @@
 
 ## 1. 定位与边界
 
-- **项目名称**：《风栖桃源》（*Windrest Haven*），工程路径 `games/fengqi-haven/`。
+- **项目名称**：《风栖桃源》（*Windrest Haven*），工程路径 `games/windrest-haven/`。
 - **定位**：AGE（Auto Graphics Engine）首个高表现力国风种田村落展示工程，采用**精致国风高像素美术**（32-bit 像素风格，贴近《星露谷物语》与《风来之国》的清晰像素集群与暖色调）+ **3/4 斜俯视角（3/4 Oblique Top-Down）**。
 - **与现有工程的隔离**：完全独立于 [`games/farming`](../games/farming-first-slice.md)（PLAN-029 技术/三端一致性切片），不改动 `games/farming/`、`examples/` Gallery 分母或 `d:/autostack/auto-ui` 引擎源码。2.5D / HD-2D 留作后续独立里程碑，不在本轮混入。
 

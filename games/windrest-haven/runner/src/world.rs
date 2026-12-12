@@ -175,7 +175,7 @@ impl World {
             .map_err(|e| format!("read atlas.manifest.json: {e}"))?;
         let manifest: AtlasManifest = serde_json::from_str(&manifest_raw)
             .map_err(|e| format!("parse atlas.manifest.json: {e}"))?;
-        if manifest.schema != "fengqi-haven.atlas-manifest/1" || manifest.tile_px != 32 {
+        if manifest.schema != "windrest-haven.atlas-manifest/1" || manifest.tile_px != 32 {
             return Err(format!("unsupported atlas manifest schema/tile_px: {}", manifest.schema));
         }
         for (name, info) in &manifest.atlases {
@@ -188,7 +188,7 @@ impl World {
             .map_err(|e| format!("read village_map.json: {e}"))?;
         let map: VillageMap = serde_json::from_str(&map_raw)
             .map_err(|e| format!("parse village_map.json: {e}"))?;
-        if map.schema != "fengqi-haven.village-map/1" {
+        if map.schema != "windrest-haven.village-map/1" {
             return Err(format!("unsupported map schema: {}", map.schema));
         }
 

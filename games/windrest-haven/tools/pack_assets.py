@@ -2,7 +2,7 @@
 """Deterministic pixel-art cutout and atlas packer for 《风栖桃源》 (Windrest Haven).
 
 Reads raw 1024x1024 AI-generated sheets from `--raw-dir` and produces 4 crisp
-RGBA8 PNG atlases + `atlas.manifest.json` under `games/fengqi-haven/assets/`:
+RGBA8 PNG atlases + `atlas.manifest.json` under `games/windrest-haven/assets/`:
   - terrain.png    (512x512)  32x32 seamless ground tiles + FX + pixel HUD
   - structures.png (1024x1024) farmhouse, teahouse, willow, peach tree, bamboo, bush
   - props.png      (512x512)  bridge, well, lantern post, haystack, jars, fence, 3 rice stages
@@ -743,7 +743,7 @@ def main() -> int:
     all_sprites.update(r_ui)
 
     manifest = {
-        "schema": "fengqi-haven.atlas-manifest/1",
+        "schema": "windrest-haven.atlas-manifest/1",
         "tile_px": 32,
         "atlases": {
             p.name: {

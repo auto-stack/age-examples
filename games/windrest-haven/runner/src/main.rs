@@ -78,7 +78,7 @@ fn discover_project_root() -> PathBuf {
         {
             return cwd;
         }
-        let sub = cwd.join("games").join("fengqi-haven");
+        let sub = cwd.join("games").join("windrest-haven");
         if sub.join("assets").join("village_map.json").is_file() {
             return sub;
         }

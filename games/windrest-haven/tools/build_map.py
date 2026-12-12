@@ -354,7 +354,7 @@ def build_map() -> dict:
         water_colliders.append([float(cx0), float(y), float(cx1 + 1), float(y + 1)])
 
     return {
-        "schema": "fengqi-haven.village-map/1",
+        "schema": "windrest-haven.village-map/1",
         "title": "风栖桃源 · 青溪村",
         "width": MAP_W,
         "height": MAP_H,
