@@ -1,0 +1,10 @@
+{
+  "schema": "age.tileset/2",
+  "atlases": [
+    { "id": "farm", "path": "assets/farm_ui_atlas.png", "width": 128, "height": 64 }
+  ],
+  "tiles": [
+    { "id": 1, "name": "soil", "atlas": "farm", "rect": [0, 0, 16, 16] },
+    { "id": 2, "name": "deck", "atlas": "farm", "rect": [16, 0, 16, 16] }
+  ]
+}

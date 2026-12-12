@@ -306,6 +306,45 @@ impl ApplicationHandler for App {
                             }
                             None
                         }
+                        "c" | "C" => {
+                            if down && !event.repeat {
+                                let _ = self.world.craft_rice_cake();
+                            }
+                            None
+                        }
+                        "b" | "B" => {
+                            if down && !event.repeat {
+                                let _ = self.world.ship_crafted_goods();
+                            }
+                            None
+                        }
+                        "n" | "N" => {
+                            if down && !event.repeat {
+                                let earned = self.world.sleep_overnight();
+                                println!("Slept overnight (+{earned}g -> {}g)", self.world.gold);
+                            }
+                            None
+                        }
+                        "f" | "F" => {
+                            if down && !event.repeat {
+                                let _ = self.world.check_and_warp();
+                            }
+                            None
+                        }
+                        "k" | "K" => {
+                            if down && !event.repeat {
+                                let p = self.project.join("saves").join("slot1.json");
+                                let _ = self.world.save_v2(&p);
+                            }
+                            None
+                        }
+                        "l" | "L" => {
+                            if down && !event.repeat {
+                                let p = self.project.join("saves").join("slot1.json");
+                                let _ = self.world.load_save_v2(&p);
+                            }
+                            None
+                        }
                         _ => None,
                     },
                     _ => None,

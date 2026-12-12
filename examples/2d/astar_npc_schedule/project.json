@@ -1,0 +1,63 @@
+{
+  "schema": "age.game2d/1",
+  "title": "W2D-2B AStar NPC Schedule, Dialogue & Warp",
+  "tilemap": "map.json",
+  "viewport": [640, 448],
+  "camera": { "left": 0.0, "top": 0.0, "width": 10.0, "height": 7.0, "clear_color": [0.1, 0.14, 0.12, 1.0] },
+  "player": {
+    "atlas": "town",
+    "rect": [64, 0, 16, 16],
+    "spawn": [8.5, 3.5],
+    "size": [1.0, 1.0],
+    "radius": 0.3,
+    "speed": 4.0,
+    "jump_impulse": 8.0,
+    "shadow_atlas": "town",
+    "shadow_rect": [96, 0, 16, 16]
+  },
+  "nav_enabled": true,
+  "initial_map": "town",
+  "items": [
+    { "id": "peach_seed", "name": "Peach Seed", "max_stack": 99, "sell_price": 15 }
+  ],
+  "warps": [
+    { "id": "to_teahouse", "from_map": "town", "min": [8.0, 3.0], "max": [9.0, 4.0], "to_map": "teahouse", "target_pos": [2.5, 4.5] }
+  ],
+  "npcs": [
+    {
+      "id": "elder",
+      "name": "Lin Bo",
+      "atlas": "town",
+      "rect": [80, 0, 16, 16],
+      "size": [1.0, 1.2],
+      "map_id": "town",
+      "pos": [2.5, 4.5],
+      "speed": 3.0,
+      "schedule": [
+        { "start_minute": 360, "map_id": "town", "target_cell": [8, 5] }
+      ]
+    }
+  ],
+  "dialogues": {
+    "elder": {
+      "root": "welcome",
+      "nodes": {
+        "welcome": {
+          "id": "welcome",
+          "speaker": "Lin Bo",
+          "text": "Good morning! The stone road leads straight east.",
+          "choices": [
+            {
+              "text": "Accept Peach Seeds",
+              "effects": [
+                { "op": "set_flag", "flag": "greeted_elder" },
+                { "op": "friendship_delta", "delta": 20 },
+                { "op": "give_item", "item_id": "peach_seed", "count": 5 }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

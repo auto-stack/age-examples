@@ -1,11 +1,16 @@
 //! World state driven by live ACE AutoVM (`src/*.at`) with axis-separated
 //! sliding collision, Y-sort entity ordering, and 4-beat walk animation.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 use std::path::Path;
 
 use agp::assets::decode_png_bytes;
+use agp::gameplay2d::{
+    check_warp, load_verified, save_atomic, AStarGrid2d, Container, CraftRecipe, CraftingBook,
+    ItemDef, ItemQuality, ItemRegistry, MachineInstance, NpcAgent, NpcScheduleEntry,
+    RecipeIngredient, SaveV2Payload, WarpPortal, WorldClock,
+};
 use agp::physics2d::{BodyId2d, BodyKind2d, BodySpec2d, ColliderShape2d, ElevationState, PhysicsWorld2d};
 use agp::render2d::anim2d::{AnimClipDef, AnimNotifyDef, AnimNotifyEvent, SpriteAnimGraph};
 use agp::render2d::autobump::{autobump_rect, merge_solid_cells, AutoBumpConfig};
@@ -192,6 +197,18 @@ pub struct World {
     pub loot_drops: Vec<LootDrop>,
     pub elder_pos: [f32; 2],
     pub audio_events: Vec<AudioEvent>,
+    pub current_map: String,
+    pub clock: WorldClock,
+    pub gold: u64,
+    pub item_registry: ItemRegistry,
+    pub backpack: Container,
+    pub shipping_bin: Container,
+    pub crafting_book: CraftingBook,
+    pub rice_mill: MachineInstance,
+    pub warps: Vec<WarpPortal>,
+    pub nav_grids: BTreeMap<String, AStarGrid2d>,
+    pub elder_agent: NpcAgent,
+    pub dialogue_flags: BTreeSet<String>,
     #[cfg(test)]
     pub autobump_calibrated_count: usize,
     last_walk_beat: i32,
@@ -273,6 +290,21 @@ impl World {
             }
         }
         let merged_water = merge_solid_cells(&water_cells);
+        let mut nav_grid = AStarGrid2d::new(
+            [0, 0],
+            [(map.width as i32 - 1).max(0), (map.height as i32 - 1).max(0)],
+            false,
+        );
+        for &wc in &water_cells {
+            nav_grid.set_blocked(wc, true);
+        }
+        for (y, row) in map.ground.iter().enumerate() {
+            for (x, tile_name) in row.iter().enumerate() {
+                if tile_name.starts_with("stone_") {
+                    nav_grid.set_cost([x as i32, y as i32], 0.5);
+                }
+            }
+        }
         physics.add_merged_tile_colliders(&merged_water, 1.0, 1.0, 0.0, 0.0, "creek_water")?;
 
         // Decode sprite atlases for AutoBump footprint calibration on props/structures.
@@ -387,6 +419,90 @@ impl World {
             ..Default::default()
         };
 
+        let elder_cell = [elder_pos[0].floor() as i32, elder_pos[1].floor() as i32];
+        let mut nav_grids = BTreeMap::new();
+        nav_grids.insert("farm".into(), nav_grid);
+
+        let elder_agent = NpcAgent::new(
+            "elder",
+            "Lin Bo",
+            "characters.png",
+            [0, 0, 32, 32],
+            "farm",
+            elder_pos,
+            2.4,
+            vec![
+                NpcScheduleEntry {
+                    start_minute: 360,
+                    map_id: "farm".into(),
+                    target_cell: elder_cell,
+                },
+                NpcScheduleEntry {
+                    start_minute: 1020,
+                    map_id: "farm".into(),
+                    target_cell: [9, 12],
+                },
+            ],
+        );
+
+        let mut item_registry = ItemRegistry::new();
+        for (id, name, price, edible) in [
+            ("rice_seed", "Rice Seed", 15, false),
+            ("fresh_rice", "Fresh Rice", 45, false),
+            ("milled_rice", "Milled Rice", 75, false),
+            ("rice_cake", "Rice Cake", 180, true),
+        ] {
+            item_registry.register(ItemDef {
+                id: id.into(),
+                name: name.into(),
+                max_stack: 99,
+                sell_price: price,
+                edible,
+                tool_kind: None,
+            });
+        }
+        let mut crafting_book = CraftingBook::new();
+        crafting_book.add_recipe(CraftRecipe {
+            id: "make_rice_cake".into(),
+            output_id: "rice_cake".into(),
+            output_count: 1,
+            ingredients: vec![RecipeIngredient {
+                item_id: "fresh_rice".into(),
+                count: 2,
+            }],
+        });
+        let mut backpack = Container::new_backpack();
+        backpack.add_item("rice_seed", 8, ItemQuality::Normal, &item_registry);
+
+        let warps = vec![
+            WarpPortal {
+                id: "enter_cottage".into(),
+                from_map: "farm".into(),
+                min: [8.0, 8.8],
+                max: [9.8, 10.2],
+                to_map: "cottage".into(),
+                target_pos: [4.5, 6.0],
+            },
+            WarpPortal {
+                id: "exit_cottage".into(),
+                from_map: "cottage".into(),
+                min: [4.0, 5.5],
+                max: [5.0, 6.5],
+                to_map: "farm".into(),
+                target_pos: [8.9, 10.6],
+            },
+        ];
+        let rice_mill = MachineInstance {
+            id: "rice_mill".into(),
+            map_id: "cottage".into(),
+            pos: [3.0, 3.0],
+            output_id: None,
+            output_count: 1,
+            remaining_minutes: 0,
+            active: false,
+            ready: false,
+        };
+
         let mut world = Self {
             vm,
             player_x: map.spawn.x,
@@ -413,6 +529,18 @@ impl World {
             loot_drops: Vec::new(),
             elder_pos,
             audio_events: Vec::new(),
+            current_map: "farm".into(),
+            clock: WorldClock::default(),
+            gold: 100,
+            item_registry,
+            backpack,
+            shipping_bin: Container::new_shipping_bin(),
+            crafting_book,
+            rice_mill,
+            warps,
+            nav_grids,
+            elder_agent,
+            dialogue_flags: BTreeSet::new(),
             #[cfg(test)]
             autobump_calibrated_count,
             last_walk_beat: 0,
@@ -454,6 +582,81 @@ impl World {
     pub fn lighting_at_point(&self, point: [f32; 2]) -> [f32; 3] {
         let (modulate, lights) = self.collect_lights();
         evaluate_light_at(modulate.ambient, &lights, point)
+    }
+
+    pub fn craft_rice_cake(&mut self) -> Result<(), String> {
+        self.crafting_book
+            .craft("make_rice_cake", &mut self.backpack, &self.item_registry)?;
+        Ok(())
+    }
+
+    pub fn ship_crafted_goods(&mut self) -> u32 {
+        let n = self.backpack.count_of("rice_cake");
+        if n > 0 {
+            let removed = self.backpack.remove_item("rice_cake", n);
+            self.shipping_bin
+                .add_item("rice_cake", removed, ItemQuality::Normal, &self.item_registry);
+            removed
+        } else {
+            0
+        }
+    }
+
+    pub fn check_and_warp(&mut self) -> bool {
+        if let Some(w) = check_warp(&self.warps, &self.current_map, [self.player_x, self.player_foot_y]).cloned() {
+            self.current_map = w.to_map;
+            self.player_x = w.target_pos[0];
+            self.player_foot_y = w.target_pos[1];
+            let _ = self.physics.set_body_pos(self.player_body, [self.player_x, self.player_foot_y - 0.225]);
+            self.snap_camera(20.0, 11.25);
+            true
+        } else {
+            false
+        }
+    }
+
+    pub fn sleep_overnight(&mut self) -> u64 {
+        let earned = self.shipping_bin.settle_shipping_bin(&self.item_registry);
+        self.gold += earned;
+        let slept_min = self.clock.sleep_to_next_day(u64::from(self.clock.day) + 1);
+        self.rice_mill.tick_minutes(slept_min);
+        if self.is_dusk {
+            self.is_dusk = false;
+            self.audio_events.push(AudioEvent::DuskChanged(false));
+        }
+        earned
+    }
+
+    pub fn save_v2(&self, path: &Path) -> Result<String, String> {
+        let payload = SaveV2Payload {
+            clock: self.clock.clone(),
+            gold: self.gold,
+            current_map: self.current_map.clone(),
+            player_pos: [self.player_x, self.player_foot_y],
+            backpack: self.backpack.clone(),
+            shipping_bin: self.shipping_bin.clone(),
+            machines: vec![self.rice_mill.clone()],
+            dialogue_flags: self.dialogue_flags.clone(),
+            npc_friendship: [("elder".into(), self.elder_agent.friendship)].into_iter().collect(),
+            npc_positions: [("elder".into(), self.elder_agent.pos)].into_iter().collect(),
+        };
+        save_atomic(path, &payload)
+    }
+
+    pub fn load_save_v2(&mut self, path: &Path) -> Result<(), String> {
+        let payload = load_verified(path)?;
+        self.clock = payload.clock;
+        self.gold = payload.gold;
+        self.current_map = payload.current_map;
+        self.player_x = payload.player_pos[0];
+        self.player_foot_y = payload.player_pos[1];
+        self.backpack = payload.backpack;
+        self.shipping_bin = payload.shipping_bin;
+        if let Some(m) = payload.machines.into_iter().next() {
+            self.rice_mill = m;
+        }
+        self.dialogue_flags = payload.dialogue_flags;
+        Ok(())
     }
 
     pub fn jump(&mut self) -> bool {
@@ -680,6 +883,8 @@ impl World {
         }
         self.fireflies_emitter.step(dt);
         self.action_notifies.extend(self.action_anim.step(dt));
+        self.elder_agent.step_schedule(&self.clock, &self.nav_grids, dt);
+        self.elder_pos = self.elder_agent.pos;
 
         // Step 2.5D elevation axis for player & bouncing loot drops
         self.player_elev.step(dt, 0.0);
@@ -847,6 +1052,14 @@ impl World {
 
         self.seeds = ((self.seeds as i32) + seed_delta).clamp(0, 99) as u32;
         self.harvested = ((self.harvested as i32) + harvest_delta).clamp(0, 99) as u32;
+        if harvest_delta > 0 {
+            self.backpack.add_item(
+                "fresh_rice",
+                harvest_delta as u32,
+                ItemQuality::Normal,
+                &self.item_registry,
+            );
+        }
 
         if action_kind != ACTION_NONE {
             self.active_action = action_kind;
@@ -1317,5 +1530,77 @@ mod tests {
         let dusk_window = world.lighting_at_point([8.45, 7.1]);
         assert!(dusk_far[0] < 0.5 && dusk_far[2] > dusk_far[0]);
         assert!(dusk_window[0] > dusk_far[0] + 0.4);
+    }
+
+    #[test]
+    fn windrest_astar_npc_schedule_paths_around_creek_via_bridge() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.clock.minutes_of_day = 1020;
+        for _ in 0..240 {
+            world.step(0.0, 0.0, 0.05);
+        }
+        assert!(
+            world.elder_agent.current_path.len() > 4,
+            "expected A* path from plaza across creek"
+        );
+        assert!(
+            world.elder_agent.pos[0] < 12.0,
+            "expected Elder crossed to west side, got {:?}",
+            world.elder_agent.pos
+        );
+    }
+
+    #[test]
+    fn windrest_inventory_harvest_craft_ship_and_overnight_settlement() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.backpack.add_item("fresh_rice", 2, ItemQuality::Normal, &world.item_registry);
+        world.craft_rice_cake().expect("craft rice cake");
+        assert_eq!(world.ship_crafted_goods(), 1);
+        let earned = world.sleep_overnight();
+        assert_eq!(earned, 180);
+        assert_eq!(world.gold, 280);
+        assert_eq!(world.clock.day, 2);
+    }
+
+    #[test]
+    fn windrest_warp_cottage_and_offmap_machine_tick() {
+        let mut world = World::load(&project_root()).expect("world load");
+        assert!(world.rice_mill.start_processing("milled_rice", 2, 180));
+        world.player_x = 9.0;
+        world.player_foot_y = 9.5;
+        assert!(world.check_and_warp());
+        assert_eq!(world.current_map, "cottage");
+        let _ = world.sleep_overnight();
+        assert!(world.rice_mill.ready);
+        let collected = world
+            .rice_mill
+            .collect_ready(&mut world.backpack, &world.item_registry)
+            .unwrap()
+            .expect("mill output");
+        assert_eq!(collected.item_id, "milled_rice");
+        assert_eq!(collected.count, 2);
+    }
+
+    #[test]
+    fn windrest_save_v2_roundtrip_and_tamper_rejection() {
+        let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let dir = std::env::temp_dir().join(format!("windrest_save2_{stamp}"));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("slot1.json");
+
+        let mut world = World::load(&project_root()).expect("world load");
+        world.gold = 777;
+        world.dialogue_flags.insert("elder_blessing".into());
+        world.save_v2(&path).expect("save_v2");
+
+        let mut loaded = World::load(&project_root()).expect("world load");
+        loaded.load_save_v2(&path).expect("load_save_v2");
+        assert_eq!(loaded.gold, 777);
+        assert!(loaded.dialogue_flags.contains("elder_blessing"));
+
+        let tampered = fs::read_to_string(&path).unwrap().replace("777", "99999");
+        fs::write(&path, tampered).unwrap();
+        assert!(loaded.load_save_v2(&path).is_err());
+        let _ = fs::remove_dir_all(&dir);
     }
 }
