@@ -14,6 +14,7 @@ use agp::gameplay2d::{
 use agp::physics2d::{BodyId2d, BodyKind2d, BodySpec2d, ColliderShape2d, ElevationState, PhysicsWorld2d};
 use agp::render2d::anim2d::{AnimClipDef, AnimNotifyDef, AnimNotifyEvent, SpriteAnimGraph};
 use agp::render2d::autobump::{autobump_rect, merge_solid_cells, AutoBumpConfig};
+use agp::render2d::autotile::{blob47_index, blob47_mask, NEIGHBORS_8};
 #[cfg(test)]
 use agp::render2d::autotile::cardinal_mask;
 use agp::render2d::camera2d::Camera2d;
@@ -46,6 +47,127 @@ pub struct FxParticle {
     pub size: f32,
 }
 
+fn terrain_family(key: &str) -> Option<&'static str> {
+    if key.starts_with("dirt_") {
+        Some("dirt")
+    } else if key.starts_with("stone_") {
+        Some("stone")
+    } else if key.starts_with("water_") {
+        Some("water")
+    } else if key.starts_with("soil_dry_") || key.starts_with("soil_wet_") {
+        Some("soil")
+    } else if key.starts_with("wood_floor_") {
+        Some("wood_floor")
+    } else if key.starts_with("cave_floor_") {
+        Some("cave_floor")
+    } else {
+        None
+    }
+}
+
+fn build_nav_grid_for_zone(zone: &VillageMap) -> AStarGrid2d {
+    let mut nav = AStarGrid2d::new(
+        [0, 0],
+        [(zone.width as i32 - 1).max(0), (zone.height as i32 - 1).max(0)],
+        false,
+    );
+    for c in &zone.water_colliders {
+        let x0 = c[0].floor() as i32;
+        let y0 = c[1].floor() as i32;
+        let x1 = c[2].ceil() as i32;
+        let y1 = c[3].ceil() as i32;
+        for wy in y0..y1 {
+            for wx in x0..x1 {
+                nav.set_blocked([wx, wy], true);
+            }
+        }
+    }
+    for (y, row) in zone.ground.iter().enumerate() {
+        for (x, tile_name) in row.iter().enumerate() {
+            if tile_name.starts_with("stone_") || tile_name.starts_with("wood_floor_") {
+                nav.set_cost([x as i32, y as i32], 0.5);
+            }
+        }
+    }
+    nav
+}
+
+fn build_zone_physics(
+    zone: &VillageMap,
+    player_pos: [f32; 2],
+) -> Result<(PhysicsWorld2d, BodyId2d), String> {
+    let mut physics = PhysicsWorld2d::new([0.0, 0.0]);
+    let player_body = physics.add_body(BodySpec2d {
+        kind: BodyKind2d::Kinematic,
+        pos: player_pos,
+        shape: ColliderShape2d::Box {
+            half_extents: [0.32, 0.225],
+        },
+        is_sensor: false,
+        base_elevation: 0.0,
+        height: 1.0,
+        tag: "player".into(),
+    })?;
+
+    let mw = zone.width as f32;
+    let mh = zone.height as f32;
+    for (tag, pos, he) in [
+        ("wall_w", [0.25, mh * 0.5], [0.25, mh * 0.5]),
+        ("wall_e", [mw - 0.25, mh * 0.5], [0.25, mh * 0.5]),
+        ("wall_n", [mw * 0.5, 0.40], [mw * 0.5, 0.40]),
+        ("wall_s", [mw * 0.5, mh - 0.08], [mw * 0.5, 0.08]),
+    ] {
+        physics.add_body(BodySpec2d {
+            kind: BodyKind2d::Static,
+            pos,
+            shape: ColliderShape2d::Box { half_extents: he },
+            is_sensor: false,
+            base_elevation: 0.0,
+            height: 0.0,
+            tag: tag.into(),
+        })?;
+    }
+
+    let mut solid_cells = Vec::new();
+    for c in &zone.water_colliders {
+        let x0 = c[0].floor() as i32;
+        let y0 = c[1].floor() as i32;
+        let x1 = c[2].ceil() as i32;
+        let y1 = c[3].ceil() as i32;
+        for wy in y0..y1 {
+            for wx in x0..x1 {
+                solid_cells.push([wx, wy]);
+            }
+        }
+    }
+    let merged = merge_solid_cells(&solid_cells);
+    physics.add_merged_tile_colliders(&merged, 1.0, 1.0, 0.0, 0.0, "zone_wall_or_water")?;
+
+    for ent in &zone.entities {
+        if let Some(c) = ent.coll {
+            let hw = ((c[2] - c[0]) * 0.5).max(0.02);
+            let hh = ((c[3] - c[1]) * 0.5).max(0.02);
+            let cx = (c[0] + c[2]) * 0.5;
+            let cy = (c[1] + c[3]) * 0.5;
+            let height = if ent.sprite.contains("fence") { 0.55 } else { 0.0 };
+            physics.add_body(BodySpec2d {
+                kind: BodyKind2d::Static,
+                pos: [cx, cy],
+                shape: ColliderShape2d::Box { half_extents: [hw, hh] },
+                is_sensor: false,
+                base_elevation: 0.0,
+                height,
+                tag: if ent.sprite.is_empty() {
+                    "collider".to_string()
+                } else {
+                    ent.sprite.clone()
+                },
+            })?;
+        }
+    }
+    Ok((physics, player_body))
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct AtlasEntry {
     pub atlas: String,
@@ -74,6 +196,64 @@ pub struct SpawnPoint {
     pub y: f32,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CropKind {
+    #[default]
+    Rice,
+    Tea,
+    Radish,
+    Berry,
+}
+
+impl CropKind {
+    pub fn from_seed_id(id: &str) -> Option<Self> {
+        match id {
+            "rice_seed" => Some(Self::Rice),
+            "tea_seed" => Some(Self::Tea),
+            "radish_seed" => Some(Self::Radish),
+            "berry_seed" => Some(Self::Berry),
+            _ => None,
+        }
+    }
+
+    pub fn seed_item_id(self) -> &'static str {
+        match self {
+            Self::Rice => "rice_seed",
+            Self::Tea => "tea_seed",
+            Self::Radish => "radish_seed",
+            Self::Berry => "berry_seed",
+        }
+    }
+
+    pub fn harvest_item_id(self) -> &'static str {
+        match self {
+            Self::Rice => "fresh_rice",
+            Self::Tea => "tea_leaf",
+            Self::Radish => "jade_radish",
+            Self::Berry => "peach_berry",
+        }
+    }
+
+    pub fn stage_sprite(self, stage: u8) -> Option<&'static str> {
+        match (self, stage) {
+            (Self::Rice, 1) => Some("crop_rice_1"),
+            (Self::Rice, 2) => Some("crop_rice_2"),
+            (Self::Rice, 3) => Some("crop_rice_3"),
+            (Self::Tea, 1) => Some("crop_tea_1"),
+            (Self::Tea, 2) => Some("crop_tea_2"),
+            (Self::Tea, 3) => Some("crop_tea_3"),
+            (Self::Radish, 1) => Some("crop_radish_1"),
+            (Self::Radish, 2) => Some("crop_radish_2"),
+            (Self::Radish, 3) => Some("crop_radish_3"),
+            (Self::Berry, 1) => Some("crop_berry_1"),
+            (Self::Berry, 2) => Some("crop_berry_2"),
+            (Self::Berry, 3) => Some("crop_berry_3"),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct FarmPlot {
     pub tx: usize,
@@ -81,6 +261,8 @@ pub struct FarmPlot {
     pub stage: u8, // 0=empty, 1=sprout, 2=leaf, 3=ripe
     pub watered: bool,
     pub age: f32,
+    #[serde(default)]
+    pub crop_kind: CropKind,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -103,10 +285,18 @@ pub struct VillageMap {
     pub width: usize,
     pub height: usize,
     pub spawn: SpawnPoint,
+    #[serde(default)]
+    pub under_ground: Vec<Vec<String>>,
     pub ground: Vec<Vec<String>>,
     pub plots: Vec<FarmPlot>,
     pub entities: Vec<MapEntity>,
     pub water_colliders: Vec<[f32; 4]>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct WorldMapsBundle {
+    schema: String,
+    zones: BTreeMap<String, VillageMap>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -230,6 +420,12 @@ pub struct World {
     pub elder_pos: [f32; 2],
     pub audio_events: Vec<AudioEvent>,
     pub current_map: String,
+    pub zones: BTreeMap<String, VillageMap>,
+    pub selected_hotbar: usize,
+    pub backpack_open: bool,
+    pub backpack_cursor: usize,
+    pub held_swap_slot: Option<usize>,
+    pub warp_cooldown: f32,
     pub clock: WorldClock,
     pub gold: u64,
     pub item_registry: ItemRegistry,
@@ -266,7 +462,9 @@ impl World {
             .map_err(|e| format!("read atlas.manifest.json: {e}"))?;
         let manifest: AtlasManifest = serde_json::from_str(&manifest_raw)
             .map_err(|e| format!("parse atlas.manifest.json: {e}"))?;
-        if manifest.schema != "windrest-haven.atlas-manifest/1" || manifest.tile_px != 32 {
+        if manifest.schema != "windrest-haven.atlas-manifest/1"
+            || (manifest.tile_px != 32 && manifest.tile_px != 64)
+        {
             return Err(format!("unsupported atlas manifest schema/tile_px: {}", manifest.schema));
         }
         for (name, info) in &manifest.atlases {
@@ -282,71 +480,23 @@ impl World {
         if map.schema != "windrest-haven.village-map/1" {
             return Err(format!("unsupported map schema: {}", map.schema));
         }
+        let mut zones: BTreeMap<String, VillageMap> = if assets.join("world_maps.json").is_file() {
+            let wraw = fs::read_to_string(assets.join("world_maps.json"))
+                .map_err(|e| format!("read world_maps.json: {e}"))?;
+            let bundle: WorldMapsBundle = serde_json::from_str(&wraw)
+                .map_err(|e| format!("parse world_maps.json: {e}"))?;
+            if bundle.schema != "windrest-haven.world-maps/1" {
+                return Err(format!("unsupported world maps schema: {}", bundle.schema));
+            }
+            bundle.zones
+        } else {
+            BTreeMap::new()
+        };
+        zones.entry("farm".into()).or_insert_with(|| map.clone());
         let terrain_tileset = TileSetV2::load(project_root, "assets/terrain.tileset.json")?;
 
-        let mut physics = PhysicsWorld2d::new([0.0, 0.0]);
-        let player_body = physics.add_body(BodySpec2d {
-            kind: BodyKind2d::Kinematic,
-            pos: [map.spawn.x, map.spawn.y - 0.225],
-            shape: ColliderShape2d::Box {
-                half_extents: [0.32, 0.225],
-            },
-            is_sensor: false,
-            base_elevation: 0.0,
-            height: 1.0,
-            tag: "player".into(),
-        })?;
-
-        // Map boundary walls matching [0.5..width-0.5, 0.8..height-0.5].
-        let mw = map.width as f32;
-        let mh = map.height as f32;
-        for (tag, pos, he) in [
-            ("wall_w", [0.25, mh * 0.5], [0.25, mh * 0.5]),
-            ("wall_e", [mw - 0.25, mh * 0.5], [0.25, mh * 0.5]),
-            ("wall_n", [mw * 0.5, 0.40], [mw * 0.5, 0.40]),
-            ("wall_s", [mw * 0.5, mh - 0.25], [mw * 0.5, 0.25]),
-        ] {
-            physics.add_body(BodySpec2d {
-                kind: BodyKind2d::Static,
-                pos,
-                shape: ColliderShape2d::Box { half_extents: he },
-                is_sensor: false,
-                base_elevation: 0.0,
-                height: 0.0,
-                tag: tag.into(),
-            })?;
-        }
-
-        // Merge creek water cells via AutoBump Greedy Rect Merging.
-        let mut water_cells = Vec::new();
-        for c in &map.water_colliders {
-            let x0 = c[0].floor() as i32;
-            let y0 = c[1].floor() as i32;
-            let x1 = c[2].ceil() as i32;
-            let y1 = c[3].ceil() as i32;
-            for wy in y0..y1 {
-                for wx in x0..x1 {
-                    water_cells.push([wx, wy]);
-                }
-            }
-        }
-        let merged_water = merge_solid_cells(&water_cells);
-        let mut nav_grid = AStarGrid2d::new(
-            [0, 0],
-            [(map.width as i32 - 1).max(0), (map.height as i32 - 1).max(0)],
-            false,
-        );
-        for &wc in &water_cells {
-            nav_grid.set_blocked(wc, true);
-        }
-        for (y, row) in map.ground.iter().enumerate() {
-            for (x, tile_name) in row.iter().enumerate() {
-                if tile_name.starts_with("stone_") {
-                    nav_grid.set_cost([x as i32, y as i32], 0.5);
-                }
-            }
-        }
-        physics.add_merged_tile_colliders(&merged_water, 1.0, 1.0, 0.0, 0.0, "creek_water")?;
+        let (physics, player_body) =
+            build_zone_physics(&map, [map.spawn.x, map.spawn.y - 0.225])?;
 
         // Decode sprite atlases for AutoBump footprint calibration on props/structures.
         let mut decoded_atlases = HashMap::new();
@@ -370,22 +520,6 @@ impl World {
                         }
                     }
                 }
-            }
-            if let Some(c) = ent.coll {
-                let hw = ((c[2] - c[0]) * 0.5).max(0.02);
-                let hh = ((c[3] - c[1]) * 0.5).max(0.02);
-                let cx = (c[0] + c[2]) * 0.5;
-                let cy = (c[1] + c[3]) * 0.5;
-                let height = if ent.sprite.contains("fence") { 0.55 } else { 0.0 };
-                physics.add_body(BodySpec2d {
-                    kind: BodyKind2d::Static,
-                    pos: [cx, cy],
-                    shape: ColliderShape2d::Box { half_extents: [hw, hh] },
-                    is_sensor: false,
-                    base_elevation: 0.0,
-                    height,
-                    tag: ent.sprite.clone(),
-                })?;
             }
         }
 
@@ -454,18 +588,18 @@ impl World {
             integer_zoom: false,
             deadzone: [1.4, 0.8],
             smooth_speed: 8.0,
-            bounds: Some([0.0, 0.0, mw, mh]),
+            bounds: Some([0.0, 0.0, map.width as f32, map.height as f32]),
             pixels_per_unit: Some(32.0),
             max_shake_offset: 0.25,
             ..Default::default()
         };
 
-        let elder_cell = [elder_pos[0].floor() as i32, elder_pos[1].floor() as i32];
         let mut nav_grids = BTreeMap::new();
-        nav_grids.insert("farm".into(), nav_grid.clone());
-        nav_grids.insert("qingxi_town".into(), nav_grid.clone());
-        nav_grids.insert("spirit_cave".into(), nav_grid);
+        for (zname, zmap) in &zones {
+            nav_grids.insert(zname.clone(), build_nav_grid_for_zone(zmap));
+        }
 
+        let elder_cell = [elder_pos[0].floor() as i32, elder_pos[1].floor() as i32];
         let elder_agent = NpcAgent::new(
             "elder",
             "Lin Bo",
@@ -492,50 +626,50 @@ impl World {
             NpcAgent::new(
                 "merchant_su",
                 "Su Wanniang",
-                "characters.png",
-                [0, 32, 32, 32],
-                "qingxi_town",
-                [14.0, 9.5],
+                "actors.png",
+                [0, 256, 104, 120],
+                "shop_interior",
+                [8.0, 4.1],
                 2.0,
                 vec![
                     NpcScheduleEntry {
                         start_minute: 360,
-                        map_id: "qingxi_town".into(),
-                        target_cell: [15, 9],
+                        map_id: "shop_interior".into(),
+                        target_cell: [8, 4],
                     },
                     NpcScheduleEntry {
                         start_minute: 1080,
-                        map_id: "qingxi_town".into(),
-                        target_cell: [12, 11],
+                        map_id: "shop_interior".into(),
+                        target_cell: [7, 4],
                     },
                 ],
             ),
             NpcAgent::new(
                 "blacksmith_shi",
                 "Shi Tiejun",
-                "characters.png",
-                [0, 64, 32, 32],
+                "actors.png",
+                [112, 256, 104, 120],
                 "qingxi_town",
-                [21.0, 8.5],
+                [19.8, 7.8],
                 2.1,
                 vec![
                     NpcScheduleEntry {
                         start_minute: 420,
                         map_id: "qingxi_town".into(),
-                        target_cell: [22, 9],
+                        target_cell: [19, 8],
                     },
                     NpcScheduleEntry {
                         start_minute: 1140,
                         map_id: "qingxi_town".into(),
-                        target_cell: [18, 12],
+                        target_cell: [18, 9],
                     },
                 ],
             ),
             NpcAgent::new(
                 "herbalist_liu",
                 "Liu Qingdai",
-                "characters.png",
-                [0, 96, 32, 32],
+                "actors.png",
+                [224, 256, 104, 120],
                 "farm",
                 [11.0, 12.0],
                 1.9,
@@ -555,24 +689,31 @@ impl World {
         ];
 
         let mut item_registry = ItemRegistry::new();
-        for (id, name, price, edible) in [
-            ("rice_seed", "Rice Seed", 15, false),
-            ("tea_seed", "Tea Seed", 35, false),
-            ("fresh_rice", "Fresh Rice", 45, false),
-            ("milled_rice", "Milled Rice", 75, false),
-            ("rice_cake", "Rice Cake", 180, true),
-            ("spirit_ore", "Spirit Ore", 95, false),
-            ("slime_gel", "Slime Gel", 30, false),
-            ("spirit_ingot", "Spirit Ingot", 260, false),
-            ("spirit_pickaxe", "Spirit Pickaxe", 150, false),
+        for (id, name, price, edible, tool) in [
+            ("tool_hoe", "Farm Hoe", 0, false, Some("hoe")),
+            ("tool_watering_can", "Watering Can", 0, false, Some("watering_can")),
+            ("spirit_pickaxe", "Spirit Pickaxe", 150, false, Some("pickaxe")),
+            ("rice_seed", "Rice Seed", 15, false, None),
+            ("tea_seed", "Tea Seed", 35, false, None),
+            ("radish_seed", "Radish Seed", 25, false, None),
+            ("berry_seed", "Peach Berry Seed", 40, false, None),
+            ("fresh_rice", "Fresh Rice", 45, false, None),
+            ("tea_leaf", "Spirit Tea Leaf", 65, true, None),
+            ("jade_radish", "Jade Radish", 85, true, None),
+            ("peach_berry", "Peach Berry", 110, true, None),
+            ("milled_rice", "Milled Rice", 75, false, None),
+            ("rice_cake", "Rice Cake", 180, true, None),
+            ("spirit_ore", "Spirit Ore", 95, false, None),
+            ("slime_gel", "Slime Gel", 30, false, None),
+            ("spirit_ingot", "Spirit Ingot", 260, false, None),
         ] {
             item_registry.register(ItemDef {
                 id: id.into(),
                 name: name.into(),
-                max_stack: 99,
+                max_stack: if tool.is_some() { 1 } else { 99 },
                 sell_price: price,
                 edible,
-                tool_kind: (id == "spirit_pickaxe").then(|| "pickaxe".into()),
+                tool_kind: tool.map(str::to_string),
             });
         }
         let mut crafting_book = CraftingBook::new();
@@ -595,56 +736,78 @@ impl World {
             }],
         });
         let mut backpack = Container::new_backpack();
+        backpack.add_item("tool_hoe", 1, ItemQuality::Normal, &item_registry);
+        backpack.add_item("tool_watering_can", 1, ItemQuality::Normal, &item_registry);
+        backpack.add_item("spirit_pickaxe", 1, ItemQuality::Normal, &item_registry);
         backpack.add_item("rice_seed", 8, ItemQuality::Normal, &item_registry);
+        backpack.add_item("tea_seed", 6, ItemQuality::Normal, &item_registry);
+        backpack.add_item("radish_seed", 6, ItemQuality::Normal, &item_registry);
+        backpack.add_item("berry_seed", 6, ItemQuality::Normal, &item_registry);
 
         let warps = vec![
             WarpPortal {
                 id: "enter_cottage".into(),
                 from_map: "farm".into(),
-                min: [8.0, 8.8],
-                max: [9.8, 10.2],
+                min: [8.0, 8.2],
+                max: [10.4, 9.8],
                 to_map: "cottage".into(),
-                target_pos: [4.5, 6.0],
+                target_pos: [8.0, 9.4],
             },
             WarpPortal {
                 id: "exit_cottage".into(),
                 from_map: "cottage".into(),
-                min: [4.0, 5.5],
-                max: [5.0, 6.5],
+                min: [6.8, 10.3],
+                max: [9.2, 12.0],
                 to_map: "farm".into(),
-                target_pos: [8.9, 10.6],
+                target_pos: [9.8, 10.6],
             },
             WarpPortal {
                 id: "to_town".into(),
                 from_map: "farm".into(),
-                min: [34.0, 8.0],
-                max: [35.9, 11.5],
+                min: [34.2, 11.0],
+                max: [36.0, 14.5],
                 to_map: "qingxi_town".into(),
-                target_pos: [3.0, 9.5],
+                target_pos: [2.8, 11.0],
             },
             WarpPortal {
                 id: "to_farm".into(),
                 from_map: "qingxi_town".into(),
-                min: [0.5, 8.0],
-                max: [2.0, 11.5],
+                min: [0.0, 9.0],
+                max: [1.5, 13.5],
                 to_map: "farm".into(),
-                target_pos: [32.5, 9.8],
+                target_pos: [32.8, 12.6],
+            },
+            WarpPortal {
+                id: "enter_shop".into(),
+                from_map: "qingxi_town".into(),
+                min: [6.4, 5.8],
+                max: [8.6, 7.6],
+                to_map: "shop_interior".into(),
+                target_pos: [8.0, 9.4],
+            },
+            WarpPortal {
+                id: "exit_shop".into(),
+                from_map: "shop_interior".into(),
+                min: [6.8, 10.3],
+                max: [9.2, 12.0],
+                to_map: "qingxi_town".into(),
+                target_pos: [7.5, 8.2],
             },
             WarpPortal {
                 id: "to_cave".into(),
                 from_map: "qingxi_town".into(),
-                min: [26.0, 2.0],
-                max: [29.0, 4.5],
+                min: [24.2, 3.6],
+                max: [26.8, 5.6],
                 to_map: "spirit_cave".into(),
-                target_pos: [6.0, 7.5],
+                target_pos: [6.0, 14.5],
             },
             WarpPortal {
                 id: "exit_cave".into(),
                 from_map: "spirit_cave".into(),
-                min: [4.0, 8.5],
-                max: [6.8, 10.2],
+                min: [4.8, 16.2],
+                max: [7.2, 18.0],
                 to_map: "qingxi_town".into(),
-                target_pos: [27.0, 5.5],
+                target_pos: [25.5, 6.2],
             },
         ];
         let rice_mill = MachineInstance {
@@ -717,6 +880,14 @@ impl World {
                 buy_price: 45,
             },
             ShopOffer {
+                item_id: "radish_seed".into(),
+                buy_price: 35,
+            },
+            ShopOffer {
+                item_id: "berry_seed".into(),
+                buy_price: 50,
+            },
+            ShopOffer {
                 item_id: "spirit_pickaxe".into(),
                 buy_price: 150,
             },
@@ -753,6 +924,12 @@ impl World {
             elder_pos,
             audio_events: Vec::new(),
             current_map: "farm".into(),
+            zones,
+            selected_hotbar: 3, // Default slot 4: rice_seed
+            backpack_open: false,
+            backpack_cursor: 0,
+            held_swap_slot: None,
+            warp_cooldown: 0.65,
             clock: WorldClock::default(),
             gold: 100,
             item_registry,
@@ -786,12 +963,140 @@ impl World {
         Ok(world)
     }
 
+    pub fn active_zone(&self) -> &VillageMap {
+        if self.current_map == "farm" {
+            &self.map
+        } else {
+            self.zones.get(&self.current_map).unwrap_or(&self.map)
+        }
+    }
+
+    pub fn sync_zone_physics(&mut self) {
+        let zone = self.active_zone().clone();
+        if let Ok((phys, body)) = build_zone_physics(&zone, [self.player_x, self.player_foot_y - 0.225]) {
+            self.physics = phys;
+            self.player_body = body;
+        }
+        let zw = zone.width as f32;
+        let zh = zone.height as f32;
+        if zw >= 20.0 && zh >= 11.25 {
+            self.camera2d.bounds = Some([0.0, 0.0, zw, zh]);
+        } else {
+            self.camera2d.bounds = None;
+        }
+    }
+
     pub fn snap_camera(&mut self, view_w: f32, view_h: f32) {
         self.camera2d.view_size = [view_w, view_h];
+        let zone = self.active_zone();
+        let zw = zone.width as f32;
+        let zh = zone.height as f32;
+        if zw < view_w || zh < view_h {
+            self.cam_x = (zw - view_w) * 0.5;
+            self.cam_y = (zh - view_h) * 0.5;
+            self.camera2d.position = [zw * 0.5, zh * 0.5];
+            return;
+        }
         self.camera2d.snap_to([self.player_x, self.player_foot_y - 0.6]);
         let rect = self.camera2d.visible_rect();
         self.cam_x = rect[0];
         self.cam_y = rect[1];
+    }
+
+    pub fn resolve_ground_tile_pair(
+        &self,
+        zone: &VillageMap,
+        tx: usize,
+        ty: usize,
+        water_phase: usize,
+    ) -> (String, Option<String>) {
+        let key = zone.ground[ty][tx].as_str();
+        let under = zone
+            .under_ground
+            .get(ty)
+            .and_then(|r| r.get(tx))
+            .map(String::as_str)
+            .unwrap_or("grass_0");
+
+        let fam = terrain_family(key);
+        let Some(family) = fam else {
+            return (key.to_string(), None);
+        };
+
+        let mut nb = [false; 8];
+        for (i, [ox, oy]) in NEIGHBORS_8.iter().enumerate() {
+            let nx = tx as isize + *ox as isize;
+            let ny = ty as isize + *oy as isize;
+            nb[i] = if nx < 0 || ny < 0 || nx >= zone.width as isize || ny >= zone.height as isize {
+                true
+            } else {
+                terrain_family(zone.ground[ny as usize][nx as usize].as_str()) == Some(family)
+            };
+        }
+        let mask = blob47_mask(nb);
+        let idx = blob47_index(mask).unwrap_or(46);
+        let overlay = if key.starts_with("soil_wet_") {
+            format!("soil_wet_b{idx}")
+        } else if key.starts_with("soil_dry_") {
+            format!("soil_dry_b{idx}")
+        } else if family == "water" {
+            format!("water_f{}_b{idx}", water_phase % 3)
+        } else {
+            format!("{family}_b{idx}")
+        };
+        (under.to_string(), Some(overlay))
+    }
+
+    pub fn select_hotbar(&mut self, slot: usize) {
+        if slot < 9 {
+            self.selected_hotbar = slot;
+        }
+    }
+
+    pub fn scroll_hotbar(&mut self, delta: i32) {
+        let cur = self.selected_hotbar as i32;
+        self.selected_hotbar = (cur - delta).rem_euclid(9) as usize;
+    }
+
+    pub fn toggle_backpack(&mut self) {
+        self.backpack_open = !self.backpack_open;
+        if !self.backpack_open {
+            self.held_swap_slot = None;
+        }
+    }
+
+    pub fn swap_backpack_slots(&mut self, a: usize, b: usize) -> bool {
+        self.backpack.swap_slots(a, b)
+    }
+
+    pub fn active_item_id(&self) -> Option<&str> {
+        self.backpack
+            .slots
+            .get(self.selected_hotbar)
+            .and_then(|s| s.as_ref())
+            .map(|st| st.item_id.as_str())
+    }
+
+    pub fn item_icon_sprite(item_id: &str) -> &'static str {
+        match item_id {
+            "tool_hoe" => "icon_hoe",
+            "tool_watering_can" => "icon_watering_can",
+            "spirit_pickaxe" => "icon_pickaxe",
+            "rice_seed" => "icon_rice_seed",
+            "tea_seed" => "icon_tea_seed",
+            "radish_seed" => "icon_radish_seed",
+            "berry_seed" => "icon_berry_seed",
+            "fresh_rice" => "icon_fresh_rice",
+            "tea_leaf" => "icon_tea_leaf",
+            "jade_radish" => "icon_jade_radish",
+            "peach_berry" => "icon_peach_berry",
+            "rice_cake" => "icon_rice_cake",
+            "spirit_ore" => "icon_spirit_ore",
+            "spirit_ingot" => "icon_spirit_ingot",
+            "slime_gel" => "icon_slime_gel",
+            "milled_rice" => "icon_milled_rice",
+            _ => "icon_fresh_rice",
+        }
     }
 
     pub fn collect_lights(&self) -> (CanvasModulate, Vec<PointLight2d>) {
@@ -859,17 +1164,17 @@ impl World {
     pub fn warp_to_zone(&mut self, zone: &str) -> Result<(), String> {
         let target_pos = match zone {
             "farm" => [self.map.spawn.x, self.map.spawn.y],
-            "cottage" => [4.5, 6.0],
-            "qingxi_town" => [3.5, 9.5],
-            "spirit_cave" => [6.0, 7.5],
+            "cottage" => [8.0, 9.4],
+            "qingxi_town" => [3.2, 11.0],
+            "shop_interior" => [8.0, 9.4],
+            "spirit_cave" => [6.0, 14.5],
             _ => return Err(format!("windrest.warp: unknown zone {zone:?}")),
         };
         self.current_map = zone.into();
         self.player_x = target_pos[0];
         self.player_foot_y = target_pos[1];
-        let _ = self
-            .physics
-            .set_body_pos(self.player_body, [self.player_x, self.player_foot_y - 0.225]);
+        self.warp_cooldown = 0.65;
+        self.sync_zone_physics();
         self.snap_camera(20.0, 11.25);
         self.audio_events.push(AudioEvent::ZoneWarp);
         Ok(())
@@ -1015,7 +1320,8 @@ impl World {
             self.current_map = w.to_map;
             self.player_x = w.target_pos[0];
             self.player_foot_y = w.target_pos[1];
-            let _ = self.physics.set_body_pos(self.player_body, [self.player_x, self.player_foot_y - 0.225]);
+            self.warp_cooldown = 0.65;
+            self.sync_zone_physics();
             self.snap_camera(20.0, 11.25);
             self.audio_events.push(AudioEvent::ZoneWarp);
             true
@@ -1303,6 +1609,7 @@ impl World {
     pub fn step(&mut self, ix: f32, iy: f32, dt: f32) {
         let dt = dt.clamp(0.0, 0.1);
         self.elapsed += dt;
+        self.warp_cooldown = (self.warp_cooldown - dt).max(0.0);
 
         // Update floating peach petals
         let mw = self.map.width as f32;
@@ -1405,6 +1712,10 @@ impl World {
                 }
             }
 
+            if self.warp_cooldown <= 0.0 {
+                let _ = self.check_and_warp();
+            }
+
             self.facing = Facing::from_i32(self.vm.next_facing(ix, iy, self.facing.as_i32()));
             self.is_moving = true;
             let wf = self.vm.walk_frame(self.walk_timer, true);
@@ -1422,11 +1733,19 @@ impl World {
             }
         }
 
-        // Smooth Pixel-Perfect Camera2d follow + deadzone + bounds + trauma shake
-        self.camera2d.follow([self.player_x, self.player_foot_y - 0.6], dt);
-        let cam_rect = self.camera2d.visible_rect();
-        self.cam_x = cam_rect[0];
-        self.cam_y = cam_rect[1];
+        // Smooth Pixel-Perfect Camera2d follow + small interior centering
+        let zone = self.active_zone();
+        let zw = zone.width as f32;
+        let zh = zone.height as f32;
+        if zw < 20.0 || zh < 11.25 {
+            self.cam_x = (zw - 20.0) * 0.5;
+            self.cam_y = (zh - 11.25) * 0.5;
+        } else {
+            self.camera2d.follow([self.player_x, self.player_foot_y - 0.6], dt);
+            let cam_rect = self.camera2d.visible_rect();
+            self.cam_x = cam_rect[0];
+            self.cam_y = cam_rect[1];
+        }
     }
 
     pub fn target_plot_index(&self) -> Option<usize> {
@@ -1465,7 +1784,7 @@ impl World {
             return true;
         }
 
-        if self.near_elder() {
+        if self.current_map == "farm" && self.near_elder() {
             let dx = self.elder_pos[0] - self.player_x;
             let dy = self.elder_pos[1] - self.player_foot_y;
             self.facing = Facing::from_i32(self.vm.next_facing(dx, dy, self.facing.as_i32()));
@@ -1478,65 +1797,161 @@ impl World {
             return true;
         }
 
-        let Some(idx) = self.target_plot_index() else {
+        if self.current_map == "cottage" {
+            // Bed rest at west side of Cottage sleeps overnight
+            if (self.player_x - 2.6).hypot(self.player_foot_y - 4.2) <= 2.3 {
+                let _ = self.sleep_overnight();
+                return true;
+            }
+            // Rice Mill in Cottage converts fresh_rice -> milled_rice
+            if (self.player_x - 5.6).hypot(self.player_foot_y - 3.8) <= 2.3 {
+                if self.rice_mill.ready {
+                    let _ = self
+                        .rice_mill
+                        .collect_ready(&mut self.backpack, &self.item_registry);
+                } else if self.backpack.count_of("fresh_rice") >= 1 {
+                    let _ = self.backpack.remove_item("fresh_rice", 1);
+                    let _ = self.rice_mill.start_processing("milled_rice", 1, 60);
+                }
+                return true;
+            }
             return false;
-        };
-        let plot = &mut self.map.plots[idx];
-        let old_stage = plot.stage;
-        let old_watered = plot.watered;
+        }
 
-        let action_kind = self.vm.interact_action(old_stage, old_watered, self.seeds);
-        let new_stage = self.vm.interact_stage(old_stage, old_watered, self.seeds);
-        let new_watered = self.vm.interact_watered(old_stage, old_watered, self.seeds);
-        let seed_delta = self.vm.interact_seed_delta(old_stage, old_watered, self.seeds);
-        let harvest_delta = self.vm.interact_harvest_delta(old_stage);
-
-        if new_stage == old_stage && new_watered == old_watered && harvest_delta == 0 {
+        if self.current_map == "shop_interior" {
+            if (self.player_x - 8.0).hypot(self.player_foot_y - 5.5) <= 2.8 {
+                let _ = self.talk_to_npc("merchant_su");
+                // Purchase next crop seed cycling Rice -> Tea -> Radish -> Berry when affordable
+                let offer_idx = (self.clock.minutes_of_day as usize + self.backpack.count_of("tea_seed") as usize) % 4;
+                let seed_id = ["rice_seed", "tea_seed", "radish_seed", "berry_seed"][offer_idx];
+                let _ = self.buy_from_shop(seed_id, 1);
+                return true;
+            }
             return false;
         }
 
-        plot.stage = new_stage;
-        plot.watered = new_watered;
-        if new_stage != old_stage {
-            plot.age = 0.0;
-        }
-        let tx = plot.tx;
-        let ty = plot.ty;
-        self.map.ground[ty][tx] = if new_watered {
-            format!("soil_wet_{}", (tx + ty) % 2)
-        } else {
-            format!("soil_dry_{}", (tx + ty) % 2)
-        };
-
-        self.seeds = ((self.seeds as i32) + seed_delta).clamp(0, 99) as u32;
-        self.harvested = ((self.harvested as i32) + harvest_delta).clamp(0, 99) as u32;
-        if harvest_delta > 0 {
-            self.backpack.add_item(
-                "fresh_rice",
-                harvest_delta as u32,
-                ItemQuality::Normal,
-                &self.item_registry,
-            );
+        if self.current_map == "spirit_cave" {
+            return self.attack_or_mine();
         }
 
-        if action_kind != ACTION_NONE {
-            self.active_action = action_kind;
-            self.action_timer = 0.0;
-            self.is_moving = false;
-            self.walk_timer = 0.0;
-            self.action_anim.set_state("tool_use", Some("idle".into()));
-            if action_kind == ACTION_HARVEST {
+        if self.current_map != "farm" {
+            return false;
+        }
+
+        if let Some(idx) = self.target_plot_index() {
+            let held_id = self.active_item_id().map(str::to_string);
+            let held_crop = held_id.as_deref().and_then(CropKind::from_seed_id);
+
+            let (old_stage, old_watered, old_crop) = {
+                let p = &self.map.plots[idx];
+                (p.stage, p.watered, p.crop_kind)
+            };
+
+            if old_stage == 3 {
+                let tx = self.map.plots[idx].tx;
+                let ty = self.map.plots[idx].ty;
+                self.map.plots[idx].stage = 0;
+                self.map.plots[idx].age = 0.0;
+                self.harvested = (self.harvested + 1).min(99);
+                self.backpack.add_item(
+                    old_crop.harvest_item_id(),
+                    1,
+                    ItemQuality::Normal,
+                    &self.item_registry,
+                );
+                self.active_action = ACTION_HARVEST;
+                self.action_timer = 0.0;
+                self.is_moving = false;
+                self.walk_timer = 0.0;
+                self.action_anim.set_state("tool_use", Some("idle".into()));
                 self.camera2d.add_trauma(0.25);
+                self.spawn_action_fx(ACTION_HARVEST, tx as f32 + 0.5, ty as f32 + 0.5);
+                self.audio_events.push(AudioEvent::Harvest);
+                return true;
             }
-            self.spawn_action_fx(action_kind, tx as f32 + 0.5, ty as f32 + 0.5);
-            match action_kind {
-                ACTION_PLANT => self.audio_events.push(AudioEvent::Plant),
-                ACTION_WATER => self.audio_events.push(AudioEvent::Water),
-                ACTION_HARVEST => self.audio_events.push(AudioEvent::Harvest),
-                _ => {}
+
+            if old_stage == 0 {
+                let (plant_crop, cost_item) = if let Some(ck) = held_crop {
+                    (ck, ck.seed_item_id())
+                } else if self.seeds > 0 {
+                    (CropKind::Rice, "rice_seed")
+                } else {
+                    return false;
+                };
+                if self.backpack.count_of(cost_item) == 0 && !(cost_item == "rice_seed" && self.seeds > 0) {
+                    return false;
+                }
+                let _ = self.backpack.remove_item(cost_item, 1);
+                if cost_item == "rice_seed" {
+                    self.seeds = self.seeds.saturating_sub(1);
+                }
+                let plot = &mut self.map.plots[idx];
+                plot.stage = 1;
+                plot.crop_kind = plant_crop;
+                plot.age = 0.0;
+                let tx = plot.tx;
+                let ty = plot.ty;
+                self.active_action = ACTION_PLANT;
+                self.action_timer = 0.0;
+                self.is_moving = false;
+                self.walk_timer = 0.0;
+                self.action_anim.set_state("tool_use", Some("idle".into()));
+                self.spawn_action_fx(ACTION_PLANT, tx as f32 + 0.5, ty as f32 + 0.5);
+                self.audio_events.push(AudioEvent::Plant);
+                return true;
+            }
+
+            if !old_watered {
+                let plot = &mut self.map.plots[idx];
+                plot.watered = true;
+                let tx = plot.tx;
+                let ty = plot.ty;
+                self.map.ground[ty][tx] = format!("soil_wet_{}", (tx + ty) % 2);
+                self.active_action = ACTION_WATER;
+                self.action_timer = 0.0;
+                self.is_moving = false;
+                self.walk_timer = 0.0;
+                self.action_anim.set_state("tool_use", Some("idle".into()));
+                self.spawn_action_fx(ACTION_WATER, tx as f32 + 0.5, ty as f32 + 0.5);
+                self.audio_events.push(AudioEvent::Water);
+                return true;
+            }
+            return false;
+        }
+
+        // Hoe on empty farm grass creates a new tilled plot (live Blob47 soil AutoTile!)
+        if self.active_item_id() == Some("tool_hoe") {
+            let (dx, dy) = match self.facing {
+                Facing::South => (0.0, 0.85),
+                Facing::North => (0.0, -0.85),
+                Facing::East => (0.85, 0.0),
+                Facing::West => (-0.85, 0.0),
+            };
+            let tx = (self.player_x + dx).floor() as isize;
+            let ty = (self.player_foot_y - 0.15 + dy).floor() as isize;
+            if (4..=22).contains(&tx) && (13..=20).contains(&ty) {
+                let ux = tx as usize;
+                let uy = ty as usize;
+                if self.map.ground[uy][ux].starts_with("grass_")
+                    && !self.map.plots.iter().any(|p| p.tx == ux && p.ty == uy)
+                {
+                    self.map.ground[uy][ux] = format!("soil_dry_{}", (ux + uy) % 2);
+                    self.map.plots.push(FarmPlot {
+                        tx: ux,
+                        ty: uy,
+                        stage: 0,
+                        watered: false,
+                        age: 0.0,
+                        crop_kind: CropKind::Rice,
+                    });
+                    self.active_action = ACTION_PLANT;
+                    self.action_timer = 0.0;
+                    self.audio_events.push(AudioEvent::Plant);
+                    return true;
+                }
             }
         }
-        true
+        false
     }
 
     pub fn player_sprite_and_flip(&self) -> (&'static str, bool) {
@@ -1605,13 +2020,18 @@ mod tests {
         assert!(world.is_dusk);
         world.toggle_dusk();
         assert!(!world.is_dusk);
+        assert_eq!(world.vm.interact_stage(0, false, 3), 1);
+        assert!(world.vm.interact_watered(1, false, 3));
+        assert_eq!(world.vm.interact_seed_delta(0, false, 3), -1);
+        assert_eq!(world.vm.interact_harvest_delta(3), 1);
+        assert_eq!(world.vm.interact_action(0, false, 3), ACTION_PLANT);
     }
 
     #[test]
     fn mutating_farmer_at_speed_changes_ace_av_movement() {
         let base = project_root();
         let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-        let tmp = std::env::temp_dir().join(format!("fengqi_mut_{nonce}"));
+        let tmp = std::env::temp_dir().join(format!("windrest_mut_{nonce}"));
         fs::create_dir_all(tmp.join("src")).unwrap();
         for name in ["village.at", "crops.at", "main.at"] {
             fs::copy(base.join("src").join(name), tmp.join("src").join(name)).unwrap();
@@ -2127,18 +2547,18 @@ mod tests {
 
         world.warp_to_zone("cottage").expect("warp cottage");
         assert_eq!(world.current_map, "cottage");
-        world.player_x = 4.5;
-        world.player_foot_y = 6.0;
+        world.player_x = 8.0;
+        world.player_foot_y = 10.8;
         assert!(world.check_and_warp());
         assert_eq!(world.current_map, "farm");
 
-        world.player_x = 34.8;
-        world.player_foot_y = 9.5;
+        world.player_x = 35.0;
+        world.player_foot_y = 12.5;
         assert!(world.check_and_warp());
         assert_eq!(world.current_map, "qingxi_town");
 
-        world.player_x = 27.5;
-        world.player_foot_y = 3.2;
+        world.player_x = 25.5;
+        world.player_foot_y = 4.6;
         assert!(world.check_and_warp());
         assert_eq!(world.current_map, "spirit_cave");
 
@@ -2193,10 +2613,11 @@ mod tests {
     #[test]
     fn windrest_town_shop_crafting_spirit_ingot_and_economy() {
         let mut world = World::load(&project_root()).expect("world load");
+        let tea_before = world.backpack.count_of("tea_seed");
         let spent = world.buy_from_shop("tea_seed", 2).expect("buy tea seeds");
         assert_eq!(spent, 90);
         assert_eq!(world.gold, 10);
-        assert_eq!(world.backpack.count_of("tea_seed"), 2);
+        assert_eq!(world.backpack.count_of("tea_seed"), tea_before + 2);
 
         world.backpack.add_item("spirit_ore", 2, ItemQuality::Normal, &world.item_registry);
         world.craft_spirit_ingot().expect("craft spirit ingot");
@@ -2237,5 +2658,140 @@ mod tests {
         assert_eq!(reloaded.clock.weather, Weather::Rain);
         assert_eq!(reloaded.town_npcs[0].friendship, 10);
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn windrest_blob47_autotile_resolves_edges_corners_and_live_watering() {
+        let mut world = World::load(&project_root()).expect("world load");
+        let farm = world.active_zone().clone();
+        // Top-left farmland corner (6, 14) has E+S+SE neighbors -> not interior index 46
+        let (under, ov) = world.resolve_ground_tile_pair(&farm, 6, 14, 0);
+        assert!(under.starts_with("grass_"));
+        let ov_name = ov.expect("soil blob47 overlay");
+        assert!(ov_name.starts_with("soil_wet_b"), "got {ov_name}");
+        assert_ne!(ov_name, "soil_wet_b46", "edge plot must not use fully enclosed interior tile");
+
+        // Watering an adjacent dry plot keeps smooth connected mask while changing dry->wet
+        world.player_x = 10.5;
+        world.player_foot_y = 13.65;
+        world.facing = Facing::South;
+        assert!(world.interact());
+        let (_, ov_after) = world.resolve_ground_tile_pair(world.active_zone(), 10, 14, 0);
+        assert!(ov_after.unwrap().starts_with("soil_wet_b"));
+    }
+
+    #[test]
+    fn windrest_five_scenes_have_distinct_maps_and_enterable_doors() {
+        let mut world = World::load(&project_root()).expect("world load");
+        for z in ["farm", "cottage", "qingxi_town", "shop_interior", "spirit_cave"] {
+            assert!(world.zones.contains_key(z), "missing zone {z}");
+        }
+        // Enter farmhouse front door (farm -> cottage)
+        world.player_x = 9.2;
+        world.player_foot_y = 9.0;
+        assert!(world.check_and_warp());
+        assert_eq!(world.current_map, "cottage");
+        // Exit cottage south doormat (cottage -> farm)
+        world.player_x = 8.0;
+        world.player_foot_y = 10.9;
+        assert!(world.check_and_warp());
+        assert_eq!(world.current_map, "farm");
+        // Enter town -> shop -> exit shop -> cave
+        world.warp_to_zone("qingxi_town").unwrap();
+        world.player_x = 7.5;
+        world.player_foot_y = 6.8;
+        assert!(world.check_and_warp());
+        assert_eq!(world.current_map, "shop_interior");
+        world.player_x = 8.0;
+        world.player_foot_y = 10.9;
+        assert!(world.check_and_warp());
+        assert_eq!(world.current_map, "qingxi_town");
+    }
+
+    #[test]
+    fn windrest_hotbar_1_to_9_select_and_multi_crop_planting_harvest() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.select_hotbar(4); // Tea Seed
+        assert_eq!(world.active_item_id(), Some("tea_seed"));
+        world.player_x = 9.5;
+        world.player_foot_y = 15.65;
+        world.facing = Facing::South;
+        assert!(world.interact());
+        assert_eq!(world.map.plots[9].crop_kind, CropKind::Tea);
+        assert_eq!(world.map.plots[9].stage, 1);
+
+        // Radish seed on slot 6 (index 5) -> empty plot 10 at (10,16)
+        world.select_hotbar(5);
+        assert_eq!(world.active_item_id(), Some("radish_seed"));
+        world.player_x = 10.5;
+        assert!(world.interact());
+        assert_eq!(world.map.plots[10].crop_kind, CropKind::Radish);
+
+        // Harvest ripe Tea at (7, 14) -> adds tea_leaf
+        world.active_action = ACTION_NONE;
+        world.player_x = 7.5;
+        world.player_foot_y = 13.65;
+        assert!(world.interact());
+        assert_eq!(world.backpack.count_of("tea_leaf"), 1);
+
+        // Hoe on empty farm grass tiles a brand new plot live!
+        world.active_action = ACTION_NONE;
+        world.select_hotbar(0);
+        world.player_x = 14.5;
+        world.player_foot_y = 13.5;
+        world.facing = Facing::South;
+        let plots_before = world.map.plots.len();
+        assert!(world.interact());
+        assert_eq!(world.map.plots.len(), plots_before + 1);
+    }
+
+    #[test]
+    fn windrest_backpack_toggle_and_slot_swap_updates_hotbar() {
+        let mut world = World::load(&project_root()).expect("world load");
+        assert!(!world.backpack_open);
+        world.toggle_backpack();
+        assert!(world.backpack_open);
+        assert_eq!(world.active_item_id(), Some("rice_seed"));
+        assert!(world.swap_backpack_slots(3, 6));
+        assert_eq!(world.active_item_id(), Some("berry_seed"));
+        world.toggle_backpack();
+        assert!(!world.backpack_open);
+    }
+
+    #[test]
+    fn windrest_cottage_bed_sleep_and_shop_interior_purchase() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.warp_to_zone("cottage").unwrap();
+        world.player_x = 2.8;
+        world.player_foot_y = 4.4;
+        let day_before = world.clock.day;
+        assert!(world.interact(), "bed sleep should trigger overnight");
+        assert_eq!(world.clock.day, day_before + 1);
+
+        world.warp_to_zone("shop_interior").unwrap();
+        world.player_x = 8.0;
+        world.player_foot_y = 5.8;
+        let gold_before = world.gold;
+        assert!(world.interact(), "shop counter should sell seed & greet");
+        assert!(world.gold < gold_before);
+    }
+
+    #[test]
+    fn windrest_hd_atlas_manifest_64px_and_zero_fengqi_refs() {
+        let root = project_root();
+        let manifest_raw = fs::read_to_string(root.join("assets").join("atlas.manifest.json")).unwrap();
+        let val: serde_json::Value = serde_json::from_str(&manifest_raw).unwrap();
+        assert_eq!(val["tile_px"], 64);
+        assert!(val["atlases"].get("terrain_autotile.png").is_some());
+        for sprite in [
+            "farmhouse", "shop_building", "forge_building", "cave_entrance",
+            "bridge_wood", "bridge_stone", "hud_hotbar_bar", "hud_backpack_panel",
+            "icon_hoe", "crop_tea_3", "crop_radish_3", "crop_berry_3",
+        ] {
+            assert!(val["sprites"].get(sprite).is_some(), "missing HD sprite {sprite}");
+        }
+        let world = World::load(&root).unwrap();
+        assert_eq!(world.manifest.tile_px, 64);
+        assert!(world.active_zone().width >= 30);
     }
 }

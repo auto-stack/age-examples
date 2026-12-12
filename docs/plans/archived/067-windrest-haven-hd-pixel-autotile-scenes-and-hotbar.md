@@ -1,7 +1,7 @@
 ---
 id: 067
 title: "WindRest Haven HD Pixel Overhaul, Blob47 AutoTile, Multi-Scene Interiors & Stardew 1-9 Hotbar"
-status: drafting
+status: done
 ---
 
 # PLAN-067 — WindRest Haven Complete Visual, AutoTile & Gameplay Overhaul
@@ -20,3 +20,9 @@ Transform 《风栖桃源》(`games/windrest-haven/`, executable `WindRestHaven.
 - **T3**: Expand `tools/build_map.py` to generate all 5 AutoTiled zone maps (`world_maps.json` + `village_map.json`).
 - **T4**: Upgrade `runner/src/world.rs`, `runner/src/render.rs`, `runner/src/main.rs` + add 6 unit tests (32/32 tests pass, `--release` 0 warnings).
 - **T5**: Visually inspect rendered screenshots of all 5 scenes + open Backpack HUD, pass `verify_age2d_gate.py`, archive PLAN-067, merge to `master`, and rebuild `WindRestHaven.exe`.
+
+## Verification Summary
+- `cargo test --manifest-path games/windrest-haven/runner/Cargo.toml`: `32 passed; 0 failed` (0 compiler warnings in `windrest-haven-runner`).
+- `cargo build --release --manifest-path games/windrest-haven/runner/Cargo.toml`: succeeded with 0 warnings in `windrest-haven-runner`.
+- Visual inspection of 6 rendered captures (`farm_autotile.png`, `farm_backpack_hud.png`, `cottage_interior.png`, `qingxi_town.png`, `shop_interior.png`, `spirit_cave.png`): verified seamless 64×64 Blob47 terrain edges, cohesive front-facing 3/4 buildings & straight bridges, dark cave lighting, bottom 1–9 Hotbar, and 27-slot 3×9 Backpack UI.
+- `python examples/2d/verify_age2d_gate.py`: `ALL AGE-2D W2D-4 MASTER GATES PASSED` (`PERF_GATE_120x120x6 avg_ms=4.451 p95_ms=6.028 fps=224.7`, 32/32 tests + `--release`, zero-arg smoke capture, full W2D-3B -> 1A regression chain).

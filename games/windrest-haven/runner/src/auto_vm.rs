@@ -170,6 +170,7 @@ impl AutoVm {
         )
     }
 
+    #[cfg(test)]
     pub fn interact_stage(&self, stage: u8, watered: bool, seeds: u32) -> u8 {
         self.call_i32(
             "vm_interact_stage",
@@ -182,6 +183,7 @@ impl AutoVm {
         .clamp(0, 3) as u8
     }
 
+    #[cfg(test)]
     pub fn interact_watered(&self, stage: u8, watered: bool, seeds: u32) -> bool {
         self.call_i32(
             "vm_interact_watered",
@@ -193,6 +195,7 @@ impl AutoVm {
         ) != 0
     }
 
+    #[cfg(test)]
     pub fn interact_seed_delta(&self, stage: u8, watered: bool, seeds: u32) -> i32 {
         self.call_i32(
             "vm_interact_seed_delta",
@@ -204,6 +207,7 @@ impl AutoVm {
         )
     }
 
+    #[cfg(test)]
     pub fn interact_harvest_delta(&self, stage: u8) -> i32 {
         self.call_i32("vm_interact_harvest_delta", &[Value::I32(i32::from(stage))])
     }
@@ -218,6 +222,7 @@ impl AutoVm {
             .clamp(0, 2) as usize
     }
 
+    #[cfg(test)]
     pub fn interact_action(&self, stage: u8, watered: bool, seeds: u32) -> i32 {
         self.call_i32(
             "vm_interact_action",

@@ -17,7 +17,7 @@ use agp::renderer::{GpuDevice, OffscreenTarget, WindowTarget};
 use serde::Deserialize;
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
-use winit::event::{ElementState, WindowEvent};
+use winit::event::{ElementState, MouseButton, MouseScrollDelta, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::{Key, NamedKey};
 use winit::window::{Window, WindowId};
@@ -47,6 +47,12 @@ struct CaptureShot {
     post_interact_dt: f32,
     #[serde(default)]
     post_interact_steps: usize,
+    #[serde(default)]
+    zone: Option<String>,
+    #[serde(default)]
+    backpack_open: bool,
+    #[serde(default)]
+    hotbar: Option<usize>,
 }
 
 fn default_dt() -> f32 {
@@ -106,7 +112,7 @@ fn run_capture(
         serde_json::from_str(&raw).map_err(|e| format!("parse script: {e}"))?
     } else {
         vec![CaptureShot {
-            name: "fengqi_homestead.png".into(),
+            name: "windrest_homestead.png".into(),
             x: world.map.spawn.x,
             foot_y: world.map.spawn.y,
             facing: Some("south".into()),
@@ -118,10 +124,20 @@ fn run_capture(
             steps: 0,
             post_interact_dt: 0.0,
             post_interact_steps: 0,
+            zone: None,
+            backpack_open: false,
+            hotbar: None,
         }]
     };
 
     for shot in shots {
+        if let Some(z) = shot.zone.as_deref() {
+            let _ = world.warp_to_zone(z);
+        }
+        if let Some(hb) = shot.hotbar {
+            world.select_hotbar(hb);
+        }
+        world.backpack_open = shot.backpack_open;
         world.player_x = shot.x;
         world.player_foot_y = shot.foot_y;
         world.facing = parse_facing(shot.facing.as_deref());
@@ -132,6 +148,7 @@ fn run_capture(
         world.action_timer = 0.0;
         world.talk_line = 0;
         world.fx_particles.clear();
+        let _ = world.drain_audio_events();
         if shot.steps > 0 {
             for _ in 0..shot.steps {
                 world.step(shot.ix, shot.iy, shot.dt);
@@ -173,6 +190,8 @@ struct App {
     held: BTreeSet<String>,
     last_frame: Instant,
     shot_count: usize,
+    cursor_px: [f32; 2],
+    win_size: [f32; 2],
 }
 
 fn load_game_audio(project: &Path, audio: &mut AudioEngine) {
@@ -236,19 +255,98 @@ impl ApplicationHandler for App {
         match event {
             WindowEvent::CloseRequested => event_loop.exit(),
             WindowEvent::Resized(size) => {
+                self.win_size = [size.width.max(1) as f32, size.height.max(1) as f32];
                 if let Some(wt) = self.target.as_mut() {
                     let _ = wt.handle_resize(&self.gpu, size.width, size.height);
+                }
+            }
+            WindowEvent::CursorMoved { position, .. } => {
+                self.cursor_px = [position.x as f32, position.y as f32];
+            }
+            WindowEvent::MouseWheel { delta, .. } => {
+                let step = match delta {
+                    MouseScrollDelta::LineDelta(_, y) => if y > 0.0 { 1 } else if y < 0.0 { -1 } else { 0 },
+                    MouseScrollDelta::PixelDelta(p) => if p.y > 0.0 { 1 } else if p.y < 0.0 { -1 } else { 0 },
+                };
+                if step != 0 {
+                    self.world.scroll_hotbar(step);
+                }
+            }
+            WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Left, .. } => {
+                let wx = self.world.cam_x + (self.cursor_px[0] / self.win_size[0].max(1.0)) * VIEW_W_TILES;
+                let wy = self.world.cam_y + (self.cursor_px[1] / self.win_size[1].max(1.0)) * VIEW_H_TILES;
+                let bar_cx = self.world.cam_x + VIEW_W_TILES * 0.5;
+                let bar_cy = self.world.cam_y + VIEW_H_TILES - 0.84;
+                let slot_step = 11.8 * (81.0 / 756.0);
+                if (wy - bar_cy).abs() <= 0.65 && (wx - bar_cx).abs() <= 5.9 {
+                    let col = ((wx - (bar_cx - 4.5 * slot_step)) / slot_step).floor() as isize;
+                    if (0..9).contains(&col) {
+                        if self.world.backpack_open {
+                            let idx = col as usize;
+                            if let Some(prev) = self.world.held_swap_slot.take() {
+                                self.world.swap_backpack_slots(prev, idx);
+                            } else {
+                                self.world.held_swap_slot = Some(idx);
+                            }
+                            self.world.backpack_cursor = idx;
+                        } else {
+                            self.world.select_hotbar(col as usize);
+                        }
+                    }
+                } else if self.world.backpack_open {
+                    let panel_top = self.world.cam_y + 4.75 - 4.75 * 0.5;
+                    for row in 0..3usize {
+                        let sy = panel_top + ((64.0 + 33.0 + row as f32 * 74.0) / 304.0) * 4.75;
+                        if (wy - sy).abs() <= 0.58 && (wx - bar_cx).abs() <= 5.9 {
+                            let col = ((wx - (bar_cx - 4.5 * slot_step)) / slot_step).floor() as isize;
+                            if (0..9).contains(&col) {
+                                let idx = row * 9 + col as usize;
+                                self.world.backpack_cursor = idx;
+                                if let Some(prev) = self.world.held_swap_slot.take() {
+                                    self.world.swap_backpack_slots(prev, idx);
+                                } else {
+                                    self.world.held_swap_slot = Some(idx);
+                                }
+                            }
+                        }
+                    }
                 }
             }
             WindowEvent::KeyboardInput { event, .. } => {
                 let down = event.state == ElementState::Pressed;
                 let key_name: Option<&str> = match &event.logical_key {
                     Key::Named(NamedKey::Escape) if down => {
-                        if self.world.active_action == world::ACTION_TALK {
+                        if self.world.backpack_open {
+                            self.world.toggle_backpack();
+                        } else if self.world.active_action == world::ACTION_TALK {
                             self.world.close_talk();
                         } else {
                             event_loop.exit();
                         }
+                        return;
+                    }
+                    Key::Named(NamedKey::Tab) if down && !event.repeat => {
+                        self.world.toggle_backpack();
+                        return;
+                    }
+                    Key::Named(NamedKey::F1) if down && !event.repeat => {
+                        let _ = self.world.warp_to_zone("farm");
+                        return;
+                    }
+                    Key::Named(NamedKey::F2) if down && !event.repeat => {
+                        let _ = self.world.warp_to_zone("cottage");
+                        return;
+                    }
+                    Key::Named(NamedKey::F3) if down && !event.repeat => {
+                        let _ = self.world.warp_to_zone("qingxi_town");
+                        return;
+                    }
+                    Key::Named(NamedKey::F4) if down && !event.repeat => {
+                        let _ = self.world.warp_to_zone("shop_interior");
+                        return;
+                    }
+                    Key::Named(NamedKey::F5) if down && !event.repeat => {
+                        let _ = self.world.warp_to_zone("spirit_cave");
                         return;
                     }
                     Key::Named(NamedKey::ArrowUp) => Some("W"),
@@ -365,6 +463,12 @@ impl ApplicationHandler for App {
                         }
                         "i" | "I" => {
                             if down && !event.repeat {
+                                self.world.toggle_backpack();
+                            }
+                            None
+                        }
+                        "g" | "G" => {
+                            if down && !event.repeat {
                                 let _ = self.world.craft_spirit_ingot();
                             }
                             None
@@ -376,31 +480,15 @@ impl ApplicationHandler for App {
                             }
                             None
                         }
-                        "1" => {
-                            if down && !event.repeat {
-                                let _ = self.world.warp_to_zone("farm");
-                            }
-                            None
-                        }
-                        "2" => {
-                            if down && !event.repeat {
-                                let _ = self.world.warp_to_zone("cottage");
-                            }
-                            None
-                        }
-                        "3" => {
-                            if down && !event.repeat {
-                                let _ = self.world.warp_to_zone("qingxi_town");
-                                let _ = self.world.talk_to_npc("merchant_su");
-                            }
-                            None
-                        }
-                        "4" => {
-                            if down && !event.repeat {
-                                let _ = self.world.warp_to_zone("spirit_cave");
-                            }
-                            None
-                        }
+                        "1" => { if down && !event.repeat { self.world.select_hotbar(0); } None }
+                        "2" => { if down && !event.repeat { self.world.select_hotbar(1); } None }
+                        "3" => { if down && !event.repeat { self.world.select_hotbar(2); } None }
+                        "4" => { if down && !event.repeat { self.world.select_hotbar(3); } None }
+                        "5" => { if down && !event.repeat { self.world.select_hotbar(4); } None }
+                        "6" => { if down && !event.repeat { self.world.select_hotbar(5); } None }
+                        "7" => { if down && !event.repeat { self.world.select_hotbar(6); } None }
+                        "8" => { if down && !event.repeat { self.world.select_hotbar(7); } None }
+                        "9" => { if down && !event.repeat { self.world.select_hotbar(8); } None }
                         _ => None,
                     },
                     _ => None,
@@ -506,6 +594,8 @@ fn run_window(project: &Path) -> Result<(), String> {
         held: BTreeSet::new(),
         last_frame: Instant::now(),
         shot_count: 0,
+        cursor_px: [0.0, 0.0],
+        win_size: [1280.0, 720.0],
     };
     event_loop.run_app(&mut app).map_err(|e| format!("run_app: {e}"))?;
     Ok(())
