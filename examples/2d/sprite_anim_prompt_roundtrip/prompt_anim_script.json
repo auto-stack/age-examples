@@ -1,0 +1,46 @@
+[
+  {
+    "op": "generate_prompt_anim",
+    "name": "village_duckling",
+    "prompt": "cute yellow duckling villager, top-down 16x16 pixel art, 4 directions walk cycle",
+    "frame_w": 32,
+    "frame_h": 32,
+    "frames_per_dir": 4,
+    "directions": 4,
+    "fps": 8.0,
+    "provider": "offline_procedural",
+    "seed": 42,
+    "atlas_rel_path": "village_duckling.png",
+    "palette_size": 16
+  },
+  {
+    "op": "edit_sprite_notify",
+    "clip": "walk_down",
+    "frame": 1,
+    "event": "quack_step"
+  },
+  {
+    "op": "set_sprite_anchor",
+    "name": "foot",
+    "offset": [0.5, 0.94]
+  },
+  {
+    "op": "set_sprite_socket",
+    "name": "beak",
+    "offset": [0.55, 0.34]
+  },
+  {
+    "op": "capture_onion_skin",
+    "label": "duck_onion_f1",
+    "clip": "walk_down",
+    "frame": 1
+  },
+  {
+    "op": "capture_studio_ui",
+    "label": "studio_sprite_ui"
+  },
+  {
+    "op": "save_sprite_sheet",
+    "json_file": "village_duckling.sprite.json"
+  }
+]

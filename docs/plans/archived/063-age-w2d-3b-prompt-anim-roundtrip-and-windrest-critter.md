@@ -1,7 +1,7 @@
 ---
 id: 063
 title: "AGE 2D W2D-3B: Prompt-to-Anim Roundtrip & WindRest Haven Duckling Critter"
-status: drafting
+status: done
 sibling_plan: ../../../auto-ui/docs/plans/205-age-w2d-3b-sprite-anim-editor-and-prompt-to-anim.md
 ---
 
