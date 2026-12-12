@@ -1,0 +1,218 @@
+{
+  "project": "stages/jade_peaks",
+  "profile": "wave3",
+  "backend": "av",
+  "size": "1280x720",
+  "title": "Xianxia Cloud Realm \u2014 Celestial Sword Action",
+  "game": "none",
+  "hud": "action",
+  "audio": {
+    "primary": "assets/sword-slash.wav",
+    "secondary": "assets/qi-wave.wav",
+    "slash": "assets/sword-slash.wav",
+    "qi_wave": "assets/qi-wave.wav",
+    "dash": "assets/spirit-dash.wav",
+    "hit": "assets/hit-clang.wav",
+    "crit": "assets/hit-clang.wav",
+    "boss_warn": "assets/boss-roar.wav",
+    "pickup": "assets/lotus-chime.wav",
+    "damage": "assets/damage-hit.wav",
+    "victory": "assets/victory-chime.wav"
+  },
+  "action": {
+    "hero_node": "hero",
+    "sword_node": "flying_sword",
+    "slash_arc_node": "slash_arc",
+    "qi_wave_node": "qi_wave",
+    "boss_node": "realm_boss",
+    "telegraph_node": "boss_ring",
+    "minion_nodes": [
+      "wisp_1",
+      "wisp_2",
+      "wisp_3"
+    ],
+    "lotus_nodes": [
+      "lotus_1",
+      "lotus_2"
+    ],
+    "boss_name": "CORRUPTED MOUNTAIN GOLEM",
+    "boss_max_hp": 720.0,
+    "minion_hp": 120.0,
+    "spawn_position": [
+      0.0,
+      3.0,
+      15.5
+    ],
+    "boss_spawn": [
+      0.0,
+      3.2,
+      -9.0
+    ],
+    "arena_radius": 24.0,
+    "water_level": 1.55,
+    "lotus_positions": [
+      [
+        -11.5,
+        2.8,
+        5.5
+      ],
+      [
+        11.5,
+        2.8,
+        -2.5
+      ]
+    ]
+  },
+  "stages": [
+    {
+      "id": "jade-peaks",
+      "name": "Emerald Cloud Peaks",
+      "difficulty": "Trial",
+      "project": "stages/jade_peaks",
+      "action": {
+        "hero_node": "hero",
+        "sword_node": "flying_sword",
+        "slash_arc_node": "slash_arc",
+        "qi_wave_node": "qi_wave",
+        "boss_node": "realm_boss",
+        "telegraph_node": "boss_ring",
+        "minion_nodes": [
+          "wisp_1",
+          "wisp_2",
+          "wisp_3"
+        ],
+        "lotus_nodes": [
+          "lotus_1",
+          "lotus_2"
+        ],
+        "boss_name": "CORRUPTED MOUNTAIN GOLEM",
+        "boss_max_hp": 720.0,
+        "minion_hp": 120.0,
+        "spawn_position": [
+          0.0,
+          3.0,
+          15.5
+        ],
+        "boss_spawn": [
+          0.0,
+          3.2,
+          -9.0
+        ],
+        "arena_radius": 24.0,
+        "water_level": 1.55,
+        "lotus_positions": [
+          [
+            -11.5,
+            2.8,
+            5.5
+          ],
+          [
+            11.5,
+            2.8,
+            -2.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lotus-temple",
+      "name": "Jade Lotus Temple",
+      "difficulty": "Adepts",
+      "project": "stages/lotus_temple",
+      "action": {
+        "hero_node": "hero",
+        "sword_node": "flying_sword",
+        "slash_arc_node": "slash_arc",
+        "qi_wave_node": "qi_wave",
+        "boss_node": "realm_boss",
+        "telegraph_node": "boss_ring",
+        "minion_nodes": [
+          "wisp_1",
+          "wisp_2",
+          "wisp_3"
+        ],
+        "lotus_nodes": [
+          "lotus_1",
+          "lotus_2"
+        ],
+        "boss_name": "VOID LOTUS WARDEN",
+        "boss_max_hp": 960.0,
+        "minion_hp": 150.0,
+        "spawn_position": [
+          0.0,
+          3.0,
+          16.5
+        ],
+        "boss_spawn": [
+          0.0,
+          3.2,
+          -10.5
+        ],
+        "arena_radius": 25.0,
+        "water_level": 1.45,
+        "lotus_positions": [
+          [
+            -12.0,
+            2.8,
+            6.0
+          ],
+          [
+            12.0,
+            2.8,
+            -3.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "celestial-spire",
+      "name": "Celestial Demon Spire",
+      "difficulty": "Demon Lord",
+      "project": "stages/celestial_spire",
+      "action": {
+        "hero_node": "hero",
+        "sword_node": "flying_sword",
+        "slash_arc_node": "slash_arc",
+        "qi_wave_node": "qi_wave",
+        "boss_node": "realm_boss",
+        "telegraph_node": "boss_ring",
+        "minion_nodes": [
+          "wisp_1",
+          "wisp_2",
+          "wisp_3"
+        ],
+        "lotus_nodes": [
+          "lotus_1",
+          "lotus_2"
+        ],
+        "boss_name": "CRIMSON DEMON LORD",
+        "boss_max_hp": 1220.0,
+        "minion_hp": 180.0,
+        "spawn_position": [
+          0.0,
+          3.0,
+          17.0
+        ],
+        "boss_spawn": [
+          0.0,
+          3.2,
+          -11.5
+        ],
+        "arena_radius": 26.0,
+        "water_level": 1.35,
+        "lotus_positions": [
+          [
+            -12.5,
+            2.8,
+            6.5
+          ],
+          [
+            12.5,
+            2.8,
+            -3.5
+          ]
+        ]
+      }
+    }
+  ]
+}
