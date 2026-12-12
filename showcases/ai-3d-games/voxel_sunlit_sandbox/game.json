@@ -1,0 +1,94 @@
+{
+  "project": "stages/sunlit_isle",
+  "profile": "wave3",
+  "backend": "av",
+  "size": "1280x720",
+  "title": "Voxel Sunlit Sandbox \u2014 Greedy Meshing & Lantern Builder",
+  "game": "none",
+  "hud": "voxel",
+  "audio": {
+    "mine": "assets/mine-stone.wav",
+    "hit": "assets/mine-stone.wav",
+    "place": "assets/place-block.wav",
+    "pickup": "assets/lantern-chime.wav",
+    "slot": "assets/switch-slot.wav",
+    "reload": "assets/switch-slot.wav",
+    "victory": "assets/victory-chime.wav"
+  },
+  "voxel": {
+    "chunk_id": "voxel_island",
+    "cursor_node": "cursor_box",
+    "quest_mine": 6,
+    "quest_place": 8,
+    "quest_lanterns": 2,
+    "require_night": false,
+    "focus_start": [
+      0.0,
+      2.2,
+      0.0
+    ],
+    "island_radius": 7.5
+  },
+  "stages": [
+    {
+      "id": "sunlit-isle",
+      "name": "Sunlit Isle",
+      "difficulty": "Creative",
+      "project": "stages/sunlit_isle",
+      "voxel": {
+        "chunk_id": "voxel_island",
+        "cursor_node": "cursor_box",
+        "quest_mine": 6,
+        "quest_place": 8,
+        "quest_lanterns": 2,
+        "require_night": false,
+        "focus_start": [
+          0.0,
+          2.2,
+          0.0
+        ],
+        "island_radius": 7.5
+      }
+    },
+    {
+      "id": "archway-canyon",
+      "name": "Archway Canyon",
+      "difficulty": "Builder",
+      "project": "stages/archway_canyon",
+      "voxel": {
+        "chunk_id": "voxel_island",
+        "cursor_node": "cursor_box",
+        "quest_mine": 8,
+        "quest_place": 10,
+        "quest_lanterns": 3,
+        "require_night": false,
+        "focus_start": [
+          0.0,
+          2.5,
+          0.0
+        ],
+        "island_radius": 7.5
+      }
+    },
+    {
+      "id": "lantern-citadel",
+      "name": "Lantern Citadel",
+      "difficulty": "Twilight",
+      "project": "stages/lantern_citadel",
+      "voxel": {
+        "chunk_id": "voxel_island",
+        "cursor_node": "cursor_box",
+        "quest_mine": 10,
+        "quest_place": 12,
+        "quest_lanterns": 4,
+        "require_night": true,
+        "focus_start": [
+          0.0,
+          2.0,
+          0.0
+        ],
+        "island_radius": 7.5
+      }
+    }
+  ]
+}
