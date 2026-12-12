@@ -1603,4 +1603,61 @@ mod tests {
         assert!(loaded.load_save_v2(&path).is_err());
         let _ = fs::remove_dir_all(&dir);
     }
+
+    #[test]
+    fn loads_studio_generated_duckling_sprite_sheet_and_notifies() {
+        #[derive(serde::Deserialize)]
+        struct ClipNotify {
+            frame: usize,
+            event: String,
+        }
+        #[derive(serde::Deserialize)]
+        struct ClipEntry {
+            fps: f32,
+            looping: bool,
+            frames: Vec<[u32; 4]>,
+            notifies: Vec<ClipNotify>,
+        }
+        #[derive(serde::Deserialize)]
+        struct FrameEntry {
+            rect: [u32; 4],
+            bump: Option<serde_json::Value>,
+        }
+        #[derive(serde::Deserialize)]
+        struct DuckSheet {
+            schema: String,
+            name: String,
+            atlas: String,
+            frame_size: [u32; 2],
+            frames: Vec<FrameEntry>,
+            clips: std::collections::BTreeMap<String, ClipEntry>,
+            sockets: std::collections::BTreeMap<String, [f32; 2]>,
+            max_foot_jitter_px: f32,
+        }
+
+        let assets = project_root().join("assets");
+        let json_path = assets.join("village_duckling.sprite.json");
+        let raw = fs::read_to_string(&json_path).expect("read village_duckling.sprite.json");
+        let doc: DuckSheet = serde_json::from_str(&raw).expect("parse age.sprite/1");
+        assert_eq!(doc.schema, "age.sprite/1");
+        assert_eq!(doc.name, "village_duckling");
+        assert_eq!(doc.frame_size, [32, 32]);
+        assert_eq!(doc.frames.len(), 16);
+        assert!(doc.max_foot_jitter_px <= 1.0);
+        assert!(doc.frames.iter().all(|f| f.bump.is_some() && f.rect[2] == 32));
+        for dir_clip in ["walk_down", "walk_up", "walk_left", "walk_right"] {
+            let clip = doc.clips.get(dir_clip).expect("directional clip");
+            assert_eq!(clip.frames.len(), 4);
+            assert!(clip.looping && clip.fps >= 6.0);
+        }
+        let walk_down = doc.clips.get("walk_down").unwrap();
+        assert!(walk_down.notifies.iter().any(|n| n.event == "quack_step" && n.frame == 1));
+        assert!(doc.sockets.contains_key("beak"));
+
+        let png_path = assets.join(&doc.atlas);
+        let png_bytes = fs::read(&png_path).expect("read village_duckling.png");
+        let im = image::load_from_memory(&png_bytes).expect("decode duckling PNG");
+        assert_eq!(im.width(), 128);
+        assert_eq!(im.height(), 128);
+    }
 }
