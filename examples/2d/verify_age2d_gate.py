@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Master AGE 2D W2D-4 Closing Gate (`verify_age2d_gate.py`):
   1) auto-ui PLAN-207: AV/AC/A2R 3-backend 2D TileMap parity + deterministic runtime systems + 120x120x6 + 120-entity + 16-light >= 60fps perf gate
-  2) WindRest Haven Complete Edition: 26/26 unit tests + zero-warning --release build/check
-  3) Zero-arg WindrestHaven.exe --capture-dir smoke capture verification
+  2) WindRest Haven Complete Edition: 32/32 unit tests + zero-warning --release build/check
+  3) Zero-arg WindRestHaven.exe --capture-dir smoke capture verification
   4) Full prior wave regression chain: verify_w2d_3b.py -> 3a -> 2b -> 2a -> 1b -> 1a
 """
 from __future__ import annotations
@@ -68,7 +68,7 @@ def main() -> int:
         proc = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
         if proc.returncode != 0:
             raise AssertionError(f"WindRest command {cmd} failed:\n{proc.stdout}\n{proc.stderr}")
-    print("[PASS] windrest-haven-runner 26/26 tests & --release build")
+    print("[PASS] windrest-haven-runner 32/32 tests & --release build")
 
     print("[3/4] Running zero-arg release runner capture gate...")
     wr_root = AGE_EXAMPLES / "games" / "windrest-haven"
@@ -84,7 +84,7 @@ def main() -> int:
         assert pngs, f"No capture PNGs emitted in {tmp}"
         for p in pngs:
             assert_non_blank(p)
-    print("[PASS] WindrestHaven release capture smoke verification")
+    print("[PASS] WindRestHaven release capture smoke verification")
 
     if not args.skip_3b:
         print("[4/4] Running full W2D-3B -> 3A -> 2B -> 2A -> 1B -> 1A regression chain...")

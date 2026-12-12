@@ -36,6 +36,12 @@ impl SceneRenderer {
                 .map_err(|e| format!("read {name}: {e}"))?;
             engine.register_png(gpu, name, &bytes, Some(&info.sha256))?;
         }
+        let duck_path = assets.join("village_duckling.png");
+        if duck_path.is_file() {
+            if let Ok(bytes) = fs::read(&duck_path) {
+                let _ = engine.register_png(gpu, "village_duckling.png", &bytes, None);
+            }
+        }
         let fx_pipeline =
             SpriteFxPipeline::new(gpu, format).map_err(|e| format!("SpriteFxPipeline: {e}"))?;
         let lighting_pass = Lighting2dPass::new(gpu, format, 1280, 720)
@@ -112,27 +118,24 @@ impl SceneRenderer {
         let top = world.cam_y;
         let right = left + VIEW_W_TILES;
         let bottom = top + VIEW_H_TILES;
+        let zone = world.active_zone();
 
         let day_tint = [1.0, 0.99, 0.97, 1.0];
 
-        let mut ground = Vec::with_capacity(320);
+        let mut ground = Vec::with_capacity(720);
         let x0 = (left.floor() as isize - 1).max(0) as usize;
-        let x1 = (right.ceil() as usize + 1).min(world.map.width);
+        let x1 = (right.ceil() as usize + 1).min(zone.width);
         let y0 = (top.floor() as isize - 1).max(0) as usize;
-        let y1 = (bottom.ceil() as usize + 1).min(world.map.height);
+        let y1 = (bottom.ceil() as usize + 1).min(zone.height);
         let water_phase = world.water_phase();
 
         for ty in y0..y1 {
             for tx in x0..x1 {
-                let mut key = world.map.ground[ty][tx].as_str();
-                let anim_key;
-                if key.starts_with("water_") {
-                    anim_key = format!("water_{}", (tx + ty + water_phase) % 3);
-                    key = anim_key.as_str();
-                }
+                let (under_key, over_key) =
+                    world.resolve_ground_tile_pair(zone, tx, ty, water_phase);
                 if let Some(s) = Self::make_sprite(
                     world,
-                    key,
+                    &under_key,
                     [tx as f32 + 0.5, ty as f32 + 0.5],
                     [1.01, 1.01],
                     false,
@@ -140,10 +143,22 @@ impl SceneRenderer {
                 ) {
                     ground.push(s);
                 }
+                if let Some(ov) = over_key {
+                    if let Some(s) = Self::make_sprite(
+                        world,
+                        &ov,
+                        [tx as f32 + 0.5, ty as f32 + 0.5],
+                        [1.01, 1.01],
+                        false,
+                        day_tint,
+                    ) {
+                        ground.push(s);
+                    }
+                }
             }
         }
-        for ent in &world.map.entities {
-            if ent.is_bridge {
+        for ent in &zone.entities {
+            if ent.is_bridge && !ent.sprite.is_empty() {
                 let cy = ent.foot_y - ent.h * 0.5;
                 if let Some(s) =
                     Self::make_sprite(world, &ent.sprite, [ent.x, cy], [ent.w, ent.h], false, day_tint)
@@ -154,7 +169,10 @@ impl SceneRenderer {
         }
 
         let mut overlays = Vec::with_capacity(64);
-        for ent in &world.map.entities {
+        for ent in &zone.entities {
+            if ent.sprite.is_empty() {
+                continue;
+            }
             if let Some([sw, sh]) = ent.shadow {
                 if let Some(s) = Self::make_sprite(
                     world,
@@ -192,23 +210,25 @@ impl SceneRenderer {
                 overlays.push(s);
             }
         }
-        if let Some(idx) = world.target_plot_index() {
-            let p = &world.map.plots[idx];
-            if let Some(s) = Self::make_sprite(
-                world,
-                "target_reticle",
-                [p.tx as f32 + 0.5, p.ty as f32 + 0.5],
-                [1.04, 1.04],
-                false,
-                [1.0, 1.0, 1.0, 0.95],
-            ) {
-                overlays.push(s);
+        if world.current_map == "farm" {
+            if let Some(idx) = world.target_plot_index() {
+                let p = &zone.plots[idx];
+                if let Some(s) = Self::make_sprite(
+                    world,
+                    "target_reticle",
+                    [p.tx as f32 + 0.5, p.ty as f32 + 0.5],
+                    [1.04, 1.04],
+                    false,
+                    [1.0, 1.0, 1.0, 0.95],
+                ) {
+                    overlays.push(s);
+                }
             }
         }
 
-        let mut y_sorted = Vec::with_capacity(96);
-        for ent in &world.map.entities {
-            if ent.is_bridge {
+        let mut y_sorted = Vec::with_capacity(112);
+        for ent in &zone.entities {
+            if ent.is_bridge || ent.sprite.is_empty() {
                 continue;
             }
             let cy = ent.foot_y - ent.h * 0.5;
@@ -226,14 +246,87 @@ impl SceneRenderer {
                 });
             }
         }
-        for plot in &world.map.plots {
-            let sprite_name = match plot.stage {
-                1 => Some("crop_sprout"),
-                2 => Some("crop_leaf"),
-                3 => Some("crop_ripe"),
-                _ => None,
-            };
-            if let Some(sname) = sprite_name {
+        for npc in &world.town_npcs {
+            if npc.map_id == world.current_map {
+                let sprite_key = match npc.id.as_str() {
+                    "merchant_su" => "npc_merchant_su",
+                    "blacksmith_shi" => "npc_blacksmith_shi",
+                    _ => "npc_herbalist_liu",
+                };
+                if let Some(sprite) = Self::make_sprite(
+                    world,
+                    sprite_key,
+                    [npc.pos[0], npc.pos[1] - 0.85],
+                    [1.45, 1.72],
+                    false,
+                    day_tint,
+                ) {
+                    y_sorted.push(YSortedSprite {
+                        foot_y: npc.pos[1],
+                        sprite,
+                    });
+                }
+            }
+        }
+        if world.current_map == "farm" && world.duckling_sheet_loaded {
+            let f = ((world.elapsed * 6.0) as u32) % 4;
+            y_sorted.push(YSortedSprite {
+                foot_y: world.duckling_pos[1],
+                sprite: ObliqueSprite {
+                    atlas: "village_duckling.png".into(),
+                    rect: [f * 32, 0, 32, 32],
+                    center: [world.duckling_pos[0], world.duckling_pos[1] - 0.42],
+                    size: [0.95, 0.95],
+                    flip: false,
+                    color: day_tint,
+                },
+            });
+        }
+        if world.current_map == "spirit_cave" {
+            for node in &world.ore_nodes {
+                if !node.mined {
+                    if let Some(sprite) = Self::make_sprite(
+                        world,
+                        "ore_vein",
+                        [node.x, node.y - 0.72],
+                        [1.5, 1.5],
+                        false,
+                        day_tint,
+                    ) {
+                        y_sorted.push(YSortedSprite {
+                            foot_y: node.y,
+                            sprite,
+                        });
+                    }
+                }
+            }
+            for enemy in &world.cave_enemies {
+                if !enemy.alive {
+                    continue;
+                }
+                let sname = match enemy.kind.as_str() {
+                    "crystal_slime" => "enemy_crystal_slime",
+                    "cave_bat" => "enemy_cave_bat",
+                    _ => "enemy_moss_slime",
+                };
+                let bob = (world.elapsed * 4.5 + enemy.x).sin() * 0.08;
+                if let Some(sprite) = Self::make_sprite(
+                    world,
+                    sname,
+                    [enemy.x, enemy.y - 0.65 + bob],
+                    [1.3, 1.3],
+                    false,
+                    day_tint,
+                ) {
+                    y_sorted.push(YSortedSprite {
+                        foot_y: enemy.y,
+                        sprite,
+                    });
+                }
+            }
+        }
+        for plot in &zone.plots {
+            if let Some(sname) = plot.crop_kind.stage_sprite(plot.stage) {
                 if let Some(entry) = world.manifest.sprites.get(sname) {
                     let [w, h] = entry.world_size;
                     let foot_y = plot.ty as f32 + 0.92;
@@ -291,8 +384,8 @@ impl SceneRenderer {
         }
 
         let mut atmosphere = Vec::with_capacity(64);
-        let glow_alpha = if world.is_dusk { 0.92 } else { 0.25 };
-        for ent in &world.map.entities {
+        let glow_alpha = if world.is_dusk || world.current_map == "spirit_cave" { 0.92 } else { 0.25 };
+        for ent in &zone.entities {
             if let Some([lx, ly]) = ent.lantern {
                 if let Some(s) = Self::make_sprite(
                     world,
@@ -306,28 +399,30 @@ impl SceneRenderer {
                 }
             }
         }
-        for [gx, gy] in [[8.45, 7.1], [9.9, 7.1], [29.8, 7.6], [32.9, 7.2]] {
-            if let Some(s) = Self::make_sprite(
-                world,
-                "lantern_glow",
-                [gx, gy],
-                [2.2, 2.2],
-                false,
-                [1.0, 0.82, 0.52, glow_alpha],
-            ) {
-                atmosphere.push(s);
+        if world.current_map == "farm" {
+            for [gx, gy] in [[8.45, 7.1], [9.9, 7.1], [29.8, 7.6], [32.9, 7.2]] {
+                if let Some(s) = Self::make_sprite(
+                    world,
+                    "lantern_glow",
+                    [gx, gy],
+                    [2.2, 2.2],
+                    false,
+                    [1.0, 0.82, 0.52, glow_alpha],
+                ) {
+                    atmosphere.push(s);
+                }
             }
-        }
-        for p in &world.petals {
-            if let Some(s) = Self::make_sprite(
-                world,
-                "petal",
-                [p.x, p.y],
-                [0.24, 0.24],
-                false,
-                [1.0, 1.0, 1.0, 0.88],
-            ) {
-                atmosphere.push(s);
+            for p in &world.petals {
+                if let Some(s) = Self::make_sprite(
+                    world,
+                    "petal",
+                    [p.x, p.y],
+                    [0.24, 0.24],
+                    false,
+                    [1.0, 1.0, 1.0, 0.88],
+                ) {
+                    atmosphere.push(s);
+                }
             }
         }
         for fx in &world.fx_particles {
@@ -343,7 +438,7 @@ impl SceneRenderer {
                 atmosphere.push(s);
             }
         }
-        if world.near_elder() || world.active_action == ACTION_TALK {
+        if world.current_map == "farm" && (world.near_elder() || world.active_action == ACTION_TALK) {
             let bob = (world.elapsed * 5.0).sin() * 0.06;
             if let Some(s) = Self::make_sprite(
                 world,
@@ -358,7 +453,7 @@ impl SceneRenderer {
         }
         if world.active_action == ACTION_TALK {
             let box_cx = left + VIEW_W_TILES * 0.5;
-            let box_cy = bottom - 1.75;
+            let box_cy = bottom - 2.6;
             let box_left = box_cx - 7.5;
             if let Some(s) = Self::make_sprite(
                 world,
@@ -394,13 +489,14 @@ impl SceneRenderer {
             }
         }
 
+        let clear_color = match world.current_map.as_str() {
+            "cottage" | "shop_interior" => wgpu::Color { r: 0.08, g: 0.05, b: 0.04, a: 1.0 },
+            "spirit_cave" => wgpu::Color { r: 0.04, g: 0.05, b: 0.09, a: 1.0 },
+            _ => wgpu::Color { r: 0.14, g: 0.22, b: 0.11, a: 1.0 },
+        };
+
         let frame = ObliqueFrame {
-            clear_color: wgpu::Color {
-                r: 0.14,
-                g: 0.22,
-                b: 0.11,
-                a: 1.0,
-            },
+            clear_color,
             cam_left: left,
             cam_top: top,
             cam_width: VIEW_W_TILES,
@@ -412,7 +508,7 @@ impl SceneRenderer {
         };
         self.engine.render(gpu, view, &frame)?;
 
-        if world.is_dusk {
+        if world.is_dusk || world.current_map == "spirit_cave" {
             let (modulate, lights) = world.collect_lights();
             self.lighting_pass
                 .apply(
@@ -426,10 +522,160 @@ impl SceneRenderer {
                 .map_err(|e| format!("lighting2d: {e}"))?;
         }
 
-        let mut fx_cmds = Vec::with_capacity(64);
-        if let Some(&dims) = self.engine.atlas_sizes().get(&world.fireflies_emitter.config.atlas) {
-            if let Ok(cmds) = world.fireflies_emitter.emit_cmds(dims) {
-                fx_cmds.extend(cmds);
+        let mut fx_cmds = Vec::with_capacity(140);
+        if world.current_map == "farm" {
+            if let Some(&dims) = self.engine.atlas_sizes().get(&world.fireflies_emitter.config.atlas) {
+                if let Ok(cmds) = world.fireflies_emitter.emit_cmds(dims) {
+                    fx_cmds.extend(cmds);
+                }
+            }
+        }
+
+        // Top-right gold HUD badge
+        let badge_cx = right - 2.05;
+        let badge_cy = top + 0.72;
+        if let Some(s) = self.make_fx_sprite(
+            world,
+            "hud_top_badge",
+            [badge_cx, badge_cy],
+            [3.4, 0.88],
+            [1.0, 1.0, 1.0, 0.96],
+        ) {
+            fx_cmds.push(s);
+        }
+        let gold_str = format!("{}", world.gold.min(99999));
+        let start_gx = badge_cx - 0.55;
+        for (idx, ch) in gold_str.chars().enumerate() {
+            if let Some(s) = self.make_fx_sprite(
+                world,
+                &format!("digit_{ch}"),
+                [start_gx + idx as f32 * 0.28, badge_cy],
+                [0.32, 0.32],
+                [0.42, 0.24, 0.08, 1.0],
+            ) {
+                fx_cmds.push(s);
+            }
+        }
+
+        // Stardew 1-9 Bottom Hotbar (slots 0..9)
+        let bar_cx = left + VIEW_W_TILES * 0.5;
+        let bar_cy = bottom - 0.84;
+        if let Some(s) = self.make_fx_sprite(
+            world,
+            "hud_hotbar_bar",
+            [bar_cx, bar_cy],
+            [11.8, 1.31],
+            [1.0, 1.0, 1.0, 0.97],
+        ) {
+            fx_cmds.push(s);
+        }
+        let slot_step = 11.8 * (81.0 / 756.0);
+        for s_idx in 0..9usize {
+            let sx = bar_cx + (s_idx as f32 - 4.0) * slot_step;
+            if let Some(stack) = world.backpack.slots.get(s_idx).and_then(|o| o.as_ref()) {
+                let icon = World::item_icon_sprite(&stack.item_id);
+                if let Some(ic) = self.make_fx_sprite(
+                    world,
+                    icon,
+                    [sx, bar_cy],
+                    [0.78, 0.78],
+                    [1.0, 1.0, 1.0, 1.0],
+                ) {
+                    fx_cmds.push(ic);
+                }
+                if stack.count > 1 {
+                    let count_str = format!("{}", stack.count.min(99));
+                    for (ci, c) in count_str.chars().rev().enumerate() {
+                        if let Some(dg) = self.make_fx_sprite(
+                            world,
+                            &format!("digit_{c}"),
+                            [sx + 0.30 - ci as f32 * 0.21, bar_cy + 0.26],
+                            [0.26, 0.26],
+                            [1.0, 0.97, 0.85, 1.0],
+                        ) {
+                            fx_cmds.push(dg);
+                        }
+                    }
+                }
+            }
+            if let Some(num) = self.make_fx_sprite(
+                world,
+                &format!("digit_{}", s_idx + 1),
+                [sx - 0.34, bar_cy - 0.26],
+                [0.22, 0.22],
+                [0.98, 0.90, 0.72, 0.92],
+            ) {
+                fx_cmds.push(num);
+            }
+            if s_idx == world.selected_hotbar {
+                if let Some(sel) = self.make_fx_sprite(
+                    world,
+                    "hud_slot_active",
+                    [sx, bar_cy],
+                    [1.26, 1.26],
+                    [1.0, 1.0, 1.0, 1.0],
+                ) {
+                    fx_cmds.push(sel);
+                }
+            }
+        }
+
+        // Visual 27-slot 3x9 Backpack Modal when toggled (`Tab` / `I`)
+        if world.backpack_open {
+            let panel_cx = left + VIEW_W_TILES * 0.5;
+            let panel_cy = top + 4.75;
+            if let Some(s) = self.make_fx_sprite(
+                world,
+                "hud_backpack_panel",
+                [panel_cx, panel_cy],
+                [11.8, 4.75],
+                [1.0, 1.0, 1.0, 0.98],
+            ) {
+                fx_cmds.push(s);
+            }
+            let panel_top = panel_cy - 4.75 * 0.5;
+            for idx in 0..27usize {
+                let row = idx / 9;
+                let col = idx % 9;
+                let sx = panel_cx + (col as f32 - 4.0) * slot_step;
+                let sy = panel_top + ((64.0 + 33.0 + row as f32 * 74.0) / 304.0) * 4.75;
+                if let Some(stack) = world.backpack.slots.get(idx).and_then(|o| o.as_ref()) {
+                    let icon = World::item_icon_sprite(&stack.item_id);
+                    if let Some(ic) = self.make_fx_sprite(
+                        world,
+                        icon,
+                        [sx, sy],
+                        [0.76, 0.76],
+                        [1.0, 1.0, 1.0, 1.0],
+                    ) {
+                        fx_cmds.push(ic);
+                    }
+                    if stack.count > 1 {
+                        let count_str = format!("{}", stack.count.min(99));
+                        for (ci, c) in count_str.chars().rev().enumerate() {
+                            if let Some(dg) = self.make_fx_sprite(
+                                world,
+                                &format!("digit_{c}"),
+                                [sx + 0.29 - ci as f32 * 0.21, sy + 0.24],
+                                [0.25, 0.25],
+                                [1.0, 0.97, 0.85, 1.0],
+                            ) {
+                                fx_cmds.push(dg);
+                            }
+                        }
+                    }
+                }
+                if world.held_swap_slot == Some(idx) || (world.held_swap_slot.is_none() && world.backpack_cursor == idx) {
+                    if let Some(cur) = self.make_fx_sprite(
+                        world,
+                        "hud_slot_cursor",
+                        [sx, sy],
+                        [1.22, 1.18],
+                        [1.0, 1.0, 1.0, 1.0],
+                    ) {
+                        fx_cmds.push(cur);
+                    }
+                }
             }
         }
         let hud_x = left + 0.35;

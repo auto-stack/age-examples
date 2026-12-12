@@ -1,37 +1,42 @@
 #!/usr/bin/env python3
-"""Deterministic 36x26 Jiangnan village map builder for 《风栖桃源》 (Windrest Haven)."""
+"""Deterministic 5-zone Stardew-style map builder for 《风栖桃源》 (WindRest Haven).
+
+Builds both `assets/village_map.json` (farm zone compatibility) and `assets/world_maps.json`
+containing 5 interconnected maps (`farm`, `cottage`, `qingxi_town`, `shop_interior`, `spirit_cave`)
+designed for live Blob47 AutoTile blending, front-facing 3/4 buildings/bridges, and multi-crop beds.
+"""
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-MAP_W = 36
-MAP_H = 26
-OUT_PATH = Path(__file__).resolve().parents[1] / "assets" / "village_map.json"
+ASSETS_DIR = Path(__file__).resolve().parents[1] / "assets"
+VILLAGE_OUT = ASSETS_DIR / "village_map.json"
+WORLD_OUT = ASSETS_DIR / "world_maps.json"
 
 
 def hash_tile(x: int, y: int, mod: int) -> int:
     return ((x * 73856093) ^ (y * 19349663) ^ 0x9E3779B9) % mod
 
 
-def build_map() -> dict:
-    # 1. Base ground: lush grass + wildflowers
-    ground: list[list[str]] = []
-    for y in range(MAP_H):
-        row = []
-        for x in range(MAP_W):
-            h = hash_tile(x, y, 16)
-            if h < 11:
-                row.append(f"grass_{h % 4}")
-            elif h < 14:
-                row.append("grass_4")
-            else:
-                row.append("grass_5")
-        ground.append(row)
+def make_grass_grid(w: int, h: int) -> list[list[str]]:
+    return [
+        [
+            f"grass_{hash_tile(x, y, 6)}"
+            for x in range(w)
+        ]
+        for y in range(h)
+    ]
 
-    # 2. Meandering east jade creek (x=24..26, slightly curving)
+
+def build_farm_map() -> dict:
+    w, h = 36, 26
+    under = make_grass_grid(w, h)
+    ground = [row[:] for row in under]
+
+    # East jade creek (x=24..26)
     creek_x_by_y: dict[int, tuple[int, int]] = {}
-    for y in range(MAP_H):
+    for y in range(h):
         cx = 24
         if y < 6:
             cx = 25
@@ -43,45 +48,41 @@ def build_map() -> dict:
         for x in range(cx, cx + 3):
             ground[y][x] = f"water_{(x + y) % 3}"
 
-    # 3. Warm ochre dirt paths & flagstone plazas
-    def paint_rect(x0: int, y0: int, x1: int, y1: int, prefix: str, mod: int) -> None:
-        for y in range(max(0, y0), min(MAP_H, y1 + 1)):
-            for x in range(max(0, x0), min(MAP_W, x1 + 1)):
+    def paint(x0: int, y0: int, x1: int, y1: int, prefix: str, mod: int = 1) -> None:
+        for y in range(max(0, y0), min(h, y1 + 1)):
+            for x in range(max(0, x0), min(w, x1 + 1)):
                 ground[y][x] = f"{prefix}_{hash_tile(x, y, mod)}"
 
-    # Farmhouse forecourt (stone)
-    paint_rect(7, 8, 12, 10, "stone", 4)
-    # Main flagstone village road from farmhouse south & east to plaza & bridge
-    paint_rect(9, 11, 10, 14, "stone", 4)
-    paint_rect(10, 12, 23, 13, "stone", 4)
-    # Central well plaza
-    paint_rect(15, 10, 19, 14, "stone", 4)
-    # Dirt path beside farmland
-    paint_rect(5, 12, 12, 12, "dirt", 2)
-    paint_rect(5, 13, 5, 17, "dirt", 2)
-    # East bank flagstone path from bridge to teahouse
-    paint_rect(27, 12, 31, 13, "stone", 4)
-    paint_rect(29, 9, 32, 11, "stone", 4)
+    # Stone forecourt, main E-W village road, plaza & east bank path
+    paint(7, 8, 12, 10, "stone", 4)
+    paint(9, 11, 10, 14, "stone", 4)
+    paint(10, 12, 23, 13, "stone", 4)
+    paint(15, 10, 19, 14, "stone", 4)
+    paint(5, 12, 12, 12, "dirt", 2)
+    paint(5, 13, 5, 17, "dirt", 2)
+    paint(27, 12, 35, 13, "stone", 4)
+    paint(29, 9, 32, 11, "stone", 4)
 
-    # 4. Interactive 12-plot farmland (two 6-plot beds in SW: x=6..11, y=14 & y=16)
+    # Interactive farmland plots: keep plots[0..11] on exact canonical coords for existing tests,
+    # while showcasing all 4 crops (Rice, Tea, Radish, Berry)!
     plots = []
     initial_states = [
-        # Bed 1 (y=14): ripe rice & leafy rice ready to admire/harvest
-        (6, 14, 3, True),
-        (7, 14, 3, True),
-        (8, 14, 3, True),
-        (9, 14, 2, True),
-        (10, 14, 2, False),
-        (11, 14, 1, True),
-        # Bed 2 (y=16): sprouts, watered soil, and empty plots ready for planting
-        (6, 16, 1, True),
-        (7, 16, 1, False),
-        (8, 16, 0, True),
-        (9, 16, 0, False),
-        (10, 16, 0, False),
-        (11, 16, 2, True),
+        # Bed 1 (y=14): rice, tea, radish, berry showcase (plots[0] at (6,14) is ripe Rice!)
+        (6, 14, 3, True, "rice"),
+        (7, 14, 3, True, "tea"),
+        (8, 14, 3, True, "radish"),
+        (9, 14, 2, True, "berry"),
+        (10, 14, 2, False, "tea"),
+        (11, 14, 1, True, "radish"),
+        # Bed 2 (y=16): plots[9] at (9,16) is empty (stage=0) ready for planting tests!
+        (6, 16, 1, True, "berry"),
+        (7, 16, 1, False, "rice"),
+        (8, 16, 0, True, "rice"),
+        (9, 16, 0, False, "rice"),
+        (10, 16, 0, False, "rice"),
+        (11, 16, 2, True, "berry"),
     ]
-    for idx, (px, py, stage, watered) in enumerate(initial_states):
+    for idx, (px, py, stage, watered, crop_kind) in enumerate(initial_states):
         ground[py][px] = (
             f"soil_wet_{(px + py) % 2}" if watered else f"soil_dry_{(px + py) % 2}"
         )
@@ -90,50 +91,79 @@ def build_map() -> dict:
                 "id": idx,
                 "tx": px,
                 "ty": py,
-                "stage": stage,  # 0=empty, 1=sprout, 2=leaf, 3=ripe
+                "stage": stage,
                 "watered": watered,
                 "age": 0.0,
+                "crop_kind": crop_kind,
             }
         )
 
-    # 5. World entities (props, structures, trees, NPC) with foot_y anchors & collision boxes
-    # Coordinates are in tile units (1.0 = 32px). foot_y = bottom edge of sprite in world tiles.
     entities = [
-        # Protagonist farmhouse (NW) — walkable behind roof eaves (y < 6.0)
+        # Front-facing Farmhouse with open central doorway around x=9.0..10.5 -> enters Cottage!
         {
             "id": "farmhouse",
             "sprite": "farmhouse",
             "x": 9.8,
-            "foot_y": 8.4,
-            "w": 6.8,
-            "h": 6.3,
-            "coll": [6.7, 5.8, 12.9, 8.2],
-            "shadow": [6.4, 2.2],
+            "foot_y": 8.9,
+            "w": 7.0,
+            "h": 6.5,
+            "coll": [6.7, 5.8, 8.2, 8.7],
+            "shadow": [6.5, 2.0],
         },
-        # East bank teahouse pavilion
+        # Right wing & roof backstop colliders so doorway gap [8.3..10.3] enters cleanly without walling door
         {
-            "id": "teahouse",
-            "sprite": "teahouse",
+            "id": "farmhouse_wing_r",
+            "sprite": "",
+            "x": 11.7,
+            "foot_y": 8.7,
+            "w": 0.0,
+            "h": 0.0,
+            "coll": [10.4, 5.8, 12.9, 8.7],
+        },
+        {
+            "id": "farmhouse_roof_back",
+            "sprite": "",
+            "x": 9.8,
+            "foot_y": 7.6,
+            "w": 0.0,
+            "h": 0.0,
+            "coll": [8.1, 5.8, 10.5, 7.9],
+        },
+        # East bank pavilion / Tea shop outpost -> Qingxi Town portal is right east along path!
+        {
+            "id": "east_shop_outpost",
+            "sprite": "shop_building",
             "x": 31.0,
             "foot_y": 9.6,
-            "w": 5.8,
-            "h": 5.3,
-            "coll": [28.4, 6.8, 33.6, 9.4],
-            "shadow": [5.4, 1.9],
+            "w": 6.4,
+            "h": 5.9,
+            "coll": [28.2, 6.8, 33.8, 9.4],
+            "shadow": [5.8, 1.9],
         },
-        # Wooden arch bridge across creek (y=12.5..14.0, non-blocking walkable deck!)
+        # Wooden Shipping Bin next to Farmhouse
+        {
+            "id": "shipping_bin",
+            "sprite": "shipping_bin",
+            "x": 14.3,
+            "foot_y": 9.3,
+            "w": 1.75,
+            "h": 1.625,
+            "coll": [13.5, 8.4, 15.1, 9.3],
+            "shadow": [1.6, 0.55],
+        },
+        # Straight horizontal wooden footbridge across the jade creek
         {
             "id": "bridge",
-            "sprite": "bridge",
+            "sprite": "bridge_wood",
             "x": 25.5,
-            "foot_y": 13.8,
-            "w": 4.2,
-            "h": 2.75,
+            "foot_y": 14.1,
+            "w": 4.4,
+            "h": 2.65,
             "coll": None,
             "is_bridge": True,
             "shadow": None,
         },
-        # Central plaza ancient stone well
+        # Central plaza ancient well & Village Elder Lin Bo
         {
             "id": "well",
             "sprite": "well",
@@ -144,7 +174,6 @@ def build_map() -> dict:
             "coll": [16.3, 10.6, 18.1, 11.6],
             "shadow": [2.0, 0.85],
         },
-        # Village Elder NPC beside the well
         {
             "id": "elder",
             "sprite": "elder_s_0",
@@ -155,16 +184,15 @@ def build_map() -> dict:
             "coll": [18.3, 11.2, 19.1, 11.8],
             "shadow": [1.0, 0.45],
         },
-        # Props around homestead, plaza & bridge
         {
             "id": "lantern_home_l",
             "sprite": "lantern_post",
-            "x": 7.1,
-            "foot_y": 8.9,
+            "x": 6.4,
+            "foot_y": 9.0,
             "w": 1.35,
             "h": 2.25,
-            "coll": [6.85, 8.5, 7.35, 8.9],
-            "lantern": [7.1, 7.3],
+            "coll": [6.15, 8.6, 6.65, 9.0],
+            "lantern": [6.4, 7.4],
             "shadow": [0.9, 0.4],
         },
         {
@@ -190,25 +218,25 @@ def build_map() -> dict:
             "shadow": [0.9, 0.4],
         },
         {
-            "id": "lantern_tea",
+            "id": "lantern_east",
             "sprite": "lantern_post",
-            "x": 28.1,
+            "x": 28.0,
             "foot_y": 10.2,
             "w": 1.35,
             "h": 2.25,
-            "coll": [27.85, 9.8, 28.35, 10.2],
-            "lantern": [28.1, 8.6],
+            "coll": [27.75, 9.8, 28.25, 10.2],
+            "lantern": [28.0, 8.6],
             "shadow": [0.9, 0.4],
         },
         {
             "id": "jars_home",
             "sprite": "jars_bucket",
-            "x": 12.6,
-            "foot_y": 8.8,
-            "w": 1.55,
-            "h": 1.45,
-            "coll": [12.0, 8.2, 13.2, 8.8],
-            "shadow": [1.4, 0.55],
+            "x": 13.0,
+            "foot_y": 9.0,
+            "w": 1.5,
+            "h": 1.4,
+            "coll": [12.5, 8.4, 13.4, 9.0],
+            "shadow": [1.3, 0.5],
         },
         {
             "id": "haystack_1",
@@ -232,8 +260,7 @@ def build_map() -> dict:
         },
     ]
 
-    # Bamboo fences framing the farmland & courtyard
-    for fx, fy in [(6.0, 18.0), (8.0, 18.0), (10.0, 18.0), (12.0, 18.0), (14.5, 8.6)]:
+    for fx, fy in [(6.0, 18.0), (8.0, 18.0), (10.0, 18.0), (12.0, 18.0)]:
         entities.append(
             {
                 "id": f"fence_{fx}_{fy}",
@@ -247,17 +274,7 @@ def build_map() -> dict:
             }
         )
 
-    # Peach trees (great for Y-sort occlusion demo & east grove)
-    peach_coords = [
-        (4.2, 10.6),
-        (20.6, 8.8),
-        (29.8, 16.2),
-        (32.8, 14.8),
-        (28.5, 18.4),
-        (18.5, 19.2),
-        (3.5, 20.5),
-    ]
-    for i, (tx, ty) in enumerate(peach_coords):
+    for i, (tx, ty) in enumerate([(4.2, 10.6), (20.6, 8.8), (29.8, 16.2), (32.8, 15.8), (28.5, 18.4), (18.5, 19.2), (3.5, 20.5)]):
         entities.append(
             {
                 "id": f"peach_{i}",
@@ -266,22 +283,12 @@ def build_map() -> dict:
                 "foot_y": ty,
                 "w": 3.8,
                 "h": 4.25,
-                # Only the trunk base blocks movement, so player walks freely behind canopy!
                 "coll": [tx - 0.5, ty - 0.65, tx + 0.5, ty - 0.05],
                 "shadow": [3.0, 1.0],
             }
         )
 
-    # Weeping willows along creek & village border
-    willow_coords = [
-        (22.5, 6.8),
-        (22.2, 16.6),
-        (22.4, 21.5),
-        (28.4, 5.2),
-        (2.5, 5.8),
-        (13.5, 4.2),
-    ]
-    for i, (tx, ty) in enumerate(willow_coords):
+    for i, (tx, ty) in enumerate([(22.5, 6.8), (22.2, 16.6), (22.4, 21.5), (28.4, 5.2), (2.5, 5.8), (13.5, 4.2)]):
         entities.append(
             {
                 "id": f"willow_{i}",
@@ -295,18 +302,7 @@ def build_map() -> dict:
             }
         )
 
-    # Bamboo groves behind farmhouse & border
-    bamboo_coords = [
-        (5.2, 5.6),
-        (7.8, 4.5),
-        (10.8, 4.3),
-        (16.2, 5.2),
-        (33.5, 5.8),
-        (33.8, 19.8),
-        (8.0, 22.8),
-        (15.0, 22.6),
-    ]
-    for i, (tx, ty) in enumerate(bamboo_coords):
+    for i, (tx, ty) in enumerate([(5.2, 5.6), (7.8, 4.5), (10.8, 4.3), (16.2, 5.2), (33.5, 5.8), (33.8, 19.8), (8.0, 22.8), (15.0, 22.6)]):
         entities.append(
             {
                 "id": f"bamboo_{i}",
@@ -320,18 +316,7 @@ def build_map() -> dict:
             }
         )
 
-    # Garden bushes for organic village edges
-    bush_coords = [
-        (4.5, 13.5),
-        (4.2, 16.8),
-        (19.6, 15.6),
-        (21.2, 10.6),
-        (27.6, 15.8),
-        (32.6, 18.6),
-        (12.2, 20.5),
-        (21.0, 22.2),
-    ]
-    for i, (tx, ty) in enumerate(bush_coords):
+    for i, (tx, ty) in enumerate([(4.5, 13.5), (4.2, 16.8), (19.6, 15.6), (21.2, 10.6), (27.6, 15.8), (32.6, 18.6), (12.2, 20.5), (21.0, 22.2)]):
         entities.append(
             {
                 "id": f"bush_{i}",
@@ -345,9 +330,8 @@ def build_map() -> dict:
             }
         )
 
-    # Water collision rectangles (entire creek EXCEPT bridge deck at y=12.1..14.0)
     water_colliders = []
-    for y in range(MAP_H):
+    for y in range(h):
         if 12 <= y <= 14:
             continue
         cx0, cx1 = creek_x_by_y[y]
@@ -355,10 +339,11 @@ def build_map() -> dict:
 
     return {
         "schema": "windrest-haven.village-map/1",
-        "title": "风栖桃源 · 青溪村",
-        "width": MAP_W,
-        "height": MAP_H,
-        "spawn": {"x": 9.8, "y": 10.2},
+        "title": "风栖桃源 · 风栖农场",
+        "width": w,
+        "height": h,
+        "spawn": {"x": 9.8, "y": 10.6},
+        "under_ground": under,
         "ground": ground,
         "plots": plots,
         "entities": entities,
@@ -366,11 +351,328 @@ def build_map() -> dict:
     }
 
 
+def build_cottage_map() -> dict:
+    w, h = 16, 12
+    under = [["interior_wall" for _ in range(w)] for _ in range(h)]
+    ground = [["interior_wall" for _ in range(w)] for _ in range(h)]
+    for y in range(2, h - 1):
+        for x in range(1, w - 1):
+            ground[y][x] = "wood_floor_0"
+    ground[h - 1][7] = "door_mat"
+    ground[h - 1][8] = "door_mat"
+
+    wall_colls = [
+        [0.0, 0.0, float(w), 2.0],
+        [0.0, 0.0, 1.0, float(h)],
+        [float(w - 1), 0.0, float(w), float(h)],
+        [0.0, float(h - 1), 7.0, float(h)],
+        [9.0, float(h - 1), float(w), float(h)],
+    ]
+    entities = [
+        {
+            "id": "cottage_bed",
+            "sprite": "bed",
+            "x": 2.6,
+            "foot_y": 4.2,
+            "w": 2.0,
+            "h": 2.5,
+            "coll": [1.7, 2.5, 3.5, 4.1],
+            "shadow": [1.8, 0.6],
+        },
+        {
+            "id": "cottage_rice_mill",
+            "sprite": "rice_mill",
+            "x": 5.6,
+            "foot_y": 3.8,
+            "w": 2.25,
+            "h": 2.25,
+            "coll": [4.6, 2.3, 6.6, 3.7],
+            "shadow": [2.0, 0.6],
+        },
+        {
+            "id": "cottage_shelf",
+            "sprite": "shelf",
+            "x": 9.0,
+            "foot_y": 3.4,
+            "w": 1.75,
+            "h": 2.25,
+            "coll": [8.1, 2.0, 9.9, 3.3],
+            "shadow": [1.7, 0.5],
+        },
+        {
+            "id": "cottage_chest",
+            "sprite": "chest",
+            "x": 12.8,
+            "foot_y": 3.5,
+            "w": 1.3,
+            "h": 1.3,
+            "coll": [12.1, 2.4, 13.5, 3.4],
+            "shadow": [1.2, 0.45],
+        },
+        {
+            "id": "cottage_table",
+            "sprite": "table_rug",
+            "x": 8.0,
+            "foot_y": 7.0,
+            "w": 2.5,
+            "h": 2.0,
+            "coll": [7.0, 5.6, 9.0, 6.7],
+            "lantern": [8.0, 5.7],
+            "shadow": [2.2, 0.8],
+        },
+    ]
+    return {
+        "schema": "windrest-haven.village-map/1",
+        "title": "风栖桃源 · 温暖农舍",
+        "width": w,
+        "height": h,
+        "spawn": {"x": 8.0, "y": 9.4},
+        "under_ground": under,
+        "ground": ground,
+        "plots": [],
+        "entities": entities,
+        "water_colliders": wall_colls,
+    }
+
+
+def build_qingxi_town_map() -> dict:
+    w, h = 30, 22
+    under = make_grass_grid(w, h)
+    ground = [row[:] for row in under]
+
+    # Town stone avenue & central plaza + river along x=13..15
+    for y in range(h):
+        for x in range(13, 16):
+            ground[y][x] = f"water_{(x + y) % 3}"
+
+    for y in range(9, 13):
+        for x in range(0, w - 1):
+            if not (13 <= x <= 15):
+                ground[y][x] = f"stone_{hash_tile(x, y, 4)}"
+    # Shop plaza (x=4..10, y=5..9) & Forge courtyard (x=17..23, y=5..10) & Cave trail (x=22..26, y=3..9)
+    for y in range(6, 10):
+        for x in range(4, 11):
+            ground[y][x] = f"stone_{hash_tile(x, y, 4)}"
+    for y in range(6, 11):
+        for x in range(17, 25):
+            ground[y][x] = f"stone_{hash_tile(x, y, 4)}"
+    for y in range(3, 10):
+        for x in range(24, 27):
+            ground[y][x] = f"dirt_{hash_tile(x, y, 2)}"
+
+    water_colls = []
+    for y in range(h):
+        if 9 <= y <= 12:
+            continue
+        water_colls.append([13.0, float(y), 16.0, float(y + 1)])
+
+    entities = [
+        # Enterable Qingxi General Store (front door around x=7.0, foot_y=6.9)
+        {
+            "id": "town_shop",
+            "sprite": "shop_building",
+            "x": 7.5,
+            "foot_y": 7.0,
+            "w": 7.0,
+            "h": 6.5,
+            "coll": [4.2, 4.0, 6.2, 6.8],
+            "shadow": [6.5, 2.0],
+        },
+        {"id": "town_shop_wing_r", "sprite": "", "x": 9.8, "foot_y": 6.8, "w": 0.0, "h": 0.0, "coll": [8.6, 4.0, 10.8, 6.8]},
+        {"id": "town_shop_back", "sprite": "", "x": 7.5, "foot_y": 5.8, "w": 0.0, "h": 0.0, "coll": [6.1, 4.0, 8.7, 5.9]},
+        # Blacksmith Forge
+        {
+            "id": "town_forge",
+            "sprite": "forge_building",
+            "x": 19.8,
+            "foot_y": 7.2,
+            "w": 6.0,
+            "h": 5.5,
+            "coll": [17.0, 4.2, 22.6, 7.0],
+            "lantern": [18.5, 6.2],
+            "shadow": [5.6, 1.8],
+        },
+        # Enterable Spirit Cave Cliff Entrance (mouth centered at x=25.5, y=4.8)
+        {
+            "id": "town_cave_entrance",
+            "sprite": "cave_entrance",
+            "x": 25.5,
+            "foot_y": 5.0,
+            "w": 6.8,
+            "h": 5.8,
+            "coll": [22.2, 1.8, 24.4, 4.8],
+            "lantern": [25.5, 3.8],
+            "shadow": [6.2, 1.6],
+        },
+        {"id": "town_cave_wing_r", "sprite": "", "x": 27.5, "foot_y": 4.8, "w": 0.0, "h": 0.0, "coll": [26.6, 1.8, 28.8, 4.8]},
+        # Horizontal stone town bridge spanning canal
+        {
+            "id": "town_bridge",
+            "sprite": "bridge_stone",
+            "x": 14.5,
+            "foot_y": 12.1,
+            "w": 4.4,
+            "h": 2.65,
+            "coll": None,
+            "is_bridge": True,
+        },
+        {"id": "town_lantern_1", "sprite": "lantern_post", "x": 11.4, "foot_y": 8.6, "w": 1.35, "h": 2.25, "coll": [11.1, 8.2, 11.7, 8.6], "lantern": [11.4, 7.0], "shadow": [0.9, 0.4]},
+        {"id": "town_lantern_2", "sprite": "lantern_post", "x": 17.5, "foot_y": 8.8, "w": 1.35, "h": 2.25, "coll": [17.2, 8.4, 17.8, 8.8], "lantern": [17.5, 7.2], "shadow": [0.9, 0.4]},
+        {"id": "town_well", "sprite": "well", "x": 9.5, "foot_y": 14.8, "w": 2.1, "h": 2.45, "coll": [8.6, 13.8, 10.4, 14.8], "shadow": [2.0, 0.85]},
+        {"id": "town_peach_1", "sprite": "peach_tree", "x": 3.0, "foot_y": 15.5, "w": 3.8, "h": 4.25, "coll": [2.5, 14.9, 3.5, 15.5], "shadow": [3.0, 1.0]},
+        {"id": "town_willow_1", "sprite": "willow", "x": 21.0, "foot_y": 16.5, "w": 4.0, "h": 4.5, "coll": [20.4, 15.8, 21.6, 16.5], "shadow": [3.3, 1.1]},
+    ]
+    return {
+        "schema": "windrest-haven.village-map/1",
+        "title": "风栖桃源 · 青溪镇",
+        "width": w,
+        "height": h,
+        "spawn": {"x": 3.2, "y": 11.0},
+        "under_ground": under,
+        "ground": ground,
+        "plots": [],
+        "entities": entities,
+        "water_colliders": water_colls,
+    }
+
+
+def build_shop_interior_map() -> dict:
+    w, h = 16, 12
+    under = [["interior_wall" for _ in range(w)] for _ in range(h)]
+    ground = [["interior_wall" for _ in range(w)] for _ in range(h)]
+    for y in range(2, h - 1):
+        for x in range(1, w - 1):
+            ground[y][x] = "wood_floor_0"
+    ground[h - 1][7] = "door_mat"
+    ground[h - 1][8] = "door_mat"
+
+    wall_colls = [
+        [0.0, 0.0, float(w), 2.0],
+        [0.0, 0.0, 1.0, float(h)],
+        [float(w - 1), 0.0, float(w), float(h)],
+        [0.0, float(h - 1), 7.0, float(h)],
+        [9.0, float(h - 1), float(w), float(h)],
+    ]
+    entities = [
+        {
+            "id": "shop_counter",
+            "sprite": "shop_counter",
+            "x": 8.0,
+            "foot_y": 5.5,
+            "w": 3.2,
+            "h": 1.85,
+            "coll": [6.5, 4.4, 9.5, 5.5],
+            "lantern": [8.0, 4.3],
+            "shadow": [3.0, 0.8],
+        },
+        {
+            "id": "shop_shelf_l",
+            "sprite": "shelf",
+            "x": 3.0,
+            "foot_y": 3.5,
+            "w": 1.75,
+            "h": 2.25,
+            "coll": [2.1, 2.1, 3.9, 3.4],
+            "shadow": [1.7, 0.5],
+        },
+        {
+            "id": "shop_shelf_r",
+            "sprite": "shelf",
+            "x": 13.0,
+            "foot_y": 3.5,
+            "w": 1.75,
+            "h": 2.25,
+            "coll": [12.1, 2.1, 13.9, 3.4],
+            "shadow": [1.7, 0.5],
+        },
+        {
+            "id": "shop_table",
+            "sprite": "table_rug",
+            "x": 12.2,
+            "foot_y": 8.5,
+            "w": 2.4,
+            "h": 1.9,
+            "coll": [11.2, 7.2, 13.2, 8.2],
+            "shadow": [2.2, 0.8],
+        },
+    ]
+    return {
+        "schema": "windrest-haven.village-map/1",
+        "title": "风栖桃源 · 青溪杂货铺",
+        "width": w,
+        "height": h,
+        "spawn": {"x": 8.0, "y": 9.4},
+        "under_ground": under,
+        "ground": ground,
+        "plots": [],
+        "entities": entities,
+        "water_colliders": wall_colls,
+    }
+
+
+def build_spirit_cave_map() -> dict:
+    w, h = 26, 18
+    under = [["cave_wall" for _ in range(w)] for _ in range(h)]
+    ground = [["cave_wall" for _ in range(w)] for _ in range(h)]
+    for y in range(2, h - 1):
+        for x in range(1, w - 1):
+            if 11 <= x <= 12:
+                ground[y][x] = "cave_pit"
+            else:
+                ground[y][x] = "cave_floor_0"
+    ground[h - 1][5] = "door_mat"
+    ground[h - 1][6] = "door_mat"
+
+    wall_colls = [
+        [0.0, 0.0, float(w), 2.0],
+        [0.0, 0.0, 1.0, float(h)],
+        [float(w - 1), 0.0, float(w), float(h)],
+        [0.0, float(h - 1), 5.0, float(h)],
+        [7.0, float(h - 1), float(w), float(h)],
+    ]
+    entities = [
+        {"id": "cave_chest", "sprite": "chest", "x": 20.5, "foot_y": 4.5, "w": 1.3, "h": 1.3, "coll": [19.9, 3.6, 21.1, 4.5], "shadow": [1.2, 0.45]},
+        {"id": "cave_lantern_w", "sprite": "lantern_post", "x": 6.0, "foot_y": 4.2, "w": 1.35, "h": 2.25, "coll": [5.7, 3.8, 6.3, 4.2], "lantern": [6.0, 3.0], "shadow": [0.9, 0.4]},
+        {"id": "cave_lantern_e", "sprite": "lantern_post", "x": 15.0, "foot_y": 4.2, "w": 1.35, "h": 2.25, "coll": [14.7, 3.8, 15.3, 4.2], "lantern": [15.0, 3.0], "shadow": [0.9, 0.4]},
+    ]
+    return {
+        "schema": "windrest-haven.village-map/1",
+        "title": "风栖桃源 · 灵石矿洞",
+        "width": w,
+        "height": h,
+        "spawn": {"x": 6.0, "y": 14.5},
+        "under_ground": under,
+        "ground": ground,
+        "plots": [],
+        "entities": entities,
+        "water_colliders": wall_colls,
+    }
+
+
 def main() -> int:
-    data = build_map()
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Wrote {OUT_PATH} ({MAP_W}x{MAP_H}, {len(data['plots'])} plots, {len(data['entities'])} entities)")
+    farm = build_farm_map()
+    cottage = build_cottage_map()
+    town = build_qingxi_town_map()
+    shop = build_shop_interior_map()
+    cave = build_spirit_cave_map()
+
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    VILLAGE_OUT.write_text(json.dumps(farm, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    world_bundle = {
+        "schema": "windrest-haven.world-maps/1",
+        "zones": {
+            "farm": farm,
+            "cottage": cottage,
+            "qingxi_town": town,
+            "shop_interior": shop,
+            "spirit_cave": cave,
+        },
+    }
+    WORLD_OUT.write_text(json.dumps(world_bundle, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(
+        f"Wrote {VILLAGE_OUT.name} + {WORLD_OUT.name} across 5 zones: "
+        + ", ".join(f"{k}({v['width']}x{v['height']})" for k, v in world_bundle["zones"].items())
+    )
     return 0
 
 
