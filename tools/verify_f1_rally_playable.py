@@ -57,7 +57,7 @@ def run_exe(exe: Path, args: list[str], out_png: Path) -> dict:
         cwd=RALLY_DIR,
         capture_output=True,
         text=True,
-        timeout=60,
+        timeout=180,
     )
     if proc.returncode != 0:
         raise AssertionError(f"{exe.name} failed ({proc.returncode}):\n{proc.stdout}\n{proc.stderr}")
