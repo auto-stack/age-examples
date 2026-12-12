@@ -8,6 +8,7 @@ use std::path::Path;
 use agp::assets::decode_png_bytes;
 use agp::physics2d::{BodyId2d, BodyKind2d, BodySpec2d, ColliderShape2d, ElevationState, PhysicsWorld2d};
 use agp::render2d::autobump::{autobump_rect, merge_solid_cells, AutoBumpConfig};
+#[cfg(test)]
 use agp::render2d::autotile::cardinal_mask;
 use agp::render2d::tileset::{PropValue, TileSetV2};
 use serde::Deserialize;
@@ -181,6 +182,7 @@ pub struct World {
     pub loot_drops: Vec<LootDrop>,
     pub elder_pos: [f32; 2],
     pub audio_events: Vec<AudioEvent>,
+    #[cfg(test)]
     pub autobump_calibrated_count: usize,
     last_walk_beat: i32,
     physics: PhysicsWorld2d,
@@ -273,12 +275,16 @@ impl World {
                 decoded_atlases.insert(atlas_name.to_string(), img);
             }
         }
+        #[cfg(test)]
         let mut autobump_calibrated_count = 0usize;
         for ent in &map.entities {
             if let Some(entry) = manifest.sprites.get(&ent.sprite) {
                 if let Some(img) = decoded_atlases.get(&entry.atlas) {
                     if autobump_rect(img, entry.rect, &AutoBumpConfig::top_down_default()).is_ok() {
-                        autobump_calibrated_count += 1;
+                        #[cfg(test)]
+                        {
+                            autobump_calibrated_count += 1;
+                        }
                     }
                 }
             }
@@ -341,6 +347,7 @@ impl World {
             loot_drops: Vec::new(),
             elder_pos,
             audio_events: Vec::new(),
+            #[cfg(test)]
             autobump_calibrated_count,
             last_walk_beat: 0,
             physics,
