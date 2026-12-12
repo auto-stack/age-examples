@@ -1,6 +1,6 @@
 ---
 plan_id: PLAN-044
-status: executing
+status: archived
 feature_name: AGE W3-1 Three.js 官方大规模场景、地形拾取与 Clustered 光照示例复刻（轨道 A 第七批）
 author: [Antigravity]
 created_at: 2026-12-12
