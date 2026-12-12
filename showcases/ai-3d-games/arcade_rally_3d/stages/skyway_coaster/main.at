@@ -1,4 +1,4 @@
-use resources: racer, rival_azure, rival_gold, rival_emerald, wheel_mesh, coast_circuit, coast_scenery
+use resources: racer, rival_violet, rival_azure, rival_gold, wheel_mesh, coast_circuit, coast_scenery
 
 fn lap_signal(laps int, best int) float {
     if laps > 0 && best > 0 { return 1.55 }
@@ -174,7 +174,7 @@ node SkywayCoaster {
         }
 
         model3d rival_1 {
-            model: rival_azure
+            model: rival_violet
             position: (-5.2005, 1.0801, -4.5605)
             yaw: 0.1216
         }
@@ -210,7 +210,7 @@ node SkywayCoaster {
             yaw: 0.1216
         }
         model3d rival_2 {
-            model: rival_gold
+            model: rival_azure
             position: (3.0801, 1.0906, -0.6446)
             yaw: 0.1396
         }
@@ -246,7 +246,7 @@ node SkywayCoaster {
             yaw: 0.1396
         }
         model3d rival_3 {
-            model: rival_emerald
+            model: rival_gold
             position: (-5.0600, 1.2237, 3.4676)
             yaw: 0.1616
         }

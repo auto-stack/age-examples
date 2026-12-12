@@ -1,4 +1,4 @@
-use resources: racer, rival_azure, rival_gold, rival_emerald, rival_crimson, rival_violet, wheel_mesh, coast_circuit, coast_scenery
+use resources: racer, rival_azure, rival_gold, rival_emerald, rival_crimson, wheel_mesh, coast_circuit, coast_scenery
 
 fn lap_signal(laps int, best int) float {
     if laps > 0 && best > 0 { return 1.55 }
@@ -318,7 +318,7 @@ node PrismCoast {
             yaw: 0.0000
         }
         model3d rival_5 {
-            model: rival_violet
+            model: rival_azure
             position: (-4.2000, 0.8020, -4.8768)
             yaw: 0.0000
         }

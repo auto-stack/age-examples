@@ -242,6 +242,7 @@ def _emit_single_stage(
     checkpoints_spec: list[dict],
     field_size: int,
     grid_anchor_s: float,
+    rival_liveries: list[int],
     spawn_pos: tuple[float, float, float],
     grid_pos: tuple[float, float, float],
 ):
@@ -363,13 +364,25 @@ def _emit_single_stage(
     sensors_at = "\n".join(sensor_blocks)
 
     rival_count = field_size - 1
-    assert 1 <= rival_count <= len(RIVAL_VARIANTS) and rival_count <= len(RIVAL_STATIC_SLOTS)
+    assert len(rival_liveries) == rival_count and 1 <= rival_count <= len(RIVAL_STATIC_SLOTS)
     rival_nodes = [f"rival_{k}" for k in range(1, rival_count + 1)]
-    used_rival_vars = [RIVAL_VARIANTS[k][0] for k in range(rival_count)]
+    distinct_indices = list(dict.fromkeys(rival_liveries))
+    assert len(distinct_indices) <= 4, f"{node_name}: {len(distinct_indices)} distinct rival liveries > 4"
+    distinct_glbs = {
+        "assets/coral-arrow.glb",
+        "assets/wheel.glb",
+        f"assets/{circuit_glb}",
+        f"assets/{scenery_glb}",
+        *(RIVAL_VARIANTS[i][1] for i in distinct_indices),
+    }
+    assert len(distinct_glbs) <= 8, f"{node_name}: distinct GLB count {len(distinct_glbs)} exceeds MAX_ASSETS=8"
+    print(f"  Assets [{node_name}]: {len(distinct_glbs)} distinct GLBs (<= 8)")
+    used_rival_vars = [RIVAL_VARIANTS[i][0] for i in distinct_indices]
     use_list = ", ".join(["racer", *used_rival_vars, "wheel_mesh", "coast_circuit", "coast_scenery"])
 
     res_lines = ['let racer = model3d.glb("assets/coral-arrow.glb")']
-    for rvar, rpath, *_ in RIVAL_VARIANTS:
+    for i in distinct_indices:
+        rvar, rpath, *_ = RIVAL_VARIANTS[i]
         res_lines.append(f'let {rvar} = model3d.glb("{rpath}")')
     res_lines += [
         'let wheel_mesh = model3d.glb("assets/wheel.glb")',
@@ -382,7 +395,7 @@ def _emit_single_stage(
     rival_blocks = []
     for idx in range(rival_count):
         k = idx + 1
-        rvar = RIVAL_VARIANTS[idx][0]
+        rvar = RIVAL_VARIANTS[rival_liveries[idx]][0]
         u_val, lane = RIVAL_STATIC_SLOTS[idx]
         i0 = int(u_val) % 32
         i1 = (i0 + 1) % 32
@@ -890,6 +903,7 @@ def emit_rally_scene(repo_root: Path):
         ],
         field_size=6,
         grid_anchor_s=22.0,
+        rival_liveries=[0, 1, 2, 3, 0],
         spawn_pos=(0.0, 0.78, -22.0),
         grid_pos=(0.0, 0.30, -26.0),
     )
@@ -915,6 +929,7 @@ def emit_rally_scene(repo_root: Path):
         ],
         field_size=6,
         grid_anchor_s=20.8,
+        rival_liveries=[3, 4, 1, 2, 4],
         spawn_pos=(0.0, 0.88, -20.0),
         grid_pos=(0.0, 0.40, -24.0),
     )
@@ -940,6 +955,7 @@ def emit_rally_scene(repo_root: Path):
         ],
         field_size=4,
         grid_anchor_s=18.0,
+        rival_liveries=[4, 0, 1],
         spawn_pos=(0.0, 0.98, -20.0),
         grid_pos=(0.0, 0.50, -24.0),
     )
