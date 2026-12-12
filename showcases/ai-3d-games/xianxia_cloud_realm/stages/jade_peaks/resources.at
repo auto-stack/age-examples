@@ -1,0 +1,5 @@
+let hero_model = model3d.glb("assets/sword-immortal.glb")
+let sword_model = model3d.glb("assets/flying-sword.glb")
+let wisp_model = model3d.glb("assets/spirit-wisp.glb")
+let boss_model = model3d.glb("assets/realm-boss.glb")
+let pagoda_model = model3d.glb("assets/jade-pagoda.glb")
