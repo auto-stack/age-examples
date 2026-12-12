@@ -1,0 +1,36 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgpu_gaussian_splat",
+  "plan": "PLAN-047",
+  "wave": "W3-4",
+  "upstream_contracts": [
+    "auto-ui/PLAN-189",
+    "age3d.gaussian-splat.v1"
+  ],
+  "upstream_r187": {
+    "number": 43,
+    "id": "webgpu_gaussian_splat",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "c4ace231b84eb82d128c3eff530155274912d757a8d20e086a712037eefed23f",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "GaussianSplatShowcase",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "采用纯程序化 32,768 个各向异性三维高斯椭球（splat3d sculpture 预设）演示 GPU Compute 投影/4 趟 4-bit GPU Radix Sort，同时保留 .splat/.ply/.spz 文件解析器供外部资产加载。",
+    "相机与参数调节由 cameraController3d 及 SetSplatParams/SetSplatPose 命令替代上游 HTML lil-gui 面板。"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_assets": []
+  }
+}
