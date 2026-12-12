@@ -1,0 +1,2 @@
+let sentinel = model3d.glb("assets/sentinel.glb")
+let foundry_arena = model3d.glb("assets/foundry-arena.glb")

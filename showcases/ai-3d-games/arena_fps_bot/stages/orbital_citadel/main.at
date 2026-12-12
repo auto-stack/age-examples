@@ -1,0 +1,626 @@
+use std.age_math3d.Vec3
+use resources: sentinel, citadel_arena, sentinel_heavy
+
+node OrbitalCitadel {
+    msg {
+        RaycastDown(bool, str, int, Vec3, Vec3, float)
+        TriggerEnter(str, int, str, int)
+        ProjectileLaunch
+        KillBot1
+        KillBot2
+        KillBot3
+        RespawnWave
+        WeaponPulse
+        WeaponRail
+        BotFire
+        Restart
+    }
+    model {
+        var clock int = 0
+        var weapon_mode int = 0
+        var recoil float = 0.0
+        var impact float = 0.0
+        var hit_x float = 0.0
+        var hit_y float = 0.0
+        var hit_z float = 0.0
+        var bot1_dead bool = false
+        var bot2_dead bool = false
+        var bot3_dead bool = false
+        var bot1_x float = 0.000
+        var bot1_y float = 0.000
+        var bot1_z float = -7.800
+        var bot2_x float = -7.200
+        var bot2_y float = 0.000
+        var bot2_z float = -4.800
+        var bot3_x float = 7.200
+        var bot3_y float = 0.000
+        var bot3_z float = -4.800
+    }
+    on {
+        Life.Tick -> {
+            .clock = .clock + 1
+            .recoil = math3d.damp(.recoil, 0.0, 14.0, 0.016666667)
+            .impact = math3d.damp(.impact, 0.0, 7.0, 0.016666667)
+            let t = (.clock as float) * 0.024
+            if !.bot1_dead {
+                .bot1_x = 0.000 + math3d.sin(t) * 3.8
+                .bot1_z = -7.800 + math3d.cos(t * 0.65) * 1.8
+            }
+            if !.bot2_dead {
+                .bot2_x = -7.200 + math3d.sin(t + 1.4) * 2.4
+                .bot2_z = -4.800 + math3d.cos(t * 0.8 + 1.4) * 2.4
+            }
+            if !.bot3_dead {
+                .bot3_x = 7.200 + math3d.sin(t + 2.8) * 2.4
+                .bot3_z = -4.800 + math3d.cos(t * 0.8 + 2.8) * 2.4
+            }
+        }
+        .WeaponPulse -> { .weapon_mode = 0 }
+        .WeaponRail -> { .weapon_mode = 1 }
+        .BotFire -> { .impact = .impact }
+        .KillBot1 -> { .bot1_dead = true }
+        .KillBot2 -> { .bot2_dead = true }
+        .KillBot3 -> { .bot3_dead = true }
+        .RespawnWave -> {
+            .bot1_dead = false
+            .bot2_dead = false
+            .bot3_dead = false
+        }
+        .Restart -> {
+            .clock = 0
+            .weapon_mode = 0
+            .recoil = 0.0
+            .impact = 0.0
+            .bot1_dead = false
+            .bot2_dead = false
+            .bot3_dead = false
+            .bot1_x = 0.000
+            .bot1_z = -7.800
+            .bot2_x = -7.200
+            .bot2_z = -4.800
+            .bot3_x = 7.200
+            .bot3_z = -4.800
+        }
+        .ProjectileLaunch -> {
+            .recoil = 0.80
+        }
+        .RaycastDown(hit bool, id str, index int, point Vec3, normal Vec3, range float) -> {
+            .recoil = 1.0
+            if hit && range < 48.0 {
+                .hit_x = point.x
+                .hit_y = point.y
+                .hit_z = point.z
+                .impact = 1.0
+            }
+        }
+        .TriggerEnter(sensor str, sensor_index int, body str, body_index int) -> {
+            .impact = .impact
+        }
+    }
+    view-3d {
+        sky3d skyline {
+            sun_direction: (0.44, 0.72, 0.28)
+            turbidity: 2.5
+            rayleigh: 1.7
+            mie_coefficient: 0.005
+            mie_directional_g: 0.78
+            exposure: 1.06
+        }
+        camera3d lens {
+            fov: 72.0 + .recoil * 1.1
+        }
+        cameraController3d pilot {
+            mode: "first_person"
+            target_node: "player_proxy"
+            target: (0.0, 0.56, 0.0)
+            pointer_lock: true
+            look_sensitivity: 0.0029
+            damping: 0.0
+        }
+        hemisphereLight fill {
+            sky_color: (0.44, 0.68, 0.98)
+            ground_color: (0.28, 0.22, 0.20)
+            energy: 0.96
+        }
+        directionalLight sun {
+            direction: (-0.42, -0.78, -0.45)
+            color: (0.94, 0.97, 1.00)
+            energy: 2.45
+        }
+        envLight sky {
+            kind: "sky"
+            intensity: 0.90
+            sky_color: (0.44, 0.68, 0.98)
+            horizon_color: (0.68, 0.72, 0.78)
+            ground_color: (0.20, 0.20, 0.24)
+        }
+        postfx3d grade {
+            tonemapping: "aces"
+            exposure: 1.02
+            bloom_enabled: true
+            bloom_strength: 0.26
+            bloom_threshold: 0.88
+            bloom_radius: 0.44
+        }
+        physicsWorld3d arena { max_substeps: 8 }
+
+        model3d stage_backdrop {
+            model: citadel_arena
+            position: (0.0, 0.0, 0.0)
+        }
+
+        primitive3d terrace {
+            kind: "box"
+            position: (0.0, -0.28, -0.5)
+            width: 27.0
+            height: 0.56
+            depth: 33.0
+            color: (0.240, 0.290, 0.360)
+            roughness: 0.78
+            pickable: true
+        }
+        rigidBody3d ground_body {
+            target_node: "terrace"
+            body_type: "fixed"
+        }
+        collider3d ground {
+            body: "ground_body"
+            shape: "box"
+            half_extents: (13.5, 0.28, 16.5)
+        }
+
+        primitive3d north_wall {
+            kind: "box"
+            position: (0.0, 2.8, -14.2)
+            width: 27.0
+            height: 5.6
+            depth: 1.5
+            color: (0.300, 0.370, 0.480)
+            pickable: true
+        }
+        rigidBody3d north_body {
+            target_node: "north_wall"
+            body_type: "fixed"
+        }
+        collider3d north_shape {
+            body: "north_body"
+            shape: "box"
+            half_extents: (13.5, 2.8, 0.75)
+        }
+
+        primitive3d south_wall {
+            kind: "box"
+            position: (0.0, 2.0, 14.8)
+            width: 27.0
+            height: 4.0
+            depth: 1.2
+            color: (0.300, 0.370, 0.480)
+        }
+        rigidBody3d south_body {
+            target_node: "south_wall"
+            body_type: "fixed"
+        }
+        collider3d south_shape {
+            body: "south_body"
+            shape: "box"
+            half_extents: (13.5, 2.0, 0.60)
+        }
+
+        primitive3d west_wall {
+            kind: "box"
+            position: (-12.8, 2.1, -0.5)
+            width: 1.3
+            height: 4.2
+            depth: 29.0
+            color: (0.300, 0.370, 0.480)
+            pickable: true
+        }
+        rigidBody3d west_body {
+            target_node: "west_wall"
+            body_type: "fixed"
+        }
+        collider3d west_shape {
+            body: "west_body"
+            shape: "box"
+            half_extents: (0.65, 2.1, 14.5)
+        }
+
+        primitive3d east_wall {
+            kind: "box"
+            position: (12.8, 2.1, -0.5)
+            width: 1.3
+            height: 4.2
+            depth: 29.0
+            color: (0.300, 0.370, 0.480)
+            pickable: true
+        }
+        rigidBody3d east_body {
+            target_node: "east_wall"
+            body_type: "fixed"
+        }
+        collider3d east_shape {
+            body: "east_body"
+            shape: "box"
+            half_extents: (0.65, 2.1, 14.5)
+        }
+
+        primitive3d west_pylon {
+            kind: "box"
+            position: (-5.200, 1.050, 1.000)
+            width: 2.100
+            height: 2.100
+            depth: 1.900
+            color: (0.340, 0.420, 0.560)
+            roughness: 0.52
+            pickable: true
+        }
+        rigidBody3d west_pylon_body {
+            target_node: "west_pylon"
+            body_type: "fixed"
+        }
+        collider3d west_pylon_shape {
+            body: "west_pylon_body"
+            shape: "box"
+            half_extents: (1.050, 1.050, 0.950)
+        }
+        primitive3d east_pylon {
+            kind: "box"
+            position: (5.200, 1.050, 1.000)
+            width: 2.100
+            height: 2.100
+            depth: 1.900
+            color: (0.340, 0.420, 0.560)
+            roughness: 0.52
+            pickable: true
+        }
+        rigidBody3d east_pylon_body {
+            target_node: "east_pylon"
+            body_type: "fixed"
+        }
+        collider3d east_pylon_shape {
+            body: "east_pylon_body"
+            shape: "box"
+            half_extents: (1.050, 1.050, 0.950)
+        }
+        primitive3d mid_barricade {
+            kind: "box"
+            position: (0.000, 0.620, 2.800)
+            width: 3.600
+            height: 1.240
+            depth: 1.100
+            color: (0.280, 0.360, 0.480)
+            roughness: 0.52
+            pickable: true
+        }
+        rigidBody3d mid_barricade_body {
+            target_node: "mid_barricade"
+            body_type: "fixed"
+        }
+        collider3d mid_barricade_shape {
+            body: "mid_barricade_body"
+            shape: "box"
+            half_extents: (1.800, 0.620, 0.550)
+        }
+        primitive3d west_jump_pad {
+            kind: "box"
+            position: (-6.800, 0.070, 5.400)
+            width: 2.2
+            height: 0.14
+            depth: 2.2
+            color: (0.14, 0.45, 0.72)
+            emissive: (0.20, 0.88, 1.15)
+        }
+        rigidBody3d launch_zone_1 {
+            target_node: "west_jump_pad"
+            body_type: "fixed"
+            trigger_velocity: (2.38, 11.4, -3.5)
+        }
+        collider3d west_jump_sensor {
+            body: "launch_zone_1"
+            shape: "box"
+            half_extents: (1.05, 0.58, 1.05)
+            is_sensor: true
+        }
+        primitive3d east_jump_pad {
+            kind: "box"
+            position: (6.800, 0.070, 5.400)
+            width: 2.2
+            height: 0.14
+            depth: 2.2
+            color: (0.14, 0.45, 0.72)
+            emissive: (0.20, 0.88, 1.15)
+        }
+        rigidBody3d launch_zone_2 {
+            target_node: "east_jump_pad"
+            body_type: "fixed"
+            trigger_velocity: (-2.38, 11.4, -3.5)
+        }
+        collider3d east_jump_sensor {
+            body: "launch_zone_2"
+            shape: "box"
+            half_extents: (1.05, 0.58, 1.05)
+            is_sensor: true
+        }
+
+        // Medkit & Shield pads
+        primitive3d medkit_pad {
+            kind: "box"
+            position: (-8.800, 0.14, 6.400)
+            width: 1.2
+            height: 0.12
+            depth: 1.2
+            color: (0.14, 0.88, 0.44)
+            emissive: (0.18, 1.15, 0.52)
+        }
+        primitive3d medkit_core {
+            kind: "box"
+            position: (-8.800, 0.72, 6.400)
+            rotation: (0.0, (.clock as float) * 0.04, 0.0)
+            width: 0.46
+            height: 0.46
+            depth: 0.46
+            color: (0.20, 0.96, 0.52)
+            emissive: (0.22, 1.25, 0.60)
+        }
+        primitive3d shield_pad {
+            kind: "box"
+            position: (8.800, 0.14, 6.400)
+            width: 1.2
+            height: 0.12
+            depth: 1.2
+            color: (0.16, 0.72, 0.96)
+            emissive: (0.20, 0.98, 1.35)
+        }
+        primitive3d shield_core {
+            kind: "box"
+            position: (8.800, 0.72, 6.400)
+            rotation: (0.0, -(.clock as float) * 0.04, 0.0)
+            width: 0.44
+            height: 0.48
+            depth: 0.44
+            color: (0.22, 0.88, 1.0)
+            emissive: (0.25, 1.12, 1.48)
+        }
+
+        primitive3d player_proxy {
+            kind: "capsule"
+            position: (0.0, 0.90, 9.40)
+            radius: 0.31
+            height: 0.98
+            opacity: 0.0
+            transparent: true
+        }
+        rigidBody3d player {
+            target_node: "player_proxy"
+            body_type: "kinematic"
+        }
+        collider3d capsule {
+            body: "player"
+            shape: "capsule"
+            half_height: 0.49
+            radius: 0.31
+        }
+        characterController3d controls {
+            body: "player"
+            half_height: 0.49
+            radius: 0.31
+            jump_speed: 8.8
+        }
+
+        primitive3d target_proxy {
+            kind: "box"
+            position: (.bot1_x, .bot1_y + 1.05 + (if .bot1_dead { -8.0 } else { 0.0 }), .bot1_z)
+            width: 1.42
+            height: 2.15
+            depth: 0.82
+            opacity: 0.0
+            transparent: true
+            pickable: true
+        }
+        rigidBody3d sentinel_target {
+            target_node: "target_proxy"
+            body_type: "kinematic"
+        }
+        collider3d sentinel_shape {
+            body: "sentinel_target"
+            shape: "box"
+            half_extents: (0.71, 1.07, 0.41)
+        }
+        model3d harbor_sentinel {
+            model: sentinel_heavy
+            deform: true
+            position: (.bot1_x, .bot1_y + 0.05 + (if .bot1_dead { -8.0 } else { 0.0 }), .bot1_z)
+            clip: "Patrol"
+            blend_to: "Idle"
+            blend_weight: 0.16
+        }
+
+        primitive3d target_proxy_2 {
+            kind: "box"
+            position: (.bot2_x, .bot2_y + 1.00 + (if .bot2_dead { -8.0 } else { 0.0 }), .bot2_z)
+            width: 1.18
+            height: 1.82
+            depth: 0.64
+            opacity: 0.0
+            transparent: true
+            pickable: true
+        }
+        rigidBody3d sentinel_target_2 {
+            target_node: "target_proxy_2"
+            body_type: "kinematic"
+        }
+        collider3d sentinel_shape_2 {
+            body: "sentinel_target_2"
+            shape: "box"
+            half_extents: (0.59, 0.91, 0.32)
+        }
+        model3d harbor_sentinel_2 {
+            model: sentinel
+            deform: true
+            position: (.bot2_x, .bot2_y + 0.05 + (if .bot2_dead { -8.0 } else { 0.0 }), .bot2_z)
+            clip: "Patrol"
+            blend_to: "Idle"
+            blend_weight: 0.22
+        }
+
+        primitive3d target_proxy_3 {
+            kind: "box"
+            position: (.bot3_x, .bot3_y + 1.00 + (if .bot3_dead { -8.0 } else { 0.0 }), .bot3_z)
+            width: 1.18
+            height: 1.82
+            depth: 0.64
+            opacity: 0.0
+            transparent: true
+            pickable: true
+        }
+        rigidBody3d sentinel_target_3 {
+            target_node: "target_proxy_3"
+            body_type: "kinematic"
+        }
+        collider3d sentinel_shape_3 {
+            body: "sentinel_target_3"
+            shape: "box"
+            half_extents: (0.59, 0.91, 0.32)
+        }
+        model3d harbor_sentinel_3 {
+            model: sentinel
+            deform: true
+            position: (.bot3_x, .bot3_y + 0.05 + (if .bot3_dead { -8.0 } else { 0.0 }), .bot3_z)
+            clip: "Patrol"
+            blend_to: "Idle"
+            blend_weight: 0.22
+        }
+
+        primitive3d plasma_mesh {
+            kind: "sphere"
+            position: (0.0, -15.0, 9.40)
+            radius: 0.13
+            segments: 12
+            color: (0.24, 0.89, 1.0)
+            emissive: (0.19, 0.95, 1.4)
+            opacity: 0.95
+            transparent: true
+        }
+        rigidBody3d plasma_bolt {
+            target_node: "plasma_mesh"
+            body_type: "dynamic"
+            ccd_enabled: true
+        }
+        collider3d plasma_trigger {
+            body: "plasma_bolt"
+            shape: "sphere"
+            radius: 0.16
+            mass: 0.12
+            is_sensor: true
+        }
+
+        pointLight impact_light {
+            position: (.hit_x, .hit_y, .hit_z + 0.16)
+            color: (0.2, 0.73, 1.0)
+            energy: .impact * 8.0
+            distance: 5.5
+        }
+        particleEmitter3d muzzle_ions {
+            position: (0.227, -0.153, -0.83)
+            view_space: true
+            burst_event: "RaycastDown"
+            burst_event_count: 9
+            max_particles: 36
+            lifetime_min: 0.10
+            lifetime_max: 0.22
+            velocity_min: (-0.42, -0.28, -0.8)
+            velocity_max: (0.44, 0.53, 0.3)
+            size_start: 0.032
+            size_end: 0.008
+            color_start: (0.55, 1.24, 1.55)
+            blending: "additive"
+            albedo_map: "assets/ion-spark.png"
+            seed: 103
+        }
+        particleEmitter3d contact_sparks {
+            position: (0.0, 0.0, 0.04)
+            burst_event: "RaycastHit"
+            burst_event_count: 16
+            max_particles: 96
+            lifetime_min: 0.22
+            lifetime_max: 0.48
+            velocity_min: (-2.4, -0.5, 0.2)
+            velocity_max: (2.4, 2.6, 1.7)
+            gravity: (0.0, -7.0, 0.0)
+            size_start: 0.074
+            size_end: 0.014
+            color_start: (0.22, 1.05, 1.46)
+            blending: "additive"
+            albedo_map: "assets/ion-spark.png"
+            seed: 157
+        }
+
+        // Camera-space dual-mode ion carbine / railgun (2D HUD renders crosshair & bars cleanly).
+        primitive3d weapon_receiver {
+            kind: "box"
+            position: (0.227, -0.175 - .recoil * 0.011, -0.49 + .recoil * 0.056)
+            width: 0.07200
+            height: 0.07800
+            depth: 0.34000
+            color: (0.14000, 0.18000, 0.24000)
+            metallic: 0.72
+            roughness: 0.34
+            view_space: true
+        }
+        primitive3d weapon_shroud {
+            kind: "box"
+            position: (0.227, -0.155 - .recoil * 0.010, -0.68 + .recoil * 0.056)
+            width: 0.05800
+            height: 0.05800
+            depth: 0.22 + (.weapon_mode as float) * 0.10
+            color: (0.19 + (.weapon_mode as float) * 0.05, 0.24 + (.weapon_mode as float) * 0.04, 0.30 + (.weapon_mode as float) * 0.08)
+            metallic: 0.78
+            roughness: 0.30
+            view_space: true
+        }
+        primitive3d weapon_rail {
+            kind: "box"
+            position: (0.227, -0.125 - .recoil * 0.010, -0.54 + .recoil * 0.056)
+            width: 0.02400
+            height: 0.01500
+            depth: 0.36000
+            color: (0.08000, 0.10000, 0.13000)
+            metallic: 0.82
+            roughness: 0.28
+            view_space: true
+        }
+        primitive3d weapon_charge_strip {
+            kind: "box"
+            position: (0.200, -0.149 - .recoil * 0.010, -0.56 + .recoil * 0.056)
+            width: 0.00800
+            height: 0.01300
+            depth: 0.26000
+            color: (0.14 + (.weapon_mode as float) * 0.81, 0.88 - (.weapon_mode as float) * 0.16, 0.96 - (.weapon_mode as float) * 0.78)
+            roughness: 0.25
+            view_space: true
+            emissive: (0.18 + (.weapon_mode as float) * 1.17, 1.15 - (.weapon_mode as float) * 0.30, 1.35 - (.weapon_mode as float) * 1.13)
+        }
+        primitive3d weapon_grip {
+            kind: "box"
+            position: (0.227, -0.225 - .recoil * 0.011, -0.37 + .recoil * 0.056)
+            width: 0.04600
+            height: 0.08800
+            depth: 0.05800
+            color: (0.11000, 0.13000, 0.16000)
+            roughness: 0.65
+            view_space: true
+        }
+        primitive3d weapon_muzzle {
+            kind: "sphere"
+            position: (0.227, -0.153 - .recoil * 0.010, -0.86 + .recoil * 0.056)
+            radius: 0.026 + .recoil * 0.022
+            segments: 12
+            color: (0.34 + (.weapon_mode as float) * 0.66, 0.96 - (.weapon_mode as float) * 0.18, 1.00 - (.weapon_mode as float) * 0.72)
+            opacity: .recoil * 0.86
+            emissive: (0.45 + (.weapon_mode as float) * 1.35, 1.35 - (.weapon_mode as float) * 0.25, 1.65 - (.weapon_mode as float) * 1.33)
+            transparent: true
+            blending: "additive"
+            view_space: true
+        }
+    }
+}

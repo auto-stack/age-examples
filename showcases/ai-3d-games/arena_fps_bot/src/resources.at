@@ -1,1 +1,2 @@
 let sentinel = model3d.glb("assets/sentinel.glb")
+let bastion_arena = model3d.glb("assets/bastion-arena.glb")
