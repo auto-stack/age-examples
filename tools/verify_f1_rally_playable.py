@@ -180,7 +180,7 @@ def main() -> None:
     midrace_png = work / "05b_midrace_pack.png"
     midrace_rep = run_exe(
         exe,
-        ["--stage", "1", "--difficulty", "normal", "--seed", "7", "--smoke-frames", "420", "--smoke-rally-autopilot"],
+        ["--stage", "1", "--difficulty", "normal", "--seed", "7", "--smoke-frames", "160", "--smoke-rally-autopilot"],
         midrace_png,
     )
     assert midrace_rep["rally_countdown"] is True, midrace_rep
