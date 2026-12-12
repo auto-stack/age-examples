@@ -1371,7 +1371,7 @@ let wheel_mesh = model3d.glb("assets/wheel.glb")
 let coast_circuit = model3d.glb("assets/{circuit_glb}")
 let coast_scenery = model3d.glb("assets/{scenery_glb}")
 """
-    (stage_dir / "resources.at").write_text(resources_at, encoding="utf-8")
+    (stage_dir / "resources.at").write_text(resources_at, encoding="utf-8", newline="\n")
 
     # Note: Keep Stage 1 sensor world positions and trigger velocities compatible with verify_wave2_gate.py!
     # Also attach kinematic rigidBody3d + collider3d to rival_1..3 so car-to-car collisions are solid!
@@ -1810,7 +1810,7 @@ node {node_name} {{
     }}
 }}
 """
-    (stage_dir / "main.at").write_text(main_at, encoding="utf-8")
+    (stage_dir / "main.at").write_text(main_at, encoding="utf-8", newline="\n")
 
     return {
         "total_laps": 3,
@@ -2013,7 +2013,7 @@ def emit_rally_scene(repo_root: Path):
             "finish": "assets/finish-fanfare.wav",
         },
     }
-    (rally_dir / "game.json").write_text(json.dumps(game_json, indent=2) + "\n", encoding="utf-8")
+    (rally_dir / "game.json").write_text(json.dumps(game_json, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     origins = {
         "assets/boost-burst.wav": "Original synthesized nitro boost turbo sweep.",
@@ -2059,7 +2059,7 @@ def emit_rally_scene(repo_root: Path):
         "auto-ui/PLAN-193", "auto-ui/PLAN-194",
     ]
     sc["assets"]["local_files"] = local_files
-    showcase_path.write_text(json.dumps(sc, indent=2) + "\n", encoding="utf-8")
+    showcase_path.write_text(json.dumps(sc, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
