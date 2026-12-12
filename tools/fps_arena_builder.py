@@ -12,6 +12,24 @@ import wave
 import zlib
 from pathlib import Path
 
+from fps_cs_assets import (
+    build_ct_police_glb,
+    build_dust2_b_tunnels_glb,
+    build_dust2_citadel_glb,
+    build_dust2_long_a_glb,
+    build_he_grenade_glb,
+    build_range_target_glb,
+    build_shooting_range_glb,
+    build_terrorist_glb,
+    build_weapon_awp_glb,
+    build_weapon_deagle_glb,
+    build_weapon_knife_glb,
+    build_weapon_rifle_glb,
+    grenade_boom,
+    knife_slash,
+    weapon_drop,
+)
+
 ROOT = Path(__file__).resolve().parents[1]
 GAME_DIR = ROOT / "showcases" / "ai-3d-games" / "arena_fps_bot"
 ASSETS_DIR = GAME_DIR / "assets"
@@ -1838,6 +1856,989 @@ node {node_name} {{
 """
 
 
+def _common_cs_actor_nodes_block() -> str:
+    return """        // 3P CT Police Avatar, 1P PBR Viewmodels, 3P Weapons, Grenades & Drop Pool
+        model3d player_body {
+            model: ct_police
+            position: (0.0, -30.0, 0.0)
+        }
+        model3d vm_rifle {
+            model: weapon_rifle
+            position: (0.0, -30.0, 0.0)
+        }
+        model3d vm_awp {
+            model: weapon_awp
+            position: (0.0, -30.0, 0.0)
+        }
+        model3d vm_deagle {
+            model: weapon_deagle
+            position: (0.0, -30.0, 0.0)
+        }
+        model3d vm_knife {
+            model: weapon_knife
+            position: (0.0, -30.0, 0.0)
+        }
+        primitive3d vm_grenade {
+            kind: "sphere"
+            position: (0.0, -30.0, 0.0)
+            radius: 0.065
+            segments: 12
+            color: (0.22, 0.34, 0.18)
+            emissive: (0.55, 0.28, 0.08)
+            roughness: 0.42
+        }
+        model3d tp_rifle {
+            model: weapon_rifle
+            position: (0.0, -30.0, 0.0)
+        }
+        model3d tp_awp {
+            model: weapon_awp
+            position: (0.0, -30.0, 0.0)
+        }
+        model3d tp_deagle {
+            model: weapon_deagle
+            position: (0.0, -30.0, 0.0)
+        }
+        model3d tp_knife {
+            model: weapon_knife
+            position: (0.0, -30.0, 0.0)
+        }
+        primitive3d he_grenade_1 {
+            kind: "sphere"
+            position: (0.0, -30.0, 0.0)
+            radius: 0.085
+            segments: 12
+            color: (0.22, 0.34, 0.18)
+            emissive: (0.65, 0.32, 0.10)
+            roughness: 0.42
+        }
+        primitive3d he_grenade_2 {
+            kind: "sphere"
+            position: (0.0, -30.0, 0.0)
+            radius: 0.085
+            segments: 12
+            color: (0.22, 0.34, 0.18)
+            emissive: (0.65, 0.32, 0.10)
+            roughness: 0.42
+        }
+        model3d drop_ak_1 {
+            model: weapon_rifle
+            position: (0.0, -30.0, 0.0)
+        }
+        model3d drop_ak_2 {
+            model: weapon_rifle
+            position: (0.0, -30.0, 0.0)
+        }
+        model3d drop_ak_3 {
+            model: weapon_rifle
+            position: (0.0, -30.0, 0.0)
+        }
+        model3d drop_awp_1 {
+            model: weapon_awp
+            position: (0.0, -30.0, 0.0)
+        }
+        model3d drop_deagle_1 {
+            model: weapon_deagle
+            position: (0.0, -30.0, 0.0)
+        }"""
+
+
+def emit_cs_stage_main_at(
+    *,
+    node_name: str,
+    arena_res: str,
+    boss_heavy: bool,
+    sky_tint: tuple,
+    sun_color: tuple,
+    deck_color: tuple,
+    wall_color: tuple,
+    cover_defs: list[tuple[str, tuple, tuple, tuple]],
+    jump_pads: list[tuple[str, tuple]],
+    medkit_pos: tuple[float, float, float],
+    shield_pos: tuple[float, float, float],
+    patrol_origins: list[tuple[float, float, float]],
+    spawn_z: float = 11.5,
+) -> str:
+    extra_res = f"{arena_res}, terrorist_heavy" if boss_heavy else arena_res
+    primary_model = "terrorist_heavy" if boss_heavy else "terrorist"
+    blocks = []
+    for cname, cpos, csize, ccol in cover_defs:
+        hx, hy, hz = csize[0] * 0.5, csize[1] * 0.5, csize[2] * 0.5
+        blocks.append(
+            f"""        primitive3d {cname} {{
+            kind: "box"
+            position: ({cpos[0]:.3f}, {cpos[1]:.3f}, {cpos[2]:.3f})
+            width: {csize[0]:.3f}
+            height: {csize[1]:.3f}
+            depth: {csize[2]:.3f}
+            color: ({ccol[0]:.3f}, {ccol[1]:.3f}, {ccol[2]:.3f})
+            roughness: 0.72
+            pickable: true
+        }}
+        rigidBody3d {cname}_body {{
+            target_node: "{cname}"
+            body_type: "fixed"
+        }}
+        collider3d {cname}_shape {{
+            body: "{cname}_body"
+            shape: "box"
+            half_extents: ({hx:.3f}, {hy:.3f}, {hz:.3f})
+        }}"""
+        )
+
+    for jidx, (jname, jpos) in enumerate(jump_pads):
+        tx = -jpos[0] * 0.28
+        blocks.append(
+            f"""        primitive3d {jname}_pad {{
+            kind: "box"
+            position: ({jpos[0]:.3f}, {jpos[1]:.3f}, {jpos[2]:.3f})
+            width: 2.2
+            height: 0.14
+            depth: 2.2
+            color: (0.72, 0.52, 0.24)
+            emissive: (0.45, 0.34, 0.12)
+        }}
+        rigidBody3d launch_zone_{jidx + 1} {{
+            target_node: "{jname}_pad"
+            body_type: "fixed"
+            trigger_velocity: ({tx:.2f}, 11.2, -3.4)
+        }}
+        collider3d {jname}_sensor {{
+            body: "launch_zone_{jidx + 1}"
+            shape: "box"
+            half_extents: (1.05, 0.58, 1.05)
+            is_sensor: true
+        }}"""
+        )
+
+    p1, p2, p3 = patrol_origins
+    return f"""use std.age_math3d.Vec3
+use resources: terrorist, ct_police, weapon_rifle, weapon_awp, weapon_deagle, weapon_knife, {extra_res}
+
+node {node_name} {{
+    msg {{
+        RaycastDown(bool, str, int, Vec3, Vec3, float)
+        TriggerEnter(str, int, str, int)
+        ProjectileLaunch
+        KillBot1
+        KillBot2
+        KillBot3
+        RespawnWave
+        WeaponPulse
+        WeaponRail
+        BotFire
+        Restart
+    }}
+    model {{
+        var clock int = 0
+        var weapon_mode int = 0
+        var recoil float = 0.0
+        var impact float = 0.0
+        var hit_x float = 0.0
+        var hit_y float = 0.0
+        var hit_z float = 0.0
+        var bot1_dead bool = false
+        var bot2_dead bool = false
+        var bot3_dead bool = false
+        var bot1_x float = {p1[0]:.3f}
+        var bot1_y float = {p1[1]:.3f}
+        var bot1_z float = {p1[2]:.3f}
+        var bot2_x float = {p2[0]:.3f}
+        var bot2_y float = {p2[1]:.3f}
+        var bot2_z float = {p2[2]:.3f}
+        var bot3_x float = {p3[0]:.3f}
+        var bot3_y float = {p3[1]:.3f}
+        var bot3_z float = {p3[2]:.3f}
+    }}
+    on {{
+        Life.Tick -> {{
+            .clock = .clock + 1
+            .recoil = math3d.damp(.recoil, 0.0, 14.0, 0.016666667)
+            .impact = math3d.damp(.impact, 0.0, 7.0, 0.016666667)
+            let t = (.clock as float) * 0.024
+            if !.bot1_dead {{
+                .bot1_x = {p1[0]:.3f} + math3d.sin(t) * 2.6
+                .bot1_z = {p1[2]:.3f} + math3d.cos(t * 0.65) * 1.4
+            }}
+            if !.bot2_dead {{
+                .bot2_x = {p2[0]:.3f} + math3d.sin(t + 1.4) * 1.8
+                .bot2_z = {p2[2]:.3f} + math3d.cos(t * 0.8 + 1.4) * 1.8
+            }}
+            if !.bot3_dead {{
+                .bot3_x = {p3[0]:.3f} + math3d.sin(t + 2.8) * 1.8
+                .bot3_z = {p3[2]:.3f} + math3d.cos(t * 0.8 + 2.8) * 1.8
+            }}
+        }}
+        .WeaponPulse -> {{ .weapon_mode = 0 }}
+        .WeaponRail -> {{ .weapon_mode = 1 }}
+        .BotFire -> {{ .impact = .impact }}
+        .KillBot1 -> {{ .bot1_dead = true }}
+        .KillBot2 -> {{ .bot2_dead = true }}
+        .KillBot3 -> {{ .bot3_dead = true }}
+        .RespawnWave -> {{
+            .bot1_dead = false
+            .bot2_dead = false
+            .bot3_dead = false
+        }}
+        .Restart -> {{
+            .clock = 0
+            .weapon_mode = 0
+            .recoil = 0.0
+            .impact = 0.0
+            .bot1_dead = false
+            .bot2_dead = false
+            .bot3_dead = false
+            .bot1_x = {p1[0]:.3f}
+            .bot1_z = {p1[2]:.3f}
+            .bot2_x = {p2[0]:.3f}
+            .bot2_z = {p2[2]:.3f}
+            .bot3_x = {p3[0]:.3f}
+            .bot3_z = {p3[2]:.3f}
+        }}
+        .ProjectileLaunch -> {{ .recoil = 0.80 }}
+        .RaycastDown(hit bool, id str, index int, point Vec3, normal Vec3, range float) -> {{
+            .recoil = 1.0
+            if hit && range < 65.0 {{
+                .hit_x = point.x
+                .hit_y = point.y
+                .hit_z = point.z
+                .impact = 1.0
+            }}
+        }}
+        .TriggerEnter(sensor str, sensor_index int, body str, body_index int) -> {{
+            .impact = .impact
+        }}
+    }}
+    view-3d {{
+        sky3d skyline {{
+            sun_direction: (0.46, 0.76, 0.32)
+            turbidity: 2.2
+            rayleigh: 1.4
+            mie_coefficient: 0.005
+            mie_directional_g: 0.78
+            exposure: 1.08
+        }}
+        camera3d lens {{
+            fov: 72.0 + .recoil * 0.9
+        }}
+        cameraController3d pilot {{
+            mode: "first_person"
+            target_node: "player_proxy"
+            target: (0.0, 0.56, 0.0)
+            pointer_lock: true
+            look_sensitivity: 0.0029
+            damping: 0.0
+        }}
+        hemisphereLight fill {{
+            sky_color: ({sky_tint[0]:.2f}, {sky_tint[1]:.2f}, {sky_tint[2]:.2f})
+            ground_color: (0.28, 0.22, 0.15)
+            energy: 0.72
+        }}
+        directionalLight sun {{
+            direction: (-0.42, -0.78, -0.45)
+            color: ({sun_color[0]:.2f}, {sun_color[1]:.2f}, {sun_color[2]:.2f})
+            energy: 2.35
+        }}
+        envLight sky {{
+            kind: "sky"
+            intensity: 0.68
+            sky_color: ({sky_tint[0]:.2f}, {sky_tint[1]:.2f}, {sky_tint[2]:.2f})
+            horizon_color: (0.76, 0.68, 0.56)
+            ground_color: (0.24, 0.19, 0.14)
+        }}
+        postfx3d grade {{
+            tonemapping: "aces"
+            exposure: 1.04
+            bloom_enabled: true
+            bloom_strength: 0.20
+            bloom_threshold: 0.92
+            bloom_radius: 0.38
+        }}
+        physicsWorld3d arena {{ max_substeps: 8 }}
+
+        model3d stage_backdrop {{
+            model: {arena_res}
+            position: (0.0, 0.0, 0.0)
+        }}
+
+        primitive3d terrace {{
+            kind: "box"
+            position: (0.0, -0.28, -0.5)
+            width: 28.0
+            height: 0.56
+            depth: 35.0
+            color: ({deck_color[0]:.3f}, {deck_color[1]:.3f}, {deck_color[2]:.3f})
+            roughness: 0.84
+            pickable: true
+        }}
+        rigidBody3d ground_body {{
+            target_node: "terrace"
+            body_type: "fixed"
+        }}
+        collider3d ground {{
+            body: "ground_body"
+            shape: "box"
+            half_extents: (14.0, 0.28, 17.5)
+        }}
+
+        primitive3d north_wall {{
+            kind: "box"
+            position: (0.0, 2.8, -16.2)
+            width: 28.0
+            height: 5.6
+            depth: 1.5
+            color: ({wall_color[0]:.3f}, {wall_color[1]:.3f}, {wall_color[2]:.3f})
+            roughness: 0.82
+            pickable: true
+        }}
+        rigidBody3d north_body {{
+            target_node: "north_wall"
+            body_type: "fixed"
+        }}
+        collider3d north_shape {{
+            body: "north_body"
+            shape: "box"
+            half_extents: (14.0, 2.8, 0.75)
+        }}
+
+        primitive3d south_wall {{
+            kind: "box"
+            position: (0.0, 2.2, 16.0)
+            width: 28.0
+            height: 4.4
+            depth: 1.2
+            color: ({wall_color[0]:.3f}, {wall_color[1]:.3f}, {wall_color[2]:.3f})
+            roughness: 0.82
+        }}
+        rigidBody3d south_body {{
+            target_node: "south_wall"
+            body_type: "fixed"
+        }}
+        collider3d south_shape {{
+            body: "south_body"
+            shape: "box"
+            half_extents: (14.0, 2.2, 0.60)
+        }}
+
+        primitive3d west_wall {{
+            kind: "box"
+            position: (-13.6, 2.4, -0.5)
+            width: 1.3
+            height: 4.8
+            depth: 33.0
+            color: ({wall_color[0]:.3f}, {wall_color[1]:.3f}, {wall_color[2]:.3f})
+            roughness: 0.82
+            pickable: true
+        }}
+        rigidBody3d west_body {{
+            target_node: "west_wall"
+            body_type: "fixed"
+        }}
+        collider3d west_shape {{
+            body: "west_body"
+            shape: "box"
+            half_extents: (0.65, 2.4, 16.5)
+        }}
+
+        primitive3d east_wall {{
+            kind: "box"
+            position: (13.6, 2.4, -0.5)
+            width: 1.3
+            height: 4.8
+            depth: 33.0
+            color: ({wall_color[0]:.3f}, {wall_color[1]:.3f}, {wall_color[2]:.3f})
+            roughness: 0.82
+            pickable: true
+        }}
+        rigidBody3d east_body {{
+            target_node: "east_wall"
+            body_type: "fixed"
+        }}
+        collider3d east_shape {{
+            body: "east_body"
+            shape: "box"
+            half_extents: (0.65, 2.4, 16.5)
+        }}
+
+{chr(10).join(blocks)}
+
+        // Medkit & Kevlar Supply Crates
+        primitive3d medkit_pad {{
+            kind: "box"
+            position: ({medkit_pos[0]:.3f}, 0.14, {medkit_pos[2]:.3f})
+            width: 1.2
+            height: 0.12
+            depth: 1.2
+            color: (0.14, 0.88, 0.44)
+            emissive: (0.16, 0.85, 0.42)
+        }}
+        primitive3d medkit_core {{
+            kind: "box"
+            position: ({medkit_pos[0]:.3f}, 0.66, {medkit_pos[2]:.3f})
+            rotation: (0.0, (.clock as float) * 0.04, 0.0)
+            width: 0.42
+            height: 0.42
+            depth: 0.42
+            color: (0.20, 0.96, 0.52)
+            emissive: (0.18, 0.92, 0.48)
+        }}
+        primitive3d shield_pad {{
+            kind: "box"
+            position: ({shield_pos[0]:.3f}, 0.14, {shield_pos[2]:.3f})
+            width: 1.2
+            height: 0.12
+            depth: 1.2
+            color: (0.16, 0.72, 0.96)
+            emissive: (0.16, 0.75, 0.96)
+        }}
+        primitive3d shield_core {{
+            kind: "box"
+            position: ({shield_pos[0]:.3f}, 0.66, {shield_pos[2]:.3f})
+            rotation: (0.0, -(.clock as float) * 0.04, 0.0)
+            width: 0.40
+            height: 0.44
+            depth: 0.40
+            color: (0.22, 0.88, 1.0)
+            emissive: (0.20, 0.85, 1.0)
+        }}
+
+        primitive3d player_proxy {{
+            kind: "capsule"
+            position: (0.0, 0.90, {spawn_z:.2f})
+            radius: 0.31
+            height: 0.98
+            opacity: 0.0
+            transparent: true
+        }}
+        rigidBody3d player {{
+            target_node: "player_proxy"
+            body_type: "kinematic"
+        }}
+        collider3d capsule {{
+            body: "player"
+            shape: "capsule"
+            half_height: 0.49
+            radius: 0.31
+        }}
+        characterController3d controls {{
+            body: "player"
+            half_height: 0.49
+            radius: 0.31
+            jump_speed: 8.8
+        }}
+
+        primitive3d target_proxy {{
+            kind: "box"
+            position: (.bot1_x, .bot1_y + 1.05 + (if .bot1_dead {{ -8.0 }} else {{ 0.0 }}), .bot1_z)
+            width: {1.42 if boss_heavy else 1.18}
+            height: {2.15 if boss_heavy else 1.82}
+            depth: {0.82 if boss_heavy else 0.64}
+            opacity: 0.0
+            transparent: true
+            pickable: true
+        }}
+        rigidBody3d sentinel_target {{
+            target_node: "target_proxy"
+            body_type: "kinematic"
+        }}
+        collider3d sentinel_shape {{
+            body: "sentinel_target"
+            shape: "box"
+            half_extents: ({0.71 if boss_heavy else 0.59}, {1.07 if boss_heavy else 0.91}, {0.41 if boss_heavy else 0.32})
+        }}
+        model3d terrorist_1 {{
+            model: {primary_model}
+            deform: true
+            position: (.bot1_x, .bot1_y + 0.05 + (if .bot1_dead {{ -8.0 }} else {{ 0.0 }}), .bot1_z)
+            clip: "Patrol"
+            blend_to: "Idle"
+            blend_weight: 0.16
+        }}
+
+        primitive3d target_proxy_2 {{
+            kind: "box"
+            position: (.bot2_x, .bot2_y + 1.00 + (if .bot2_dead {{ -8.0 }} else {{ 0.0 }}), .bot2_z)
+            width: 1.18
+            height: 1.82
+            depth: 0.64
+            opacity: 0.0
+            transparent: true
+            pickable: true
+        }}
+        rigidBody3d sentinel_target_2 {{
+            target_node: "target_proxy_2"
+            body_type: "kinematic"
+        }}
+        collider3d sentinel_shape_2 {{
+            body: "sentinel_target_2"
+            shape: "box"
+            half_extents: (0.59, 0.91, 0.32)
+        }}
+        model3d terrorist_2 {{
+            model: terrorist
+            deform: true
+            position: (.bot2_x, .bot2_y + 0.05 + (if .bot2_dead {{ -8.0 }} else {{ 0.0 }}), .bot2_z)
+            clip: "Patrol"
+            blend_to: "Idle"
+            blend_weight: 0.22
+        }}
+
+        primitive3d target_proxy_3 {{
+            kind: "box"
+            position: (.bot3_x, .bot3_y + 1.00 + (if .bot3_dead {{ -8.0 }} else {{ 0.0 }}), .bot3_z)
+            width: 1.18
+            height: 1.82
+            depth: 0.64
+            opacity: 0.0
+            transparent: true
+            pickable: true
+        }}
+        rigidBody3d sentinel_target_3 {{
+            target_node: "target_proxy_3"
+            body_type: "kinematic"
+        }}
+        collider3d sentinel_shape_3 {{
+            body: "sentinel_target_3"
+            shape: "box"
+            half_extents: (0.59, 0.91, 0.32)
+        }}
+        model3d terrorist_3 {{
+            model: terrorist
+            deform: true
+            position: (.bot3_x, .bot3_y + 0.05 + (if .bot3_dead {{ -8.0 }} else {{ 0.0 }}), .bot3_z)
+            clip: "Patrol"
+            blend_to: "Idle"
+            blend_weight: 0.22
+        }}
+
+        primitive3d plasma_mesh {{
+            kind: "sphere"
+            position: (0.0, -15.0, {spawn_z:.2f})
+            radius: 0.13
+            segments: 12
+            color: (1.0, 0.72, 0.25)
+            emissive: (1.0, 0.68, 0.22)
+            opacity: 0.95
+            transparent: true
+        }}
+        rigidBody3d plasma_bolt {{
+            target_node: "plasma_mesh"
+            body_type: "dynamic"
+            ccd_enabled: true
+        }}
+        collider3d plasma_trigger {{
+            body: "plasma_bolt"
+            shape: "sphere"
+            radius: 0.16
+            mass: 0.12
+            is_sensor: true
+        }}
+
+        pointLight impact_light {{
+            position: (.hit_x, .hit_y, .hit_z + 0.16)
+            color: (1.0, 0.78, 0.34)
+            energy: .impact * 7.5
+            distance: 5.5
+        }}
+        particleEmitter3d muzzle_ions {{
+            position: (0.22, -0.17, -0.88)
+            view_space: true
+            burst_event: "RaycastDown"
+            burst_event_count: 8
+            max_particles: 32
+            lifetime_min: 0.08
+            lifetime_max: 0.18
+            velocity_min: (-0.35, -0.25, -0.8)
+            velocity_max: (0.35, 0.45, 0.3)
+            size_start: 0.036
+            size_end: 0.008
+            color_start: (1.45, 1.05, 0.38)
+            blending: "additive"
+            albedo_map: "assets/ion-spark.png"
+            seed: 103
+        }}
+        particleEmitter3d contact_sparks {{
+            position: (0.0, 0.0, 0.04)
+            burst_event: "RaycastHit"
+            burst_event_count: 14
+            max_particles: 80
+            lifetime_min: 0.18
+            lifetime_max: 0.42
+            velocity_min: (-2.2, -0.4, 0.2)
+            velocity_max: (2.2, 2.4, 1.5)
+            gravity: (0.0, -7.0, 0.0)
+            size_start: 0.070
+            size_end: 0.012
+            color_start: (1.45, 0.96, 0.35)
+            blending: "additive"
+            albedo_map: "assets/ion-spark.png"
+            seed: 157
+        }}
+
+{_common_cs_actor_nodes_block()}
+    }}
+}}
+"""
+
+
+def emit_shooting_range_main_at(range_targets: list[dict]) -> str:
+    """Emit CS Shooting Range scene with zero enemies, cover walls, weapon rack, and static+dynamic targets."""
+    cover_defs = [
+        ("peek_wall_left", (-3.6, 1.25, 7.2), (1.8, 2.5, 0.75), (0.68, 0.56, 0.40)),
+        ("peek_wall_right", (3.6, 1.25, 7.2), (1.8, 2.5, 0.75), (0.68, 0.56, 0.40)),
+        ("crouch_jump_crate", (0.0, 0.58, 5.8), (1.6, 1.16, 1.4), (0.56, 0.41, 0.24)),
+        ("weapon_bench", (3.2, 0.42, 9.2), (2.8, 0.84, 1.1), (0.42, 0.30, 0.18)),
+        ("balcony_perch", (-7.5, 1.10, -11.0), (4.2, 2.20, 3.6), (0.62, 0.52, 0.38)),
+        ("peek_pillar", (-7.5, 1.25, -3.5), (1.6, 2.50, 1.3), (0.66, 0.54, 0.38)),
+        ("popup_barrier", (0.0, 0.52, -11.8), (3.4, 1.04, 0.65), (0.52, 0.44, 0.34)),
+    ]
+    blocks = []
+    for cname, cpos, csize, ccol in cover_defs:
+        hx, hy, hz = csize[0] * 0.5, csize[1] * 0.5, csize[2] * 0.5
+        blocks.append(
+            f"""        primitive3d {cname} {{
+            kind: "box"
+            position: ({cpos[0]:.3f}, {cpos[1]:.3f}, {cpos[2]:.3f})
+            width: {csize[0]:.3f}
+            height: {csize[1]:.3f}
+            depth: {csize[2]:.3f}
+            color: ({ccol[0]:.3f}, {ccol[1]:.3f}, {ccol[2]:.3f})
+            roughness: 0.74
+            pickable: true
+        }}
+        rigidBody3d {cname}_body {{
+            target_node: "{cname}"
+            body_type: "fixed"
+        }}
+        collider3d {cname}_shape {{
+            body: "{cname}_body"
+            shape: "box"
+            half_extents: ({hx:.3f}, {hy:.3f}, {hz:.3f})
+        }}"""
+        )
+
+    target_blocks = []
+    for spec in range_targets:
+        is_dyn = spec["motion"] != "static"
+        res_name = "range_moving" if is_dyn else "range_static"
+        px, py, pz = spec["position"]
+        vnode = spec["visual_node"]
+        hnode = spec["hitbox_node"]
+        target_blocks.append(
+            f"""        model3d {vnode} {{
+            model: {res_name}
+            position: ({px:.3f}, {py:.3f}, {pz:.3f})
+        }}
+        primitive3d {hnode} {{
+            kind: "box"
+            position: ({px:.3f}, {py + 0.95:.3f}, {pz:.3f})
+            width: 0.92
+            height: 1.78
+            depth: 0.32
+            opacity: 0.0
+            transparent: true
+            pickable: true
+        }}"""
+        )
+
+    return f"""use std.age_math3d.Vec3
+use resources: ct_police, weapon_rifle, weapon_awp, weapon_deagle, weapon_knife, range_static, range_moving, shooting_range
+
+node ShootingRange {{
+    msg {{
+        RaycastDown(bool, str, int, Vec3, Vec3, float)
+        TriggerEnter(str, int, str, int)
+        ProjectileLaunch
+        WeaponPulse
+        WeaponRail
+        Restart
+    }}
+    model {{
+        var clock int = 0
+        var weapon_mode int = 0
+        var recoil float = 0.0
+        var impact float = 0.0
+        var hit_x float = 0.0
+        var hit_y float = 0.0
+        var hit_z float = 0.0
+    }}
+    on {{
+        Life.Tick -> {{
+            .clock = .clock + 1
+            .recoil = math3d.damp(.recoil, 0.0, 14.0, 0.016666667)
+            .impact = math3d.damp(.impact, 0.0, 7.0, 0.016666667)
+        }}
+        .WeaponPulse -> {{ .weapon_mode = 0 }}
+        .WeaponRail -> {{ .weapon_mode = 1 }}
+        .Restart -> {{
+            .clock = 0
+            .weapon_mode = 0
+            .recoil = 0.0
+            .impact = 0.0
+        }}
+        .ProjectileLaunch -> {{ .recoil = 0.80 }}
+        .RaycastDown(hit bool, id str, index int, point Vec3, normal Vec3, range float) -> {{
+            .recoil = 1.0
+            if hit && range < 75.0 {{
+                .hit_x = point.x
+                .hit_y = point.y
+                .hit_z = point.z
+                .impact = 1.0
+            }}
+        }}
+        .TriggerEnter(sensor str, sensor_index int, body str, body_index int) -> {{
+            .impact = .impact
+        }}
+    }}
+    view-3d {{
+        sky3d skyline {{
+            sun_direction: (0.45, 0.80, 0.30)
+            turbidity: 2.0
+            rayleigh: 1.3
+            mie_coefficient: 0.004
+            mie_directional_g: 0.78
+            exposure: 1.08
+        }}
+        camera3d lens {{
+            fov: 72.0 + .recoil * 0.9
+        }}
+        cameraController3d pilot {{
+            mode: "first_person"
+            target_node: "player_proxy"
+            target: (0.0, 0.56, 0.0)
+            pointer_lock: true
+            look_sensitivity: 0.0029
+            damping: 0.0
+        }}
+        hemisphereLight fill {{
+            sky_color: (0.64, 0.80, 0.96)
+            ground_color: (0.28, 0.22, 0.16)
+            energy: 0.72
+        }}
+        directionalLight sun {{
+            direction: (-0.42, -0.78, -0.45)
+            color: (1.0, 0.95, 0.86)
+            energy: 2.35
+        }}
+        envLight sky {{
+            kind: "sky"
+            intensity: 0.68
+            sky_color: (0.60, 0.78, 0.96)
+            horizon_color: (0.78, 0.71, 0.59)
+            ground_color: (0.24, 0.20, 0.15)
+        }}
+        postfx3d grade {{
+            tonemapping: "aces"
+            exposure: 1.00
+            bloom_enabled: true
+            bloom_strength: 0.16
+            bloom_threshold: 0.92
+            bloom_radius: 0.36
+        }}
+        physicsWorld3d range_world {{ max_substeps: 8 }}
+
+        model3d range_backdrop {{
+            model: shooting_range
+            position: (0.0, 0.0, 0.0)
+        }}
+
+        primitive3d terrace {{
+            kind: "box"
+            position: (0.0, -0.28, -2.0)
+            width: 26.0
+            height: 0.56
+            depth: 36.0
+            color: (0.48, 0.41, 0.31)
+            roughness: 0.84
+            pickable: true
+        }}
+        rigidBody3d ground_body {{
+            target_node: "terrace"
+            body_type: "fixed"
+        }}
+        collider3d ground {{
+            body: "ground_body"
+            shape: "box"
+            half_extents: (13.0, 0.28, 18.0)
+        }}
+
+        primitive3d north_wall {{
+            kind: "box"
+            position: (0.0, 2.8, -19.2)
+            width: 26.0
+            height: 5.6
+            depth: 1.4
+            color: (0.68, 0.58, 0.44)
+            roughness: 0.84
+            pickable: true
+        }}
+        rigidBody3d north_body {{
+            target_node: "north_wall"
+            body_type: "fixed"
+        }}
+        collider3d north_shape {{
+            body: "north_body"
+            shape: "box"
+            half_extents: (13.0, 2.8, 0.7)
+        }}
+
+        primitive3d south_wall {{
+            kind: "box"
+            position: (0.0, 2.0, 14.8)
+            width: 26.0
+            height: 4.0
+            depth: 1.2
+            color: (0.68, 0.58, 0.44)
+        }}
+        rigidBody3d south_body {{
+            target_node: "south_wall"
+            body_type: "fixed"
+        }}
+        collider3d south_shape {{
+            body: "south_body"
+            shape: "box"
+            half_extents: (13.0, 2.0, 0.6)
+        }}
+
+        primitive3d west_wall {{
+            kind: "box"
+            position: (-12.4, 2.2, -2.0)
+            width: 1.2
+            height: 4.4
+            depth: 35.0
+            color: (0.68, 0.58, 0.44)
+            pickable: true
+        }}
+        rigidBody3d west_body {{
+            target_node: "west_wall"
+            body_type: "fixed"
+        }}
+        collider3d west_shape {{
+            body: "west_body"
+            shape: "box"
+            half_extents: (0.6, 2.2, 17.5)
+        }}
+
+        primitive3d east_wall {{
+            kind: "box"
+            position: (12.4, 2.2, -2.0)
+            width: 1.2
+            height: 4.4
+            depth: 35.0
+            color: (0.68, 0.58, 0.44)
+            pickable: true
+        }}
+        rigidBody3d east_body {{
+            target_node: "east_wall"
+            body_type: "fixed"
+        }}
+        collider3d east_shape {{
+            body: "east_body"
+            shape: "box"
+            half_extents: (0.6, 2.2, 17.5)
+        }}
+
+{chr(10).join(blocks)}
+
+{chr(10).join(target_blocks)}
+
+        primitive3d player_proxy {{
+            kind: "capsule"
+            position: (0.0, 0.90, 10.50)
+            radius: 0.31
+            height: 0.98
+            opacity: 0.0
+            transparent: true
+        }}
+        rigidBody3d player {{
+            target_node: "player_proxy"
+            body_type: "kinematic"
+        }}
+        collider3d capsule {{
+            body: "player"
+            shape: "capsule"
+            half_height: 0.49
+            radius: 0.31
+        }}
+        characterController3d controls {{
+            body: "player"
+            half_height: 0.49
+            radius: 0.31
+            jump_speed: 8.8
+        }}
+
+        pointLight impact_light {{
+            position: (.hit_x, .hit_y, .hit_z + 0.16)
+            color: (1.0, 0.80, 0.35)
+            energy: .impact * 7.0
+            distance: 5.0
+        }}
+        particleEmitter3d muzzle_ions {{
+            position: (0.22, -0.17, -0.88)
+            view_space: true
+            burst_event: "RaycastDown"
+            burst_event_count: 8
+            max_particles: 32
+            lifetime_min: 0.08
+            lifetime_max: 0.18
+            velocity_min: (-0.35, -0.25, -0.8)
+            velocity_max: (0.35, 0.45, 0.3)
+            size_start: 0.036
+            size_end: 0.008
+            color_start: (1.45, 1.05, 0.38)
+            blending: "additive"
+            albedo_map: "assets/ion-spark.png"
+            seed: 103
+        }}
+        particleEmitter3d contact_sparks {{
+            position: (0.0, 0.0, 0.04)
+            burst_event: "RaycastHit"
+            burst_event_count: 14
+            max_particles: 80
+            lifetime_min: 0.18
+            lifetime_max: 0.42
+            velocity_min: (-2.2, -0.4, 0.2)
+            velocity_max: (2.2, 2.4, 1.5)
+            gravity: (0.0, -7.0, 0.0)
+            size_start: 0.070
+            size_end: 0.012
+            color_start: (1.45, 0.96, 0.35)
+            blending: "additive"
+            albedo_map: "assets/ion-spark.png"
+            seed: 157
+        }}
+
+{_common_cs_actor_nodes_block()}
+    }}
+}}
+"""
+
+
+def _common_cs_manifest_fields(
+    *,
+    practice_range: bool = False,
+    initial_pickups: list[dict] | None = None,
+    range_targets: list[dict] | None = None,
+) -> dict:
+    return {
+        "practice_range": practice_range,
+        "terrorist_theme": True,
+        "player_body_node": "player_body",
+        "vm_nodes": ["vm_rifle", "vm_awp", "vm_deagle", "vm_knife", "vm_grenade"],
+        "tp_weapon_nodes": ["tp_rifle", "tp_awp", "tp_deagle", "tp_knife"],
+        "grenade_nodes": ["he_grenade_1", "he_grenade_2"],
+        "drop_pool_nodes": [
+            {"kind": "ak", "node": "drop_ak_1"},
+            {"kind": "ak", "node": "drop_ak_2"},
+            {"kind": "ak", "node": "drop_ak_3"},
+            {"kind": "awp", "node": "drop_awp_1"},
+            {"kind": "deagle", "node": "drop_deagle_1"},
+        ],
+        "initial_pickups": initial_pickups or [],
+        "range_targets": range_targets or [],
+    }
+
+
 def emit_assets_and_scenes() -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     # Sound effects (24kHz mono CC0 WAV)
@@ -1850,8 +2851,11 @@ def emit_assets_and_scenes() -> None:
     write_audio(ASSETS_DIR / "pickup-chime.wav", 0.32, pickup_chime)
     write_audio(ASSETS_DIR / "enemy-shot.wav", 0.17, enemy_shot)
     write_audio(ASSETS_DIR / "victory-fanfare.wav", 0.85, victory_fanfare)
+    write_audio(ASSETS_DIR / "grenade-boom.wav", 0.65, grenade_boom)
+    write_audio(ASSETS_DIR / "knife-slash.wav", 0.14, knife_slash)
+    write_audio(ASSETS_DIR / "weapon-drop.wav", 0.18, weapon_drop)
 
-    # Sprites & Procedural PBR GLBs
+    # Sprites & Procedural PBR GLBs (keep sentinel/bastion untouched for Wave 2 parity)
     (ASSETS_DIR / "ion-spark.png").write_bytes(rgba_png(64, spark_png))
     (ASSETS_DIR / "sentinel.glb").write_bytes(build_sentinel_glb(heavy=False))
     (ASSETS_DIR / "sentinel-heavy.glb").write_bytes(build_sentinel_glb(heavy=True))
@@ -1859,85 +2863,270 @@ def emit_assets_and_scenes() -> None:
     (ASSETS_DIR / "foundry-arena.glb").write_bytes(build_foundry_arena_glb())
     (ASSETS_DIR / "citadel-arena.glb").write_bytes(build_citadel_arena_glb())
 
-    # Stage 1: Signal Bastion (src/)
-    (GAME_DIR / "src" / "resources.at").write_text(
-        'let sentinel = model3d.glb("assets/sentinel.glb")\n'
-        'let bastion_arena = model3d.glb("assets/bastion-arena.glb")\n',
-        encoding="utf-8",
-    )
-    (GAME_DIR / "src" / "main.at").write_text(emit_stage1_main_at(), encoding="utf-8")
+    # New CS characters, weapons, targets & Dust2/Range backdrops
+    he_old = ASSETS_DIR / "he-grenade.glb"
+    if he_old.exists():
+        he_old.unlink()
+    (ASSETS_DIR / "terrorist.glb").write_bytes(build_terrorist_glb(Glb, box_tris, oct_bevel_box, heavy=False))
+    (ASSETS_DIR / "terrorist-heavy.glb").write_bytes(build_terrorist_glb(Glb, box_tris, oct_bevel_box, heavy=True))
 
-    # Stage 2: Foundry Overpass (stages/foundry_overpass/)
-    foundry_dir = GAME_DIR / "stages" / "foundry_overpass"
-    foundry_dir.mkdir(parents=True, exist_ok=True)
-    (foundry_dir / "resources.at").write_text(
-        'let sentinel = model3d.glb("assets/sentinel.glb")\n'
-        'let foundry_arena = model3d.glb("assets/foundry-arena.glb")\n',
+    import shutil
+    import subprocess
+    blender_exe = shutil.which("blender") or r"E:\soft\Blender 5.3\blender.exe"
+    if Path(blender_exe).is_file():
+        subprocess.run(
+            [
+                str(blender_exe),
+                "--background",
+                "--factory-startup",
+                "--python",
+                str(ROOT / "tools" / "blender_cs_models.py"),
+                "--",
+                "--out",
+                str(ASSETS_DIR),
+            ],
+            check=True,
+        )
+    else:
+        (ASSETS_DIR / "ct-police.glb").write_bytes(build_ct_police_glb(Glb, box_tris, oct_bevel_box))
+        (ASSETS_DIR / "weapon-rifle.glb").write_bytes(build_weapon_rifle_glb(Glb, box_tris, oct_bevel_box))
+        (ASSETS_DIR / "weapon-awp.glb").write_bytes(build_weapon_awp_glb(Glb, box_tris, oct_bevel_box))
+        (ASSETS_DIR / "weapon-deagle.glb").write_bytes(build_weapon_deagle_glb(Glb, box_tris, oct_bevel_box))
+        (ASSETS_DIR / "weapon-knife.glb").write_bytes(build_weapon_knife_glb(Glb, box_tris, oct_bevel_box))
+        (ASSETS_DIR / "range-target-static.glb").write_bytes(build_range_target_glb(Glb, box_tris, oct_bevel_box, moving=False))
+        (ASSETS_DIR / "range-target-moving.glb").write_bytes(build_range_target_glb(Glb, box_tris, oct_bevel_box, moving=True))
+        (ASSETS_DIR / "dust2-long-a.glb").write_bytes(build_dust2_long_a_glb(Glb, box_tris, oct_bevel_box))
+        (ASSETS_DIR / "dust2-b-tunnels.glb").write_bytes(build_dust2_b_tunnels_glb(Glb, box_tris, oct_bevel_box))
+        (ASSETS_DIR / "dust2-citadel.glb").write_bytes(build_dust2_citadel_glb(Glb, box_tris, oct_bevel_box))
+        (ASSETS_DIR / "shooting-range.glb").write_bytes(build_shooting_range_glb(Glb, box_tris, oct_bevel_box))
+
+    # Wave 2 witness stage (src/) MUST stay 100% untouched!
+    if not (GAME_DIR / "src" / "main.at").exists():
+        (GAME_DIR / "src" / "resources.at").write_text(
+            'let sentinel = model3d.glb("assets/sentinel.glb")\n'
+            'let bastion_arena = model3d.glb("assets/bastion-arena.glb")\n',
+            encoding="utf-8",
+        )
+        (GAME_DIR / "src" / "main.at").write_text(emit_stage1_main_at(), encoding="utf-8")
+
+    cs_common_res = (
+        'let terrorist = model3d.glb("assets/terrorist.glb")\n'
+        'let ct_police = model3d.glb("assets/ct-police.glb")\n'
+        'let weapon_rifle = model3d.glb("assets/weapon-rifle.glb")\n'
+        'let weapon_awp = model3d.glb("assets/weapon-awp.glb")\n'
+        'let weapon_deagle = model3d.glb("assets/weapon-deagle.glb")\n'
+        'let weapon_knife = model3d.glb("assets/weapon-knife.glb")\n'
+    )
+
+    # Stage 1 (Default): Dust2 Long A & A Site
+    dust2_a_dir = GAME_DIR / "stages" / "dust2_long_a"
+    dust2_a_dir.mkdir(parents=True, exist_ok=True)
+    (dust2_a_dir / "resources.at").write_text(
+        cs_common_res + 'let dust2_long_a = model3d.glb("assets/dust2-long-a.glb")\n',
         encoding="utf-8",
     )
-    (foundry_dir / "main.at").write_text(
-        emit_arena_stage_main_at(
-            node_name="FoundryOverpass",
-            arena_res="foundry_arena",
+    (dust2_a_dir / "main.at").write_text(
+        emit_cs_stage_main_at(
+            node_name="Dust2LongA",
+            arena_res="dust2_long_a",
             boss_heavy=False,
-            sky_tint=(0.74, 0.54, 0.42),
-            sun_color=(1.0, 0.86, 0.68),
-            deck_color=(0.30, 0.31, 0.34),
-            wall_color=(0.40, 0.28, 0.22),
+            sky_tint=(0.64, 0.78, 0.94),
+            sun_color=(1.0, 0.92, 0.78),
+            deck_color=(0.52, 0.42, 0.29),
+            wall_color=(0.64, 0.51, 0.35),
             cover_defs=[
-                ("west_bunker", (-4.8, 0.85, 1.8), (2.5, 1.7, 1.6), (0.36, 0.26, 0.22)),
-                ("east_bunker", (4.8, 0.85, 1.8), (2.5, 1.7, 1.6), (0.36, 0.26, 0.22)),
-                ("north_gantry", (0.0, 0.72, -3.6), (4.6, 1.45, 1.3), (0.28, 0.32, 0.36)),
-                ("west_overpass_deck", (-6.8, 2.55, -5.0), (5.8, 0.40, 5.8), (0.34, 0.30, 0.28)),
+                ("a_site_platform", (-4.0, 0.50, -9.2), (9.6, 1.00, 7.2), (0.69, 0.58, 0.42)),
+                ("a_ramp_step1", (-4.0, 0.18, -4.2), (4.8, 0.36, 2.0), (0.68, 0.57, 0.41)),
+                ("a_ramp_step2", (-4.0, 0.36, -5.2), (4.8, 0.72, 1.4), (0.68, 0.57, 0.41)),
+                ("a_default_crate", (-2.4, 1.65, -8.8), (1.55, 1.30, 1.55), (0.55, 0.38, 0.21)),
+                ("a_goose_crate", (-4.2, 1.65, -9.5), (1.35, 1.30, 1.35), (0.52, 0.35, 0.19)),
+                ("catwalk_deck", (7.4, 2.00, -7.8), (5.4, 0.44, 7.2), (0.66, 0.55, 0.40)),
+                ("long_door_left", (6.2, 1.65, 1.8), (2.4, 3.30, 0.9), (0.48, 0.32, 0.18)),
+                ("long_door_right", (11.2, 1.65, 1.8), (2.8, 3.30, 0.9), (0.48, 0.32, 0.18)),
+                ("mid_xbox", (0.4, 0.62, 2.4), (1.75, 1.24, 1.75), (0.58, 0.48, 0.35)),
+                ("ct_cover_left", (-3.4, 1.15, 7.2), (1.6, 2.30, 0.8), (0.66, 0.54, 0.39)),
+                ("ct_cover_right", (3.4, 1.15, 7.2), (1.6, 2.30, 0.8), (0.66, 0.54, 0.39)),
             ],
-            jump_pads=[("west_jump", (-6.4, 0.07, 5.2)), ("east_jump", (6.4, 0.07, 5.2))],
-            medkit_pos=(-8.5, 0.90, 6.2),
-            shield_pos=(8.5, 0.90, 6.2),
-            patrol_origins=[(0.0, 0.0, -7.8), (-6.8, 2.75, -5.0), (6.8, 0.0, -5.0)],
+            jump_pads=[("short_boost", (7.4, 0.07, 4.2))],
+            medkit_pos=(-8.8, 0.90, 7.5),
+            shield_pos=(8.8, 0.90, 7.5),
+            patrol_origins=[(-2.5, 1.00, -10.8), (7.4, 2.25, -7.8), (6.8, 0.0, -2.5)],
+            spawn_z=11.5,
         ),
         encoding="utf-8",
     )
 
-    # Stage 3: Orbital Citadel (stages/orbital_citadel/)
-    citadel_dir = GAME_DIR / "stages" / "orbital_citadel"
-    citadel_dir.mkdir(parents=True, exist_ok=True)
-    (citadel_dir / "resources.at").write_text(
-        'let sentinel = model3d.glb("assets/sentinel.glb")\n'
-        'let sentinel_heavy = model3d.glb("assets/sentinel-heavy.glb")\n'
-        'let citadel_arena = model3d.glb("assets/citadel-arena.glb")\n',
+    # Stage 2: CS Shooting Range (No enemies, Static & Dynamic Targets, Cover Peek Bays)
+    range_targets_spec = [
+        {"visual_node": "target_static_1", "hitbox_node": "target_hit_s1", "position": [-5.2, 0.0, 0.2], "motion": "static", "amplitude": 0.0, "speed": 1.0, "phase": 0.0},
+        {"visual_node": "target_static_2", "hitbox_node": "target_hit_s2", "position": [0.0, 0.0, -3.5], "motion": "static", "amplitude": 0.0, "speed": 1.0, "phase": 0.0},
+        {"visual_node": "target_static_3", "hitbox_node": "target_hit_s3", "position": [5.2, 0.0, -7.5], "motion": "static", "amplitude": 0.0, "speed": 1.0, "phase": 0.0},
+        {"visual_node": "target_static_4", "hitbox_node": "target_hit_s4", "position": [-7.5, 2.20, -11.0], "motion": "static", "amplitude": 0.0, "speed": 1.0, "phase": 0.0},
+        {"visual_node": "target_moving_1", "hitbox_node": "target_hit_m1", "position": [-3.0, 0.0, -6.5], "motion": "horizontal", "amplitude": 2.6, "speed": 1.6, "phase": 0.0},
+        {"visual_node": "target_moving_2", "hitbox_node": "target_hit_m2", "position": [3.5, 0.0, -10.5], "motion": "horizontal", "amplitude": 3.0, "speed": 2.3, "phase": 1.2},
+        {"visual_node": "target_moving_3", "hitbox_node": "target_hit_m3", "position": [-6.6, 0.0, -3.5], "motion": "peek", "amplitude": 2.1, "speed": 1.8, "phase": 0.5},
+        {"visual_node": "target_moving_4", "hitbox_node": "target_hit_m4", "position": [0.0, 0.85, -13.0], "motion": "vertical", "amplitude": 1.2, "speed": 2.0, "phase": 0.9},
+    ]
+    range_dir = GAME_DIR / "stages" / "shooting_range"
+    range_dir.mkdir(parents=True, exist_ok=True)
+    (range_dir / "resources.at").write_text(
+        'let ct_police = model3d.glb("assets/ct-police.glb")\n'
+        'let weapon_rifle = model3d.glb("assets/weapon-rifle.glb")\n'
+        'let weapon_awp = model3d.glb("assets/weapon-awp.glb")\n'
+        'let weapon_deagle = model3d.glb("assets/weapon-deagle.glb")\n'
+        'let weapon_knife = model3d.glb("assets/weapon-knife.glb")\n'
+        'let range_static = model3d.glb("assets/range-target-static.glb")\n'
+        'let range_moving = model3d.glb("assets/range-target-moving.glb")\n'
+        'let shooting_range = model3d.glb("assets/shooting-range.glb")\n',
         encoding="utf-8",
     )
-    (citadel_dir / "main.at").write_text(
-        emit_arena_stage_main_at(
-            node_name="OrbitalCitadel",
-            arena_res="citadel_arena",
+    (range_dir / "main.at").write_text(emit_shooting_range_main_at(range_targets_spec), encoding="utf-8")
+
+    # Stage 3: Dust2 B Site & Upper Tunnels
+    dust2_b_dir = GAME_DIR / "stages" / "dust2_b_tunnels"
+    dust2_b_dir.mkdir(parents=True, exist_ok=True)
+    (dust2_b_dir / "resources.at").write_text(
+        cs_common_res + 'let dust2_b_tunnels = model3d.glb("assets/dust2-b-tunnels.glb")\n',
+        encoding="utf-8",
+    )
+    (dust2_b_dir / "main.at").write_text(
+        emit_cs_stage_main_at(
+            node_name="Dust2BTunnels",
+            arena_res="dust2_b_tunnels",
+            boss_heavy=False,
+            sky_tint=(0.62, 0.72, 0.86),
+            sun_color=(1.0, 0.90, 0.76),
+            deck_color=(0.48, 0.39, 0.28),
+            wall_color=(0.60, 0.48, 0.34),
+            cover_defs=[
+                ("b_big_box", (0.0, 1.10, -2.5), (2.4, 2.20, 2.4), (0.45, 0.36, 0.24)),
+                ("b_back_platform", (-4.2, 0.55, -10.8), (8.2, 1.10, 4.6), (0.64, 0.53, 0.39)),
+                ("b_window_perch", (7.6, 2.50, -6.2), (5.2, 0.42, 5.4), (0.62, 0.52, 0.38)),
+                ("upper_tunnel_wall", (-6.2, 1.35, 2.2), (3.8, 2.70, 1.2), (0.56, 0.47, 0.36)),
+                ("b_door_cover", (4.8, 1.05, 4.2), (2.0, 2.10, 1.1), (0.50, 0.34, 0.19)),
+            ],
+            jump_pads=[("b_west_pad", (-6.8, 0.07, 5.8)), ("b_east_pad", (6.8, 0.07, 5.8))],
+            medkit_pos=(-9.0, 0.90, 7.2),
+            shield_pos=(9.0, 0.90, 7.2),
+            patrol_origins=[(-3.5, 1.15, -10.5), (7.6, 2.75, -6.2), (-5.8, 0.0, -3.5)],
+            spawn_z=11.5,
+        ),
+        encoding="utf-8",
+    )
+
+    # Stage 4: Dust2 Mid & Heavy Commander Assault
+    dust2_mid_dir = GAME_DIR / "stages" / "dust2_citadel"
+    dust2_mid_dir.mkdir(parents=True, exist_ok=True)
+    (dust2_mid_dir / "resources.at").write_text(
+        cs_common_res
+        + 'let terrorist_heavy = model3d.glb("assets/terrorist-heavy.glb")\n'
+        + 'let dust2_citadel = model3d.glb("assets/dust2-citadel.glb")\n',
+        encoding="utf-8",
+    )
+    (dust2_mid_dir / "main.at").write_text(
+        emit_cs_stage_main_at(
+            node_name="Dust2Citadel",
+            arena_res="dust2_citadel",
             boss_heavy=True,
-            sky_tint=(0.44, 0.68, 0.98),
-            sun_color=(0.94, 0.97, 1.0),
-            deck_color=(0.24, 0.29, 0.36),
-            wall_color=(0.30, 0.37, 0.48),
+            sky_tint=(0.74, 0.62, 0.48),
+            sun_color=(1.0, 0.88, 0.70),
+            deck_color=(0.50, 0.40, 0.28),
+            wall_color=(0.62, 0.49, 0.34),
             cover_defs=[
-                ("west_pylon", (-5.2, 1.05, 1.0), (2.1, 2.1, 1.9), (0.34, 0.42, 0.56)),
-                ("east_pylon", (5.2, 1.05, 1.0), (2.1, 2.1, 1.9), (0.34, 0.42, 0.56)),
-                ("mid_barricade", (0.0, 0.62, 2.8), (3.6, 1.24, 1.1), (0.28, 0.36, 0.48)),
-                ("west_sniper_perch", (-7.2, 2.75, -4.8), (5.8, 0.40, 5.8), (0.26, 0.34, 0.46)),
-                ("east_sniper_perch", (7.2, 2.75, -4.8), (5.8, 0.40, 5.8), (0.26, 0.34, 0.46)),
+                ("mid_door_left", (-2.4, 1.55, 1.5), (3.0, 3.10, 0.95), (0.48, 0.32, 0.18)),
+                ("mid_door_right", (2.4, 1.55, 1.5), (3.0, 3.10, 0.95), (0.48, 0.32, 0.18)),
+                ("mid_xbox_cover", (0.0, 0.64, 5.2), (2.2, 1.28, 1.4), (0.58, 0.48, 0.35)),
+                ("west_sniper_balcony", (-7.6, 2.60, -5.2), (5.6, 0.42, 5.8), (0.64, 0.53, 0.39)),
+                ("east_sniper_balcony", (7.6, 2.60, -5.2), (5.6, 0.42, 5.8), (0.64, 0.53, 0.39)),
             ],
-            jump_pads=[("west_jump", (-6.8, 0.07, 5.4)), ("east_jump", (6.8, 0.07, 5.4))],
-            medkit_pos=(-8.8, 0.90, 6.4),
-            shield_pos=(8.8, 0.90, 6.4),
-            patrol_origins=[(0.0, 0.0, -7.8), (-7.2, 2.95, -4.8), (7.2, 2.95, -4.8)],
+            jump_pads=[("mid_west_pad", (-7.0, 0.07, 6.0)), ("mid_east_pad", (7.0, 0.07, 6.0))],
+            medkit_pos=(-9.2, 0.90, 7.2),
+            shield_pos=(9.2, 0.90, 7.2),
+            patrol_origins=[(0.0, 0.0, -8.5), (-7.6, 2.85, -5.2), (7.6, 2.85, -5.2)],
+            spawn_z=11.5,
         ),
         encoding="utf-8",
     )
 
-    # game.json with 3 stages + extended audio manifest
+    dust2_a_fps = {
+        "total_waves": 3,
+        "bot_nodes": ["target_proxy", "target_proxy_2", "target_proxy_3"],
+        "bot_kill_msgs": ["KillBot1", "KillBot2", "KillBot3"],
+        "respawn_wave_msg": "RespawnWave",
+        "spawn_position": [0.0, 0.90, 11.5],
+        "arena_bounds": [-12.8, 12.8, -15.2, 15.2],
+        "jump_pads": [[7.4, 0.25, 4.2]],
+        "medkit_pos": [-8.8, 0.90, 7.5],
+        "shield_pos": [8.8, 0.90, 7.5],
+        "boss_final_wave": False,
+        **_common_cs_manifest_fields(
+            initial_pickups=[
+                {"kind": "ak", "position": [2.2, 0.16, 8.6], "ammo": 30},
+                {"kind": "awp", "position": [-2.2, 0.16, 8.6], "ammo": 5},
+            ],
+        ),
+    }
+
+    shooting_range_fps = {
+        "total_waves": 1,
+        "bot_nodes": [],
+        "bot_kill_msgs": [],
+        "respawn_wave_msg": "Restart",
+        "spawn_position": [0.0, 0.90, 10.5],
+        "arena_bounds": [-11.5, 11.5, -18.0, 14.0],
+        "jump_pads": [],
+        "medkit_pos": None,
+        "shield_pos": None,
+        "boss_final_wave": False,
+        **_common_cs_manifest_fields(
+            practice_range=True,
+            initial_pickups=[
+                {"kind": "ak", "position": [2.3, 0.88, 9.2], "ammo": 30},
+                {"kind": "awp", "position": [3.2, 0.88, 9.2], "ammo": 5},
+                {"kind": "deagle", "position": [4.1, 0.88, 9.2], "ammo": 7},
+            ],
+            range_targets=range_targets_spec,
+        ),
+    }
+
+    dust2_b_fps = {
+        "total_waves": 4,
+        "bot_nodes": ["target_proxy", "target_proxy_2", "target_proxy_3"],
+        "bot_kill_msgs": ["KillBot1", "KillBot2", "KillBot3"],
+        "respawn_wave_msg": "RespawnWave",
+        "spawn_position": [0.0, 0.90, 11.5],
+        "arena_bounds": [-12.8, 12.8, -15.2, 15.2],
+        "jump_pads": [[-6.8, 0.25, 5.8], [6.8, 0.25, 5.8]],
+        "medkit_pos": [-9.0, 0.90, 7.2],
+        "shield_pos": [9.0, 0.90, 7.2],
+        "boss_final_wave": False,
+        **_common_cs_manifest_fields(
+            initial_pickups=[{"kind": "deagle", "position": [1.8, 0.16, 9.0], "ammo": 7}],
+        ),
+    }
+
+    dust2_mid_fps = {
+        "total_waves": 5,
+        "bot_nodes": ["target_proxy", "target_proxy_2", "target_proxy_3"],
+        "bot_kill_msgs": ["KillBot1", "KillBot2", "KillBot3"],
+        "respawn_wave_msg": "RespawnWave",
+        "spawn_position": [0.0, 0.90, 11.5],
+        "arena_bounds": [-12.8, 12.8, -15.2, 15.2],
+        "jump_pads": [[-7.0, 0.25, 6.0], [7.0, 0.25, 6.0]],
+        "medkit_pos": [-9.2, 0.90, 7.2],
+        "shield_pos": [9.2, 0.90, 7.2],
+        "boss_final_wave": True,
+        **_common_cs_manifest_fields(
+            initial_pickups=[{"kind": "awp", "position": [-1.8, 0.16, 9.0], "ammo": 5}],
+        ),
+    }
+
     game_json = {
-        "project": "src",
+        "project": "stages/dust2_long_a",
         "profile": "wave2",
         "backend": "av",
         "size": "1280x720",
-        "title": "Signal Bastion — Tactical Arena FPS",
+        "title": "Dust2 Tactical Strike — Counter-Terrorist FPS",
         "game": "none",
         "hud": "fps",
         "projectile": {
@@ -1955,95 +3144,77 @@ def emit_assets_and_scenes() -> None:
             "pickup": "assets/pickup-chime.wav",
             "enemy_fire": "assets/enemy-shot.wav",
             "victory": "assets/victory-fanfare.wav",
+            "grenade": "assets/grenade-boom.wav",
+            "knife": "assets/knife-slash.wav",
+            "drop_weapon": "assets/weapon-drop.wav",
         },
-        "fps": {
-            "total_waves": 3,
-            "bot_nodes": ["target_proxy", "target_proxy_2", "target_proxy_3"],
-            "bot_kill_msgs": ["KillBot1", "KillBot2", "KillBot3"],
-            "respawn_wave_msg": "RespawnWave",
-            "spawn_position": [0.0, 0.90, 8.4],
-            "arena_bounds": [-11.5, 11.5, -13.0, 14.0],
-            "jump_pads": [[4.65, 0.25, 4.4]],
-            "medkit_pos": [-7.5, 0.90, 6.2],
-            "shield_pos": [7.5, 0.90, 6.2],
-            "boss_final_wave": False,
-        },
+        "fps": dust2_a_fps,
         "stages": [
             {
-                "id": "signal-bastion",
-                "name": "Signal Bastion",
-                "difficulty": "Standard",
-                "project": "src",
-                "fps": {
-                    "total_waves": 3,
-                    "bot_nodes": ["target_proxy", "target_proxy_2", "target_proxy_3"],
-                    "bot_kill_msgs": ["KillBot1", "KillBot2", "KillBot3"],
-                    "respawn_wave_msg": "RespawnWave",
-                    "spawn_position": [0.0, 0.90, 8.4],
-                    "arena_bounds": [-11.5, 11.5, -13.0, 14.0],
-                    "jump_pads": [[4.65, 0.25, 4.4]],
-                    "medkit_pos": [-7.5, 0.90, 6.2],
-                    "shield_pos": [7.5, 0.90, 6.2],
-                    "boss_final_wave": False,
-                },
+                "id": "dust2-long-a",
+                "name": "Dust2: Long A",
+                "difficulty": "Assault",
+                "project": "stages/dust2_long_a",
+                "fps": dust2_a_fps,
             },
             {
-                "id": "foundry-overpass",
-                "name": "Foundry Overpass",
+                "id": "shooting-range",
+                "name": "CS Shooting Range",
+                "difficulty": "Practice Range",
+                "project": "stages/shooting_range",
+                "fps": shooting_range_fps,
+            },
+            {
+                "id": "dust2-b-tunnels",
+                "name": "Dust2: B Tunnels",
                 "difficulty": "Tactical",
-                "project": "stages/foundry_overpass",
-                "fps": {
-                    "total_waves": 4,
-                    "bot_nodes": ["target_proxy", "target_proxy_2", "target_proxy_3"],
-                    "bot_kill_msgs": ["KillBot1", "KillBot2", "KillBot3"],
-                    "respawn_wave_msg": "RespawnWave",
-                    "spawn_position": [0.0, 0.90, 9.4],
-                    "arena_bounds": [-12.5, 12.5, -14.0, 14.5],
-                    "jump_pads": [[-6.4, 0.25, 5.2], [6.4, 0.25, 5.2]],
-                    "medkit_pos": [-8.5, 0.90, 6.2],
-                    "shield_pos": [8.5, 0.90, 6.2],
-                    "boss_final_wave": False,
-                },
+                "project": "stages/dust2_b_tunnels",
+                "fps": dust2_b_fps,
             },
             {
-                "id": "orbital-citadel",
-                "name": "Orbital Citadel",
-                "difficulty": "Boss Raid",
-                "project": "stages/orbital_citadel",
-                "fps": {
-                    "total_waves": 5,
-                    "bot_nodes": ["target_proxy", "target_proxy_2", "target_proxy_3"],
-                    "bot_kill_msgs": ["KillBot1", "KillBot2", "KillBot3"],
-                    "respawn_wave_msg": "RespawnWave",
-                    "spawn_position": [0.0, 0.90, 9.4],
-                    "arena_bounds": [-12.5, 12.5, -14.0, 14.5],
-                    "jump_pads": [[-6.8, 0.25, 5.4], [6.8, 0.25, 5.4]],
-                    "medkit_pos": [-8.8, 0.90, 6.4],
-                    "shield_pos": [8.8, 0.90, 6.4],
-                    "boss_final_wave": True,
-                },
+                "id": "dust2-citadel",
+                "name": "Dust2: Mid Citadel",
+                "difficulty": "Commander Raid",
+                "project": "stages/dust2_citadel",
+                "fps": dust2_mid_fps,
             },
         ],
     }
     (GAME_DIR / "game.json").write_text(json.dumps(game_json, indent=2) + "\n", encoding="utf-8")
 
-    # Update showcase.json asset hashes & LICENSE.md
+    # Update showcase.json asset hashes & LICENSE.md (every file in assets/ MUST appear)
     asset_entries = [
-        ("assets/ion-pulse.wav", "Original short ion pulse weapon SFX."),
-        ("assets/plasma-pulse.wav", "Original synthesized plasma/rail discharge SFX."),
+        ("assets/ion-pulse.wav", "Original short tactical rifle shot SFX."),
+        ("assets/plasma-pulse.wav", "Original synthesized heavy sniper rifle shot SFX."),
         ("assets/hit-tick.wav", "Original crisp hitmarker confirmation SFX."),
-        ("assets/crit-chime.wav", "Original headshot/critical strike chime SFX."),
+        ("assets/crit-chime.wav", "Original headshot/bullseye confirmation chime SFX."),
         ("assets/reload-click.wav", "Original mechanical magazine reload click SFX."),
         ("assets/damage-thud.wav", "Original armor hit impact thud SFX."),
-        ("assets/pickup-chime.wav", "Original medkit and shield cell pickup chime SFX."),
-        ("assets/enemy-shot.wav", "Original sentinel enemy return-fire SFX."),
-        ("assets/victory-fanfare.wav", "Original wave clear victory fanfare SFX."),
-        ("assets/ion-spark.png", "Original ion sprite with a radial halo and four-point core."),
-        ("assets/sentinel.glb", "Original tactical Sentinel mech with eight joints and Idle, Patrol, and Stagger clips."),
-        ("assets/sentinel-heavy.glb", "Original heavy Juggernaut Sentinel boss mech with eight joints and Idle, Patrol, and Stagger clips."),
-        ("assets/bastion-arena.glb", "Original modular PBR Signal Bastion arena trusses, conduits, and distant skyline."),
-        ("assets/foundry-arena.glb", "Original modular PBR Foundry Overpass industrial gantries, molten vents, and refinery skyline."),
-        ("assets/citadel-arena.glb", "Original modular PBR Orbital Citadel arches, beacons, and orbital station ring."),
+        ("assets/pickup-chime.wav", "Original supply and weapon pickup chime SFX."),
+        ("assets/enemy-shot.wav", "Original terrorist enemy return-fire SFX."),
+        ("assets/victory-fanfare.wav", "Original round clear victory fanfare SFX."),
+        ("assets/grenade-boom.wav", "Original HE frag grenade explosion SFX."),
+        ("assets/knife-slash.wav", "Original tactical knife blade slash SFX."),
+        ("assets/weapon-drop.wav", "Original metallic weapon drop clatter SFX."),
+        ("assets/ion-spark.png", "Original muzzle/impact spark sprite."),
+        ("assets/sentinel.glb", "Original Wave 2 parity tactical Sentinel mech."),
+        ("assets/sentinel-heavy.glb", "Original Wave 2 parity heavy Juggernaut Sentinel mech."),
+        ("assets/bastion-arena.glb", "Original Wave 2 parity Signal Bastion arena backdrop."),
+        ("assets/foundry-arena.glb", "Original legacy Foundry Overpass industrial backdrop."),
+        ("assets/citadel-arena.glb", "Original legacy Orbital Citadel backdrop."),
+        ("assets/ct-police.glb", "Original Counter-Terrorist SWAT Police 3P operator model."),
+        ("assets/terrorist.glb", "Original 8-joint skinned Desert Terrorist enemy with Idle, Patrol, and Stagger clips."),
+        ("assets/terrorist-heavy.glb", "Original 8-joint skinned Terrorist Commander boss with Idle, Patrol, and Stagger clips."),
+        ("assets/weapon-rifle.glb", "Original AK-47 carbine PBR model."),
+        ("assets/weapon-awp.glb", "Original AWP magnum sniper PBR model."),
+        ("assets/weapon-deagle.glb", "Original Desert Eagle sidearm PBR model."),
+        ("assets/weapon-knife.glb", "Original tactical combat knife PBR model."),
+        ("assets/range-target-static.glb", "Original static bullseye shooting range target."),
+        ("assets/range-target-moving.glb", "Original dynamic moving shooting range target."),
+        ("assets/dust2-long-a.glb", "Original Dust2 Long A & A-Site sandstone backdrop."),
+        ("assets/dust2-b-tunnels.glb", "Original Dust2 B-Site & Upper Tunnels sandstone backdrop."),
+        ("assets/dust2-citadel.glb", "Original Dust2 Mid Courtyard & twin minaret backdrop."),
+        ("assets/shooting-range.glb", "Original sunlit CS shooting range canopy & berm backdrop."),
     ]
     showcase = json.loads((GAME_DIR / "showcase.json").read_text(encoding="utf-8"))
     showcase["assets"]["local_files"] = [
@@ -2063,7 +3234,7 @@ def emit_assets_and_scenes() -> None:
         "Regenerate these files from the repository root using `python tools/fps_arena_builder.py --emit-scene`.\n",
         encoding="utf-8",
     )
-    print(f"Emitted 3 FPS stages + {len(asset_entries)} CC0 assets under {GAME_DIR}")
+    print(f"Emitted 4 CS stages + {len(asset_entries)} CC0 assets under {GAME_DIR}")
 
 
 def main() -> None:

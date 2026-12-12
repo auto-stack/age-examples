@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Closed-loop playability verifier for Signal Bastion 3-stage FPS (Milestone F2)."""
+"""Closed-loop playability verifier for Dust2 Tactical Strike 4-stage CS FPS (Milestone F2)."""
 
 from __future__ import annotations
 
@@ -67,14 +67,43 @@ def check_victory(
         raise AssertionError(f"{label}: expected yaw_span >= 12.0 deg, got {yaw_span:.2f}")
     if pitch_span < min_pitch_deg:
         raise AssertionError(f"{label}: expected pitch_span >= {min_pitch_deg:.1f} deg, got {pitch_span:.2f}")
-    if int(report.get("fps_scoped_frames", 0)) < 1:
-        raise AssertionError(f"{label}: expected AWP scope usage (fps_scoped_frames >= 1)")
-    if int(report.get("fps_crouch_frames", 0)) < 1:
-        raise AssertionError(f"{label}: expected CS crouch usage (fps_crouch_frames >= 1)")
-    if int(report.get("fps_weapons_used", 0)) < 2:
-        raise AssertionError(f"{label}: expected multi-weapon usage (fps_weapons_used >= 2)")
-    if int(report.get("fps_grenades_thrown", 0)) < 1:
-        raise AssertionError(f"{label}: expected HE grenade usage (fps_grenades_thrown >= 1)")
+    for key, req in (
+        ("fps_scoped_frames", 1),
+        ("fps_crouch_frames", 1),
+        ("fps_peek_frames", 1),
+        ("fps_third_person_frames", 1),
+        ("fps_turns_180", 1),
+        ("fps_weapons_used", 2),
+        ("fps_grenades_thrown", 1),
+    ):
+        if int(report.get(key, 0)) < req:
+            raise AssertionError(f"{label}: expected {key} >= {req}, got {report.get(key)}")
+    avg_ms = float(report.get("avg_frame_ms", 999.0))
+    if avg_ms >= 1000.0 / min_fps:
+        raise AssertionError(f"{label}: avg_frame_ms={avg_ms:.2f}ms (< {min_fps} FPS)")
+
+
+def check_shooting_range(report: dict, label: str, *, min_fps: float = 60.0) -> None:
+    if report.get("hud_kind") != "fps":
+        raise AssertionError(f"{label}: expected hud_kind=='fps', got {report.get('hud_kind')}")
+    if not report.get("fps_practice_range"):
+        raise AssertionError(f"{label}: expected fps_practice_range==True")
+    if report.get("fps_defeated"):
+        raise AssertionError(f"{label}: fps_defeated was True in shooting range")
+    for key, req in (
+        ("fps_range_static_hits", 3),
+        ("fps_range_moving_hits", 3),
+        ("fps_reloads_completed", 1),
+        ("fps_weapons_dropped", 1),
+        ("fps_weapons_picked_up", 1),
+        ("fps_third_person_frames", 1),
+        ("fps_peek_frames", 1),
+        ("fps_crouch_frames", 1),
+        ("fps_ads_frames", 1),
+        ("fps_grenades_thrown", 1),
+    ):
+        if int(report.get(key, 0)) < req:
+            raise AssertionError(f"{label}: expected {key} >= {req}, got {report.get(key)}")
     avg_ms = float(report.get("avg_frame_ms", 999.0))
     if avg_ms >= 1000.0 / min_fps:
         raise AssertionError(f"{label}: avg_frame_ms={avg_ms:.2f}ms (< {min_fps} FPS)")
@@ -97,12 +126,23 @@ def main() -> None:
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
-    # Active combat screenshot at ~3s on Stage 1
+    # Visual showcase captures: 3P CT Police on Dust2 + 1P Combat on Dust2
+    dust2_3p = run_case(
+        args.window_bin,
+        args.out,
+        "combat_dust2_3p",
+        ["--backend", "av", "--smoke-frames", "44", "--smoke-fps-autopilot"],
+    )
+    print(
+        f"combat_dust2_3p: 3p_frames={dust2_3p.get('fps_third_person_frames')} "
+        f"kills={dust2_3p.get('fps_kills')} avg_ms={dust2_3p.get('avg_frame_ms'):.2f}"
+    )
+
     combat = run_case(
         args.window_bin,
         args.out,
         "combat_stage1",
-        ["--stage", "1", "--backend", "av", "--smoke-frames", "180", "--smoke-fps-autopilot"],
+        ["--backend", "av", "--smoke-frames", "180", "--smoke-fps-autopilot"],
     )
     print(
         f"combat_stage1: kills={combat.get('fps_kills')} hp={combat.get('fps_hp'):.0f} "
@@ -110,18 +150,18 @@ def main() -> None:
         f"pitch={combat.get('fps_pitch_span_deg', 0.0):.1f}deg avg_ms={combat.get('avg_frame_ms'):.2f}"
     )
 
-    # Full 3-stage closed-loop victory checks (Stage 1 AV+AC, Stage 2 AV, Stage 3 AV)
+    # Stage 1 (Default launch, Dust2 Long A) AV & AC
     s1_av = run_case(
         args.window_bin,
         args.out,
         "victory_stage1_av",
-        ["--stage", "1", "--backend", "av", "--smoke-frames", "5400", "--smoke-fps-autopilot"],
+        ["--backend", "av", "--smoke-frames", "5400", "--smoke-fps-autopilot"],
     )
-    check_victory(s1_av, "Stage 1 AV", 3, min_pitch_deg=1.5)
+    check_victory(s1_av, "Stage 1 Dust2 Long A AV", 3, min_pitch_deg=3.0)
     print(
         f"Stage 1 AV PASS: waves={s1_av['fps_waves_cleared']}/{s1_av['fps_total_waves']} kills={s1_av['fps_kills']} "
         f"headshots={s1_av['fps_headshots']} acc={s1_av['fps_accuracy']:.1f}% yaw={s1_av['fps_yaw_span_deg']:.1f} "
-        f"pitch={s1_av['fps_pitch_span_deg']:.1f} time={s1_av['fps_time']:.1f}s ({s1_av['avg_frame_ms']:.2f}ms)"
+        f"pitch={s1_av['fps_pitch_span_deg']:.1f} ({s1_av['avg_frame_ms']:.2f}ms)"
     )
 
     s1_ac = run_case(
@@ -130,40 +170,73 @@ def main() -> None:
         "victory_stage1_ac",
         ["--stage", "1", "--backend", "ac", "--smoke-frames", "5400", "--smoke-fps-autopilot"],
     )
-    check_victory(s1_ac, "Stage 1 AC", 3, min_pitch_deg=1.5)
+    check_victory(s1_ac, "Stage 1 Dust2 Long A AC", 3, min_pitch_deg=3.0)
     print(
         f"Stage 1 AC PASS: waves={s1_ac['fps_waves_cleared']}/{s1_ac['fps_total_waves']} kills={s1_ac['fps_kills']} "
-        f"headshots={s1_ac['fps_headshots']} acc={s1_ac['fps_accuracy']:.1f}% yaw={s1_ac['fps_yaw_span_deg']:.1f} "
-        f"pitch={s1_ac['fps_pitch_span_deg']:.1f} time={s1_ac['fps_time']:.1f}s ({s1_ac['avg_frame_ms']:.2f}ms)"
+        f"headshots={s1_ac['fps_headshots']} acc={s1_ac['fps_accuracy']:.1f}% ({s1_ac['avg_frame_ms']:.2f}ms)"
     )
+
+    # Stage 2 (CS Shooting Range) preview + AV & AC
+    range_preview = run_case(
+        args.window_bin,
+        args.out,
+        "range_stage2_preview",
+        ["--stage", "2", "--backend", "av", "--smoke-frames", "12", "--smoke-fps-autopilot"],
+    )
+    print(f"range_stage2_preview: avg_ms={range_preview.get('avg_frame_ms'):.2f}")
 
     s2_av = run_case(
         args.window_bin,
         args.out,
-        "victory_stage2_av",
-        ["--stage", "2", "--backend", "av", "--smoke-frames", "5400", "--smoke-fps-autopilot"],
+        "range_stage2_av",
+        ["--stage", "2", "--backend", "av", "--smoke-frames", "1200", "--smoke-fps-autopilot"],
     )
-    check_victory(s2_av, "Stage 2 AV", 4, min_pitch_deg=4.0)
+    check_shooting_range(s2_av, "Stage 2 Shooting Range AV")
     print(
-        f"Stage 2 AV PASS: waves={s2_av['fps_waves_cleared']}/{s2_av['fps_total_waves']} kills={s2_av['fps_kills']} "
-        f"headshots={s2_av['fps_headshots']} acc={s2_av['fps_accuracy']:.1f}% yaw={s2_av['fps_yaw_span_deg']:.1f} "
-        f"pitch={s2_av['fps_pitch_span_deg']:.1f} time={s2_av['fps_time']:.1f}s ({s2_av['avg_frame_ms']:.2f}ms)"
+        f"Stage 2 Range AV PASS: static={s2_av['fps_range_static_hits']} moving={s2_av['fps_range_moving_hits']} "
+        f"streak={s2_av['fps_range_best_streak']} drop={s2_av['fps_weapons_dropped']} "
+        f"pick={s2_av['fps_weapons_picked_up']} reload={s2_av['fps_reloads_completed']} ({s2_av['avg_frame_ms']:.2f}ms)"
     )
 
+    s2_ac = run_case(
+        args.window_bin,
+        args.out,
+        "range_stage2_ac",
+        ["--stage", "2", "--backend", "ac", "--smoke-frames", "1200", "--smoke-fps-autopilot"],
+    )
+    check_shooting_range(s2_ac, "Stage 2 Shooting Range AC")
+    print(
+        f"Stage 2 Range AC PASS: static={s2_ac['fps_range_static_hits']} moving={s2_ac['fps_range_moving_hits']} "
+        f"({s2_ac['avg_frame_ms']:.2f}ms)"
+    )
+
+    # Stage 3 (Dust2 B Tunnels) AV
     s3_av = run_case(
         args.window_bin,
         args.out,
         "victory_stage3_av",
         ["--stage", "3", "--backend", "av", "--smoke-frames", "5400", "--smoke-fps-autopilot"],
     )
-    check_victory(s3_av, "Stage 3 AV", 5, min_pitch_deg=4.0)
+    check_victory(s3_av, "Stage 3 Dust2 B Tunnels AV", 4, min_pitch_deg=4.0)
     print(
         f"Stage 3 AV PASS: waves={s3_av['fps_waves_cleared']}/{s3_av['fps_total_waves']} kills={s3_av['fps_kills']} "
-        f"headshots={s3_av['fps_headshots']} acc={s3_av['fps_accuracy']:.1f}% yaw={s3_av['fps_yaw_span_deg']:.1f} "
-        f"pitch={s3_av['fps_pitch_span_deg']:.1f} time={s3_av['fps_time']:.1f}s ({s3_av['avg_frame_ms']:.2f}ms)"
+        f"headshots={s3_av['fps_headshots']} acc={s3_av['fps_accuracy']:.1f}% ({s3_av['avg_frame_ms']:.2f}ms)"
     )
 
-    print("PASS F2 Signal Bastion 3-stage playable verification (all stages VICTORY, >= 60 FPS)")
+    # Stage 4 (Dust2 Mid Citadel Boss) AV
+    s4_av = run_case(
+        args.window_bin,
+        args.out,
+        "victory_stage4_av",
+        ["--stage", "4", "--backend", "av", "--smoke-frames", "5400", "--smoke-fps-autopilot"],
+    )
+    check_victory(s4_av, "Stage 4 Dust2 Mid Citadel AV", 5, min_pitch_deg=4.0)
+    print(
+        f"Stage 4 AV PASS: waves={s4_av['fps_waves_cleared']}/{s4_av['fps_total_waves']} kills={s4_av['fps_kills']} "
+        f"headshots={s4_av['fps_headshots']} acc={s4_av['fps_accuracy']:.1f}% ({s4_av['avg_frame_ms']:.2f}ms)"
+    )
+
+    print("PASS F2 Dust2 Tactical Strike 4-stage + Shooting Range playable verification (all >= 60 FPS)")
 
 
 if __name__ == "__main__":
