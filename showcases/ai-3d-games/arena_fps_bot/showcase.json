@@ -36,13 +36,13 @@
         "path": "assets/ion-pulse.wav",
         "license": "CC0-1.0",
         "sha256": "783dd9a8f0926a666f177b90132ced9af53b5404d048dbaf53b59b84a118271b",
-        "origin": "Original short ion pulse weapon SFX."
+        "origin": "Original short tactical rifle shot SFX."
       },
       {
         "path": "assets/plasma-pulse.wav",
         "license": "CC0-1.0",
         "sha256": "53dd9fbc477e83125a4c82b85cc55b3dabadfe54e1becbedd86c30e34f0da816",
-        "origin": "Original synthesized plasma/rail discharge SFX."
+        "origin": "Original synthesized heavy sniper rifle shot SFX."
       },
       {
         "path": "assets/hit-tick.wav",
@@ -54,7 +54,7 @@
         "path": "assets/crit-chime.wav",
         "license": "CC0-1.0",
         "sha256": "7a25b2aa68e703707bca3c26586b9044964d5c71b52f97399f3ddf8a8565c3c8",
-        "origin": "Original headshot/critical strike chime SFX."
+        "origin": "Original headshot/bullseye confirmation chime SFX."
       },
       {
         "path": "assets/reload-click.wav",
@@ -72,55 +72,151 @@
         "path": "assets/pickup-chime.wav",
         "license": "CC0-1.0",
         "sha256": "19474236b7fe510456cbeef2f5686b5c56966cb093882a7fd173defd2a6312aa",
-        "origin": "Original medkit and shield cell pickup chime SFX."
+        "origin": "Original supply and weapon pickup chime SFX."
       },
       {
         "path": "assets/enemy-shot.wav",
         "license": "CC0-1.0",
         "sha256": "a3f6cf83b8ae0c54b9d249cfce9993561ab754c09a5b0ee2d5eeb818042e7d5a",
-        "origin": "Original sentinel enemy return-fire SFX."
+        "origin": "Original terrorist enemy return-fire SFX."
       },
       {
         "path": "assets/victory-fanfare.wav",
         "license": "CC0-1.0",
         "sha256": "29080e581cb6f0debab0f73c85a31dc17dde2da4ac8dddeca1a5af00332a8253",
-        "origin": "Original wave clear victory fanfare SFX."
+        "origin": "Original round clear victory fanfare SFX."
+      },
+      {
+        "path": "assets/grenade-boom.wav",
+        "license": "CC0-1.0",
+        "sha256": "b80d324830b6c8ee81d1b9b325784525dcd42a6647d082b09e3e362cb927de0a",
+        "origin": "Original HE frag grenade explosion SFX."
+      },
+      {
+        "path": "assets/knife-slash.wav",
+        "license": "CC0-1.0",
+        "sha256": "342c7982373ab843ec498671f4b4a7e591f1fe42771040d409a18ce5965cd9f4",
+        "origin": "Original tactical knife blade slash SFX."
+      },
+      {
+        "path": "assets/weapon-drop.wav",
+        "license": "CC0-1.0",
+        "sha256": "47d91bf9c57d6695d376bcffafe861a29daff6d07e9e01e2ed82525d1382eae6",
+        "origin": "Original metallic weapon drop clatter SFX."
       },
       {
         "path": "assets/ion-spark.png",
         "license": "CC0-1.0",
         "sha256": "a55260f799a81312924c1d6a15c73994f33cd933be49067f9cd9b8204f86b1b5",
-        "origin": "Original ion sprite with a radial halo and four-point core."
+        "origin": "Original muzzle/impact spark sprite."
       },
       {
         "path": "assets/sentinel.glb",
         "license": "CC0-1.0",
         "sha256": "90c2888786e700b9fe9269ff51110ade0c9c66729b87e117e3f4a3b9eb6b7afc",
-        "origin": "Original tactical Sentinel mech with eight joints and Idle, Patrol, and Stagger clips."
+        "origin": "Original Wave 2 parity tactical Sentinel mech."
       },
       {
         "path": "assets/sentinel-heavy.glb",
         "license": "CC0-1.0",
         "sha256": "6b15566ecf5fe6172542c374707f2a39b73ef184d147c27775582579b55e90e9",
-        "origin": "Original heavy Juggernaut Sentinel boss mech with eight joints and Idle, Patrol, and Stagger clips."
+        "origin": "Original Wave 2 parity heavy Juggernaut Sentinel mech."
       },
       {
         "path": "assets/bastion-arena.glb",
         "license": "CC0-1.0",
         "sha256": "0b6f8fa1c6c73b478881508bf5305c87036e89b561fffcf1a0d82568c4eccf19",
-        "origin": "Original modular PBR Signal Bastion arena trusses, conduits, and distant skyline."
+        "origin": "Original Wave 2 parity Signal Bastion arena backdrop."
       },
       {
         "path": "assets/foundry-arena.glb",
         "license": "CC0-1.0",
         "sha256": "88bf67ab77439827310190b9fb447abed57de1cba19178c012aa99a7116ceb5d",
-        "origin": "Original modular PBR Foundry Overpass industrial gantries, molten vents, and refinery skyline."
+        "origin": "Original legacy Foundry Overpass industrial backdrop."
       },
       {
         "path": "assets/citadel-arena.glb",
         "license": "CC0-1.0",
         "sha256": "58df8bdaa83e8be9385408de108da96434ff1c57b414c176f10721e278cb8e5b",
-        "origin": "Original modular PBR Orbital Citadel arches, beacons, and orbital station ring."
+        "origin": "Original legacy Orbital Citadel backdrop."
+      },
+      {
+        "path": "assets/ct-police.glb",
+        "license": "CC0-1.0",
+        "sha256": "001d82410860dd6178feb8bc55dd0f28f838e001028d0ed11768a1e37d2c9ad4",
+        "origin": "Original Counter-Terrorist SWAT Police 3P operator model."
+      },
+      {
+        "path": "assets/terrorist.glb",
+        "license": "CC0-1.0",
+        "sha256": "77e1121f70b24b51b8359abb4f626af0e71b27ea7a7de9e9bd8af8f8f4573a67",
+        "origin": "Original 8-joint skinned Desert Terrorist enemy with Idle, Patrol, and Stagger clips."
+      },
+      {
+        "path": "assets/terrorist-heavy.glb",
+        "license": "CC0-1.0",
+        "sha256": "e9424ffa99f46ecb892fc3976b77ab734e004afeda84411083d3e9cca9f5861d",
+        "origin": "Original 8-joint skinned Terrorist Commander boss with Idle, Patrol, and Stagger clips."
+      },
+      {
+        "path": "assets/weapon-rifle.glb",
+        "license": "CC0-1.0",
+        "sha256": "fb518bde3865ada0e71e89edecabe487437e7b5285408462beb64a8918a2e2a5",
+        "origin": "Original AK-47 carbine PBR model."
+      },
+      {
+        "path": "assets/weapon-awp.glb",
+        "license": "CC0-1.0",
+        "sha256": "97046f31dc29404afa2674b255a84b1167b620b08db96a04a0e7c4721aebc724",
+        "origin": "Original AWP magnum sniper PBR model."
+      },
+      {
+        "path": "assets/weapon-deagle.glb",
+        "license": "CC0-1.0",
+        "sha256": "27622b1d497c79c4e96ac17faefd3509adb5f73c5c4f24d61e6849d4dbb1ea96",
+        "origin": "Original Desert Eagle sidearm PBR model."
+      },
+      {
+        "path": "assets/weapon-knife.glb",
+        "license": "CC0-1.0",
+        "sha256": "3bb7f50aa3018b04251a38f42ef02291b0b94fb6e99f082c0a467ed40682bc3f",
+        "origin": "Original tactical combat knife PBR model."
+      },
+      {
+        "path": "assets/range-target-static.glb",
+        "license": "CC0-1.0",
+        "sha256": "5cc18a9554fd9ae73dc16f18ec993848b42f410deee83729e0c510f988749ae0",
+        "origin": "Original static bullseye shooting range target."
+      },
+      {
+        "path": "assets/range-target-moving.glb",
+        "license": "CC0-1.0",
+        "sha256": "b3ce4dc74726e57dee534f5bc5e4af2f6cbf5d971c38bd99a7eaf3216cbb9084",
+        "origin": "Original dynamic moving shooting range target."
+      },
+      {
+        "path": "assets/dust2-long-a.glb",
+        "license": "CC0-1.0",
+        "sha256": "16ea0b1770a32a5909fb2cb50ff3789c6a68c617daf46a8c5c5910a4f55f68ff",
+        "origin": "Original Dust2 Long A & A-Site sandstone backdrop."
+      },
+      {
+        "path": "assets/dust2-b-tunnels.glb",
+        "license": "CC0-1.0",
+        "sha256": "b2bb9b73739fe33d7334faf41e4bbfb1b561da0af5b53f6336336f54b5e0097e",
+        "origin": "Original Dust2 B-Site & Upper Tunnels sandstone backdrop."
+      },
+      {
+        "path": "assets/dust2-citadel.glb",
+        "license": "CC0-1.0",
+        "sha256": "3c0bb4663a3ea0aac9e90d6ec397f9bf1f3c8642e6e9efd78a1ebb29a60c32eb",
+        "origin": "Original Dust2 Mid Courtyard & twin minaret backdrop."
+      },
+      {
+        "path": "assets/shooting-range.glb",
+        "license": "CC0-1.0",
+        "sha256": "3f8b7d193baf31635c2ccd47cc9652fb1bfa0d8b49f01f4bfe59cf564cb79e5a",
+        "origin": "Original sunlit CS shooting range canopy & berm backdrop."
       }
     ]
   }

@@ -1,9 +1,9 @@
 {
-  "project": "src",
+  "project": "stages/dust2_long_a",
   "profile": "wave2",
   "backend": "av",
   "size": "1280x720",
-  "title": "Signal Bastion \u2014 Tactical Arena FPS",
+  "title": "Dust2 Tactical Strike \u2014 Counter-Terrorist FPS",
   "game": "none",
   "hud": "fps",
   "projectile": {
@@ -20,7 +20,10 @@
     "damage": "assets/damage-thud.wav",
     "pickup": "assets/pickup-chime.wav",
     "enemy_fire": "assets/enemy-shot.wav",
-    "victory": "assets/victory-fanfare.wav"
+    "victory": "assets/victory-fanfare.wav",
+    "grenade": "assets/grenade-boom.wav",
+    "knife": "assets/knife-slash.wav",
+    "drop_weapon": "assets/weapon-drop.wav"
   },
   "fps": {
     "total_waves": 3,
@@ -38,39 +41,102 @@
     "spawn_position": [
       0.0,
       0.9,
-      8.4
+      11.5
     ],
     "arena_bounds": [
-      -11.5,
-      11.5,
-      -13.0,
-      14.0
+      -12.8,
+      12.8,
+      -15.2,
+      15.2
     ],
     "jump_pads": [
       [
-        4.65,
+        7.4,
         0.25,
-        4.4
+        4.2
       ]
     ],
     "medkit_pos": [
-      -7.5,
+      -8.8,
       0.9,
-      6.2
+      7.5
     ],
     "shield_pos": [
-      7.5,
+      8.8,
       0.9,
-      6.2
+      7.5
     ],
-    "boss_final_wave": false
+    "boss_final_wave": false,
+    "practice_range": false,
+    "terrorist_theme": true,
+    "player_body_node": "player_body",
+    "vm_nodes": [
+      "vm_rifle",
+      "vm_awp",
+      "vm_deagle",
+      "vm_knife",
+      "vm_grenade"
+    ],
+    "tp_weapon_nodes": [
+      "tp_rifle",
+      "tp_awp",
+      "tp_deagle",
+      "tp_knife"
+    ],
+    "grenade_nodes": [
+      "he_grenade_1",
+      "he_grenade_2"
+    ],
+    "drop_pool_nodes": [
+      {
+        "kind": "ak",
+        "node": "drop_ak_1"
+      },
+      {
+        "kind": "ak",
+        "node": "drop_ak_2"
+      },
+      {
+        "kind": "ak",
+        "node": "drop_ak_3"
+      },
+      {
+        "kind": "awp",
+        "node": "drop_awp_1"
+      },
+      {
+        "kind": "deagle",
+        "node": "drop_deagle_1"
+      }
+    ],
+    "initial_pickups": [
+      {
+        "kind": "ak",
+        "position": [
+          2.2,
+          0.16,
+          8.6
+        ],
+        "ammo": 30
+      },
+      {
+        "kind": "awp",
+        "position": [
+          -2.2,
+          0.16,
+          8.6
+        ],
+        "ammo": 5
+      }
+    ],
+    "range_targets": []
   },
   "stages": [
     {
-      "id": "signal-bastion",
-      "name": "Signal Bastion",
-      "difficulty": "Standard",
-      "project": "src",
+      "id": "dust2-long-a",
+      "name": "Dust2: Long A",
+      "difficulty": "Assault",
+      "project": "stages/dust2_long_a",
       "fps": {
         "total_waves": 3,
         "bot_nodes": [
@@ -87,39 +153,306 @@
         "spawn_position": [
           0.0,
           0.9,
-          8.4
+          11.5
+        ],
+        "arena_bounds": [
+          -12.8,
+          12.8,
+          -15.2,
+          15.2
+        ],
+        "jump_pads": [
+          [
+            7.4,
+            0.25,
+            4.2
+          ]
+        ],
+        "medkit_pos": [
+          -8.8,
+          0.9,
+          7.5
+        ],
+        "shield_pos": [
+          8.8,
+          0.9,
+          7.5
+        ],
+        "boss_final_wave": false,
+        "practice_range": false,
+        "terrorist_theme": true,
+        "player_body_node": "player_body",
+        "vm_nodes": [
+          "vm_rifle",
+          "vm_awp",
+          "vm_deagle",
+          "vm_knife",
+          "vm_grenade"
+        ],
+        "tp_weapon_nodes": [
+          "tp_rifle",
+          "tp_awp",
+          "tp_deagle",
+          "tp_knife"
+        ],
+        "grenade_nodes": [
+          "he_grenade_1",
+          "he_grenade_2"
+        ],
+        "drop_pool_nodes": [
+          {
+            "kind": "ak",
+            "node": "drop_ak_1"
+          },
+          {
+            "kind": "ak",
+            "node": "drop_ak_2"
+          },
+          {
+            "kind": "ak",
+            "node": "drop_ak_3"
+          },
+          {
+            "kind": "awp",
+            "node": "drop_awp_1"
+          },
+          {
+            "kind": "deagle",
+            "node": "drop_deagle_1"
+          }
+        ],
+        "initial_pickups": [
+          {
+            "kind": "ak",
+            "position": [
+              2.2,
+              0.16,
+              8.6
+            ],
+            "ammo": 30
+          },
+          {
+            "kind": "awp",
+            "position": [
+              -2.2,
+              0.16,
+              8.6
+            ],
+            "ammo": 5
+          }
+        ],
+        "range_targets": []
+      }
+    },
+    {
+      "id": "shooting-range",
+      "name": "CS Shooting Range",
+      "difficulty": "Practice Range",
+      "project": "stages/shooting_range",
+      "fps": {
+        "total_waves": 1,
+        "bot_nodes": [],
+        "bot_kill_msgs": [],
+        "respawn_wave_msg": "Restart",
+        "spawn_position": [
+          0.0,
+          0.9,
+          10.5
         ],
         "arena_bounds": [
           -11.5,
           11.5,
-          -13.0,
+          -18.0,
           14.0
         ],
-        "jump_pads": [
-          [
-            4.65,
-            0.25,
-            4.4
-          ]
+        "jump_pads": [],
+        "medkit_pos": null,
+        "shield_pos": null,
+        "boss_final_wave": false,
+        "practice_range": true,
+        "terrorist_theme": true,
+        "player_body_node": "player_body",
+        "vm_nodes": [
+          "vm_rifle",
+          "vm_awp",
+          "vm_deagle",
+          "vm_knife",
+          "vm_grenade"
         ],
-        "medkit_pos": [
-          -7.5,
-          0.9,
-          6.2
+        "tp_weapon_nodes": [
+          "tp_rifle",
+          "tp_awp",
+          "tp_deagle",
+          "tp_knife"
         ],
-        "shield_pos": [
-          7.5,
-          0.9,
-          6.2
+        "grenade_nodes": [
+          "he_grenade_1",
+          "he_grenade_2"
         ],
-        "boss_final_wave": false
+        "drop_pool_nodes": [
+          {
+            "kind": "ak",
+            "node": "drop_ak_1"
+          },
+          {
+            "kind": "ak",
+            "node": "drop_ak_2"
+          },
+          {
+            "kind": "ak",
+            "node": "drop_ak_3"
+          },
+          {
+            "kind": "awp",
+            "node": "drop_awp_1"
+          },
+          {
+            "kind": "deagle",
+            "node": "drop_deagle_1"
+          }
+        ],
+        "initial_pickups": [
+          {
+            "kind": "ak",
+            "position": [
+              2.3,
+              0.88,
+              9.2
+            ],
+            "ammo": 30
+          },
+          {
+            "kind": "awp",
+            "position": [
+              3.2,
+              0.88,
+              9.2
+            ],
+            "ammo": 5
+          },
+          {
+            "kind": "deagle",
+            "position": [
+              4.1,
+              0.88,
+              9.2
+            ],
+            "ammo": 7
+          }
+        ],
+        "range_targets": [
+          {
+            "visual_node": "target_static_1",
+            "hitbox_node": "target_hit_s1",
+            "position": [
+              -5.2,
+              0.0,
+              0.2
+            ],
+            "motion": "static",
+            "amplitude": 0.0,
+            "speed": 1.0,
+            "phase": 0.0
+          },
+          {
+            "visual_node": "target_static_2",
+            "hitbox_node": "target_hit_s2",
+            "position": [
+              0.0,
+              0.0,
+              -3.5
+            ],
+            "motion": "static",
+            "amplitude": 0.0,
+            "speed": 1.0,
+            "phase": 0.0
+          },
+          {
+            "visual_node": "target_static_3",
+            "hitbox_node": "target_hit_s3",
+            "position": [
+              5.2,
+              0.0,
+              -7.5
+            ],
+            "motion": "static",
+            "amplitude": 0.0,
+            "speed": 1.0,
+            "phase": 0.0
+          },
+          {
+            "visual_node": "target_static_4",
+            "hitbox_node": "target_hit_s4",
+            "position": [
+              -7.5,
+              2.2,
+              -11.0
+            ],
+            "motion": "static",
+            "amplitude": 0.0,
+            "speed": 1.0,
+            "phase": 0.0
+          },
+          {
+            "visual_node": "target_moving_1",
+            "hitbox_node": "target_hit_m1",
+            "position": [
+              -3.0,
+              0.0,
+              -6.5
+            ],
+            "motion": "horizontal",
+            "amplitude": 2.6,
+            "speed": 1.6,
+            "phase": 0.0
+          },
+          {
+            "visual_node": "target_moving_2",
+            "hitbox_node": "target_hit_m2",
+            "position": [
+              3.5,
+              0.0,
+              -10.5
+            ],
+            "motion": "horizontal",
+            "amplitude": 3.0,
+            "speed": 2.3,
+            "phase": 1.2
+          },
+          {
+            "visual_node": "target_moving_3",
+            "hitbox_node": "target_hit_m3",
+            "position": [
+              -6.6,
+              0.0,
+              -3.5
+            ],
+            "motion": "peek",
+            "amplitude": 2.1,
+            "speed": 1.8,
+            "phase": 0.5
+          },
+          {
+            "visual_node": "target_moving_4",
+            "hitbox_node": "target_hit_m4",
+            "position": [
+              0.0,
+              0.85,
+              -13.0
+            ],
+            "motion": "vertical",
+            "amplitude": 1.2,
+            "speed": 2.0,
+            "phase": 0.9
+          }
+        ]
       }
     },
     {
-      "id": "foundry-overpass",
-      "name": "Foundry Overpass",
+      "id": "dust2-b-tunnels",
+      "name": "Dust2: B Tunnels",
       "difficulty": "Tactical",
-      "project": "stages/foundry_overpass",
+      "project": "stages/dust2_b_tunnels",
       "fps": {
         "total_waves": 4,
         "bot_nodes": [
@@ -136,44 +469,98 @@
         "spawn_position": [
           0.0,
           0.9,
-          9.4
+          11.5
         ],
         "arena_bounds": [
-          -12.5,
-          12.5,
-          -14.0,
-          14.5
+          -12.8,
+          12.8,
+          -15.2,
+          15.2
         ],
         "jump_pads": [
           [
-            -6.4,
+            -6.8,
             0.25,
-            5.2
+            5.8
           ],
           [
-            6.4,
+            6.8,
             0.25,
-            5.2
+            5.8
           ]
         ],
         "medkit_pos": [
-          -8.5,
+          -9.0,
           0.9,
-          6.2
+          7.2
         ],
         "shield_pos": [
-          8.5,
+          9.0,
           0.9,
-          6.2
+          7.2
         ],
-        "boss_final_wave": false
+        "boss_final_wave": false,
+        "practice_range": false,
+        "terrorist_theme": true,
+        "player_body_node": "player_body",
+        "vm_nodes": [
+          "vm_rifle",
+          "vm_awp",
+          "vm_deagle",
+          "vm_knife",
+          "vm_grenade"
+        ],
+        "tp_weapon_nodes": [
+          "tp_rifle",
+          "tp_awp",
+          "tp_deagle",
+          "tp_knife"
+        ],
+        "grenade_nodes": [
+          "he_grenade_1",
+          "he_grenade_2"
+        ],
+        "drop_pool_nodes": [
+          {
+            "kind": "ak",
+            "node": "drop_ak_1"
+          },
+          {
+            "kind": "ak",
+            "node": "drop_ak_2"
+          },
+          {
+            "kind": "ak",
+            "node": "drop_ak_3"
+          },
+          {
+            "kind": "awp",
+            "node": "drop_awp_1"
+          },
+          {
+            "kind": "deagle",
+            "node": "drop_deagle_1"
+          }
+        ],
+        "initial_pickups": [
+          {
+            "kind": "deagle",
+            "position": [
+              1.8,
+              0.16,
+              9.0
+            ],
+            "ammo": 7
+          }
+        ],
+        "range_targets": []
       }
     },
     {
-      "id": "orbital-citadel",
-      "name": "Orbital Citadel",
-      "difficulty": "Boss Raid",
-      "project": "stages/orbital_citadel",
+      "id": "dust2-citadel",
+      "name": "Dust2: Mid Citadel",
+      "difficulty": "Commander Raid",
+      "project": "stages/dust2_citadel",
       "fps": {
         "total_waves": 5,
         "bot_nodes": [
@@ -190,37 +577,91 @@
         "spawn_position": [
           0.0,
           0.9,
-          9.4
+          11.5
         ],
         "arena_bounds": [
-          -12.5,
-          12.5,
-          -14.0,
-          14.5
+          -12.8,
+          12.8,
+          -15.2,
+          15.2
         ],
         "jump_pads": [
           [
-            -6.8,
+            -7.0,
             0.25,
-            5.4
+            6.0
           ],
           [
-            6.8,
+            7.0,
             0.25,
-            5.4
+            6.0
           ]
         ],
         "medkit_pos": [
-          -8.8,
+          -9.2,
           0.9,
-          6.4
+          7.2
         ],
         "shield_pos": [
-          8.8,
+          9.2,
           0.9,
-          6.4
+          7.2
         ],
-        "boss_final_wave": true
+        "boss_final_wave": true,
+        "practice_range": false,
+        "terrorist_theme": true,
+        "player_body_node": "player_body",
+        "vm_nodes": [
+          "vm_rifle",
+          "vm_awp",
+          "vm_deagle",
+          "vm_knife",
+          "vm_grenade"
+        ],
+        "tp_weapon_nodes": [
+          "tp_rifle",
+          "tp_awp",
+          "tp_deagle",
+          "tp_knife"
+        ],
+        "grenade_nodes": [
+          "he_grenade_1",
+          "he_grenade_2"
+        ],
+        "drop_pool_nodes": [
+          {
+            "kind": "ak",
+            "node": "drop_ak_1"
+          },
+          {
+            "kind": "ak",
+            "node": "drop_ak_2"
+          },
+          {
+            "kind": "ak",
+            "node": "drop_ak_3"
+          },
+          {
+            "kind": "awp",
+            "node": "drop_awp_1"
+          },
+          {
+            "kind": "deagle",
+            "node": "drop_deagle_1"
+          }
+        ],
+        "initial_pickups": [
+          {
+            "kind": "awp",
+            "position": [
+              -1.8,
+              0.16,
+              9.0
+            ],
+            "ammo": 5
+          }
+        ],
+        "range_targets": []
       }
     }
   ]
