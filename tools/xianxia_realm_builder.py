@@ -373,7 +373,140 @@ def build_jade_pagoda_glb() -> bytes:
     return build_static_glb("JadePagoda", parts, palette)
 
 
+def build_spirit_deer_glb() -> bytes:
+    """Gentle white-jade Spirit Deer neutral creature facing -Z."""
+    palette = [
+        ("White Jade Coat", [0.92, 0.96, 0.94, 1.0], 0.08, 0.48),
+        ("Celestial Gold Antler", [0.96, 0.80, 0.30, 1.0], 0.82, 0.24),
+        ("Emerald Spirit", [0.22, 0.90, 0.74, 1.0], 0.25, 0.22),
+    ]
+    parts = [
+        # Torso & chest
+        (0, (0.0, 0.88, 0.02), (0.48, 0.44, 0.98), True),
+        (2, (0.0, 0.96, 0.02), (0.50, 0.14, 0.56), False),
+        # 4 slender legs
+        (0, (-0.16, 0.36, -0.34), (0.12, 0.72, 0.12), True),
+        (0, (0.16, 0.36, -0.34), (0.12, 0.72, 0.12), True),
+        (0, (-0.16, 0.36, 0.34), (0.12, 0.72, 0.12), True),
+        (0, (0.16, 0.36, 0.34), (0.12, 0.72, 0.12), True),
+        # Arched neck, head & muzzle facing -Z
+        (0, (0.0, 1.24, -0.40), (0.22, 0.52, 0.24), True),
+        (0, (0.0, 1.48, -0.56), (0.26, 0.24, 0.36), True),
+        (0, (0.0, 1.44, -0.76), (0.16, 0.14, 0.18), True),
+        # Jade eyes & tail
+        (2, (-0.13, 1.51, -0.62), (0.05, 0.06, 0.06), False),
+        (2, (0.13, 1.51, -0.62), (0.05, 0.06, 0.06), False),
+        (0, (0.0, 0.98, 0.54), (0.14, 0.18, 0.16), True),
+        # Branching golden antlers
+        (1, (-0.12, 1.78, -0.46), (0.06, 0.42, 0.06), True),
+        (1, (0.12, 1.78, -0.46), (0.06, 0.42, 0.06), True),
+        (1, (-0.22, 1.92, -0.50), (0.18, 0.06, 0.06), True),
+        (1, (0.22, 1.92, -0.50), (0.18, 0.06, 0.06), True),
+        (1, (-0.24, 2.06, -0.52), (0.05, 0.24, 0.05), True),
+        (1, (0.24, 2.06, -0.52), (0.05, 0.24, 0.05), True),
+    ]
+    return build_static_glb("SpiritDeer", parts, palette)
+
+
+def build_practice_target_glb() -> bytes:
+    """Grounded Xianxia training target stand with bullseye rings (front & back)."""
+    palette = [
+        ("Cedar Frame", [0.46, 0.28, 0.18, 1.0], 0.08, 0.72),
+        ("Vermilion Ring", [0.88, 0.20, 0.20, 1.0], 0.14, 0.38),
+        ("Ivory Board", [0.94, 0.92, 0.86, 1.0], 0.08, 0.46),
+        ("Gilded Bullseye", [0.98, 0.78, 0.22, 1.0], 0.86, 0.22),
+    ]
+    parts = [
+        # Heavy wooden base & central post
+        (0, (0.0, 0.10, 0.0), (1.35, 0.20, 0.78), True),
+        (0, (0.0, 1.00, 0.0), (0.24, 1.75, 0.24), True),
+        (0, (-0.42, 0.45, 0.0), (0.18, 0.72, 0.18), True),
+        (0, (0.42, 0.45, 0.0), (0.18, 0.72, 0.18), True),
+        # Outer cedar board & concentric vermilion / ivory / gold bullseye
+        (0, (0.0, 1.85, 0.0), (1.76, 1.76, 0.24), True),
+        (1, (0.0, 1.85, 0.0), (1.52, 1.52, 0.28), True),
+        (2, (0.0, 1.85, 0.0), (1.06, 1.06, 0.32), True),
+        (1, (0.0, 1.85, 0.0), (0.64, 0.64, 0.35), True),
+        (3, (0.0, 1.85, 0.0), (0.34, 0.34, 0.39), False),
+    ]
+    return build_static_glb("PracticeTarget", parts, palette)
+
+
+def build_sky_target_glb() -> bytes:
+    """Floating jade-and-gold celestial target ring for 3D aerial aiming & Sword Flight."""
+    palette = [
+        ("Celestial Jade", [0.22, 0.92, 0.76, 1.0], 0.32, 0.22),
+        ("Sky Gold", [0.98, 0.80, 0.26, 1.0], 0.88, 0.20),
+        ("Obsidian Rim", [0.16, 0.20, 0.28, 1.0], 0.55, 0.35),
+    ]
+    parts = [
+        # Outer square-octagonal ring arms
+        (2, (0.0, 0.88, 0.0), (1.68, 0.22, 0.26), True),
+        (2, (0.0, -0.88, 0.0), (1.68, 0.22, 0.26), True),
+        (2, (-0.88, 0.0, 0.0), (0.22, 1.68, 0.26), True),
+        (2, (0.88, 0.0, 0.0), (0.22, 1.68, 0.26), True),
+        # Inner jade inner-ring brackets
+        (0, (0.0, 0.58, 0.0), (1.04, 0.16, 0.30), True),
+        (0, (0.0, -0.58, 0.0), (1.04, 0.16, 0.30), True),
+        (0, (-0.58, 0.0, 0.0), (0.16, 1.04, 0.30), True),
+        (0, (0.58, 0.0, 0.0), (0.16, 1.04, 0.30), True),
+        # Bright golden bullseye core diamond
+        (1, (0.0, 0.0, 0.0), (0.56, 0.56, 0.40), True),
+        (0, (0.0, 1.18, 0.0), (0.22, 0.38, 0.22), True),
+        (0, (0.0, -1.18, 0.0), (0.22, 0.38, 0.22), True),
+    ]
+    return build_static_glb("SkyTarget", parts, palette)
+
+
 STAGES = [
+    {
+        "dir": "training_sanctuary",
+        "id": "training-sanctuary",
+        "node": "TrainingSanctuaryRealm",
+        "name": "Cloud Sanctuary Grounds",
+        "difficulty": "Free Practice",
+        "sandbox_mode": True,
+        "boss_name": "",
+        "boss_max_hp": 100.0,
+        "minion_hp": 100.0,
+        "water_level": 1.25,
+        "terrain_height": 2.6,
+        "terrain_seed": 211,
+        "grove_seed": 64,
+        "sun_dir": "(0.48, 0.78, -0.40)",
+        "sun_color": "(1.0, 0.97, 0.90)",
+        "sky_color": "(0.76, 0.90, 0.98)",
+        "ground_color": "(0.22, 0.38, 0.30)",
+        "fog_color": "(0.78, 0.90, 0.94)",
+        "terrain_low": "(0.18, 0.54, 0.38)",
+        "terrain_high": "(0.64, 0.88, 0.74)",
+        "grove_color": "(0.22, 0.72, 0.48)",
+        "lake_color": "[0.22, 0.70, 0.82, 0.86]",
+        "qi_a": "[0.38, 0.98, 0.88]",
+        "qi_b": "[0.98, 0.86, 0.42]",
+        "spawn_position": [0.0, 2.8, 15.5],
+        "boss_spawn": [0.0, 3.0, -9.0],
+        "arena_radius": 25.0,
+        "lotus_positions": [[-13.0, 2.6, 8.5], [13.0, 2.6, 8.5]],
+        "neutral_nodes": ["deer_1", "deer_2", "deer_3"],
+        "neutral_positions": [[-11.0, 2.6, 7.0], [11.5, 2.6, 4.5], [-5.0, 2.6, -11.0]],
+        "target_nodes": [
+            "target_ground_1",
+            "target_ground_2",
+            "target_ground_3",
+            "target_sky_1",
+            "target_sky_2",
+            "target_sky_3",
+        ],
+        "target_positions": [
+            [-7.5, 2.6, 5.5],
+            [0.0, 2.6, 2.0],
+            [7.5, 2.6, 5.5],
+            [-8.5, 7.2, -3.0],
+            [0.0, 9.6, -6.5],
+            [8.5, 7.8, -2.5],
+        ],
+    },
     {
         "dir": "jade_peaks",
         "id": "jade-peaks",
@@ -471,6 +604,9 @@ def render_resources_at() -> str:
         'let wisp_model = model3d.glb("assets/spirit-wisp.glb")\n'
         'let boss_model = model3d.glb("assets/realm-boss.glb")\n'
         'let pagoda_model = model3d.glb("assets/jade-pagoda.glb")\n'
+        'let deer_model = model3d.glb("assets/spirit-deer.glb")\n'
+        'let target_model = model3d.glb("assets/practice-target.glb")\n'
+        'let sky_target_model = model3d.glb("assets/sky-target.glb")\n'
     )
 
 
@@ -479,7 +615,45 @@ def render_stage_main_at(stage: dict) -> str:
     bx, by, bz = stage["boss_spawn"]
     l1x, l1y, l1z = stage["lotus_positions"][0]
     l2x, l2y, l2z = stage["lotus_positions"][1]
-    return f"""use resources: hero_model, sword_model, wisp_model, boss_model, pagoda_model
+    sandbox = stage.get("sandbox_mode", False)
+    if sandbox:
+        use_res = "use resources: hero_model, sword_model, pagoda_model, deer_model, target_model, sky_target_model"
+        actors = []
+        for node, (nx, ny, nz) in zip(stage["neutral_nodes"], stage["neutral_positions"]):
+            actors.append(
+                f'        model3d {node} {{\n'
+                f'            model: deer_model\n'
+                f'            position: ({nx:.2f}, {ny:.2f}, {nz:.2f})\n'
+                f'        }}'
+            )
+        for node, (tx, ty, tz) in zip(stage["target_nodes"], stage["target_positions"]):
+            mdl = "sky_target_model" if "sky" in node else "target_model"
+            actors.append(
+                f'        model3d {node} {{\n'
+                f'            model: {mdl}\n'
+                f'            position: ({tx:.2f}, {ty:.2f}, {tz:.2f})\n'
+                f'        }}'
+            )
+        actors_block = "\n".join(actors)
+    else:
+        use_res = "use resources: hero_model, sword_model, wisp_model, boss_model, pagoda_model"
+        actors_block = f"""        model3d realm_boss {{
+            model: boss_model
+            position: ({bx:.2f}, {by:.2f}, {bz:.2f})
+        }}
+        model3d wisp_1 {{
+            model: wisp_model
+            position: (-8.0, 3.0, 2.0)
+        }}
+        model3d wisp_2 {{
+            model: wisp_model
+            position: (8.0, 3.0, 1.0)
+        }}
+        model3d wisp_3 {{
+            model: wisp_model
+            position: (0.0, 3.0, -3.5)
+        }}"""
+    return f"""{use_res}
 
 node {stage["node"]} {{
     msg {{
@@ -606,22 +780,7 @@ node {stage["node"]} {{
             model: sword_model
             position: ({sx + 0.85:.2f}, {sy + 1.35:.2f}, {sz + 0.25:.2f})
         }}
-        model3d realm_boss {{
-            model: boss_model
-            position: ({bx:.2f}, {by:.2f}, {bz:.2f})
-        }}
-        model3d wisp_1 {{
-            model: wisp_model
-            position: (-8.0, 3.0, 2.0)
-        }}
-        model3d wisp_2 {{
-            model: wisp_model
-            position: (8.0, 3.0, 1.0)
-        }}
-        model3d wisp_3 {{
-            model: wisp_model
-            position: (0.0, 3.0, -3.5)
-        }}
+{actors_block}
 
         primitive3d slash_arc {{
             kind: "box"
@@ -679,6 +838,7 @@ node {stage["node"]} {{
 
 
 def action_entry(stage: dict) -> dict:
+    sandbox = stage.get("sandbox_mode", False)
     return {
         "hero_node": "hero",
         "sword_node": "flying_sword",
@@ -686,7 +846,7 @@ def action_entry(stage: dict) -> dict:
         "qi_wave_node": "qi_wave",
         "boss_node": "realm_boss",
         "telegraph_node": "boss_ring",
-        "minion_nodes": ["wisp_1", "wisp_2", "wisp_3"],
+        "minion_nodes": [] if sandbox else ["wisp_1", "wisp_2", "wisp_3"],
         "lotus_nodes": ["lotus_1", "lotus_2"],
         "boss_name": stage["boss_name"],
         "boss_max_hp": stage["boss_max_hp"],
@@ -696,6 +856,11 @@ def action_entry(stage: dict) -> dict:
         "arena_radius": stage["arena_radius"],
         "water_level": stage["water_level"],
         "lotus_positions": stage["lotus_positions"],
+        "sandbox_mode": sandbox,
+        "neutral_nodes": stage.get("neutral_nodes", []),
+        "neutral_positions": stage.get("neutral_positions", []),
+        "target_nodes": stage.get("target_nodes", []),
+        "target_positions": stage.get("target_positions", []),
     }
 
 
@@ -724,6 +889,9 @@ def emit_assets() -> dict[str, str]:
         "spirit-wisp.glb": build_spirit_wisp_glb(),
         "realm-boss.glb": build_realm_boss_glb(),
         "jade-pagoda.glb": build_jade_pagoda_glb(),
+        "spirit-deer.glb": build_spirit_deer_glb(),
+        "practice-target.glb": build_practice_target_glb(),
+        "sky-target.glb": build_sky_target_glb(),
     }
     for fname, blob in glb_specs.items():
         path = ASSETS_DIR / fname
@@ -751,7 +919,7 @@ def emit_scenes_and_manifest() -> None:
         (sdir / "main.at").write_text(render_stage_main_at(stage), encoding="utf-8")
 
     manifest = {
-        "project": "stages/jade_peaks",
+        "project": f"stages/{STAGES[0]['dir']}",
         "profile": "wave3",
         "backend": "av",
         "size": "1280x720",
@@ -797,7 +965,7 @@ def main() -> None:
         emit_scenes_and_manifest()
     print(f"Generated {len(hashes)} procedural assets in {ASSETS_DIR}")
     if args.emit_scene:
-        print(f"Emitted 3 Wave 3 stages and {GAME_DIR / 'game.json'}")
+        print(f"Emitted {len(STAGES)} Wave 3 stages and {GAME_DIR / 'game.json'}")
 
 
 if __name__ == "__main__":
