@@ -1,0 +1,22 @@
+{
+  "schema": "age.tilemap2d-project/1",
+  "title": "AutoTile 4-bit Fence & 47-tile Blob Soil",
+  "tilemap": "map.json",
+  "camera": {
+    "left": 0.0,
+    "top": 0.0,
+    "width": 12.0,
+    "height": 8.0,
+    "clear_color": [
+      0.1,
+      0.13,
+      0.1,
+      1.0
+    ]
+  },
+  "viewport": [
+    600,
+    400
+  ],
+  "entities": []
+}

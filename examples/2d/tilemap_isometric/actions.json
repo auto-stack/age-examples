@@ -1,0 +1,38 @@
+[
+  {
+    "op": "pick_cell",
+    "world_x": 0.25,
+    "world_y": 1.9
+  },
+  {
+    "op": "capture",
+    "label": "before"
+  },
+  {
+    "op": "set_tile",
+    "layer": "overlay",
+    "x": 2,
+    "y": 2,
+    "tile_id": 4
+  },
+  {
+    "op": "set_tile",
+    "layer": "overlay",
+    "x": 3,
+    "y": 1,
+    "tile_id": 4
+  },
+  {
+    "op": "move_entity",
+    "index": 0,
+    "world_pos": [
+      0.0,
+      2.5
+    ],
+    "foot_y": 2.8
+  },
+  {
+    "op": "capture",
+    "label": "after"
+  }
+]

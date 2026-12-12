@@ -1,0 +1,7 @@
+AGE 2D Examples Procedural Pixel Assets
+License: MIT OR Apache-2.0
+Author: AutoStack / AGE Contributors (2026-12-12)
+
+All PNG atlases in `examples/2d/assets/` (`square_farm_atlas.png`,
+`iso_diamond_atlas.png`) are deterministically generated offline by
+`examples/2d/tools/make_2d_assets.py` with zero external proprietary assets.

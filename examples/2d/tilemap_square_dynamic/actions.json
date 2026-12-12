@@ -1,0 +1,60 @@
+[
+  {
+    "op": "query_prop",
+    "layer": "ground",
+    "x": 3,
+    "y": 4,
+    "key": "tillable"
+  },
+  {
+    "op": "capture",
+    "label": "before"
+  },
+  {
+    "op": "paint_terrain",
+    "layer": "ground",
+    "x": 3,
+    "y": 4,
+    "terrain_set": 2,
+    "terrain_id": 1
+  },
+  {
+    "op": "paint_terrain",
+    "layer": "ground",
+    "x": 4,
+    "y": 4,
+    "terrain_set": 2,
+    "terrain_id": 1
+  },
+  {
+    "op": "set_tile",
+    "layer": "overlay",
+    "x": 3,
+    "y": 4,
+    "tile_id": 7
+  },
+  {
+    "op": "set_tile",
+    "layer": "ysort",
+    "x": 3,
+    "y": 4,
+    "tile_id": 3
+  },
+  {
+    "op": "move_entity",
+    "index": 0,
+    "world_pos": [
+      5.5,
+      4.7
+    ],
+    "foot_y": 4.9
+  },
+  {
+    "op": "advance_time",
+    "seconds": 0.4
+  },
+  {
+    "op": "capture",
+    "label": "after"
+  }
+]

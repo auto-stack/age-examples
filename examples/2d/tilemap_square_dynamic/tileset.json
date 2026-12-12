@@ -1,0 +1,1481 @@
+{
+  "schema": "age.tileset/2",
+  "tile_px": 32,
+  "atlases": [
+    {
+      "id": "farm",
+      "path": "assets/square_farm_atlas.png",
+      "sha256": "d7ca8b2a238be62a03ce1a96c11b722cfa549b2c03981d7e8f134a22d28503f7",
+      "width": 512,
+      "height": 256
+    }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "grass",
+      "atlas": "farm",
+      "rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "variants": [
+        {
+          "rect": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "weight": 6
+        },
+        {
+          "rect": [
+            32,
+            0,
+            32,
+            32
+          ],
+          "weight": 3
+        },
+        {
+          "rect": [
+            64,
+            0,
+            32,
+            32
+          ],
+          "weight": 1
+        }
+      ],
+      "props": {
+        "surface": "grass",
+        "tillable": true
+      }
+    },
+    {
+      "id": 2,
+      "name": "water",
+      "atlas": "farm",
+      "rect": [
+        96,
+        0,
+        32,
+        32
+      ],
+      "anim": {
+        "frames": [
+          [
+            96,
+            0,
+            32,
+            32
+          ],
+          [
+            128,
+            0,
+            32,
+            32
+          ],
+          [
+            160,
+            0,
+            32,
+            32
+          ]
+        ],
+        "fps": 3.0
+      },
+      "solid": true,
+      "props": {
+        "surface": "water",
+        "tillable": false
+      }
+    },
+    {
+      "id": 3,
+      "name": "sprout",
+      "atlas": "farm",
+      "rect": [
+        192,
+        0,
+        32,
+        32
+      ],
+      "y_sort_origin": 0.25
+    },
+    {
+      "id": 4,
+      "name": "ripe_rice",
+      "atlas": "farm",
+      "rect": [
+        224,
+        0,
+        32,
+        32
+      ],
+      "y_sort_origin": 0.25
+    },
+    {
+      "id": 5,
+      "name": "tree_trunk",
+      "atlas": "farm",
+      "rect": [
+        256,
+        0,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.35
+    },
+    {
+      "id": 6,
+      "name": "tree_canopy",
+      "atlas": "farm",
+      "rect": [
+        288,
+        0,
+        32,
+        32
+      ]
+    },
+    {
+      "id": 7,
+      "name": "wet_overlay",
+      "atlas": "farm",
+      "rect": [
+        352,
+        0,
+        32,
+        32
+      ],
+      "props": {
+        "watered": true
+      }
+    },
+    {
+      "id": 8,
+      "name": "stone_path",
+      "atlas": "farm",
+      "rect": [
+        384,
+        0,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "stone",
+        "tillable": false
+      }
+    },
+    {
+      "id": 100,
+      "name": "fence_0",
+      "atlas": "farm",
+      "rect": [
+        0,
+        32,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.25,
+      "props": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": 101,
+      "name": "fence_1",
+      "atlas": "farm",
+      "rect": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.25,
+      "props": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": 102,
+      "name": "fence_2",
+      "atlas": "farm",
+      "rect": [
+        64,
+        32,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.25,
+      "props": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": 103,
+      "name": "fence_3",
+      "atlas": "farm",
+      "rect": [
+        96,
+        32,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.25,
+      "props": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": 104,
+      "name": "fence_4",
+      "atlas": "farm",
+      "rect": [
+        128,
+        32,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.25,
+      "props": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": 105,
+      "name": "fence_5",
+      "atlas": "farm",
+      "rect": [
+        160,
+        32,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.25,
+      "props": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": 106,
+      "name": "fence_6",
+      "atlas": "farm",
+      "rect": [
+        192,
+        32,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.25,
+      "props": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": 107,
+      "name": "fence_7",
+      "atlas": "farm",
+      "rect": [
+        224,
+        32,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.25,
+      "props": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": 108,
+      "name": "fence_8",
+      "atlas": "farm",
+      "rect": [
+        256,
+        32,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.25,
+      "props": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": 109,
+      "name": "fence_9",
+      "atlas": "farm",
+      "rect": [
+        288,
+        32,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.25,
+      "props": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": 110,
+      "name": "fence_10",
+      "atlas": "farm",
+      "rect": [
+        320,
+        32,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.25,
+      "props": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": 111,
+      "name": "fence_11",
+      "atlas": "farm",
+      "rect": [
+        352,
+        32,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.25,
+      "props": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": 112,
+      "name": "fence_12",
+      "atlas": "farm",
+      "rect": [
+        384,
+        32,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.25,
+      "props": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": 113,
+      "name": "fence_13",
+      "atlas": "farm",
+      "rect": [
+        416,
+        32,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.25,
+      "props": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": 114,
+      "name": "fence_14",
+      "atlas": "farm",
+      "rect": [
+        448,
+        32,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.25,
+      "props": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": 115,
+      "name": "fence_15",
+      "atlas": "farm",
+      "rect": [
+        480,
+        32,
+        32,
+        32
+      ],
+      "solid": true,
+      "y_sort_origin": 0.25,
+      "props": {
+        "surface": "wood"
+      }
+    },
+    {
+      "id": 200,
+      "name": "soil_blob_0",
+      "atlas": "farm",
+      "rect": [
+        0,
+        64,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 201,
+      "name": "soil_blob_1",
+      "atlas": "farm",
+      "rect": [
+        32,
+        64,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 202,
+      "name": "soil_blob_4",
+      "atlas": "farm",
+      "rect": [
+        64,
+        64,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 203,
+      "name": "soil_blob_5",
+      "atlas": "farm",
+      "rect": [
+        96,
+        64,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 204,
+      "name": "soil_blob_7",
+      "atlas": "farm",
+      "rect": [
+        128,
+        64,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 205,
+      "name": "soil_blob_16",
+      "atlas": "farm",
+      "rect": [
+        160,
+        64,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 206,
+      "name": "soil_blob_17",
+      "atlas": "farm",
+      "rect": [
+        192,
+        64,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 207,
+      "name": "soil_blob_20",
+      "atlas": "farm",
+      "rect": [
+        224,
+        64,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 208,
+      "name": "soil_blob_21",
+      "atlas": "farm",
+      "rect": [
+        256,
+        64,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 209,
+      "name": "soil_blob_23",
+      "atlas": "farm",
+      "rect": [
+        288,
+        64,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 210,
+      "name": "soil_blob_28",
+      "atlas": "farm",
+      "rect": [
+        320,
+        64,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 211,
+      "name": "soil_blob_29",
+      "atlas": "farm",
+      "rect": [
+        352,
+        64,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 212,
+      "name": "soil_blob_31",
+      "atlas": "farm",
+      "rect": [
+        384,
+        64,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 213,
+      "name": "soil_blob_64",
+      "atlas": "farm",
+      "rect": [
+        416,
+        64,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 214,
+      "name": "soil_blob_65",
+      "atlas": "farm",
+      "rect": [
+        448,
+        64,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 215,
+      "name": "soil_blob_68",
+      "atlas": "farm",
+      "rect": [
+        480,
+        64,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 216,
+      "name": "soil_blob_69",
+      "atlas": "farm",
+      "rect": [
+        0,
+        96,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 217,
+      "name": "soil_blob_71",
+      "atlas": "farm",
+      "rect": [
+        32,
+        96,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 218,
+      "name": "soil_blob_80",
+      "atlas": "farm",
+      "rect": [
+        64,
+        96,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 219,
+      "name": "soil_blob_81",
+      "atlas": "farm",
+      "rect": [
+        96,
+        96,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 220,
+      "name": "soil_blob_84",
+      "atlas": "farm",
+      "rect": [
+        128,
+        96,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 221,
+      "name": "soil_blob_85",
+      "atlas": "farm",
+      "rect": [
+        160,
+        96,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 222,
+      "name": "soil_blob_87",
+      "atlas": "farm",
+      "rect": [
+        192,
+        96,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 223,
+      "name": "soil_blob_92",
+      "atlas": "farm",
+      "rect": [
+        224,
+        96,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 224,
+      "name": "soil_blob_93",
+      "atlas": "farm",
+      "rect": [
+        256,
+        96,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 225,
+      "name": "soil_blob_95",
+      "atlas": "farm",
+      "rect": [
+        288,
+        96,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 226,
+      "name": "soil_blob_112",
+      "atlas": "farm",
+      "rect": [
+        320,
+        96,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 227,
+      "name": "soil_blob_113",
+      "atlas": "farm",
+      "rect": [
+        352,
+        96,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 228,
+      "name": "soil_blob_116",
+      "atlas": "farm",
+      "rect": [
+        384,
+        96,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 229,
+      "name": "soil_blob_117",
+      "atlas": "farm",
+      "rect": [
+        416,
+        96,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 230,
+      "name": "soil_blob_119",
+      "atlas": "farm",
+      "rect": [
+        448,
+        96,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 231,
+      "name": "soil_blob_124",
+      "atlas": "farm",
+      "rect": [
+        480,
+        96,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 232,
+      "name": "soil_blob_125",
+      "atlas": "farm",
+      "rect": [
+        0,
+        128,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 233,
+      "name": "soil_blob_127",
+      "atlas": "farm",
+      "rect": [
+        32,
+        128,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 234,
+      "name": "soil_blob_193",
+      "atlas": "farm",
+      "rect": [
+        64,
+        128,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 235,
+      "name": "soil_blob_197",
+      "atlas": "farm",
+      "rect": [
+        96,
+        128,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 236,
+      "name": "soil_blob_199",
+      "atlas": "farm",
+      "rect": [
+        128,
+        128,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 237,
+      "name": "soil_blob_209",
+      "atlas": "farm",
+      "rect": [
+        160,
+        128,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 238,
+      "name": "soil_blob_213",
+      "atlas": "farm",
+      "rect": [
+        192,
+        128,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 239,
+      "name": "soil_blob_215",
+      "atlas": "farm",
+      "rect": [
+        224,
+        128,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 240,
+      "name": "soil_blob_221",
+      "atlas": "farm",
+      "rect": [
+        256,
+        128,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 241,
+      "name": "soil_blob_223",
+      "atlas": "farm",
+      "rect": [
+        288,
+        128,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 242,
+      "name": "soil_blob_241",
+      "atlas": "farm",
+      "rect": [
+        320,
+        128,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 243,
+      "name": "soil_blob_245",
+      "atlas": "farm",
+      "rect": [
+        352,
+        128,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 244,
+      "name": "soil_blob_247",
+      "atlas": "farm",
+      "rect": [
+        384,
+        128,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 245,
+      "name": "soil_blob_253",
+      "atlas": "farm",
+      "rect": [
+        416,
+        128,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    },
+    {
+      "id": 246,
+      "name": "soil_blob_255",
+      "atlas": "farm",
+      "rect": [
+        448,
+        128,
+        32,
+        32
+      ],
+      "props": {
+        "surface": "soil",
+        "tillable": true
+      }
+    }
+  ],
+  "terrain_sets": [
+    {
+      "id": 1,
+      "name": "wooden_fence",
+      "mode": "cardinal4",
+      "terrains": [
+        {
+          "id": 1,
+          "name": "fence",
+          "default_tile": 100
+        }
+      ],
+      "rules": [
+        {
+          "terrain": 1,
+          "mask": 0,
+          "tile_id": 100
+        },
+        {
+          "terrain": 1,
+          "mask": 1,
+          "tile_id": 101
+        },
+        {
+          "terrain": 1,
+          "mask": 2,
+          "tile_id": 102
+        },
+        {
+          "terrain": 1,
+          "mask": 3,
+          "tile_id": 103
+        },
+        {
+          "terrain": 1,
+          "mask": 4,
+          "tile_id": 104
+        },
+        {
+          "terrain": 1,
+          "mask": 5,
+          "tile_id": 105
+        },
+        {
+          "terrain": 1,
+          "mask": 6,
+          "tile_id": 106
+        },
+        {
+          "terrain": 1,
+          "mask": 7,
+          "tile_id": 107
+        },
+        {
+          "terrain": 1,
+          "mask": 8,
+          "tile_id": 108
+        },
+        {
+          "terrain": 1,
+          "mask": 9,
+          "tile_id": 109
+        },
+        {
+          "terrain": 1,
+          "mask": 10,
+          "tile_id": 110
+        },
+        {
+          "terrain": 1,
+          "mask": 11,
+          "tile_id": 111
+        },
+        {
+          "terrain": 1,
+          "mask": 12,
+          "tile_id": 112
+        },
+        {
+          "terrain": 1,
+          "mask": 13,
+          "tile_id": 113
+        },
+        {
+          "terrain": 1,
+          "mask": 14,
+          "tile_id": 114
+        },
+        {
+          "terrain": 1,
+          "mask": 15,
+          "tile_id": 115
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "tilled_soil",
+      "mode": "blob47",
+      "terrains": [
+        {
+          "id": 1,
+          "name": "soil",
+          "default_tile": 200
+        }
+      ],
+      "rules": [
+        {
+          "terrain": 1,
+          "mask": 0,
+          "tile_id": 200
+        },
+        {
+          "terrain": 1,
+          "mask": 1,
+          "tile_id": 201
+        },
+        {
+          "terrain": 1,
+          "mask": 4,
+          "tile_id": 202
+        },
+        {
+          "terrain": 1,
+          "mask": 5,
+          "tile_id": 203
+        },
+        {
+          "terrain": 1,
+          "mask": 7,
+          "tile_id": 204
+        },
+        {
+          "terrain": 1,
+          "mask": 16,
+          "tile_id": 205
+        },
+        {
+          "terrain": 1,
+          "mask": 17,
+          "tile_id": 206
+        },
+        {
+          "terrain": 1,
+          "mask": 20,
+          "tile_id": 207
+        },
+        {
+          "terrain": 1,
+          "mask": 21,
+          "tile_id": 208
+        },
+        {
+          "terrain": 1,
+          "mask": 23,
+          "tile_id": 209
+        },
+        {
+          "terrain": 1,
+          "mask": 28,
+          "tile_id": 210
+        },
+        {
+          "terrain": 1,
+          "mask": 29,
+          "tile_id": 211
+        },
+        {
+          "terrain": 1,
+          "mask": 31,
+          "tile_id": 212
+        },
+        {
+          "terrain": 1,
+          "mask": 64,
+          "tile_id": 213
+        },
+        {
+          "terrain": 1,
+          "mask": 65,
+          "tile_id": 214
+        },
+        {
+          "terrain": 1,
+          "mask": 68,
+          "tile_id": 215
+        },
+        {
+          "terrain": 1,
+          "mask": 69,
+          "tile_id": 216
+        },
+        {
+          "terrain": 1,
+          "mask": 71,
+          "tile_id": 217
+        },
+        {
+          "terrain": 1,
+          "mask": 80,
+          "tile_id": 218
+        },
+        {
+          "terrain": 1,
+          "mask": 81,
+          "tile_id": 219
+        },
+        {
+          "terrain": 1,
+          "mask": 84,
+          "tile_id": 220
+        },
+        {
+          "terrain": 1,
+          "mask": 85,
+          "tile_id": 221
+        },
+        {
+          "terrain": 1,
+          "mask": 87,
+          "tile_id": 222
+        },
+        {
+          "terrain": 1,
+          "mask": 92,
+          "tile_id": 223
+        },
+        {
+          "terrain": 1,
+          "mask": 93,
+          "tile_id": 224
+        },
+        {
+          "terrain": 1,
+          "mask": 95,
+          "tile_id": 225
+        },
+        {
+          "terrain": 1,
+          "mask": 112,
+          "tile_id": 226
+        },
+        {
+          "terrain": 1,
+          "mask": 113,
+          "tile_id": 227
+        },
+        {
+          "terrain": 1,
+          "mask": 116,
+          "tile_id": 228
+        },
+        {
+          "terrain": 1,
+          "mask": 117,
+          "tile_id": 229
+        },
+        {
+          "terrain": 1,
+          "mask": 119,
+          "tile_id": 230
+        },
+        {
+          "terrain": 1,
+          "mask": 124,
+          "tile_id": 231
+        },
+        {
+          "terrain": 1,
+          "mask": 125,
+          "tile_id": 232
+        },
+        {
+          "terrain": 1,
+          "mask": 127,
+          "tile_id": 233
+        },
+        {
+          "terrain": 1,
+          "mask": 193,
+          "tile_id": 234
+        },
+        {
+          "terrain": 1,
+          "mask": 197,
+          "tile_id": 235
+        },
+        {
+          "terrain": 1,
+          "mask": 199,
+          "tile_id": 236
+        },
+        {
+          "terrain": 1,
+          "mask": 209,
+          "tile_id": 237
+        },
+        {
+          "terrain": 1,
+          "mask": 213,
+          "tile_id": 238
+        },
+        {
+          "terrain": 1,
+          "mask": 215,
+          "tile_id": 239
+        },
+        {
+          "terrain": 1,
+          "mask": 221,
+          "tile_id": 240
+        },
+        {
+          "terrain": 1,
+          "mask": 223,
+          "tile_id": 241
+        },
+        {
+          "terrain": 1,
+          "mask": 241,
+          "tile_id": 242
+        },
+        {
+          "terrain": 1,
+          "mask": 245,
+          "tile_id": 243
+        },
+        {
+          "terrain": 1,
+          "mask": 247,
+          "tile_id": 244
+        },
+        {
+          "terrain": 1,
+          "mask": 253,
+          "tile_id": 245
+        },
+        {
+          "terrain": 1,
+          "mask": 255,
+          "tile_id": 246
+        }
+      ]
+    }
+  ]
+}

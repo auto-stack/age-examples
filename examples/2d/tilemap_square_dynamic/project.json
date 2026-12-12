@@ -1,0 +1,41 @@
+{
+  "schema": "age.tilemap2d-project/1",
+  "title": "Square Dynamic Multi-Layer TileMap",
+  "tilemap": "map.json",
+  "camera": {
+    "left": 0.0,
+    "top": 0.0,
+    "width": 14.0,
+    "height": 9.0,
+    "clear_color": [
+      0.09,
+      0.14,
+      0.11,
+      1.0
+    ]
+  },
+  "viewport": [
+    640,
+    416
+  ],
+  "entities": [
+    {
+      "atlas": "farm",
+      "rect": [
+        320,
+        0,
+        32,
+        32
+      ],
+      "world_pos": [
+        5.5,
+        3.6
+      ],
+      "size": [
+        1.0,
+        1.0
+      ],
+      "foot_y": 3.8
+    }
+  ]
+}

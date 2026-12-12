@@ -5,6 +5,8 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
+use agp::render2d::autotile::{cardinal_mask, solve_cell};
+use agp::render2d::tileset::{PropValue, TileSetV2};
 use serde::Deserialize;
 
 use crate::auto_vm::AutoVm;
@@ -144,6 +146,7 @@ pub struct World {
     pub vm: AutoVm,
     pub map: VillageMap,
     pub manifest: AtlasManifest,
+    pub terrain_tileset: TileSetV2,
     pub player_x: f32,
     pub player_foot_y: f32,
     pub facing: Facing,
@@ -191,6 +194,7 @@ impl World {
         if map.schema != "windrest-haven.village-map/1" {
             return Err(format!("unsupported map schema: {}", map.schema));
         }
+        let terrain_tileset = TileSetV2::load(project_root, "assets/terrain.tileset.json")?;
 
         let mut colliders = map.water_colliders.clone();
         for ent in &map.entities {
@@ -242,6 +246,7 @@ impl World {
             colliders,
             map,
             manifest,
+            terrain_tileset,
         };
         world.snap_camera(20.0, 11.25);
         Ok(world)
@@ -282,6 +287,26 @@ impl World {
         std::mem::take(&mut self.audio_events)
     }
 
+    pub fn soil_plot_cardinal_mask(&self, tx: usize, ty: usize) -> u8 {
+        let has_plot = |x: isize, y: isize| -> bool {
+            if x < 0 || y < 0 {
+                return false;
+            }
+            self.map
+                .plots
+                .iter()
+                .any(|p| p.tx == x as usize && p.ty == y as usize)
+        };
+        let x = tx as isize;
+        let y = ty as isize;
+        cardinal_mask(
+            has_plot(x, y - 1),
+            has_plot(x + 1, y),
+            has_plot(x, y + 1),
+            has_plot(x - 1, y),
+        )
+    }
+
     pub fn surface_step_sfx(&self) -> &'static str {
         for ent in &self.map.entities {
             if ent.is_bridge
@@ -295,11 +320,26 @@ impl World {
         let tx = (self.player_x.floor() as isize).clamp(0, self.map.width as isize - 1) as usize;
         let ty = ((self.player_foot_y - 0.1).floor() as isize)
             .clamp(0, self.map.height as isize - 1) as usize;
-        if self.map.ground[ty][tx].starts_with("stone_") {
-            "sfx_step_stone"
+        let ground_key = self.map.ground[ty][tx].as_str();
+        let canonical = if ground_key.starts_with("stone_") {
+            "stone_0"
+        } else if ground_key.starts_with("dirt_") {
+            "dirt_0"
+        } else if ground_key.starts_with("soil_wet_") {
+            "soil_wet_0"
+        } else if ground_key.starts_with("soil_dry_") {
+            "soil_dry_0"
         } else {
-            "sfx_step_grass"
+            "grass_0"
+        };
+        if let Some(tile) = self.terrain_tileset.tile_by_name(canonical) {
+            if let Some(PropValue::Str(sfx)) = tile.props.get("step_sfx") {
+                if sfx == "sfx_step_stone" {
+                    return "sfx_step_stone";
+                }
+            }
         }
+        "sfx_step_grass"
     }
 
     pub fn close_talk(&mut self) {
@@ -936,5 +976,35 @@ mod tests {
         engine.stop_voice();
         assert!(!engine.is_ducked());
         assert!(engine.toggle_mute());
+    }
+
+    #[test]
+    fn loads_tileset_v2_and_resolves_autotile_soil_and_props() {
+        let world = World::load(&project_root()).expect("world load");
+        let stone = world.terrain_tileset.tile_by_name("stone_0").expect("stone_0");
+        assert_eq!(
+            stone.props.get("step_sfx"),
+            Some(&PropValue::Str("sfx_step_stone".into()))
+        );
+        assert_eq!(stone.props.get("tillable"), Some(&PropValue::Bool(false)));
+
+        // Farmland bed 1 spans x=6..=11, y=14 -> (6,14) has E=2, (7,14) has E|W=10.
+        assert_eq!(world.soil_plot_cardinal_mask(6, 14), 2);
+        assert_eq!(world.soil_plot_cardinal_mask(7, 14), 10);
+        let resolved = solve_cell(
+            &world.terrain_tileset,
+            1,
+            |qx, qy| {
+                world
+                    .map
+                    .plots
+                    .iter()
+                    .any(|p| p.tx as i32 == qx && p.ty as i32 == qy)
+                    .then_some(1)
+            },
+            7,
+            14,
+        );
+        assert_eq!(resolved, Some(5));
     }
 }
