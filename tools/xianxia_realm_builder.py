@@ -7,7 +7,10 @@ import argparse
 import hashlib
 import json
 import math
+import os
+import shutil
 import struct
+import subprocess
 import wave
 from pathlib import Path
 
@@ -15,6 +18,23 @@ ROOT = Path(__file__).resolve().parents[1]
 GAME_DIR = ROOT / "showcases" / "ai-3d-games" / "xianxia_cloud_realm"
 ASSETS_DIR = GAME_DIR / "assets"
 STAGES_DIR = GAME_DIR / "stages"
+BLENDER_SCRIPT = Path(__file__).resolve().parent / "blender_xianxia_assets.py"
+
+
+def find_blender_exe(explicit: str | None = None) -> Path | None:
+    candidates = [explicit, os.environ.get("BLENDER_BIN"), shutil.which("blender")]
+    for root in (Path("E:/soft"), Path("C:/Program Files/Blender Foundation")):
+        if root.is_dir():
+            for child in sorted(root.glob("Blender*"), reverse=True):
+                exe = child / "blender.exe"
+                if exe.is_file():
+                    candidates.append(str(exe))
+    for item in candidates:
+        if item:
+            p = Path(item)
+            if p.is_file():
+                return p
+    return None
 
 
 def sha256_file(path: Path) -> str:
@@ -864,7 +884,7 @@ def action_entry(stage: dict) -> dict:
     }
 
 
-def emit_assets() -> dict[str, str]:
+def emit_assets(use_blender: bool = True, blender_path: str | None = None) -> dict[str, str]:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     hashes: dict[str, str] = {}
 
@@ -883,25 +903,59 @@ def emit_assets() -> dict[str, str]:
         write_audio(path, dur, fn)
         hashes[fname] = sha256_file(path)
 
-    glb_specs = {
-        "sword-immortal.glb": build_sword_immortal_glb(),
-        "flying-sword.glb": build_flying_sword_glb(),
-        "spirit-wisp.glb": build_spirit_wisp_glb(),
-        "realm-boss.glb": build_realm_boss_glb(),
-        "jade-pagoda.glb": build_jade_pagoda_glb(),
-        "spirit-deer.glb": build_spirit_deer_glb(),
-        "practice-target.glb": build_practice_target_glb(),
-        "sky-target.glb": build_sky_target_glb(),
-    }
-    for fname, blob in glb_specs.items():
-        path = ASSETS_DIR / fname
-        path.write_bytes(blob)
-        hashes[fname] = sha256_file(path)
+    glb_names = (
+        "sword-immortal.glb",
+        "flying-sword.glb",
+        "spirit-wisp.glb",
+        "realm-boss.glb",
+        "jade-pagoda.glb",
+        "spirit-deer.glb",
+        "practice-target.glb",
+        "sky-target.glb",
+    )
+    blender_exe = find_blender_exe(blender_path) if use_blender else None
+    used_blender = False
+    if blender_exe is not None and BLENDER_SCRIPT.is_file():
+        cmd = [
+            str(blender_exe),
+            "--background",
+            "--python-exit-code",
+            "1",
+            "--python",
+            str(BLENDER_SCRIPT),
+            "--",
+            "--out-dir",
+            str(ASSETS_DIR),
+        ]
+        subprocess.run(cmd, check=True)
+        for fname in glb_names:
+            hashes[fname] = sha256_file(ASSETS_DIR / fname)
+        used_blender = True
+    else:
+        glb_specs = {
+            "sword-immortal.glb": build_sword_immortal_glb(),
+            "flying-sword.glb": build_flying_sword_glb(),
+            "spirit-wisp.glb": build_spirit_wisp_glb(),
+            "realm-boss.glb": build_realm_boss_glb(),
+            "jade-pagoda.glb": build_jade_pagoda_glb(),
+            "spirit-deer.glb": build_spirit_deer_glb(),
+            "practice-target.glb": build_practice_target_glb(),
+            "sky-target.glb": build_sky_target_glb(),
+        }
+        for fname, blob in glb_specs.items():
+            path = ASSETS_DIR / fname
+            path.write_bytes(blob)
+            hashes[fname] = sha256_file(path)
 
+    mesh_src = (
+        "`tools/blender_xianxia_assets.py` (Blender 5.3)"
+        if used_blender
+        else "`tools/xianxia_realm_builder.py`"
+    )
     license_md = [
         "# CC0 Procedural Assets for Xianxia Cloud Realm (Milestone F3)\n",
-        "\nAll `.glb` meshes and `.wav` sound effects in this directory were procedurally",
-        "synthesized by `tools/xianxia_realm_builder.py` and are dedicated to the public domain (CC0 1.0).\n\n",
+        f"\nAll `.glb` meshes ({mesh_src}) and `.wav` sound effects (`tools/xianxia_realm_builder.py`) in this directory were procedurally",
+        " synthesized and are dedicated to the public domain (CC0 1.0).\n\n",
         "| Asset | SHA-256 |\n|---|---|\n",
     ]
     for fname, digest in sorted(hashes.items()):
@@ -959,8 +1013,10 @@ def emit_scenes_and_manifest() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--emit-scene", action="store_true")
+    parser.add_argument("--no-blender", action="store_true")
+    parser.add_argument("--blender", type=str, default=None)
     args = parser.parse_args()
-    hashes = emit_assets()
+    hashes = emit_assets(use_blender=not args.no_blender, blender_path=args.blender)
     if args.emit_scene:
         emit_scenes_and_manifest()
     print(f"Generated {len(hashes)} procedural assets in {ASSETS_DIR}")
