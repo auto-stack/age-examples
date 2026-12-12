@@ -345,6 +345,62 @@ impl ApplicationHandler for App {
                             }
                             None
                         }
+                        "x" | "X" => {
+                            if down && !event.repeat {
+                                self.world.attack_or_mine();
+                            }
+                            None
+                        }
+                        "p" | "P" => {
+                            if down && !event.repeat {
+                                let _ = self.world.buy_from_shop("rice_seed", 1);
+                            }
+                            None
+                        }
+                        "o" | "O" => {
+                            if down && !event.repeat {
+                                let _ = self.world.sell_to_shop("spirit_ore", 1);
+                            }
+                            None
+                        }
+                        "i" | "I" => {
+                            if down && !event.repeat {
+                                let _ = self.world.craft_spirit_ingot();
+                            }
+                            None
+                        }
+                        "v" | "V" => {
+                            if down && !event.repeat {
+                                let (season, weather) = self.world.cycle_season_weather_demo();
+                                println!("Season: {season:?} | Weather: {weather:?}");
+                            }
+                            None
+                        }
+                        "1" => {
+                            if down && !event.repeat {
+                                let _ = self.world.warp_to_zone("farm");
+                            }
+                            None
+                        }
+                        "2" => {
+                            if down && !event.repeat {
+                                let _ = self.world.warp_to_zone("cottage");
+                            }
+                            None
+                        }
+                        "3" => {
+                            if down && !event.repeat {
+                                let _ = self.world.warp_to_zone("qingxi_town");
+                                let _ = self.world.talk_to_npc("merchant_su");
+                            }
+                            None
+                        }
+                        "4" => {
+                            if down && !event.repeat {
+                                let _ = self.world.warp_to_zone("spirit_cave");
+                            }
+                            None
+                        }
                         _ => None,
                     },
                     _ => None,
@@ -396,6 +452,15 @@ impl ApplicationHandler for App {
                         AudioEvent::DuskChanged(dusk) => {
                             let _ = self.audio.play_sfx("sfx_dusk", 0.50, 1.0);
                             self.audio.set_bgm_volume(if dusk { 0.26 } else { 0.36 });
+                        }
+                        AudioEvent::Jump => {
+                            let _ = self.audio.play_sfx("sfx_step_grass", 0.55, 1.25);
+                        }
+                        AudioEvent::AttackSwing | AudioEvent::OreMined | AudioEvent::EnemyDefeated => {
+                            let _ = self.audio.play_sfx("sfx_harvest", 0.65, 1.12);
+                        }
+                        AudioEvent::ShopTrade | AudioEvent::ZoneWarp | AudioEvent::WeatherChanged => {
+                            let _ = self.audio.play_sfx("sfx_talk_open", 0.45, 1.0);
                         }
                     }
                 }

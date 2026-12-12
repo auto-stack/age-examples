@@ -1,7 +1,7 @@
 ---
 id: 065
 title: "AGE 2D W2D-4: WindRest Haven Complete Edition & Final Closing Gate"
-status: drafting
+status: done
 sibling_plan: ../../../auto-ui/docs/plans/207-age-w2d-4-three-backend-parity-and-large-map-perf-gate.md
 ---
 
