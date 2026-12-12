@@ -9,7 +9,7 @@ use agp::assets::decode_png_bytes;
 use agp::gameplay2d::{
     check_warp, load_verified, save_atomic, AStarGrid2d, Container, CraftRecipe, CraftingBook,
     ItemDef, ItemQuality, ItemRegistry, MachineInstance, NpcAgent, NpcScheduleEntry,
-    RecipeIngredient, SaveV2Payload, WarpPortal, WorldClock,
+    RecipeIngredient, SaveV2Payload, Season, WarpPortal, Weather, WorldClock,
 };
 use agp::physics2d::{BodyId2d, BodyKind2d, BodySpec2d, ColliderShape2d, ElevationState, PhysicsWorld2d};
 use agp::render2d::anim2d::{AnimClipDef, AnimNotifyDef, AnimNotifyEvent, SpriteAnimGraph};
@@ -146,6 +146,38 @@ pub enum AudioEvent {
     TalkLine(usize),
     TalkClose,
     DuskChanged(bool),
+    Jump,
+    AttackSwing,
+    OreMined,
+    EnemyDefeated,
+    ShopTrade,
+    ZoneWarp,
+    WeatherChanged,
+}
+
+#[derive(Debug, Clone)]
+pub struct CaveEnemy {
+    pub id: String,
+    pub kind: String,
+    pub x: f32,
+    pub y: f32,
+    pub hp: i32,
+    pub alive: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct OreNode {
+    pub id: String,
+    pub x: f32,
+    pub y: f32,
+    pub hp: i32,
+    pub mined: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct ShopOffer {
+    pub item_id: String,
+    pub buy_price: u64,
 }
 
 #[derive(Debug, Clone)]
@@ -208,6 +240,15 @@ pub struct World {
     pub warps: Vec<WarpPortal>,
     pub nav_grids: BTreeMap<String, AStarGrid2d>,
     pub elder_agent: NpcAgent,
+    pub town_npcs: Vec<NpcAgent>,
+    pub cave_enemies: Vec<CaveEnemy>,
+    pub ore_nodes: Vec<OreNode>,
+    pub shop_catalog: Vec<ShopOffer>,
+    pub player_hp: i32,
+    pub player_stamina: i32,
+    pub cave_chasm_x: [f32; 2],
+    pub duckling_pos: [f32; 2],
+    pub duckling_sheet_loaded: bool,
     pub dialogue_flags: BTreeSet<String>,
     #[cfg(test)]
     pub autobump_calibrated_count: usize,
@@ -421,7 +462,9 @@ impl World {
 
         let elder_cell = [elder_pos[0].floor() as i32, elder_pos[1].floor() as i32];
         let mut nav_grids = BTreeMap::new();
-        nav_grids.insert("farm".into(), nav_grid);
+        nav_grids.insert("farm".into(), nav_grid.clone());
+        nav_grids.insert("qingxi_town".into(), nav_grid.clone());
+        nav_grids.insert("spirit_cave".into(), nav_grid);
 
         let elder_agent = NpcAgent::new(
             "elder",
@@ -445,12 +488,83 @@ impl World {
             ],
         );
 
+        let town_npcs = vec![
+            NpcAgent::new(
+                "merchant_su",
+                "Su Wanniang",
+                "characters.png",
+                [0, 32, 32, 32],
+                "qingxi_town",
+                [14.0, 9.5],
+                2.0,
+                vec![
+                    NpcScheduleEntry {
+                        start_minute: 360,
+                        map_id: "qingxi_town".into(),
+                        target_cell: [15, 9],
+                    },
+                    NpcScheduleEntry {
+                        start_minute: 1080,
+                        map_id: "qingxi_town".into(),
+                        target_cell: [12, 11],
+                    },
+                ],
+            ),
+            NpcAgent::new(
+                "blacksmith_shi",
+                "Shi Tiejun",
+                "characters.png",
+                [0, 64, 32, 32],
+                "qingxi_town",
+                [21.0, 8.5],
+                2.1,
+                vec![
+                    NpcScheduleEntry {
+                        start_minute: 420,
+                        map_id: "qingxi_town".into(),
+                        target_cell: [22, 9],
+                    },
+                    NpcScheduleEntry {
+                        start_minute: 1140,
+                        map_id: "qingxi_town".into(),
+                        target_cell: [18, 12],
+                    },
+                ],
+            ),
+            NpcAgent::new(
+                "herbalist_liu",
+                "Liu Qingdai",
+                "characters.png",
+                [0, 96, 32, 32],
+                "farm",
+                [11.0, 12.0],
+                1.9,
+                vec![
+                    NpcScheduleEntry {
+                        start_minute: 360,
+                        map_id: "farm".into(),
+                        target_cell: [12, 12],
+                    },
+                    NpcScheduleEntry {
+                        start_minute: 960,
+                        map_id: "farm".into(),
+                        target_cell: [14, 14],
+                    },
+                ],
+            ),
+        ];
+
         let mut item_registry = ItemRegistry::new();
         for (id, name, price, edible) in [
             ("rice_seed", "Rice Seed", 15, false),
+            ("tea_seed", "Tea Seed", 35, false),
             ("fresh_rice", "Fresh Rice", 45, false),
             ("milled_rice", "Milled Rice", 75, false),
             ("rice_cake", "Rice Cake", 180, true),
+            ("spirit_ore", "Spirit Ore", 95, false),
+            ("slime_gel", "Slime Gel", 30, false),
+            ("spirit_ingot", "Spirit Ingot", 260, false),
+            ("spirit_pickaxe", "Spirit Pickaxe", 150, false),
         ] {
             item_registry.register(ItemDef {
                 id: id.into(),
@@ -458,7 +572,7 @@ impl World {
                 max_stack: 99,
                 sell_price: price,
                 edible,
-                tool_kind: None,
+                tool_kind: (id == "spirit_pickaxe").then(|| "pickaxe".into()),
             });
         }
         let mut crafting_book = CraftingBook::new();
@@ -468,6 +582,15 @@ impl World {
             output_count: 1,
             ingredients: vec![RecipeIngredient {
                 item_id: "fresh_rice".into(),
+                count: 2,
+            }],
+        });
+        crafting_book.add_recipe(CraftRecipe {
+            id: "smelt_spirit_ingot".into(),
+            output_id: "spirit_ingot".into(),
+            output_count: 1,
+            ingredients: vec![RecipeIngredient {
+                item_id: "spirit_ore".into(),
                 count: 2,
             }],
         });
@@ -491,6 +614,38 @@ impl World {
                 to_map: "farm".into(),
                 target_pos: [8.9, 10.6],
             },
+            WarpPortal {
+                id: "to_town".into(),
+                from_map: "farm".into(),
+                min: [34.0, 8.0],
+                max: [35.9, 11.5],
+                to_map: "qingxi_town".into(),
+                target_pos: [3.0, 9.5],
+            },
+            WarpPortal {
+                id: "to_farm".into(),
+                from_map: "qingxi_town".into(),
+                min: [0.5, 8.0],
+                max: [2.0, 11.5],
+                to_map: "farm".into(),
+                target_pos: [32.5, 9.8],
+            },
+            WarpPortal {
+                id: "to_cave".into(),
+                from_map: "qingxi_town".into(),
+                min: [26.0, 2.0],
+                max: [29.0, 4.5],
+                to_map: "spirit_cave".into(),
+                target_pos: [6.0, 7.5],
+            },
+            WarpPortal {
+                id: "exit_cave".into(),
+                from_map: "spirit_cave".into(),
+                min: [4.0, 8.5],
+                max: [6.8, 10.2],
+                to_map: "qingxi_town".into(),
+                target_pos: [27.0, 5.5],
+            },
         ];
         let rice_mill = MachineInstance {
             id: "rice_mill".into(),
@@ -502,6 +657,74 @@ impl World {
             active: false,
             ready: false,
         };
+
+        let cave_enemies = vec![
+            CaveEnemy {
+                id: "slime_1".into(),
+                kind: "moss_slime".into(),
+                x: 8.5,
+                y: 7.5,
+                hp: 20,
+                alive: true,
+            },
+            CaveEnemy {
+                id: "slime_2".into(),
+                kind: "crystal_slime".into(),
+                x: 14.5,
+                y: 7.5,
+                hp: 30,
+                alive: true,
+            },
+            CaveEnemy {
+                id: "bat_1".into(),
+                kind: "cave_bat".into(),
+                x: 16.5,
+                y: 6.2,
+                hp: 25,
+                alive: true,
+            },
+        ];
+        let ore_nodes = vec![
+            OreNode {
+                id: "vein_west".into(),
+                x: 7.2,
+                y: 7.5,
+                hp: 2,
+                mined: false,
+            },
+            OreNode {
+                id: "vein_east_1".into(),
+                x: 14.0,
+                y: 6.8,
+                hp: 2,
+                mined: false,
+            },
+            OreNode {
+                id: "vein_east_2".into(),
+                x: 15.8,
+                y: 8.2,
+                hp: 2,
+                mined: false,
+            },
+        ];
+        let shop_catalog = vec![
+            ShopOffer {
+                item_id: "rice_seed".into(),
+                buy_price: 20,
+            },
+            ShopOffer {
+                item_id: "tea_seed".into(),
+                buy_price: 45,
+            },
+            ShopOffer {
+                item_id: "spirit_pickaxe".into(),
+                buy_price: 150,
+            },
+        ];
+        let duckling_sheet_loaded = fs::read_to_string(assets.join("village_duckling.sprite.json"))
+            .ok()
+            .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
+            .is_some_and(|v| v["schema"] == "age.sprite/1");
 
         let mut world = Self {
             vm,
@@ -540,6 +763,15 @@ impl World {
             warps,
             nav_grids,
             elder_agent,
+            town_npcs,
+            cave_enemies,
+            ore_nodes,
+            shop_catalog,
+            player_hp: 100,
+            player_stamina: 100,
+            cave_chasm_x: [11.0, 12.6],
+            duckling_pos: [16.5, 11.2],
+            duckling_sheet_loaded,
             dialogue_flags: BTreeSet::new(),
             #[cfg(test)]
             autobump_calibrated_count,
@@ -563,9 +795,31 @@ impl World {
     }
 
     pub fn collect_lights(&self) -> (CanvasModulate, Vec<PointLight2d>) {
+        if self.current_map == "spirit_cave" {
+            let mut modulate = CanvasModulate::from_time_of_day(0.85);
+            modulate.ambient = [0.24, 0.28, 0.42];
+            modulate.enabled = true;
+            let lights = vec![
+                PointLight2d::radial([6.5, 7.2], 4.5, [0.45, 0.88, 1.0], 1.25),
+                PointLight2d::radial([14.2, 7.0], 5.2, [0.95, 0.72, 0.35], 1.35),
+                PointLight2d::radial([16.0, 8.2], 4.0, [0.48, 0.92, 0.96], 1.15),
+            ];
+            return (modulate, lights);
+        }
         let t = if self.is_dusk { 0.78 } else { 0.50 };
         let mut modulate = CanvasModulate::from_time_of_day(t);
-        modulate.enabled = self.is_dusk;
+        if !self.is_dusk {
+            let tint = match self.clock.season {
+                Season::Spring => [1.0, 0.99, 0.97],
+                Season::Summer => [1.02, 1.0, 0.94],
+                Season::Autumn => [1.02, 0.94, 0.84],
+                Season::Winter => [0.88, 0.94, 1.04],
+            };
+            modulate.ambient = tint;
+            modulate.enabled = self.clock.weather != Weather::Sunny || self.clock.season != Season::Spring;
+        } else {
+            modulate.enabled = true;
+        }
         let mut lights = Vec::new();
         for ent in &self.map.entities {
             if let Some([lx, ly]) = ent.lantern {
@@ -602,6 +856,160 @@ impl World {
         }
     }
 
+    pub fn warp_to_zone(&mut self, zone: &str) -> Result<(), String> {
+        let target_pos = match zone {
+            "farm" => [self.map.spawn.x, self.map.spawn.y],
+            "cottage" => [4.5, 6.0],
+            "qingxi_town" => [3.5, 9.5],
+            "spirit_cave" => [6.0, 7.5],
+            _ => return Err(format!("windrest.warp: unknown zone {zone:?}")),
+        };
+        self.current_map = zone.into();
+        self.player_x = target_pos[0];
+        self.player_foot_y = target_pos[1];
+        let _ = self
+            .physics
+            .set_body_pos(self.player_body, [self.player_x, self.player_foot_y - 0.225]);
+        self.snap_camera(20.0, 11.25);
+        self.audio_events.push(AudioEvent::ZoneWarp);
+        Ok(())
+    }
+
+    pub fn can_cross_cave_chasm(&self, next_x: f32) -> bool {
+        if self.current_map != "spirit_cave" {
+            return true;
+        }
+        if next_x >= self.cave_chasm_x[0] && next_x <= self.cave_chasm_x[1] {
+            self.player_elev.z >= 0.45
+        } else {
+            true
+        }
+    }
+
+    pub fn attack_or_mine(&mut self) -> bool {
+        self.audio_events.push(AudioEvent::AttackSwing);
+        self.player_stamina = (self.player_stamina - 2).max(0);
+        let mut hit = false;
+        for enemy in &mut self.cave_enemies {
+            if !enemy.alive {
+                continue;
+            }
+            let dist = (enemy.x - self.player_x).hypot(enemy.y - self.player_foot_y);
+            if dist <= 2.4 {
+                enemy.hp -= 15;
+                if enemy.kind == "cave_bat" {
+                    enemy.hp -= 5;
+                }
+                hit = true;
+                if enemy.hp <= 0 {
+                    enemy.alive = false;
+                    self.player_hp = (self.player_hp - 3).max(1);
+                    self.dialogue_flags.insert(format!("defeated_{}", enemy.id));
+                    self.backpack
+                        .add_item("slime_gel", 1, ItemQuality::Normal, &self.item_registry);
+                    self.backpack
+                        .add_item("spirit_ore", 1, ItemQuality::Normal, &self.item_registry);
+                    self.audio_events.push(AudioEvent::EnemyDefeated);
+                }
+                break;
+            }
+        }
+        if hit {
+            return true;
+        }
+        for node in &mut self.ore_nodes {
+            if node.mined {
+                continue;
+            }
+            let dist = (node.x - self.player_x).hypot(node.y - self.player_foot_y);
+            if dist <= 2.4 {
+                node.hp -= 1;
+                hit = true;
+                if node.hp <= 0 {
+                    node.mined = true;
+                    self.dialogue_flags.insert(format!("mined_{}", node.id));
+                    self.backpack
+                        .add_item("spirit_ore", 2, ItemQuality::Normal, &self.item_registry);
+                    self.audio_events.push(AudioEvent::OreMined);
+                }
+                break;
+            }
+        }
+        hit
+    }
+
+    pub fn buy_from_shop(&mut self, item_id: &str, count: u32) -> Result<u64, String> {
+        let Some(offer) = self.shop_catalog.iter().find(|o| o.item_id == item_id) else {
+            return Err(format!("shop: unknown offer {item_id:?}"));
+        };
+        let total = offer.buy_price * u64::from(count);
+        if self.gold < total {
+            return Err(format!("shop: need {total}g, have {}g", self.gold));
+        }
+        self.gold -= total;
+        self.backpack
+            .add_item(item_id, count, ItemQuality::Normal, &self.item_registry);
+        self.audio_events.push(AudioEvent::ShopTrade);
+        Ok(total)
+    }
+
+    pub fn sell_to_shop(&mut self, item_id: &str, count: u32) -> Result<u64, String> {
+        let Some(def) = self.item_registry.get(item_id) else {
+            return Err(format!("shop: unknown item {item_id:?}"));
+        };
+        let removed = self.backpack.remove_item(item_id, count);
+        if removed == 0 {
+            return Err(format!("shop: insufficient {item_id:?}"));
+        }
+        let earned = u64::from(def.sell_price) * u64::from(removed);
+        self.gold += earned;
+        self.audio_events.push(AudioEvent::ShopTrade);
+        Ok(earned)
+    }
+
+    pub fn craft_spirit_ingot(&mut self) -> Result<(), String> {
+        self.crafting_book
+            .craft("smelt_spirit_ingot", &mut self.backpack, &self.item_registry)?;
+        Ok(())
+    }
+
+    pub fn talk_to_npc(&mut self, npc_id: &str) -> Result<String, String> {
+        let target_name = if npc_id == "elder" {
+            self.elder_agent.friendship += 10;
+            self.elder_agent.name.clone()
+        } else if let Some(npc) = self.town_npcs.iter_mut().find(|n| n.id == npc_id) {
+            npc.friendship += 10;
+            npc.name.clone()
+        } else {
+            return Err(format!("npc: unknown {npc_id:?}"));
+        };
+        self.dialogue_flags.insert(format!("met_{npc_id}"));
+        self.audio_events.push(AudioEvent::TalkLine(0));
+        Ok(format!(
+            "{target_name} ({:?} {:?}): Welcome to Windrest Haven!",
+            self.clock.season, self.clock.weather
+        ))
+    }
+
+    pub fn cycle_season_weather_demo(&mut self) -> (Season, Weather) {
+        self.clock.season = self.clock.season.next();
+        self.clock.weather = match self.clock.season {
+            Season::Spring => Weather::Rain,
+            Season::Summer => Weather::Sunny,
+            Season::Autumn => Weather::Breeze,
+            Season::Winter => Weather::Snow,
+        };
+        if self.clock.weather == Weather::Rain {
+            for plot in &mut self.map.plots {
+                if plot.stage > 0 {
+                    plot.watered = true;
+                }
+            }
+        }
+        self.audio_events.push(AudioEvent::WeatherChanged);
+        (self.clock.season, self.clock.weather)
+    }
+
     pub fn check_and_warp(&mut self) -> bool {
         if let Some(w) = check_warp(&self.warps, &self.current_map, [self.player_x, self.player_foot_y]).cloned() {
             self.current_map = w.to_map;
@@ -609,6 +1017,7 @@ impl World {
             self.player_foot_y = w.target_pos[1];
             let _ = self.physics.set_body_pos(self.player_body, [self.player_x, self.player_foot_y - 0.225]);
             self.snap_camera(20.0, 11.25);
+            self.audio_events.push(AudioEvent::ZoneWarp);
             true
         } else {
             false
@@ -619,6 +1028,24 @@ impl World {
         let earned = self.shipping_bin.settle_shipping_bin(&self.item_registry);
         self.gold += earned;
         let slept_min = self.clock.sleep_to_next_day(u64::from(self.clock.day) + 1);
+        if self.clock.day > 28 && self.clock.day % 28 == 1 {
+            self.clock.season = self.clock.season.next();
+        }
+        self.clock.weather = match (self.clock.day + self.clock.season as u32) % 4 {
+            1 => Weather::Rain,
+            2 => Weather::Breeze,
+            3 => if self.clock.season == Season::Winter { Weather::Snow } else { Weather::Sunny },
+            _ => Weather::Sunny,
+        };
+        if self.clock.weather == Weather::Rain {
+            for plot in &mut self.map.plots {
+                if plot.stage > 0 {
+                    plot.watered = true;
+                }
+            }
+        }
+        self.player_stamina = 100;
+        self.player_hp = 100;
         self.rice_mill.tick_minutes(slept_min);
         if self.is_dusk {
             self.is_dusk = false;
@@ -628,6 +1055,14 @@ impl World {
     }
 
     pub fn save_v2(&self, path: &Path) -> Result<String, String> {
+        let mut npc_friendship = BTreeMap::new();
+        let mut npc_positions = BTreeMap::new();
+        npc_friendship.insert("elder".into(), self.elder_agent.friendship);
+        npc_positions.insert("elder".into(), self.elder_agent.pos);
+        for npc in &self.town_npcs {
+            npc_friendship.insert(npc.id.clone(), npc.friendship);
+            npc_positions.insert(npc.id.clone(), npc.pos);
+        }
         let payload = SaveV2Payload {
             clock: self.clock.clone(),
             gold: self.gold,
@@ -637,8 +1072,8 @@ impl World {
             shipping_bin: self.shipping_bin.clone(),
             machines: vec![self.rice_mill.clone()],
             dialogue_flags: self.dialogue_flags.clone(),
-            npc_friendship: [("elder".into(), self.elder_agent.friendship)].into_iter().collect(),
-            npc_positions: [("elder".into(), self.elder_agent.pos)].into_iter().collect(),
+            npc_friendship,
+            npc_positions,
         };
         save_atomic(path, &payload)
     }
@@ -656,6 +1091,17 @@ impl World {
             self.rice_mill = m;
         }
         self.dialogue_flags = payload.dialogue_flags;
+        if let Some(&f) = payload.npc_friendship.get("elder") {
+            self.elder_agent.friendship = f;
+        }
+        for npc in &mut self.town_npcs {
+            if let Some(&f) = payload.npc_friendship.get(&npc.id) {
+                npc.friendship = f;
+            }
+            if let Some(&pos) = payload.npc_positions.get(&npc.id) {
+                npc.pos = pos;
+            }
+        }
         Ok(())
     }
 
@@ -663,7 +1109,11 @@ impl World {
         if self.active_action == ACTION_TALK {
             return false;
         }
-        self.player_elev.jump(9.0)
+        let jumped = self.player_elev.jump(9.0);
+        if jumped {
+            self.audio_events.push(AudioEvent::Jump);
+        }
+        jumped
     }
 
     pub fn toggle_dusk(&mut self) {
@@ -885,6 +1335,12 @@ impl World {
         self.action_notifies.extend(self.action_anim.step(dt));
         self.elder_agent.step_schedule(&self.clock, &self.nav_grids, dt);
         self.elder_pos = self.elder_agent.pos;
+        for npc in &mut self.town_npcs {
+            npc.step_schedule(&self.clock, &self.nav_grids, dt);
+        }
+        if self.duckling_sheet_loaded {
+            self.duckling_pos[0] = 16.5 + (self.elapsed * 0.9).sin() * 0.85;
+        }
 
         // Step 2.5D elevation axis for player & bouncing loot drops
         self.player_elev.step(dt, 0.0);
@@ -943,8 +1399,10 @@ impl World {
                 self.physics
                     .move_character_2d(self.player_body, [dx, dy], self.player_elev.z, dt)
             {
-                self.player_x = mv.pos[0];
-                self.player_foot_y = mv.pos[1] + 0.225;
+                if self.can_cross_cave_chasm(mv.pos[0]) {
+                    self.player_x = mv.pos[0];
+                    self.player_foot_y = mv.pos[1] + 0.225;
+                }
             }
 
             self.facing = Facing::from_i32(self.vm.next_facing(ix, iy, self.facing.as_i32()));
@@ -1659,5 +2117,125 @@ mod tests {
         let im = image::load_from_memory(&png_bytes).expect("decode duckling PNG");
         assert_eq!(im.width(), 128);
         assert_eq!(im.height(), 128);
+    }
+
+    #[test]
+    fn windrest_four_zones_warp_farm_cottage_town_cave() {
+        let mut world = World::load(&project_root()).expect("world load");
+        assert!(world.duckling_sheet_loaded);
+        assert_eq!(world.current_map, "farm");
+
+        world.warp_to_zone("cottage").expect("warp cottage");
+        assert_eq!(world.current_map, "cottage");
+        world.player_x = 4.5;
+        world.player_foot_y = 6.0;
+        assert!(world.check_and_warp());
+        assert_eq!(world.current_map, "farm");
+
+        world.player_x = 34.8;
+        world.player_foot_y = 9.5;
+        assert!(world.check_and_warp());
+        assert_eq!(world.current_map, "qingxi_town");
+
+        world.player_x = 27.5;
+        world.player_foot_y = 3.2;
+        assert!(world.check_and_warp());
+        assert_eq!(world.current_map, "spirit_cave");
+
+        let (mod_cave, cave_lights) = world.collect_lights();
+        assert!(mod_cave.ambient[0] < 0.35 && cave_lights.len() >= 3);
+    }
+
+    #[test]
+    fn windrest_spirit_cave_jump_combat_and_ore_mining() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.warp_to_zone("spirit_cave").expect("warp cave");
+        // Grounded player cannot cross cave chasm at x=11.5
+        assert!(!world.can_cross_cave_chasm(11.5));
+        assert!(world.jump());
+        world.step(0.0, 0.0, 0.1);
+        assert!(world.can_cross_cave_chasm(11.5));
+
+        // Combat slime_1 at (8.5, 7.5) and mine west vein at (7.2, 7.5)
+        world.player_x = 8.0;
+        world.player_foot_y = 7.5;
+        assert!(world.attack_or_mine());
+        assert!(world.attack_or_mine());
+        assert!(!world.cave_enemies[0].alive);
+        assert_eq!(world.backpack.count_of("slime_gel"), 1);
+
+        world.player_x = 7.0;
+        world.player_foot_y = 7.5;
+        assert!(world.attack_or_mine());
+        assert!(world.attack_or_mine());
+        assert!(world.ore_nodes[0].mined);
+        assert!(world.backpack.count_of("spirit_ore") >= 3);
+    }
+
+    #[test]
+    fn windrest_four_scheduled_npcs_and_branching_dialogue() {
+        let mut world = World::load(&project_root()).expect("world load");
+        assert_eq!(world.town_npcs.len(), 3); // elder + 3 town/village NPCs = 4 total
+        let mut names = vec![world.elder_agent.name.clone()];
+        names.extend(world.town_npcs.iter().map(|n| n.name.clone()));
+        assert_eq!(names.len(), 4);
+
+        let line = world.talk_to_npc("merchant_su").expect("talk merchant");
+        assert!(line.contains("Su Wanniang"));
+        assert!(world.dialogue_flags.contains("met_merchant_su"));
+        assert_eq!(world.town_npcs[0].friendship, 10);
+
+        let _ = world.talk_to_npc("blacksmith_shi").expect("talk blacksmith");
+        let _ = world.talk_to_npc("herbalist_liu").expect("talk herbalist");
+        assert_eq!(world.dialogue_flags.len(), 3);
+    }
+
+    #[test]
+    fn windrest_town_shop_crafting_spirit_ingot_and_economy() {
+        let mut world = World::load(&project_root()).expect("world load");
+        let spent = world.buy_from_shop("tea_seed", 2).expect("buy tea seeds");
+        assert_eq!(spent, 90);
+        assert_eq!(world.gold, 10);
+        assert_eq!(world.backpack.count_of("tea_seed"), 2);
+
+        world.backpack.add_item("spirit_ore", 2, ItemQuality::Normal, &world.item_registry);
+        world.craft_spirit_ingot().expect("craft spirit ingot");
+        assert_eq!(world.backpack.count_of("spirit_ingot"), 1);
+
+        let earned = world.sell_to_shop("spirit_ingot", 1).expect("sell ingot");
+        assert_eq!(earned, 260);
+        assert_eq!(world.gold, 270);
+    }
+
+    #[test]
+    fn windrest_four_seasons_weather_rain_auto_waters_and_save_v2_persists() {
+        let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let dir = std::env::temp_dir().join(format!("windrest_w2d4_save_{stamp}"));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("slot1.json");
+
+        let mut world = World::load(&project_root()).expect("world load");
+        world.map.plots[0].stage = 1;
+        world.map.plots[0].watered = false;
+        let (season, weather) = world.cycle_season_weather_demo();
+        assert_eq!(season, Season::Summer);
+        assert_eq!(weather, Weather::Sunny);
+
+        // Rotate all the way around to Spring Rain so crop auto-waters
+        world.cycle_season_weather_demo();
+        world.cycle_season_weather_demo();
+        let (s2, w2) = world.cycle_season_weather_demo();
+        assert_eq!(s2, Season::Spring);
+        assert_eq!(w2, Weather::Rain);
+        assert!(world.map.plots[0].watered);
+
+        let _ = world.talk_to_npc("merchant_su").unwrap();
+        world.save_v2(&path).expect("save v2");
+        let mut reloaded = World::load(&project_root()).expect("reload");
+        reloaded.load_save_v2(&path).expect("load save v2");
+        assert_eq!(reloaded.clock.season, Season::Spring);
+        assert_eq!(reloaded.clock.weather, Weather::Rain);
+        assert_eq!(reloaded.town_npcs[0].friendship, 10);
+        let _ = fs::remove_dir_all(&dir);
     }
 }
