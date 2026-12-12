@@ -1,0 +1,9 @@
+[
+  { "op": "capture", "label": "before" },
+  { "op": "step_npcs", "steps": 90, "dt": 0.05 },
+  { "op": "start_dialogue", "npc_id": "elder" },
+  { "op": "choose_dialogue", "choice": 0 },
+  { "op": "capture", "label": "npc_arrived" },
+  { "op": "check_warp" },
+  { "op": "capture", "label": "after_warp" }
+]

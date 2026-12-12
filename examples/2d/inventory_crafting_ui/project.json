@@ -1,0 +1,37 @@
+{
+  "schema": "age.game2d/1",
+  "title": "W2D-2B Inventory, Crafting, Shipping, Machine & Save v2",
+  "tilemap": "map.json",
+  "viewport": [512, 320],
+  "camera": { "left": 0.0, "top": 0.0, "width": 8.0, "height": 5.0, "clear_color": [0.12, 0.1, 0.08, 1.0] },
+  "player": {
+    "atlas": "farm",
+    "rect": [64, 0, 16, 16],
+    "spawn": [3.5, 2.5],
+    "size": [1.0, 1.0],
+    "radius": 0.3,
+    "speed": 4.0,
+    "jump_impulse": 8.0
+  },
+  "props": [
+    { "id": "mill", "atlas": "farm", "rect": [48, 0, 16, 16], "world_pos": [2.0, 2.0], "size": [1.0, 1.0], "foot_y": 2.2 },
+    { "id": "bin", "atlas": "farm", "rect": [80, 0, 16, 16], "world_pos": [5.5, 2.0], "size": [1.0, 1.0], "foot_y": 2.2 }
+  ],
+  "initial_gold": 100,
+  "items": [
+    { "id": "raw_rice", "name": "Raw Rice", "max_stack": 99, "sell_price": 25 },
+    { "id": "milled_rice", "name": "Milled Rice", "max_stack": 99, "sell_price": 55 },
+    { "id": "rice_cake", "name": "Rice Cake", "max_stack": 99, "sell_price": 160, "edible": true }
+  ],
+  "recipes": [
+    {
+      "id": "make_rice_cake",
+      "output_id": "rice_cake",
+      "output_count": 1,
+      "ingredients": [{ "item_id": "milled_rice", "count": 2 }]
+    }
+  ],
+  "machines": [
+    { "id": "rice_mill", "map_id": "shed", "pos": [2.0, 2.0] }
+  ]
+}

@@ -1,0 +1,13 @@
+[
+  { "op": "pickup_item", "item_id": "milled_rice", "count": 2 },
+  { "op": "pickup_item", "item_id": "raw_rice", "count": 4 },
+  { "op": "sort_inventory" },
+  { "op": "craft", "recipe_id": "make_rice_cake" },
+  { "op": "ship_item", "item_id": "rice_cake", "count": 1 },
+  { "op": "start_machine", "id": "rice_mill", "output_id": "milled_rice", "output_count": 2, "duration_minutes": 180 },
+  { "op": "capture", "label": "day1" },
+  { "op": "sleep_and_save", "save_file": "slot1.json", "weather_seed": 2 },
+  { "op": "verify_save", "save_file": "slot1.json" },
+  { "op": "collect_machine", "id": "rice_mill" },
+  { "op": "capture", "label": "day2" }
+]

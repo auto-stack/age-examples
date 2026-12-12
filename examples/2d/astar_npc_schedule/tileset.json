@@ -1,0 +1,12 @@
+{
+  "schema": "age.tileset/2",
+  "atlases": [
+    { "id": "town", "path": "assets/town_atlas.png", "width": 128, "height": 64 }
+  ],
+  "tiles": [
+    { "id": 1, "name": "grass", "atlas": "town", "rect": [0, 0, 16, 16], "props": { "nav_cost": 1.0 } },
+    { "id": 2, "name": "stone_road", "atlas": "town", "rect": [16, 0, 16, 16], "props": { "nav_cost": 0.4 } },
+    { "id": 3, "name": "wall", "atlas": "town", "rect": [32, 0, 16, 16], "solid": true },
+    { "id": 4, "name": "warp_pad", "atlas": "town", "rect": [48, 0, 16, 16], "props": { "nav_cost": 0.8 } }
+  ]
+}
