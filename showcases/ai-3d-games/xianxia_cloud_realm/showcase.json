@@ -1,0 +1,34 @@
+{
+  "schema": "ag-examples.ai-3d-game-track-b/1",
+  "id": "showcases/ai-3d-games/xianxia_cloud_realm",
+  "title": "Xianxia Cloud Realm (Stage 3B)",
+  "plan": "PLAN-048",
+  "wave": "W3-Closing-Gate",
+  "upstream_contracts": [
+    "auto-ui/PLAN-186",
+    "auto-ui/PLAN-187",
+    "auto-ui/PLAN-188",
+    "auto-ui/PLAN-190"
+  ],
+  "entry": "main",
+  "entry_node": "XianxiaCloudRealm",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av",
+    "ac",
+    "a2r"
+  ],
+  "controls": [
+    "OrbitCamera",
+    "StepSimulation",
+    "SetNavGoal",
+    "SetCustomUniform",
+    "Restart"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_assets": []
+  }
+}

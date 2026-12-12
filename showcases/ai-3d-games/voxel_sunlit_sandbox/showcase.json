@@ -1,0 +1,33 @@
+{
+  "schema": "ag-examples.ai-3d-game-track-b/1",
+  "id": "showcases/ai-3d-games/voxel_sunlit_sandbox",
+  "title": "Voxel Sunlit Sandbox (Stage 4)",
+  "plan": "PLAN-048",
+  "wave": "W3-Closing-Gate",
+  "upstream_contracts": [
+    "auto-ui/PLAN-186",
+    "auto-ui/PLAN-187",
+    "auto-ui/PLAN-190"
+  ],
+  "entry": "main",
+  "entry_node": "VoxelSunlitSandbox",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av",
+    "ac",
+    "a2r"
+  ],
+  "controls": [
+    "OrbitCamera",
+    "SetVoxel",
+    "SetClusteredLights",
+    "SetCustomUniform",
+    "Restart"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_assets": []
+  }
+}
