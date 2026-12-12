@@ -1,6 +1,6 @@
 ---
 plan_id: PLAN-046
-status: executing
+status: archived
 feature_name: AGE W3-3 Three.js 轨道 A（IK、物理折射与关键帧动画）
 author: [Antigravity]
 created_at: 2026-12-12
