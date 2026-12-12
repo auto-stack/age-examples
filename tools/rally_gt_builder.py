@@ -851,8 +851,11 @@ def build_stage_circuit_glb(
             for j in range(n_rings)
         )
         lat_off = hw + 3.2 if near_lower else hw * 0.62
-        pier_top = pos[1] - 0.35
+        bank_drop = abs(right[1]) * (lat_off + 1.4) if abs(right[1]) > 0.01 else 0.0
+        pier_top = pos[1] - 0.35 - bank_drop
         pier_bot = -3.4
+        if pier_top - pier_bot <= 0.6:
+            continue
         h = pier_top - pier_bot
         cy = 0.5 * (pier_top + pier_bot)
         for lat in (-lat_off, lat_off):
@@ -1186,11 +1189,11 @@ def build_coast_scenery_glb(glb_cls) -> bytes:
 # ---------------------------------------------------------------------------
 
 def build_physics_trimesh(num_rings: int = 80, control_points=CIRCUIT_CONTROL_POINTS, half_width: float = ROAD_HALF_WIDTH):
-    """Build closed, watertight 3D banked trimesh road + 2.6m walls from the exact same spline."""
+    """Build closed 3D banked trimesh split into high-grip floor_tris and vertical low-friction wall_tris."""
     frames = sample_circuit_spline(num_rings, control_points)
     verts = []
-    floor_w = half_width + 0.15
-    wall_w = half_width + 1.00
+    floor_w = half_width + 0.70
+    wall_w = floor_w
     for pos, _, right, up, _, _ in frames:
         px, py, pz = pos
         def pt(lat, dy):
@@ -1199,23 +1202,24 @@ def build_physics_trimesh(num_rings: int = 80, control_points=CIRCUIT_CONTROL_PO
                 round(py + right[1] * lat + up[1] * dy, 4),
                 round(pz + right[2] * lat + up[2] * dy, 4),
             )
-        verts.append(pt(-wall_w, 2.6))
+        verts.append(pt(-wall_w, 3.6))
         verts.append(pt(-floor_w, 0.0))
         verts.append(pt( floor_w, 0.0))
-        verts.append(pt( wall_w, 2.6))
+        verts.append(pt( wall_w, 3.6))
 
-    tris = []
+    floor_tris = []
+    wall_tris = []
     for i in range(num_rings):
         j = (i + 1) % num_rings
         b0 = i * 4
         b1 = j * 4
-        tris.append((b0 + 1, b0 + 2, b1 + 1))
-        tris.append((b0 + 2, b1 + 2, b1 + 1))
-        tris.append((b0 + 0, b0 + 1, b1 + 0))
-        tris.append((b0 + 1, b1 + 1, b1 + 0))
-        tris.append((b0 + 2, b0 + 3, b1 + 2))
-        tris.append((b0 + 3, b1 + 3, b1 + 2))
-    return verts, tris
+        floor_tris.append((b0 + 1, b0 + 2, b1 + 1))
+        floor_tris.append((b0 + 2, b1 + 2, b1 + 1))
+        wall_tris.append((b0 + 0, b0 + 1, b1 + 0))
+        wall_tris.append((b0 + 1, b1 + 1, b1 + 0))
+        wall_tris.append((b0 + 2, b0 + 3, b1 + 2))
+        wall_tris.append((b0 + 3, b1 + 3, b1 + 2))
+    return verts, floor_tris, wall_tris
 
 
 def _yaw_pitch_from_fwd(fwd):
@@ -1235,15 +1239,22 @@ def _emit_single_stage(
     ring_count_mesh: int,
     boost_specs: list[dict],
     checkpoints_spec: list[dict],
-    rival_speeds: tuple[float, float, float],
+    rival_kmh: tuple[float, float, float],
     spawn_pos: tuple[float, float, float],
     grid_pos: tuple[float, float, float],
 ):
     """Emit main.at and resources.at for a stage and return its RallyManifest dictionary."""
     stage_dir.mkdir(parents=True, exist_ok=True)
     wp_frames = sample_circuit_spline(32, control_points)
+    hud_waypoints = [
+        [round(f[0][0], 3), round(f[0][1], 3), round(f[0][2], 3)]
+        for f in sample_circuit_spline(96, control_points)
+    ]
     waypoints = [[round(f[0][0], 3), round(f[0][1], 3), round(f[0][2], 3)] for f in wp_frames]
-    verts, tris = build_physics_trimesh(80, control_points, half_width)
+    lap_len_m = wp_frames[0][5]
+    wp_m = lap_len_m / 32.0
+    rival_speeds = tuple((kmh / 3.6) / wp_m / 60.0 for kmh in rival_kmh)
+    verts, floor_tris, wall_tris = build_physics_trimesh(140, control_points, half_width)
     frames = sample_circuit_spline(ring_count_mesh, control_points)
 
     def nearest_frame(tx, tz):
@@ -1261,9 +1272,13 @@ def _emit_single_stage(
         "                " + ", ".join(f"({v[0]:.4f}, {v[1]:.4f}, {v[2]:.4f})" for v in verts[i : i + 4])
         for i in range(0, len(verts), 4)
     )
-    tris_lines = ",\n".join(
-        "                " + ", ".join(f"({t[0]}, {t[1]}, {t[2]})" for t in tris[i : i + 6])
-        for i in range(0, len(tris), 6)
+    floor_tris_lines = ",\n".join(
+        "                " + ", ".join(f"({t[0]}, {t[1]}, {t[2]})" for t in floor_tris[i : i + 6])
+        for i in range(0, len(floor_tris), 6)
+    )
+    wall_tris_lines = ",\n".join(
+        "                " + ", ".join(f"({t[0]}, {t[1]}, {t[2]})" for t in wall_tris[i : i + 6])
+        for i in range(0, len(wall_tris), 6)
     )
 
     # Build pulsing >>> emissive boost stripe + chevron bars and checkpoint sensors
@@ -1558,9 +1573,9 @@ node {node_name} {{
         collider3d coachwork {{
             body: "car"
             shape: "box"
-            half_extents: (0.86, 0.28, 2.05)
+            half_extents: (0.84, 0.22, 1.85)
             mass: 160.0
-            friction: 0.48
+            friction: 0.04
         }}
         model3d left_front {{
             model: wheel_mesh
@@ -1582,10 +1597,10 @@ node {node_name} {{
             body: "car"
             wheel_nodes: ["left_front", "right_front", "left_rear", "right_rear"]
             wheel_radius: 0.35
-            rest_length: 0.42
-            suspension_travel: 0.22
-            suspension_stiffness: 34.0
-            suspension_damping: 5.5
+            rest_length: 0.45
+            suspension_travel: 0.20
+            suspension_stiffness: 46.0
+            suspension_damping: 6.5
             max_steer_deg: 28.0
             max_engine_force: 680.0
             max_brake_force: 1800.0
@@ -1604,8 +1619,8 @@ node {node_name} {{
             body: "rival_1_body"
             shape: "box"
             half_extents: (0.91, 0.45, 2.05)
-            friction: 0.25
-            restitution: 0.35
+            friction: 0.12
+            restitution: 0.25
         }}
         model3d rival_2 {{
             model: rival_gold
@@ -1620,8 +1635,8 @@ node {node_name} {{
             body: "rival_2_body"
             shape: "box"
             half_extents: (0.91, 0.45, 2.05)
-            friction: 0.25
-            restitution: 0.35
+            friction: 0.12
+            restitution: 0.25
         }}
         model3d rival_3 {{
             model: rival_emerald
@@ -1636,8 +1651,8 @@ node {node_name} {{
             body: "rival_3_body"
             shape: "box"
             half_extents: (0.91, 0.45, 2.05)
-            friction: 0.25
-            restitution: 0.35
+            friction: 0.12
+            restitution: 0.25
         }}
 
         primitive3d roadway_reference {{
@@ -1655,12 +1670,24 @@ node {node_name} {{
         collider3d roadway_mesh {{
             body: "roadway"
             shape: "trimesh"
-            friction: 0.78
+            friction: 0.85
             vertices: [
 {verts_lines}
             ]
             triangles: [
-{tris_lines}
+{floor_tris_lines}
+            ]
+        }}
+        collider3d guardrail_mesh {{
+            body: "roadway"
+            shape: "trimesh"
+            friction: 0.0
+            restitution: 0.08
+            vertices: [
+{verts_lines}
+            ]
+            triangles: [
+{wall_tris_lines}
             ]
         }}
 
@@ -1790,7 +1817,7 @@ node {node_name} {{
         "spawn_position": [round(sx, 3), round(sy, 3), round(sz, 3)],
         "spawn_yaw": 0.0,
         "rival_nodes": ["rival_1", "rival_2", "rival_3"],
-        "waypoints": waypoints,
+        "waypoints": hud_waypoints,
         "checkpoints": manifest_checkpoints,
     }
 
@@ -1891,7 +1918,7 @@ def emit_rally_scene(repo_root: Path):
             {"x": 174.577, "z": -21.603, "stripe": "harbor_stripe", "body": "harbor_zone", "collider": "harbor_sensor", "color": (0.94, 0.62, 0.16), "emissive": (0.35, 0.18, 0.02)},
             {"x": 0.0, "z": -26.0, "stripe": "grid_stripe", "body": "grid_zone", "collider": "grid_sensor", "color": (0.92, 0.96, 0.98), "grid": True},
         ],
-        rival_speeds=(0.0218, 0.0205, 0.0192),
+        rival_kmh=(84.0, 78.0, 72.0),
         spawn_pos=(0.0, 0.78, -22.0),
         grid_pos=(0.0, 0.30, -26.0),
     )
@@ -1915,7 +1942,7 @@ def emit_rally_scene(repo_root: Path):
             {"x": 182.0, "z": -56.0, "stripe": "harbor_stripe", "body": "harbor_zone", "collider": "harbor_sensor", "color": (0.94, 0.62, 0.16), "emissive": (0.35, 0.18, 0.02)},
             {"x": 0.0, "z": -24.0, "stripe": "grid_stripe", "body": "grid_zone", "collider": "grid_sensor", "color": (0.92, 0.96, 0.98), "grid": True},
         ],
-        rival_speeds=(0.0205, 0.0192, 0.0180),
+        rival_kmh=(98.0, 92.0, 86.0),
         spawn_pos=(0.0, 0.88, -20.0),
         grid_pos=(0.0, 0.40, -24.0),
     )
@@ -1939,7 +1966,7 @@ def emit_rally_scene(repo_root: Path):
             {"x": 86.0, "z": 38.0, "stripe": "harbor_stripe", "body": "harbor_zone", "collider": "harbor_sensor", "color": (0.94, 0.62, 0.16), "emissive": (0.35, 0.18, 0.02)},
             {"x": 0.0, "z": -24.0, "stripe": "grid_stripe", "body": "grid_zone", "collider": "grid_sensor", "color": (0.92, 0.96, 0.98), "grid": True},
         ],
-        rival_speeds=(0.0185, 0.0174, 0.0164),
+        rival_kmh=(106.0, 100.0, 94.0),
         spawn_pos=(0.0, 0.98, -20.0),
         grid_pos=(0.0, 0.50, -24.0),
     )
@@ -2024,11 +2051,12 @@ def emit_rally_scene(repo_root: Path):
             })
     showcase_path = rally_dir / "showcase.json"
     sc = json.loads(showcase_path.read_text(encoding="utf-8"))
-    sc["plan"] = "PLAN-051"
-    sc["wave"] = "F1.6-GT"
+    sc["plan"] = "PLAN-052"
+    sc["wave"] = "F1.7-GT"
     sc["upstream_contracts"] = [
         "auto-ui/PLAN-175", "auto-ui/PLAN-176", "auto-ui/PLAN-177",
-        "auto-ui/PLAN-178", "auto-ui/PLAN-191", "auto-ui/PLAN-192", "auto-ui/PLAN-193",
+        "auto-ui/PLAN-178", "auto-ui/PLAN-191", "auto-ui/PLAN-192",
+        "auto-ui/PLAN-193", "auto-ui/PLAN-194",
     ]
     sc["assets"]["local_files"] = local_files
     showcase_path.write_text(json.dumps(sc, indent=2) + "\n", encoding="utf-8")

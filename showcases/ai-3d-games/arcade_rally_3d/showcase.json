@@ -2,8 +2,8 @@
   "schema": "ag-examples.ai-3d-game-track-b/1",
   "id": "showcases/ai-3d-games/arcade_rally_3d",
   "title": "Prism Coast Rally",
-  "plan": "PLAN-051",
-  "wave": "F1.6-GT",
+  "plan": "PLAN-052",
+  "wave": "F1.7-GT",
   "upstream_contracts": [
     "auto-ui/PLAN-175",
     "auto-ui/PLAN-176",
@@ -11,7 +11,8 @@
     "auto-ui/PLAN-178",
     "auto-ui/PLAN-191",
     "auto-ui/PLAN-192",
-    "auto-ui/PLAN-193"
+    "auto-ui/PLAN-193",
+    "auto-ui/PLAN-194"
   ],
   "entry": "main",
   "entry_node": "PrismCoast",
@@ -46,7 +47,7 @@
       {
         "path": "assets/canyon-circuit.glb",
         "license": "CC0-1.0",
-        "sha256": "43b9530b4cde8ddf472b5ebd59fc8b8b175ddd866c92a5452449be7975355798",
+        "sha256": "07c5d97def4a5a361907ab403955c45cc8e8e8c1e379af76f18413b86a5525a6",
         "origin": "Original 200-segment banked 3D Azure Canyon circuit GLB with glowing chevron boost pads, viaduct piers, and canyon arches."
       },
       {
@@ -136,7 +137,7 @@
       {
         "path": "assets/skyway-circuit.glb",
         "license": "CC0-1.0",
-        "sha256": "7fcdfd801e94815a10e7ca8f2577dd2a5468d1d7d115259641ca029bcdd6885f",
+        "sha256": "00ba0f71143839deff889a9d82c36cc80a739312009a58e94ad5ee4d59f245d5",
         "origin": "Original 200-segment banked 3D rollercoaster figure-8 overpass circuit GLB with glowing chevron boost pads and straddle piers."
       },
       {

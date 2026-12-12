@@ -57,7 +57,7 @@ def run_exe(exe: Path, args: list[str], out_png: Path) -> dict:
         cwd=RALLY_DIR,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=60,
     )
     if proc.returncode != 0:
         raise AssertionError(f"{exe.name} failed ({proc.returncode}):\n{proc.stdout}\n{proc.stderr}")
@@ -116,8 +116,18 @@ def main() -> None:
     assert ac_report["backend"] == "ac", ac_report
     assert ac_report.get("avg_frame_ms", 999.0) < 16.6, ac_report
 
+    # Full 3-lap digital-keyboard autopilot self-play proof across all 3 stages: must finish 1st / 4!
+    win_reports = {}
+    for idx, tag in ((1, "stage1"), (2, "stage2"), (3, "stage3")):
+        win_png = work / f"0{5 + idx}_{tag}_podium.png"
+        rep = run_exe(exe, ["--stage", str(idx), "--smoke-frames", "9000", "--smoke-rally-autopilot"], win_png)
+        assert rep.get("rally_finished") is True, f"Stage {idx} did not finish 3 laps: {rep}"
+        assert rep.get("rally_place") == 1, f"Stage {idx} did not win 1st place: {rep}"
+        assert rep.get("rally_respawns", 99) == 0, f"Stage {idx} went offtrack: {rep}"
+        win_reports[tag] = rep
+
     summary = {
-        "schema": "ag-examples.f1-rally-playable/2",
+        "schema": "ag-examples.f1-rally-playable/3",
         "ok": True,
         "manifest": manifest_info,
         "countdown": countdown_report,
@@ -125,16 +135,19 @@ def main() -> None:
         "drive_stage2": stage2_report,
         "drive_stage3": stage3_report,
         "drive_ac": ac_report,
+        "autopilot_wins": win_reports,
         "seconds": round(perf_counter() - start, 3),
     }
     (work / "report.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     fps1 = 1000.0 / max(drive_report["avg_frame_ms"], 0.001)
     fps2 = 1000.0 / max(stage2_report["avg_frame_ms"], 0.001)
     fps3 = 1000.0 / max(stage3_report["avg_frame_ms"], 0.001)
+    w1, w2, w3 = win_reports["stage1"], win_reports["stage2"], win_reports["stage3"]
     print(
-        f"PASS F1.6 Rally (3 stages): S1={fps1:.1f}fps/{drive_report['rally_peak_speed']:.1f}kmh "
-        f"S2={fps2:.1f}fps/{stage2_report['rally_peak_speed']:.1f}kmh "
-        f"S3={fps3:.1f}fps/{stage3_report['rally_peak_speed']:.1f}kmh "
+        f"PASS F1.7 Rally (3 stages + 1ST wins): "
+        f"S1={fps1:.1f}fps/{w1['rally_total_time']:.2f}s(1ST), "
+        f"S2={fps2:.1f}fps/{w2['rally_total_time']:.2f}s(1ST), "
+        f"S3={fps3:.1f}fps/{w3['rally_total_time']:.2f}s(1ST), "
         f"AC={1000.0 / max(ac_report['avg_frame_ms'], 0.001):.1f}fps ({summary['seconds']:.3f}s)"
     )
 
