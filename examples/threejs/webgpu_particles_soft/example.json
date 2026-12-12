@@ -1,0 +1,36 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgpu_particles_soft",
+  "plan": "PLAN-045",
+  "wave": "W3-2",
+  "upstream_contracts": [
+    "auto-ui/PLAN-187",
+    "age3d.compute-custom-wgsl.v1"
+  ],
+  "upstream_r187": {
+    "number": 132,
+    "id": "webgpu_particles_soft",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "1cc28c050c7c8aaa9efe9e6f2c963f4c92d09afe6ef0691ba823738ca00633b5",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "WebgpuParticlesSoft",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "使用 computeParticles3d(mode=\"soft_quads\") 与拷贝的 Opaque 深度纹理实现软边界深度淡出。",
+    "水面基底采用 customMaterial3d(preset=\"water\")，可通过命令切换 soft_depth_range 对比硬边界。"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_assets": []
+  }
+}

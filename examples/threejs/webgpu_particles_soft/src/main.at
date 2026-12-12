@@ -1,0 +1,58 @@
+node WebgpuParticlesSoft {
+    view-3d {
+        cameraController3d cam {
+            mode: "orbit"
+            distance: 13.0
+            pitch: -0.35
+        }
+        sky3d sky {
+            sun_direction: (0.4, 0.65, -0.5)
+            turbidity: 3.5
+            exposure: 0.55
+        }
+        hemisphereLight sky_fill {
+            sky_color: (0.68, 0.78, 0.92)
+            ground_color: (0.22, 0.24, 0.28)
+            energy: 1.0
+        }
+        directionalLight sun {
+            direction: (0.45, 0.85, 0.35)
+            color: (1.0, 0.96, 0.88)
+            energy: 1.4
+        }
+        primitive3d monolith {
+            kind: "box"
+            width: 5.5
+            height: 2.2
+            depth: 1.4
+            position: (0.0, 0.5, 0.0)
+            color: (0.22, 0.26, 0.34)
+            roughness: 0.65
+        }
+        customMaterial3d basin {
+            kind: "plane"
+            position: [0.0, -0.65, 0.0]
+            scale: [12.0, 1.0, 12.0]
+            preset: "water"
+            color: [0.12, 0.45, 0.68, 0.88]
+            u0: [1.0, 0.5, 0.2, 1.0]
+            transparent: true
+        }
+        computeParticles3d mist {
+            count: 1024
+            mode: "soft_quads"
+            position: [0.0, 0.6, 0.3]
+            spread: 4.5
+            particle_size: 1.25
+            speed: 0.7
+            curl_strength: 0.9
+            soft_depth_range: 1.5
+            color_a: [0.96, 0.86, 0.68]
+            color_b: [0.68, 0.82, 0.98]
+            alpha: 0.82
+            blending: "alpha"
+            playing: true
+            seed: 132
+        }
+    }
+}

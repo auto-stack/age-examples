@@ -1,0 +1,36 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgpu_compute_points",
+  "plan": "PLAN-045",
+  "wave": "W3-2",
+  "upstream_contracts": [
+    "auto-ui/PLAN-187",
+    "age3d.compute-custom-wgsl.v1"
+  ],
+  "upstream_r187": {
+    "number": 24,
+    "id": "webgpu_compute_points",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "4a8fe355bf83767df4a57a3293f79e72024d8acaf23d249f67f67732d06702c7",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "WebgpuComputePoints",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "使用 computeParticles3d 在 GPU Compute Pass 内模拟 131,072 点粒子涡旋。",
+    "中心球体与全息环使用 customMaterial3d 展示受控 WGSL 片段编译与保旧回退。"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_assets": []
+  }
+}

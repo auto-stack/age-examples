@@ -1,0 +1,49 @@
+node WebgpuComputePoints {
+    view-3d {
+        cameraController3d cam {
+            mode: "orbit"
+            distance: 18.0
+            pitch: -0.35
+        }
+        hemisphereLight sky_fill {
+            sky_color: (0.45, 0.58, 0.82)
+            ground_color: (0.12, 0.14, 0.2)
+            energy: 0.9
+        }
+        computeParticles3d galaxy {
+            count: 131072
+            mode: "points"
+            position: [0.0, 0.0, 0.0]
+            spread: 7.5
+            particle_size: 0.08
+            speed: 1.8
+            curl_strength: 2.2
+            color_a: [0.16, 0.78, 1.0]
+            color_b: [1.0, 0.44, 0.14]
+            alpha: 0.9
+            blending: "additive"
+            playing: true
+            seed: 24
+        }
+        customMaterial3d core {
+            kind: "sphere"
+            position: [0.0, 0.0, 0.0]
+            scale: 1.8
+            preset: "custom"
+            wgsl_fragment: "let v = safe_norm(eye_pos - in.world_pos); let rim = pow(1.0 - abs(dot(in.normal, v)), 2.0); let wave = 0.5 + 0.5 * sin(time * 3.0 + in.world_pos.y * 5.0); return vec4<f32>(mix(base_color.rgb, u0.rgb, rim) * (0.45 + 0.85 * wave), 1.0);"
+            color: [0.14, 0.65, 1.0]
+            u0: [1.0, 0.45, 0.16, 1.0]
+            transparent: false
+        }
+        customMaterial3d ring {
+            kind: "torus"
+            position: [0.0, 0.0, 0.0]
+            scale: [3.2, 3.2, 3.2]
+            rotation: [22.0, 0.0, 0.0]
+            preset: "hologram"
+            color: [0.22, 0.88, 1.0, 0.85]
+            u0: [0.5, 0.95, 1.0, 1.0]
+            transparent: true
+        }
+    }
+}
