@@ -1,0 +1,83 @@
+{
+  "schema": "age.game2d/1",
+  "title": "W2D-2A Lighting, Particles, FX & Camera2D",
+  "tilemap": "map.json",
+  "viewport": [640, 360],
+  "camera": { "left": 0.0, "top": 0.0, "width": 12.0, "height": 6.75, "clear_color": [0.05, 0.08, 0.12, 1.0] },
+  "camera_fx": {
+    "deadzone": [1.0, 0.6],
+    "smooth_speed": 8.0,
+    "bounds": [0.0, 0.0, 12.0, 8.0],
+    "pixels_per_unit": 32.0,
+    "max_shake_offset": 0.35
+  },
+  "player": {
+    "atlas": "scene",
+    "rect": [96, 0, 16, 16],
+    "spawn": [4.5, 4.0],
+    "size": [1.0, 1.0],
+    "radius": 0.3,
+    "speed": 4.0,
+    "jump_impulse": 8.5,
+    "shadow_atlas": "scene",
+    "shadow_rect": [112, 0, 16, 16]
+  },
+  "props": [
+    {
+      "id": "pond",
+      "atlas": "scene",
+      "rect": [32, 0, 16, 16],
+      "world_pos": [3.0, 5.5],
+      "size": [2.2, 1.4],
+      "foot_y": 5.5,
+      "effect": { "type": "water_ripple", "amplitude": 0.04, "frequency": 14.0, "speed": 4.0 }
+    },
+    {
+      "id": "reeds",
+      "atlas": "scene",
+      "rect": [48, 0, 16, 16],
+      "world_pos": [2.2, 5.8],
+      "size": [1.0, 1.2],
+      "foot_y": 5.8,
+      "pivot": [0.5, 1.0],
+      "effect": { "type": "wind_sway", "amplitude": 0.14, "frequency": 3.2, "phase": 0.4 }
+    },
+    {
+      "id": "lantern",
+      "atlas": "scene",
+      "rect": [64, 0, 16, 16],
+      "world_pos": [8.5, 3.5],
+      "size": [1.1, 1.1],
+      "foot_y": 3.8
+    }
+  ],
+  "lighting": {
+    "enabled": true,
+    "time_of_day": 0.5,
+    "lights": [
+      { "position": [8.5, 3.5], "radius": 3.8, "color": [1.0, 0.82, 0.45], "intensity": 1.35, "falloff": 1.4 }
+    ]
+  },
+  "particles": [
+    {
+      "id": "fireflies",
+      "preset": "fireflies",
+      "atlas": "scene",
+      "rect": [80, 0, 16, 16],
+      "origin": [7.5, 3.6],
+      "box_extents": [3.0, 2.0],
+      "rate": 10.0,
+      "initial_burst": 8
+    },
+    {
+      "id": "petals",
+      "preset": "petals",
+      "atlas": "scene",
+      "rect": [80, 0, 16, 16],
+      "origin": [6.0, 2.5],
+      "box_extents": [5.0, 2.0],
+      "rate": 12.0,
+      "initial_burst": 10
+    }
+  ]
+}

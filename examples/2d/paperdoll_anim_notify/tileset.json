@@ -1,0 +1,9 @@
+{
+  "schema": "age.tileset/2",
+  "atlases": [
+    { "id": "doll", "path": "assets/paperdoll_atlas.png", "width": 128, "height": 192 }
+  ],
+  "tiles": [
+    { "id": 1, "name": "floor", "atlas": "doll", "rect": [0, 0, 16, 16] }
+  ]
+}

@@ -7,9 +7,15 @@ use std::path::Path;
 
 use agp::assets::decode_png_bytes;
 use agp::physics2d::{BodyId2d, BodyKind2d, BodySpec2d, ColliderShape2d, ElevationState, PhysicsWorld2d};
+use agp::render2d::anim2d::{AnimClipDef, AnimNotifyDef, AnimNotifyEvent, SpriteAnimGraph};
 use agp::render2d::autobump::{autobump_rect, merge_solid_cells, AutoBumpConfig};
 #[cfg(test)]
 use agp::render2d::autotile::cardinal_mask;
+use agp::render2d::camera2d::Camera2d;
+#[cfg(test)]
+use agp::render2d::lighting2d::evaluate_light_at;
+use agp::render2d::lighting2d::{CanvasModulate, PointLight2d};
+use agp::render2d::particles2d::{ParticleEmitter2d, ParticleEmitterConfig, ParticlePreset};
 use agp::render2d::tileset::{PropValue, TileSetV2};
 use serde::Deserialize;
 
@@ -174,9 +180,13 @@ pub struct World {
     pub elapsed: f32,
     pub cam_x: f32,
     pub cam_y: f32,
+    pub camera2d: Camera2d,
     pub petals: Vec<Petal>,
+    pub fireflies_emitter: ParticleEmitter2d,
     pub active_action: i32,
     pub action_timer: f32,
+    pub action_anim: SpriteAnimGraph,
+    pub action_notifies: Vec<AnimNotifyEvent>,
     pub talk_line: usize,
     pub fx_particles: Vec<FxParticle>,
     pub loot_drops: Vec<LootDrop>,
@@ -325,6 +335,58 @@ impl World {
             .map(|e| [e.x, e.foot_y])
             .unwrap_or([18.7, 11.8]);
 
+        let firefly_atlas = manifest
+            .sprites
+            .get("fx_harvest_sparkle")
+            .map(|e| (e.atlas.clone(), e.rect))
+            .unwrap_or_else(|| ("characters.png".into(), [0, 0, 16, 16]));
+        let mut firefly_cfg = ParticleEmitterConfig::preset(
+            ParticlePreset::Fireflies,
+            firefly_atlas.0,
+            firefly_atlas.1,
+            [18.0, 13.0],
+        );
+        firefly_cfg.box_extents = [10.0, 5.5];
+        firefly_cfg.rate = 10.0;
+        let mut fireflies_emitter = ParticleEmitter2d::new(firefly_cfg);
+        fireflies_emitter.enabled = false;
+
+        let mut action_anim = SpriteAnimGraph::new("idle");
+        action_anim.add_clip(
+            "idle:south",
+            AnimClipDef {
+                fps: 4.0,
+                looping: true,
+                frames: vec![[0, 0, 16, 16]],
+                notifies: vec![],
+            },
+        );
+        action_anim.add_clip(
+            "tool_use:south",
+            AnimClipDef {
+                fps: 8.0,
+                looping: false,
+                frames: vec![[0, 0, 16, 16], [16, 0, 16, 16], [0, 0, 16, 16]],
+                notifies: vec![AnimNotifyDef {
+                    frame: 1,
+                    event: "action_impact".into(),
+                }],
+            },
+        );
+
+        let camera2d = Camera2d {
+            position: [map.spawn.x, map.spawn.y - 0.6],
+            view_size: [20.0, 11.25],
+            zoom: 1.0,
+            integer_zoom: false,
+            deadzone: [1.4, 0.8],
+            smooth_speed: 8.0,
+            bounds: Some([0.0, 0.0, mw, mh]),
+            pixels_per_unit: Some(32.0),
+            max_shake_offset: 0.25,
+            ..Default::default()
+        };
+
         let mut world = Self {
             vm,
             player_x: map.spawn.x,
@@ -339,9 +401,13 @@ impl World {
             elapsed: 0.0,
             cam_x: 0.0,
             cam_y: 0.0,
+            camera2d,
             petals,
+            fireflies_emitter,
             active_action: ACTION_NONE,
             action_timer: 0.0,
+            action_anim,
+            action_notifies: Vec::new(),
             talk_line: 0,
             fx_particles: Vec::new(),
             loot_drops: Vec::new(),
@@ -361,10 +427,33 @@ impl World {
     }
 
     pub fn snap_camera(&mut self, view_w: f32, view_h: f32) {
-        let max_x = (self.map.width as f32 - view_w).max(0.0);
-        let max_y = (self.map.height as f32 - view_h).max(0.0);
-        self.cam_x = (self.player_x - view_w * 0.5).clamp(0.0, max_x);
-        self.cam_y = (self.player_foot_y - 0.6 - view_h * 0.5).clamp(0.0, max_y);
+        self.camera2d.view_size = [view_w, view_h];
+        self.camera2d.snap_to([self.player_x, self.player_foot_y - 0.6]);
+        let rect = self.camera2d.visible_rect();
+        self.cam_x = rect[0];
+        self.cam_y = rect[1];
+    }
+
+    pub fn collect_lights(&self) -> (CanvasModulate, Vec<PointLight2d>) {
+        let t = if self.is_dusk { 0.78 } else { 0.50 };
+        let mut modulate = CanvasModulate::from_time_of_day(t);
+        modulate.enabled = self.is_dusk;
+        let mut lights = Vec::new();
+        for ent in &self.map.entities {
+            if let Some([lx, ly]) = ent.lantern {
+                lights.push(PointLight2d::radial([lx, ly], 4.2, [1.0, 0.82, 0.45], 1.25));
+            }
+        }
+        for [gx, gy] in [[8.45, 7.1], [9.9, 7.1], [29.8, 7.6], [32.9, 7.2]] {
+            lights.push(PointLight2d::radial([gx, gy], 3.8, [1.0, 0.80, 0.48], 1.15));
+        }
+        (modulate, lights)
+    }
+
+    #[cfg(test)]
+    pub fn lighting_at_point(&self, point: [f32; 2]) -> [f32; 3] {
+        let (modulate, lights) = self.collect_lights();
+        evaluate_light_at(modulate.ambient, &lights, point)
     }
 
     pub fn jump(&mut self) -> bool {
@@ -577,7 +666,7 @@ impl World {
             }
         }
 
-        // Update action FX particles
+        // Update action FX particles & dusk fireflies
         for fx in &mut self.fx_particles {
             fx.age += dt;
             fx.vy += fx.gravity * dt;
@@ -585,6 +674,12 @@ impl World {
             fx.y += fx.vy * dt;
         }
         self.fx_particles.retain(|fx| fx.age < fx.max_age);
+        self.fireflies_emitter.enabled = self.is_dusk;
+        if self.is_dusk && self.fireflies_emitter.active_count() == 0 {
+            self.fireflies_emitter.burst(8);
+        }
+        self.fireflies_emitter.step(dt);
+        self.action_notifies.extend(self.action_anim.step(dt));
 
         // Step 2.5D elevation axis for player & bouncing loot drops
         self.player_elev.step(dt, 0.0);
@@ -664,16 +759,11 @@ impl World {
             }
         }
 
-        // Smooth camera follow clamped to map bounds
-        let view_w = 20.0;
-        let view_h = 11.25;
-        let max_x = (self.map.width as f32 - view_w).max(0.0);
-        let max_y = (self.map.height as f32 - view_h).max(0.0);
-        let target_cx = (self.player_x - view_w * 0.5).clamp(0.0, max_x);
-        let target_cy = (self.player_foot_y - 0.6 - view_h * 0.5).clamp(0.0, max_y);
-        let lerp = (dt * 8.0).min(1.0);
-        self.cam_x += (target_cx - self.cam_x) * lerp;
-        self.cam_y += (target_cy - self.cam_y) * lerp;
+        // Smooth Pixel-Perfect Camera2d follow + deadzone + bounds + trauma shake
+        self.camera2d.follow([self.player_x, self.player_foot_y - 0.6], dt);
+        let cam_rect = self.camera2d.visible_rect();
+        self.cam_x = cam_rect[0];
+        self.cam_y = cam_rect[1];
     }
 
     pub fn target_plot_index(&self) -> Option<usize> {
@@ -763,6 +853,10 @@ impl World {
             self.action_timer = 0.0;
             self.is_moving = false;
             self.walk_timer = 0.0;
+            self.action_anim.set_state("tool_use", Some("idle".into()));
+            if action_kind == ACTION_HARVEST {
+                self.camera2d.add_trauma(0.25);
+            }
             self.spawn_action_fx(action_kind, tx as f32 + 0.5, ty as f32 + 0.5);
             match action_kind {
                 ACTION_PLANT => self.audio_events.push(AudioEvent::Plant),
@@ -1177,5 +1271,51 @@ mod tests {
         }
         assert!(peak_z > 0.4, "drop should arc upward: peak_z={peak_z}");
         assert!(bounced, "drop should bounce with restitution");
+    }
+
+    #[test]
+    fn camera2d_deadzone_bounds_and_trauma_work() {
+        let mut world = World::load(&project_root()).expect("world load");
+        let init_x = world.camera2d.position[0];
+        // Small movement inside deadzone does not move camera center
+        world.step(0.05, 0.0, 1.0 / 60.0);
+        assert!((world.camera2d.position[0] - init_x).abs() < 1e-4);
+
+        world.camera2d.add_trauma(0.6);
+        world.step(0.0, 0.0, 0.05);
+        assert!(world.camera2d.trauma < 0.6);
+        assert!(world.camera2d.bounds.is_some());
+    }
+
+    #[test]
+    fn action_anim_fires_impact_notify_and_fireflies_emit_at_dusk() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.player_x = 6.5;
+        world.player_foot_y = 13.65;
+        world.facing = Facing::South;
+        assert!(world.interact());
+        world.toggle_dusk();
+        for _ in 0..25 {
+            world.step(0.0, 0.0, 1.0 / 60.0);
+        }
+        assert!(
+            world.action_notifies.iter().any(|n| n.event == "action_impact"),
+            "expected action_impact notify, got {:?}",
+            world.action_notifies
+        );
+        assert!(world.fireflies_emitter.active_count() > 0);
+    }
+
+    #[test]
+    fn lighting2d_dusk_modulate_and_lantern_pools_evaluate_cleanly() {
+        let mut world = World::load(&project_root()).expect("world load");
+        let noon_far = world.lighting_at_point([1.0, 1.0]);
+        assert!(noon_far[0] > 0.95);
+
+        world.toggle_dusk();
+        let dusk_far = world.lighting_at_point([1.0, 1.0]);
+        let dusk_window = world.lighting_at_point([8.45, 7.1]);
+        assert!(dusk_far[0] < 0.5 && dusk_far[2] > dusk_far[0]);
+        assert!(dusk_window[0] > dusk_far[0] + 0.4);
     }
 }

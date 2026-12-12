@@ -1,0 +1,13 @@
+[
+  { "op": "capture", "label": "idle" },
+  { "op": "move", "dx": -1.0, "dy": 0.0, "steps": 12, "dt": 0.0166667 },
+  { "op": "trigger_anim", "state": "tool_use", "return_state": "idle" },
+  { "op": "step", "steps": 10, "dt": 0.0166667 },
+  { "op": "burst_particle", "id": "soil", "count": 12 },
+  { "op": "step", "steps": 3, "dt": 0.0166667 },
+  { "op": "capture", "label": "tool_strike" },
+  { "op": "step", "steps": 15, "dt": 0.0166667 },
+  { "op": "set_paper_doll_tint", "slot": "shirt", "color": [0.15, 0.85, 0.35, 1.0] },
+  { "op": "set_player_hit_flash", "amount": 0.65, "color": [1.0, 0.92, 0.85] },
+  { "op": "capture", "label": "recolored_flash" }
+]
