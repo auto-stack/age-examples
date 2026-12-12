@@ -1,0 +1,84 @@
+use std.age_math3d.Vec3
+
+node TerrainRaycast {
+    msg { RaycastDown(bool, str, int, Vec3, Vec3, float) }
+    model {
+        var hit_x float = 0.0
+        var hit_y float = 4.0
+        var hit_z float = 0.0
+    }
+    on {
+        .RaycastDown(hit bool, node_id str, inst int, pt Vec3, nrm Vec3, dist float) -> {
+            if hit {
+                .hit_x = pt.x
+                .hit_y = pt.y
+                .hit_z = pt.z
+            }
+        }
+    }
+    view-3d {
+        cameraController3d camera {
+            mode: "orbit"
+            target: (0.0, 3.0, 0.0)
+            distance: 46.0
+            yaw: 0.45
+            pitch: -0.52
+        }
+        sky3d sky {
+            sun_direction: (0.4, 0.65, -0.5)
+            turbidity: 3.5
+            exposure: 0.55
+        }
+        fog3d horizon {
+            mode: "linear"
+            color: (0.72, 0.80, 0.90)
+            near: 35.0
+            far: 130.0
+        }
+        directionalLight sun {
+            direction: (0.45, 0.78, 0.42)
+            color: (1.0, 0.96, 0.88)
+            energy: 1.4
+        }
+        hemisphereLight hemi {
+            sky_color: (0.68, 0.82, 1.0)
+            ground_color: (0.28, 0.24, 0.18)
+            energy: 0.7
+        }
+        primitive3d marker {
+            kind: "cone"
+            radius: 0.65
+            height: 2.2
+            position: (.hit_x, .hit_y + 1.1, .hit_z)
+            color: (0.98, 0.28, 0.18)
+            emissive: (0.4, 0.08, 0.04)
+        }
+        terrain3d alpine {
+            width: 72.0
+            depth: 72.0
+            segments_x: 72
+            segments_z: 72
+            height_scale: 9.0
+            noise_freq: 0.055
+            octaves: 4
+            seed: 42
+            color_low: (0.18, 0.46, 0.24)
+            color_high: (0.78, 0.75, 0.70)
+            roughness: 0.85
+            metallic: 0.05
+            pickable: true
+        }
+        voxelChunk3d outcrop {
+            dim_x: 12
+            dim_y: 8
+            dim_z: 12
+            voxel_size: 0.8
+            position: (-4.8, 3.8, -4.8)
+            preset: "arch"
+            greedy: true
+            ao_strength: 0.45
+            seed: 19
+            pickable: true
+        }
+    }
+}

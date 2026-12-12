@@ -1,0 +1,36 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgpu_lights_clustered_city",
+  "plan": "PLAN-044",
+  "wave": "W3-1",
+  "upstream_contracts": [
+    "auto-ui/PLAN-186",
+    "age3d.large-scene-perf.v1"
+  ],
+  "upstream_r187": {
+    "number": 63,
+    "id": "webgpu_lights_clustered_city",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "dd45526e9da82fa7764e118ae5feefe3050f0d5f6b2e0de9d747ebd67f47440e",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "ClusteredCity",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "使用 16x8x8 Cluster 网格承载最多 256 盏动态彩色点光源（默认 128 盏），配合 ACES HDR Bloom 呈现夜景城市。",
+    "Cluster 网格在主机侧每帧分箱，与片元着色器共享读取，保持 downlevel_defaults 存储缓冲区预算内。"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_assets": []
+  }
+}

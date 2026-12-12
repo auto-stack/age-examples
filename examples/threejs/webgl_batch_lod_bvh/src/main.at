@@ -1,0 +1,48 @@
+use std.age_math3d.Vec3
+
+node BatchLodBvh {
+    msg { RaycastDown(bool, str, int, Vec3, Vec3, float) }
+    model {
+        var last_instance int = -1
+    }
+    on {
+        .RaycastDown(hit bool, node_id str, inst int, pt Vec3, nrm Vec3, dist float) -> {
+            if hit && node_id == "knots" {
+                .last_instance = inst
+            }
+        }
+    }
+    view-3d {
+        cameraController3d camera {
+            mode: "orbit"
+            target: (0.0, 0.0, 0.0)
+            distance: 28.0
+            yaw: 0.32
+            pitch: -0.28
+        }
+        envLight studio {
+            kind: "studio"
+            intensity: 1.15
+        }
+        hemisphereLight hemi {
+            sky_color: (0.78, 0.88, 1.0)
+            ground_color: (0.22, 0.24, 0.28)
+            energy: 0.75
+        }
+        batchedMesh3d knots {
+            kind: "torus"
+            count: 4096
+            spread: 44.0
+            scale: 1.05
+            lod_distances: [14.0, 30.0]
+            frustum_culling: true
+            use_lod: true
+            use_bvh: true
+            pickable: true
+            seed: 187
+            color: (0.24, 0.68, 0.94)
+            metallic: 0.45
+            roughness: 0.35
+        }
+    }
+}

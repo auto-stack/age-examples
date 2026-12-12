@@ -1,0 +1,36 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgl_batch_lod_bvh",
+  "plan": "PLAN-044",
+  "wave": "W3-1",
+  "upstream_contracts": [
+    "auto-ui/PLAN-186",
+    "age3d.large-scene-perf.v1"
+  ],
+  "upstream_r187": {
+    "number": 8,
+    "id": "webgl_batch_lod_bvh",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "dcf45639b0789841748f5425f7731e2d36842f79a284d3788e7ed59b532e2820",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "BatchLodBvh",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "使用 batchedMesh3d 统一承载 3 级几何 LOD、视锥剔除与实例 BVH 射线拾取。",
+    "原例的 lil-gui 与 Stats 面板由 large-scene-json 与 stats-json 替代。"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_assets": []
+  }
+}

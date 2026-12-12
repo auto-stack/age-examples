@@ -1,0 +1,36 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgl_geometry_terrain_raycast",
+  "plan": "PLAN-044",
+  "wave": "W3-1",
+  "upstream_contracts": [
+    "auto-ui/PLAN-186",
+    "age3d.large-scene-perf.v1"
+  ],
+  "upstream_r187": {
+    "number": 37,
+    "id": "webgl_geometry_terrain_raycast",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "f583b757839640cdb45daaf7896e656ca1bbd6fbc5fb2ab680bf9a9531725a1f",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "TerrainRaycast",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "使用 terrain3d（fBm 高度图与 2D DDA 精确求交）与 voxelChunk3d（Greedy Meshing + Voxel AO）。",
+    "鼠标移动/点击拾取将高亮圆锥对齐至命中点并同步更新体素/地形观察 JSON。"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_assets": []
+  }
+}
