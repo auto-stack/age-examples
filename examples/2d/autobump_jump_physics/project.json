@@ -1,0 +1,109 @@
+{
+  "schema": "age.game2d/1",
+  "title": "AutoBump, 2.5D Jump & Rapier2D Physics",
+  "tilemap": "map.json",
+  "camera": {
+    "left": 0.0,
+    "top": 0.0,
+    "width": 14.0,
+    "height": 9.0,
+    "clear_color": [
+      0.09,
+      0.13,
+      0.1,
+      1.0
+    ]
+  },
+  "viewport": [
+    640,
+    416
+  ],
+  "player": {
+    "atlas": "ab",
+    "rect": [
+      96,
+      0,
+      32,
+      32
+    ],
+    "spawn": [
+      3.2,
+      4.5
+    ],
+    "size": [
+      1.0,
+      1.0
+    ],
+    "radius": 0.3,
+    "speed": 4.5,
+    "jump_impulse": 9.5,
+    "shadow_atlas": "ab",
+    "shadow_rect": [
+      128,
+      0,
+      32,
+      32
+    ]
+  },
+  "props": [
+    {
+      "id": "oak_tree",
+      "atlas": "ab",
+      "rect": [
+        0,
+        64,
+        64,
+        64
+      ],
+      "world_pos": [
+        3.0,
+        2.2
+      ],
+      "size": [
+        2.0,
+        2.0
+      ],
+      "foot_y": 3.1,
+      "autobump": "footprint",
+      "foot_ratio": 0.3,
+      "collider_height": 0.0
+    }
+  ],
+  "triggers": [
+    {
+      "id": "pasture_sensor",
+      "min": [
+        6.0,
+        3.0
+      ],
+      "max": [
+        8.2,
+        6.0
+      ],
+      "base_elevation": 0.0,
+      "height": 2.0
+    }
+  ],
+  "drops": [
+    {
+      "id": "harvest_rice",
+      "atlas": "ab",
+      "rect": [
+        160,
+        0,
+        32,
+        32
+      ],
+      "world_pos": [
+        7.5,
+        4.0
+      ],
+      "size": [
+        0.65,
+        0.65
+      ],
+      "initial_vz": 6.0,
+      "restitution": 0.55
+    }
+  ]
+}

@@ -287,6 +287,12 @@ impl ApplicationHandler for App {
                             }
                             None
                         }
+                        "j" | "J" => {
+                            if down && !event.repeat {
+                                self.world.jump();
+                            }
+                            None
+                        }
                         "t" | "T" => {
                             if down && !event.repeat {
                                 self.world.toggle_dusk();

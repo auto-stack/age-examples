@@ -3,6 +3,7 @@
 use std::fs;
 use std::path::Path;
 
+use agp::physics2d::project_shadow_scale;
 use agp::render2d::oblique2d::{
     Oblique2dRenderer, ObliqueFrame, ObliqueSprite, YSortedSprite, DEFAULT_OBLIQUE_CAPACITY,
 };
@@ -146,15 +147,29 @@ impl SceneRenderer {
                 }
             }
         }
+        let (sh_scale, sh_alpha) = project_shadow_scale(world.player_elev.z, 0.0);
         if let Some(s) = Self::make_sprite(
             world,
             "shadow_oval",
             [world.player_x, world.player_foot_y - 0.04],
-            [0.95, 0.42],
+            [0.95 * sh_scale, 0.42 * sh_scale],
             false,
-            [1.0, 1.0, 1.0, 0.75],
+            [1.0, 1.0, 1.0, 0.75 * sh_alpha],
         ) {
             overlays.push(s);
+        }
+        for drop in &world.loot_drops {
+            let (ds, da) = project_shadow_scale(drop.elev.z, 0.0);
+            if let Some(s) = Self::make_sprite(
+                world,
+                "shadow_oval",
+                [drop.x, drop.y],
+                [0.48 * ds, 0.22 * ds],
+                false,
+                [1.0, 1.0, 1.0, 0.65 * da],
+            ) {
+                overlays.push(s);
+            }
         }
         if let Some(idx) = world.target_plot_index() {
             let p = &world.map.plots[idx];
@@ -225,7 +240,10 @@ impl SceneRenderer {
         if let Some(sprite) = Self::make_sprite(
             world,
             p_sprite,
-            [world.player_x, world.player_foot_y - ph * 0.5],
+            [
+                world.player_x,
+                world.player_foot_y - ph * 0.5 - world.player_elev.z * 0.72,
+            ],
             [pw, ph],
             p_flip,
             day_tint,
@@ -234,6 +252,21 @@ impl SceneRenderer {
                 foot_y: world.player_foot_y,
                 sprite,
             });
+        }
+        for drop in &world.loot_drops {
+            if let Some(sprite) = Self::make_sprite(
+                world,
+                drop.sprite,
+                [drop.x, drop.y - 0.25 - drop.elev.z * 0.72],
+                [0.64, 0.64],
+                false,
+                day_tint,
+            ) {
+                y_sorted.push(YSortedSprite {
+                    foot_y: drop.y,
+                    sprite,
+                });
+            }
         }
 
         let mut atmosphere = Vec::with_capacity(64);
