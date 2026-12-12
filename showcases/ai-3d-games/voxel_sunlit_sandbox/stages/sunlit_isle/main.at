@@ -1,0 +1,93 @@
+node SunlitIsle {
+    msg {
+        Restart
+    }
+    model {
+        var clock int = 0
+    }
+    on {
+        .Restart -> {
+            .clock = 0
+        }
+    }
+    view-3d {
+        cameraController3d cam {
+            mode: "orbit"
+            target: (0.00, 2.20, 0.00)
+            distance: 13.5
+            yaw: 0.55
+            pitch: -0.45
+            look_sensitivity: 0.0025
+        }
+        sky3d sunlit {
+            sun_direction: (0.42, 0.72, -0.48)
+            turbidity: 3.0
+            exposure: 0.68
+        }
+        fog3d horizon {
+            mode: "exp2"
+            color: (0.68, 0.80, 0.94)
+            density: 0.011
+        }
+        hemisphereLight sky_fill {
+            sky_color: (0.76, 0.86, 1.00)
+            ground_color: (0.24, 0.22, 0.18)
+            energy: 1.0
+        }
+        directionalLight sun {
+            direction: (0.45, 0.85, 0.35)
+            color: (1.00, 0.95, 0.86)
+            energy: 1.5
+        }
+        voxelChunk3d voxel_island {
+            dim_x: 16
+            dim_y: 12
+            dim_z: 16
+            voxel_size: 0.55
+            position: (-4.4, 0.0, -4.4)
+            preset: "hills"
+            greedy: true
+            ao_strength: 0.6
+            seed: 404
+            pickable: true
+        }
+        clusteredLights3d lanterns {
+            count: 64
+            radius: 5.5
+            energy: 2.2
+            spread_x: 9.0
+            spread_y: 4.5
+            spread_z: 9.0
+            orbit_speed: 0.8
+            seed: 19
+        }
+        customMaterial3d moat_water {
+            kind: "plane"
+            position: (0.0, 1.35, 0.0)
+            scale: [18.0, 1.0, 18.0]
+            preset: "water"
+            color: [0.16, 0.62, 0.88, 0.85]
+            u0: [0.55, 0.90, 1.0, 1.0]
+            transparent: true
+        }
+        postfx3d hdr_bloom {
+            tonemapping: "aces"
+            exposure: 1.05
+            bloom_enabled: true
+            bloom_threshold: 0.85
+            bloom_strength: 0.36
+            bloom_radius: 0.6
+        }
+        primitive3d cursor_box {
+            kind: "box"
+            position: (0.0, -40.0, 0.0)
+            width: 0.58
+            height: 0.58
+            depth: 0.58
+            color: (0.35, 0.98, 0.86)
+            emissive: (0.45, 1.75, 1.45)
+            opacity: 0.38
+            transparent: true
+        }
+    }
+}
