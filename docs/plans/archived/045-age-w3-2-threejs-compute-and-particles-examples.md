@@ -1,6 +1,6 @@
 ---
 plan_id: PLAN-045
-status: executing
+status: archived
 feature_name: AGE W3-2 Three.js Compute 粒子与 Soft Particles 示例复刻（轨道 A 第八批）
 author: [Antigravity]
 created_at: 2026-12-12
