@@ -2,14 +2,15 @@
   "schema": "ag-examples.ai-3d-game-track-b/1",
   "id": "showcases/ai-3d-games/arcade_rally_3d",
   "title": "Prism Coast Rally",
-  "plan": "PLAN-049",
-  "wave": "F1-Playable",
+  "plan": "PLAN-050",
+  "wave": "F1.5-GT",
   "upstream_contracts": [
     "auto-ui/PLAN-175",
     "auto-ui/PLAN-176",
     "auto-ui/PLAN-177",
     "auto-ui/PLAN-178",
-    "auto-ui/PLAN-191"
+    "auto-ui/PLAN-191",
+    "auto-ui/PLAN-192"
   ],
   "entry": "main",
   "entry_node": "PrismCoast",
@@ -48,16 +49,22 @@
         "origin": "Original synthesized two-tone sector checkpoint chime."
       },
       {
-        "path": "assets/coastal-asphalt.png",
+        "path": "assets/coast-circuit.glb",
         "license": "CC0-1.0",
-        "sha256": "6fc67ea535c9f072cf957025e08be1c65cbc3f253b5f62267d7d14a746a7ecc5",
-        "origin": "Original 256x256 coastal asphalt tarmac with lane striping."
+        "sha256": "8368418b41683a89f8c70d843f764394d95d8a5e4e3ae75997606e742efbe2ee",
+        "origin": "Original 200-segment seamless spline coastal circuit GLB with embedded tarmac/gantry textures, curbs, rails, arches, and viaduct piers."
+      },
+      {
+        "path": "assets/coast-scenery.glb",
+        "license": "CC0-1.0",
+        "sha256": "76520cd72351c1d846a99e2115fdc5752194c98c51c2b7f108c2ac7e1e4bce4d",
+        "origin": "Original sculpted bay islands, palm trees, lighthouse, grandstands, and corner chevrons GLB."
       },
       {
         "path": "assets/coral-arrow.glb",
         "license": "CC0-1.0",
-        "sha256": "7d54a91350a4f5ba071c5f451bb993ddce0bd7739db879a467858fc95a29c462",
-        "origin": "Original Coral Arrow rally car GLB with aero wing, LED lamps, and racing stripes."
+        "sha256": "480116e94ae0457db55b61d7463187671be665a74c136e858afbaa13e974d87f",
+        "origin": "Original sculpted Coral Arrow GT supercar GLB with aero wing, glass canopy, LED lamps, and racing stripes."
       },
       {
         "path": "assets/countdown-beep.wav",
@@ -98,20 +105,20 @@
       {
         "path": "assets/rival-azure.glb",
         "license": "CC0-1.0",
-        "sha256": "0dba89593a256e3288a9bfa69b0726a603c59196b531411c156f222d1d61215d",
-        "origin": "Original Azure Rival AI rally car GLB."
+        "sha256": "fbbd5f74b23eef7fd79601035cf8dfee3d89bac705c1fba408ba0af6259a2d5e",
+        "origin": "Original sculpted Azure Rival GT supercar GLB with baked wheels."
       },
       {
         "path": "assets/rival-emerald.glb",
         "license": "CC0-1.0",
-        "sha256": "8051036f9767bac9f4e476e44971539818a8f6135aa687b24e4703ca47df338b",
-        "origin": "Original Emerald Rival AI rally car GLB."
+        "sha256": "a777befe6e773118ca8dcdfa5b139ab2f94f89a52267f1905d7222043d7001a3",
+        "origin": "Original sculpted Emerald Rival GT supercar GLB with baked wheels."
       },
       {
         "path": "assets/rival-gold.glb",
         "license": "CC0-1.0",
-        "sha256": "f9149f270c0d364ef01aa8ec71cfd549d77a5f4a413fb1e591cc09feb2c98dbd",
-        "origin": "Original Gold Rival AI rally car GLB."
+        "sha256": "78304d4f21ff5da84f47cd4474ed8d640b6aa3c6df6c993ed79015e6549f9d8a",
+        "origin": "Original sculpted Gold Rival GT supercar GLB with baked wheels."
       },
       {
         "path": "assets/throttle-flare.png",
@@ -130,6 +137,12 @@
         "license": "CC0-1.0",
         "sha256": "23f8f003be625dc45ff1536901db5f1c2fa1295de3ee1d79f3b7699f096c3dfb",
         "origin": "Original synthesized guardrail collision thud."
+      },
+      {
+        "path": "assets/wheel.glb",
+        "license": "CC0-1.0",
+        "sha256": "4d4fe8b38568e4ade42c5035ea1b60957c741d587063054c38d9de0183883f58",
+        "origin": "Original forged 5-spoke Y-split alloy wheel GLB with tire, rotor, and caliper."
       }
     ]
   }

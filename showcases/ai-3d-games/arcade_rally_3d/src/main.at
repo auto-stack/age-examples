@@ -1,4 +1,4 @@
-use resources: racer, rival_azure, rival_gold, rival_emerald
+use resources: racer, rival_azure, rival_gold, rival_emerald, wheel_mesh, coast_circuit, coast_scenery
 
 fn lap_signal(laps int, best int) float {
     if laps > 0 && best > 0 { return 1.55 }
@@ -6,71 +6,119 @@ fn lap_signal(laps int, best int) float {
 }
 
 fn pt_x(idx int) float {
-    let i = idx % 16
+    let i = idx % 32
     if i == 0 { return 0.0000 }
-    if i == 1 { return 0.0000 }
+    if i == 1 { return -0.5330 }
     if i == 2 { return 0.0000 }
     if i == 3 { return 0.0000 }
     if i == 4 { return 0.0000 }
-    if i == 5 { return 0.0000 }
-    if i == 6 { return 2.7000 }
-    if i == 7 { return 8.7000 }
-    if i == 8 { return 14.6000 }
-    if i == 9 { return 18.0000 }
-    if i == 10 { return 18.0000 }
-    if i == 11 { return 18.0000 }
-    if i == 12 { return 18.0000 }
-    if i == 13 { return 15.0000 }
-    if i == 14 { return 9.0000 }
-    if i == 15 { return 3.1000 }
+    if i == 5 { return -0.1430 }
+    if i == 6 { return 0.0500 }
+    if i == 7 { return 1.1170 }
+    if i == 8 { return 9.2190 }
+    if i == 9 { return 23.7710 }
+    if i == 10 { return 44.4230 }
+    if i == 11 { return 66.7640 }
+    if i == 12 { return 88.9260 }
+    if i == 13 { return 109.6720 }
+    if i == 14 { return 128.5010 }
+    if i == 15 { return 144.8670 }
+    if i == 16 { return 158.2570 }
+    if i == 17 { return 166.9830 }
+    if i == 18 { return 172.4850 }
+    if i == 19 { return 175.4860 }
+    if i == 20 { return 175.9740 }
+    if i == 21 { return 174.5770 }
+    if i == 22 { return 168.7010 }
+    if i == 23 { return 158.6370 }
+    if i == 24 { return 144.8410 }
+    if i == 25 { return 126.9810 }
+    if i == 26 { return 106.8640 }
+    if i == 27 { return 85.1200 }
+    if i == 28 { return 62.6280 }
+    if i == 29 { return 40.3500 }
+    if i == 30 { return 19.9340 }
+    if i == 31 { return 6.2570 }
     return 0.0
 }
 
 fn pt_y(idx int) float {
-    let i = idx % 16
+    let i = idx % 32
     if i == 0 { return 0.3000 }
     if i == 1 { return 0.3000 }
-    if i == 2 { return 0.3000 }
-    if i == 3 { return 1.1000 }
-    if i == 4 { return 2.9300 }
-    if i == 5 { return 3.0800 }
-    if i == 6 { return 3.0800 }
-    if i == 7 { return 2.7800 }
-    if i == 8 { return 2.1800 }
-    if i == 9 { return 1.4600 }
-    if i == 10 { return 0.5600 }
-    if i == 11 { return 0.3000 }
-    if i == 12 { return 0.3000 }
-    if i == 13 { return 0.3000 }
-    if i == 14 { return 0.3000 }
-    if i == 15 { return 0.3000 }
-    return 0.30
+    if i == 2 { return 0.2400 }
+    if i == 3 { return 0.2890 }
+    if i == 4 { return 1.2370 }
+    if i == 5 { return 2.9250 }
+    if i == 6 { return 4.9540 }
+    if i == 7 { return 5.7550 }
+    if i == 8 { return 5.8870 }
+    if i == 9 { return 5.5460 }
+    if i == 10 { return 5.0870 }
+    if i == 11 { return 4.5720 }
+    if i == 12 { return 4.0480 }
+    if i == 13 { return 3.5380 }
+    if i == 14 { return 2.9840 }
+    if i == 15 { return 2.4040 }
+    if i == 16 { return 1.8460 }
+    if i == 17 { return 1.3420 }
+    if i == 18 { return 0.9080 }
+    if i == 19 { return 0.5410 }
+    if i == 20 { return 0.2920 }
+    if i == 21 { return 0.2640 }
+    if i == 22 { return 0.3000 }
+    if i == 23 { return 0.3000 }
+    if i == 24 { return 0.3000 }
+    if i == 25 { return 0.3000 }
+    if i == 26 { return 0.3000 }
+    if i == 27 { return 0.3000 }
+    if i == 28 { return 0.3000 }
+    if i == 29 { return 0.3000 }
+    if i == 30 { return 0.3000 }
+    if i == 31 { return 0.3000 }
+    return 0.0
 }
 
 fn pt_z(idx int) float {
-    let i = idx % 16
-    if i == 0 { return -17.0000 }
-    if i == 1 { return -6.0000 }
-    if i == 2 { return 5.0000 }
-    if i == 3 { return 12.0000 }
-    if i == 4 { return 20.0000 }
-    if i == 5 { return 26.0000 }
-    if i == 6 { return 31.5000 }
-    if i == 7 { return 35.0000 }
-    if i == 8 { return 31.8000 }
-    if i == 9 { return 26.0000 }
-    if i == 10 { return 15.0000 }
-    if i == 11 { return 2.5000 }
-    if i == 12 { return -13.0000 }
-    if i == 13 { return -20.0000 }
-    if i == 14 { return -24.0000 }
-    if i == 15 { return -21.0000 }
+    let i = idx % 32
+    if i == 0 { return -60.0000 }
+    if i == 1 { return -37.5420 }
+    if i == 2 { return -15.0190 }
+    if i == 3 { return 7.5190 }
+    if i == 4 { return 30.0360 }
+    if i == 5 { return 52.5080 }
+    if i == 6 { return 74.9440 }
+    if i == 7 { return 97.4270 }
+    if i == 8 { return 118.2910 }
+    if i == 9 { return 135.3000 }
+    if i == 10 { return 143.9350 }
+    if i == 11 { return 146.4150 }
+    if i == 12 { return 142.8280 }
+    if i == 13 { return 134.1230 }
+    if i == 14 { return 121.8090 }
+    if i == 15 { return 106.3600 }
+    if i == 16 { return 88.2900 }
+    if i == 17 { return 67.5640 }
+    if i == 18 { return 45.7200 }
+    if i == 19 { return 23.4010 }
+    if i == 20 { return 0.8790 }
+    if i == 21 { return -21.6030 }
+    if i == 22 { return -43.2920 }
+    if i == 23 { return -63.4310 }
+    if i == 24 { return -81.1810 }
+    if i == 25 { return -94.8540 }
+    if i == 26 { return -104.9500 }
+    if i == 27 { return -110.6450 }
+    if i == 28 { return -111.5080 }
+    if i == 29 { return -108.3670 }
+    if i == 30 { return -99.1260 }
+    if i == 31 { return -81.6130 }
     return 0.0
 }
 
 fn rival_u(drive int, speed float, offset float) float {
-    let raw = (drive as float * speed + offset) % 16.0
-    if raw < 0.0 { return raw + 16.0 }
+    let raw = (drive as float * speed + offset) % 32.0
+    if raw < 0.0 { return raw + 32.0 }
     return raw
 }
 
@@ -82,15 +130,15 @@ fn rival_x(drive int, speed float, offset float, lane float) float {
     let dx = pt_x(i0 + 1) - pt_x(i0)
     let dz = pt_z(i0 + 1) - pt_z(i0)
     let len = math3d.sqrt(dx * dx + dz * dz) + 0.0001
-    let lx = (0.0 - dz) / len
-    return cx + lx * lane
+    let rx = (0.0 - dz) / len
+    return cx + rx * lane
 }
 
 fn rival_y(drive int, speed float, offset float) float {
     let u = rival_u(drive, speed, offset)
     let i0 = u as int
     let f = u - (i0 as float)
-    return math3d.lerp(pt_y(i0), pt_y(i0 + 1), f) + 0.36
+    return math3d.lerp(pt_y(i0), pt_y(i0 + 1), f) + 0.54
 }
 
 fn rival_z(drive int, speed float, offset float, lane float) float {
@@ -101,15 +149,20 @@ fn rival_z(drive int, speed float, offset float, lane float) float {
     let dx = pt_x(i0 + 1) - pt_x(i0)
     let dz = pt_z(i0 + 1) - pt_z(i0)
     let len = math3d.sqrt(dx * dx + dz * dz) + 0.0001
-    let lz = dx / len
-    return cz + lz * lane
+    let rz = dx / len
+    return cz + rz * lane
 }
 
 fn rival_yaw(drive int, speed float, offset float) float {
     let u = rival_u(drive, speed, offset)
     let i0 = u as int
-    let dx = pt_x(i0 + 1) - pt_x(i0)
-    let dz = pt_z(i0 + 1) - pt_z(i0)
+    let f = u - (i0 as float)
+    let dx0 = pt_x(i0 + 1) - pt_x(i0)
+    let dz0 = pt_z(i0 + 1) - pt_z(i0)
+    let dx1 = pt_x(i0 + 2) - pt_x(i0 + 1)
+    let dz1 = pt_z(i0 + 2) - pt_z(i0 + 1)
+    let dx = math3d.lerp(dx0, dx1, f)
+    let dz = math3d.lerp(dz0, dz1, f)
     return math3d.atan2(dx, dz)
 }
 
@@ -163,838 +216,138 @@ node PrismCoast {
     view-3d {
         sky3d horizon {
             sun_direction: (0.42, 0.72, 0.14)
-            turbidity: 2.1
-            rayleigh: 2.0
+            turbidity: 2.0
+            rayleigh: 1.9
             mie_coefficient: 0.004
-            mie_directional_g: 0.77
-            exposure: 1.14
+            mie_directional_g: 0.78
+            exposure: 1.15
         }
         envLight coast {
             kind: "sky"
             intensity: 1.05
             sky_color: (0.28, 0.62, 0.94)
-            horizon_color: (0.74, 0.88, 0.90)
-            ground_color: (0.28, 0.39, 0.38)
+            horizon_color: (0.76, 0.89, 0.92)
+            ground_color: (0.28, 0.40, 0.40)
         }
         hemisphereLight fill {
-            sky_color: (0.60, 0.81, 1.0)
-            ground_color: (0.31, 0.44, 0.40)
-            energy: 0.98
+            sky_color: (0.62, 0.82, 1.0)
+            ground_color: (0.31, 0.45, 0.42)
+            energy: 0.95
         }
         directionalLight sun {
             direction: (0.46, 0.82, 0.35)
-            color: (1.0, 0.92, 0.76)
-            energy: 1.80
+            color: (1.0, 0.93, 0.78)
+            energy: 1.85
         }
         fog3d sea_air {
             mode: "linear"
-            color: (0.48, 0.74, 0.89)
-            near: 56.0
-            far: 155.0
+            color: (0.50, 0.76, 0.90)
+            near: 160.0
+            far: 440.0
         }
         postfx3d bright_day {
             tonemapping: "aces"
-            exposure: 1.0
+            exposure: 1.02
             bloom_enabled: true
-            bloom_strength: 0.16 + .boost * 0.32
-            bloom_threshold: 0.94
-            bloom_radius: 0.46
+            bloom_strength: 0.14 + .boost * 0.28
+            bloom_threshold: 0.95
+            bloom_radius: 0.44
         }
-        camera3d lens { fov: 60.0 + .boost * 22.0 }
+        camera3d lens { fov: 60.0 + .boost * 18.0 }
         cameraController3d chase {
             mode: "follow"
             target_node: "chassis"
-            target: (0.0, 0.56, 0.0)
-            distance: 5.5
-            min_distance: 3.0
-            max_distance: 10.5
+            target: (0.0, 1.15, 0.0)
+            distance: 7.4
+            min_distance: 4.5
+            max_distance: 13.0
             yaw: 0.0
-            pitch: -0.34
-            damping: 7.5
+            pitch: -0.26
+            damping: 8.5
             follow_heading: true
         }
         physicsWorld3d course { max_substeps: 8 }
 
+        model3d circuit {
+            model: coast_circuit
+            position: (0.0, 0.0, 0.0)
+        }
+        model3d scenery {
+            model: coast_scenery
+            position: (0.0, 0.0, 0.0)
+        }
+        primitive3d turquoise_sea {
+            kind: "box"
+            position: (85.0, -2.85, 22.0)
+            width: 720.0
+            height: 0.30
+            depth: 720.0
+            color: (0.035, 0.58, 0.74)
+            metallic: 0.18
+            roughness: 0.30
+        }
+
         model3d chassis {
             model: racer
-            position: (0.0, 1.03, -12.0)
+            position: (0.0, 0.78, -22.0)
         }
         rigidBody3d car {
             target_node: "chassis"
             body_type: "dynamic"
+            linear_damping: 0.32
+            angular_damping: 2.2
             ccd_enabled: true
         }
         collider3d coachwork {
             body: "car"
             shape: "box"
-            half_extents: (0.64, 0.23, 1.01)
-            mass: 82.0
-            friction: 0.52
+            half_extents: (0.86, 0.28, 2.05)
+            mass: 160.0
+            friction: 0.48
         }
-        primitive3d left_front {
-            kind: "cylinder"
-            position: (-0.75000, 0.69000, -11.11000)
-            rotation: (0.00000, 0.00000, 1.57080)
-            radius: 0.30
-            height: 0.21
-            segments: 24
-            color: (0.07500, 0.08800, 0.11500)
-            roughness: 0.85
+        model3d left_front {
+            model: wheel_mesh
+            position: (0.88, 0.65, -20.68)
         }
-        primitive3d right_front {
-            kind: "cylinder"
-            position: (0.75000, 0.69000, -11.11000)
-            rotation: (0.00000, 0.00000, 1.57080)
-            radius: 0.30
-            height: 0.21
-            segments: 24
-            color: (0.07500, 0.08800, 0.11500)
-            roughness: 0.85
+        model3d right_front {
+            model: wheel_mesh
+            position: (-0.88, 0.65, -20.68)
         }
-        primitive3d left_rear {
-            kind: "cylinder"
-            position: (-0.75000, 0.69000, -12.89000)
-            rotation: (0.00000, 0.00000, 1.57080)
-            radius: 0.30
-            height: 0.21
-            segments: 24
-            color: (0.07500, 0.08800, 0.11500)
-            roughness: 0.85
+        model3d left_rear {
+            model: wheel_mesh
+            position: (0.88, 0.65, -23.32)
         }
-        primitive3d right_rear {
-            kind: "cylinder"
-            position: (0.75000, 0.69000, -12.89000)
-            rotation: (0.00000, 0.00000, 1.57080)
-            radius: 0.30
-            height: 0.21
-            segments: 24
-            color: (0.07500, 0.08800, 0.11500)
-            roughness: 0.85
+        model3d right_rear {
+            model: wheel_mesh
+            position: (-0.88, 0.65, -23.32)
         }
         vehicleController3d driver {
             body: "car"
             wheel_nodes: ["left_front", "right_front", "left_rear", "right_rear"]
+            wheel_radius: 0.35
+            rest_length: 0.42
+            suspension_travel: 0.22
+            suspension_stiffness: 34.0
+            suspension_damping: 5.5
+            max_steer_deg: 30.0
+            max_engine_force: 460.0
+            max_brake_force: 1800.0
         }
 
         model3d rival_1 {
             model: rival_azure
-            position: (rival_x(if .clock > 180 { .clock - 180 } else { 0 }, 0.0235, 0.56, 2.4), rival_y(if .clock > 180 { .clock - 180 } else { 0 }, 0.0235, 0.56), rival_z(if .clock > 180 { .clock - 180 } else { 0 }, 0.0235, 0.56, 2.4))
-            yaw: rival_yaw(if .clock > 180 { .clock - 180 } else { 0 }, 0.0235, 0.56)
+            position: (rival_x(if .clock > 180 { .clock - 180 } else { 0 }, 0.0225, 2.15, 3.6), rival_y(if .clock > 180 { .clock - 180 } else { 0 }, 0.0225, 2.15), rival_z(if .clock > 180 { .clock - 180 } else { 0 }, 0.0225, 2.15, 3.6))
+            yaw: rival_yaw(if .clock > 180 { .clock - 180 } else { 0 }, 0.0225, 2.15)
         }
         model3d rival_2 {
             model: rival_gold
-            position: (rival_x(if .clock > 180 { .clock - 180 } else { 0 }, 0.0218, 0.72, -2.4), rival_y(if .clock > 180 { .clock - 180 } else { 0 }, 0.0218, 0.72), rival_z(if .clock > 180 { .clock - 180 } else { 0 }, 0.0218, 0.72, -2.4))
-            yaw: rival_yaw(if .clock > 180 { .clock - 180 } else { 0 }, 0.0218, 0.72)
+            position: (rival_x(if .clock > 180 { .clock - 180 } else { 0 }, 0.0210, 2.55, -3.6), rival_y(if .clock > 180 { .clock - 180 } else { 0 }, 0.0210, 2.55), rival_z(if .clock > 180 { .clock - 180 } else { 0 }, 0.0210, 2.55, -3.6))
+            yaw: rival_yaw(if .clock > 180 { .clock - 180 } else { 0 }, 0.0210, 2.55)
         }
         model3d rival_3 {
             model: rival_emerald
-            position: (rival_x(if .clock > 180 { .clock - 180 } else { 0 }, 0.0202, 0.88, 0.0), rival_y(if .clock > 180 { .clock - 180 } else { 0 }, 0.0202, 0.88), rival_z(if .clock > 180 { .clock - 180 } else { 0 }, 0.0202, 0.88, 0.0))
-            yaw: rival_yaw(if .clock > 180 { .clock - 180 } else { 0 }, 0.0202, 0.88)
-        }
-
-        primitive3d deck_00 {
-            kind: "box"
-            position: (0.0000, 0.1200, -11.5000)
-            width: 9.60
-            height: 0.36
-            depth: 11.4500
-            color: (0.48, 0.54, 0.62)
-            rotation: (-0.00000, 0.00000, 0.0)
-            albedo_map: "assets/coastal-asphalt.png"
-            roughness: 0.84
-        }
-        primitive3d rail_00_l {
-            kind: "box"
-            position: (-4.7200, 0.5400, -11.5000)
-            width: 0.28
-            height: 0.48
-            depth: 11.4500
-            color: (0.920, 0.240, 0.220)
-            rotation: (-0.00000, 0.00000, 0.0)
-            roughness: 0.48
-        }
-        primitive3d rail_00_r {
-            kind: "box"
-            position: (4.7200, 0.5400, -11.5000)
-            width: 0.28
-            height: 0.48
-            depth: 11.4500
-            color: (0.220, 0.780, 0.480)
-            rotation: (-0.00000, 0.00000, 0.0)
-            roughness: 0.48
-        }
-        primitive3d deck_01 {
-            kind: "box"
-            position: (0.0000, 0.1200, -0.5000)
-            width: 9.60
-            height: 0.36
-            depth: 11.4500
-            color: (0.48, 0.54, 0.62)
-            rotation: (-0.00000, 0.00000, 0.0)
-            albedo_map: "assets/coastal-asphalt.png"
-            roughness: 0.84
-        }
-        primitive3d rail_01_l {
-            kind: "box"
-            position: (-4.7200, 0.5400, -0.5000)
-            width: 0.28
-            height: 0.48
-            depth: 11.4500
-            color: (0.960, 0.540, 0.140)
-            rotation: (-0.00000, 0.00000, 0.0)
-            roughness: 0.48
-        }
-        primitive3d rail_01_r {
-            kind: "box"
-            position: (4.7200, 0.5400, -0.5000)
-            width: 0.28
-            height: 0.48
-            depth: 11.4500
-            color: (0.160, 0.650, 0.900)
-            rotation: (-0.00000, 0.00000, 0.0)
-            roughness: 0.48
-        }
-        primitive3d deck_02 {
-            kind: "box"
-            position: (0.0000, 0.5200, 8.5000)
-            width: 9.60
-            height: 0.36
-            depth: 7.4956
-            color: (0.48, 0.54, 0.62)
-            rotation: (-0.11379, 0.00000, 0.0)
-            albedo_map: "assets/coastal-asphalt.png"
-            roughness: 0.84
-        }
-        primitive3d rail_02_l {
-            kind: "box"
-            position: (-4.7200, 0.9400, 8.5000)
-            width: 0.28
-            height: 0.48
-            depth: 7.4956
-            color: (0.950, 0.820, 0.200)
-            rotation: (-0.11379, 0.00000, 0.0)
-            roughness: 0.48
-        }
-        primitive3d rail_02_r {
-            kind: "box"
-            position: (4.7200, 0.9400, 8.5000)
-            width: 0.28
-            height: 0.48
-            depth: 7.4956
-            color: (0.540, 0.360, 0.880)
-            rotation: (-0.11379, 0.00000, 0.0)
-            roughness: 0.48
-        }
-        primitive3d pier_02 {
-            kind: "box"
-            position: (0.0000, -1.2550, 8.5000)
-            width: 1.55
-            height: 3.1900
-            depth: 1.55
-            color: (0.36, 0.56, 0.58)
-            roughness: 0.76
-        }
-        primitive3d deck_03 {
-            kind: "box"
-            position: (0.0000, 1.8350, 16.0000)
-            width: 9.60
-            height: 0.36
-            depth: 8.6566
-            color: (0.48, 0.54, 0.62)
-            rotation: (-0.22488, 0.00000, 0.0)
-            albedo_map: "assets/coastal-asphalt.png"
-            roughness: 0.84
-        }
-        primitive3d rail_03_l {
-            kind: "box"
-            position: (-4.7200, 2.2550, 16.0000)
-            width: 0.28
-            height: 0.48
-            depth: 8.6566
-            color: (0.220, 0.780, 0.480)
-            rotation: (-0.22488, 0.00000, 0.0)
-            roughness: 0.48
-        }
-        primitive3d rail_03_r {
-            kind: "box"
-            position: (4.7200, 2.2550, 16.0000)
-            width: 0.28
-            height: 0.48
-            depth: 8.6566
-            color: (0.920, 0.240, 0.220)
-            rotation: (-0.22488, 0.00000, 0.0)
-            roughness: 0.48
-        }
-        primitive3d pier_03 {
-            kind: "box"
-            position: (0.0000, -0.5975, 16.0000)
-            width: 1.55
-            height: 4.5050
-            depth: 1.55
-            color: (0.36, 0.56, 0.58)
-            roughness: 0.76
-        }
-        primitive3d deck_04 {
-            kind: "box"
-            position: (0.0000, 2.8250, 23.0000)
-            width: 9.60
-            height: 0.36
-            depth: 6.4519
-            color: (0.48, 0.54, 0.62)
-            rotation: (-0.02499, 0.00000, 0.0)
-            albedo_map: "assets/coastal-asphalt.png"
-            roughness: 0.84
-        }
-        primitive3d rail_04_l {
-            kind: "box"
-            position: (-4.7200, 3.2450, 23.0000)
-            width: 0.28
-            height: 0.48
-            depth: 6.4519
-            color: (0.160, 0.650, 0.900)
-            rotation: (-0.02499, 0.00000, 0.0)
-            roughness: 0.48
-        }
-        primitive3d rail_04_r {
-            kind: "box"
-            position: (4.7200, 3.2450, 23.0000)
-            width: 0.28
-            height: 0.48
-            depth: 6.4519
-            color: (0.960, 0.540, 0.140)
-            rotation: (-0.02499, 0.00000, 0.0)
-            roughness: 0.48
-        }
-        primitive3d pier_04 {
-            kind: "box"
-            position: (0.0000, -0.1025, 23.0000)
-            width: 1.55
-            height: 5.4950
-            depth: 1.55
-            color: (0.36, 0.56, 0.58)
-            roughness: 0.76
-        }
-        primitive3d deck_05 {
-            kind: "box"
-            position: (1.3500, 2.9000, 28.7500)
-            width: 9.60
-            height: 0.36
-            depth: 6.5770
-            color: (0.48, 0.54, 0.62)
-            rotation: (-0.00000, 0.45635, 0.0)
-            albedo_map: "assets/coastal-asphalt.png"
-            roughness: 0.84
-        }
-        primitive3d rail_05_l {
-            kind: "box"
-            position: (-2.8870, 3.3200, 30.8300)
-            width: 0.28
-            height: 0.48
-            depth: 6.5770
-            color: (0.540, 0.360, 0.880)
-            rotation: (-0.00000, 0.45635, 0.0)
-            roughness: 0.48
-        }
-        primitive3d rail_05_r {
-            kind: "box"
-            position: (5.5870, 3.3200, 26.6700)
-            width: 0.28
-            height: 0.48
-            depth: 6.5770
-            color: (0.950, 0.820, 0.200)
-            rotation: (-0.00000, 0.45635, 0.0)
-            roughness: 0.48
-        }
-        primitive3d pier_05 {
-            kind: "box"
-            position: (1.3500, -0.0650, 28.7500)
-            width: 1.55
-            height: 5.5700
-            depth: 1.55
-            color: (0.36, 0.56, 0.58)
-            roughness: 0.76
-        }
-        primitive3d deck_06 {
-            kind: "box"
-            position: (5.7000, 2.7500, 33.2500)
-            width: 9.60
-            height: 0.36
-            depth: 7.4027
-            color: (0.48, 0.54, 0.62)
-            rotation: (0.04316, 1.04272, 0.0)
-            albedo_map: "assets/coastal-asphalt.png"
-            roughness: 0.84
-        }
-        primitive3d rail_06_l {
-            kind: "box"
-            position: (3.3217, 3.1700, 37.3270)
-            width: 0.28
-            height: 0.48
-            depth: 7.4027
-            color: (0.920, 0.240, 0.220)
-            rotation: (0.04316, 1.04272, 0.0)
-            roughness: 0.48
-        }
-        primitive3d rail_06_r {
-            kind: "box"
-            position: (8.0783, 3.1700, 29.1730)
-            width: 0.28
-            height: 0.48
-            depth: 7.4027
-            color: (0.220, 0.780, 0.480)
-            rotation: (0.04316, 1.04272, 0.0)
-            roughness: 0.48
-        }
-        primitive3d pier_06 {
-            kind: "box"
-            position: (5.7000, -0.1400, 33.2500)
-            width: 1.55
-            height: 5.4200
-            depth: 1.55
-            color: (0.36, 0.56, 0.58)
-            roughness: 0.76
-        }
-        primitive3d deck_07 {
-            kind: "box"
-            position: (11.6500, 2.3000, 33.4000)
-            width: 9.60
-            height: 0.36
-            depth: 7.1887
-            color: (0.48, 0.54, 0.62)
-            rotation: (0.08916, 2.06776, 0.0)
-            albedo_map: "assets/coastal-asphalt.png"
-            roughness: 0.84
-        }
-        primitive3d rail_07_l {
-            kind: "box"
-            position: (13.9003, 2.7200, 37.5490)
-            width: 0.28
-            height: 0.48
-            depth: 7.1887
-            color: (0.960, 0.540, 0.140)
-            rotation: (0.08916, 2.06776, 0.0)
-            roughness: 0.48
-        }
-        primitive3d rail_07_r {
-            kind: "box"
-            position: (9.3997, 2.7200, 29.2510)
-            width: 0.28
-            height: 0.48
-            depth: 7.1887
-            color: (0.160, 0.650, 0.900)
-            rotation: (0.08916, 2.06776, 0.0)
-            roughness: 0.48
-        }
-        primitive3d pier_07 {
-            kind: "box"
-            position: (11.6500, -0.3650, 33.4000)
-            width: 1.55
-            height: 4.9700
-            depth: 1.55
-            color: (0.36, 0.56, 0.58)
-            roughness: 0.76
-        }
-        primitive3d deck_08 {
-            kind: "box"
-            position: (16.3000, 1.6400, 28.9000)
-            width: 9.60
-            height: 0.36
-            depth: 7.2115
-            color: (0.48, 0.54, 0.62)
-            rotation: (0.10669, 2.61138, 0.0)
-            albedo_map: "assets/coastal-asphalt.png"
-            roughness: 0.84
-        }
-        primitive3d rail_08_l {
-            kind: "box"
-            position: (20.3719, 2.0600, 31.2870)
-            width: 0.28
-            height: 0.48
-            depth: 7.2115
-            color: (0.950, 0.820, 0.200)
-            rotation: (0.10669, 2.61138, 0.0)
-            roughness: 0.48
-        }
-        primitive3d rail_08_r {
-            kind: "box"
-            position: (12.2281, 2.0600, 26.5130)
-            width: 0.28
-            height: 0.48
-            depth: 7.2115
-            color: (0.540, 0.360, 0.880)
-            rotation: (0.10669, 2.61138, 0.0)
-            roughness: 0.48
-        }
-        primitive3d pier_08 {
-            kind: "box"
-            position: (16.3000, -0.6950, 28.9000)
-            width: 1.55
-            height: 4.3100
-            depth: 1.55
-            color: (0.36, 0.56, 0.58)
-            roughness: 0.76
-        }
-        primitive3d deck_09 {
-            kind: "box"
-            position: (18.0000, 0.8300, 20.5000)
-            width: 9.60
-            height: 0.36
-            depth: 11.4868
-            color: (0.48, 0.54, 0.62)
-            rotation: (0.08164, 3.14159, 0.0)
-            albedo_map: "assets/coastal-asphalt.png"
-            roughness: 0.84
-        }
-        primitive3d rail_09_l {
-            kind: "box"
-            position: (22.7200, 1.2500, 20.5000)
-            width: 0.28
-            height: 0.48
-            depth: 11.4868
-            color: (0.220, 0.780, 0.480)
-            rotation: (0.08164, 3.14159, 0.0)
-            roughness: 0.48
-        }
-        primitive3d rail_09_r {
-            kind: "box"
-            position: (13.2800, 1.2500, 20.5000)
-            width: 0.28
-            height: 0.48
-            depth: 11.4868
-            color: (0.920, 0.240, 0.220)
-            rotation: (0.08164, 3.14159, 0.0)
-            roughness: 0.48
-        }
-        primitive3d pier_09 {
-            kind: "box"
-            position: (18.0000, -1.1000, 20.5000)
-            width: 1.55
-            height: 3.5000
-            depth: 1.55
-            color: (0.36, 0.56, 0.58)
-            roughness: 0.76
-        }
-        primitive3d deck_10 {
-            kind: "box"
-            position: (18.0000, 0.2500, 8.7500)
-            width: 9.60
-            height: 0.36
-            depth: 12.9527
-            color: (0.48, 0.54, 0.62)
-            rotation: (0.02080, 3.14159, 0.0)
-            albedo_map: "assets/coastal-asphalt.png"
-            roughness: 0.84
-        }
-        primitive3d rail_10_l {
-            kind: "box"
-            position: (22.7200, 0.6700, 8.7500)
-            width: 0.28
-            height: 0.48
-            depth: 12.9527
-            color: (0.160, 0.650, 0.900)
-            rotation: (0.02080, 3.14159, 0.0)
-            roughness: 0.48
-        }
-        primitive3d rail_10_r {
-            kind: "box"
-            position: (13.2800, 0.6700, 8.7500)
-            width: 0.28
-            height: 0.48
-            depth: 12.9527
-            color: (0.960, 0.540, 0.140)
-            rotation: (0.02080, 3.14159, 0.0)
-            roughness: 0.48
-        }
-        primitive3d deck_11 {
-            kind: "box"
-            position: (18.0000, 0.1200, -5.2500)
-            width: 9.60
-            height: 0.36
-            depth: 15.9500
-            color: (0.48, 0.54, 0.62)
-            rotation: (-0.00000, 3.14159, 0.0)
-            albedo_map: "assets/coastal-asphalt.png"
-            roughness: 0.84
-        }
-        primitive3d rail_11_l {
-            kind: "box"
-            position: (22.7200, 0.5400, -5.2500)
-            width: 0.28
-            height: 0.48
-            depth: 15.9500
-            color: (0.540, 0.360, 0.880)
-            rotation: (-0.00000, 3.14159, 0.0)
-            roughness: 0.48
-        }
-        primitive3d rail_11_r {
-            kind: "box"
-            position: (13.2800, 0.5400, -5.2500)
-            width: 0.28
-            height: 0.48
-            depth: 15.9500
-            color: (0.950, 0.820, 0.200)
-            rotation: (-0.00000, 3.14159, 0.0)
-            roughness: 0.48
-        }
-        primitive3d deck_12 {
-            kind: "box"
-            position: (16.5000, 0.1200, -16.5000)
-            width: 9.60
-            height: 0.36
-            depth: 8.0658
-            color: (0.48, 0.54, 0.62)
-            rotation: (-0.00000, -2.73670, 0.0)
-            albedo_map: "assets/coastal-asphalt.png"
-            roughness: 0.84
-        }
-        primitive3d rail_12_l {
-            kind: "box"
-            position: (20.8384, 0.5400, -18.3593)
-            width: 0.28
-            height: 0.48
-            depth: 8.0658
-            color: (0.920, 0.240, 0.220)
-            rotation: (-0.00000, -2.73670, 0.0)
-            roughness: 0.48
-        }
-        primitive3d rail_12_r {
-            kind: "box"
-            position: (12.1616, 0.5400, -14.6407)
-            width: 0.28
-            height: 0.48
-            depth: 8.0658
-            color: (0.220, 0.780, 0.480)
-            rotation: (-0.00000, -2.73670, 0.0)
-            roughness: 0.48
-        }
-        primitive3d deck_13 {
-            kind: "box"
-            position: (12.0000, 0.1200, -22.0000)
-            width: 9.60
-            height: 0.36
-            depth: 7.6611
-            color: (0.48, 0.54, 0.62)
-            rotation: (-0.00000, -2.15880, 0.0)
-            albedo_map: "assets/coastal-asphalt.png"
-            roughness: 0.84
-        }
-        primitive3d rail_13_l {
-            kind: "box"
-            position: (14.6182, 0.5400, -25.9273)
-            width: 0.28
-            height: 0.48
-            depth: 7.6611
-            color: (0.960, 0.540, 0.140)
-            rotation: (-0.00000, -2.15880, 0.0)
-            roughness: 0.48
-        }
-        primitive3d rail_13_r {
-            kind: "box"
-            position: (9.3818, 0.5400, -18.0727)
-            width: 0.28
-            height: 0.48
-            depth: 7.6611
-            color: (0.160, 0.650, 0.900)
-            rotation: (-0.00000, -2.15880, 0.0)
-            roughness: 0.48
-        }
-        primitive3d deck_14 {
-            kind: "box"
-            position: (6.0500, 0.1200, -22.5000)
-            width: 9.60
-            height: 0.36
-            depth: 7.0689
-            color: (0.48, 0.54, 0.62)
-            rotation: (-0.00000, -1.10039, 0.0)
-            albedo_map: "assets/coastal-asphalt.png"
-            roughness: 0.84
-        }
-        primitive3d rail_14_l {
-            kind: "box"
-            position: (3.9107, 0.5400, -26.7073)
-            width: 0.28
-            height: 0.48
-            depth: 7.0689
-            color: (0.950, 0.820, 0.200)
-            rotation: (-0.00000, -1.10039, 0.0)
-            roughness: 0.48
-        }
-        primitive3d rail_14_r {
-            kind: "box"
-            position: (8.1893, 0.5400, -18.2927)
-            width: 0.28
-            height: 0.48
-            depth: 7.0689
-            color: (0.540, 0.360, 0.880)
-            rotation: (-0.00000, -1.10039, 0.0)
-            roughness: 0.48
-        }
-        primitive3d deck_15 {
-            kind: "box"
-            position: (1.5500, 0.1200, -19.0000)
-            width: 9.60
-            height: 0.36
-            depth: 5.5106
-            color: (0.48, 0.54, 0.62)
-            rotation: (-0.00000, -0.65931, 0.0)
-            albedo_map: "assets/coastal-asphalt.png"
-            roughness: 0.84
-        }
-        primitive3d rail_15_l {
-            kind: "box"
-            position: (-2.1808, 0.5400, -21.8913)
-            width: 0.28
-            height: 0.48
-            depth: 5.5106
-            color: (0.220, 0.780, 0.480)
-            rotation: (-0.00000, -0.65931, 0.0)
-            roughness: 0.48
-        }
-        primitive3d rail_15_r {
-            kind: "box"
-            position: (5.2808, 0.5400, -16.1087)
-            width: 0.28
-            height: 0.48
-            depth: 5.5106
-            color: (0.920, 0.240, 0.220)
-            rotation: (-0.00000, -0.65931, 0.0)
-            roughness: 0.48
-        }
-
-        primitive3d sky_arch_0_l {
-            kind: "box"
-            position: (-4.85, 2.850, 11.500)
-            width: 0.36
-            height: 3.6
-            depth: 0.36
-            color: (0.920, 0.240, 0.220)
-            emissive: (0.230, 0.060, 0.055)
-        }
-        primitive3d sky_arch_0_r {
-            kind: "box"
-            position: (4.85, 2.850, 11.500)
-            width: 0.36
-            height: 3.6
-            depth: 0.36
-            color: (0.920, 0.240, 0.220)
-            emissive: (0.230, 0.060, 0.055)
-        }
-        primitive3d sky_arch_0_top {
-            kind: "box"
-            position: (0.0, 4.700, 11.500)
-            width: 10.1
-            height: 0.38
-            depth: 0.38
-            color: (0.920, 0.240, 0.220)
-            emissive: (0.276, 0.072, 0.066)
-        }
-        primitive3d sky_arch_1_l {
-            kind: "box"
-            position: (-4.85, 3.750, 15.500)
-            width: 0.36
-            height: 3.6
-            depth: 0.36
-            color: (0.960, 0.540, 0.140)
-            emissive: (0.240, 0.135, 0.035)
-        }
-        primitive3d sky_arch_1_r {
-            kind: "box"
-            position: (4.85, 3.750, 15.500)
-            width: 0.36
-            height: 3.6
-            depth: 0.36
-            color: (0.960, 0.540, 0.140)
-            emissive: (0.240, 0.135, 0.035)
-        }
-        primitive3d sky_arch_1_top {
-            kind: "box"
-            position: (0.0, 5.600, 15.500)
-            width: 10.1
-            height: 0.38
-            depth: 0.38
-            color: (0.960, 0.540, 0.140)
-            emissive: (0.288, 0.162, 0.042)
-        }
-        primitive3d sky_arch_2_l {
-            kind: "box"
-            position: (-4.85, 4.650, 19.500)
-            width: 0.36
-            height: 3.6
-            depth: 0.36
-            color: (0.950, 0.820, 0.200)
-            emissive: (0.237, 0.205, 0.050)
-        }
-        primitive3d sky_arch_2_r {
-            kind: "box"
-            position: (4.85, 4.650, 19.500)
-            width: 0.36
-            height: 3.6
-            depth: 0.36
-            color: (0.950, 0.820, 0.200)
-            emissive: (0.237, 0.205, 0.050)
-        }
-        primitive3d sky_arch_2_top {
-            kind: "box"
-            position: (0.0, 6.500, 19.500)
-            width: 10.1
-            height: 0.38
-            depth: 0.38
-            color: (0.950, 0.820, 0.200)
-            emissive: (0.285, 0.246, 0.060)
-        }
-        primitive3d sky_arch_3_l {
-            kind: "box"
-            position: (-4.85, 4.820, 23.500)
-            width: 0.36
-            height: 3.6
-            depth: 0.36
-            color: (0.220, 0.780, 0.480)
-            emissive: (0.055, 0.195, 0.120)
-        }
-        primitive3d sky_arch_3_r {
-            kind: "box"
-            position: (4.85, 4.820, 23.500)
-            width: 0.36
-            height: 3.6
-            depth: 0.36
-            color: (0.220, 0.780, 0.480)
-            emissive: (0.055, 0.195, 0.120)
-        }
-        primitive3d sky_arch_3_top {
-            kind: "box"
-            position: (0.0, 6.670, 23.500)
-            width: 10.1
-            height: 0.38
-            depth: 0.38
-            color: (0.220, 0.780, 0.480)
-            emissive: (0.066, 0.234, 0.144)
-        }
-        primitive3d sky_arch_4_l {
-            kind: "box"
-            position: (-4.85, 4.880, 27.000)
-            width: 0.36
-            height: 3.6
-            depth: 0.36
-            color: (0.160, 0.650, 0.900)
-            emissive: (0.040, 0.163, 0.225)
-        }
-        primitive3d sky_arch_4_r {
-            kind: "box"
-            position: (4.85, 4.880, 27.000)
-            width: 0.36
-            height: 3.6
-            depth: 0.36
-            color: (0.160, 0.650, 0.900)
-            emissive: (0.040, 0.163, 0.225)
-        }
-        primitive3d sky_arch_4_top {
-            kind: "box"
-            position: (0.0, 6.730, 27.000)
-            width: 10.1
-            height: 0.38
-            depth: 0.38
-            color: (0.160, 0.650, 0.900)
-            emissive: (0.048, 0.195, 0.270)
+            position: (rival_x(if .clock > 180 { .clock - 180 } else { 0 }, 0.0195, 2.95, 0.0), rival_y(if .clock > 180 { .clock - 180 } else { 0 }, 0.0195, 2.95), rival_z(if .clock > 180 { .clock - 180 } else { 0 }, 0.0195, 2.95, 0.0))
+            yaw: rival_yaw(if .clock > 180 { .clock - 180 } else { 0 }, 0.0195, 2.95)
         }
 
         primitive3d roadway_reference {
@@ -1014,70 +367,199 @@ node PrismCoast {
             shape: "trimesh"
             friction: 0.78
             vertices: [
-                (-4.7007, 0.3000, -17.9715), (-4.8000, 0.3000, -6.0000), (-4.8000, 0.3000, 5.0000), (-4.8000, 1.1000, 12.0000),
-                (-4.8000, 2.9300, 20.0000), (-4.6729, 3.0800, 27.0971), (-0.7511, 3.0800, 34.8361), (8.5790, 2.7800, 39.7985),
-                (17.9380, 2.1800, 35.2493), (22.7046, 1.4600, 26.9521), (22.8000, 0.5600, 15.0000), (22.8000, 0.3000, 2.5000),
-                (22.7579, 0.3000, -13.6344), (18.7150, 0.3000, -23.0395), (9.4019, 0.3000, -28.7831), (0.1531, 0.3000, -24.7889),
-                (4.7007, 0.3000, -16.0285), (4.8000, 0.3000, -6.0000), (4.8000, 0.3000, 5.0000), (4.8000, 1.1000, 12.0000),
-                (4.8000, 2.9300, 20.0000), (4.6729, 3.0800, 24.9029), (6.1511, 3.0800, 28.1639), (8.8210, 2.7800, 30.2015),
-                (11.2620, 2.1800, 28.3507), (13.2954, 1.4600, 25.0479), (13.2000, 0.5600, 15.0000), (13.2000, 0.3000, 2.5000),
-                (13.2421, 0.3000, -12.3656), (11.2850, 0.3000, -16.9605), (8.5981, 0.3000, -19.2169), (6.0469, 0.3000, -17.2111),
-                (-4.7007, 2.9000, -17.9715), (-4.8000, 2.9000, -6.0000), (-4.8000, 2.9000, 5.0000), (-4.8000, 3.7000, 12.0000),
-                (-4.8000, 5.5300, 20.0000), (-4.6729, 5.6800, 27.0971), (-0.7511, 5.6800, 34.8361), (8.5790, 5.3800, 39.7985),
-                (17.9380, 4.7800, 35.2493), (22.7046, 4.0600, 26.9521), (22.8000, 3.1600, 15.0000), (22.8000, 2.9000, 2.5000),
-                (22.7579, 2.9000, -13.6344), (18.7150, 2.9000, -23.0395), (9.4019, 2.9000, -28.7831), (0.1531, 2.9000, -24.7889),
-                (4.7007, 2.9000, -16.0285), (4.8000, 2.9000, -6.0000), (4.8000, 2.9000, 5.0000), (4.8000, 3.7000, 12.0000),
-                (4.8000, 5.5300, 20.0000), (4.6729, 5.6800, 24.9029), (6.1511, 5.6800, 28.1639), (8.8210, 5.3800, 30.2015),
-                (11.2620, 4.7800, 28.3507), (13.2954, 4.0600, 25.0479), (13.2000, 3.1600, 15.0000), (13.2000, 2.9000, 2.5000),
-                (13.2421, 2.9000, -12.3656), (11.2850, 2.9000, -16.9605), (8.5981, 2.9000, -19.2169), (6.0469, 2.9000, -17.2111)
+                (9.8591, 2.9000, -58.3270), (9.0210, 0.3000, -58.4692), (-9.0210, 0.3000, -61.5308), (-9.8591, 2.9000, -61.6730),
+                (8.9925, 2.9000, -50.5939), (8.1434, 0.3000, -50.6328), (-10.1375, 0.3000, -51.4694), (-10.9866, 2.9000, -51.5082),
+                (9.1693, 2.9000, -42.4615), (8.3200, 0.3000, -42.4257), (-9.9637, 0.3000, -41.6554), (-10.8130, 2.9000, -41.6196),
+                (9.7512, 2.9000, -33.5001), (8.9021, 0.3000, -33.4613), (-9.3788, 0.3000, -32.6269), (-10.2280, 2.9000, -32.5882),
+                (9.9991, 2.8970, -24.1660), (9.1492, 0.2970, -24.1548), (-9.1492, 0.2970, -23.9128), (-9.9991, 2.8970, -23.9016),
+                (10.0000, 2.8400, -15.0186), (9.1500, 0.2400, -15.0186), (-9.1500, 0.2400, -15.0186), (-10.0000, 2.8400, -15.0186),
+                (10.0000, 2.7790, -6.0035), (9.1500, 0.1790, -6.0035), (-9.1500, 0.1790, -6.0035), (-10.0000, 2.7790, -6.0035),
+                (10.0000, 2.8098, 3.0118), (9.1500, 0.2098, 3.0118), (-9.1500, 0.2098, 3.0118), (-10.0000, 2.8098, 3.0118),
+                (10.0000, 3.0155, 12.0246), (9.1500, 0.4155, 12.0246), (-9.1500, 0.4155, 12.0246), (-10.0000, 3.0155, 12.0246),
+                (10.0000, 3.3694, 21.0330), (9.1500, 0.7694, 21.0330), (-9.1500, 0.7694, 21.0330), (-10.0000, 3.3694, 21.0330),
+                (10.0000, 3.8367, 30.0362), (9.1500, 1.2367, 30.0362), (-9.1500, 1.2367, 30.0362), (-10.0000, 3.8367, 30.0362),
+                (10.0000, 4.3974, 39.0653), (9.1500, 1.7974, 39.0627), (-9.1500, 1.7974, 39.0054), (-10.0000, 4.3974, 39.0027),
+                (9.9429, 5.0905, 48.1517), (9.0929, 2.4905, 48.1407), (-9.2055, 2.4905, 47.9035), (-10.0555, 5.0905, 47.8925),
+                (9.7665, 5.9883, 57.1158), (8.9165, 3.3883, 57.1051), (-9.3820, 3.3883, 56.8765), (-10.2320, 5.9883, 56.8659),
+                (9.7183, 6.8853, 65.8033), (8.8684, 4.2853, 65.8167), (-9.4293, 4.2853, 66.1051), (-10.2792, 6.8853, 66.1185),
+                (10.0455, 7.5541, 74.6367), (9.1959, 4.9541, 74.6629), (-9.0955, 4.9541, 75.2251), (-9.9451, 7.5541, 75.2512),
+                (10.2673, 7.9764, 83.6268), (9.4177, 5.3764, 83.6539), (-8.8730, 5.3764, 84.2381), (-9.7225, 7.9764, 84.2653),
+                (10.5810, 8.2564, 92.0084), (9.7348, 5.6564, 92.0883), (-8.4842, 5.6564, 93.8087), (-9.3304, 8.2564, 93.8886),
+                (11.6543, 8.4292, 99.3857), (10.8306, 5.8292, 99.5954), (-6.9041, 5.8292, 104.1090), (-7.7278, 8.4292, 104.3186),
+                (14.1911, 8.5135, 106.2670), (13.4135, 5.9135, 106.6103), (-3.3281, 5.9135, 114.0000), (-4.1057, 8.5135, 114.3433),
+                (17.8137, 8.4874, 113.1784), (17.0832, 5.8874, 113.6129), (1.3552, 5.8874, 122.9681), (0.6247, 8.4874, 123.4027),
+                (22.1110, 8.3825, 119.5998), (21.4420, 5.7825, 120.1242), (7.0403, 5.7825, 131.4149), (6.3713, 8.3825, 131.9393),
+                (26.9891, 8.2308, 124.9918), (26.4207, 5.6308, 125.6238), (14.1828, 5.6308, 139.2298), (13.6143, 8.2308, 139.8618),
+                (32.5765, 8.0597, 129.0966), (32.1496, 5.4597, 129.8316), (22.9589, 5.4597, 145.6563), (22.5320, 8.0597, 146.3913),
+                (39.2206, 7.8804, 132.0257), (38.9278, 5.2804, 132.8237), (32.6223, 5.2804, 150.0031), (32.3294, 7.8804, 150.8010),
+                (46.7286, 7.6869, 134.2049), (46.5326, 5.0869, 135.0320), (42.3132, 5.0869, 152.8389), (42.1172, 7.6869, 153.6660),
+                (54.6271, 7.4850, 135.6529), (54.5130, 4.8850, 136.4952), (52.0556, 4.8850, 154.6294), (51.9414, 7.4850, 155.4717),
+                (62.6333, 7.2772, 136.3594), (62.6015, 4.6772, 137.2088), (61.9167, 4.6772, 155.4960), (61.8848, 7.2772, 156.3454),
+                (70.5367, 7.0651, 136.2623), (70.5987, 4.4651, 137.1101), (71.9343, 4.4651, 155.3613), (71.9963, 7.0651, 156.2090),
+                (78.2986, 6.8532, 135.2212), (78.4596, 4.2532, 136.0558), (81.9266, 4.2532, 154.0244), (82.0876, 6.8532, 154.8590),
+                (86.0314, 6.6479, 133.2565), (86.2775, 4.0479, 134.0701), (91.5751, 4.0479, 151.5865), (91.8212, 6.6479, 152.4001),
+                (93.7263, 6.4455, 130.5374), (94.0405, 3.8455, 131.3272), (100.8051, 3.8455, 148.3311), (101.1193, 6.4455, 149.1209),
+                (101.2761, 6.2417, 127.1832), (101.6486, 3.6417, 127.9472), (109.6679, 3.6417, 144.3966), (110.0404, 6.2417, 145.1606),
+                (108.6074, 6.0323, 123.2790), (109.0328, 3.4323, 124.0149), (118.1911, 3.4323, 139.8584), (118.6165, 6.0323, 140.5943),
+                (115.6269, 5.8122, 118.8899), (116.1049, 3.2122, 119.5927), (126.3975, 3.2122, 134.7239), (126.8755, 5.8122, 135.4267),
+                (122.2782, 5.5836, 113.9809), (122.8072, 2.9836, 114.6463), (134.1955, 2.9836, 128.9709), (134.7245, 5.5836, 129.6363),
+                (128.6028, 5.3520, 108.5685), (129.1762, 2.7520, 109.1960), (141.5203, 2.7520, 122.7057), (142.0937, 5.3520, 123.3332),
+                (134.5856, 5.1199, 102.7323), (135.1987, 2.5199, 103.3210), (148.3979, 2.5199, 115.9966), (149.0110, 5.1199, 116.5853),
+                (140.1572, 4.8897, 96.5394), (140.8089, 2.2897, 97.0851), (154.8394, 2.2897, 108.8339), (155.4911, 4.8897, 109.3796),
+                (145.2113, 4.6640, 90.0554), (145.9040, 2.0640, 90.5480), (160.8172, 2.0640, 101.1540), (161.5099, 4.6640, 101.6466),
+                (149.5792, 4.4461, 83.3203), (150.3168, 1.8461, 83.7427), (166.1974, 1.8461, 92.8365), (166.9350, 4.4461, 93.2589),
+                (153.1656, 4.2365, 76.1709), (153.9420, 1.6365, 76.5167), (170.6591, 1.6365, 83.9619), (171.4355, 4.2365, 84.3077),
+                (156.1432, 4.0371, 68.5387), (156.9453, 1.4371, 68.8199), (174.2149, 1.4371, 74.8738), (175.0171, 4.0371, 75.1550),
+                (158.6396, 3.8491, 60.5092), (159.4572, 1.2491, 60.7415), (177.0605, 1.2491, 65.7429), (177.8782, 3.8491, 65.9752),
+                (160.7835, 3.6730, 52.1690), (161.6098, 1.0730, 52.3683), (179.3998, 1.0730, 56.6586), (180.2261, 3.6730, 56.8579),
+                (162.6783, 3.5085, 43.7617), (163.5118, 0.9085, 43.9282), (181.4574, 0.9085, 47.5120), (182.2910, 3.5085, 47.6784),
+                (164.1405, 3.3527, 35.3859), (164.9814, 0.7527, 35.5097), (183.0865, 0.7527, 38.1733), (183.9275, 3.3527, 38.2970),
+                (165.1538, 3.2080, 26.9311), (165.9998, 0.6080, 27.0128), (184.2151, 0.6080, 28.7721), (185.0611, 3.2080, 28.8538),
+                (165.7801, 3.0789, 18.3826), (166.6289, 0.4789, 18.4268), (184.9041, 0.4789, 19.3789), (185.7530, 3.0789, 19.4231),
+                (166.0458, 2.9713, 9.7778), (166.8958, 0.3713, 9.7876), (185.1945, 0.3713, 9.9985), (186.0445, 2.9713, 10.0083),
+                (165.9760, 2.8924, 1.0707), (166.8259, 0.2924, 1.0544), (185.1225, 0.2924, 0.7033), (185.9724, 2.8924, 0.6870),
+                (165.7111, 2.8555, -7.6453), (166.5601, 0.2555, -7.6867), (184.8384, 0.2555, -8.5774), (185.6874, 2.8555, -8.6188),
+                (165.1486, 2.8558, -16.1099), (165.9942, 0.2558, -16.1962), (184.1994, 0.2558, -18.0561), (185.0450, 2.8558, -18.1425),
+                (164.0412, 2.8757, -24.2027), (164.8765, 0.2757, -24.3601), (182.8600, 0.2757, -27.7490), (183.6953, 2.8757, -27.9064),
+                (162.1843, 2.8956, -31.9448), (162.9985, 0.2956, -32.1889), (180.5280, 0.2956, -37.4434), (181.3422, 2.8956, -37.6874),
+                (159.4201, 2.9000, -39.5693), (160.2090, 0.3000, -39.8857), (177.1938, 0.3000, -46.6979), (177.9827, 2.9000, -47.0143),
+                (156.0400, 2.9000, -47.2132), (156.8064, 0.3000, -47.5807), (173.3080, 0.3000, -55.4919), (174.0745, 2.9000, -55.8593),
+                (152.1984, 2.9000, -54.6330), (152.9391, 0.3000, -55.0501), (168.8843, 0.3000, -64.0300), (169.6250, 2.9000, -64.4471),
+                (147.9072, 2.9000, -61.6705), (148.6135, 0.3000, -62.1434), (163.8201, 0.3000, -72.3243), (164.5264, 2.9000, -72.7971),
+                (143.1434, 2.9000, -68.1845), (143.8021, 0.3000, -68.7217), (157.9832, 0.3000, -80.2883), (158.6419, 2.9000, -80.8256),
+                (137.8313, 2.9000, -74.0490), (138.4272, 0.3000, -74.6552), (151.2557, 0.3000, -87.7058), (151.8516, 2.9000, -88.3120),
+                (131.8209, 2.9000, -79.3038), (132.3514, 0.3000, -79.9680), (143.7732, 0.3000, -94.2660), (144.3037, 2.9000, -94.9301),
+                (125.2021, 2.9000, -84.1143), (125.6757, 0.3000, -84.8201), (135.8717, 0.3000, -100.0166), (136.3452, 2.9000, -100.7224),
+                (118.1521, 2.9000, -88.4654), (118.5730, 0.3000, -89.2038), (127.6354, 0.3000, -105.1024), (128.0563, 2.9000, -105.8408),
+                (110.7943, 2.9000, -92.3249), (111.1622, 0.3000, -93.0912), (119.0823, 0.3000, -109.5885), (119.4501, 2.9000, -110.3548),
+                (103.2243, 2.9000, -95.6356), (103.5336, 0.3000, -96.4273), (110.1937, 0.3000, -113.4724), (110.5030, 2.9000, -114.2641),
+                (95.5658, 2.9000, -98.2891), (95.8022, 0.3000, -99.1056), (100.8899, 0.3000, -116.6841), (101.1262, 2.9000, -117.5006),
+                (87.7683, 2.9000, -100.1184), (87.9218, 0.3000, -100.9544), (91.2258, 0.3000, -118.9537), (91.3793, 2.9000, -119.7897),
+                (79.7073, 2.9000, -101.1886), (79.7866, 0.3000, -102.0349), (81.4939, 0.3000, -120.2551), (81.5732, 2.9000, -121.1014),
+                (71.4386, 2.9000, -101.6366), (71.4557, 0.3000, -102.4864), (71.8248, 0.3000, -120.7827), (71.8420, 2.9000, -121.6325),
+                (63.0965, 2.9000, -101.5194), (63.0567, 0.3000, -102.3684), (62.1985, 0.3000, -120.6483), (62.1586, 2.9000, -121.4974),
+                (54.8171, 2.9000, -100.8588), (54.7173, 0.3000, -101.7029), (52.5681, 0.3000, -119.8763), (52.4683, 2.9000, -120.7204),
+                (46.7903, 2.9000, -99.6055), (46.6160, 0.3000, -100.4374), (42.8622, 0.3000, -118.3483), (42.6879, 2.9000, -119.1802),
+                (39.1739, 2.9000, -97.6059), (38.9063, 0.3000, -98.4127), (33.1456, 0.3000, -115.7823), (32.8780, 2.9000, -116.5891),
+                (32.1092, 2.9000, -94.7710), (31.7319, 0.3000, -95.5327), (23.6088, 0.3000, -111.9310), (23.2315, 2.9000, -112.6927),
+                (25.8444, 2.9000, -91.0597), (25.3419, 0.3000, -91.7454), (14.5254, 0.3000, -106.5065), (14.0230, 2.9000, -107.1922),
+                (20.7450, 2.9000, -86.5588), (20.1051, 0.3000, -87.1182), (6.3272, 0.3000, -99.1623), (5.6872, 2.9000, -99.7217),
+                (16.9605, 2.9000, -80.8911), (16.2146, 0.3000, -81.2987), (0.1555, 0.3000, -90.0733), (-0.5904, 2.9000, -90.4809),
+                (14.0158, 2.9000, -73.9822), (13.2174, 0.3000, -74.2738), (-3.9719, 0.3000, -80.5522), (-4.7703, 2.9000, -80.8438),
+                (11.6778, 2.9000, -66.2210), (10.8563, 0.3000, -66.4391), (-6.8310, 0.3000, -71.1347), (-7.6526, 2.9000, -71.3528)
             ]
             triangles: [
-                (0, 16, 1), (16, 17, 1), (0, 1, 32), (1, 33, 32), (16, 48, 17), (17, 48, 49),
-                (1, 17, 2), (17, 18, 2), (1, 2, 33), (2, 34, 33), (17, 49, 18), (18, 49, 50),
-                (2, 18, 3), (18, 19, 3), (2, 3, 34), (3, 35, 34), (18, 50, 19), (19, 50, 51),
-                (3, 19, 4), (19, 20, 4), (3, 4, 35), (4, 36, 35), (19, 51, 20), (20, 51, 52),
-                (4, 20, 5), (20, 21, 5), (4, 5, 36), (5, 37, 36), (20, 52, 21), (21, 52, 53),
-                (5, 21, 6), (21, 22, 6), (5, 6, 37), (6, 38, 37), (21, 53, 22), (22, 53, 54),
-                (6, 22, 7), (22, 23, 7), (6, 7, 38), (7, 39, 38), (22, 54, 23), (23, 54, 55),
-                (7, 23, 8), (23, 24, 8), (7, 8, 39), (8, 40, 39), (23, 55, 24), (24, 55, 56),
-                (8, 24, 9), (24, 25, 9), (8, 9, 40), (9, 41, 40), (24, 56, 25), (25, 56, 57),
-                (9, 25, 10), (25, 26, 10), (9, 10, 41), (10, 42, 41), (25, 57, 26), (26, 57, 58),
-                (10, 26, 11), (26, 27, 11), (10, 11, 42), (11, 43, 42), (26, 58, 27), (27, 58, 59),
-                (11, 27, 12), (27, 28, 12), (11, 12, 43), (12, 44, 43), (27, 59, 28), (28, 59, 60),
-                (12, 28, 13), (28, 29, 13), (12, 13, 44), (13, 45, 44), (28, 60, 29), (29, 60, 61),
-                (13, 29, 14), (29, 30, 14), (13, 14, 45), (14, 46, 45), (29, 61, 30), (30, 61, 62),
-                (14, 30, 15), (30, 31, 15), (14, 15, 46), (15, 47, 46), (30, 62, 31), (31, 62, 63),
-                (15, 31, 0), (31, 16, 0), (15, 0, 47), (0, 32, 47), (31, 63, 16), (16, 63, 48)
+                (1, 2, 5), (2, 6, 5), (0, 1, 4), (1, 5, 4), (2, 3, 6), (3, 7, 6),
+                (5, 6, 9), (6, 10, 9), (4, 5, 8), (5, 9, 8), (6, 7, 10), (7, 11, 10),
+                (9, 10, 13), (10, 14, 13), (8, 9, 12), (9, 13, 12), (10, 11, 14), (11, 15, 14),
+                (13, 14, 17), (14, 18, 17), (12, 13, 16), (13, 17, 16), (14, 15, 18), (15, 19, 18),
+                (17, 18, 21), (18, 22, 21), (16, 17, 20), (17, 21, 20), (18, 19, 22), (19, 23, 22),
+                (21, 22, 25), (22, 26, 25), (20, 21, 24), (21, 25, 24), (22, 23, 26), (23, 27, 26),
+                (25, 26, 29), (26, 30, 29), (24, 25, 28), (25, 29, 28), (26, 27, 30), (27, 31, 30),
+                (29, 30, 33), (30, 34, 33), (28, 29, 32), (29, 33, 32), (30, 31, 34), (31, 35, 34),
+                (33, 34, 37), (34, 38, 37), (32, 33, 36), (33, 37, 36), (34, 35, 38), (35, 39, 38),
+                (37, 38, 41), (38, 42, 41), (36, 37, 40), (37, 41, 40), (38, 39, 42), (39, 43, 42),
+                (41, 42, 45), (42, 46, 45), (40, 41, 44), (41, 45, 44), (42, 43, 46), (43, 47, 46),
+                (45, 46, 49), (46, 50, 49), (44, 45, 48), (45, 49, 48), (46, 47, 50), (47, 51, 50),
+                (49, 50, 53), (50, 54, 53), (48, 49, 52), (49, 53, 52), (50, 51, 54), (51, 55, 54),
+                (53, 54, 57), (54, 58, 57), (52, 53, 56), (53, 57, 56), (54, 55, 58), (55, 59, 58),
+                (57, 58, 61), (58, 62, 61), (56, 57, 60), (57, 61, 60), (58, 59, 62), (59, 63, 62),
+                (61, 62, 65), (62, 66, 65), (60, 61, 64), (61, 65, 64), (62, 63, 66), (63, 67, 66),
+                (65, 66, 69), (66, 70, 69), (64, 65, 68), (65, 69, 68), (66, 67, 70), (67, 71, 70),
+                (69, 70, 73), (70, 74, 73), (68, 69, 72), (69, 73, 72), (70, 71, 74), (71, 75, 74),
+                (73, 74, 77), (74, 78, 77), (72, 73, 76), (73, 77, 76), (74, 75, 78), (75, 79, 78),
+                (77, 78, 81), (78, 82, 81), (76, 77, 80), (77, 81, 80), (78, 79, 82), (79, 83, 82),
+                (81, 82, 85), (82, 86, 85), (80, 81, 84), (81, 85, 84), (82, 83, 86), (83, 87, 86),
+                (85, 86, 89), (86, 90, 89), (84, 85, 88), (85, 89, 88), (86, 87, 90), (87, 91, 90),
+                (89, 90, 93), (90, 94, 93), (88, 89, 92), (89, 93, 92), (90, 91, 94), (91, 95, 94),
+                (93, 94, 97), (94, 98, 97), (92, 93, 96), (93, 97, 96), (94, 95, 98), (95, 99, 98),
+                (97, 98, 101), (98, 102, 101), (96, 97, 100), (97, 101, 100), (98, 99, 102), (99, 103, 102),
+                (101, 102, 105), (102, 106, 105), (100, 101, 104), (101, 105, 104), (102, 103, 106), (103, 107, 106),
+                (105, 106, 109), (106, 110, 109), (104, 105, 108), (105, 109, 108), (106, 107, 110), (107, 111, 110),
+                (109, 110, 113), (110, 114, 113), (108, 109, 112), (109, 113, 112), (110, 111, 114), (111, 115, 114),
+                (113, 114, 117), (114, 118, 117), (112, 113, 116), (113, 117, 116), (114, 115, 118), (115, 119, 118),
+                (117, 118, 121), (118, 122, 121), (116, 117, 120), (117, 121, 120), (118, 119, 122), (119, 123, 122),
+                (121, 122, 125), (122, 126, 125), (120, 121, 124), (121, 125, 124), (122, 123, 126), (123, 127, 126),
+                (125, 126, 129), (126, 130, 129), (124, 125, 128), (125, 129, 128), (126, 127, 130), (127, 131, 130),
+                (129, 130, 133), (130, 134, 133), (128, 129, 132), (129, 133, 132), (130, 131, 134), (131, 135, 134),
+                (133, 134, 137), (134, 138, 137), (132, 133, 136), (133, 137, 136), (134, 135, 138), (135, 139, 138),
+                (137, 138, 141), (138, 142, 141), (136, 137, 140), (137, 141, 140), (138, 139, 142), (139, 143, 142),
+                (141, 142, 145), (142, 146, 145), (140, 141, 144), (141, 145, 144), (142, 143, 146), (143, 147, 146),
+                (145, 146, 149), (146, 150, 149), (144, 145, 148), (145, 149, 148), (146, 147, 150), (147, 151, 150),
+                (149, 150, 153), (150, 154, 153), (148, 149, 152), (149, 153, 152), (150, 151, 154), (151, 155, 154),
+                (153, 154, 157), (154, 158, 157), (152, 153, 156), (153, 157, 156), (154, 155, 158), (155, 159, 158),
+                (157, 158, 161), (158, 162, 161), (156, 157, 160), (157, 161, 160), (158, 159, 162), (159, 163, 162),
+                (161, 162, 165), (162, 166, 165), (160, 161, 164), (161, 165, 164), (162, 163, 166), (163, 167, 166),
+                (165, 166, 169), (166, 170, 169), (164, 165, 168), (165, 169, 168), (166, 167, 170), (167, 171, 170),
+                (169, 170, 173), (170, 174, 173), (168, 169, 172), (169, 173, 172), (170, 171, 174), (171, 175, 174),
+                (173, 174, 177), (174, 178, 177), (172, 173, 176), (173, 177, 176), (174, 175, 178), (175, 179, 178),
+                (177, 178, 181), (178, 182, 181), (176, 177, 180), (177, 181, 180), (178, 179, 182), (179, 183, 182),
+                (181, 182, 185), (182, 186, 185), (180, 181, 184), (181, 185, 184), (182, 183, 186), (183, 187, 186),
+                (185, 186, 189), (186, 190, 189), (184, 185, 188), (185, 189, 188), (186, 187, 190), (187, 191, 190),
+                (189, 190, 193), (190, 194, 193), (188, 189, 192), (189, 193, 192), (190, 191, 194), (191, 195, 194),
+                (193, 194, 197), (194, 198, 197), (192, 193, 196), (193, 197, 196), (194, 195, 198), (195, 199, 198),
+                (197, 198, 201), (198, 202, 201), (196, 197, 200), (197, 201, 200), (198, 199, 202), (199, 203, 202),
+                (201, 202, 205), (202, 206, 205), (200, 201, 204), (201, 205, 204), (202, 203, 206), (203, 207, 206),
+                (205, 206, 209), (206, 210, 209), (204, 205, 208), (205, 209, 208), (206, 207, 210), (207, 211, 210),
+                (209, 210, 213), (210, 214, 213), (208, 209, 212), (209, 213, 212), (210, 211, 214), (211, 215, 214),
+                (213, 214, 217), (214, 218, 217), (212, 213, 216), (213, 217, 216), (214, 215, 218), (215, 219, 218),
+                (217, 218, 221), (218, 222, 221), (216, 217, 220), (217, 221, 220), (218, 219, 222), (219, 223, 222),
+                (221, 222, 225), (222, 226, 225), (220, 221, 224), (221, 225, 224), (222, 223, 226), (223, 227, 226),
+                (225, 226, 229), (226, 230, 229), (224, 225, 228), (225, 229, 228), (226, 227, 230), (227, 231, 230),
+                (229, 230, 233), (230, 234, 233), (228, 229, 232), (229, 233, 232), (230, 231, 234), (231, 235, 234),
+                (233, 234, 237), (234, 238, 237), (232, 233, 236), (233, 237, 236), (234, 235, 238), (235, 239, 238),
+                (237, 238, 241), (238, 242, 241), (236, 237, 240), (237, 241, 240), (238, 239, 242), (239, 243, 242),
+                (241, 242, 245), (242, 246, 245), (240, 241, 244), (241, 245, 244), (242, 243, 246), (243, 247, 246),
+                (245, 246, 249), (246, 250, 249), (244, 245, 248), (245, 249, 248), (246, 247, 250), (247, 251, 250),
+                (249, 250, 253), (250, 254, 253), (248, 249, 252), (249, 253, 252), (250, 251, 254), (251, 255, 254),
+                (253, 254, 257), (254, 258, 257), (252, 253, 256), (253, 257, 256), (254, 255, 258), (255, 259, 258),
+                (257, 258, 261), (258, 262, 261), (256, 257, 260), (257, 261, 260), (258, 259, 262), (259, 263, 262),
+                (261, 262, 265), (262, 266, 265), (260, 261, 264), (261, 265, 264), (262, 263, 266), (263, 267, 266),
+                (265, 266, 269), (266, 270, 269), (264, 265, 268), (265, 269, 268), (266, 267, 270), (267, 271, 270),
+                (269, 270, 273), (270, 274, 273), (268, 269, 272), (269, 273, 272), (270, 271, 274), (271, 275, 274),
+                (273, 274, 277), (274, 278, 277), (272, 273, 276), (273, 277, 276), (274, 275, 278), (275, 279, 278),
+                (277, 278, 281), (278, 282, 281), (276, 277, 280), (277, 281, 280), (278, 279, 282), (279, 283, 282),
+                (281, 282, 285), (282, 286, 285), (280, 281, 284), (281, 285, 284), (282, 283, 286), (283, 287, 286),
+                (285, 286, 289), (286, 290, 289), (284, 285, 288), (285, 289, 288), (286, 287, 290), (287, 291, 290),
+                (289, 290, 293), (290, 294, 293), (288, 289, 292), (289, 293, 292), (290, 291, 294), (291, 295, 294),
+                (293, 294, 297), (294, 298, 297), (292, 293, 296), (293, 297, 296), (294, 295, 298), (295, 299, 298),
+                (297, 298, 301), (298, 302, 301), (296, 297, 300), (297, 301, 300), (298, 299, 302), (299, 303, 302),
+                (301, 302, 305), (302, 306, 305), (300, 301, 304), (301, 305, 304), (302, 303, 306), (303, 307, 306),
+                (305, 306, 309), (306, 310, 309), (304, 305, 308), (305, 309, 308), (306, 307, 310), (307, 311, 310),
+                (309, 310, 313), (310, 314, 313), (308, 309, 312), (309, 313, 312), (310, 311, 314), (311, 315, 314),
+                (313, 314, 317), (314, 318, 317), (312, 313, 316), (313, 317, 316), (314, 315, 318), (315, 319, 318),
+                (317, 318, 1), (318, 2, 1), (316, 317, 0), (317, 1, 0), (318, 319, 2), (319, 3, 2)
             ]
         }
 
         primitive3d boost_stripe {
             kind: "box"
-            position: (0.00000, 0.34000, -2.80000)
-            width: 8.60000
-            height: 0.04500
-            depth: 1.70000
-            color: (0.20000, 0.94000, 0.85000)
-            emissive: (0.05000, 0.65000, 0.55000)
+            position: (0.0000, 0.3200, 4.0000)
+            width: 17.60
+            height: 0.045
+            depth: 2.60
+            color: (0.20, 0.94, 0.85)
+            emissive: (0.05, 0.65, 0.55)
         }
         rigidBody3d boost_zone {
             target_node: "boost_stripe"
             body_type: "fixed"
-            trigger_velocity: (0.0, 0.0, 8.0)
+            trigger_velocity: (0.0, 0.0, 8.5)
         }
         collider3d boost_sensor {
             body: "boost_zone"
             shape: "box"
-            half_extents: (4.30000, 1.18000, 0.85000)
+            half_extents: (8.80, 1.50, 1.30)
             is_sensor: true
         }
         primitive3d cliff_stripe {
             kind: "box"
-            position: (8.80000, 2.86000, 34.40000)
-            width: 9.00000
-            height: 0.04500
-            depth: 0.85000
-            color: (0.29000, 0.54000, 0.98000)
+            position: (66.7640, 4.6000, 146.4150)
+            rotation: (0.0, 1.48, 0.0)
+            width: 17.60
+            height: 0.045
+            depth: 1.60
+            color: (0.29, 0.54, 0.98)
             emissive: (0.06, 0.18, 0.45)
         }
         rigidBody3d cliff_zone {
@@ -1087,37 +569,37 @@ node PrismCoast {
         collider3d cliff_sensor {
             body: "cliff_zone"
             shape: "box"
-            half_extents: (4.60000, 1.35000, 1.25000)
+            half_extents: (8.80, 1.60, 1.80)
             is_sensor: true
         }
         primitive3d boost_stripe_2 {
             kind: "box"
-            position: (15.20000, 2.02000, 31.20000)
-            width: 7.40000
-            height: 0.04500
-            depth: 1.50000
-            rotation: (0.10, 2.52, 0.0)
-            color: (0.20000, 0.94000, 0.85000)
+            position: (158.2570, 1.8700, 88.2900)
+            rotation: (-0.03, 2.65, 0.0)
+            width: 16.00
+            height: 0.045
+            depth: 2.40
+            color: (0.20, 0.94, 0.85)
             emissive: (0.05, 0.58, 0.50)
         }
         rigidBody3d boost_pad_2 {
             target_node: "boost_stripe_2"
             body_type: "fixed"
-            trigger_velocity: (5.2, 0.0, -5.8)
+            trigger_velocity: (4.0, 0.0, -7.2)
         }
         collider3d boost_sensor_2 {
             body: "boost_pad_2"
             shape: "box"
-            half_extents: (3.70000, 1.20000, 0.75000)
+            half_extents: (8.00, 1.50, 1.40)
             is_sensor: true
         }
         primitive3d boost_stripe_1 {
             kind: "box"
-            position: (18.00000, 0.46000, 10.50000)
-            width: 8.40000
-            height: 0.04500
-            depth: 1.60000
-            color: (0.20000, 0.94000, 0.85000)
+            position: (175.9740, 0.3200, 0.8790)
+            width: 16.80
+            height: 0.045
+            depth: 2.40
+            color: (0.20, 0.94, 0.85)
             emissive: (0.05, 0.58, 0.50)
         }
         rigidBody3d boost_pad_1 {
@@ -1128,16 +610,16 @@ node PrismCoast {
         collider3d boost_sensor_1 {
             body: "boost_pad_1"
             shape: "box"
-            half_extents: (4.20000, 1.20000, 0.80000)
+            half_extents: (8.40, 1.50, 1.40)
             is_sensor: true
         }
         primitive3d harbor_stripe {
             kind: "box"
-            position: (18.00000, 0.34000, -5.00000)
-            width: 8.60000
-            height: 0.04500
-            depth: 0.85000
-            color: (0.94000, 0.62000, 0.16000)
+            position: (174.5770, 0.2900, -21.6030)
+            width: 17.60
+            height: 0.045
+            depth: 1.80
+            color: (0.94, 0.62, 0.16)
             emissive: (0.35, 0.18, 0.02)
         }
         rigidBody3d harbor_zone {
@@ -1147,16 +629,16 @@ node PrismCoast {
         collider3d harbor_sensor {
             body: "harbor_zone"
             shape: "box"
-            half_extents: (4.30000, 1.20000, 0.45000)
+            half_extents: (8.80, 1.50, 1.60)
             is_sensor: true
         }
         primitive3d grid_stripe {
             kind: "box"
-            position: (0.00000, 0.34000, -13.10000)
-            width: 8.80000
-            height: 0.04500
-            depth: 1.05000
-            color: (0.90000, 0.95000, 0.98000)
+            position: (0.0000, 0.3200, -26.0000)
+            width: 17.80
+            height: 0.045
+            depth: 2.20
+            color: (0.92, 0.96, 0.98)
             albedo_map: "assets/grid-marking.png"
         }
         rigidBody3d grid_zone {
@@ -1166,328 +648,85 @@ node PrismCoast {
         collider3d grid_sensor {
             body: "grid_zone"
             shape: "box"
-            half_extents: (4.40000, 1.20000, 0.55000)
+            half_extents: (8.90, 1.50, 1.20)
             is_sensor: true
         }
 
-        primitive3d turquoise_sea {
-            kind: "box"
-            position: (8.00000, -2.65000, 6.00000)
-            width: 240.0
-            height: 0.30
-            depth: 240.0
-            color: (0.035, 0.58, 0.74)
-            metallic: 0.18
-            roughness: 0.32
-        }
-        primitive3d shoal_0 {
-            kind: "sphere"
-            position: (-18.0, -2.20, 19.0)
-            radius: 1.0
-            scale: (11.5, 2.6, 12.5)
-            segments: 24
-            color: (0.85, 0.73, 0.43)
-            roughness: 0.84
-        }
-        primitive3d green_0 {
-            kind: "sphere"
-            position: (-18.0, -1.70, 19.0)
-            radius: 1.0
-            scale: (8.6, 2.3, 9.5)
-            segments: 20
-            color: (0.18, 0.55, 0.36)
-            roughness: 0.92
-        }
-        primitive3d palm_0_trunk {
-            kind: "cylinder"
-            position: (-16.0, 1.3, 17.5)
-            rotation: (0.12, 0.0, 0.18)
-            radius: 0.24
-            height: 3.4
-            color: (0.45, 0.31, 0.19)
-        }
-        primitive3d palm_0_crown {
-            kind: "sphere"
-            position: (-16.3, 3.0, 17.7)
-            radius: 1.4
-            scale: (1.5, 0.65, 1.5)
-            color: (0.16, 0.66, 0.32)
-        }
-        primitive3d shoal_1 {
-            kind: "sphere"
-            position: (-31.0, -2.10, 29.0)
-            radius: 1.0
-            scale: (17.0, 4.0, 18.0)
-            segments: 24
-            color: (0.85, 0.73, 0.43)
-            roughness: 0.84
-        }
-        primitive3d green_1 {
-            kind: "sphere"
-            position: (-31.0, -1.62, 29.0)
-            radius: 1.0
-            scale: (13.0, 3.6, 14.0)
-            segments: 20
-            color: (0.18, 0.55, 0.36)
-            roughness: 0.92
-        }
-        primitive3d shoal_2 {
-            kind: "sphere"
-            position: (35.0, -2.20, 24.0)
-            radius: 1.0
-            scale: (12.0, 2.8, 13.0)
-            segments: 24
-            color: (0.85, 0.73, 0.43)
-            roughness: 0.84
-        }
-        primitive3d green_2 {
-            kind: "sphere"
-            position: (35.0, -1.70, 24.0)
-            radius: 1.0
-            scale: (9.0, 2.4, 9.8)
-            segments: 20
-            color: (0.18, 0.55, 0.36)
-            roughness: 0.92
-        }
-        primitive3d lighthouse_base {
-            kind: "cylinder"
-            position: (34.0, 2.2, 24.0)
-            radius: 1.55
-            height: 6.2
-            color: (0.94, 0.94, 0.96)
-            roughness: 0.55
-        }
-        primitive3d lighthouse_band {
-            kind: "cylinder"
-            position: (34.0, 3.6, 24.0)
-            radius: 1.60
-            height: 1.8
-            color: (0.88, 0.18, 0.18)
-        }
-        primitive3d lighthouse_beacon {
-            kind: "sphere"
-            position: (34.0, 5.7, 24.0)
-            radius: 0.85
-            color: (1.0, 0.86, 0.45)
-            emissive: (1.6, 1.2, 0.45)
-        }
-        primitive3d shoal_3 {
-            kind: "sphere"
-            position: (40.0, -2.00, -25.0)
-            radius: 1.0
-            scale: (17.0, 3.0, 15.0)
-            segments: 24
-            color: (0.85, 0.73, 0.43)
-            roughness: 0.84
-        }
-        primitive3d shoal_4 {
-            kind: "sphere"
-            position: (-19.0, -2.25, -21.0)
-            radius: 1.0
-            scale: (10.5, 2.5, 9.5)
-            segments: 24
-            color: (0.85, 0.73, 0.43)
-            roughness: 0.84
-        }
-        primitive3d grandstand_base {
-            kind: "box"
-            position: (-8.4, 0.85, -4.0)
-            width: 3.4
-            height: 2.2
-            depth: 14.0
-            color: (0.18, 0.25, 0.36)
-        }
-        primitive3d grandstand_tier {
-            kind: "box"
-            position: (-8.9, 2.15, -4.0)
-            width: 2.0
-            height: 1.0
-            depth: 13.6
-            color: (0.90, 0.28, 0.24)
-        }
-        primitive3d grandstand_roof {
-            kind: "box"
-            position: (-8.2, 3.65, -4.0)
-            rotation: (0.0, 0.0, -0.18)
-            width: 3.8
-            height: 0.25
-            depth: 14.4
-            color: (0.92, 0.95, 0.98)
-        }
-
-        primitive3d chevron_north {
-            kind: "box"
-            position: (8.7, 3.9, 40.4)
-            width: 4.8
-            height: 1.1
-            depth: 0.28
-            color: (0.98, 0.62, 0.10)
-            emissive: (0.45, 0.22, 0.02)
-        }
-        primitive3d chevron_south {
-            kind: "box"
-            position: (9.0, 1.3, -29.4)
-            width: 4.8
-            height: 1.1
-            depth: 0.28
-            color: (0.98, 0.62, 0.10)
-            emissive: (0.45, 0.22, 0.02)
-        }
-
-        primitive3d arch_left {
-            kind: "box"
-            position: (-5.05, 1.85, -7.10)
-            width: 0.45
-            height: 3.60
-            depth: 0.55
-            color: (0.12, 0.22, 0.34)
-        }
-        primitive3d arch_right {
-            kind: "box"
-            position: (5.05, 1.85, -7.10)
-            width: 0.45
-            height: 3.60
-            depth: 0.55
-            color: (0.12, 0.22, 0.34)
-        }
-        primitive3d arch_beam {
-            kind: "box"
-            position: (0.0, 3.65, -7.10)
-            width: 10.55
-            height: 0.52
-            depth: 0.55
-            color: (0.12, 0.22, 0.34)
-            albedo_map: "assets/grid-marking.png"
-        }
         primitive3d jumbotron_post {
             kind: "cylinder"
-            position: (8.0, 0.2, 11.5)
-            radius: 0.35
-            height: 6.0
+            position: (11.2, 1.8, -0.8)
+            radius: 0.42
+            height: 6.8
             color: (0.16, 0.24, 0.34)
         }
         primitive3d jumbotron_frame {
             kind: "box"
-            position: (8.0, 3.2, 11.62)
-            width: 3.10
-            height: 1.45
-            depth: 0.26
+            position: (11.2, 4.8, -0.8)
+            width: 4.60
+            height: 2.10
+            depth: 0.34
             color: (0.12, 0.20, 0.30)
         }
         primitive3d lap_indicator {
             kind: "box"
-            position: (8.0, 3.2, 11.42)
-            width: 2.70
-            height: 1.15
-            depth: 0.16
+            position: (11.2, 4.8, -1.02)
+            width: 4.20
+            height: 1.75
+            depth: 0.22
             color: (0.04, 0.05, 0.07)
             emissive: (lap_signal(.laps, .best), 0.018, lap_signal(.laps, .best) * 0.55)
         }
-        primitive3d logo_0 {
-            kind: "box"
-            position: (-2.10, 3.65, -7.42)
-            width: 0.62
-            height: 0.26
-            depth: 0.08
-            color: (0.84, 0.19, 0.20)
-            emissive: (0.24, 0.05, 0.06)
-        }
-        primitive3d logo_1 {
-            kind: "box"
-            position: (-1.26, 3.65, -7.42)
-            width: 0.62
-            height: 0.26
-            depth: 0.08
-            color: (0.96, 0.52, 0.13)
-            emissive: (0.28, 0.14, 0.03)
-        }
-        primitive3d logo_2 {
-            kind: "box"
-            position: (-0.42, 3.65, -7.42)
-            width: 0.62
-            height: 0.26
-            depth: 0.08
-            color: (0.92, 0.80, 0.24)
-            emissive: (0.26, 0.22, 0.06)
-        }
-        primitive3d logo_3 {
-            kind: "box"
-            position: (0.42, 3.65, -7.42)
-            width: 0.62
-            height: 0.26
-            depth: 0.08
-            color: (0.25, 0.71, 0.49)
-            emissive: (0.07, 0.20, 0.14)
-        }
-        primitive3d logo_4 {
-            kind: "box"
-            position: (1.26, 3.65, -7.42)
-            width: 0.62
-            height: 0.26
-            depth: 0.08
-            color: (0.14, 0.63, 0.83)
-            emissive: (0.04, 0.18, 0.24)
-        }
-        primitive3d logo_5 {
-            kind: "box"
-            position: (2.10, 3.65, -7.42)
-            width: 0.62
-            height: 0.26
-            depth: 0.08
-            color: (0.46, 0.33, 0.83)
-            emissive: (0.14, 0.09, 0.24)
-        }
 
         pointLight boost_glow {
-            position: (0.00000, 0.80000, -2.80000)
-            color: (0.18000, 1.00000, 0.76000)
-            energy: 2.0 + .boost * 8.0
-            distance: 6.8
+            position: (0.0, 1.2, 4.0)
+            color: (0.18, 1.0, 0.76)
+            energy: 2.5 + .boost * 8.0
+            distance: 10.0
         }
         particleEmitter3d boost_mist {
-            position: (0.00000, 0.42000, -2.80000)
+            position: (0.0, 0.5, 4.0)
             emit_shape: "sphere"
-            emit_radius: 2.20
+            emit_radius: 3.4
             rate: 24.0
             max_particles: 48
             lifetime_min: 0.32
             lifetime_max: 0.75
-            velocity_min: (-0.30000, 0.24000, -0.20000)
-            velocity_max: (0.30000, 0.92000, 0.20000)
-            size_start: 0.075
-            size_end: 0.025
-            color_start: (0.16000, 1.00000, 0.84000)
+            velocity_min: (-0.4, 0.24, -0.25)
+            velocity_max: (0.4, 0.92, 0.25)
+            size_start: 0.09
+            size_end: 0.03
+            color_start: (0.16, 1.0, 0.84)
             albedo_map: "assets/throttle-flare.png"
             seed: 67
         }
         particleEmitter3d surf_dust {
-            position: (-4.20000, 0.12000, 8.30000)
+            position: (-11.0, 0.12, 18.0)
             emit_shape: "sphere"
-            emit_radius: 0.65
-            rate: 17.0
+            emit_radius: 1.2
+            rate: 16.0
             max_particles: 32
             lifetime_min: 0.55
             lifetime_max: 0.95
-            velocity_min: (-0.20000, 0.15000, -0.30000)
-            velocity_max: (0.20000, 0.62000, 0.06000)
-            size_start: 0.085
-            size_end: 0.22
-            color_start: (0.87000, 0.73000, 0.55000)
+            velocity_min: (-0.25, 0.15, -0.35)
+            velocity_max: (0.25, 0.62, 0.10)
+            size_start: 0.11
+            size_end: 0.28
+            color_start: (0.87, 0.73, 0.55)
             albedo_map: "assets/tire-dust.png"
             seed: 187
         }
         particleEmitter3d tail_flare {
             target_node: "chassis"
-            position: (0.0, 0.03, -1.03)
+            position: (0.0, -0.05, -2.18)
             burst_event: "TriggerEnter"
             burst_source: "boost_zone"
             burst_event_count: 36
             max_particles: 96
             lifetime_min: 0.38
             lifetime_max: 0.88
-            velocity_min: (-0.5, 0.05, -4.6)
-            velocity_max: (0.5, 0.51, -2.4)
-            size_start: 0.22
+            velocity_min: (-0.55, 0.05, -4.8)
+            velocity_max: (0.55, 0.55, -2.6)
+            size_start: 0.24
             size_end: 0.06
             color_start: (0.15, 1.10, 1.33)
             blending: "additive"
@@ -1496,15 +735,15 @@ node PrismCoast {
         }
         particleEmitter3d drift_sparks {
             target_node: "chassis"
-            position: (0.0, -0.36, -0.92)
+            position: (0.0, -0.30, -1.32)
             rate: 14.0
             max_particles: 64
             lifetime_min: 0.16
             lifetime_max: 0.38
             velocity_min: (-1.1, 0.22, -2.8)
             velocity_max: (1.1, 0.85, -1.2)
-            size_start: 0.085
-            size_end: 0.020
+            size_start: 0.09
+            size_end: 0.02
             color_start: (1.1, 0.72, 0.22)
             blending: "additive"
             albedo_map: "assets/drift-spark.png"
@@ -1512,7 +751,7 @@ node PrismCoast {
         }
         particleEmitter3d suspension_dust {
             target_node: "chassis"
-            position: (0.0, -0.43, -0.87)
+            position: (0.0, -0.38, -1.32)
             burst_event: "CollisionStart"
             burst_source: "car"
             burst_event_count: 14
@@ -1521,8 +760,8 @@ node PrismCoast {
             lifetime_max: 0.80
             velocity_min: (-0.72, 0.18, -0.85)
             velocity_max: (0.72, 0.71, 0.43)
-            size_start: 0.09
-            size_end: 0.28
+            size_start: 0.10
+            size_end: 0.30
             color_start: (0.82, 0.75, 0.65)
             albedo_map: "assets/tire-dust.png"
             seed: 137

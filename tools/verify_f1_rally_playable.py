@@ -90,6 +90,7 @@ def main() -> None:
     assert drive_report["rally_peak_speed"] > 10.0, drive_report
     assert drive_report["rally_drift_peak"] > 0.05, drive_report
     assert drive_report["rally_sector"] >= 1 or drive_report["rally_laps"] >= 2, drive_report
+    assert drive_report.get("avg_frame_ms", 999.0) < 16.6, drive_report
     assert drive_report["sha256"] != countdown_report["sha256"], "frame hash did not advance"
 
     summary = {
@@ -101,10 +102,11 @@ def main() -> None:
         "seconds": round(perf_counter() - start, 3),
     }
     (work / "report.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    fps = 1000.0 / max(drive_report["avg_frame_ms"], 0.001)
     print(
-        f"PASS F1 Rally playable: peak={drive_report['rally_peak_speed']:.1f} km/h, "
-        f"drift_peak={drive_report['rally_drift_peak']:.2f}, sector={drive_report['rally_sector']}, "
-        f"place={drive_report['rally_place']}/4 ({summary['seconds']:.3f}s)"
+        f"PASS F1 Rally playable: backend={drive_report['backend']}, fps={fps:.1f} ({drive_report['avg_frame_ms']:.2f}ms/f), "
+        f"peak={drive_report['rally_peak_speed']:.1f} km/h, drift_peak={drive_report['rally_drift_peak']:.2f}, "
+        f"sector={drive_report['rally_sector']}, place={drive_report['rally_place']}/4 ({summary['seconds']:.3f}s)"
     )
 
 

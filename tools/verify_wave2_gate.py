@@ -58,22 +58,22 @@ FPS_BOLT = [
     "--lock", "true", "--look", "13,0", "--step", "0.017",
     "--launch-projectile", "plasma_bolt,32", *ticks(4),
 ]
-RALLY_BOOST = [*teleport("car", [0, 0.85, -3.63]), *velocity("car", [0, 0, 6]), *drive(), *ticks(2)]
+RALLY_BOOST = [*teleport("car", [0, 0.85, 3.0]), *velocity("car", [0, 0, 8]), *drive(), *ticks(2)]
 RALLY_CREST = [
-    *teleport("car", [0, 3.25, 18.1]), *velocity("car", [0, 2.5, 12]), *drive(1, 0.32), *ticks(2),
+    *teleport("car", [0.05, 5.45, 74.9]), *velocity("car", [0, 2.5, 16]), *drive(1, 0.32), *ticks(2),
 ]
-RALLY_BRAKE = [*teleport("car", [18, 0.85, 2]), *velocity("car", [0, 0, -8]), *drive(0, 0.55, 1), *ticks(2)]
+RALLY_BRAKE = [*teleport("car", [174.577, 0.85, -18.0]), *velocity("car", [0, 0, -10]), *drive(0, 0.55, 1), *ticks(2)]
 RALLY_LAP = [
     *RALLY_BOOST,
-    *teleport("car", [8.8, 3.3, 33.6]), *velocity("car", [0, 0, 0]), "--step", "0.040",
-    *teleport("car", [18, 0.85, -5.0]), *velocity("car", [0, 0, 0]), "--step", "0.040",
-    *teleport("car", [0, 0.85, -13.1]), *velocity("car", [0, 0, 0]), "--step", "0.040",
+    *teleport("car", [66.764, 5.10, 146.415]), *velocity("car", [0, 0, 0]), "--step", "0.040",
+    *teleport("car", [174.577, 0.85, -21.603]), *velocity("car", [0, 0, 0]), "--step", "0.040",
+    *teleport("car", [0.0, 0.85, -26.0]), *velocity("car", [0, 0, 0]), *ticks(6),
 ]
 RALLY_MISSED_GATE = [
     *RALLY_BOOST,
-    *teleport("car", [8.8, 3.3, 33.6]), *velocity("car", [0, 0, 0]), "--step", "0.040",
-    *teleport("car", [18, 0.85, -1.0]), *velocity("car", [0, 0, 0]), "--step", "0.040",
-    *teleport("car", [0, 0.85, -13.1]), *velocity("car", [0, 0, 0]), "--step", "0.040",
+    *teleport("car", [66.764, 5.10, 146.415]), *velocity("car", [0, 0, 0]), "--step", "0.040",
+    *teleport("car", [174.577, 0.85, -12.0]), *velocity("car", [0, 0, 0]), "--step", "0.040",
+    *teleport("car", [0.0, 0.85, -26.0]), *velocity("car", [0, 0, 0]), *ticks(6),
 ]
 
 PROJECTS = {
@@ -284,7 +284,7 @@ def game_oracles(frames):
     assert boost["effects"]["emitters"]["tail_flare"]["active_particles"] == 36
     crest = witnesses("rally", "crest")
     wheels = crest["physics"]["vehicles"]["driver"]["wheels"]
-    assert body(crest, "car")["position"][1] > 3.25
+    assert body(crest, "car")["position"][1] > 5.0
     assert not all(wheel["grounded"] for wheel in wheels)
     assert len(wheels) == 4 and len({tuple(wheel["position"]) for wheel in wheels}) == 4
     braking = witnesses("rally", "brake")
