@@ -1,6 +1,6 @@
 ---
 plan_id: PLAN-048
-status: completed
+status: archived
 feature_name: AGE Wave 3 Closing Gate（轨道 B 旗舰复刻与全 Wave 三端验收门）
 author: [Antigravity]
 created_at: 2026-12-12
