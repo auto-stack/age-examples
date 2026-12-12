@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
-use agp::render2d::autotile::{cardinal_mask, solve_cell};
+use agp::render2d::autotile::cardinal_mask;
 use agp::render2d::tileset::{PropValue, TileSetV2};
 use serde::Deserialize;
 
@@ -287,6 +287,7 @@ impl World {
         std::mem::take(&mut self.audio_events)
     }
 
+    #[cfg(test)]
     pub fn soil_plot_cardinal_mask(&self, tx: usize, ty: usize) -> u8 {
         let has_plot = |x: isize, y: isize| -> bool {
             if x < 0 || y < 0 {
@@ -991,7 +992,7 @@ mod tests {
         // Farmland bed 1 spans x=6..=11, y=14 -> (6,14) has E=2, (7,14) has E|W=10.
         assert_eq!(world.soil_plot_cardinal_mask(6, 14), 2);
         assert_eq!(world.soil_plot_cardinal_mask(7, 14), 10);
-        let resolved = solve_cell(
+        let resolved = agp::render2d::autotile::solve_cell(
             &world.terrain_tileset,
             1,
             |qx, qy| {
