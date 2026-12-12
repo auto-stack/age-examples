@@ -1,6 +1,6 @@
 ---
 plan_id: PLAN-047
-status: completed
+status: archived
 feature_name: AGE W3-4 Three.js 轨道 A（3D Gaussian Splatting）
 author: [Antigravity]
 created_at: 2026-12-12
