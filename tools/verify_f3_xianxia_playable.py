@@ -35,6 +35,45 @@ def run_case(window_bin: Path, out_dir: Path, name: str, extra_args: list[str]) 
     return report
 
 
+def check_sanctuary(report: dict, label: str, min_fps: float = 60.0) -> None:
+    if report.get("hud_kind") != "action":
+        raise AssertionError(f"{label}: expected hud_kind=='action', got {report.get('hud_kind')}")
+    if not report.get("action_sandbox_mode"):
+        raise AssertionError(f"{label}: expected action_sandbox_mode==True, got {report.get('action_sandbox_mode')}")
+    if report.get("action_stage") != "Cloud Sanctuary Grounds":
+        raise AssertionError(f"{label}: expected default stage 'Cloud Sanctuary Grounds', got {report.get('action_stage')}")
+    if report.get("action_defeated"):
+        raise AssertionError(f"{label}: action_defeated must be False in sanctuary")
+    if report.get("action_victory"):
+        raise AssertionError(f"{label}: action_victory must remain False in sanctuary")
+    if int(report.get("action_kills", -1)) != 0:
+        raise AssertionError(f"{label}: expected 0 enemy kills in sanctuary, got {report.get('action_kills')}")
+    if float(report.get("action_hp", 0.0)) < 100.0:
+        raise AssertionError(f"{label}: expected hero HP 100.0 in sanctuary, got {report.get('action_hp')}")
+    if float(report.get("action_neutral_distance", 0.0)) < 1.5:
+        raise AssertionError(
+            f"{label}: expected wandering neutral creatures (action_neutral_distance >= 1.5), "
+            f"got {report.get('action_neutral_distance')}"
+        )
+    if int(report.get("action_target_hits", 0)) < 3:
+        raise AssertionError(
+            f"{label}: expected >= 3 practice target hits, got {report.get('action_target_hits')}"
+        )
+    if int(report.get("action_spells_cast", 0)) < 2:
+        raise AssertionError(f"{label}: expected >= 2 spell casts, got {report.get('action_spells_cast')}")
+    if int(report.get("action_flight_frames", 0)) < 1:
+        raise AssertionError(f"{label}: expected sword flight frames >= 1")
+    if int(report.get("action_aerial_hits", 0)) < 1:
+        raise AssertionError(f"{label}: expected aerial target hits >= 1, got {report.get('action_aerial_hits')}")
+    if float(report.get("action_yaw_span_deg", 0.0)) < 15.0:
+        raise AssertionError(f"{label}: expected yaw span >= 15deg, got {report.get('action_yaw_span_deg')}")
+    if float(report.get("action_pitch_span_deg", 0.0)) < 8.0:
+        raise AssertionError(f"{label}: expected pitch span >= 8deg, got {report.get('action_pitch_span_deg')}")
+    avg_ms = float(report.get("avg_frame_ms", 999.0))
+    if avg_ms >= 1000.0 / min_fps:
+        raise AssertionError(f"{label}: avg_frame_ms={avg_ms:.2f}ms (< {min_fps} FPS)")
+
+
 def check_victory(report: dict, label: str, min_fps: float = 60.0) -> None:
     if report.get("hud_kind") != "action":
         raise AssertionError(f"{label}: expected hud_kind=='action', got {report.get('hud_kind')}")
@@ -89,12 +128,31 @@ def main() -> None:
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
-    # Active combat screenshot at 3.0s on Stage 1 (also warms shader cache)
+    # Default launch verification (no --stage flag -> Cloud Sanctuary Grounds on AV + AC)
+    for label, name, backend in (
+        ("Sanctuary Default AV", "sanctuary_default_av", "av"),
+        ("Sanctuary Default AC", "sanctuary_default_ac", "ac"),
+    ):
+        sanctuary = run_case(
+            args.window_bin,
+            args.out,
+            name,
+            ["--backend", backend, "--smoke-frames", "360", "--smoke-action-autopilot"],
+        )
+        check_sanctuary(sanctuary, label)
+        print(
+            f"{label} PASS: stage='{sanctuary['action_stage']}' target_hits={sanctuary['action_target_hits']} "
+            f"neutral_walk={sanctuary['action_neutral_distance']:.1f}m spells={sanctuary['action_spells_cast']} "
+            f"air_hits={sanctuary['action_aerial_hits']} alt={sanctuary['action_peak_altitude']:.1f}m "
+            f"hp={sanctuary['action_hp']:.0f} ({sanctuary['avg_frame_ms']:.2f}ms)"
+        )
+
+    # Active combat screenshot at 3.0s on Jade Peaks
     combat = run_case(
         args.window_bin,
         args.out,
         "combat_stage1",
-        ["--stage", "1", "--backend", "av", "--smoke-frames", "180", "--smoke-action-autopilot"],
+        ["--stage", "jade-peaks", "--backend", "av", "--smoke-frames", "180", "--smoke-action-autopilot"],
     )
     print(
         f"combat_stage1: stage={combat.get('action_stage')} kills={combat.get('action_kills')} "
@@ -103,18 +161,18 @@ def main() -> None:
         f"alt={combat.get('action_peak_altitude', 0.0):.1f}m avg_ms={combat.get('avg_frame_ms'):.2f}"
     )
 
-    # Full 3-stage closed-loop victory checks (Stage 1 AV+AC, Stage 2 AV, Stage 3 AV)
-    for label, name, stage_num, backend in (
-        ("Stage 1 AV", "victory_stage1_av", "1", "av"),
-        ("Stage 1 AC", "victory_stage1_ac", "1", "ac"),
-        ("Stage 2 AV", "victory_stage2_av", "2", "av"),
-        ("Stage 3 AV", "victory_stage3_av", "3", "av"),
+    # Full 3-stage closed-loop victory checks (Jade Peaks AV+AC, Lotus Temple AV, Celestial Spire AV)
+    for label, name, stage_id, backend in (
+        ("Stage 2 AV", "victory_stage1_av", "jade-peaks", "av"),
+        ("Stage 2 AC", "victory_stage1_ac", "jade-peaks", "ac"),
+        ("Stage 3 AV", "victory_stage2_av", "lotus-temple", "av"),
+        ("Stage 4 AV", "victory_stage3_av", "celestial-spire", "av"),
     ):
         report = run_case(
             args.window_bin,
             args.out,
             name,
-            ["--stage", stage_num, "--backend", backend, "--smoke-frames", "5400", "--smoke-action-autopilot"],
+            ["--stage", stage_id, "--backend", backend, "--smoke-frames", "5400", "--smoke-action-autopilot"],
         )
         check_victory(report, label)
         print(
@@ -125,7 +183,7 @@ def main() -> None:
             f"hp={report['action_hp']:.0f} time={report['action_time']:.1f}s ({report['avg_frame_ms']:.2f}ms)"
         )
 
-    print("PASS F3 Xianxia Cloud Realm 3-stage playable verification (all realms VICTORY, >= 60 FPS)")
+    print("PASS F3 Xianxia Cloud Realm Sanctuary (AV+AC) & 3-stage combat verification (VICTORY, >= 60 FPS)")
 
 
 if __name__ == "__main__":

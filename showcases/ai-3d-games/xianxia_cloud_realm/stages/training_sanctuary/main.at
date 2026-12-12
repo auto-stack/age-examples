@@ -1,0 +1,216 @@
+use resources: hero_model, sword_model, pagoda_model, deer_model, target_model, sky_target_model
+
+node TrainingSanctuaryRealm {
+    msg {
+        Restart
+    }
+    model {
+        var clock int = 0
+    }
+    on {
+        .Restart -> {
+            .clock = 0
+        }
+    }
+    view-3d {
+        cameraController3d cam {
+            mode: "orbit"
+            target: (0.00, 4.20, 15.50)
+            distance: 11.5
+            yaw: 0.0
+            pitch: -0.32
+            look_sensitivity: 0.0025
+        }
+        sky3d daylight {
+            sun_direction: (0.48, 0.78, -0.40)
+            turbidity: 2.8
+            exposure: 0.72
+        }
+        fog3d mist {
+            mode: "linear"
+            color: (0.78, 0.90, 0.94)
+            near: 30.0
+            far: 98.0
+        }
+        hemisphereLight sky_fill {
+            sky_color: (0.76, 0.90, 0.98)
+            ground_color: (0.22, 0.38, 0.30)
+            energy: 1.05
+        }
+        directionalLight sun {
+            direction: (0.48, 0.78, -0.40)
+            color: (1.0, 0.97, 0.90)
+            energy: 1.48
+        }
+        terrain3d emerald_peaks {
+            width: 68.0
+            depth: 68.0
+            segments_x: 48
+            segments_z: 48
+            height_scale: 2.60
+            noise_freq: 0.055
+            octaves: 4
+            seed: 211
+            color_low: (0.18, 0.54, 0.38)
+            color_high: (0.64, 0.88, 0.74)
+            roughness: 0.82
+            metallic: 0.04
+            pickable: true
+        }
+        batchedMesh3d jade_grove {
+            kind: "sphere"
+            count: 48
+            spread: 58.0
+            scale: 0.20
+            lod_distances: [18.0, 34.0]
+            frustum_culling: true
+            use_lod: true
+            use_bvh: true
+            pickable: false
+            seed: 64
+            color: (0.22, 0.72, 0.48)
+            metallic: 0.35
+            roughness: 0.32
+        }
+        customMaterial3d cloud_lake {
+            kind: "plane"
+            position: (0.0, 1.25, 0.0)
+            scale: [78.0, 1.0, 78.0]
+            preset: "water"
+            color: [0.22, 0.70, 0.82, 0.86]
+            u0: [0.45, 0.88, 0.95, 1.0]
+            transparent: true
+        }
+        computeParticles3d spirit_qi {
+            count: 1400
+            mode: "points"
+            position: (0.0, 5.2, -4.0)
+            spread: 22.0
+            particle_size: 0.038
+            speed: 1.15
+            curl_strength: 1.8
+            color_a: [0.38, 0.98, 0.88]
+            color_b: [0.98, 0.86, 0.42]
+            alpha: 0.36
+            blending: "additive"
+            playing: true
+            seed: 31
+        }
+        postfxAdvanced3d realm_fx {
+            ssao_enabled: true
+            ssao_radius: 0.65
+            ssao_intensity: 0.90
+            dof_enabled: false
+            dof_focus_distance: 24.0
+        }
+
+        model3d pagoda_north {
+            model: pagoda_model
+            position: (0.0, 1.6, -38.0)
+        }
+        model3d pagoda_west {
+            model: pagoda_model
+            position: (-38.0, 1.6, -8.0)
+        }
+        model3d pagoda_east {
+            model: pagoda_model
+            position: (38.0, 1.6, -8.0)
+        }
+
+        model3d hero {
+            model: hero_model
+            position: (0.00, 2.80, 15.50)
+        }
+        model3d flying_sword {
+            model: sword_model
+            position: (0.85, 4.15, 15.75)
+        }
+        model3d deer_1 {
+            model: deer_model
+            position: (-11.00, 2.60, 7.00)
+        }
+        model3d deer_2 {
+            model: deer_model
+            position: (11.50, 2.60, 4.50)
+        }
+        model3d deer_3 {
+            model: deer_model
+            position: (-5.00, 2.60, -11.00)
+        }
+        model3d target_ground_1 {
+            model: target_model
+            position: (-7.50, 2.60, 5.50)
+        }
+        model3d target_ground_2 {
+            model: target_model
+            position: (0.00, 2.60, 2.00)
+        }
+        model3d target_ground_3 {
+            model: target_model
+            position: (7.50, 2.60, 5.50)
+        }
+        model3d target_sky_1 {
+            model: sky_target_model
+            position: (-8.50, 7.20, -3.00)
+        }
+        model3d target_sky_2 {
+            model: sky_target_model
+            position: (0.00, 9.60, -6.50)
+        }
+        model3d target_sky_3 {
+            model: sky_target_model
+            position: (8.50, 7.80, -2.50)
+        }
+
+        primitive3d slash_arc {
+            kind: "box"
+            position: (0.0, -40.0, 0.0)
+            width: 3.4
+            height: 0.14
+            depth: 0.85
+            color: (0.28, 0.98, 0.86)
+            emissive: (0.35, 1.65, 1.40)
+            opacity: 0.86
+            transparent: true
+        }
+        primitive3d qi_wave {
+            kind: "box"
+            position: (0.0, -40.0, 0.0)
+            width: 2.8
+            height: 0.18
+            depth: 0.90
+            color: (0.45, 1.00, 0.92)
+            emissive: (0.55, 1.85, 1.55)
+            opacity: 0.90
+            transparent: true
+        }
+        primitive3d boss_ring {
+            kind: "cylinder"
+            position: (0.0, -40.0, 0.0)
+            radius: 1.0
+            height: 0.12
+            color: (1.0, 0.16, 0.12)
+            emissive: (2.2, 0.25, 0.15)
+            opacity: 0.42
+            transparent: true
+        }
+        primitive3d lotus_1 {
+            kind: "sphere"
+            position: (-13.00, 2.60, 8.50)
+            radius: 0.55
+            color: (0.98, 0.84, 0.30)
+            emissive: (1.45, 1.15, 0.30)
+            opacity: 0.92
+            transparent: true
+        }
+        primitive3d lotus_2 {
+            kind: "sphere"
+            position: (13.00, 2.60, 8.50)
+            radius: 0.55
+            color: (0.30, 0.96, 0.76)
+            emissive: (0.35, 1.45, 1.05)
+            opacity: 0.92
+            transparent: true
+        }
+    }
+}
