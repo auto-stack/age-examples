@@ -51,6 +51,22 @@ def check_victory(report: dict, label: str, min_fps: float = 60.0) -> None:
         raise AssertionError(f"{label}: expected >= 4 kills, got {report.get('action_kills')}")
     if float(report.get("action_hp", 0.0)) <= 0.0:
         raise AssertionError(f"{label}: expected action_hp > 0, got {report.get('action_hp')}")
+    yaw_span = float(report.get("action_yaw_span_deg", 0.0))
+    pitch_span = float(report.get("action_pitch_span_deg", 0.0))
+    if yaw_span < 15.0:
+        raise AssertionError(f"{label}: expected action_yaw_span_deg >= 15.0, got {yaw_span:.2f}")
+    if pitch_span < 8.0:
+        raise AssertionError(f"{label}: expected action_pitch_span_deg >= 8.0, got {pitch_span:.2f}")
+    if float(report.get("action_peak_altitude", 0.0)) < 5.5:
+        raise AssertionError(f"{label}: expected peak_altitude >= 5.5m, got {report.get('action_peak_altitude')}")
+    if int(report.get("action_flight_frames", 0)) < 1:
+        raise AssertionError(f"{label}: expected sword flight usage (action_flight_frames >= 1)")
+    if int(report.get("action_spells_cast", 0)) < 2:
+        raise AssertionError(f"{label}: expected omnidirectional spell casts >= 2, got {report.get('action_spells_cast')}")
+    if int(report.get("action_lockon_frames", 0)) < 1:
+        raise AssertionError(f"{label}: expected 3D lock-on usage (action_lockon_frames >= 1)")
+    if int(report.get("action_aerial_hits", 0)) < 1:
+        raise AssertionError(f"{label}: expected aerial enemy hits >= 1, got {report.get('action_aerial_hits')}")
     avg_ms = float(report.get("avg_frame_ms", 999.0))
     if avg_ms >= 1000.0 / min_fps:
         raise AssertionError(f"{label}: avg_frame_ms={avg_ms:.2f}ms (< {min_fps} FPS)")
@@ -82,7 +98,9 @@ def main() -> None:
     )
     print(
         f"combat_stage1: stage={combat.get('action_stage')} kills={combat.get('action_kills')} "
-        f"hp={combat.get('action_hp'):.0f} qi={combat.get('action_qi'):.0f} avg_ms={combat.get('avg_frame_ms'):.2f}"
+        f"hp={combat.get('action_hp'):.0f} qi={combat.get('action_qi'):.0f} "
+        f"yaw={combat.get('action_yaw_span_deg', 0.0):.1f}deg pitch={combat.get('action_pitch_span_deg', 0.0):.1f}deg "
+        f"alt={combat.get('action_peak_altitude', 0.0):.1f}m avg_ms={combat.get('avg_frame_ms'):.2f}"
     )
 
     # Full 3-stage closed-loop victory checks (Stage 1 AV+AC, Stage 2 AV, Stage 3 AV)
@@ -101,8 +119,10 @@ def main() -> None:
         check_victory(report, label)
         print(
             f"{label} PASS: stage='{report['action_stage']}' kills={report['action_kills']} "
-            f"score={report['action_score']} hp={report['action_hp']:.0f} "
-            f"time={report['action_time']:.1f}s ({report['avg_frame_ms']:.2f}ms)"
+            f"yaw={report['action_yaw_span_deg']:.1f} pitch={report['action_pitch_span_deg']:.1f} "
+            f"alt={report['action_peak_altitude']:.1f}m spells={report['action_spells_cast']} "
+            f"air_hits={report['action_aerial_hits']} score={report['action_score']} "
+            f"hp={report['action_hp']:.0f} time={report['action_time']:.1f}s ({report['avg_frame_ms']:.2f}ms)"
         )
 
     print("PASS F3 Xianxia Cloud Realm 3-stage playable verification (all realms VICTORY, >= 60 FPS)")
