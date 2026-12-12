@@ -2,13 +2,14 @@
   "schema": "ag-examples.ai-3d-game-track-b/1",
   "id": "showcases/ai-3d-games/arcade_rally_3d",
   "title": "Prism Coast Rally",
-  "plan": "PLAN-043",
-  "wave": "W2-Closing-Gate",
+  "plan": "PLAN-049",
+  "wave": "F1-Playable",
   "upstream_contracts": [
     "auto-ui/PLAN-175",
     "auto-ui/PLAN-176",
     "auto-ui/PLAN-177",
-    "auto-ui/PLAN-178"
+    "auto-ui/PLAN-178",
+    "auto-ui/PLAN-191"
   ],
   "entry": "main",
   "entry_node": "PrismCoast",
@@ -25,6 +26,9 @@
     "WASD",
     "ArrowKeys",
     "Space",
+    "Shift",
+    "E",
+    "P",
     "R"
   ],
   "assets": {
@@ -32,22 +36,58 @@
     "external_assets": [],
     "local_files": [
       {
+        "path": "assets/boost-burst.wav",
+        "license": "CC0-1.0",
+        "sha256": "e04ce5548ced983c4795b018a17bce7f8f3cfd77d1ec8f395185ea2d8ec54ec8",
+        "origin": "Original synthesized nitro boost turbo sweep."
+      },
+      {
+        "path": "assets/checkpoint-chime.wav",
+        "license": "CC0-1.0",
+        "sha256": "2700bd34de38fa5f0bcce09134b389588dab361e53d75725117c3ee48c5df109",
+        "origin": "Original synthesized two-tone sector checkpoint chime."
+      },
+      {
         "path": "assets/coastal-asphalt.png",
         "license": "CC0-1.0",
-        "sha256": "b5ea76fd73bf34b371b160004ac156c4b51578ed80f4ebaa7b26fae3ff476fd2",
-        "origin": "Original asphalt grain with cool gray aggregate."
+        "sha256": "6fc67ea535c9f072cf957025e08be1c65cbc3f253b5f62267d7d14a746a7ecc5",
+        "origin": "Original 256x256 coastal asphalt tarmac with lane striping."
       },
       {
         "path": "assets/coral-arrow.glb",
-        "sha256": "8990e875695190d8373ad20348633ba747c81bdaabcfba9f6c0d2ca980da603c",
         "license": "CC0-1.0",
-        "origin": "Original Coral Arrow rally car chassis with an aerodynamic body and five materials."
+        "sha256": "7d54a91350a4f5ba071c5f451bb993ddce0bd7739db879a467858fc95a29c462",
+        "origin": "Original Coral Arrow rally car GLB with aero wing, LED lamps, and racing stripes."
+      },
+      {
+        "path": "assets/countdown-beep.wav",
+        "license": "CC0-1.0",
+        "sha256": "a65afbf51dbc69fa4a7eba0bb7a64d27c7f62d6f4c58057e672a1249041d92f9",
+        "origin": "Original synthesized race start countdown beep."
+      },
+      {
+        "path": "assets/drift-loop.wav",
+        "license": "CC0-1.0",
+        "sha256": "e1cb556ffbba1f80fc11be9c5ef34d58add20d2170f81894a8c4d20dada76f9d",
+        "origin": "Original synthesized seamless tire drift screech loop."
+      },
+      {
+        "path": "assets/drift-spark.png",
+        "license": "CC0-1.0",
+        "sha256": "184534f10ae309e7d9a460ef0c01245f7c6ba524a197b7a65356f8406d9a3fd2",
+        "origin": "Original 128x128 additive drift spark streak sprite."
+      },
+      {
+        "path": "assets/finish-fanfare.wav",
+        "license": "CC0-1.0",
+        "sha256": "760ef6e1655251faf6c2bf61a1a5c218cd136d5460f186d8d70427553da618fc",
+        "origin": "Original synthesized finish line major triad fanfare."
       },
       {
         "path": "assets/grid-marking.png",
         "license": "CC0-1.0",
-        "sha256": "14eb09ee2625d594a057480d3a3aec4bf5aca95ac8879c213943c3611bd259e4",
-        "origin": "Original finish line checker in white and midnight blue."
+        "sha256": "497fbd0aec900da9d6811bbee25abeb972030d11953ae85a9d62e5b81bdb2c21",
+        "origin": "Original 256x256 finish line checker texture."
       },
       {
         "path": "assets/motor-loop.wav",
@@ -56,16 +96,40 @@
         "origin": "Original phase-aligned harmonic engine loop."
       },
       {
+        "path": "assets/rival-azure.glb",
+        "license": "CC0-1.0",
+        "sha256": "0dba89593a256e3288a9bfa69b0726a603c59196b531411c156f222d1d61215d",
+        "origin": "Original Azure Rival AI rally car GLB."
+      },
+      {
+        "path": "assets/rival-emerald.glb",
+        "license": "CC0-1.0",
+        "sha256": "8051036f9767bac9f4e476e44971539818a8f6135aa687b24e4703ca47df338b",
+        "origin": "Original Emerald Rival AI rally car GLB."
+      },
+      {
+        "path": "assets/rival-gold.glb",
+        "license": "CC0-1.0",
+        "sha256": "f9149f270c0d364ef01aa8ec71cfd549d77a5f4a413fb1e591cc09feb2c98dbd",
+        "origin": "Original Gold Rival AI rally car GLB."
+      },
+      {
         "path": "assets/throttle-flare.png",
         "license": "CC0-1.0",
-        "sha256": "a55260f799a81312924c1d6a15c73994f33cd933be49067f9cd9b8204f86b1b5",
-        "origin": "Original additive spark sprite for the boost trail."
+        "sha256": "eb617e54ce99712134172257eb50337efc38f8b03c7a13e3d2a5e17b8c5fcce5",
+        "origin": "Original 128x128 additive spark sprite for the boost trail."
       },
       {
         "path": "assets/tire-dust.png",
         "license": "CC0-1.0",
-        "sha256": "631ac48615e23ce7c55baf44d2215c3b2df3006f00f3164a1478c26f0bacb1b8",
-        "origin": "Original granular tire dust sprite."
+        "sha256": "69a1f89843b6e75898978048771eae2874ec23637d64523589117c8aed9ff86f",
+        "origin": "Original 128x128 granular tire dust sprite."
+      },
+      {
+        "path": "assets/wall-thud.wav",
+        "license": "CC0-1.0",
+        "sha256": "23f8f003be625dc45ff1536901db5f1c2fa1295de3ee1d79f3b7699f096c3dfb",
+        "origin": "Original synthesized guardrail collision thud."
       }
     ]
   }

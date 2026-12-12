@@ -1,1 +1,4 @@
 let racer = model3d.glb("assets/coral-arrow.glb")
+let rival_azure = model3d.glb("assets/rival-azure.glb")
+let rival_gold = model3d.glb("assets/rival-gold.glb")
+let rival_emerald = model3d.glb("assets/rival-emerald.glb")

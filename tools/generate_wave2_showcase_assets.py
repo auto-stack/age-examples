@@ -263,32 +263,127 @@ def shell(sections):
         yield from triangle(rings[-1][0], rings[-1][i], rings[-1][i + 1])
 
 
-def racer():
+def drift_spark_png(x, y):
+    u, v = (x - 63.5) / 63.5, (y - 63.5) / 63.5
+    core = max(0.0, 1.0 - math.hypot(u * 1.4, v * 0.85)) ** 1.4
+    streak = math.exp(-16.0 * abs(u)) * max(0.0, 1.0 - abs(v))
+    val = min(1.0, 0.9 * core + 0.75 * streak)
+    return 255, 198, 86, round(255 * val)
+
+
+def asphalt_hires(x, y):
+    grain = ((x * 79 ^ y * 151 ^ x * y * 13) % 24) - 12
+    stripe = 0
+    if x < 12 or x >= 244:
+        return 228, 232, 236, 255
+    if 124 <= x <= 132 and (y // 32) % 2 == 0:
+        stripe = 148
+    base = 56 + grain
+    return (
+        min(255, max(0, base + stripe)),
+        min(255, max(0, base + 4 + stripe)),
+        min(255, max(0, base + 12 + (stripe // 2))),
+        255,
+    )
+
+
+def checker_hires(x, y):
+    return (242, 249, 252, 255) if (x // 32 + y // 32) % 2 == 0 else (28, 44, 66, 255)
+
+
+def dust_hires(x, y):
+    u, v = (x - 63.5) / 63.5, (y - 63.5) / 63.5
+    grains = ((x * 73 + y * 149 + x * y * 17) % 41) / 120
+    falloff = max(0, 1 - math.hypot(u, v)) ** 1.3
+    return 255, 240, 220, round(255 * falloff * (0.58 + grains))
+
+
+def spark_hires(x, y):
+    u, v = (x - 63.5) / 63.5, (y - 63.5) / 63.5
+    center = max(0, 1 - math.hypot(u, v)) ** 1.65
+    rays = max(0, 1 - max(abs(u), abs(v))) * math.exp(-18 * min(abs(u), abs(v)))
+    return 185, 244, 255, round(255 * min(1, 0.85 * center + 0.55 * rays))
+
+
+def drift_loop_wave(t, index):
+    # Seamless phase-aligned tire screech loop over 1.0s
+    noise = (((index * 97 ^ index * index * 53) % 257) - 128) / 128.0
+    squeal = (
+        0.38 * math.sin(math.tau * 740.0 * t)
+        + 0.24 * math.sin(math.tau * 1110.0 * t + 0.4)
+        + 0.14 * math.sin(math.tau * 1480.0 * t)
+    )
+    return 0.65 * squeal + 0.25 * noise
+
+
+def boost_burst_wave(t, index):
+    noise = (((index * 71 ^ index * index * 113) % 257) - 128) / 128.0
+    env = (1.0 - math.exp(-t * 45.0)) * math.exp(-t * 3.4)
+    sweep = math.sin(math.tau * (160.0 * t + 420.0 * t * t))
+    return env * (0.62 * sweep + 0.35 * noise)
+
+
+def countdown_beep_wave(t, _index):
+    env = (1.0 - math.exp(-t * 180.0)) * math.exp(-t * 12.0)
+    return env * (0.72 * math.sin(math.tau * 523.25 * t) + 0.20 * math.sin(math.tau * 1046.5 * t))
+
+
+def checkpoint_chime_wave(t, _index):
+    freq = 659.25 if t < 0.10 else 880.0
+    env = (1.0 - math.exp(-t * 140.0)) * math.exp(-t * 7.5)
+    return env * (0.65 * math.sin(math.tau * freq * t) + 0.25 * math.sin(math.tau * freq * 2.0 * t))
+
+
+def wall_thud_wave(t, index):
+    noise = (((index * 89 ^ index * index * 193) % 257) - 128) / 128.0
+    env = (1.0 - math.exp(-t * 320.0)) * math.exp(-t * 19.0)
+    return env * (0.70 * math.sin(math.tau * (120.0 * t - 180.0 * t * t)) + 0.30 * noise)
+
+
+def finish_fanfare_wave(t, _index):
+    notes = (523.25, 659.25, 783.99, 1046.50)
+    idx = min(3, int(t / 0.14))
+    local_t = t - idx * 0.14
+    freq = notes[idx]
+    env = (1.0 - math.exp(-local_t * 110.0)) * math.exp(-t * 2.6)
+    return env * (0.60 * math.sin(math.tau * freq * t) + 0.25 * math.sin(math.tau * freq * 1.5 * t))
+
+
+def racer_livery(body_name, body_rgb, stripe_rgb, accent_name="Stripes"):
     glb = Glb()
     main_shell = list(shell([
-        (-1.13, 0.49, -0.15, 0.16), (-0.90, 0.65, -0.22, 0.25),
-        (-0.38, 0.68, -0.23, 0.26), (0.40, 0.66, -0.20, 0.21),
-        (0.87, 0.59, -0.17, 0.14), (1.06, 0.44, -0.12, 0.08),
+        (-1.18, 0.50, -0.15, 0.18), (-0.92, 0.68, -0.22, 0.27),
+        (-0.36, 0.72, -0.23, 0.28), (0.42, 0.69, -0.20, 0.23),
+        (0.92, 0.61, -0.17, 0.15), (1.12, 0.45, -0.12, 0.09),
     ]))
+    # Wheel arch flares & front splitter
+    trim = list(box((0, 0.38, -0.98), (1.38, 0.08, 0.31)))
+    trim.extend(box((0, -0.15, 1.04), (1.16, 0.055, 0.22)))
+    trim.extend(box((0, -0.14, -1.10), (1.12, 0.07, 0.16)))
     glass = list(shell([
-        (-0.59, 0.42, 0.21, 0.25), (-0.32, 0.43, 0.24, 0.51),
-        (0.22, 0.38, 0.21, 0.47), (0.54, 0.30, 0.17, 0.20),
+        (-0.62, 0.44, 0.22, 0.26), (-0.32, 0.45, 0.25, 0.53),
+        (0.24, 0.40, 0.22, 0.49), (0.58, 0.32, 0.18, 0.21),
     ]))
-    trim = list(box((0, 0.35, -0.95), (1.29, 0.075, 0.29)))
-    lamps = []
+    headlights = []
+    taillights = []
     for side in (-1, 1):
-        trim.extend(box((side * 0.41, 0.255, -0.93), (0.055, 0.16, 0.12)))
-        lamps.extend(box((side * 0.39, 0.035, 0.99), (0.25, 0.062, 0.07)))
-        lamps.extend(box((side * 0.43, 0.05, -1.11), (0.21, 0.059, 0.05)))
-    stripes = list(box((0.13, 0.188, 0.69), (0.095, 0.022, 0.27)))
-    stripes.extend(box((-0.01, 0.188, 0.69), (0.07, 0.022, 0.27)))
+        trim.extend(box((side * 0.44, 0.27, -0.96), (0.06, 0.18, 0.13)))
+        trim.extend(box((side * 0.67, -0.05, 0.72), (0.09, 0.15, 0.42)))
+        trim.extend(box((side * 0.67, -0.04, -0.74), (0.09, 0.16, 0.44)))
+        trim.extend(box((side * 0.24, -0.11, -1.16), (0.11, 0.08, 0.12)))
+        headlights.extend(box((side * 0.40, 0.035, 1.05), (0.28, 0.065, 0.08)))
+        taillights.extend(box((side * 0.44, 0.065, -1.16), (0.26, 0.068, 0.06)))
+    stripes = list(box((0.14, 0.235, 0.66), (0.10, 0.024, 0.62)))
+    stripes.extend(box((-0.14, 0.235, 0.66), (0.10, 0.024, 0.62)))
+    stripes.extend(box((0.0, 0.275, -0.68), (0.22, 0.024, 0.36)))
     primitives, materials = [], []
     for name, geometry, rgb, metal, rough in (
-        ("Coral shell", main_shell, [0.91, 0.135, 0.055], 0.52, 0.29),
-        ("Midnight canopy", glass, [0.047, 0.152, 0.22], 0.61, 0.22),
-        ("Carbon wing", trim, [0.043, 0.049, 0.065], 0.50, 0.39),
-        ("Frost optics", lamps, [0.55, 0.92, 1.0], 0.24, 0.36),
-        ("Ivory stripes", stripes, [0.96, 0.9, 0.69], 0.25, 0.41),
+        (body_name, main_shell, body_rgb, 0.58, 0.24),
+        ("Midnight canopy", glass, [0.05, 0.16, 0.24], 0.65, 0.18),
+        ("Carbon aero", trim, [0.045, 0.052, 0.068], 0.52, 0.36),
+        ("Frost LED headlights", headlights, [0.78, 0.97, 1.0], 0.15, 0.22),
+        ("Ruby brake lights", taillights, [0.98, 0.14, 0.16], 0.15, 0.22),
+        (accent_name, stripes, stripe_rgb, 0.28, 0.35),
     ):
         positions, normals = map(list, zip(*geometry))
         primitives.append({
@@ -300,16 +395,23 @@ def racer():
             "material": len(materials),
         })
         materials.append({
-            "name": name, "pbrMetallicRoughness": {
-                "baseColorFactor": [*rgb, 1], "metallicFactor": metal, "roughnessFactor": rough,
+            "name": name,
+            "pbrMetallicRoughness": {
+                "baseColorFactor": [*rgb, 1],
+                "metallicFactor": metal,
+                "roughnessFactor": rough,
             },
         })
     return glb.dump({
         "scene": 0, "scenes": [{"nodes": [0]}],
-        "nodes": [{"name": "Coral Arrow", "mesh": 0}],
-        "meshes": [{"name": "Coral Arrow", "primitives": primitives}],
+        "nodes": [{"name": body_name, "mesh": 0}],
+        "meshes": [{"name": body_name, "primitives": primitives}],
         "materials": materials,
     })
+
+
+def racer():
+    return racer_livery("Coral Arrow", [0.94, 0.16, 0.08], [0.97, 0.93, 0.78], "Ivory stripes")
 
 
 def main():
@@ -321,12 +423,28 @@ def main():
     (fps / "ion-spark.png").write_bytes(rgba_png(64, spark))
     write_audio(fps / "ion-pulse.wav", 0.19, ion_pulse)
     write_audio(fps / "plasma-pulse.wav", 0.35, plasma_pulse)
-    (rally / "coastal-asphalt.png").write_bytes(rgba_png(64, asphalt))
+    (rally / "coastal-asphalt.png").write_bytes(rgba_png(256, asphalt_hires))
     (rally / "coral-arrow.glb").write_bytes(racer())
-    (rally / "grid-marking.png").write_bytes(rgba_png(64, checker))
-    (rally / "throttle-flare.png").write_bytes(rgba_png(64, spark))
-    (rally / "tire-dust.png").write_bytes(rgba_png(64, dust))
+    (rally / "rival-azure.glb").write_bytes(
+        racer_livery("Azure Rival", [0.10, 0.56, 0.96], [0.95, 0.98, 1.0], "White stripes")
+    )
+    (rally / "rival-gold.glb").write_bytes(
+        racer_livery("Gold Rival", [0.98, 0.74, 0.10], [0.14, 0.18, 0.24], "Carbon stripes")
+    )
+    (rally / "rival-emerald.glb").write_bytes(
+        racer_livery("Emerald Rival", [0.10, 0.80, 0.54], [0.90, 0.98, 0.42], "Lime stripes")
+    )
+    (rally / "grid-marking.png").write_bytes(rgba_png(256, checker_hires))
+    (rally / "throttle-flare.png").write_bytes(rgba_png(128, spark_hires))
+    (rally / "tire-dust.png").write_bytes(rgba_png(128, dust_hires))
+    (rally / "drift-spark.png").write_bytes(rgba_png(128, drift_spark_png))
     write_audio(rally / "motor-loop.wav", 1.0, motor)
+    write_audio(rally / "drift-loop.wav", 1.0, drift_loop_wave)
+    write_audio(rally / "boost-burst.wav", 0.52, boost_burst_wave)
+    write_audio(rally / "countdown-beep.wav", 0.22, countdown_beep_wave)
+    write_audio(rally / "checkpoint-chime.wav", 0.32, checkpoint_chime_wave)
+    write_audio(rally / "wall-thud.wav", 0.20, wall_thud_wave)
+    write_audio(rally / "finish-fanfare.wav", 0.75, finish_fanfare_wave)
 
 
 if __name__ == "__main__":

@@ -24,7 +24,7 @@
 
 | 本仓 Plan | 范围与前置 | 状态 |
 |---|---|---|
-| [PLAN-049](049-age-f1-prism-coast-rally-playable-overhaul.md) | F1 旗舰赛车 `arcade_rally_3d`（Prism Coast Rally）可玩化重塑：宽阔海滨彩虹赛道、3 AI 对手、漂移蓄力 Mini-Turbo、真 2D HUD 与多声效闭环（协同 [auto-ui/PLAN-191](../../../auto-ui/docs/plans/191-age-f1-rally-vehicle-hud-and-audio-runtime.md)） | drafting, 0/8 |
+| [PLAN-049](archived/049-age-f1-prism-coast-rally-playable-overhaul.md) | F1 旗舰赛车 `arcade_rally_3d`（Prism Coast Rally）可玩化重塑：宽阔海滨彩虹赛道、3 AI 对手、漂移蓄力 Mini-Turbo、真 2D HUD 与多声效闭环（协同 [auto-ui/PLAN-191](../../../auto-ui/docs/plans/archive/191-age-f1-rally-vehicle-hud-and-audio-runtime.md)） | archived, 8/8 |
 
 ## AGE三路线执行合同更新（2026-11-17，仅规划）
 
