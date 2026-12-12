@@ -1,0 +1,195 @@
+{
+  "project": "stages/star_rotunda",
+  "profile": "wave3",
+  "backend": "av",
+  "size": "1280x720",
+  "title": "Splat Museum Hybrid \u2014 Interactive 3DGS Pavilion",
+  "game": "none",
+  "hud": "museum",
+  "audio": {
+    "pickup": "assets/exhibit-stamp.wav",
+    "slot": "assets/param-tick.wav",
+    "reload": "assets/param-tick.wav",
+    "victory": "assets/tour-complete.wav"
+  },
+  "museum": {
+    "splat_id": "star_relic",
+    "beacon_node": "exhibit_beacon",
+    "splat_scale": 1.15,
+    "opacity_scale": 1.0,
+    "require_night": false,
+    "hall_radius": 5.8,
+    "exhibits": [
+      {
+        "id": "star_relic",
+        "name": "STAR RELIC 3DGS",
+        "subtitle": "32,768 GPU Radix-Sorted Gaussians (Sculpture)",
+        "position": [
+          0.0,
+          1.15,
+          0.0
+        ]
+      },
+      {
+        "id": "vitrine",
+        "name": "REFRACTIVE VITRINE",
+        "subtitle": "Chromatic Dispersion Glass (IOR 1.52)",
+        "position": [
+          -2.1,
+          1.15,
+          0.0
+        ]
+      },
+      {
+        "id": "crystal_statue",
+        "name": "CRYSTAL RIG STATUE",
+        "subtitle": "Keyframe Blend + Morph Target Synthesis",
+        "position": [
+          2.2,
+          1.15,
+          0.0
+        ]
+      }
+    ]
+  },
+  "stages": [
+    {
+      "id": "star-rotunda",
+      "name": "Star Rotunda",
+      "difficulty": "Sculpture 3DGS",
+      "project": "stages/star_rotunda",
+      "museum": {
+        "splat_id": "star_relic",
+        "beacon_node": "exhibit_beacon",
+        "splat_scale": 1.15,
+        "opacity_scale": 1.0,
+        "require_night": false,
+        "hall_radius": 5.8,
+        "exhibits": [
+          {
+            "id": "star_relic",
+            "name": "STAR RELIC 3DGS",
+            "subtitle": "32,768 GPU Radix-Sorted Gaussians (Sculpture)",
+            "position": [
+              0.0,
+              1.15,
+              0.0
+            ]
+          },
+          {
+            "id": "vitrine",
+            "name": "REFRACTIVE VITRINE",
+            "subtitle": "Chromatic Dispersion Glass (IOR 1.52)",
+            "position": [
+              -2.1,
+              1.15,
+              0.0
+            ]
+          },
+          {
+            "id": "crystal_statue",
+            "name": "CRYSTAL RIG STATUE",
+            "subtitle": "Keyframe Blend + Morph Target Synthesis",
+            "position": [
+              2.2,
+              1.15,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bonsai-atrium",
+      "name": "Bonsai Atrium",
+      "difficulty": "Botanical 3DGS",
+      "project": "stages/bonsai_atrium",
+      "museum": {
+        "splat_id": "star_relic",
+        "beacon_node": "exhibit_beacon",
+        "splat_scale": 1.15,
+        "opacity_scale": 1.0,
+        "require_night": false,
+        "hall_radius": 5.8,
+        "exhibits": [
+          {
+            "id": "star_relic",
+            "name": "VERDANT BONSAI 3DGS",
+            "subtitle": "32,768 Organic Canopy Gaussian Splats",
+            "position": [
+              0.0,
+              1.15,
+              0.0
+            ]
+          },
+          {
+            "id": "vitrine",
+            "name": "DEW PRISM CASE",
+            "subtitle": "Shared-Depth Refractive Showcase (IOR 1.52)",
+            "position": [
+              -2.2,
+              1.15,
+              0.0
+            ]
+          },
+          {
+            "id": "crystal_statue",
+            "name": "HARMONIC PENDULUM",
+            "subtitle": "Smooth Keyframe Interpolation Rig",
+            "position": [
+              2.2,
+              1.15,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "celestial-ring-vault",
+      "name": "Celestial Ring Vault",
+      "difficulty": "Twilight Vault",
+      "project": "stages/celestial_ring_vault",
+      "museum": {
+        "splat_id": "star_relic",
+        "beacon_node": "exhibit_beacon",
+        "splat_scale": 1.15,
+        "opacity_scale": 1.0,
+        "require_night": true,
+        "hall_radius": 5.8,
+        "exhibits": [
+          {
+            "id": "star_relic",
+            "name": "CELESTIAL RING 3DGS",
+            "subtitle": "32,768 Orbital Splat Ring Under Twilight Bloom",
+            "position": [
+              0.0,
+              1.15,
+              0.0
+            ]
+          },
+          {
+            "id": "vitrine",
+            "name": "ASTRAL LENS VITRINE",
+            "subtitle": "High-Dispersion Glass Occluder + Radix Depth",
+            "position": [
+              -2.2,
+              1.15,
+              0.0
+            ]
+          },
+          {
+            "id": "crystal_statue",
+            "name": "STARLIGHT OBELISK",
+            "subtitle": "Vault Keyframe Morph Monument",
+            "position": [
+              2.2,
+              1.15,
+              0.0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

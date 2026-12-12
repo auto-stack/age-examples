@@ -1,0 +1,103 @@
+node BonsaiAtriumGallery {
+    msg {
+        Restart
+    }
+    model {
+        var clock int = 0
+    }
+    on {
+        .Restart -> {
+            .clock = 0
+        }
+    }
+    view-3d {
+        cameraController3d cam {
+            mode: "orbit"
+            target: (0.0, 1.2, 0.0)
+            distance: 6.8
+            yaw: 0.35
+            pitch: -0.24
+            look_sensitivity: 0.0025
+        }
+        sky3d museum_skylight {
+            sun_direction: (-0.42, 0.72, -0.48)
+            turbidity: 2.5
+            exposure: 0.68
+        }
+        hemisphereLight hall_fill {
+            sky_color: (0.84, 0.88, 0.78)
+            ground_color: (0.22, 0.28, 0.24)
+            energy: 1.05
+        }
+        directionalLight key {
+            direction: (0.5, 0.85, 0.4)
+            color: (1.0, 0.96, 0.90)
+            energy: 1.45
+        }
+        clusteredLights3d gallery_lights {
+            count: 32
+            radius: 4.5
+            energy: 2.1
+            spread_x: 6.0
+            spread_y: 3.5
+            spread_z: 6.0
+            seed: 119
+        }
+        primitive3d marble_plinth {
+            kind: "cylinder"
+            width: 5.8
+            height: 0.35
+            depth: 4.6
+            position: (0.0, -0.18, 0.0)
+            color: (0.32, 0.34, 0.30)
+            roughness: 0.45
+        }
+        primitive3d occlusion_column {
+            kind: "box"
+            width: 0.65
+            height: 2.1
+            depth: 0.38
+            position: (0.0, 1.05, 1.25)
+            color: (0.16, 0.62, 0.48)
+            roughness: 0.55
+        }
+        transmissionMaterial3d vitrine {
+            kind: "box"
+            position: (-2.1, 1.15, 0.0)
+            scale: [1.3, 1.8, 1.3]
+            ior: 1.52
+            transmission: 0.92
+            thickness: 1.1
+            roughness: 0.05
+            dispersion: 0.5
+            color: [0.92, 0.98, 1.0]
+        }
+        keyframeRig3d crystal_statue {
+            preset: "clockwork"
+            position: (2.2, 0.4, 0.0)
+            scale: 0.85
+            duration: 2.0
+            morph_weight: 0.35
+            playing: true
+        }
+        splat3d star_relic {
+            preset: "bonsai"
+            count: 32768
+            position: (0.0, 0.0, 0.0)
+            splat_scale: 1.15
+            opacity_scale: 1.0
+            sort_mode: "gpu_radix"
+            depth_test: true
+            seed: 108
+        }
+        primitive3d exhibit_beacon {
+            kind: "sphere"
+            position: (0.0, 2.75, 0.0)
+            radius: 0.16
+            color: (0.98, 0.84, 0.28)
+            emissive: (1.8, 1.35, 0.32)
+            opacity: 0.88
+            transparent: true
+        }
+    }
+}
