@@ -26,6 +26,18 @@
 |---|---|---|
 | [PLAN-049](archived/049-age-f1-prism-coast-rally-playable-overhaul.md) | F1 旗舰赛车 `arcade_rally_3d`（Prism Coast Rally）可玩化重塑：宽阔海滨彩虹赛道、3 AI 对手、漂移蓄力 Mini-Turbo、真 2D HUD 与多声效闭环（协同 [auto-ui/PLAN-191](../../../auto-ui/docs/plans/archive/191-age-f1-rally-vehicle-hud-and-audio-runtime.md)） | archived, 8/8 |
 
+### F1.8+ 赛车 World Tour 强化（2026-12-13）
+
+依据 [AGE 3D 旗舰赛车 World Tour 体验强化设计](../../../auto-ui/docs/design/autographics/age-racing-world-tour-enhancement.md)，协同 `auto-ui/PLAN-211..215` 分五期扩展车辆建模、车库展厅、AI 对手与世界地貌赛道：
+
+| 本仓 Plan | 范围与前置 | 状态 |
+|---|---|---|
+| [PLAN-069](069-age-racing-ai-grid-and-builder-refactor.md) | `tools/rally/` 零差重构、9 名风格化 AI 车手、随机发车格与 6/6/4 差异化同场车数（协同 [auto-ui/PLAN-211](../../../auto-ui/docs/plans/211-age-racing-ai-drivers-and-random-grid.md)） | pending |
+| [PLAN-070](070-age-racing-high-detail-cars-and-wheels.md) | 9 款高精度经典超跑与专属锻造轮毂建模（协同 [auto-ui/PLAN-212](../../../auto-ui/docs/plans/212-age-racing-car-roster-overlay-and-audio.md)） | pending |
+| [PLAN-071](071-age-racing-garage-showroom-scene.md) | 3D 聚光灯旋转车库展厅场景（协同 [auto-ui/PLAN-213](../../../auto-ui/docs/plans/213-age-racing-garage-showroom-and-flow.md)） | pending |
+| [PLAN-072](072-age-racing-four-new-world-tracks.md) | 新增 4 条世界地貌赛道：沙漠(8车)/霓虹都市(10车)/草原(7车)/浮空群岛(5车)（协同 [auto-ui/PLAN-214](../../../auto-ui/docs/plans/214-age-racing-track-respawn-and-biomes.md)） | pending |
+| [PLAN-073](073-age-racing-world-tour-polish-and-gate.md) | 撞击火花特效、World Tour 总门禁脚本与旗舰文档收口（协同 [auto-ui/PLAN-215](../../../auto-ui/docs/plans/215-age-racing-horizon-nfs-polish.md)） | pending |
+
 ## AGE三路线执行合同更新（2026-11-17，仅规划）
 
 [统一strategy](../../../auto-lang/docs/design/strategy/age-m2-three-route-strategy.md) / [公共设计](../../../auto-lang/docs/design/autographics/age-m2-three-route-architecture.md)为当前入口。原计划ID/已完成项保持；UI058 r4、AG023 r4、AG029 r2（executing 2/10、原暂停不自动恢复）、AG030 r2、AG031 r2：首批可AV正式phase交接，随后AC/A2R，原整项全验收不减。**UI080已归档10/10**，旧表仍pending的记录已过时；物理内容仓现age-examples，旧ag-examples是历史路径/身份。
