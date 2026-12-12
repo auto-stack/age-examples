@@ -9,6 +9,7 @@ from .spline import (
     ROAD_HALF_WIDTH,
     build_physics_trimesh,
     sample_circuit_spline,
+    sample_track_samples,
     verify_stage_geometry,
 )
 from .tracks import (

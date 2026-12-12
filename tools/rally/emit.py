@@ -13,6 +13,7 @@ from .spline import (
     _yaw_pitch_from_fwd,
     build_physics_trimesh,
     sample_circuit_spline,
+    sample_track_samples,
     verify_stage_geometry,
 )
 from .tracks import (
@@ -25,6 +26,209 @@ from .tracks import (
     build_stage_scenery_glb,
 )
 
+RIVAL_VARIANTS = [
+    ("rival_azure",   "assets/rival-azure.glb",   "Azure Arrow Rival",   [0.10, 0.52, 0.96], [0.96, 0.94, 0.86], "Glacier stripes"),
+    ("rival_gold",    "assets/rival-gold.glb",    "Solaris Gold Rival",  [0.95, 0.68, 0.12], [0.12, 0.14, 0.18], "Carbon stripes"),
+    ("rival_emerald", "assets/rival-emerald.glb", "Emerald Apex Rival",  [0.10, 0.72, 0.44], [0.95, 0.97, 0.92], "Silver stripes"),
+    ("rival_crimson", "assets/rival-crimson.glb", "Crimson Viper Rival", [0.88, 0.12, 0.18], [0.96, 0.92, 0.74], "Ivory stripes"),
+    ("rival_violet",  "assets/rival-violet.glb",  "Violet Pulse Rival",  [0.54, 0.20, 0.88], [0.22, 0.92, 0.96], "Cyan stripes"),
+]
+RIVAL_WHEEL_OFFSETS = [
+    [0.88, -0.13, 1.32],
+    [-0.88, -0.13, 1.32],
+    [0.88, -0.13, -1.32],
+    [-0.88, -0.13, -1.32],
+]
+RIVAL_WHEEL_NAMES = ("fl", "fr", "rl", "rr")
+RIVAL_WHEEL_RADIUS = 0.35
+RIVAL_WHEEL_BASE_ROT = [0.0, 0.0, 0.0, 1.0]
+RIVAL_RIDE_HEIGHT = 0.54
+RIVAL_STATIC_SLOTS = [
+    (1.85,  4.2),
+    (1.95, -4.2),
+    (2.05,  4.2),
+    (2.35, -4.2),
+    (2.45,  4.2),
+]
+
+DRIVERS_ROSTER = [
+    {
+        "id": "precise",
+        "name": "Mina Sato",
+        "style": "precise",
+        "skill": 0.95,
+        "aggression": 0.42,
+        "consistency": 0.96,
+        "line_precision": 0.97,
+        "defense": 0.55,
+        "draft": 0.72,
+        "reaction": 0.90,
+        "late_push": 0.68,
+        "color": [0.16, 0.52, 0.96],
+    },
+    {
+        "id": "aggressive",
+        "name": "Viktor Krol",
+        "style": "aggressive",
+        "skill": 0.88,
+        "aggression": 0.94,
+        "consistency": 0.76,
+        "line_precision": 0.78,
+        "defense": 0.65,
+        "draft": 0.84,
+        "reaction": 0.86,
+        "late_push": 0.85,
+        "color": [0.92, 0.22, 0.20],
+    },
+    {
+        "id": "defensive",
+        "name": "Claire Moreau",
+        "style": "defensive",
+        "skill": 0.84,
+        "aggression": 0.48,
+        "consistency": 0.88,
+        "line_precision": 0.82,
+        "defense": 0.96,
+        "draft": 0.58,
+        "reaction": 0.82,
+        "late_push": 0.60,
+        "color": [0.18, 0.76, 0.52],
+    },
+    {
+        "id": "reckless",
+        "name": "Dante Cruz",
+        "style": "reckless",
+        "skill": 0.72,
+        "aggression": 0.98,
+        "consistency": 0.46,
+        "line_precision": 0.52,
+        "defense": 0.40,
+        "draft": 0.78,
+        "reaction": 0.70,
+        "late_push": 0.92,
+        "color": [0.96, 0.58, 0.12],
+    },
+    {
+        "id": "smooth",
+        "name": "Elena Lind",
+        "style": "smooth",
+        "skill": 0.89,
+        "aggression": 0.35,
+        "consistency": 0.94,
+        "line_precision": 0.92,
+        "defense": 0.52,
+        "draft": 0.66,
+        "reaction": 0.78,
+        "late_push": 0.62,
+        "color": [0.22, 0.84, 0.88],
+    },
+    {
+        "id": "rookie",
+        "name": "Leo Park",
+        "style": "rookie",
+        "skill": 0.54,
+        "aggression": 0.52,
+        "consistency": 0.48,
+        "line_precision": 0.45,
+        "defense": 0.32,
+        "draft": 0.42,
+        "reaction": 0.50,
+        "late_push": 0.40,
+        "color": [0.96, 0.82, 0.24],
+    },
+    {
+        "id": "opportunist",
+        "name": "Nadia Vance",
+        "style": "opportunist",
+        "skill": 0.86,
+        "aggression": 0.76,
+        "consistency": 0.81,
+        "line_precision": 0.80,
+        "defense": 0.60,
+        "draft": 0.96,
+        "reaction": 0.84,
+        "late_push": 0.90,
+        "color": [0.70, 0.32, 0.94],
+    },
+    {
+        "id": "veteran",
+        "name": "Marco Bellini",
+        "style": "veteran",
+        "skill": 0.91,
+        "aggression": 0.58,
+        "consistency": 0.92,
+        "line_precision": 0.88,
+        "defense": 0.86,
+        "draft": 0.82,
+        "reaction": 0.88,
+        "late_push": 0.95,
+        "color": [0.85, 0.86, 0.90],
+    },
+    {
+        "id": "balanced",
+        "name": "Hannah Cole",
+        "style": "balanced",
+        "skill": 0.80,
+        "aggression": 0.60,
+        "consistency": 0.80,
+        "line_precision": 0.78,
+        "defense": 0.64,
+        "draft": 0.70,
+        "reaction": 0.76,
+        "late_push": 0.72,
+        "color": [0.94, 0.42, 0.66],
+    },
+]
+
+
+def _verify_grid_straight(
+    node_name: str,
+    samples: list[list[float]],
+    boost_xz: tuple[float, float],
+    field_size: int,
+    grid_cfg: dict,
+) -> None:
+    """Assert the grid lies cleanly between grid_zone (s=0) and boost_zone on a straight <5 deg."""
+    n = len(samples)
+    cum = [0.0]
+    for i in range(n):
+        a = samples[i]
+        b = samples[(i + 1) % n]
+        cum.append(cum[-1] + math.sqrt((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 + (b[2] - a[2]) ** 2))
+    bx, bz = boost_xz
+    i_boost = min(range(n), key=lambda i: (samples[i][0] - bx) ** 2 + (samples[i][2] - bz) ** 2)
+    s_boost = cum[i_boost]
+
+    slots_s = [
+        grid_cfg["anchor_s"]
+        - (grid_cfg["first_row_gap"] + (k // 2) * grid_cfg["row_spacing"] + (k % 2) * grid_cfg["stagger"])
+        for k in range(field_size)
+    ]
+    s_min, s_max = min(slots_s), max(slots_s)
+    assert s_min >= 3.0, f"{node_name}: last grid slot {s_min:.2f}m < 3.0m ahead of s=0"
+    assert s_max <= s_boost - 6.0, f"{node_name}: front row {s_max:.2f}m too close to boost_zone ({s_boost:.2f}m)"
+
+    tangents = []
+    for i in range(n):
+        if s_min <= cum[i] <= s_max:
+            nx_p = samples[(i + 1) % n]
+            pr_p = samples[(i - 1) % n]
+            dx, dz = nx_p[0] - pr_p[0], nx_p[2] - pr_p[2]
+            ln = math.hypot(dx, dz) + 1e-8
+            tangents.append((dx / ln, dz / ln))
+    assert len(tangents) >= 2, f"{node_name}: insufficient grid span samples"
+    ref = tangents[0]
+    max_deg = max(
+        math.degrees(math.acos(max(-1.0, min(1.0, ref[0] * t[0] + ref[1] * t[1]))))
+        for t in tangents
+    )
+    assert max_deg < 5.0, f"{node_name}: grid heading change {max_deg:.2f}deg >= 5.0deg"
+    print(
+        f"  Grid [{node_name}]: field={field_size}, anchor_s={grid_cfg['anchor_s']:.1f}m, "
+        f"slots=[{s_min:.1f}..{s_max:.1f}]m, boost_s={s_boost:.1f}m, max_heading={max_deg:.2f}deg"
+    )
+
+
 def _emit_single_stage(
     *,
     stage_dir: Path,
@@ -36,7 +240,8 @@ def _emit_single_stage(
     ring_count_mesh: int,
     boost_specs: list[dict],
     checkpoints_spec: list[dict],
-    rival_kmh: tuple[float, float, float],
+    field_size: int,
+    grid_anchor_s: float,
     spawn_pos: tuple[float, float, float],
     grid_pos: tuple[float, float, float],
 ):
@@ -47,23 +252,21 @@ def _emit_single_stage(
         [round(f[0][0], 3), round(f[0][1], 3), round(f[0][2], 3)]
         for f in sample_circuit_spline(96, control_points)
     ]
-    waypoints = [[round(f[0][0], 3), round(f[0][1], 3), round(f[0][2], 3)] for f in wp_frames]
-    lap_len_m = wp_frames[0][5]
-    wp_m = lap_len_m / 32.0
-    rival_speeds = tuple((kmh / 3.6) / wp_m / 60.0 for kmh in rival_kmh)
+    track_samples = sample_track_samples(control_points, half_width, grid_pos, num_samples=256)
+    grid_cfg = {
+        "anchor_s": grid_anchor_s,
+        "first_row_gap": 0.0,
+        "row_spacing": 7.0,
+        "lateral": 2.6,
+        "stagger": 3.5,
+    }
+    _verify_grid_straight(node_name, track_samples, (boost_specs[0]["x"], boost_specs[0]["z"]), field_size, grid_cfg)
     verts, floor_tris, wall_tris = build_physics_trimesh(140, control_points, half_width)
     frames = sample_circuit_spline(ring_count_mesh, control_points)
 
     def nearest_frame(tx, tz):
         idx = min(range(len(frames)), key=lambda i: (frames[i][0][0] - tx) ** 2 + (frames[i][0][2] - tz) ** 2)
         return frames[idx]
-
-    def table_fn(name: str, vals: list[float]) -> str:
-        lines = [f"fn {name}(idx int) float {{", "    let i = idx % 32"]
-        for idx, v in enumerate(vals):
-            lines.append(f"    if i == {idx} {{ return {v:.4f} }}")
-        lines.append("    return 0.0\n}")
-        return "\n".join(lines)
 
     verts_lines = ",\n".join(
         "                " + ", ".join(f"({v[0]:.4f}, {v[1]:.4f}, {v[2]:.4f})" for v in verts[i : i + 4])
@@ -157,82 +360,85 @@ def _emit_single_stage(
         manifest_checkpoints.append({"sensor": bname, "position": [round(cx_pos, 3), round(pos[1] + 0.5, 3), round(cz_pos, 3)], "yaw": round(yaw, 4)})
 
     sx, sy, sz = spawn_pos
-    rs1, rs2, rs3 = rival_speeds
     sensors_at = "\n".join(sensor_blocks)
 
-    resources_at = f"""let racer = model3d.glb("assets/coral-arrow.glb")
-let rival_azure = model3d.glb("assets/rival-azure.glb")
-let rival_gold = model3d.glb("assets/rival-gold.glb")
-let rival_emerald = model3d.glb("assets/rival-emerald.glb")
-let wheel_mesh = model3d.glb("assets/wheel.glb")
-let coast_circuit = model3d.glb("assets/{circuit_glb}")
-let coast_scenery = model3d.glb("assets/{scenery_glb}")
-"""
+    rival_count = field_size - 1
+    assert 1 <= rival_count <= len(RIVAL_VARIANTS) and rival_count <= len(RIVAL_STATIC_SLOTS)
+    rival_nodes = [f"rival_{k}" for k in range(1, rival_count + 1)]
+    used_rival_vars = [RIVAL_VARIANTS[k][0] for k in range(rival_count)]
+    use_list = ", ".join(["racer", *used_rival_vars, "wheel_mesh", "coast_circuit", "coast_scenery"])
+
+    res_lines = ['let racer = model3d.glb("assets/coral-arrow.glb")']
+    for rvar, rpath, *_ in RIVAL_VARIANTS:
+        res_lines.append(f'let {rvar} = model3d.glb("{rpath}")')
+    res_lines += [
+        'let wheel_mesh = model3d.glb("assets/wheel.glb")',
+        f'let coast_circuit = model3d.glb("assets/{circuit_glb}")',
+        f'let coast_scenery = model3d.glb("assets/{scenery_glb}")',
+    ]
+    resources_at = "\n".join(res_lines) + "\n"
     (stage_dir / "resources.at").write_text(resources_at, encoding="utf-8", newline="\n")
 
+    rival_blocks = []
+    for idx in range(rival_count):
+        k = idx + 1
+        rvar = RIVAL_VARIANTS[idx][0]
+        u_val, lane = RIVAL_STATIC_SLOTS[idx]
+        i0 = int(u_val) % 32
+        i1 = (i0 + 1) % 32
+        frac = u_val - int(u_val)
+        p0 = wp_frames[i0][0]
+        p1 = wp_frames[i1][0]
+        cx = p0[0] + (p1[0] - p0[0]) * frac
+        cy = p0[1] + (p1[1] - p0[1]) * frac
+        cz = p0[2] + (p1[2] - p0[2]) * frac
+        dx0, dz0 = p1[0] - p0[0], p1[2] - p0[2]
+        p2 = wp_frames[(i0 + 2) % 32][0]
+        dx1, dz1 = p2[0] - p1[0], p2[2] - p1[2]
+        tdx = dx0 + (dx1 - dx0) * frac
+        tdz = dz0 + (dz1 - dz0) * frac
+        seg_len = math.hypot(dx0, dz0) + 1e-8
+        rx = cx + (-dz0 / seg_len) * lane
+        ry = cy + RIVAL_RIDE_HEIGHT
+        rz = cz + (dx0 / seg_len) * lane
+        ryaw = math.atan2(tdx, tdz)
+        cyaw, syaw = math.cos(ryaw), math.sin(ryaw)
+
+        rival_blocks.append(f"""        model3d rival_{k} {{
+            model: {rvar}
+            position: ({rx:.4f}, {ry:.4f}, {rz:.4f})
+            yaw: {ryaw:.4f}
+        }}
+        rigidBody3d rival_{k}_body {{
+            target_node: "rival_{k}"
+            body_type: "kinematic"
+        }}
+        collider3d rival_{k}_col {{
+            body: "rival_{k}_body"
+            shape: "box"
+            half_extents: (0.91, 0.45, 2.05)
+            friction: 0.12
+            restitution: 0.25
+        }}""")
+        for wname, (ox, oy, oz) in zip(RIVAL_WHEEL_NAMES, RIVAL_WHEEL_OFFSETS):
+            wx = rx + ox * cyaw + oz * syaw
+            wy = ry + oy
+            wz = rz - ox * syaw + oz * cyaw
+            rival_blocks.append(f"""        model3d rival_{k}_wheel_{wname} {{
+            model: wheel_mesh
+            position: ({wx:.4f}, {wy:.4f}, {wz:.4f})
+            yaw: {ryaw:.4f}
+        }}""")
+
+    rivals_at = "\n".join(rival_blocks)
+
     # Note: Keep Stage 1 sensor world positions and trigger velocities compatible with verify_wave2_gate.py!
-    # Also attach kinematic rigidBody3d + collider3d to rival_1..3 so car-to-car collisions are solid!
-    main_at = f"""use resources: racer, rival_azure, rival_gold, rival_emerald, wheel_mesh, coast_circuit, coast_scenery
+    # Also attach kinematic rigidBody3d + collider3d to rival_1..N so host set_node_pose drives solid cars.
+    main_at = f"""use resources: {use_list}
 
 fn lap_signal(laps int, best int) float {{
     if laps > 0 && best > 0 {{ return 1.55 }}
     return 0.018
-}}
-
-{table_fn('pt_x', [w[0] for w in waypoints])}
-
-{table_fn('pt_y', [w[1] for w in waypoints])}
-
-{table_fn('pt_z', [w[2] for w in waypoints])}
-
-fn rival_u(drive int, speed float, offset float) float {{
-    let raw = (drive as float * speed + offset) % 32.0
-    if raw < 0.0 {{ return raw + 32.0 }}
-    return raw
-}}
-
-fn rival_x(drive int, speed float, offset float, lane float) float {{
-    let u = rival_u(drive, speed, offset)
-    let i0 = u as int
-    let f = u - (i0 as float)
-    let cx = math3d.lerp(pt_x(i0), pt_x(i0 + 1), f)
-    let dx = pt_x(i0 + 1) - pt_x(i0)
-    let dz = pt_z(i0 + 1) - pt_z(i0)
-    let len = math3d.sqrt(dx * dx + dz * dz) + 0.0001
-    let rx = (0.0 - dz) / len
-    return cx + rx * lane
-}}
-
-fn rival_y(drive int, speed float, offset float) float {{
-    let u = rival_u(drive, speed, offset)
-    let i0 = u as int
-    let f = u - (i0 as float)
-    return math3d.lerp(pt_y(i0), pt_y(i0 + 1), f) + 0.54
-}}
-
-fn rival_z(drive int, speed float, offset float, lane float) float {{
-    let u = rival_u(drive, speed, offset)
-    let i0 = u as int
-    let f = u - (i0 as float)
-    let cz = math3d.lerp(pt_z(i0), pt_z(i0 + 1), f)
-    let dx = pt_x(i0 + 1) - pt_x(i0)
-    let dz = pt_z(i0 + 1) - pt_z(i0)
-    let len = math3d.sqrt(dx * dx + dz * dz) + 0.0001
-    let rz = dx / len
-    return cz + rz * lane
-}}
-
-fn rival_yaw(drive int, speed float, offset float) float {{
-    let u = rival_u(drive, speed, offset)
-    let i0 = u as int
-    let f = u - (i0 as float)
-    let dx0 = pt_x(i0 + 1) - pt_x(i0)
-    let dz0 = pt_z(i0 + 1) - pt_z(i0)
-    let dx1 = pt_x(i0 + 2) - pt_x(i0 + 1)
-    let dz1 = pt_z(i0 + 2) - pt_z(i0 + 1)
-    let dx = math3d.lerp(dx0, dx1, f)
-    let dz = math3d.lerp(dz0, dz1, f)
-    return math3d.atan2(dx, dz)
 }}
 
 node {node_name} {{
@@ -403,54 +609,7 @@ node {node_name} {{
             max_brake_force: 1800.0
         }}
 
-        model3d rival_1 {{
-            model: rival_azure
-            position: (rival_x(if .clock > 180 {{ .clock - 180 }} else {{ 0 }}, {rs1:.4f}, 1.85, 4.2), rival_y(if .clock > 180 {{ .clock - 180 }} else {{ 0 }}, {rs1:.4f}, 1.85), rival_z(if .clock > 180 {{ .clock - 180 }} else {{ 0 }}, {rs1:.4f}, 1.85, 4.2))
-            yaw: rival_yaw(if .clock > 180 {{ .clock - 180 }} else {{ 0 }}, {rs1:.4f}, 1.85)
-        }}
-        rigidBody3d rival_1_body {{
-            target_node: "rival_1"
-            body_type: "kinematic"
-        }}
-        collider3d rival_1_col {{
-            body: "rival_1_body"
-            shape: "box"
-            half_extents: (0.91, 0.45, 2.05)
-            friction: 0.12
-            restitution: 0.25
-        }}
-        model3d rival_2 {{
-            model: rival_gold
-            position: (rival_x(if .clock > 180 {{ .clock - 180 }} else {{ 0 }}, {rs2:.4f}, 1.95, -4.2), rival_y(if .clock > 180 {{ .clock - 180 }} else {{ 0 }}, {rs2:.4f}, 1.95), rival_z(if .clock > 180 {{ .clock - 180 }} else {{ 0 }}, {rs2:.4f}, 1.95, -4.2))
-            yaw: rival_yaw(if .clock > 180 {{ .clock - 180 }} else {{ 0 }}, {rs2:.4f}, 1.95)
-        }}
-        rigidBody3d rival_2_body {{
-            target_node: "rival_2"
-            body_type: "kinematic"
-        }}
-        collider3d rival_2_col {{
-            body: "rival_2_body"
-            shape: "box"
-            half_extents: (0.91, 0.45, 2.05)
-            friction: 0.12
-            restitution: 0.25
-        }}
-        model3d rival_3 {{
-            model: rival_emerald
-            position: (rival_x(if .clock > 180 {{ .clock - 180 }} else {{ 0 }}, {rs3:.4f}, 2.05, 4.2), rival_y(if .clock > 180 {{ .clock - 180 }} else {{ 0 }}, {rs3:.4f}, 2.05), rival_z(if .clock > 180 {{ .clock - 180 }} else {{ 0 }}, {rs3:.4f}, 2.05, 4.2))
-            yaw: rival_yaw(if .clock > 180 {{ .clock - 180 }} else {{ 0 }}, {rs3:.4f}, 2.05)
-        }}
-        rigidBody3d rival_3_body {{
-            target_node: "rival_3"
-            body_type: "kinematic"
-        }}
-        collider3d rival_3_col {{
-            body: "rival_3_body"
-            shape: "box"
-            half_extents: (0.91, 0.45, 2.05)
-            friction: 0.12
-            restitution: 0.25
-        }}
+{rivals_at}
 
         primitive3d roadway_reference {{
             kind: "box"
@@ -611,9 +770,17 @@ node {node_name} {{
 
     return {
         "total_laps": 3,
+        "field_size": field_size,
+        "ai_rivals": True,
         "spawn_position": [round(sx, 3), round(sy, 3), round(sz, 3)],
         "spawn_yaw": 0.0,
-        "rival_nodes": ["rival_1", "rival_2", "rival_3"],
+        "grid": grid_cfg,
+        "track": {"samples": track_samples},
+        "rival_nodes": rival_nodes,
+        "rival_ride_height": RIVAL_RIDE_HEIGHT,
+        "rival_wheel_offsets": RIVAL_WHEEL_OFFSETS,
+        "rival_wheel_radius": RIVAL_WHEEL_RADIUS,
+        "rival_wheel_base_rot": RIVAL_WHEEL_BASE_ROT,
         "waypoints": hud_waypoints,
         "checkpoints": manifest_checkpoints,
     }
@@ -696,6 +863,12 @@ def emit_rally_scene(repo_root: Path):
         )
     )
 
+    # Emit wheel-less body GLBs for all 5 rival liveries
+    for _, rel_path, title, rgb, stripe_rgb, accent_name in RIVAL_VARIANTS:
+        (rally_dir / rel_path).write_bytes(
+            build_gt_supercar_glb(Glb, title, rgb, stripe_rgb, accent_name, include_wheels=False)
+        )
+
     # Emit Stage 1 (src/main.at)
     s1_manifest = _emit_single_stage(
         stage_dir=rally_dir / "src",
@@ -715,7 +888,8 @@ def emit_rally_scene(repo_root: Path):
             {"x": 174.577, "z": -21.603, "stripe": "harbor_stripe", "body": "harbor_zone", "collider": "harbor_sensor", "color": (0.94, 0.62, 0.16), "emissive": (0.35, 0.18, 0.02)},
             {"x": 0.0, "z": -26.0, "stripe": "grid_stripe", "body": "grid_zone", "collider": "grid_sensor", "color": (0.92, 0.96, 0.98), "grid": True},
         ],
-        rival_kmh=(84.0, 78.0, 72.0),
+        field_size=6,
+        grid_anchor_s=22.0,
         spawn_pos=(0.0, 0.78, -22.0),
         grid_pos=(0.0, 0.30, -26.0),
     )
@@ -739,7 +913,8 @@ def emit_rally_scene(repo_root: Path):
             {"x": 182.0, "z": -56.0, "stripe": "harbor_stripe", "body": "harbor_zone", "collider": "harbor_sensor", "color": (0.94, 0.62, 0.16), "emissive": (0.35, 0.18, 0.02)},
             {"x": 0.0, "z": -24.0, "stripe": "grid_stripe", "body": "grid_zone", "collider": "grid_sensor", "color": (0.92, 0.96, 0.98), "grid": True},
         ],
-        rival_kmh=(98.0, 92.0, 86.0),
+        field_size=6,
+        grid_anchor_s=20.8,
         spawn_pos=(0.0, 0.88, -20.0),
         grid_pos=(0.0, 0.40, -24.0),
     )
@@ -763,7 +938,8 @@ def emit_rally_scene(repo_root: Path):
             {"x": 86.0, "z": 38.0, "stripe": "harbor_stripe", "body": "harbor_zone", "collider": "harbor_sensor", "color": (0.94, 0.62, 0.16), "emissive": (0.35, 0.18, 0.02)},
             {"x": 0.0, "z": -24.0, "stripe": "grid_stripe", "body": "grid_zone", "collider": "grid_sensor", "color": (0.92, 0.96, 0.98), "grid": True},
         ],
-        rival_kmh=(106.0, 100.0, 94.0),
+        field_size=4,
+        grid_anchor_s=18.0,
         spawn_pos=(0.0, 0.98, -20.0),
         grid_pos=(0.0, 0.50, -24.0),
     )
@@ -776,6 +952,7 @@ def emit_rally_scene(repo_root: Path):
         "title": "Prism Coast Rally",
         "game": "none",
         "hud": "rally",
+        "drivers": DRIVERS_ROSTER,
         "rally": s1_manifest,
         "stages": [
             {
@@ -826,9 +1003,11 @@ def emit_rally_scene(repo_root: Path):
         "assets/finish-fanfare.wav": "Original synthesized finish line major triad fanfare.",
         "assets/grid-marking.png": "Original 256x256 finish line checker texture.",
         "assets/motor-loop.wav": "Original phase-aligned harmonic engine loop.",
-        "assets/rival-azure.glb": "Original sculpted Azure Rival GT supercar GLB with baked wheels.",
-        "assets/rival-emerald.glb": "Original sculpted Emerald Rival GT supercar GLB with baked wheels.",
-        "assets/rival-gold.glb": "Original sculpted Gold Rival GT supercar GLB with baked wheels.",
+        "assets/rival-azure.glb": "Original sculpted Azure Rival GT supercar body GLB (wheels mounted separately).",
+        "assets/rival-crimson.glb": "Original sculpted Crimson Rival GT supercar body GLB (wheels mounted separately).",
+        "assets/rival-emerald.glb": "Original sculpted Emerald Rival GT supercar body GLB (wheels mounted separately).",
+        "assets/rival-gold.glb": "Original sculpted Gold Rival GT supercar body GLB (wheels mounted separately).",
+        "assets/rival-violet.glb": "Original sculpted Violet Rival GT supercar body GLB (wheels mounted separately).",
         "assets/skyway-circuit.glb": "Original 200-segment banked 3D rollercoaster figure-8 overpass circuit GLB with glowing chevron boost pads and straddle piers.",
         "assets/skyway-scenery.glb": "Original skyway coaster rings, coastal city skyline, suspension bridge, mountains, yachts, and lighthouse GLB.",
         "assets/throttle-flare.png": "Original 128x128 additive spark sprite for the boost trail.",
@@ -848,12 +1027,13 @@ def emit_rally_scene(repo_root: Path):
             })
     showcase_path = rally_dir / "showcase.json"
     sc = json.loads(showcase_path.read_text(encoding="utf-8"))
-    sc["plan"] = "PLAN-052"
-    sc["wave"] = "F1.7-GT"
+    sc["plan"] = "PLAN-069"
+    sc["wave"] = "F1.9-AI"
     sc["upstream_contracts"] = [
         "auto-ui/PLAN-175", "auto-ui/PLAN-176", "auto-ui/PLAN-177",
         "auto-ui/PLAN-178", "auto-ui/PLAN-191", "auto-ui/PLAN-192",
         "auto-ui/PLAN-193", "auto-ui/PLAN-194",
+        "auto-ui/PLAN-210", "auto-ui/PLAN-211",
     ]
     sc["assets"]["local_files"] = local_files
     showcase_path.write_text(json.dumps(sc, indent=2) + "\n", encoding="utf-8", newline="\n")

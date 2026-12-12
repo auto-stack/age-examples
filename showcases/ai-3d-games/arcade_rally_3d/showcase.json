@@ -2,8 +2,8 @@
   "schema": "ag-examples.ai-3d-game-track-b/1",
   "id": "showcases/ai-3d-games/arcade_rally_3d",
   "title": "Prism Coast Rally",
-  "plan": "PLAN-052",
-  "wave": "F1.7-GT",
+  "plan": "PLAN-069",
+  "wave": "F1.9-AI",
   "upstream_contracts": [
     "auto-ui/PLAN-175",
     "auto-ui/PLAN-176",
@@ -12,7 +12,9 @@
     "auto-ui/PLAN-191",
     "auto-ui/PLAN-192",
     "auto-ui/PLAN-193",
-    "auto-ui/PLAN-194"
+    "auto-ui/PLAN-194",
+    "auto-ui/PLAN-210",
+    "auto-ui/PLAN-211"
   ],
   "entry": "main",
   "entry_node": "PrismCoast",
@@ -119,20 +121,32 @@
       {
         "path": "assets/rival-azure.glb",
         "license": "CC0-1.0",
-        "sha256": "fbbd5f74b23eef7fd79601035cf8dfee3d89bac705c1fba408ba0af6259a2d5e",
-        "origin": "Original sculpted Azure Rival GT supercar GLB with baked wheels."
+        "sha256": "6af8ad43b626dc85da1abfc9777c238fc49c28fa8548b356fa1d6cede341c806",
+        "origin": "Original sculpted Azure Rival GT supercar body GLB (wheels mounted separately)."
+      },
+      {
+        "path": "assets/rival-crimson.glb",
+        "license": "CC0-1.0",
+        "sha256": "2b20b560d6cbee15d3694c8f2091704b26582e6d1ed2f322beb997140e01f925",
+        "origin": "Original sculpted Crimson Rival GT supercar body GLB (wheels mounted separately)."
       },
       {
         "path": "assets/rival-emerald.glb",
         "license": "CC0-1.0",
-        "sha256": "a777befe6e773118ca8dcdfa5b139ab2f94f89a52267f1905d7222043d7001a3",
-        "origin": "Original sculpted Emerald Rival GT supercar GLB with baked wheels."
+        "sha256": "7fc10f8197d1f5f14e14ca408f99e9341caf5f2f2772fc7d13da8064fe0429b7",
+        "origin": "Original sculpted Emerald Rival GT supercar body GLB (wheels mounted separately)."
       },
       {
         "path": "assets/rival-gold.glb",
         "license": "CC0-1.0",
-        "sha256": "78304d4f21ff5da84f47cd4474ed8d640b6aa3c6df6c993ed79015e6549f9d8a",
-        "origin": "Original sculpted Gold Rival GT supercar GLB with baked wheels."
+        "sha256": "13cdca154311be9c4f3cead92c42f96c4133207ead4bbbba1cd785ae70d15ce6",
+        "origin": "Original sculpted Gold Rival GT supercar body GLB (wheels mounted separately)."
+      },
+      {
+        "path": "assets/rival-violet.glb",
+        "license": "CC0-1.0",
+        "sha256": "9918d161235d124f2a2438f45ba9a2d75129c91986376b07f4b08132411057e7",
+        "origin": "Original sculpted Violet Rival GT supercar body GLB (wheels mounted separately)."
       },
       {
         "path": "assets/skyway-circuit.glb",

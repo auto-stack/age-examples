@@ -1,169 +1,8 @@
-use resources: racer, rival_azure, rival_gold, rival_emerald, wheel_mesh, coast_circuit, coast_scenery
+use resources: racer, rival_azure, rival_gold, rival_emerald, rival_crimson, rival_violet, wheel_mesh, coast_circuit, coast_scenery
 
 fn lap_signal(laps int, best int) float {
     if laps > 0 && best > 0 { return 1.55 }
     return 0.018
-}
-
-fn pt_x(idx int) float {
-    let i = idx % 32
-    if i == 0 { return 0.0000 }
-    if i == 1 { return -0.6760 }
-    if i == 2 { return 0.0000 }
-    if i == 3 { return 0.0000 }
-    if i == 4 { return -0.5720 }
-    if i == 5 { return 0.6990 }
-    if i == 6 { return 3.9830 }
-    if i == 7 { return 11.9920 }
-    if i == 8 { return 23.3290 }
-    if i == 9 { return 40.3970 }
-    if i == 10 { return 62.7600 }
-    if i == 11 { return 86.5920 }
-    if i == 12 { return 110.3980 }
-    if i == 13 { return 132.9810 }
-    if i == 14 { return 152.7140 }
-    if i == 15 { return 169.2120 }
-    if i == 16 { return 180.1070 }
-    if i == 17 { return 174.1190 }
-    if i == 18 { return 164.5210 }
-    if i == 19 { return 168.1040 }
-    if i == 20 { return 177.2980 }
-    if i == 21 { return 182.7460 }
-    if i == 22 { return 183.6260 }
-    if i == 23 { return 173.6300 }
-    if i == 24 { return 157.7590 }
-    if i == 25 { return 138.2330 }
-    if i == 26 { return 116.0190 }
-    if i == 27 { return 92.5310 }
-    if i == 28 { return 68.5350 }
-    if i == 29 { return 44.7710 }
-    if i == 30 { return 23.3870 }
-    if i == 31 { return 7.4620 }
-    return 0.0
-}
-
-fn pt_y(idx int) float {
-    let i = idx % 32
-    if i == 0 { return 0.4000 }
-    if i == 1 { return 0.3820 }
-    if i == 2 { return 0.3550 }
-    if i == 3 { return 0.5310 }
-    if i == 4 { return 2.9210 }
-    if i == 5 { return 6.4220 }
-    if i == 6 { return 10.6240 }
-    if i == 7 { return 14.1870 }
-    if i == 8 { return 17.0160 }
-    if i == 9 { return 19.1830 }
-    if i == 10 { return 20.3260 }
-    if i == 11 { return 20.6100 }
-    if i == 12 { return 19.9370 }
-    if i == 13 { return 18.5520 }
-    if i == 14 { return 16.7060 }
-    if i == 15 { return 14.5400 }
-    if i == 16 { return 12.1330 }
-    if i == 17 { return 9.9170 }
-    if i == 18 { return 8.0050 }
-    if i == 19 { return 6.0820 }
-    if i == 20 { return 4.4220 }
-    if i == 21 { return 2.9670 }
-    if i == 22 { return 1.8350 }
-    if i == 23 { return 1.1550 }
-    if i == 24 { return 0.8180 }
-    if i == 25 { return 0.5670 }
-    if i == 26 { return 0.4440 }
-    if i == 27 { return 0.3820 }
-    if i == 28 { return 0.3860 }
-    if i == 29 { return 0.4000 }
-    if i == 30 { return 0.4000 }
-    if i == 31 { return 0.4000 }
-    return 0.0
-}
-
-fn pt_z(idx int) float {
-    let i = idx % 32
-    if i == 0 { return -64.0000 }
-    if i == 1 { return -40.0310 }
-    if i == 2 { return -16.0110 }
-    if i == 3 { return 8.0200 }
-    if i == 4 { return 31.9240 }
-    if i == 5 { return 55.6530 }
-    if i == 6 { return 79.0720 }
-    if i == 7 { return 101.4040 }
-    if i == 8 { return 122.3710 }
-    if i == 9 { return 138.8430 }
-    if i == 10 { return 147.3280 }
-    if i == 11 { return 150.0100 }
-    if i == 12 { return 147.1540 }
-    if i == 13 { return 139.2050 }
-    if i == 14 { return 125.7260 }
-    if i == 15 { return 108.4340 }
-    if i == 16 { return 87.3690 }
-    if i == 17 { return 64.6690 }
-    if i == 18 { return 42.8080 }
-    if i == 19 { return 19.4360 }
-    if i == 20 { return -2.7070 }
-    if i == 21 { return -26.0380 }
-    if i == 22 { return -49.8970 }
-    if i == 23 { return -71.5430 }
-    if i == 24 { return -89.5290 }
-    if i == 25 { return -103.4270 }
-    if i == 26 { return -112.5060 }
-    if i == 27 { return -117.4550 }
-    if i == 28 { return -118.3990 }
-    if i == 29 { return -115.1730 }
-    if i == 30 { return -104.5010 }
-    if i == 31 { return -86.7520 }
-    return 0.0
-}
-
-fn rival_u(drive int, speed float, offset float) float {
-    let raw = (drive as float * speed + offset) % 32.0
-    if raw < 0.0 { return raw + 32.0 }
-    return raw
-}
-
-fn rival_x(drive int, speed float, offset float, lane float) float {
-    let u = rival_u(drive, speed, offset)
-    let i0 = u as int
-    let f = u - (i0 as float)
-    let cx = math3d.lerp(pt_x(i0), pt_x(i0 + 1), f)
-    let dx = pt_x(i0 + 1) - pt_x(i0)
-    let dz = pt_z(i0 + 1) - pt_z(i0)
-    let len = math3d.sqrt(dx * dx + dz * dz) + 0.0001
-    let rx = (0.0 - dz) / len
-    return cx + rx * lane
-}
-
-fn rival_y(drive int, speed float, offset float) float {
-    let u = rival_u(drive, speed, offset)
-    let i0 = u as int
-    let f = u - (i0 as float)
-    return math3d.lerp(pt_y(i0), pt_y(i0 + 1), f) + 0.54
-}
-
-fn rival_z(drive int, speed float, offset float, lane float) float {
-    let u = rival_u(drive, speed, offset)
-    let i0 = u as int
-    let f = u - (i0 as float)
-    let cz = math3d.lerp(pt_z(i0), pt_z(i0 + 1), f)
-    let dx = pt_x(i0 + 1) - pt_x(i0)
-    let dz = pt_z(i0 + 1) - pt_z(i0)
-    let len = math3d.sqrt(dx * dx + dz * dz) + 0.0001
-    let rz = dx / len
-    return cz + rz * lane
-}
-
-fn rival_yaw(drive int, speed float, offset float) float {
-    let u = rival_u(drive, speed, offset)
-    let i0 = u as int
-    let f = u - (i0 as float)
-    let dx0 = pt_x(i0 + 1) - pt_x(i0)
-    let dz0 = pt_z(i0 + 1) - pt_z(i0)
-    let dx1 = pt_x(i0 + 2) - pt_x(i0 + 1)
-    let dz1 = pt_z(i0 + 2) - pt_z(i0 + 1)
-    let dx = math3d.lerp(dx0, dx1, f)
-    let dz = math3d.lerp(dz0, dz1, f)
-    return math3d.atan2(dx, dz)
 }
 
 node AzureCanyon {
@@ -336,8 +175,8 @@ node AzureCanyon {
 
         model3d rival_1 {
             model: rival_azure
-            position: (rival_x(if .clock > 180 { .clock - 180 } else { 0 }, 0.0189, 1.85, 4.2), rival_y(if .clock > 180 { .clock - 180 } else { 0 }, 0.0189, 1.85), rival_z(if .clock > 180 { .clock - 180 } else { 0 }, 0.0189, 1.85, 4.2))
-            yaw: rival_yaw(if .clock > 180 { .clock - 180 } else { 0 }, 0.0189, 1.85)
+            position: (-4.2997, 0.8987, -19.4956)
+            yaw: 0.0042
         }
         rigidBody3d rival_1_body {
             target_node: "rival_1"
@@ -350,10 +189,30 @@ node AzureCanyon {
             friction: 0.12
             restitution: 0.25
         }
+        model3d rival_1_wheel_fl {
+            model: wheel_mesh
+            position: (-3.4141, 0.7687, -18.1793)
+            yaw: 0.0042
+        }
+        model3d rival_1_wheel_fr {
+            model: wheel_mesh
+            position: (-5.1741, 0.7687, -18.1719)
+            yaw: 0.0042
+        }
+        model3d rival_1_wheel_rl {
+            model: wheel_mesh
+            position: (-3.4253, 0.7687, -20.8193)
+            yaw: 0.0042
+        }
+        model3d rival_1_wheel_rr {
+            model: wheel_mesh
+            position: (-5.1853, 0.7687, -20.8119)
+            yaw: 0.0042
+        }
         model3d rival_2 {
             model: rival_gold
-            position: (rival_x(if .clock > 180 { .clock - 180 } else { 0 }, 0.0177, 1.95, -4.2), rival_y(if .clock > 180 { .clock - 180 } else { 0 }, 0.0177, 1.95), rival_z(if .clock > 180 { .clock - 180 } else { 0 }, 0.0177, 1.95, -4.2))
-            yaw: rival_yaw(if .clock > 180 { .clock - 180 } else { 0 }, 0.0177, 1.95)
+            position: (4.1646, 0.8960, -17.3298)
+            yaw: 0.0014
         }
         rigidBody3d rival_2_body {
             target_node: "rival_2"
@@ -366,10 +225,30 @@ node AzureCanyon {
             friction: 0.12
             restitution: 0.25
         }
+        model3d rival_2_wheel_fl {
+            model: wheel_mesh
+            position: (5.0464, 0.7660, -16.0110)
+            yaw: 0.0014
+        }
+        model3d rival_2_wheel_fr {
+            model: wheel_mesh
+            position: (3.2864, 0.7660, -16.0085)
+            yaw: 0.0014
+        }
+        model3d rival_2_wheel_rl {
+            model: wheel_mesh
+            position: (5.0427, 0.7660, -18.6510)
+            yaw: 0.0014
+        }
+        model3d rival_2_wheel_rr {
+            model: wheel_mesh
+            position: (3.2827, 0.7660, -18.6485)
+            yaw: 0.0014
+        }
         model3d rival_3 {
             model: rival_emerald
-            position: (rival_x(if .clock > 180 { .clock - 180 } else { 0 }, 0.0166, 2.05, 4.2), rival_y(if .clock > 180 { .clock - 180 } else { 0 }, 0.0166, 2.05), rival_z(if .clock > 180 { .clock - 180 } else { 0 }, 0.0166, 2.05, 4.2))
-            yaw: rival_yaw(if .clock > 180 { .clock - 180 } else { 0 }, 0.0166, 2.05)
+            position: (-4.2000, 0.9034, -14.8091)
+            yaw: -0.0012
         }
         rigidBody3d rival_3_body {
             target_node: "rival_3"
@@ -381,6 +260,98 @@ node AzureCanyon {
             half_extents: (0.91, 0.45, 2.05)
             friction: 0.12
             restitution: 0.25
+        }
+        model3d rival_3_wheel_fl {
+            model: wheel_mesh
+            position: (-3.3216, 0.7734, -13.4880)
+            yaw: -0.0012
+        }
+        model3d rival_3_wheel_fr {
+            model: wheel_mesh
+            position: (-5.0816, 0.7734, -13.4901)
+            yaw: -0.0012
+        }
+        model3d rival_3_wheel_rl {
+            model: wheel_mesh
+            position: (-3.3184, 0.7734, -16.1280)
+            yaw: -0.0012
+        }
+        model3d rival_3_wheel_rr {
+            model: wheel_mesh
+            position: (-5.0784, 0.7734, -16.1301)
+            yaw: -0.0012
+        }
+        model3d rival_4 {
+            model: rival_crimson
+            position: (4.2000, 0.9562, -7.5999)
+            yaw: -0.0083
+        }
+        rigidBody3d rival_4_body {
+            target_node: "rival_4"
+            body_type: "kinematic"
+        }
+        collider3d rival_4_col {
+            body: "rival_4_body"
+            shape: "box"
+            half_extents: (0.91, 0.45, 2.05)
+            friction: 0.12
+            restitution: 0.25
+        }
+        model3d rival_4_wheel_fl {
+            model: wheel_mesh
+            position: (5.0690, 0.8262, -6.2726)
+            yaw: -0.0083
+        }
+        model3d rival_4_wheel_fr {
+            model: wheel_mesh
+            position: (3.3090, 0.8262, -6.2872)
+            yaw: -0.0083
+        }
+        model3d rival_4_wheel_rl {
+            model: wheel_mesh
+            position: (5.0910, 0.8262, -8.9125)
+            yaw: -0.0083
+        }
+        model3d rival_4_wheel_rr {
+            model: wheel_mesh
+            position: (3.3310, 0.8262, -8.9272)
+            yaw: -0.0083
+        }
+        model3d rival_5 {
+            model: rival_violet
+            position: (-4.2000, 0.9738, -5.1968)
+            yaw: -0.0107
+        }
+        rigidBody3d rival_5_body {
+            target_node: "rival_5"
+            body_type: "kinematic"
+        }
+        collider3d rival_5_col {
+            body: "rival_5_body"
+            shape: "box"
+            half_extents: (0.91, 0.45, 2.05)
+            friction: 0.12
+            restitution: 0.25
+        }
+        model3d rival_5_wheel_fl {
+            model: wheel_mesh
+            position: (-3.3342, 0.8438, -3.8674)
+            yaw: -0.0107
+        }
+        model3d rival_5_wheel_fr {
+            model: wheel_mesh
+            position: (-5.0941, 0.8438, -3.8863)
+            yaw: -0.0107
+        }
+        model3d rival_5_wheel_rl {
+            model: wheel_mesh
+            position: (-3.3059, 0.8438, -6.5073)
+            yaw: -0.0107
+        }
+        model3d rival_5_wheel_rr {
+            model: wheel_mesh
+            position: (-5.0658, 0.8438, -6.5261)
+            yaw: -0.0107
         }
 
         primitive3d roadway_reference {

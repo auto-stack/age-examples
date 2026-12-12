@@ -5,167 +5,6 @@ fn lap_signal(laps int, best int) float {
     return 0.018
 }
 
-fn pt_x(idx int) float {
-    let i = idx % 32
-    if i == 0 { return 0.0000 }
-    if i == 1 { return -0.0230 }
-    if i == 2 { return -1.1750 }
-    if i == 3 { return 4.2070 }
-    if i == 4 { return 18.6450 }
-    if i == 5 { return 41.5800 }
-    if i == 6 { return 71.1460 }
-    if i == 7 { return 105.9650 }
-    if i == 8 { return 141.5720 }
-    if i == 9 { return 172.9730 }
-    if i == 10 { return 197.1380 }
-    if i == 11 { return 201.4460 }
-    if i == 12 { return 174.9640 }
-    if i == 13 { return 138.9060 }
-    if i == 14 { return 103.8680 }
-    if i == 15 { return 76.3970 }
-    if i == 16 { return 65.9630 }
-    if i == 17 { return 82.8810 }
-    if i == 18 { return 114.7580 }
-    if i == 19 { return 150.6690 }
-    if i == 20 { return 177.4300 }
-    if i == 21 { return 180.5580 }
-    if i == 22 { return 160.2240 }
-    if i == 23 { return 128.7850 }
-    if i == 24 { return 99.0900 }
-    if i == 25 { return 64.2360 }
-    if i == 26 { return 43.0310 }
-    if i == 27 { return 43.2870 }
-    if i == 28 { return 44.8270 }
-    if i == 29 { return 45.3620 }
-    if i == 30 { return 24.5200 }
-    if i == 31 { return 0.2640 }
-    return 0.0
-}
-
-fn pt_y(idx int) float {
-    let i = idx % 32
-    if i == 0 { return 0.5000 }
-    if i == 1 { return 0.4510 }
-    if i == 2 { return 0.5560 }
-    if i == 3 { return 3.1130 }
-    if i == 4 { return 7.4000 }
-    if i == 5 { return 12.0320 }
-    if i == 6 { return 16.8540 }
-    if i == 7 { return 21.4050 }
-    if i == 8 { return 25.5480 }
-    if i == 9 { return 28.7550 }
-    if i == 10 { return 30.8330 }
-    if i == 11 { return 30.6380 }
-    if i == 12 { return 27.9110 }
-    if i == 13 { return 25.4490 }
-    if i == 14 { return 19.7800 }
-    if i == 15 { return 11.8890 }
-    if i == 16 { return 5.2660 }
-    if i == 17 { return 2.4970 }
-    if i == 18 { return 1.7610 }
-    if i == 19 { return 2.0070 }
-    if i == 20 { return 2.1450 }
-    if i == 21 { return 2.2140 }
-    if i == 22 { return 2.2030 }
-    if i == 23 { return 2.2120 }
-    if i == 24 { return 1.9590 }
-    if i == 25 { return 1.5090 }
-    if i == 26 { return 1.1020 }
-    if i == 27 { return 0.8920 }
-    if i == 28 { return 0.6730 }
-    if i == 29 { return 0.4820 }
-    if i == 30 { return 0.5000 }
-    if i == 31 { return 0.5000 }
-    return 0.0
-}
-
-fn pt_z(idx int) float {
-    let i = idx % 32
-    if i == 0 { return -72.0000 }
-    if i == 1 { return -35.4600 }
-    if i == 2 { return 1.0480 }
-    if i == 3 { return 36.9960 }
-    if i == 4 { return 70.0560 }
-    if i == 5 { return 98.0470 }
-    if i == 6 { return 118.5840 }
-    if i == 7 { return 128.1670 }
-    if i == 8 { return 123.6080 }
-    if i == 9 { return 105.4140 }
-    if i == 10 { return 78.4930 }
-    if i == 11 { return 43.6450 }
-    if i == 12 { return 19.5420 }
-    if i == 13 { return 15.7570 }
-    if i == 14 { return 7.6860 }
-    if i == 15 { return -13.8010 }
-    if i == 16 { return -47.5660 }
-    if i == 17 { return -79.1320 }
-    if i == 18 { return -95.8390 }
-    if i == 19 { return -94.8960 }
-    if i == 20 { return -70.6250 }
-    if i == 21 { return -36.1690 }
-    if i == 22 { return -6.0420 }
-    if i == 23 { return 12.3610 }
-    if i == 24 { return 33.5880 }
-    if i == 25 { return 32.7930 }
-    if i == 26 { return 5.1460 }
-    if i == 27 { return -31.3370 }
-    if i == 28 { return -67.8380 }
-    if i == 29 { return -104.2970 }
-    if i == 30 { return -130.3590 }
-    if i == 31 { return -108.5010 }
-    return 0.0
-}
-
-fn rival_u(drive int, speed float, offset float) float {
-    let raw = (drive as float * speed + offset) % 32.0
-    if raw < 0.0 { return raw + 32.0 }
-    return raw
-}
-
-fn rival_x(drive int, speed float, offset float, lane float) float {
-    let u = rival_u(drive, speed, offset)
-    let i0 = u as int
-    let f = u - (i0 as float)
-    let cx = math3d.lerp(pt_x(i0), pt_x(i0 + 1), f)
-    let dx = pt_x(i0 + 1) - pt_x(i0)
-    let dz = pt_z(i0 + 1) - pt_z(i0)
-    let len = math3d.sqrt(dx * dx + dz * dz) + 0.0001
-    let rx = (0.0 - dz) / len
-    return cx + rx * lane
-}
-
-fn rival_y(drive int, speed float, offset float) float {
-    let u = rival_u(drive, speed, offset)
-    let i0 = u as int
-    let f = u - (i0 as float)
-    return math3d.lerp(pt_y(i0), pt_y(i0 + 1), f) + 0.54
-}
-
-fn rival_z(drive int, speed float, offset float, lane float) float {
-    let u = rival_u(drive, speed, offset)
-    let i0 = u as int
-    let f = u - (i0 as float)
-    let cz = math3d.lerp(pt_z(i0), pt_z(i0 + 1), f)
-    let dx = pt_x(i0 + 1) - pt_x(i0)
-    let dz = pt_z(i0 + 1) - pt_z(i0)
-    let len = math3d.sqrt(dx * dx + dz * dz) + 0.0001
-    let rz = dx / len
-    return cz + rz * lane
-}
-
-fn rival_yaw(drive int, speed float, offset float) float {
-    let u = rival_u(drive, speed, offset)
-    let i0 = u as int
-    let f = u - (i0 as float)
-    let dx0 = pt_x(i0 + 1) - pt_x(i0)
-    let dz0 = pt_z(i0 + 1) - pt_z(i0)
-    let dx1 = pt_x(i0 + 2) - pt_x(i0 + 1)
-    let dz1 = pt_z(i0 + 2) - pt_z(i0 + 1)
-    let dx = math3d.lerp(dx0, dx1, f)
-    let dz = math3d.lerp(dz0, dz1, f)
-    return math3d.atan2(dx, dz)
-}
-
 node SkywayCoaster {
     msg { TriggerEnter(str, int, str, int), CollisionStart(str, int, str, int) }
     model {
@@ -336,8 +175,8 @@ node SkywayCoaster {
 
         model3d rival_1 {
             model: rival_azure
-            position: (rival_x(if .clock > 180 { .clock - 180 } else { 0 }, 0.0134, 1.85, 4.2), rival_y(if .clock > 180 { .clock - 180 } else { 0 }, 0.0134, 1.85), rival_z(if .clock > 180 { .clock - 180 } else { 0 }, 0.0134, 1.85, 4.2))
-            yaw: rival_yaw(if .clock > 180 { .clock - 180 } else { 0 }, 0.0134, 1.85)
+            position: (-5.2005, 1.0801, -4.5605)
+            yaw: 0.1216
         }
         rigidBody3d rival_1_body {
             target_node: "rival_1"
@@ -350,10 +189,30 @@ node SkywayCoaster {
             friction: 0.12
             restitution: 0.25
         }
+        model3d rival_1_wheel_fl {
+            model: wheel_mesh
+            position: (-4.1669, 0.9501, -3.3569)
+            yaw: 0.1216
+        }
+        model3d rival_1_wheel_fr {
+            model: wheel_mesh
+            position: (-5.9139, 0.9501, -3.1435)
+            yaw: 0.1216
+        }
+        model3d rival_1_wheel_rl {
+            model: wheel_mesh
+            position: (-4.4871, 0.9501, -5.9774)
+            yaw: 0.1216
+        }
+        model3d rival_1_wheel_rr {
+            model: wheel_mesh
+            position: (-6.2341, 0.9501, -5.7640)
+            yaw: 0.1216
+        }
         model3d rival_2 {
             model: rival_gold
-            position: (rival_x(if .clock > 180 { .clock - 180 } else { 0 }, 0.0127, 1.95, -4.2), rival_y(if .clock > 180 { .clock - 180 } else { 0 }, 0.0127, 1.95), rival_z(if .clock > 180 { .clock - 180 } else { 0 }, 0.0127, 1.95, -4.2))
-            yaw: rival_yaw(if .clock > 180 { .clock - 180 } else { 0 }, 0.0127, 1.95)
+            position: (3.0801, 1.0906, -0.6446)
+            yaw: 0.1396
         }
         rigidBody3d rival_2_body {
             target_node: "rival_2"
@@ -366,10 +225,30 @@ node SkywayCoaster {
             friction: 0.12
             restitution: 0.25
         }
+        model3d rival_2_wheel_fl {
+            model: wheel_mesh
+            position: (4.1352, 0.9606, 0.5400)
+            yaw: 0.1396
+        }
+        model3d rival_2_wheel_fr {
+            model: wheel_mesh
+            position: (2.3924, 0.9606, 0.7850)
+            yaw: 0.1396
+        }
+        model3d rival_2_wheel_rl {
+            model: wheel_mesh
+            position: (3.7678, 0.9606, -2.0743)
+            yaw: 0.1396
+        }
+        model3d rival_2_wheel_rr {
+            model: wheel_mesh
+            position: (2.0250, 0.9606, -1.8293)
+            yaw: 0.1396
+        }
         model3d rival_3 {
             model: rival_emerald
-            position: (rival_x(if .clock > 180 { .clock - 180 } else { 0 }, 0.0119, 2.05, 4.2), rival_y(if .clock > 180 { .clock - 180 } else { 0 }, 0.0119, 2.05), rival_z(if .clock > 180 { .clock - 180 } else { 0 }, 0.0119, 2.05, 4.2))
-            yaw: rival_yaw(if .clock > 180 { .clock - 180 } else { 0 }, 0.0119, 2.05)
+            position: (-5.0600, 1.2237, 3.4676)
+            yaw: 0.1616
         }
         rigidBody3d rival_3_body {
             target_node: "rival_3"
@@ -381,6 +260,26 @@ node SkywayCoaster {
             half_extents: (0.91, 0.45, 2.05)
             friction: 0.12
             restitution: 0.25
+        }
+        model3d rival_3_wheel_fl {
+            model: wheel_mesh
+            position: (-3.9791, 1.0937, 4.6288)
+            yaw: 0.1616
+        }
+        model3d rival_3_wheel_fr {
+            model: wheel_mesh
+            position: (-5.7162, 1.0937, 4.9120)
+            yaw: 0.1616
+        }
+        model3d rival_3_wheel_rl {
+            model: wheel_mesh
+            position: (-4.4038, 1.0937, 2.0232)
+            yaw: 0.1616
+        }
+        model3d rival_3_wheel_rr {
+            model: wheel_mesh
+            position: (-6.1409, 1.0937, 2.3063)
+            yaw: 0.1616
         }
 
         primitive3d roadway_reference {

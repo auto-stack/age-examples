@@ -94,6 +94,81 @@ def sample_circuit_spline(num_rings: int = 200, control_points=None):
     return frames
 
 
+def sample_track_samples(
+    control_points,
+    half_width: float,
+    grid_pos: tuple[float, float, float],
+    num_samples: int = 256,
+) -> list[list[float]]:
+    """Sample closed Catmull-Rom spline into `[x, y, z, bank_rad, half_width]` anchored at grid_pos."""
+    if control_points is None:
+        from .tracks import CIRCUIT_CONTROL_POINTS
+
+        control_points = CIRCUIT_CONTROL_POINTS
+    pts = _normalize_pts(control_points)
+    n = len(pts)
+    dense = []
+    sub = 32
+    for i in range(n):
+        p0, p1, p2, p3 = pts[(i - 1) % n], pts[i], pts[(i + 1) % n], pts[(i + 2) % n]
+        for s in range(sub):
+            dense.append(_catmull_rom_4(p0, p1, p2, p3, s / sub))
+    m = len(dense)
+    cum = [0.0]
+    for i in range(m):
+        a = dense[i]
+        b = dense[(i + 1) % m]
+        cum.append(cum[-1] + math.sqrt((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 + (b[2] - a[2]) ** 2))
+    total_len = cum[-1]
+
+    # Locate exact arc-length s_grid closest to grid_pos in XZ plane.
+    gx, _, gz = grid_pos
+    best_i = min(range(m), key=lambda i: (dense[i][0] - gx) ** 2 + (dense[i][2] - gz) ** 2)
+    best_s = cum[best_i]
+    best_d2 = float("inf")
+    for off in (-1, 0):
+        idx = (best_i + off) % m
+        a = dense[idx]
+        b = dense[(idx + 1) % m]
+        ax, az = b[0] - a[0], b[2] - a[2]
+        len2 = ax * ax + az * az + 1e-12
+        t = max(0.0, min(1.0, ((gx - a[0]) * ax + (gz - a[2]) * az) / len2))
+        px = a[0] + ax * t
+        pz = a[2] + az * t
+        d2 = (px - gx) ** 2 + (pz - gz) ** 2
+        if d2 < best_d2:
+            best_d2 = d2
+            seg_len = cum[idx + 1] - cum[idx]
+            best_s = (cum[idx] + t * seg_len) % total_len
+
+    samples = []
+    j = 0
+    for k in range(num_samples):
+        target = (best_s + (k / num_samples) * total_len) % total_len
+        while j + 1 < m and cum[j + 1] < target:
+            j += 1
+        if target < cum[j]:
+            j = 0
+            while j + 1 < m and cum[j + 1] < target:
+                j += 1
+        span = max(cum[j + 1] - cum[j], 1e-6)
+        alpha = (target - cum[j]) / span
+        a = dense[j]
+        b = dense[(j + 1) % m]
+        x = a[0] + (b[0] - a[0]) * alpha
+        y = a[1] + (b[1] - a[1]) * alpha
+        z = a[2] + (b[2] - a[2]) * alpha
+        bank_deg = a[3] + (b[3] - a[3]) * alpha
+        samples.append([
+            round(x, 4),
+            round(y, 4),
+            round(z, 4),
+            round(math.radians(bank_deg), 5),
+            round(half_width, 3),
+        ])
+    return samples
+
+
 def verify_stage_geometry(
     control_points,
     *,
