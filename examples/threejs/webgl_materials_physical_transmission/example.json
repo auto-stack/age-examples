@@ -1,0 +1,36 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgl_materials_physical_transmission",
+  "plan": "PLAN-046",
+  "wave": "W3-3",
+  "upstream_contracts": [
+    "auto-ui/PLAN-188",
+    "age3d.advanced-sim-render.v1"
+  ],
+  "upstream_r187": {
+    "number": 152,
+    "id": "webgl_materials_physical_transmission",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "53574f462a5578c31e7add5506415f78ddd0deaa68a71cad4bc993319b198060",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "MaterialsPhysicalTransmission",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "使用 transmissionMaterial3d 物理折射球与 HDR 背景纹理采样展示 IOR、色散、粗糙度与厚度吸收，并结合 postfxAdvanced3d 验证 SSAO/DOF。",
+    "外部 HDR 环境贴图替换为程序化 sky3d + 格栅背景板。"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_assets": []
+  }
+}

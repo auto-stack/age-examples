@@ -1,0 +1,42 @@
+node AnimationKeyframes {
+    view-3d {
+        cameraController3d cam {
+            mode: "orbit"
+            distance: 10.5
+            pitch: -0.40
+        }
+        hemisphereLight studio_fill {
+            sky_color: (0.76, 0.84, 0.96)
+            ground_color: (0.28, 0.28, 0.34)
+            energy: 1.1
+        }
+        directionalLight sun {
+            direction: (0.5, 0.9, 0.4)
+            color: (1.0, 0.96, 0.90)
+            energy: 1.5
+        }
+        primitive3d floor {
+            kind: "plane"
+            width: 14.0
+            depth: 14.0
+            position: (0.0, 0.0, 0.0)
+            color: (0.20, 0.24, 0.30)
+            roughness: 0.72
+        }
+        keyframeRig3d diorama {
+            preset: "diorama"
+            position: [0.0, 0.0, 0.0]
+            scale: 1.0
+            duration: 4.0
+            speed: 1.2
+            morph_weight: 0.2
+            playing: true
+        }
+        postfxAdvanced3d fx {
+            ssao_enabled: true
+            ssao_radius: 0.75
+            ssao_intensity: 1.15
+            dof_enabled: false
+        }
+    }
+}

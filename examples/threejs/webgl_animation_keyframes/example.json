@@ -1,0 +1,36 @@
+{
+  "schema": "ag-examples.threejs-track-a/1",
+  "id": "threejs/webgl_animation_keyframes",
+  "plan": "PLAN-046",
+  "wave": "W3-3",
+  "upstream_contracts": [
+    "auto-ui/PLAN-188",
+    "age3d.advanced-sim-render.v1"
+  ],
+  "upstream_r187": {
+    "number": 1,
+    "id": "webgl_animation_keyframes",
+    "commit": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "html_sha256": "68dd0cf9d8dd135628bfe70a4f06f7d637d6b29c806af9beec2be701decf7106",
+    "coverage_doc": "docs/design/threejs-r187-coverage.md",
+    "coverage_doc_sha256": "dbcb198074f435e33cd8b9e787092cb9f0512d58ccd255e0a38169e26ef1c90c",
+    "r187_full_coverage_count": 0,
+    "r187_total_entries": 621
+  },
+  "entry": "main",
+  "entry_node": "AnimationKeyframes",
+  "modules": [
+    "main"
+  ],
+  "backends": [
+    "av"
+  ],
+  "retained_gaps": [
+    "使用 keyframeRig3d 程序化 Hermite 关键帧旋转/升降层级节点与动态顶点 Morph Target 形变复刻微缩机械动画场景。",
+    "跳过外部 LittlestTokyo.glb，完全自包含程序化网格与材质。"
+  ],
+  "assets": {
+    "procedural_only": true,
+    "external_assets": []
+  }
+}
