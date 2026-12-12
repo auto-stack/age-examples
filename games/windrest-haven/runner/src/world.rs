@@ -5,6 +5,9 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
+use agp::assets::decode_png_bytes;
+use agp::physics2d::{BodyId2d, BodyKind2d, BodySpec2d, ColliderShape2d, ElevationState, PhysicsWorld2d};
+use agp::render2d::autobump::{autobump_rect, merge_solid_cells, AutoBumpConfig};
 use agp::render2d::autotile::cardinal_mask;
 use agp::render2d::tileset::{PropValue, TileSetV2};
 use serde::Deserialize;
@@ -142,6 +145,17 @@ pub struct Petal {
     pub phase: f32,
 }
 
+#[derive(Debug, Clone)]
+pub struct LootDrop {
+    pub sprite: &'static str,
+    pub x: f32,
+    pub y: f32,
+    pub vx: f32,
+    pub vy: f32,
+    pub elev: ElevationState,
+    pub age: f32,
+}
+
 pub struct World {
     pub vm: AutoVm,
     pub map: VillageMap,
@@ -149,6 +163,7 @@ pub struct World {
     pub terrain_tileset: TileSetV2,
     pub player_x: f32,
     pub player_foot_y: f32,
+    pub player_elev: ElevationState,
     pub facing: Facing,
     pub walk_timer: f32,
     pub is_moving: bool,
@@ -163,10 +178,13 @@ pub struct World {
     pub action_timer: f32,
     pub talk_line: usize,
     pub fx_particles: Vec<FxParticle>,
+    pub loot_drops: Vec<LootDrop>,
     pub elder_pos: [f32; 2],
     pub audio_events: Vec<AudioEvent>,
+    pub autobump_calibrated_count: usize,
     last_walk_beat: i32,
-    colliders: Vec<[f32; 4]>,
+    physics: PhysicsWorld2d,
+    player_body: BodyId2d,
 }
 
 impl World {
@@ -196,10 +214,89 @@ impl World {
         }
         let terrain_tileset = TileSetV2::load(project_root, "assets/terrain.tileset.json")?;
 
-        let mut colliders = map.water_colliders.clone();
+        let mut physics = PhysicsWorld2d::new([0.0, 0.0]);
+        let player_body = physics.add_body(BodySpec2d {
+            kind: BodyKind2d::Kinematic,
+            pos: [map.spawn.x, map.spawn.y - 0.225],
+            shape: ColliderShape2d::Box {
+                half_extents: [0.32, 0.225],
+            },
+            is_sensor: false,
+            base_elevation: 0.0,
+            height: 1.0,
+            tag: "player".into(),
+        })?;
+
+        // Map boundary walls matching [0.5..width-0.5, 0.8..height-0.5].
+        let mw = map.width as f32;
+        let mh = map.height as f32;
+        for (tag, pos, he) in [
+            ("wall_w", [0.25, mh * 0.5], [0.25, mh * 0.5]),
+            ("wall_e", [mw - 0.25, mh * 0.5], [0.25, mh * 0.5]),
+            ("wall_n", [mw * 0.5, 0.40], [mw * 0.5, 0.40]),
+            ("wall_s", [mw * 0.5, mh - 0.25], [mw * 0.5, 0.25]),
+        ] {
+            physics.add_body(BodySpec2d {
+                kind: BodyKind2d::Static,
+                pos,
+                shape: ColliderShape2d::Box { half_extents: he },
+                is_sensor: false,
+                base_elevation: 0.0,
+                height: 0.0,
+                tag: tag.into(),
+            })?;
+        }
+
+        // Merge creek water cells via AutoBump Greedy Rect Merging.
+        let mut water_cells = Vec::new();
+        for c in &map.water_colliders {
+            let x0 = c[0].floor() as i32;
+            let y0 = c[1].floor() as i32;
+            let x1 = c[2].ceil() as i32;
+            let y1 = c[3].ceil() as i32;
+            for wy in y0..y1 {
+                for wx in x0..x1 {
+                    water_cells.push([wx, wy]);
+                }
+            }
+        }
+        let merged_water = merge_solid_cells(&water_cells);
+        physics.add_merged_tile_colliders(&merged_water, 1.0, 1.0, 0.0, 0.0, "creek_water")?;
+
+        // Decode sprite atlases for AutoBump footprint calibration on props/structures.
+        let mut decoded_atlases = HashMap::new();
+        for atlas_name in ["structures.png", "props.png"] {
+            if let Some(info) = manifest.atlases.get(atlas_name) {
+                let bytes = fs::read(assets.join(atlas_name))
+                    .map_err(|e| format!("read {atlas_name}: {e}"))?;
+                let img = decode_png_bytes(&bytes, &info.sha256)?;
+                decoded_atlases.insert(atlas_name.to_string(), img);
+            }
+        }
+        let mut autobump_calibrated_count = 0usize;
         for ent in &map.entities {
+            if let Some(entry) = manifest.sprites.get(&ent.sprite) {
+                if let Some(img) = decoded_atlases.get(&entry.atlas) {
+                    if autobump_rect(img, entry.rect, &AutoBumpConfig::top_down_default()).is_ok() {
+                        autobump_calibrated_count += 1;
+                    }
+                }
+            }
             if let Some(c) = ent.coll {
-                colliders.push(c);
+                let hw = ((c[2] - c[0]) * 0.5).max(0.02);
+                let hh = ((c[3] - c[1]) * 0.5).max(0.02);
+                let cx = (c[0] + c[2]) * 0.5;
+                let cy = (c[1] + c[3]) * 0.5;
+                let height = if ent.sprite.contains("fence") { 0.55 } else { 0.0 };
+                physics.add_body(BodySpec2d {
+                    kind: BodyKind2d::Static,
+                    pos: [cx, cy],
+                    shape: ColliderShape2d::Box { half_extents: [hw, hh] },
+                    is_sensor: false,
+                    base_elevation: 0.0,
+                    height,
+                    tag: ent.sprite.clone(),
+                })?;
             }
         }
 
@@ -226,6 +323,7 @@ impl World {
             vm,
             player_x: map.spawn.x,
             player_foot_y: map.spawn.y,
+            player_elev: ElevationState::new(0.0),
             facing: Facing::South,
             walk_timer: 0.0,
             is_moving: false,
@@ -240,10 +338,13 @@ impl World {
             action_timer: 0.0,
             talk_line: 0,
             fx_particles: Vec::new(),
+            loot_drops: Vec::new(),
             elder_pos,
             audio_events: Vec::new(),
+            autobump_calibrated_count,
             last_walk_beat: 0,
-            colliders,
+            physics,
+            player_body,
             map,
             manifest,
             terrain_tileset,
@@ -259,23 +360,11 @@ impl World {
         self.cam_y = (self.player_foot_y - 0.6 - view_h * 0.5).clamp(0.0, max_y);
     }
 
-    fn hits_collider(&self, x: f32, foot_y: f32) -> bool {
-        let half_w = 0.32f32;
-        let top_y = foot_y - 0.45;
-        let left = x - half_w;
-        let right = x + half_w;
-        if left < 0.5 || right > (self.map.width as f32 - 0.5) {
-            return true;
+    pub fn jump(&mut self) -> bool {
+        if self.active_action == ACTION_TALK {
+            return false;
         }
-        if top_y < 0.8 || foot_y > (self.map.height as f32 - 0.5) {
-            return true;
-        }
-        for c in &self.colliders {
-            if right > c[0] && left < c[2] && foot_y > c[1] && top_y < c[3] {
-                return true;
-            }
-        }
-        false
+        self.player_elev.jump(9.0)
     }
 
     pub fn toggle_dusk(&mut self) {
@@ -420,6 +509,18 @@ impl World {
                 }
             }
             ACTION_HARVEST => {
+                let mut drop_elev = ElevationState::new(0.0).with_restitution(0.58);
+                drop_elev.vz = 6.2;
+                drop_elev.grounded = false;
+                self.loot_drops.push(LootDrop {
+                    sprite: "fx_rice_popup",
+                    x: tx,
+                    y: ty,
+                    vx: 0.45,
+                    vy: 0.15,
+                    elev: drop_elev,
+                    age: 0.0,
+                });
                 self.fx_particles.push(FxParticle {
                     sprite: "fx_rice_popup",
                     x: tx,
@@ -478,6 +579,20 @@ impl World {
         }
         self.fx_particles.retain(|fx| fx.age < fx.max_age);
 
+        // Step 2.5D elevation axis for player & bouncing loot drops
+        self.player_elev.step(dt, 0.0);
+        for drop in &mut self.loot_drops {
+            drop.age += dt;
+            drop.x += drop.vx * dt;
+            drop.y += drop.vy * dt;
+            drop.elev.step(dt, 0.0);
+            if drop.elev.grounded {
+                drop.vx *= 0.80;
+                drop.vy *= 0.80;
+            }
+        }
+        self.loot_drops.retain(|d| d.age < 6.0);
+
         // Advance watered crops via ACE AutoVM (`crops.at`)
         for plot in &mut self.map.plots {
             let next_stage = self.vm.crop_next_stage(plot.stage, plot.age, dt, plot.watered);
@@ -509,16 +624,20 @@ impl World {
             }
         }
 
-        // Movement & facing via ACE AutoVM (`farmer.at`)
+        // Movement & facing via ACE AutoVM (`farmer.at`) + rapier2d sliding & elevation clearance
         if allow_move && has_move_input {
             let dx = self.vm.step_dx(ix, iy, dt);
             let dy = self.vm.step_dy(ix, iy, dt);
 
-            if !self.hits_collider(self.player_x + dx, self.player_foot_y) {
-                self.player_x += dx;
-            }
-            if !self.hits_collider(self.player_x, self.player_foot_y + dy) {
-                self.player_foot_y += dy;
+            let _ = self
+                .physics
+                .set_body_pos(self.player_body, [self.player_x, self.player_foot_y - 0.225]);
+            if let Ok(mv) =
+                self.physics
+                    .move_character_2d(self.player_body, [dx, dy], self.player_elev.z, dt)
+            {
+                self.player_x = mv.pos[0];
+                self.player_foot_y = mv.pos[1] + 0.225;
             }
 
             self.facing = Facing::from_i32(self.vm.next_facing(ix, iy, self.facing.as_i32()));
@@ -1007,5 +1126,49 @@ mod tests {
             14,
         );
         assert_eq!(resolved, Some(5));
+    }
+
+    #[test]
+    fn player_jumps_over_low_fence_with_rapier2d_and_autobump() {
+        let mut world = World::load(&project_root()).expect("world load");
+        assert!(world.autobump_calibrated_count > 10);
+
+        // Bamboo fence at (8.0, 18.0) blocks ground movement South at z=0.
+        world.player_x = 8.0;
+        world.player_foot_y = 17.2;
+        for _ in 0..30 {
+            world.step(0.0, 1.0, 1.0 / 60.0);
+        }
+        assert!(world.player_foot_y < 17.55, "fence should block at z=0: y={}", world.player_foot_y);
+
+        // Jump clears collider_height=0.55 and crosses to South side of fence.
+        assert!(world.jump());
+        for _ in 0..42 {
+            world.step(0.0, 1.0, 1.0 / 60.0);
+        }
+        assert!(world.player_foot_y > 18.3, "expected jump to clear fence: y={}", world.player_foot_y);
+    }
+
+    #[test]
+    fn harvest_drop_bounces_with_elevation_state() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.player_x = 6.5;
+        world.player_foot_y = 13.65;
+        world.facing = Facing::South;
+        assert!(world.interact());
+        assert_eq!(world.loot_drops.len(), 1);
+
+        let mut peak_z = 0.0f32;
+        let mut bounced = false;
+        for _ in 0..100 {
+            let prev_vz = world.loot_drops[0].elev.vz;
+            world.step(0.0, 0.0, 1.0 / 60.0);
+            peak_z = peak_z.max(world.loot_drops[0].elev.z);
+            if prev_vz < -1.0 && world.loot_drops[0].elev.vz > 0.5 {
+                bounced = true;
+            }
+        }
+        assert!(peak_z > 0.4, "drop should arc upward: peak_z={peak_z}");
+        assert!(bounced, "drop should bounce with restitution");
     }
 }

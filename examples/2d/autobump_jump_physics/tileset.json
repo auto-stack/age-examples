@@ -1,0 +1,54 @@
+{
+  "schema": "age.tileset/2",
+  "tile_px": 32,
+  "atlases": [
+    {
+      "id": "ab",
+      "path": "assets/autobump_atlas.png",
+      "sha256": "fe1f7a60a60d1acf30fcda62fda0953322f040d71f5ea23e876fc69558b6c50d",
+      "width": 256,
+      "height": 128
+    }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "grass",
+      "atlas": "ab",
+      "rect": [
+        0,
+        0,
+        32,
+        32
+      ]
+    },
+    {
+      "id": 2,
+      "name": "low_fence",
+      "atlas": "ab",
+      "rect": [
+        32,
+        0,
+        32,
+        32
+      ],
+      "solid": true,
+      "collider_height": 0.6,
+      "y_sort_origin": 0.25
+    },
+    {
+      "id": 3,
+      "name": "stone_wall",
+      "atlas": "ab",
+      "rect": [
+        64,
+        0,
+        32,
+        32
+      ],
+      "solid": true,
+      "collider_height": 0.0,
+      "y_sort_origin": 0.25
+    }
+  ]
+}
