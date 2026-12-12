@@ -1,0 +1,7 @@
+let racer = model3d.glb("assets/coral-arrow.glb")
+let rival_azure = model3d.glb("assets/rival-azure.glb")
+let rival_gold = model3d.glb("assets/rival-gold.glb")
+let rival_emerald = model3d.glb("assets/rival-emerald.glb")
+let wheel_mesh = model3d.glb("assets/wheel.glb")
+let coast_circuit = model3d.glb("assets/skyway-circuit.glb")
+let coast_scenery = model3d.glb("assets/skyway-scenery.glb")

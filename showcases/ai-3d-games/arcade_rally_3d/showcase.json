@@ -2,15 +2,16 @@
   "schema": "ag-examples.ai-3d-game-track-b/1",
   "id": "showcases/ai-3d-games/arcade_rally_3d",
   "title": "Prism Coast Rally",
-  "plan": "PLAN-050",
-  "wave": "F1.5-GT",
+  "plan": "PLAN-051",
+  "wave": "F1.6-GT",
   "upstream_contracts": [
     "auto-ui/PLAN-175",
     "auto-ui/PLAN-176",
     "auto-ui/PLAN-177",
     "auto-ui/PLAN-178",
     "auto-ui/PLAN-191",
-    "auto-ui/PLAN-192"
+    "auto-ui/PLAN-192",
+    "auto-ui/PLAN-193"
   ],
   "entry": "main",
   "entry_node": "PrismCoast",
@@ -43,6 +44,18 @@
         "origin": "Original synthesized nitro boost turbo sweep."
       },
       {
+        "path": "assets/canyon-circuit.glb",
+        "license": "CC0-1.0",
+        "sha256": "43b9530b4cde8ddf472b5ebd59fc8b8b175ddd866c92a5452449be7975355798",
+        "origin": "Original 200-segment banked 3D Azure Canyon circuit GLB with glowing chevron boost pads, viaduct piers, and canyon arches."
+      },
+      {
+        "path": "assets/canyon-scenery.glb",
+        "license": "CC0-1.0",
+        "sha256": "7fc8b5dc3046bc12882da1c0c9b2dc669b58cc513d1aa7445a5f15f8ad6cc1bb",
+        "origin": "Original sculpted canyon mesas, coastal islands, lighthouse, skyline, suspension bridge, and yachts GLB."
+      },
+      {
         "path": "assets/checkpoint-chime.wav",
         "license": "CC0-1.0",
         "sha256": "2700bd34de38fa5f0bcce09134b389588dab361e53d75725117c3ee48c5df109",
@@ -51,14 +64,14 @@
       {
         "path": "assets/coast-circuit.glb",
         "license": "CC0-1.0",
-        "sha256": "8368418b41683a89f8c70d843f764394d95d8a5e4e3ae75997606e742efbe2ee",
-        "origin": "Original 200-segment seamless spline coastal circuit GLB with embedded tarmac/gantry textures, curbs, rails, arches, and viaduct piers."
+        "sha256": "3d4b70a3462be02bde115032166f114f03733723d697e49f6256f2bd0981ae39",
+        "origin": "Original 200-segment seamless spline coastal circuit GLB with glowing chevron boost pads, embedded textures, curbs, rails, arches, and viaduct piers."
       },
       {
         "path": "assets/coast-scenery.glb",
         "license": "CC0-1.0",
-        "sha256": "76520cd72351c1d846a99e2115fdc5752194c98c51c2b7f108c2ac7e1e4bce4d",
-        "origin": "Original sculpted bay islands, palm trees, lighthouse, grandstands, and corner chevrons GLB."
+        "sha256": "196136c579b000a6ac8fec12edb1af1eb3275e01e36219941e9a3f489c24b48d",
+        "origin": "Original sculpted bay islands, palm trees, lighthouse, skyline, suspension bridge, yachts, grandstands, and chevrons GLB."
       },
       {
         "path": "assets/coral-arrow.glb",
@@ -119,6 +132,18 @@
         "license": "CC0-1.0",
         "sha256": "78304d4f21ff5da84f47cd4474ed8d640b6aa3c6df6c993ed79015e6549f9d8a",
         "origin": "Original sculpted Gold Rival GT supercar GLB with baked wheels."
+      },
+      {
+        "path": "assets/skyway-circuit.glb",
+        "license": "CC0-1.0",
+        "sha256": "7fcdfd801e94815a10e7ca8f2577dd2a5468d1d7d115259641ca029bcdd6885f",
+        "origin": "Original 200-segment banked 3D rollercoaster figure-8 overpass circuit GLB with glowing chevron boost pads and straddle piers."
+      },
+      {
+        "path": "assets/skyway-scenery.glb",
+        "license": "CC0-1.0",
+        "sha256": "0af0f552f7d6b21f5a7028b92f3feea6dbad612ffef07bfd1ea41b7f760ec173",
+        "origin": "Original skyway coaster rings, coastal city skyline, suspension bridge, mountains, yachts, and lighthouse GLB."
       },
       {
         "path": "assets/throttle-flare.png",
