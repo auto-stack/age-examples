@@ -36,7 +36,55 @@
         "path": "assets/ion-pulse.wav",
         "license": "CC0-1.0",
         "sha256": "783dd9a8f0926a666f177b90132ced9af53b5404d048dbaf53b59b84a118271b",
-        "origin": "Original short ion pulse with a synthesized transient."
+        "origin": "Original short ion pulse weapon SFX."
+      },
+      {
+        "path": "assets/plasma-pulse.wav",
+        "license": "CC0-1.0",
+        "sha256": "53dd9fbc477e83125a4c82b85cc55b3dabadfe54e1becbedd86c30e34f0da816",
+        "origin": "Original synthesized plasma/rail discharge SFX."
+      },
+      {
+        "path": "assets/hit-tick.wav",
+        "license": "CC0-1.0",
+        "sha256": "28e174afd46702a4f349d8186ede3fd6666a74c0febb26e25726b11509ba049e",
+        "origin": "Original crisp hitmarker confirmation SFX."
+      },
+      {
+        "path": "assets/crit-chime.wav",
+        "license": "CC0-1.0",
+        "sha256": "7a25b2aa68e703707bca3c26586b9044964d5c71b52f97399f3ddf8a8565c3c8",
+        "origin": "Original headshot/critical strike chime SFX."
+      },
+      {
+        "path": "assets/reload-click.wav",
+        "license": "CC0-1.0",
+        "sha256": "8ccff061aaf87ccf009dcaf8d4246d75e5f1035c8b5a38f08558045a2956dfb0",
+        "origin": "Original mechanical magazine reload click SFX."
+      },
+      {
+        "path": "assets/damage-thud.wav",
+        "license": "CC0-1.0",
+        "sha256": "27affa92c736fb79b56101460dc5a3066fd2e10b13d21a20a79b5ca7a0a36b86",
+        "origin": "Original armor hit impact thud SFX."
+      },
+      {
+        "path": "assets/pickup-chime.wav",
+        "license": "CC0-1.0",
+        "sha256": "19474236b7fe510456cbeef2f5686b5c56966cb093882a7fd173defd2a6312aa",
+        "origin": "Original medkit and shield cell pickup chime SFX."
+      },
+      {
+        "path": "assets/enemy-shot.wav",
+        "license": "CC0-1.0",
+        "sha256": "a3f6cf83b8ae0c54b9d249cfce9993561ab754c09a5b0ee2d5eeb818042e7d5a",
+        "origin": "Original sentinel enemy return-fire SFX."
+      },
+      {
+        "path": "assets/victory-fanfare.wav",
+        "license": "CC0-1.0",
+        "sha256": "29080e581cb6f0debab0f73c85a31dc17dde2da4ac8dddeca1a5af00332a8253",
+        "origin": "Original wave clear victory fanfare SFX."
       },
       {
         "path": "assets/ion-spark.png",
@@ -45,16 +93,34 @@
         "origin": "Original ion sprite with a radial halo and four-point core."
       },
       {
-        "path": "assets/plasma-pulse.wav",
-        "license": "CC0-1.0",
-        "sha256": "53dd9fbc477e83125a4c82b85cc55b3dabadfe54e1becbedd86c30e34f0da816",
-        "origin": "Original synthesized plasma pulse."
-      },
-      {
         "path": "assets/sentinel.glb",
         "license": "CC0-1.0",
-        "sha256": "ffdfb8854090dc72c433fef4bbd76ea5ccb2feb4a82b595587d4becb00fe1190",
-        "origin": "Original Harbor Sentinel with eight joints and the Idle, Patrol and Stagger clips."
+        "sha256": "90c2888786e700b9fe9269ff51110ade0c9c66729b87e117e3f4a3b9eb6b7afc",
+        "origin": "Original tactical Sentinel mech with eight joints and Idle, Patrol, and Stagger clips."
+      },
+      {
+        "path": "assets/sentinel-heavy.glb",
+        "license": "CC0-1.0",
+        "sha256": "6b15566ecf5fe6172542c374707f2a39b73ef184d147c27775582579b55e90e9",
+        "origin": "Original heavy Juggernaut Sentinel boss mech with eight joints and Idle, Patrol, and Stagger clips."
+      },
+      {
+        "path": "assets/bastion-arena.glb",
+        "license": "CC0-1.0",
+        "sha256": "0b6f8fa1c6c73b478881508bf5305c87036e89b561fffcf1a0d82568c4eccf19",
+        "origin": "Original modular PBR Signal Bastion arena trusses, conduits, and distant skyline."
+      },
+      {
+        "path": "assets/foundry-arena.glb",
+        "license": "CC0-1.0",
+        "sha256": "88bf67ab77439827310190b9fb447abed57de1cba19178c012aa99a7116ceb5d",
+        "origin": "Original modular PBR Foundry Overpass industrial gantries, molten vents, and refinery skyline."
+      },
+      {
+        "path": "assets/citadel-arena.glb",
+        "license": "CC0-1.0",
+        "sha256": "58df8bdaa83e8be9385408de108da96434ff1c57b414c176f10721e278cb8e5b",
+        "origin": "Original modular PBR Orbital Citadel arches, beacons, and orbital station ring."
       }
     ]
   }

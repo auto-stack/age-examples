@@ -3,15 +3,225 @@
   "profile": "wave2",
   "backend": "av",
   "size": "1280x720",
-  "title": "Signal Bastion",
+  "title": "Signal Bastion \u2014 Tactical Arena FPS",
   "game": "none",
+  "hud": "fps",
   "projectile": {
     "body": "plasma_bolt",
-    "speed": 32.0,
-    "cooldown_seconds": 0.65
+    "speed": 34.0,
+    "cooldown_seconds": 0.45
   },
   "audio": {
-    "primary": "assets/ion-pulse.wav",
-    "secondary": "assets/plasma-pulse.wav"
-  }
+    "fire": "assets/ion-pulse.wav",
+    "secondary": "assets/plasma-pulse.wav",
+    "hit": "assets/hit-tick.wav",
+    "crit": "assets/crit-chime.wav",
+    "reload": "assets/reload-click.wav",
+    "damage": "assets/damage-thud.wav",
+    "pickup": "assets/pickup-chime.wav",
+    "enemy_fire": "assets/enemy-shot.wav",
+    "victory": "assets/victory-fanfare.wav"
+  },
+  "fps": {
+    "total_waves": 3,
+    "bot_nodes": [
+      "target_proxy",
+      "target_proxy_2",
+      "target_proxy_3"
+    ],
+    "bot_kill_msgs": [
+      "KillBot1",
+      "KillBot2",
+      "KillBot3"
+    ],
+    "respawn_wave_msg": "RespawnWave",
+    "spawn_position": [
+      0.0,
+      0.9,
+      8.4
+    ],
+    "arena_bounds": [
+      -11.5,
+      11.5,
+      -13.0,
+      14.0
+    ],
+    "jump_pads": [
+      [
+        4.65,
+        0.25,
+        4.4
+      ]
+    ],
+    "medkit_pos": [
+      -7.5,
+      0.9,
+      6.2
+    ],
+    "shield_pos": [
+      7.5,
+      0.9,
+      6.2
+    ],
+    "boss_final_wave": false
+  },
+  "stages": [
+    {
+      "id": "signal-bastion",
+      "name": "Signal Bastion",
+      "difficulty": "Standard",
+      "project": "src",
+      "fps": {
+        "total_waves": 3,
+        "bot_nodes": [
+          "target_proxy",
+          "target_proxy_2",
+          "target_proxy_3"
+        ],
+        "bot_kill_msgs": [
+          "KillBot1",
+          "KillBot2",
+          "KillBot3"
+        ],
+        "respawn_wave_msg": "RespawnWave",
+        "spawn_position": [
+          0.0,
+          0.9,
+          8.4
+        ],
+        "arena_bounds": [
+          -11.5,
+          11.5,
+          -13.0,
+          14.0
+        ],
+        "jump_pads": [
+          [
+            4.65,
+            0.25,
+            4.4
+          ]
+        ],
+        "medkit_pos": [
+          -7.5,
+          0.9,
+          6.2
+        ],
+        "shield_pos": [
+          7.5,
+          0.9,
+          6.2
+        ],
+        "boss_final_wave": false
+      }
+    },
+    {
+      "id": "foundry-overpass",
+      "name": "Foundry Overpass",
+      "difficulty": "Tactical",
+      "project": "stages/foundry_overpass",
+      "fps": {
+        "total_waves": 4,
+        "bot_nodes": [
+          "target_proxy",
+          "target_proxy_2",
+          "target_proxy_3"
+        ],
+        "bot_kill_msgs": [
+          "KillBot1",
+          "KillBot2",
+          "KillBot3"
+        ],
+        "respawn_wave_msg": "RespawnWave",
+        "spawn_position": [
+          0.0,
+          0.9,
+          9.4
+        ],
+        "arena_bounds": [
+          -12.5,
+          12.5,
+          -14.0,
+          14.5
+        ],
+        "jump_pads": [
+          [
+            -6.4,
+            0.25,
+            5.2
+          ],
+          [
+            6.4,
+            0.25,
+            5.2
+          ]
+        ],
+        "medkit_pos": [
+          -8.5,
+          0.9,
+          6.2
+        ],
+        "shield_pos": [
+          8.5,
+          0.9,
+          6.2
+        ],
+        "boss_final_wave": false
+      }
+    },
+    {
+      "id": "orbital-citadel",
+      "name": "Orbital Citadel",
+      "difficulty": "Boss Raid",
+      "project": "stages/orbital_citadel",
+      "fps": {
+        "total_waves": 5,
+        "bot_nodes": [
+          "target_proxy",
+          "target_proxy_2",
+          "target_proxy_3"
+        ],
+        "bot_kill_msgs": [
+          "KillBot1",
+          "KillBot2",
+          "KillBot3"
+        ],
+        "respawn_wave_msg": "RespawnWave",
+        "spawn_position": [
+          0.0,
+          0.9,
+          9.4
+        ],
+        "arena_bounds": [
+          -12.5,
+          12.5,
+          -14.0,
+          14.5
+        ],
+        "jump_pads": [
+          [
+            -6.8,
+            0.25,
+            5.4
+          ],
+          [
+            6.8,
+            0.25,
+            5.4
+          ]
+        ],
+        "medkit_pos": [
+          -8.8,
+          0.9,
+          6.4
+        ],
+        "shield_pos": [
+          8.8,
+          0.9,
+          6.4
+        ],
+        "boss_final_wave": true
+      }
+    }
+  ]
 }

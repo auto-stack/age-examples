@@ -1,0 +1,3 @@
+let sentinel = model3d.glb("assets/sentinel.glb")
+let sentinel_heavy = model3d.glb("assets/sentinel-heavy.glb")
+let citadel_arena = model3d.glb("assets/citadel-arena.glb")
