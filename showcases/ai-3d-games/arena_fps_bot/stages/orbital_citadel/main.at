@@ -30,10 +30,10 @@ node OrbitalCitadel {
         var bot1_y float = 0.000
         var bot1_z float = -7.800
         var bot2_x float = -7.200
-        var bot2_y float = 0.000
+        var bot2_y float = 2.950
         var bot2_z float = -4.800
         var bot3_x float = 7.200
-        var bot3_y float = 0.000
+        var bot3_y float = 2.950
         var bot3_z float = -4.800
     }
     on {
@@ -300,6 +300,44 @@ node OrbitalCitadel {
             body: "mid_barricade_body"
             shape: "box"
             half_extents: (1.800, 0.620, 0.550)
+        }
+        primitive3d west_sniper_perch {
+            kind: "box"
+            position: (-7.200, 2.750, -4.800)
+            width: 5.800
+            height: 0.400
+            depth: 5.800
+            color: (0.260, 0.340, 0.460)
+            roughness: 0.52
+            pickable: true
+        }
+        rigidBody3d west_sniper_perch_body {
+            target_node: "west_sniper_perch"
+            body_type: "fixed"
+        }
+        collider3d west_sniper_perch_shape {
+            body: "west_sniper_perch_body"
+            shape: "box"
+            half_extents: (2.900, 0.200, 2.900)
+        }
+        primitive3d east_sniper_perch {
+            kind: "box"
+            position: (7.200, 2.750, -4.800)
+            width: 5.800
+            height: 0.400
+            depth: 5.800
+            color: (0.260, 0.340, 0.460)
+            roughness: 0.52
+            pickable: true
+        }
+        rigidBody3d east_sniper_perch_body {
+            target_node: "east_sniper_perch"
+            body_type: "fixed"
+        }
+        collider3d east_sniper_perch_shape {
+            body: "east_sniper_perch_body"
+            shape: "box"
+            half_extents: (2.900, 0.200, 2.900)
         }
         primitive3d west_jump_pad {
             kind: "box"
