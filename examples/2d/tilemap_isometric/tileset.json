@@ -1,0 +1,86 @@
+{
+  "schema": "age.tileset/2",
+  "atlases": [
+    {
+      "id": "iso",
+      "path": "assets/iso_diamond_atlas.png",
+      "sha256": "33662ed0a325614fe168411b4c7e0898d63b38a83476917b5328fb1846ac4965",
+      "width": 256,
+      "height": 128
+    }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "iso_grass",
+      "atlas": "iso",
+      "rect": [
+        0,
+        0,
+        64,
+        32
+      ],
+      "props": {
+        "surface": "grass"
+      }
+    },
+    {
+      "id": 2,
+      "name": "iso_stone",
+      "atlas": "iso",
+      "rect": [
+        64,
+        0,
+        64,
+        32
+      ],
+      "props": {
+        "surface": "stone"
+      }
+    },
+    {
+      "id": 3,
+      "name": "iso_water",
+      "atlas": "iso",
+      "rect": [
+        128,
+        0,
+        64,
+        32
+      ],
+      "solid": true
+    },
+    {
+      "id": 4,
+      "name": "iso_highlight",
+      "atlas": "iso",
+      "rect": [
+        192,
+        0,
+        64,
+        32
+      ]
+    },
+    {
+      "id": 5,
+      "name": "iso_pillar",
+      "atlas": "iso",
+      "rect": [
+        0,
+        32,
+        64,
+        64
+      ],
+      "size_world": [
+        2.0,
+        2.0
+      ],
+      "anchor": [
+        0.5,
+        0.75
+      ],
+      "solid": true,
+      "y_sort_origin": 0.0
+    }
+  ]
+}
