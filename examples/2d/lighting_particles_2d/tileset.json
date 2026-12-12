@@ -1,0 +1,11 @@
+{
+  "schema": "age.tileset/2",
+  "atlases": [
+    { "id": "scene", "path": "assets/scene_atlas.png", "width": 128, "height": 64 }
+  ],
+  "tiles": [
+    { "id": 1, "name": "grass", "atlas": "scene", "rect": [0, 0, 16, 16] },
+    { "id": 2, "name": "stone", "atlas": "scene", "rect": [16, 0, 16, 16] },
+    { "id": 3, "name": "water", "atlas": "scene", "rect": [32, 0, 16, 16], "solid": true }
+  ]
+}

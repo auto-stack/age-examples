@@ -1,0 +1,58 @@
+{
+  "schema": "age.game2d/1",
+  "title": "W2D-2A PaperDoll & AnimNotify",
+  "tilemap": "map.json",
+  "viewport": [640, 360],
+  "camera": { "left": 0.0, "top": 0.0, "width": 10.0, "height": 5.625, "clear_color": [0.15, 0.14, 0.12, 1.0] },
+  "player": {
+    "atlas": "doll",
+    "rect": [0, 32, 16, 24],
+    "spawn": [5.5, 3.4],
+    "size": [1.4, 2.1],
+    "radius": 0.35,
+    "speed": 4.0,
+    "jump_impulse": 8.0,
+    "shadow_atlas": "doll",
+    "shadow_rect": [32, 0, 16, 16]
+  },
+  "particles": [
+    {
+      "id": "soil",
+      "preset": "soil_burst",
+      "atlas": "doll",
+      "rect": [16, 0, 8, 8],
+      "origin": [4.5, 3.4],
+      "rate": 0.0
+    }
+  ],
+  "anim_clips": {
+    "idle:east": {
+      "fps": 4.0,
+      "looping": true,
+      "frames": [[0, 32, 16, 24]]
+    },
+    "walk:east": {
+      "fps": 8.0,
+      "looping": true,
+      "frames": [[16, 32, 16, 24], [32, 32, 16, 24]]
+    },
+    "tool_use:east": {
+      "fps": 10.0,
+      "looping": false,
+      "frames": [[0, 32, 16, 24], [48, 32, 16, 24], [0, 32, 16, 24]],
+      "notifies": [
+        { "frame": 1, "event": "hoe_strike" }
+      ]
+    }
+  },
+  "paper_doll": {
+    "layers": [
+      { "slot": "body", "atlas": "doll", "rect_offset": [0, 0], "tint": [1.0, 1.0, 1.0, 1.0], "z_order": 0 },
+      { "slot": "pants", "atlas": "doll", "rect_offset": [0, 24], "tint": [0.22, 0.35, 0.72, 1.0], "z_order": 1 },
+      { "slot": "shirt", "atlas": "doll", "rect_offset": [0, 48], "tint": [0.88, 0.28, 0.22, 1.0], "z_order": 2 },
+      { "slot": "hair", "atlas": "doll", "rect_offset": [0, 72], "tint": [0.22, 0.16, 0.12, 1.0], "z_order": 3 },
+      { "slot": "hat", "atlas": "doll", "rect_offset": [0, 96], "tint": [0.95, 0.84, 0.44, 1.0], "z_order": 4 },
+      { "slot": "tool", "atlas": "doll", "rect_offset": [0, 120], "tint": [1.0, 1.0, 1.0, 1.0], "z_order": 5 }
+    ]
+  }
+}

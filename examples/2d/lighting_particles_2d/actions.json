@@ -1,0 +1,9 @@
+[
+  { "op": "capture", "label": "noon" },
+  { "op": "set_time_of_day", "t": 0.78 },
+  { "op": "step", "steps": 30, "dt": 0.0166667 },
+  { "op": "capture", "label": "dusk" },
+  { "op": "add_trauma", "amount": 0.9 },
+  { "op": "move", "dx": 1.0, "dy": 0.0, "steps": 12, "dt": 0.0166667 },
+  { "op": "capture", "label": "shake" }
+]

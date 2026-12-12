@@ -4,9 +4,11 @@ use std::fs;
 use std::path::Path;
 
 use agp::physics2d::project_shadow_scale;
+use agp::render2d::lighting2d::Lighting2dPass;
 use agp::render2d::oblique2d::{
     Oblique2dRenderer, ObliqueFrame, ObliqueSprite, YSortedSprite, DEFAULT_OBLIQUE_CAPACITY,
 };
+use agp::render2d::sprite_fx::{SpriteFxCmd, SpriteFxPipeline};
 use agp::renderer::GpuDevice;
 
 use crate::world::{World, ACTION_TALK};
@@ -16,6 +18,8 @@ pub const VIEW_H_TILES: f32 = 11.25;
 
 pub struct SceneRenderer {
     engine: Oblique2dRenderer,
+    fx_pipeline: SpriteFxPipeline,
+    lighting_pass: Lighting2dPass,
 }
 
 impl SceneRenderer {
@@ -32,7 +36,15 @@ impl SceneRenderer {
                 .map_err(|e| format!("read {name}: {e}"))?;
             engine.register_png(gpu, name, &bytes, Some(&info.sha256))?;
         }
-        Ok(Self { engine })
+        let fx_pipeline =
+            SpriteFxPipeline::new(gpu, format).map_err(|e| format!("SpriteFxPipeline: {e}"))?;
+        let lighting_pass = Lighting2dPass::new(gpu, format, 1280, 720)
+            .map_err(|e| format!("Lighting2dPass: {e}"))?;
+        Ok(Self {
+            engine,
+            fx_pipeline,
+            lighting_pass,
+        })
     }
 
     fn make_cropped_sprite(
@@ -77,6 +89,19 @@ impl SceneRenderer {
         })
     }
 
+    fn make_fx_sprite(
+        &self,
+        world: &World,
+        sprite_key: &str,
+        center: [f32; 2],
+        size: [f32; 2],
+        color: [f32; 4],
+    ) -> Option<SpriteFxCmd> {
+        let entry = world.manifest.sprites.get(sprite_key)?;
+        let &dims = self.engine.atlas_sizes().get(&entry.atlas)?;
+        SpriteFxCmd::from_atlas_rect(&entry.atlas, dims, entry.rect, center, size, false, color).ok()
+    }
+
     pub fn render_to_view(
         &self,
         gpu: &GpuDevice,
@@ -88,11 +113,7 @@ impl SceneRenderer {
         let right = left + VIEW_W_TILES;
         let bottom = top + VIEW_H_TILES;
 
-        let day_tint = if world.is_dusk {
-            [0.52, 0.54, 0.78, 1.0]
-        } else {
-            [1.0, 0.99, 0.97, 1.0]
-        };
+        let day_tint = [1.0, 0.99, 0.97, 1.0];
 
         let mut ground = Vec::with_capacity(320);
         let x0 = (left.floor() as isize - 1).max(0) as usize;
@@ -373,69 +394,6 @@ impl SceneRenderer {
             }
         }
 
-        let hud_x = left + 0.35;
-        let hud_y = top + 0.35;
-        if let Some(s) = Self::make_sprite(
-            world,
-            "solid_white",
-            [hud_x + 1.55, hud_y + 0.28],
-            [3.3, 0.68],
-            false,
-            [0.10, 0.08, 0.07, 0.72],
-        ) {
-            atmosphere.push(s);
-        }
-        if let Some(s) = Self::make_sprite(
-            world,
-            "crop_sprout",
-            [hud_x + 0.30, hud_y + 0.28],
-            [0.44, 0.44],
-            false,
-            [1.0, 1.0, 1.0, 1.0],
-        ) {
-            atmosphere.push(s);
-        }
-        for (i, d) in [(world.seeds / 10).min(9), world.seeds % 10]
-            .into_iter()
-            .enumerate()
-        {
-            if let Some(s) = Self::make_sprite(
-                world,
-                &format!("digit_{d}"),
-                [hud_x + 0.74 + i as f32 * 0.28, hud_y + 0.28],
-                [0.32, 0.32],
-                false,
-                [1.0, 0.96, 0.82, 1.0],
-            ) {
-                atmosphere.push(s);
-            }
-        }
-        if let Some(s) = Self::make_sprite(
-            world,
-            "crop_ripe",
-            [hud_x + 1.78, hud_y + 0.28],
-            [0.46, 0.46],
-            false,
-            [1.0, 1.0, 1.0, 1.0],
-        ) {
-            atmosphere.push(s);
-        }
-        for (i, d) in [(world.harvested / 10).min(9), world.harvested % 10]
-            .into_iter()
-            .enumerate()
-        {
-            if let Some(s) = Self::make_sprite(
-                world,
-                &format!("digit_{d}"),
-                [hud_x + 2.22 + i as f32 * 0.28, hud_y + 0.28],
-                [0.32, 0.32],
-                false,
-                [1.0, 0.96, 0.82, 1.0],
-            ) {
-                atmosphere.push(s);
-            }
-        }
-
         let frame = ObliqueFrame {
             clear_color: wgpu::Color {
                 r: 0.14,
@@ -452,6 +410,92 @@ impl SceneRenderer {
             y_sorted,
             atmosphere,
         };
-        self.engine.render(gpu, view, &frame)
+        self.engine.render(gpu, view, &frame)?;
+
+        if world.is_dusk {
+            let (modulate, lights) = world.collect_lights();
+            self.lighting_pass
+                .apply(
+                    gpu,
+                    view,
+                    [left, top, VIEW_W_TILES, VIEW_H_TILES],
+                    &modulate,
+                    &lights,
+                    None,
+                )
+                .map_err(|e| format!("lighting2d: {e}"))?;
+        }
+
+        let mut fx_cmds = Vec::with_capacity(64);
+        if let Some(&dims) = self.engine.atlas_sizes().get(&world.fireflies_emitter.config.atlas) {
+            if let Ok(cmds) = world.fireflies_emitter.emit_cmds(dims) {
+                fx_cmds.extend(cmds);
+            }
+        }
+        let hud_x = left + 0.35;
+        let hud_y = top + 0.35;
+        if let Some(s) = self.make_fx_sprite(
+            world,
+            "solid_white",
+            [hud_x + 1.55, hud_y + 0.28],
+            [3.3, 0.68],
+            [0.10, 0.08, 0.07, 0.72],
+        ) {
+            fx_cmds.push(s);
+        }
+        if let Some(s) = self.make_fx_sprite(
+            world,
+            "crop_sprout",
+            [hud_x + 0.30, hud_y + 0.28],
+            [0.44, 0.44],
+            [1.0, 1.0, 1.0, 1.0],
+        ) {
+            fx_cmds.push(s);
+        }
+        for (i, d) in [(world.seeds / 10).min(9), world.seeds % 10]
+            .into_iter()
+            .enumerate()
+        {
+            if let Some(s) = self.make_fx_sprite(
+                world,
+                &format!("digit_{d}"),
+                [hud_x + 0.74 + i as f32 * 0.28, hud_y + 0.28],
+                [0.32, 0.32],
+                [1.0, 0.96, 0.82, 1.0],
+            ) {
+                fx_cmds.push(s);
+            }
+        }
+        if let Some(s) = self.make_fx_sprite(
+            world,
+            "crop_ripe",
+            [hud_x + 1.78, hud_y + 0.28],
+            [0.46, 0.46],
+            [1.0, 1.0, 1.0, 1.0],
+        ) {
+            fx_cmds.push(s);
+        }
+        for (i, d) in [(world.harvested / 10).min(9), world.harvested % 10]
+            .into_iter()
+            .enumerate()
+        {
+            if let Some(s) = self.make_fx_sprite(
+                world,
+                &format!("digit_{d}"),
+                [hud_x + 2.22 + i as f32 * 0.28, hud_y + 0.28],
+                [0.32, 0.32],
+                [1.0, 0.96, 0.82, 1.0],
+            ) {
+                fx_cmds.push(s);
+            }
+        }
+        if !fx_cmds.is_empty() {
+            self.fx_pipeline
+                .set_ortho_camera_with(gpu.queue(), left, right, bottom, top, world.elapsed);
+            self.fx_pipeline
+                .render_with(gpu.device(), gpu.queue(), view, &fx_cmds, self.engine.store())
+                .map_err(|e| format!("fx render_with: {e}"))?;
+        }
+        Ok(())
     }
 }
