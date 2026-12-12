@@ -1,0 +1,17 @@
+[
+  { "op": "add_atlas", "id": "main", "path": "assets/studio_atlas.png", "width": 64, "height": 32 },
+  { "op": "slice_grid", "atlas_id": "main", "cell_w": 16, "cell_h": 16, "start_id": 1 },
+  { "op": "set_projection", "layout": "isometric_diamond", "tile_w": 2.0, "tile_h": 1.0 },
+  { "op": "ensure_layer", "name": "ground", "pass": "ground", "order": 0, "elevation": 0 },
+  { "op": "paint_tile", "layer": 0, "x": 1, "y": 1, "tile_id": 1 },
+  { "op": "paint_tile", "layer": 0, "x": 2, "y": 1, "tile_id": 2 },
+  { "op": "paint_tile", "layer": 0, "x": 1, "y": 2, "tile_id": 2 },
+  { "op": "paint_tile", "layer": 0, "x": 2, "y": 2, "tile_id": 1 },
+  { "op": "switch_tab", "tab": "tilemap" },
+  { "op": "set_player_doc", "atlas": "main", "rect": [0, 16, 16, 16], "size": [1.0, 1.0] },
+  { "op": "place_spawn", "pos": [0.0, 2.0] },
+  { "op": "set_camera", "left": -5.0, "top": 0.0, "width": 10.0, "height": 5.625 },
+  { "op": "capture_viewport", "label": "studio_iso_vp" },
+  { "op": "capture_studio_ui", "label": "studio_iso_ui" },
+  { "op": "save_project", "tileset_file": "tileset.json", "tilemap_file": "map.json", "project_file": "project.json", "title": "Studio Iso Level" }
+]
