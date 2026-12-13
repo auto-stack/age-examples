@@ -1,4 +1,4 @@
-# ag-examples — Auto Graphics Engine (AGE) Demos and Games
+# age-examples — Auto Graphics Engine (AGE) Demos and Games
 
 Local content repository for the Auto Graphics Engine (AGE) gallery examples: the six basic
 examples (G01..G06, ten subentries), the character/camera pair (G07/G08,
@@ -14,7 +14,7 @@ for the node-migrated items) and passed explicitly to the
 launcher with `--engine`.
 
 The product name is **Auto Graphics Engine (AGE)**, branded **AutoGraphics Engine**.
-The physical repository remains `ag-examples`. [PLAN-020](docs/plans/020-age-examples-repository-rename.md)
+The physical repository was renamed `ag-examples` → `age-examples` (local root `D:/autostack/age-examples`, remote `auto-stack/age-examples`); history, plan numbers, tags and the `ag-examples.*` protocol identifiers are unchanged, see [repository identity](docs/specs/repository/age-examples-identity.md). [PLAN-020](docs/plans/archived/020-age-examples-repository-rename.md)
 plans a later rename to `age-examples`, normally after PLAN-019 and PLAN-021 delivery and all required extended-M2 gates
 in a maintenance window. Historical Plan numbers, delivery SHAs/tags and protocol
 identities stay unchanged; numbering continues. No directory move is performed now.

@@ -1,8 +1,10 @@
 # AGE内容仓：ag-examples → age-examples迁移设计
 
+> **2026-12-13 状态**：物理目录已更名为 `D:/autostack/age-examples`，远端为 `auto-stack/age-examples`；更名在本计划之外由用户直接完成，未走本文的演练/维护窗口流程。当前引用补丁、身份页与遗留问题见 [PLAN-020 归档](../plans/archived/020-age-examples-repository-rename.md) 与 [仓库身份](../specs/repository/age-examples-identity.md)。下文为 2026-11-04 的原设计。
+
 > **2026-11-04 当前M2补齐**：019已交付3daf2eb并归档清理，保原fc82061c候选/旧分母/holds，不称M2完成。用户新增M2-10：[基础UI/2D/3D同应用](mixed-ui-2d-3d-application.md)，按UI048→049→AG021仅规划；020已修订r2，默认019＋021及扩展M2必需门收口后维护窗口。以下早先状态由本条取代，019归档/canonical不改。
 
-2026-11-04，设计v1；[正式命名决议](../../../auto-ui/docs/design/autographics/age-naming-and-content-repository.md)定义Auto Graphics Engine（AGE）/品牌AutoGraphics Engine；唯一执行合同[本仓020](../plans/020-age-examples-repository-rename.md)，drafting/r2/0-10。本轮只规划，实际目录仍为`D:/autostack/ag-examples`。
+2026-11-04，设计v1；[正式命名决议](../../../auto-ui/docs/design/autographics/age-naming-and-content-repository.md)定义Auto Graphics Engine（AGE）/品牌AutoGraphics Engine；唯一执行合同[本仓020](../plans/archived/020-age-examples-repository-rename.md)，drafting/r2/0-10。本轮只规划，实际目录仍为`D:/autostack/ag-examples`。
 
 | 保持项 | 规则 |
 |---|---|
