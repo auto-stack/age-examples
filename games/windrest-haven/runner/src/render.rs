@@ -325,10 +325,11 @@ impl SceneRenderer {
                 }
             }
         }
-        for plot in &zone.plots {
+        for (idx, plot) in zone.plots.iter().enumerate() {
             if let Some(sname) = plot.crop_kind.stage_sprite(plot.stage) {
                 if let Some(entry) = world.manifest.sprites.get(sname) {
-                    let [w, h] = entry.world_size;
+                    let sc = world.plot_scale(idx);
+                    let [w, h] = [entry.world_size[0] * sc[0], entry.world_size[1] * sc[1]];
                     let foot_y = plot.ty as f32 + 0.92;
                     let cy = foot_y - h * 0.5;
                     if let Some(sprite) = Self::make_sprite(
@@ -508,8 +509,14 @@ impl SceneRenderer {
         };
         self.engine.render(gpu, view, &frame)?;
 
-        if world.is_dusk || world.current_map == "spirit_cave" {
-            let (modulate, lights) = world.collect_lights();
+        let fade_alpha = world.fade_alpha();
+        if world.is_dusk || world.current_map == "spirit_cave" || fade_alpha > 0.01 {
+            let (modulate, lights) = if world.is_dusk || world.current_map == "spirit_cave" {
+                world.collect_lights()
+            } else {
+                (agp::render2d::lighting2d::CanvasModulate::default(), Vec::new())
+            };
+            let fade = (fade_alpha > 0.01).then_some(([0.04, 0.03, 0.06], fade_alpha));
             self.lighting_pass
                 .apply(
                     gpu,
@@ -517,7 +524,7 @@ impl SceneRenderer {
                     [left, top, VIEW_W_TILES, VIEW_H_TILES],
                     &modulate,
                     &lights,
-                    None,
+                    fade,
                 )
                 .map_err(|e| format!("lighting2d: {e}"))?;
         }
@@ -620,32 +627,33 @@ impl SceneRenderer {
             }
         }
 
-        // Visual 27-slot 3x9 Backpack Modal when toggled (`Tab` / `I`)
+        // Visual 27-slot 3x9 Backpack Modal when toggled (`Tab` / `I` / Gamepad Y)
         if world.backpack_open {
+            let [mx, my] = world.backpack_modal_scale();
             let panel_cx = left + VIEW_W_TILES * 0.5;
             let panel_cy = top + 4.75;
             if let Some(s) = self.make_fx_sprite(
                 world,
                 "hud_backpack_panel",
                 [panel_cx, panel_cy],
-                [11.8, 4.75],
+                [11.8 * mx, 4.75 * my],
                 [1.0, 1.0, 1.0, 0.98],
             ) {
                 fx_cmds.push(s);
             }
-            let panel_top = panel_cy - 4.75 * 0.5;
+            let panel_top = panel_cy - 4.75 * 0.5 * my;
             for idx in 0..27usize {
                 let row = idx / 9;
                 let col = idx % 9;
-                let sx = panel_cx + (col as f32 - 4.0) * slot_step;
-                let sy = panel_top + ((64.0 + 33.0 + row as f32 * 74.0) / 304.0) * 4.75;
+                let sx = panel_cx + (col as f32 - 4.0) * slot_step * mx;
+                let sy = panel_top + ((64.0 + 33.0 + row as f32 * 74.0) / 304.0) * 4.75 * my;
                 if let Some(stack) = world.backpack.slots.get(idx).and_then(|o| o.as_ref()) {
                     let icon = World::item_icon_sprite(&stack.item_id);
                     if let Some(ic) = self.make_fx_sprite(
                         world,
                         icon,
                         [sx, sy],
-                        [0.76, 0.76],
+                        [0.76 * mx, 0.76 * my],
                         [1.0, 1.0, 1.0, 1.0],
                     ) {
                         fx_cmds.push(ic);
@@ -656,8 +664,8 @@ impl SceneRenderer {
                             if let Some(dg) = self.make_fx_sprite(
                                 world,
                                 &format!("digit_{c}"),
-                                [sx + 0.29 - ci as f32 * 0.21, sy + 0.24],
-                                [0.25, 0.25],
+                                [sx + (0.29 - ci as f32 * 0.21) * mx, sy + 0.24 * my],
+                                [0.25 * mx, 0.25 * my],
                                 [1.0, 0.97, 0.85, 1.0],
                             ) {
                                 fx_cmds.push(dg);
@@ -670,7 +678,7 @@ impl SceneRenderer {
                         world,
                         "hud_slot_cursor",
                         [sx, sy],
-                        [1.22, 1.18],
+                        [1.22 * mx, 1.18 * my],
                         [1.0, 1.0, 1.0, 1.0],
                     ) {
                         fx_cmds.push(cur);

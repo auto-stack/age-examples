@@ -1,0 +1,68 @@
+{
+  "schema": "age.game2d/2",
+  "title": "W2D-5A SceneTree2D, Prefab2D, SignalBus2D, Tween2D & AnimationPlayer2D",
+  "tilemap": "map.json",
+  "scene2d": "scene.json",
+  "viewport": [640, 360],
+  "camera": {
+    "left": 0.0,
+    "top": 0.0,
+    "width": 12.0,
+    "height": 6.75,
+    "clear_color": [0.06, 0.09, 0.13, 1.0]
+  },
+  "player": {
+    "atlas": "scene",
+    "rect": [96, 0, 16, 16],
+    "spawn": [2.2, 4.5],
+    "size": [1.0, 1.0],
+    "radius": 0.3,
+    "speed": 4.0,
+    "jump_impulse": 8.0,
+    "shadow_atlas": "scene",
+    "shadow_rect": [112, 0, 16, 16]
+  },
+  "track_anims": {
+    "ceremony": {
+      "duration": 0.5,
+      "looping": false,
+      "tracks": [
+        {
+          "node_path": "stage/orbit_arm",
+          "property": "rotation",
+          "interpolation": "linear",
+          "keyframes": [
+            { "time": 0.0, "value": { "type": "float", "value": 0.0 } },
+            { "time": 0.5, "value": { "type": "float", "value": 3.14159 } }
+          ]
+        },
+        {
+          "node_path": "stage/beacon_pedestal",
+          "property": "modulate",
+          "interpolation": "linear",
+          "keyframes": [
+            { "time": 0.0, "value": { "type": "color", "value": [1.0, 1.0, 1.0, 1.0] } },
+            { "time": 0.5, "value": { "type": "color", "value": [1.0, 0.72, 0.35, 1.0] } }
+          ]
+        },
+        {
+          "node_path": "stage/beacon_pedestal",
+          "property": "method",
+          "interpolation": "nearest",
+          "keyframes": [
+            {
+              "time": 0.25,
+              "value": {
+                "type": "method",
+                "value": {
+                  "signal": "ceremony_peak",
+                  "payload": { "type": "str", "value": "beacon_lit" }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -4,7 +4,6 @@ mod auto_vm;
 mod render;
 mod world;
 
-use std::collections::BTreeSet;
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -12,6 +11,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use agp::audio::AudioEngine;
+use agp::input2d::{default_gamepad_backend, GamepadBackend};
 use agp::renderer::capture::capture_png;
 use agp::renderer::{GpuDevice, OffscreenTarget, WindowTarget};
 use serde::Deserialize;
@@ -19,7 +19,7 @@ use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
 use winit::event::{ElementState, MouseButton, MouseScrollDelta, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
-use winit::keyboard::{Key, NamedKey};
+use winit::keyboard::{Key, NamedKey, PhysicalKey};
 use winit::window::{Window, WindowId};
 
 use render::{SceneRenderer, VIEW_H_TILES, VIEW_W_TILES};
@@ -133,11 +133,17 @@ fn run_capture(
     for shot in shots {
         if let Some(z) = shot.zone.as_deref() {
             let _ = world.warp_to_zone(z);
+            world.anim_player.stop();
+            if let Some(n) = world.scene_tree.get_mut(world.fade_node) {
+                n.modulate[3] = 0.0;
+            }
         }
         if let Some(hb) = shot.hotbar {
             world.select_hotbar(hb);
         }
-        world.backpack_open = shot.backpack_open;
+        if world.backpack_open != shot.backpack_open {
+            world.toggle_backpack();
+        }
         world.player_x = shot.x;
         world.player_foot_y = shot.foot_y;
         world.facing = parse_facing(shot.facing.as_deref());
@@ -187,7 +193,7 @@ struct App {
     window: Option<Arc<Window>>,
     target: Option<WindowTarget>,
     renderer: Option<SceneRenderer>,
-    held: BTreeSet<String>,
+    gamepad: Box<dyn GamepadBackend>,
     last_frame: Instant,
     shot_count: usize,
     cursor_px: [f32; 2],
@@ -263,13 +269,16 @@ impl ApplicationHandler for App {
             WindowEvent::CursorMoved { position, .. } => {
                 self.cursor_px = [position.x as f32, position.y as f32];
             }
+            WindowEvent::Focused(false) => {
+                self.world.input_state.clear_held();
+            }
             WindowEvent::MouseWheel { delta, .. } => {
                 let step = match delta {
                     MouseScrollDelta::LineDelta(_, y) => if y > 0.0 { 1 } else if y < 0.0 { -1 } else { 0 },
                     MouseScrollDelta::PixelDelta(p) => if p.y > 0.0 { 1 } else if p.y < 0.0 { -1 } else { 0 },
                 };
                 if step != 0 {
-                    self.world.scroll_hotbar(step);
+                    self.world.input_state.push_wheel_step(step);
                 }
             }
             WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Left, .. } => {
@@ -314,8 +323,14 @@ impl ApplicationHandler for App {
             }
             WindowEvent::KeyboardInput { event, .. } => {
                 let down = event.state == ElementState::Pressed;
-                let key_name: Option<&str> = match &event.logical_key {
-                    Key::Named(NamedKey::Escape) if down => {
+                if let PhysicalKey::Code(code) = event.physical_key {
+                    self.world.input_state.set_key(&format!("{code:?}"), down);
+                }
+                if !down || event.repeat {
+                    return;
+                }
+                match &event.logical_key {
+                    Key::Named(NamedKey::Escape) => {
                         if self.world.backpack_open {
                             self.world.toggle_backpack();
                         } else if self.world.active_action == world::ACTION_TALK {
@@ -323,43 +338,23 @@ impl ApplicationHandler for App {
                         } else {
                             event_loop.exit();
                         }
-                        return;
                     }
-                    Key::Named(NamedKey::Tab) if down && !event.repeat => {
-                        self.world.toggle_backpack();
-                        return;
-                    }
-                    Key::Named(NamedKey::F1) if down && !event.repeat => {
+                    Key::Named(NamedKey::F1) => {
                         let _ = self.world.warp_to_zone("farm");
-                        return;
                     }
-                    Key::Named(NamedKey::F2) if down && !event.repeat => {
+                    Key::Named(NamedKey::F2) => {
                         let _ = self.world.warp_to_zone("cottage");
-                        return;
                     }
-                    Key::Named(NamedKey::F3) if down && !event.repeat => {
+                    Key::Named(NamedKey::F3) => {
                         let _ = self.world.warp_to_zone("qingxi_town");
-                        return;
                     }
-                    Key::Named(NamedKey::F4) if down && !event.repeat => {
+                    Key::Named(NamedKey::F4) => {
                         let _ = self.world.warp_to_zone("shop_interior");
-                        return;
                     }
-                    Key::Named(NamedKey::F5) if down && !event.repeat => {
+                    Key::Named(NamedKey::F5) => {
                         let _ = self.world.warp_to_zone("spirit_cave");
-                        return;
                     }
-                    Key::Named(NamedKey::ArrowUp) => Some("W"),
-                    Key::Named(NamedKey::ArrowDown) => Some("S"),
-                    Key::Named(NamedKey::ArrowLeft) => Some("A"),
-                    Key::Named(NamedKey::ArrowRight) => Some("D"),
-                    Key::Named(NamedKey::Space) => {
-                        if down && !event.repeat {
-                            self.world.interact();
-                        }
-                        None
-                    }
-                    Key::Named(NamedKey::F12) if down && !event.repeat => {
+                    Key::Named(NamedKey::F12) => {
                         self.shot_count += 1;
                         if let Ok(off) = OffscreenTarget::new(&self.gpu, 1280, 720) {
                             if let Some(r) = &self.renderer {
@@ -372,147 +367,100 @@ impl ApplicationHandler for App {
                                 }
                             }
                         }
-                        None
                     }
                     Key::Character(c) => match c.as_str() {
-                        "w" | "W" => Some("W"),
-                        "s" | "S" => Some("S"),
-                        "a" | "A" => Some("A"),
-                        "d" | "D" => Some("D"),
-                        "e" | "E" => {
-                            if down && !event.repeat {
-                                self.world.interact();
-                            }
-                            None
-                        }
-                        "j" | "J" => {
-                            if down && !event.repeat {
-                                self.world.jump();
-                            }
-                            None
-                        }
-                        "t" | "T" => {
-                            if down && !event.repeat {
-                                self.world.toggle_dusk();
-                            }
-                            None
-                        }
                         "m" | "M" => {
-                            if down && !event.repeat {
-                                let muted = self.audio.toggle_mute();
-                                println!("Audio {}", if muted { "muted" } else { "unmuted" });
-                            }
-                            None
+                            let muted = self.audio.toggle_mute();
+                            println!("Audio {}", if muted { "muted" } else { "unmuted" });
                         }
                         "c" | "C" => {
-                            if down && !event.repeat {
-                                let _ = self.world.craft_rice_cake();
-                            }
-                            None
+                            let _ = self.world.craft_rice_cake();
                         }
                         "b" | "B" => {
-                            if down && !event.repeat {
-                                let _ = self.world.ship_crafted_goods();
-                            }
-                            None
+                            let _ = self.world.ship_crafted_goods();
                         }
                         "n" | "N" => {
-                            if down && !event.repeat {
-                                let earned = self.world.sleep_overnight();
-                                println!("Slept overnight (+{earned}g -> {}g)", self.world.gold);
-                            }
-                            None
+                            let earned = self.world.sleep_overnight();
+                            println!("Slept overnight (+{earned}g -> {}g)", self.world.gold);
                         }
                         "f" | "F" => {
-                            if down && !event.repeat {
-                                let _ = self.world.check_and_warp();
-                            }
-                            None
+                            let _ = self.world.check_and_warp();
                         }
                         "k" | "K" => {
-                            if down && !event.repeat {
-                                let p = self.project.join("saves").join("slot1.json");
-                                let _ = self.world.save_v2(&p);
-                            }
-                            None
+                            let p = self.project.join("saves").join("slot1.json");
+                            let _ = self.world.save_v2(&p);
                         }
                         "l" | "L" => {
-                            if down && !event.repeat {
-                                let p = self.project.join("saves").join("slot1.json");
-                                let _ = self.world.load_save_v2(&p);
-                            }
-                            None
-                        }
-                        "x" | "X" => {
-                            if down && !event.repeat {
-                                self.world.attack_or_mine();
-                            }
-                            None
+                            let p = self.project.join("saves").join("slot1.json");
+                            let _ = self.world.load_save_v2(&p);
                         }
                         "p" | "P" => {
-                            if down && !event.repeat {
-                                let _ = self.world.buy_from_shop("rice_seed", 1);
-                            }
-                            None
+                            let _ = self.world.buy_from_shop("rice_seed", 1);
                         }
                         "o" | "O" => {
-                            if down && !event.repeat {
-                                let _ = self.world.sell_to_shop("spirit_ore", 1);
-                            }
-                            None
-                        }
-                        "i" | "I" => {
-                            if down && !event.repeat {
-                                self.world.toggle_backpack();
-                            }
-                            None
-                        }
-                        "g" | "G" => {
-                            if down && !event.repeat {
-                                let _ = self.world.craft_spirit_ingot();
-                            }
-                            None
+                            let _ = self.world.sell_to_shop("spirit_ore", 1);
                         }
                         "v" | "V" => {
-                            if down && !event.repeat {
-                                let (season, weather) = self.world.cycle_season_weather_demo();
-                                println!("Season: {season:?} | Weather: {weather:?}");
-                            }
-                            None
+                            let (season, weather) = self.world.cycle_season_weather_demo();
+                            println!("Season: {season:?} | Weather: {weather:?}");
                         }
-                        "1" => { if down && !event.repeat { self.world.select_hotbar(0); } None }
-                        "2" => { if down && !event.repeat { self.world.select_hotbar(1); } None }
-                        "3" => { if down && !event.repeat { self.world.select_hotbar(2); } None }
-                        "4" => { if down && !event.repeat { self.world.select_hotbar(3); } None }
-                        "5" => { if down && !event.repeat { self.world.select_hotbar(4); } None }
-                        "6" => { if down && !event.repeat { self.world.select_hotbar(5); } None }
-                        "7" => { if down && !event.repeat { self.world.select_hotbar(6); } None }
-                        "8" => { if down && !event.repeat { self.world.select_hotbar(7); } None }
-                        "9" => { if down && !event.repeat { self.world.select_hotbar(8); } None }
-                        _ => None,
+                        "1" => self.world.select_hotbar(0),
+                        "2" => self.world.select_hotbar(1),
+                        "3" => self.world.select_hotbar(2),
+                        "4" => self.world.select_hotbar(3),
+                        "5" => self.world.select_hotbar(4),
+                        "6" => self.world.select_hotbar(5),
+                        "7" => self.world.select_hotbar(6),
+                        "8" => self.world.select_hotbar(7),
+                        "9" => self.world.select_hotbar(8),
+                        _ => {}
                     },
-                    _ => None,
-                };
-                if let Some(k) = key_name {
-                    if down {
-                        self.held.insert(k.to_string());
-                    } else {
-                        self.held.remove(k);
-                    }
+                    _ => {}
                 }
             }
             WindowEvent::RedrawRequested => {
                 let now = Instant::now();
-                let dt = (now - self.last_frame).as_secs_f32();
+                let dt = (now - self.last_frame).as_secs_f32().clamp(0.0, 0.05);
                 self.last_frame = now;
 
-                let mut ix = 0.0f32;
-                let mut iy = 0.0f32;
-                if self.held.contains("A") { ix -= 1.0; }
-                if self.held.contains("D") { ix += 1.0; }
-                if self.held.contains("W") { iy -= 1.0; }
-                if self.held.contains("S") { iy += 1.0; }
-                self.world.step(ix, iy, dt);
+                self.world.input_state.set_gamepad(self.gamepad.poll());
+                self.world.input_state.step(dt);
+                if self.world.input_state.is_action_just_pressed("hot_reload") {
+                    if let Ok(changed) = self.world.hot_reload() {
+                        println!("Hot-reloaded {changed} asset/script file(s)");
+                    }
+                }
+                if self.world.input_state.is_action_just_pressed("toggle_backpack") {
+                    self.world.toggle_backpack();
+                }
+                if self.world.input_state.is_action_just_pressed("toggle_dusk") {
+                    self.world.toggle_dusk();
+                }
+                if self.world.input_state.is_action_just_pressed("craft_ingot") {
+                    let _ = self.world.craft_spirit_ingot();
+                }
+                if self.world.input_state.is_action_just_pressed("hotbar_prev") {
+                    self.world.scroll_hotbar(1);
+                }
+                if self.world.input_state.is_action_just_pressed("hotbar_next") {
+                    self.world.scroll_hotbar(-1);
+                }
+                if self.world.input_state.is_action_just_pressed("attack_or_mine") {
+                    self.world.attack_or_mine();
+                }
+                if self.world.input_state.consume_buffered("jump") {
+                    self.world.jump();
+                }
+                if self.world.input_state.consume_buffered("interact") {
+                    self.world.interact();
+                }
+                let mv = self.world.input_state.get_vector(
+                    "move_left",
+                    "move_right",
+                    "move_up",
+                    "move_down",
+                );
+                self.world.step(mv[0], mv[1], dt);
                 self.audio.update();
                 for ev in self.world.drain_audio_events() {
                     match ev {
@@ -591,7 +539,7 @@ fn run_window(project: &Path) -> Result<(), String> {
         window: None,
         target: None,
         renderer: None,
-        held: BTreeSet::new(),
+        gamepad: default_gamepad_backend(),
         last_frame: Instant::now(),
         shot_count: 0,
         cursor_px: [0.0, 0.0],
