@@ -105,8 +105,12 @@ node ShootingRange {
             width: 26.0
             height: 0.56
             depth: 36.0
-            color: (0.48, 0.41, 0.31)
-            roughness: 0.84
+            color: (0.98, 0.96, 0.94)
+            roughness: 1.0
+            albedo_map: "assets/tex/range_concrete_albedo.png"
+            normal_map: "assets/tex/range_concrete_normal.png"
+            roughness_map: "assets/tex/range_concrete_orm.png"
+            normal_scale: 1.4
             pickable: true
         }
         rigidBody3d ground_body {
@@ -125,8 +129,12 @@ node ShootingRange {
             width: 26.0
             height: 5.6
             depth: 1.4
-            color: (0.68, 0.58, 0.44)
-            roughness: 0.84
+            color: (0.98, 0.96, 0.94)
+            roughness: 1.0
+            albedo_map: "assets/tex/dust2_sandstone_albedo.png"
+            normal_map: "assets/tex/dust2_sandstone_normal.png"
+            roughness_map: "assets/tex/dust2_sandstone_orm.png"
+            normal_scale: 1.3
             pickable: true
         }
         rigidBody3d north_body {
@@ -145,7 +153,12 @@ node ShootingRange {
             width: 26.0
             height: 4.0
             depth: 1.2
-            color: (0.68, 0.58, 0.44)
+            color: (0.98, 0.96, 0.94)
+            roughness: 1.0
+            albedo_map: "assets/tex/dust2_sandstone_albedo.png"
+            normal_map: "assets/tex/dust2_sandstone_normal.png"
+            roughness_map: "assets/tex/dust2_sandstone_orm.png"
+            normal_scale: 1.3
         }
         rigidBody3d south_body {
             target_node: "south_wall"
@@ -163,7 +176,12 @@ node ShootingRange {
             width: 1.2
             height: 4.4
             depth: 35.0
-            color: (0.68, 0.58, 0.44)
+            color: (0.98, 0.96, 0.94)
+            roughness: 1.0
+            albedo_map: "assets/tex/dust2_sandstone_albedo.png"
+            normal_map: "assets/tex/dust2_sandstone_normal.png"
+            roughness_map: "assets/tex/dust2_sandstone_orm.png"
+            normal_scale: 1.3
             pickable: true
         }
         rigidBody3d west_body {
@@ -182,7 +200,12 @@ node ShootingRange {
             width: 1.2
             height: 4.4
             depth: 35.0
-            color: (0.68, 0.58, 0.44)
+            color: (0.98, 0.96, 0.94)
+            roughness: 1.0
+            albedo_map: "assets/tex/dust2_sandstone_albedo.png"
+            normal_map: "assets/tex/dust2_sandstone_normal.png"
+            roughness_map: "assets/tex/dust2_sandstone_orm.png"
+            normal_scale: 1.3
             pickable: true
         }
         rigidBody3d east_body {
@@ -201,8 +224,11 @@ node ShootingRange {
             width: 1.800
             height: 2.500
             depth: 0.750
-            color: (0.680, 0.560, 0.400)
-            roughness: 0.74
+            color: (0.98, 0.96, 0.94)
+            roughness: 1.0
+            albedo_map: "assets/tex/dust2_sandstone_albedo.png"
+            normal_map: "assets/tex/dust2_sandstone_normal.png"
+            roughness_map: "assets/tex/dust2_sandstone_orm.png"
             pickable: true
         }
         rigidBody3d peek_wall_left_body {
@@ -220,8 +246,11 @@ node ShootingRange {
             width: 1.800
             height: 2.500
             depth: 0.750
-            color: (0.680, 0.560, 0.400)
-            roughness: 0.74
+            color: (0.98, 0.96, 0.94)
+            roughness: 1.0
+            albedo_map: "assets/tex/dust2_sandstone_albedo.png"
+            normal_map: "assets/tex/dust2_sandstone_normal.png"
+            roughness_map: "assets/tex/dust2_sandstone_orm.png"
             pickable: true
         }
         rigidBody3d peek_wall_right_body {
@@ -239,8 +268,11 @@ node ShootingRange {
             width: 1.600
             height: 1.160
             depth: 1.400
-            color: (0.560, 0.410, 0.240)
-            roughness: 0.74
+            color: (0.98, 0.96, 0.94)
+            roughness: 1.0
+            albedo_map: "assets/tex/dust2_crate_albedo.png"
+            normal_map: "assets/tex/dust2_crate_normal.png"
+            roughness_map: "assets/tex/dust2_crate_orm.png"
             pickable: true
         }
         rigidBody3d crouch_jump_crate_body {
@@ -258,8 +290,11 @@ node ShootingRange {
             width: 2.800
             height: 0.840
             depth: 1.100
-            color: (0.420, 0.300, 0.180)
-            roughness: 0.74
+            color: (0.94, 0.90, 0.86)
+            roughness: 1.0
+            albedo_map: "assets/tex/dust2_crate_albedo.png"
+            normal_map: "assets/tex/dust2_crate_normal.png"
+            roughness_map: "assets/tex/dust2_crate_orm.png"
             pickable: true
         }
         rigidBody3d weapon_bench_body {
@@ -277,8 +312,11 @@ node ShootingRange {
             width: 4.200
             height: 2.200
             depth: 3.600
-            color: (0.620, 0.520, 0.380)
-            roughness: 0.74
+            color: (0.98, 0.96, 0.94)
+            roughness: 1.0
+            albedo_map: "assets/tex/dust2_sandstone_albedo.png"
+            normal_map: "assets/tex/dust2_sandstone_normal.png"
+            roughness_map: "assets/tex/dust2_sandstone_orm.png"
             pickable: true
         }
         rigidBody3d balcony_perch_body {
@@ -296,8 +334,11 @@ node ShootingRange {
             width: 1.600
             height: 2.500
             depth: 1.300
-            color: (0.660, 0.540, 0.380)
-            roughness: 0.74
+            color: (0.98, 0.96, 0.94)
+            roughness: 1.0
+            albedo_map: "assets/tex/dust2_sandstone_albedo.png"
+            normal_map: "assets/tex/dust2_sandstone_normal.png"
+            roughness_map: "assets/tex/dust2_sandstone_orm.png"
             pickable: true
         }
         rigidBody3d peek_pillar_body {
@@ -315,8 +356,11 @@ node ShootingRange {
             width: 3.400
             height: 1.040
             depth: 0.650
-            color: (0.520, 0.440, 0.340)
-            roughness: 0.74
+            color: (0.94, 0.90, 0.86)
+            roughness: 1.0
+            albedo_map: "assets/tex/dust2_crate_albedo.png"
+            normal_map: "assets/tex/dust2_crate_normal.png"
+            roughness_map: "assets/tex/dust2_crate_orm.png"
             pickable: true
         }
         rigidBody3d popup_barrier_body {
