@@ -32,7 +32,7 @@
 
 | 本仓 Plan | 范围与前置 | 状态 |
 |---|---|---|
-| [PLAN-069](069-age-racing-ai-grid-and-builder-refactor.md) | `tools/rally/` 零差重构、9 名风格化 AI 车手、随机发车格与 6/6/4 差异化同场车数（协同 [auto-ui/PLAN-211](../../../auto-ui/docs/plans/211-age-racing-ai-drivers-and-random-grid.md)） | pending |
+| [PLAN-069](archived/069-age-racing-ai-grid-and-builder-refactor.md) | `tools/rally/` 零差重构、9 名风格化 AI 车手、随机发车格与 6/6/4 差异化同场车数（协同 [auto-ui/PLAN-211](../../../auto-ui/docs/plans/archive/211-age-racing-ai-drivers-and-random-grid.md)） | archived, 4/4 |
 | [PLAN-070](070-age-racing-high-detail-cars-and-wheels.md) | 9 款高精度经典超跑与专属锻造轮毂建模（协同 [auto-ui/PLAN-212](../../../auto-ui/docs/plans/212-age-racing-car-roster-overlay-and-audio.md)） | pending |
 | [PLAN-071](071-age-racing-garage-showroom-scene.md) | 3D 聚光灯旋转车库展厅场景（协同 [auto-ui/PLAN-213](../../../auto-ui/docs/plans/213-age-racing-garage-showroom-and-flow.md)） | pending |
 | [PLAN-072](072-age-racing-four-new-world-tracks.md) | 新增 4 条世界地貌赛道：沙漠(8车)/霓虹都市(10车)/草原(7车)/浮空群岛(5车)（协同 [auto-ui/PLAN-214](../../../auto-ui/docs/plans/214-age-racing-track-respawn-and-biomes.md)） | pending |
