@@ -73,6 +73,17 @@ def _verify_stage_grid(stage_name: str, rally_cfg: dict, expected_field: int) ->
     assert max_deg < 5.0, f"{stage_name}: grid heading change {max_deg:.2f}deg >= 5.0deg"
 
 
+STAGE_SPECS = (
+    (1, "stage1", "Prism Coast", "Coast", 6, "02_stage1_prism_coast.png"),
+    (2, "stage2", "Azure Canyon", "Canyon", 6, "03_stage2_azure_canyon.png"),
+    (3, "stage3", "Skyway Coaster", "Skyway", 4, "04_stage3_skyway_coaster.png"),
+    (4, "stage4", "Dune Sea", "Desert", 8, "04b_stage4_dune_sea.png"),
+    (5, "stage5", "Neon Metropolis", "Neon City", 10, "04c_stage5_neon_metropolis.png"),
+    (6, "stage6", "Verdant Plains", "Plains", 7, "04d_stage6_verdant_plains.png"),
+    (7, "stage7", "Sky Isles", "Sky Isles", 5, "04e_stage7_sky_isles.png"),
+)
+
+
 def verify_manifest_and_assets() -> dict:
     showcase = json.loads((RALLY_DIR / "showcase.json").read_text(encoding="utf-8"))
     game = json.loads((RALLY_DIR / "game.json").read_text(encoding="utf-8"))
@@ -89,10 +100,13 @@ def verify_manifest_and_assets() -> dict:
     assert len(game.get("rally", {}).get("waypoints", [])) >= 12, game
     assert len(game.get("rally", {}).get("checkpoints", [])) == 4, game
     stages = game.get("stages", [])
-    assert len(stages) == 3, game
-    expected_fields = (6, 6, 4)
+    assert len(stages) == len(STAGE_SPECS), game
+    expected_fields = tuple(spec[4] for spec in STAGE_SPECS)
     _verify_stage_grid("top-rally", game["rally"], expected_fields[0])
-    for stage, exp_f in zip(stages, expected_fields):
+    for stage, (_, _, exp_name, exp_biome, exp_f, _) in zip(stages, STAGE_SPECS):
+        assert stage.get("name") == exp_name, stage
+        assert stage.get("biome") == exp_biome, stage
+        assert float(stage.get("rally", {}).get("respawn_drop", 0.0)) >= 4.0, stage
         assert (RALLY_DIR / stage["project"] / "main.at").is_file(), stage
         _verify_stage_grid(stage["name"], stage["rally"], exp_f)
 
@@ -191,17 +205,16 @@ def main() -> None:
     assert drive_report.get("avg_frame_ms", 999.0) < 16.6, drive_report
     assert drive_report["sha256"] != countdown_report["sha256"], "frame hash did not advance"
 
-    stage2_report = run_exe(exe, ["--stage", "2", "--seed", "7", "--smoke-frames", "180", "--smoke-rally-drive"], stage2_png)
-    assert stage2_report["hud_kind"] == "rally", stage2_report
-    assert stage2_report.get("rally_stage") == "Azure Canyon", stage2_report
-    assert stage2_report["rally_peak_speed"] >= 115.0, stage2_report
-    assert stage2_report.get("avg_frame_ms", 999.0) < 16.6, stage2_report
-
-    stage3_report = run_exe(exe, ["--stage", "3", "--seed", "7", "--smoke-frames", "180", "--smoke-rally-drive"], stage3_png)
-    assert stage3_report["hud_kind"] == "rally", stage3_report
-    assert stage3_report.get("rally_stage") == "Skyway Coaster", stage3_report
-    assert stage3_report["rally_peak_speed"] >= 115.0, stage3_report
-    assert stage3_report.get("avg_frame_ms", 999.0) < 16.6, stage3_report
+    stage_drive_reports = {}
+    for idx, tag, exp_name, exp_biome, exp_field, png_name in STAGE_SPECS[1:]:
+        srep = run_exe(exe, ["--stage", str(idx), "--seed", "7", "--smoke-frames", "180", "--smoke-rally-drive"], work / png_name)
+        assert srep["hud_kind"] == "rally", srep
+        assert srep.get("rally_stage") == exp_name, srep
+        assert srep.get("rally_biome") == exp_biome, srep
+        assert srep.get("rally_field_size") == exp_field, srep
+        assert srep["rally_peak_speed"] >= 115.0, srep
+        assert srep.get("avg_frame_ms", 999.0) < 16.6, srep
+        stage_drive_reports[tag] = srep
 
     ac_report = run_exe(exe, ["--stage", "1", "--seed", "7", "--backend", "ac", "--smoke-frames", "120", "--smoke-rally-drive"], ac_png)
     assert ac_report["backend"] == "ac", ac_report
@@ -225,9 +238,9 @@ def main() -> None:
         seed_slots.append(slot)
     assert len(set(seed_slots)) >= 2, f"expected >=2 distinct grid slots across seeds 1..6, got {seed_slots}"
 
-    # Easy difficulty full 3-lap autopilot across all 3 stages: must finish 1ST with 0 respawns!
+    # Easy difficulty full 3-lap autopilot across all 7 stages: must finish 1ST with 0 respawns!
     easy_reports = {}
-    for idx, tag in ((1, "stage1"), (2, "stage2"), (3, "stage3")):
+    for idx, tag, _, _, _, _ in STAGE_SPECS:
         win_png = work / f"0{5 + idx}_{tag}_easy_podium.png"
         rep = run_exe(
             exe,
@@ -240,10 +253,10 @@ def main() -> None:
         assert rep.get("rally_min_up_y", 0.0) >= 0.70, f"Easy Stage {idx} unstable flip: {rep}"
         easy_reports[tag] = rep
 
-    # Normal difficulty (--seed 7) full 3-lap autopilot: front half + all AI finish in bounds + >=3% time spread!
+    # Normal difficulty (--seed 7) full 3-lap autopilot across all 7 stages: front half + all AI finish in bounds + >=3% time spread!
     normal_reports = {}
-    for idx, tag, field_sz in ((1, "stage1", 6), (2, "stage2", 6), (3, "stage3", 4)):
-        res_png = work / f"0{8 + idx}_{tag}_normal_results.png"
+    for idx, tag, _, _, field_sz, _ in STAGE_SPECS:
+        res_png = work / f"1{idx}_{tag}_normal_results.png"
         rep = run_exe(
             exe,
             ["--stage", str(idx), "--difficulty", "normal", "--seed", "7", "--smoke-frames", "12000", "--smoke-rally-autopilot"],
@@ -266,7 +279,7 @@ def main() -> None:
         normal_reports[tag] = rep
 
     summary = {
-        "schema": "ag-examples.f1-rally-playable/5",
+        "schema": "ag-examples.f1-rally-playable/6",
         "ok": True,
         "manifest": manifest_info,
         "garage": garage_report,
@@ -275,25 +288,29 @@ def main() -> None:
         "seed_slots_1_to_6": seed_slots,
         "countdown": countdown_report,
         "drive_stage1": drive_report,
-        "drive_stage2": stage2_report,
-        "drive_stage3": stage3_report,
+        **{f"drive_{tag}": rep for tag, rep in stage_drive_reports.items()},
         "drive_ac": ac_report,
         "easy_wins": easy_reports,
         "normal_results": normal_reports,
         "seconds": round(perf_counter() - start, 3),
     }
     (work / "report.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    fps1 = 1000.0 / max(drive_report["avg_frame_ms"], 0.001)
-    fps2 = 1000.0 / max(stage2_report["avg_frame_ms"], 0.001)
-    fps3 = 1000.0 / max(stage3_report["avg_frame_ms"], 0.001)
-    e1, e2, e3 = easy_reports["stage1"], easy_reports["stage2"], easy_reports["stage3"]
-    n1, n2, n3 = normal_reports["stage1"], normal_reports["stage2"], normal_reports["stage3"]
+    fps_list = [1000.0 / max(drive_report["avg_frame_ms"], 0.001)] + [
+        1000.0 / max(stage_drive_reports[tag]["avg_frame_ms"], 0.001)
+        for _, tag, _, _, _, _ in STAGE_SPECS[1:]
+    ]
+    easy_str = ", ".join(f"{easy_reports[tag]['rally_total_time']:.2f}s" for _, tag, _, _, _, _ in STAGE_SPECS)
+    norm_str = ", ".join(
+        f"P{normal_reports[tag]['rally_place']}/{field_sz} {normal_reports[tag]['rally_total_time']:.2f}s"
+        for _, tag, _, _, field_sz, _ in STAGE_SPECS
+    )
+    fps_str = ", ".join(f"{fps:.1f}" for fps in fps_list)
     print(
-        f"PASS F1.11 Rally (Garage + AI + Random Grid, 3 stages): "
+        f"PASS F1.12 World Tour (7 Biome Circuits, 4..10 cars): "
         f"Garage=[9cars, {garage_report['avg_frame_ms']:.2f}ms/f, flow=OK] "
-        f"Easy(1ST)=[{e1['rally_total_time']:.2f}s, {e2['rally_total_time']:.2f}s, {e3['rally_total_time']:.2f}s] "
-        f"Normal=[P{n1['rally_place']}/6 {n1['rally_total_time']:.2f}s, P{n2['rally_place']}/6 {n2['rally_total_time']:.2f}s, P{n3['rally_place']}/4 {n3['rally_total_time']:.2f}s] "
-        f"FPS=[{fps1:.1f}, {fps2:.1f}, {fps3:.1f}] Slots={seed_slots} AC={1000.0 / max(ac_report['avg_frame_ms'], 0.001):.1f}fps ({summary['seconds']:.3f}s)"
+        f"Easy(1ST)=[{easy_str}] "
+        f"Normal=[{norm_str}] "
+        f"FPS=[{fps_str}] Slots={seed_slots} AC={1000.0 / max(ac_report['avg_frame_ms'], 0.001):.1f}fps ({summary['seconds']:.3f}s)"
     )
 
 

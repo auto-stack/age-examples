@@ -2,8 +2,8 @@
   "schema": "ag-examples.ai-3d-game-track-b/1",
   "id": "showcases/ai-3d-games/arcade_rally_3d",
   "title": "Prism Coast Rally",
-  "plan": "PLAN-071",
-  "wave": "F1.11-Garage",
+  "plan": "PLAN-072",
+  "wave": "F1.12-WorldTour",
   "upstream_contracts": [
     "auto-ui/PLAN-175",
     "auto-ui/PLAN-176",
@@ -16,7 +16,8 @@
     "auto-ui/PLAN-210",
     "auto-ui/PLAN-211",
     "auto-ui/PLAN-212",
-    "auto-ui/PLAN-213"
+    "auto-ui/PLAN-213",
+    "auto-ui/PLAN-214"
   ],
   "entry": "main",
   "entry_node": "PrismCoast",
@@ -193,6 +194,18 @@
         "origin": "Original synthesized race start countdown beep."
       },
       {
+        "path": "assets/desert-circuit.glb",
+        "license": "CC0-1.0",
+        "sha256": "4eb9fbb66530a863989043a7b1e30a1fb4e676132e56fbe1e0e1a03389a0965a",
+        "origin": "Original 200-segment banked Dune Sea desert circuit GLB with sandstone piers, boost pads, and desert arches."
+      },
+      {
+        "path": "assets/desert-scenery.glb",
+        "license": "CC0-1.0",
+        "sha256": "542fe41c30922c2c65eba35e64ec7363d9c08377e1738537a8a111d5a52afe22",
+        "origin": "Original sculpted terracotta mesas, rolling sand dunes, saguaro cacti, and solar masts GLB."
+      },
+      {
         "path": "assets/drift-loop.wav",
         "license": "CC0-1.0",
         "sha256": "e1cb556ffbba1f80fc11be9c5ef34d58add20d2170f81894a8c4d20dada76f9d",
@@ -251,6 +264,42 @@
         "license": "CC0-1.0",
         "sha256": "ad1ebb3090700bf342be058f0f705c401e13ef2e9e18faefe73e1c041d4118b0",
         "origin": "Original phase-aligned harmonic engine loop."
+      },
+      {
+        "path": "assets/neon-city-circuit.glb",
+        "license": "CC0-1.0",
+        "sha256": "202e1b65d80271b9ee27e8fec5fb3dbc84dd45b1dd0b5934aff9e6cfb9b06680",
+        "origin": "Original 200-segment banked Neon Metropolis expressway GLB with cyan/rose neon curbs and arches."
+      },
+      {
+        "path": "assets/neon-city-scenery.glb",
+        "license": "CC0-1.0",
+        "sha256": "40605a3ab494809fa2fbb8b0c9469e82eaee2685d9729aa1d271980e75b54215",
+        "origin": "Original sculpted dusk city skyscrapers with emissive neon strips and illuminated gantries GLB."
+      },
+      {
+        "path": "assets/plains-circuit.glb",
+        "license": "CC0-1.0",
+        "sha256": "9512f5be6af578506246f76157bb7135129729153e9961bc5a78710324a828dc",
+        "origin": "Original 200-segment banked Verdant Plains highland circuit GLB with emerald curbs and timber rails."
+      },
+      {
+        "path": "assets/plains-scenery.glb",
+        "license": "CC0-1.0",
+        "sha256": "d3e0d8ab162146fc1d99521363ab52956de68bdf7cc2eaa8fc4581187995bcbf",
+        "origin": "Original sculpted countryside hills, alpine lake, windmills, and pine groves GLB."
+      },
+      {
+        "path": "assets/sky-isles-circuit.glb",
+        "license": "CC0-1.0",
+        "sha256": "98dc6a98ac42b50bc55cd9cf67c17098ac1261e6acc2bd590581926f5009d1e7",
+        "origin": "Original 200-segment high-altitude Sky Isles circuit GLB with floating under-pylons and aether arches."
+      },
+      {
+        "path": "assets/sky-isles-scenery.glb",
+        "license": "CC0-1.0",
+        "sha256": "34d58c80890f5206652391d4fb119bdb1ee237e27b063deefdfde48ac267a712",
+        "origin": "Original floating sky sanctuary islands, tapered granite roots, clouds, and glow crystals GLB."
       },
       {
         "path": "assets/skyway-circuit.glb",
