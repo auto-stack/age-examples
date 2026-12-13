@@ -1,5 +1,5 @@
 use std.age_math3d.Vec3
-use resources: terrorist, ct_police, weapon_rifle, weapon_awp, weapon_deagle, weapon_knife, dust2_long_a
+use resources: terrorist, ct_police, weapon_rifle, weapon_awp, weapon_deagle, weapon_knife, weapon_grenade, vm_rifle_model, vm_awp_model, vm_deagle_model, vm_knife_model, vm_grenade_model, dust2_long_a
 
 node Dust2LongA {
     msg {
@@ -695,29 +695,34 @@ node Dust2LongA {
             position: (0.0, -30.0, 0.0)
         }
         model3d vm_rifle {
-            model: weapon_rifle
+            model: vm_rifle_model
+            deform: true
             position: (0.0, -30.0, 0.0)
+            clip: "idle"
         }
         model3d vm_awp {
-            model: weapon_awp
+            model: vm_awp_model
+            deform: true
             position: (0.0, -30.0, 0.0)
+            clip: "idle"
         }
         model3d vm_deagle {
-            model: weapon_deagle
+            model: vm_deagle_model
+            deform: true
             position: (0.0, -30.0, 0.0)
+            clip: "idle"
         }
         model3d vm_knife {
-            model: weapon_knife
+            model: vm_knife_model
+            deform: true
             position: (0.0, -30.0, 0.0)
+            clip: "idle"
         }
-        primitive3d vm_grenade {
-            kind: "sphere"
+        model3d vm_grenade {
+            model: vm_grenade_model
+            deform: true
             position: (0.0, -30.0, 0.0)
-            radius: 0.065
-            segments: 12
-            color: (0.22, 0.34, 0.18)
-            emissive: (0.55, 0.28, 0.08)
-            roughness: 0.42
+            clip: "idle"
         }
         model3d tp_rifle {
             model: weapon_rifle
@@ -735,23 +740,13 @@ node Dust2LongA {
             model: weapon_knife
             position: (0.0, -30.0, 0.0)
         }
-        primitive3d he_grenade_1 {
-            kind: "sphere"
+        model3d he_grenade_1 {
+            model: weapon_grenade
             position: (0.0, -30.0, 0.0)
-            radius: 0.085
-            segments: 12
-            color: (0.22, 0.34, 0.18)
-            emissive: (0.65, 0.32, 0.10)
-            roughness: 0.42
         }
-        primitive3d he_grenade_2 {
-            kind: "sphere"
+        model3d he_grenade_2 {
+            model: weapon_grenade
             position: (0.0, -30.0, 0.0)
-            radius: 0.085
-            segments: 12
-            color: (0.22, 0.34, 0.18)
-            emissive: (0.65, 0.32, 0.10)
-            roughness: 0.42
         }
         model3d drop_ak_1 {
             model: weapon_rifle
