@@ -1,0 +1,11 @@
+[
+  { "op": "advance_rich_text", "dt": 0.1, "skip": true },
+  { "op": "step_character_body", "move_x": 3.8, "move_y": 0.0, "jump": false, "dt": 0.0166667, "steps": 68 },
+  { "op": "capture", "label": "frame_slope_wall" },
+  { "op": "step_character_body", "move_x": 4.2, "move_y": 0.0, "jump": true, "dt": 0.0166667, "steps": 98 },
+  { "op": "capture", "label": "frame_water_area_override" },
+  { "op": "set_locale", "locale": "zh_CN", "text_key": "demo_msg" },
+  { "op": "advance_rich_text", "dt": 0.1, "skip": true },
+  { "op": "capture", "label": "frame_richtext_cjk_url" },
+  { "op": "click_rich_text", "screen_x": 110.0, "screen_y": 446.0 }
+]
