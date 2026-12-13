@@ -4,7 +4,7 @@
 
 2026-11-04 v2，target-state。唯一执行合同[AG019](../plans/archived/019-autographics-m2-unified-release-validation.md)，已交付3daf2eb/归档清理；[共同编辑/发行设计](../../../auto-ui/docs/design/autographics/m2-editor-and-release-convergence.md)定义三合同分工。本轮只规划，无改锁/生成物/候选包/运行/远端发布/标签。
 
-> **命名/迁目录不是本合同验收增项**：正式名Auto Graphics Engine（AGE）；[020更名计划](../plans/020-age-examples-repository-rename.md)只规划同一内容仓ag-examples→age-examples，默认019＋021及扩展M2必需门收口后维护窗口实施，历史号/SHA/schema不改；不能让019依赖020。见[命名决议](../../../auto-ui/docs/design/autographics/age-naming-and-content-repository.md)。
+> **命名/迁目录不是本合同验收增项**：正式名Auto Graphics Engine（AGE）；[020更名计划](../plans/archived/020-age-examples-repository-rename.md)只规划同一内容仓ag-examples→age-examples，默认019＋021及扩展M2必需门收口后维护窗口实施，历史号/SHA/schema不改；不能让019依赖020。见[命名决议](../../../auto-ui/docs/design/autographics/age-naming-and-content-repository.md)。
 
 ## 1. 实际前置与分母
 

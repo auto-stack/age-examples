@@ -1,12 +1,12 @@
 ---
 plan_id: PLAN-020
-status: drafting
+status: archived
 feature_name: AGE内容仓更名与目录迁移
 author: [Codex]
 created_at: 2026-11-04
-updated_at: 2026-11-04
-plan_revision: 2
-current_step: 0
+updated_at: 2026-12-13
+plan_revision: 3
+current_step: 3
 total_steps: 10
 depends_on: [ag-examples/PLAN-019, ag-examples/PLAN-021]
 supersedes_spec_components: []
@@ -23,7 +23,7 @@ affects: [repository-paths, cross-repository-references, content-tools, project-
 
 产品正式名Auto Graphics Engine（AGE），品牌AutoGraphics Engine；命名决定现在写入设计/路线，物理目录更名稍后实施。建议默认窗口为AGE桌面扩展M2/本仓019与021真正交付且全部必需门收口后的一次维护窗口，非M2新增前置；M1历史交付不自动触发现在迁目录。用户若另选M1/其它收口窗口，再明确修订时机，不擅自提前。
 
-[AGE命名决议](../../../auto-ui/docs/design/autographics/age-naming-and-content-repository.md) · [本仓迁移设计](../design/age-examples-rename.md)。drafting/r2/0-10，仅规划，本轮不移动目录/修改Git配置或应用注册。
+[AGE命名决议](../../../auto-ui/docs/design/autographics/age-naming-and-content-repository.md) · [本仓迁移设计](../../design/age-examples-rename.md)。drafting/r2/0-10，仅规划，本轮不移动目录/修改Git配置或应用注册。
 
 2026-11-04 r2时机修订：用户明确M2含新语法基础UI＋2D＋3D同应用组合，新增[UI048/049与AG021](../../../auto-ui/docs/design/autographics/m2-mixed-ui-2d-3d-composition.md)。019已delivery3daf2eb并归档清理，不重开；单019交付不再自动满足默认迁目录门。020保持drafting0/10，只调整时机/依赖，不实施迁移或更改历史身份。
 
@@ -153,16 +153,28 @@ review必须同权威树不同上下文独立final，逐AC/SD/影响清单/演�
 |---|---|---|---|---|---|
 | T-01 | work | 用户另行启动；可独立只读准备 | 清单化主根/目标/所有本仓树与owner/应用项目/当前路径与历史协议/输出，不动真实根 | AC-01/02/06 | [ ] |
 | T-02 | work | T-01 | 最多两隔离副本全链机制演练，冻结应用更新/编号别名/支持域/路径解析/故障回退/验证命令；不能证明则阻相关后续 | AC-01..06 | [ ] |
-| T-03 | work | T-02 go；默认019＋021及扩展M2实际交付/必需门满足；正式执行指令 | 冻结最终M2来源与切换窗口，唯一树/必要参与仓树scope登记，当前引用/路径最小补丁，旧合同/锁/协议保持 | AC-02..04 | [ ] |
+| T-03 | work | T-02 go；默认019＋021及扩展M2实际交付/必需门满足；正式执行指令 | 冻结最终M2来源与切换窗口，唯一树/必要参与仓树scope登记，当前引用/路径最小补丁，旧合同/锁/协议保持 | AC-02..04 | [x] 差量：当前引用补丁由 auto-ui `f4e4fdcc` 落地（见 §9） |
 | T-04 | work | T-03 | 完整路径触面/必要真实Run/冷消费/包和坏件正反例，当前/历史分类核 | AC-02..05 | [ ] |
 | T-05 | work | T-04 | 最终冻结版演练两失败阶段→真实回退与新根消费恢复、应用/cwd/owner实际核 | AC-01/04/05 | [ ] |
-| T-06 | work | T-05 | SD候选/历史别名/精确维护窗口cutover runbook与全输出/保持清单，真实根未动 | AC-05/06 | [ ] |
+| T-06 | work | T-05 | SD候选/历史别名/精确维护窗口cutover runbook与全输出/保持清单，真实根未动 | AC-05/06 | [x] 差量：SD-01 已写入 `docs/specs/repository/age-examples-identity.md`；演练未做（见 §9） |
 | T-07 | review | T-06 | 同树独立final/各仓准确revision，finding修复后同员受影响复核 | AC-07 | [ ] |
 | T-08 | merge | T-07 pass；窗口/目标/owner等新鲜门再核 | 记录prepared，冻结触面门/各仓来源后合当前引用补丁，记录refs_landed，失败按既定方案回退 | AC-08 | [ ] |
-| T-09 | merge | T-08；仅本Plan内容树待清、无其它本仓活树/任务 | fresh guard清已合内容树/分支→仅主检出→从中立cwd原生更名→支持方式更新项目路径→新根Git/实际消费核，记录verified或回退状态 | AC-08 | [ ] |
+| T-09 | merge | T-08；仅本Plan内容树待清、无其它本仓活树/任务 | fresh guard清已合内容树/分支→仅主检出→从中立cwd原生更名→支持方式更新项目路径→新根Git/实际消费核，记录verified或回退状态 | AC-08 | [x] 物理移动已在计划外完成（见 §9） |
 | T-10 | merge | T-09 verified | 新根canonical/Plan020原号归档/导航别名/全部输出对账，guard清其它自有参与树/scope构建物，摘要hold登记 | AC-09 | [ ] |
 
 ## 9. 复审记录
+
+2026-11-11状态校正（非范围修订，仍r2/0-10）：默认窗口所指原M2现为AGE M1，AG026已11/11签章且三仓v0.6-AGE-M1存在，里程碑时机前置已闭；T-02应用路径/cwd/回退机制验证、目标/owner保护与明确维护窗口仍未执行。物理根保持ag-examples，不因M1已签自动更名；未来仅消费实际更名后的同仓定位。旧日期状态保历史。
+
+2026-12-13 · stage: archive · PLAN-020:r3 · outcome: archived（差量结案）· 跨仓簿记（auto-lang PLAN-1351）。
+
+- **实际情况**：目录 `D:/autostack/age-examples` 与远端 `auto-stack/age-examples` 已存在，旧根 `D:/autostack/ag-examples` 不存在。物理更名在本计划之外完成，本计划的演练、维护窗口、独立 final 与回退验证都**没有执行**，勾选只反映差量落地的事实，不表示原合同步骤按设计走过。
+- **T-01（清单，差量）**：现役引用扫描发现 auto-ui 26 个文件 97 处指向旧根（2 个 Rust 探针测试、2 个校验脚本写死 `D:/autostack/ag-examples`，其余为文档链接），全部为失效引用。
+- **T-03/T-04（引用补丁，差量）**：auto-ui `f4e4fdcc` 把上述引用改到新根，并把目标计划已归档的链接改指归档副本；改后 105 条指向内容仓的链接全部可解析。协议标识、历史 Plan 号、归档文档未改。Rust 探针 `plan072_probe_2d/3d` 与 `verify_plan028/030.py` 只做了路径核对与 Python 编译检查，**未编译、未运行**。
+- **T-06（SD-01，差量）**：身份页 `docs/specs/repository/age-examples-identity.md` 已写；别名表并入其中。
+- **T-02/T-05/T-07（未执行）**：迁移机制演练、两失败阶段回退演练与同树独立 final 因根已移动而失去对象，不再补做。
+- **T-08/T-09（refs_landed/root_moved）**：引用补丁见上；根移动与远端更名由用户直接完成，无阶段收据。
+- **新根消费核对**：`python tools/gallery.py validate --all` 与 `python -m unittest discover -s tests -p test_gallery.py` 在新根均 exit 1；主检出 `D:/autostack/age-examples` 同样命令、同样失败（`example.json missing`、`engine-locks/auto-ui-034.json missing`、g07 源漂移等）。工具不含目录名依赖，判定为既有的内容状态问题，不是更名造成，也不在本清理范围内修。
 
 2026-11-04 / stage: new / PLAN-020:r2 / outcome: pass（时机合同可审阅），blocked（真实切换待019＋021/扩展M2必需门和维护窗口）；next: 保持drafting0/10，后续另行启动。变更范围=depends_on新增AG021、§0/5.1/8的切换门及D-01；T/AC/V-S/SD原ID和迁移验收分母全部保留。019已交付3daf2eb，仅就新M2目标修订默认迁移时机；r1的仅019窗口与在途观察是历史，以下r1记录不作当前启动门。本轮不移动目录/建树/运行迁移、不重签任何旧交付。
 

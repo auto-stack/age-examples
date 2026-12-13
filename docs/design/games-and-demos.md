@@ -5,7 +5,7 @@
 
 2026-11-04 v5。Auto Graphics Engine（AGE）内容仍在ag-examples，examples/与games/统一管理，独立工程/公共消费/资源许可及原M2、G2/G3验收保持。AG014/016两游戏、AG017/018剩余Demo迁移均已交付，Gallery22/22；AG019原合同候选已交付3daf2eb。
 
-> **目录更名后置**：[命名决议](../../../auto-ui/docs/design/autographics/age-naming-and-content-repository.md)采用AGE；[020](../plans/020-age-examples-repository-rename.md)仅规划同一仓ag-examples→age-examples，默认M2/019实际交付后维护窗口，历史计划号和交付身份保持；本轮不移动目录。
+> **目录更名后置**：[命名决议](../../../auto-ui/docs/design/autographics/age-naming-and-content-repository.md)采用AGE；[020](../plans/archived/020-age-examples-repository-rename.md)仅规划同一仓ag-examples→age-examples，默认M2/019实际交付后维护窗口，历史计划号和交付身份保持；本轮不移动目录。
 
 ## 目录和计划
 
