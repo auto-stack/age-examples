@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from .cars import build_gt_supercar_glb, build_wheel_glb
+from .car_specs import CAR_SPECS, CAR_SPEC_BY_ID, CarSpec, car_entry_dict, default_car_id
 from .emit import emit_rally_scene
+from .engine_audio import ENGINE_AUDIO_FILES, write_engine_wavs
 from .mesh import MeshPart, dump_parts_glb, encode_opaque_png, gantry_banner_png, tarmac_texture_png
 from .spline import (
     ROAD_HALF_WIDTH,
@@ -36,9 +37,14 @@ __all__ = [
     "sample_circuit_spline",
     "verify_stage_geometry",
     "verify_circuit_geometry",
+    "CAR_SPECS",
+    "CAR_SPEC_BY_ID",
+    "CarSpec",
+    "ENGINE_AUDIO_FILES",
     "build_physics_trimesh",
-    "build_wheel_glb",
-    "build_gt_supercar_glb",
+    "car_entry_dict",
+    "default_car_id",
+    "write_engine_wavs",
     "build_stage_circuit_glb",
     "build_coast_circuit_glb",
     "build_stage_scenery_glb",

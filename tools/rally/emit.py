@@ -7,7 +7,8 @@ import json
 import math
 from pathlib import Path
 
-from .cars import build_gt_supercar_glb, build_wheel_glb
+from .car_specs import CAR_SPECS, CAR_SPEC_BY_ID, car_entry_dict, default_car_id
+from .engine_audio import ENGINE_AUDIO_FILES, write_engine_wavs
 from .spline import (
     ROAD_HALF_WIDTH,
     _yaw_pitch_from_fwd,
@@ -26,13 +27,6 @@ from .tracks import (
     build_stage_scenery_glb,
 )
 
-RIVAL_VARIANTS = [
-    ("rival_azure",   "assets/rival-azure.glb",   "Azure Arrow Rival",   [0.10, 0.52, 0.96], [0.96, 0.94, 0.86], "Glacier stripes"),
-    ("rival_gold",    "assets/rival-gold.glb",    "Solaris Gold Rival",  [0.95, 0.68, 0.12], [0.12, 0.14, 0.18], "Carbon stripes"),
-    ("rival_emerald", "assets/rival-emerald.glb", "Emerald Apex Rival",  [0.10, 0.72, 0.44], [0.95, 0.97, 0.92], "Silver stripes"),
-    ("rival_crimson", "assets/rival-crimson.glb", "Crimson Viper Rival", [0.88, 0.12, 0.18], [0.96, 0.92, 0.74], "Ivory stripes"),
-    ("rival_violet",  "assets/rival-violet.glb",  "Violet Pulse Rival",  [0.54, 0.20, 0.88], [0.22, 0.92, 0.96], "Cyan stripes"),
-]
 RIVAL_WHEEL_OFFSETS = [
     [0.88, -0.13, 1.32],
     [-0.88, -0.13, 1.32],
@@ -50,6 +44,15 @@ RIVAL_STATIC_SLOTS = [
     (2.35, -4.2),
     (2.45,  4.2),
 ]
+LEGACY_CAR_GLBS = (
+    "coral-arrow.glb",
+    "wheel.glb",
+    "rival-azure.glb",
+    "rival-crimson.glb",
+    "rival-emerald.glb",
+    "rival-gold.glb",
+    "rival-violet.glb",
+)
 
 DRIVERS_ROSTER = [
     {
@@ -242,7 +245,7 @@ def _emit_single_stage(
     checkpoints_spec: list[dict],
     field_size: int,
     grid_anchor_s: float,
-    rival_liveries: list[int],
+    rival_car_ids: list[str],
     spawn_pos: tuple[float, float, float],
     grid_pos: tuple[float, float, float],
 ):
@@ -364,38 +367,47 @@ def _emit_single_stage(
     sensors_at = "\n".join(sensor_blocks)
 
     rival_count = field_size - 1
-    assert len(rival_liveries) == rival_count and 1 <= rival_count <= len(RIVAL_STATIC_SLOTS)
+    assert len(rival_car_ids) == rival_count and 1 <= rival_count <= len(RIVAL_STATIC_SLOTS)
     rival_nodes = [f"rival_{k}" for k in range(1, rival_count + 1)]
-    distinct_indices = list(dict.fromkeys(rival_liveries))
-    assert len(distinct_indices) <= 4, f"{node_name}: {len(distinct_indices)} distinct rival liveries > 4"
+    player_car_id = default_car_id()
+    player_body_glb = f"assets/cars/{player_car_id}.glb"
+    player_wheel_glb = f"assets/cars/{player_car_id}-wheel.glb"
+
+    res_bindings = [
+        ("racer", player_body_glb),
+        ("racer_wheel", player_wheel_glb),
+    ]
     distinct_glbs = {
-        "assets/coral-arrow.glb",
-        "assets/wheel.glb",
+        player_body_glb,
+        player_wheel_glb,
         f"assets/{circuit_glb}",
         f"assets/{scenery_glb}",
-        *(RIVAL_VARIANTS[i][1] for i in distinct_indices),
     }
-    assert len(distinct_glbs) <= 8, f"{node_name}: distinct GLB count {len(distinct_glbs)} exceeds MAX_ASSETS=8"
-    print(f"  Assets [{node_name}]: {len(distinct_glbs)} distinct GLBs (<= 8)")
-    used_rival_vars = [RIVAL_VARIANTS[i][0] for i in distinct_indices]
-    use_list = ", ".join(["racer", *used_rival_vars, "wheel_mesh", "coast_circuit", "coast_scenery"])
+    for idx, cid in enumerate(rival_car_ids):
+        assert cid in CAR_SPEC_BY_ID, f"unknown car id {cid!r}"
+        k = idx + 1
+        c_glb = f"assets/cars/{cid}.glb"
+        w_glb = f"assets/cars/{cid}-wheel.glb"
+        res_bindings.append((f"rival_car_{k}", c_glb))
+        res_bindings.append((f"rival_wheel_{k}", w_glb))
+        distinct_glbs.add(c_glb)
+        distinct_glbs.add(w_glb)
 
-    res_lines = ['let racer = model3d.glb("assets/coral-arrow.glb")']
-    for i in distinct_indices:
-        rvar, rpath, *_ = RIVAL_VARIANTS[i]
-        res_lines.append(f'let {rvar} = model3d.glb("{rpath}")')
-    res_lines += [
-        'let wheel_mesh = model3d.glb("assets/wheel.glb")',
-        f'let coast_circuit = model3d.glb("assets/{circuit_glb}")',
-        f'let coast_scenery = model3d.glb("assets/{scenery_glb}")',
-    ]
-    resources_at = "\n".join(res_lines) + "\n"
+    res_bindings.extend([
+        ("coast_circuit", f"assets/{circuit_glb}"),
+        ("coast_scenery", f"assets/{scenery_glb}"),
+    ])
+    assert len(distinct_glbs) <= 32, f"{node_name}: distinct GLB count {len(distinct_glbs)} exceeds MAX_SCENE_ASSETS=32"
+    print(f"  Assets [{node_name}]: {len(distinct_glbs)} distinct GLBs (<= 32)")
+    use_list = ", ".join(name for name, _ in res_bindings)
+    resources_at = "\n".join(f'let {name} = model3d.glb("{path}")' for name, path in res_bindings) + "\n"
     (stage_dir / "resources.at").write_text(resources_at, encoding="utf-8", newline="\n")
 
     rival_blocks = []
     for idx in range(rival_count):
         k = idx + 1
-        rvar = RIVAL_VARIANTS[rival_liveries[idx]][0]
+        rvar = f"rival_car_{k}"
+        wvar = f"rival_wheel_{k}"
         u_val, lane = RIVAL_STATIC_SLOTS[idx]
         i0 = int(u_val) % 32
         i1 = (i0 + 1) % 32
@@ -438,7 +450,7 @@ def _emit_single_stage(
             wy = ry + oy
             wz = rz - ox * syaw + oz * cyaw
             rival_blocks.append(f"""        model3d rival_{k}_wheel_{wname} {{
-            model: wheel_mesh
+            model: {wvar}
             position: ({wx:.4f}, {wy:.4f}, {wz:.4f})
             yaw: {ryaw:.4f}
         }}""")
@@ -594,19 +606,19 @@ node {node_name} {{
             friction: 0.04
         }}
         model3d left_front {{
-            model: wheel_mesh
+            model: racer_wheel
             position: (0.88, {sy - 0.13:.4f}, {sz + 1.32:.4f})
         }}
         model3d right_front {{
-            model: wheel_mesh
+            model: racer_wheel
             position: (-0.88, {sy - 0.13:.4f}, {sz + 1.32:.4f})
         }}
         model3d left_rear {{
-            model: wheel_mesh
+            model: racer_wheel
             position: (0.88, {sy - 0.13:.4f}, {sz - 1.32:.4f})
         }}
         model3d right_rear {{
-            model: wheel_mesh
+            model: racer_wheel
             position: (-0.88, {sy - 0.13:.4f}, {sz - 1.32:.4f})
         }}
         vehicleController3d driver {{
@@ -876,11 +888,14 @@ def emit_rally_scene(repo_root: Path):
         )
     )
 
-    # Emit wheel-less body GLBs for all 5 rival liveries
-    for _, rel_path, title, rgb, stripe_rgb, accent_name in RIVAL_VARIANTS:
-        (rally_dir / rel_path).write_bytes(
-            build_gt_supercar_glb(Glb, title, rgb, stripe_rgb, accent_name, include_wheels=False)
-        )
+    # Remove legacy single-body/wheel GLBs superseded by assets/cars/*.glb
+    for legacy_name in LEGACY_CAR_GLBS:
+        legacy_path = assets_dir / legacy_name
+        if legacy_path.is_file():
+            legacy_path.unlink()
+
+    # Synthesize engine WAV loops (V8, V12, W16, EV)
+    write_engine_wavs(assets_dir)
 
     # Emit Stage 1 (src/main.at)
     s1_manifest = _emit_single_stage(
@@ -903,7 +918,13 @@ def emit_rally_scene(repo_root: Path):
         ],
         field_size=6,
         grid_anchor_s=22.0,
-        rival_liveries=[0, 1, 2, 3, 0],
+        rival_car_ids=[
+            "laferrari",
+            "lambo_aventador_svj",
+            "bugatti_veyron",
+            "yangwang_u9_xtreme",
+            "xiaomi_su7_ultra",
+        ],
         spawn_pos=(0.0, 0.78, -22.0),
         grid_pos=(0.0, 0.30, -26.0),
     )
@@ -929,7 +950,13 @@ def emit_rally_scene(repo_root: Path):
         ],
         field_size=6,
         grid_anchor_s=20.8,
-        rival_liveries=[3, 4, 1, 2, 4],
+        rival_car_ids=[
+            "porsche_918",
+            "mclaren_p1",
+            "koenigsegg_jesko",
+            "laferrari",
+            "lambo_aventador_svj",
+        ],
         spawn_pos=(0.0, 0.88, -20.0),
         grid_pos=(0.0, 0.40, -24.0),
     )
@@ -955,7 +982,11 @@ def emit_rally_scene(repo_root: Path):
         ],
         field_size=4,
         grid_anchor_s=18.0,
-        rival_liveries=[4, 0, 1],
+        rival_car_ids=[
+            "yangwang_u9_xtreme",
+            "xiaomi_su7_ultra",
+            "porsche_918",
+        ],
         spawn_pos=(0.0, 0.98, -20.0),
         grid_pos=(0.0, 0.50, -24.0),
     )
@@ -968,6 +999,8 @@ def emit_rally_scene(repo_root: Path):
         "title": "Prism Coast Rally",
         "game": "none",
         "hud": "rally",
+        "default_car": default_car_id(),
+        "cars": [car_entry_dict(spec) for spec in CAR_SPECS],
         "drivers": DRIVERS_ROSTER,
         "rally": s1_manifest,
         "stages": [
@@ -995,6 +1028,7 @@ def emit_rally_scene(repo_root: Path):
         ],
         "audio": {
             "drive_loop": "assets/motor-loop.wav",
+            "engine_loops": ENGINE_AUDIO_FILES,
             "drift_loop": "assets/drift-loop.wav",
             "boost": "assets/boost-burst.wav",
             "countdown": "assets/countdown-beep.wav",
@@ -1012,44 +1046,46 @@ def emit_rally_scene(repo_root: Path):
         "assets/checkpoint-chime.wav": "Original synthesized two-tone sector checkpoint chime.",
         "assets/coast-circuit.glb": "Original 200-segment seamless spline coastal circuit GLB with glowing chevron boost pads, embedded textures, curbs, rails, arches, and viaduct piers.",
         "assets/coast-scenery.glb": "Original sculpted bay islands, palm trees, lighthouse, skyline, suspension bridge, yachts, grandstands, and chevrons GLB.",
-        "assets/coral-arrow.glb": "Original sculpted Coral Arrow GT supercar GLB with aero wing, glass canopy, LED lamps, and racing stripes.",
         "assets/countdown-beep.wav": "Original synthesized race start countdown beep.",
         "assets/drift-loop.wav": "Original synthesized seamless tire drift screech loop.",
         "assets/drift-spark.png": "Original 128x128 additive drift spark streak sprite.",
+        "assets/engine-ev.wav": "Original phase-aligned harmonic EV motor whine loop.",
+        "assets/engine-v12.wav": "Original phase-aligned harmonic V12 engine loop.",
+        "assets/engine-v8.wav": "Original phase-aligned harmonic cross-plane V8 engine loop.",
+        "assets/engine-w16.wav": "Original phase-aligned harmonic W16 quad-turbo engine loop.",
         "assets/finish-fanfare.wav": "Original synthesized finish line major triad fanfare.",
         "assets/grid-marking.png": "Original 256x256 finish line checker texture.",
         "assets/motor-loop.wav": "Original phase-aligned harmonic engine loop.",
-        "assets/rival-azure.glb": "Original sculpted Azure Rival GT supercar body GLB (wheels mounted separately).",
-        "assets/rival-crimson.glb": "Original sculpted Crimson Rival GT supercar body GLB (wheels mounted separately).",
-        "assets/rival-emerald.glb": "Original sculpted Emerald Rival GT supercar body GLB (wheels mounted separately).",
-        "assets/rival-gold.glb": "Original sculpted Gold Rival GT supercar body GLB (wheels mounted separately).",
-        "assets/rival-violet.glb": "Original sculpted Violet Rival GT supercar body GLB (wheels mounted separately).",
         "assets/skyway-circuit.glb": "Original 200-segment banked 3D rollercoaster figure-8 overpass circuit GLB with glowing chevron boost pads and straddle piers.",
         "assets/skyway-scenery.glb": "Original skyway coaster rings, coastal city skyline, suspension bridge, mountains, yachts, and lighthouse GLB.",
         "assets/throttle-flare.png": "Original 128x128 additive spark sprite for the boost trail.",
         "assets/tire-dust.png": "Original 128x128 granular tire dust sprite.",
         "assets/wall-thud.wav": "Original synthesized guardrail collision thud.",
-        "assets/wheel.glb": "Original forged 5-spoke Y-split alloy wheel GLB with tire, rotor, and caliper.",
     }
     local_files = []
-    for p in sorted(assets_dir.iterdir()):
+    for p in sorted(assets_dir.rglob("*")):
         if p.is_file() and p.name != "LICENSE.md":
             rel = p.relative_to(rally_dir).as_posix()
+            origin = (
+                "Original Blender 5.3 procedural tribute model, no trademarks"
+                if rel.startswith("assets/cars/")
+                else origins[rel]
+            )
             local_files.append({
                 "path": rel,
                 "license": "CC0-1.0",
                 "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
-                "origin": origins[rel],
+                "origin": origin,
             })
     showcase_path = rally_dir / "showcase.json"
     sc = json.loads(showcase_path.read_text(encoding="utf-8"))
-    sc["plan"] = "PLAN-069"
-    sc["wave"] = "F1.9-AI"
+    sc["plan"] = "PLAN-070"
+    sc["wave"] = "F1.10-Cars"
     sc["upstream_contracts"] = [
         "auto-ui/PLAN-175", "auto-ui/PLAN-176", "auto-ui/PLAN-177",
         "auto-ui/PLAN-178", "auto-ui/PLAN-191", "auto-ui/PLAN-192",
         "auto-ui/PLAN-193", "auto-ui/PLAN-194",
-        "auto-ui/PLAN-210", "auto-ui/PLAN-211",
+        "auto-ui/PLAN-210", "auto-ui/PLAN-211", "auto-ui/PLAN-212",
     ]
     sc["assets"]["local_files"] = local_files
     showcase_path.write_text(json.dumps(sc, indent=2) + "\n", encoding="utf-8", newline="\n")

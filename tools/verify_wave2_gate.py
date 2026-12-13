@@ -324,7 +324,7 @@ def verify_game_assets():
         project = GAMES / game
         assets = read_json(project / "showcase.json")["assets"]
         assert not assets["external_assets"]
-        actual = {path.relative_to(project).as_posix() for path in (project / "assets").iterdir()
+        actual = {path.relative_to(project).as_posix() for path in (project / "assets").rglob("*")
                   if path.is_file() and path.name != "LICENSE.md"}
         assert {row["path"] for row in assets["local_files"]} == actual
         for row in assets["local_files"]:
