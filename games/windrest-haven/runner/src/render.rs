@@ -1,14 +1,21 @@
 //! Thin scene adapter consuming AGE's `agp::render2d::oblique2d` 4-pass renderer.
 
+use std::cell::RefCell;
 use std::fs;
 use std::path::Path;
 
+use agp::assets::decode_png_bytes;
 use agp::physics2d::project_shadow_scale;
 use agp::render2d::lighting2d::Lighting2dPass;
+use agp::render2d::lit_sprite2d::{
+    generate_normal_map_from_rgba, generate_specular_map_from_rgba, LitSprite2dCmd,
+    LitSprite2dPipeline,
+};
 use agp::render2d::oblique2d::{
     Oblique2dRenderer, ObliqueFrame, ObliqueSprite, YSortedSprite, DEFAULT_OBLIQUE_CAPACITY,
 };
 use agp::render2d::sprite_fx::{SpriteFxCmd, SpriteFxPipeline};
+use agp::renderer::sprite::frame_uv;
 use agp::renderer::GpuDevice;
 
 use crate::world::{World, ACTION_TALK};
@@ -20,6 +27,7 @@ pub struct SceneRenderer {
     engine: Oblique2dRenderer,
     fx_pipeline: SpriteFxPipeline,
     lighting_pass: Lighting2dPass,
+    lit_pipeline: RefCell<LitSprite2dPipeline>,
 }
 
 impl SceneRenderer {
@@ -46,10 +54,27 @@ impl SceneRenderer {
             SpriteFxPipeline::new(gpu, format).map_err(|e| format!("SpriteFxPipeline: {e}"))?;
         let lighting_pass = Lighting2dPass::new(gpu, format, 1280, 720)
             .map_err(|e| format!("Lighting2dPass: {e}"))?;
+        let lit_pipeline = LitSprite2dPipeline::new(gpu, format)
+            .map_err(|e| format!("LitSprite2dPipeline: {e}"))?;
+        let ore_atlas = world
+            .manifest
+            .sprites
+            .get("ore_vein")
+            .map(|s| s.atlas.as_str())
+            .unwrap_or("props.png");
+        if let Ok(bytes) = fs::read(assets.join(ore_atlas)) {
+            if let Ok(img) = decode_png_bytes(&bytes, "") {
+                let norm = generate_normal_map_from_rgba(&img, 1.8);
+                let spec = generate_specular_map_from_rgba(&img, 0.30);
+                let _ = lit_pipeline.register_linear_texture(gpu, "props_normal", &norm);
+                let _ = lit_pipeline.register_linear_texture(gpu, "props_specular", &spec);
+            }
+        }
         Ok(Self {
             engine,
             fx_pipeline,
             lighting_pass,
+            lit_pipeline: RefCell::new(lit_pipeline),
         })
     }
 
@@ -283,23 +308,6 @@ impl SceneRenderer {
             });
         }
         if world.current_map == "spirit_cave" {
-            for node in &world.ore_nodes {
-                if !node.mined {
-                    if let Some(sprite) = Self::make_sprite(
-                        world,
-                        "ore_vein",
-                        [node.x, node.y - 0.72],
-                        [1.5, 1.5],
-                        false,
-                        day_tint,
-                    ) {
-                        y_sorted.push(YSortedSprite {
-                            foot_y: node.y,
-                            sprite,
-                        });
-                    }
-                }
-            }
             for enemy in &world.cave_enemies {
                 if !enemy.alive {
                     continue;
@@ -510,23 +518,66 @@ impl SceneRenderer {
         self.engine.render(gpu, view, &frame)?;
 
         let fade_alpha = world.fade_alpha();
+        let occluders = world.collect_occluders();
+        let (modulate, lights) = if world.is_dusk || world.current_map == "spirit_cave" {
+            world.collect_lights()
+        } else {
+            (agp::render2d::lighting2d::CanvasModulate::default(), Vec::new())
+        };
         if world.is_dusk || world.current_map == "spirit_cave" || fade_alpha > 0.01 {
-            let (modulate, lights) = if world.is_dusk || world.current_map == "spirit_cave" {
-                world.collect_lights()
-            } else {
-                (agp::render2d::lighting2d::CanvasModulate::default(), Vec::new())
-            };
             let fade = (fade_alpha > 0.01).then_some(([0.04, 0.03, 0.06], fade_alpha));
             self.lighting_pass
-                .apply(
+                .apply_with_occluders(
                     gpu,
                     view,
                     [left, top, VIEW_W_TILES, VIEW_H_TILES],
                     &modulate,
                     &lights,
+                    &occluders,
                     fade,
                 )
                 .map_err(|e| format!("lighting2d: {e}"))?;
+        }
+        if world.current_map == "spirit_cave" {
+            if let Some(entry) = world.manifest.sprites.get("ore_vein") {
+                if let Some(&[aw, ah]) = self.engine.atlas_sizes().get(&entry.atlas) {
+                    if let Ok(uv) = frame_uv(entry.rect, aw, ah, false) {
+                        let lit_cmds: Vec<LitSprite2dCmd> = world
+                            .ore_nodes
+                            .iter()
+                            .filter(|n| !n.mined)
+                            .map(|node| {
+                                let mut cmd = LitSprite2dCmd::new(
+                                    [node.x, node.y - 0.72],
+                                    [1.5, 1.5],
+                                    uv,
+                                    &entry.atlas,
+                                );
+                                cmd.normal_texture = Some("props_normal".into());
+                                cmd.specular_texture = Some("props_specular".into());
+                                cmd.normal_strength = 1.6;
+                                cmd.specular_strength = 0.85;
+                                cmd.shininess = 28.0;
+                                cmd
+                            })
+                            .collect();
+                        if !lit_cmds.is_empty() {
+                            let mut lp = self.lit_pipeline.borrow_mut();
+                            lp.set_ortho_camera(left, left + VIEW_W_TILES, top + VIEW_H_TILES, top);
+                            lp.render_with(
+                                gpu,
+                                view,
+                                &lit_cmds,
+                                modulate.ambient,
+                                &lights,
+                                &occluders,
+                                self.engine.store(),
+                            )
+                            .map_err(|e| format!("lit_sprite2d: {e}"))?;
+                        }
+                    }
+                }
+            }
         }
 
         let mut fx_cmds = Vec::with_capacity(140);

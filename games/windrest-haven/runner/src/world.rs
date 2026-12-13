@@ -21,8 +21,10 @@ use agp::render2d::autotile::{blob47_index, blob47_mask, NEIGHBORS_8};
 use agp::render2d::autotile::cardinal_mask;
 use agp::render2d::camera2d::Camera2d;
 #[cfg(test)]
-use agp::render2d::lighting2d::evaluate_light_at;
-use agp::render2d::lighting2d::{CanvasModulate, PointLight2d};
+use agp::render2d::lighting2d::{evaluate_light_at, evaluate_light_with_shadows, shadow_visibility_at};
+use agp::render2d::lighting2d::{
+    CanvasModulate, DayNightCurve2D, LightOccluder2D, PointLight2d, ShadowFilter2D,
+};
 use agp::render2d::particles2d::{ParticleEmitter2d, ParticleEmitterConfig, ParticlePreset};
 use agp::render2d::tileset::{PropValue, TileSetV2};
 use agp::scene2d::{
@@ -1276,18 +1278,63 @@ impl World {
 
     pub fn collect_lights(&self) -> (CanvasModulate, Vec<PointLight2d>) {
         if self.current_map == "spirit_cave" {
-            let mut modulate = CanvasModulate::from_time_of_day(0.85);
-            modulate.ambient = [0.24, 0.28, 0.42];
+            let curve = DayNightCurve2D::stardew_default().sample(0.88);
+            let mut modulate = CanvasModulate {
+                enabled: true,
+                ambient: [
+                    curve.ambient[0].min(0.24),
+                    curve.ambient[1].min(0.28),
+                    curve.ambient[2].min(0.42),
+                ],
+            };
             modulate.enabled = true;
-            let lights = vec![
-                PointLight2d::radial([6.5, 7.2], 4.5, [0.45, 0.88, 1.0], 1.25),
-                PointLight2d::radial([14.2, 7.0], 5.2, [0.95, 0.72, 0.35], 1.35),
-                PointLight2d::radial([16.0, 8.2], 4.0, [0.48, 0.92, 0.96], 1.15),
-            ];
-            return (modulate, lights);
+            let mut l0 = PointLight2d::radial_shadowed(
+                [6.5, 7.2],
+                4.8,
+                [0.45, 0.88, 1.0],
+                1.3,
+                ShadowFilter2D::Pcf5,
+                0.24,
+            );
+            l0.height = 0.42;
+            l0.shadow_color = [0.04, 0.06, 0.14, 0.82];
+            let mut l1 = PointLight2d::radial_shadowed(
+                [14.2, 7.0],
+                5.4,
+                [0.95, 0.72, 0.35],
+                1.4,
+                ShadowFilter2D::Pcf5,
+                0.24,
+            );
+            l1.height = 0.42;
+            l1.shadow_color = [0.05, 0.06, 0.12, 0.80];
+            let mut l2 = PointLight2d::radial_shadowed(
+                [16.0, 8.2],
+                4.2,
+                [0.48, 0.92, 0.96],
+                1.2,
+                ShadowFilter2D::Pcf5,
+                0.22,
+            );
+            l2.height = 0.40;
+            let mut player_lantern = PointLight2d::radial_shadowed(
+                [self.player_x, self.player_foot_y - 0.55],
+                5.0,
+                [1.0, 0.86, 0.56],
+                1.35,
+                ShadowFilter2D::Pcf5,
+                0.20,
+            );
+            player_lantern.height = 0.45;
+            player_lantern.shadow_color = [0.04, 0.05, 0.12, 0.80];
+            return (modulate, vec![l0, l1, l2, player_lantern]);
         }
         let t = if self.is_dusk { 0.78 } else { 0.50 };
-        let mut modulate = CanvasModulate::from_time_of_day(t);
+        let curve = DayNightCurve2D::stardew_default().sample(t);
+        let mut modulate = CanvasModulate {
+            enabled: self.is_dusk,
+            ambient: curve.ambient,
+        };
         if !self.is_dusk {
             let tint = match self.clock.season {
                 Season::Spring => [1.0, 0.99, 0.97],
@@ -1297,19 +1344,89 @@ impl World {
             };
             modulate.ambient = tint;
             modulate.enabled = self.clock.weather != Weather::Sunny || self.clock.season != Season::Spring;
-        } else {
-            modulate.enabled = true;
         }
         let mut lights = Vec::new();
         for ent in &self.map.entities {
             if let Some([lx, ly]) = ent.lantern {
-                lights.push(PointLight2d::radial([lx, ly], 4.2, [1.0, 0.82, 0.45], 1.25));
+                let mut l = PointLight2d::radial_shadowed(
+                    [lx, ly],
+                    4.6,
+                    [1.0, 0.82, 0.45],
+                    1.3,
+                    ShadowFilter2D::Pcf5,
+                    0.22,
+                );
+                l.height = 0.45;
+                l.shadow_color = [0.06, 0.08, 0.16, 0.78];
+                lights.push(l);
             }
         }
         for [gx, gy] in [[8.45, 7.1], [9.9, 7.1], [29.8, 7.6], [32.9, 7.2]] {
-            lights.push(PointLight2d::radial([gx, gy], 3.8, [1.0, 0.80, 0.48], 1.15));
+            let mut l = PointLight2d::radial_shadowed(
+                [gx, gy],
+                4.2,
+                [1.0, 0.80, 0.48],
+                1.2,
+                ShadowFilter2D::Pcf5,
+                0.22,
+            );
+            l.height = 0.45;
+            l.shadow_color = [0.06, 0.08, 0.16, 0.78];
+            lights.push(l);
         }
         (modulate, lights)
+    }
+
+    pub fn collect_occluders(&self) -> Vec<LightOccluder2D> {
+        let mut occs = Vec::new();
+        if self.current_map == "spirit_cave" {
+            for node in &self.ore_nodes {
+                if !node.mined {
+                    occs.push(LightOccluder2D::rect(
+                        format!("ore_{}", node.id),
+                        [node.x - 0.42, node.y - 0.42],
+                        [node.x + 0.42, node.y + 0.06],
+                    ));
+                }
+            }
+            return occs;
+        }
+        let (_, lights) = self.collect_lights();
+        for (idx, ent) in self.map.entities.iter().enumerate() {
+            let Some(c) = ent.coll else {
+                continue;
+            };
+            if ent.is_bridge
+                || ent.sprite.is_empty()
+                || ent.sprite.contains("fence")
+                || ent.sprite.contains("bridge")
+                || ent.sprite.contains("lamp")
+                || ent.sprite.contains("lantern")
+                || ent.sprite.contains("cottage")
+                || ent.sprite.contains("house")
+                || ent.sprite.contains("building")
+                || ent.sprite.contains("shop")
+                || ent.sprite.contains("smithy")
+                || ent.sprite.contains("mill")
+            {
+                continue;
+            }
+            // Keep light origins safely outside solid occluder rectangles so lamps are never self-occluded.
+            let contains_light = lights.iter().any(|l| {
+                l.position[0] >= c[0] - 0.08
+                    && l.position[0] <= c[2] + 0.08
+                    && l.position[1] >= c[1] - 0.08
+                    && l.position[1] <= c[3] + 0.08
+            });
+            if !contains_light {
+                occs.push(LightOccluder2D::rect(
+                    format!("{}_{idx}", ent.sprite),
+                    [c[0], c[1]],
+                    [c[2], c[3]],
+                ));
+            }
+        }
+        occs
     }
 
     #[cfg(test)]
@@ -3147,5 +3264,62 @@ mod tests {
         state.set_key("KeyZ", true);
         state.step(0.016);
         assert!(state.is_action_just_pressed("interact"));
+    }
+
+    #[test]
+    fn w2d6b_day_night_curve_modulates_dusk_and_noon_cleanly() {
+        let mut world = World::load(&project_root()).expect("world load");
+        let (mod_noon, _) = world.collect_lights();
+        assert!(mod_noon.ambient[0] > 0.95);
+
+        world.toggle_dusk();
+        let (mod_dusk, dusk_lights) = world.collect_lights();
+        assert!(mod_dusk.enabled);
+        assert!(mod_dusk.ambient[0] < 0.50 && mod_dusk.ambient[2] > mod_dusk.ambient[0]);
+        assert!(!dusk_lights.is_empty());
+        assert!(dusk_lights.iter().all(|l| l.shadow_enabled));
+    }
+
+    #[test]
+    fn w2d6b_farm_and_cave_collect_occluders_for_structures_and_ores() {
+        let mut world = World::load(&project_root()).expect("world load");
+        let farm_occ = world.collect_occluders();
+        assert!(!farm_occ.is_empty(), "expected farm structure/tree occluders");
+
+        world.warp_to_zone("spirit_cave").expect("warp cave");
+        let cave_occ = world.collect_occluders();
+        assert_eq!(cave_occ.len(), world.ore_nodes.len());
+    }
+
+    #[test]
+    fn w2d6b_spirit_cave_follow_lantern_and_ore_shadow_occlusion() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.warp_to_zone("spirit_cave").expect("warp cave");
+        world.player_x = 6.2;
+        world.player_foot_y = 7.5;
+        let (_, lights) = world.collect_lights();
+        assert!(lights.len() >= 4);
+        let follow = lights.last().unwrap();
+        assert!((follow.position[0] - 6.2).abs() < 1e-4);
+
+        let occs = world.collect_occluders();
+        // Follow lantern at x=6.2 sits left of vein_west (x=7.2); point at x=8.2 behind vein_west is occluded.
+        let vis_front = shadow_visibility_at(follow, [6.6, 7.5], &occs);
+        let vis_behind = shadow_visibility_at(follow, [8.2, 7.4], &occs);
+        assert!(vis_front > 0.85, "expected front clear ({vis_front})");
+        assert!(vis_behind < vis_front - 0.5, "expected ore shadow occlusion ({vis_behind} vs {vis_front})");
+    }
+
+    #[test]
+    fn w2d6b_shadowed_lights_cast_lower_visibility_behind_occluder() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.warp_to_zone("spirit_cave").expect("warp cave");
+        let (modulate, lights) = world.collect_lights();
+        let occs = world.collect_occluders();
+        let lit = evaluate_light_with_shadows(modulate.ambient, &lights, &occs, [6.5, 7.2]);
+        let unshadowed = evaluate_light_at(modulate.ambient, &lights, [8.3, 7.4]);
+        let shadowed = evaluate_light_with_shadows(modulate.ambient, &lights, &occs, [8.3, 7.4]);
+        assert!(lit[1] > shadowed[1] + 0.15);
+        assert!(shadowed[0] <= unshadowed[0] + 1e-4);
     }
 }

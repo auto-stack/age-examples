@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -47,14 +48,15 @@ def main() -> int:
     wr_root = AGE_EXAMPLES / "games" / "windrest-haven"
     wr_manifest = wr_root / "runner" / "Cargo.toml"
 
-    print("[1/3] Running windrest-haven-runner 37 unit tests & --release build...")
+    print("[1/3] Running windrest-haven-runner unit tests (>=37) & --release build...")
     proc_test = subprocess.run(
         ["cargo", "test", "--manifest-path", str(wr_manifest)],
         env=env, capture_output=True, text=True, check=False,
     )
     if proc_test.returncode != 0:
         raise AssertionError(f"windrest-haven cargo test failed:\n{proc_test.stdout}\n{proc_test.stderr}")
-    assert "37 passed; 0 failed" in proc_test.stdout, f"Expected 37 passed:\n{proc_test.stdout}"
+    m = re.search(r"(\d+) passed; (\d+) failed", proc_test.stdout)
+    assert m and int(m.group(1)) >= 37 and int(m.group(2)) == 0, f"Expected >=37 passed, 0 failed:\n{proc_test.stdout}"
 
     proc_rel = subprocess.run(
         ["cargo", "build", "--manifest-path", str(wr_manifest), "--release"],
