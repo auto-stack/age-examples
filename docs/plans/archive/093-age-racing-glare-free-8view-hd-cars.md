@@ -1,7 +1,12 @@
 # PLAN-093: Glare-Free 8-Angle Hard-Surface 9-Car Remake
 
-- **Status**: Complete (Verified in `D:\autostack\age-examples-plan-091` / `plan-092`)
+- **Status**: Archived
 - **Track**: Racing HD Overhaul Phase 2 (`docs/design/games/racing-hd-overhaul.md`)
+
+## Checklist
+- [x] **T1 (8-Angle Matte References)**: Generate 18 glare-free matte flat-diffuse references (`ortho_4view_matte.png`, `perspective_4view_matte.png`) across all 9 cars under `concept_art/<car_id>/`.
+- [x] **T2 (Delit 2K PBR Atlas & Blender Hard-Surface)**: Upgrade `tools/rally/extract_blueprints.py` (pure delit paint + crisp CAD shutlines + 2x2 carbon + hex mesh) and `tools/rally/blender_cars_hd.py` (`SubD` coachwork, arched pillars, LED DRLs, aero wings, wheel clearance).
+- [x] **T3 (Verification)**: Pass `verify_cars.py --repro` (9/9 cars, `[2048, 2048]`), visually inspect all 9 Garage renders, `--smoke-garage-cycle`, and Stage 1 `laferrari` drive smoke.
 
 ## Goal
 Eliminate baked studio specular reflections and shape distortion across all 9 playable cars in `showcases/ai-3d-games/arcade_rally_3d/` by replacing glossy turnaround photo-projection with:

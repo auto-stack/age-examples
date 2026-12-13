@@ -37,6 +37,9 @@
 | [PLAN-071](071-age-racing-garage-showroom-scene.md) | 3D 聚光灯旋转车库展厅场景（协同 [auto-ui/PLAN-213](../../../auto-ui/docs/plans/213-age-racing-garage-showroom-and-flow.md)） | pending |
 | [PLAN-072](072-age-racing-four-new-world-tracks.md) | 新增 4 条世界地貌赛道：沙漠(8车)/霓虹都市(10车)/草原(7车)/浮空群岛(5车)（协同 [auto-ui/PLAN-214](../../../auto-ui/docs/plans/214-age-racing-track-respawn-and-biomes.md)） | pending |
 | [PLAN-073](073-age-racing-world-tour-polish-and-gate.md) | 撞击火花特效、World Tour 总门禁脚本与旗舰文档收口（协同 [auto-ui/PLAN-215](../../../auto-ui/docs/plans/215-age-racing-horizon-nfs-polish.md)） | pending |
+| [PLAN-092](archive/092-age-racing-edge-anti-stuck-physics.md) | Racing HD Overhaul Phase 1：赛道边缘零摩擦防卡死护栏与引擎滑壁接入（协同 [auto-ui/PLAN-236](../../../auto-ui/docs/plans/archive/236-age-racing-edge-glide-and-asset3d-integration.md)） | archived, 3/3 |
+| [PLAN-093](archive/093-age-racing-glare-free-8view-hd-cars.md) | Racing HD Overhaul Phase 2：去高光 8 视角平涂原画 + 2K 纯净材质图集与 Blender 硬表面 9 车重制 | archived, 3/3 |
+| [PLAN-094](archive/094-age-racing-procedural-hd-tracks-and-biomes.md) | Racing HD Overhaul Phase 3：7 地貌概念原画、GPU 烘焙赛道 PBR 与 AGE 3D 程序化地标景物重建（7 关 World Tour 全绿 + Wave 2 `max_channel_diff=0`） | archived, 3/3 |
 
 ## AGE三路线执行合同更新（2026-11-17，仅规划）
 

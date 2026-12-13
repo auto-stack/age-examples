@@ -1639,7 +1639,7 @@ def emit_rally_scene(repo_root: Path):
         "auto-ui/PLAN-178", "auto-ui/PLAN-191", "auto-ui/PLAN-192",
         "auto-ui/PLAN-193", "auto-ui/PLAN-194",
         "auto-ui/PLAN-210", "auto-ui/PLAN-211", "auto-ui/PLAN-212", "auto-ui/PLAN-213",
-        "auto-ui/PLAN-214", "auto-ui/PLAN-215", "auto-ui/PLAN-234", "auto-ui/PLAN-235",
+        "auto-ui/PLAN-214", "auto-ui/PLAN-215", "auto-ui/PLAN-235", "auto-ui/PLAN-236",
     ]
     sc["assets"]["local_files"] = local_files
     showcase_path.write_text(json.dumps(sc, indent=2) + "\n", encoding="utf-8", newline="\n")

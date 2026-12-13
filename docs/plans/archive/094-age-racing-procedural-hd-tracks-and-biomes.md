@@ -1,8 +1,12 @@
 # PLAN-094: Concept Art + AGE 3D Procedural HD Tracks & 7-Biome Scenery
 
-- **Status**: Complete
+- **Status**: Archived
 - **Track**: Racing HD Overhaul Phase 3 (`docs/design/games/racing-hd-overhaul.md`)
-- **Worktree**: `D:\autostack\age-examples-plan-092` (branch `plan-092` from `plan-091`)
+
+## Checklist
+- [x] **T1 (7-Biome Concept Art & GPU Track PBR)**: Create 7 biome concept art sheets under `concept_art/biomes/` and bake `asphalt_wet` + `weathered_concrete` PBR tile sets (`4x4` / `2x2` fine tiling in `tools/rally/mesh.py`).
+- [x] **T2 (Track Architecture & AGE 3D Procedural Scenery)**: Upgrade `tools/rally/tracks.py`, `biomes.py`, `procedural_scenery.py`, and `emit.py` for 8 procedural `entities.age3d.json` worlds (Garage + 7 stages).
+- [x] **T3 (Full World Tour & Wave 2 Parity)**: Pass `age-asset validate` (8/8), `age-asset check` (3/3), `verify_f1_rally_world_tour.py`, and Wave 2 `av/ac/a2r` parity (`max_channel_diff = 0`).
 
 ## Goal
 Upgrade every track circuit, garage showroom, and 7-biome landscape in `showcases/ai-3d-games/arcade_rally_3d/` from low-poly placeholder primitives to concept-art-driven HD motorsport architecture using AGE 3D's native procedural 3D pipeline (`asset3d` / `age-asset` / `entities.age3d.json`):
