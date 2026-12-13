@@ -1,7 +1,7 @@
 ---
 id: 079
 title: "W2D-6B: WindRest Haven Real-Time PCF5 Shadows, DayNightCurve2D & Normal-Mapped Cave Ores"
-status: in_progress
+status: done
 design: ../../auto-ui/docs/design/autographics/age-2d-godot-parity-roadmap.md
 ---
 
@@ -18,3 +18,7 @@ design: ../../auto-ui/docs/design/autographics/age-2d-godot-parity-roadmap.md
    - Render unmined `spirit_cave` `ore_nodes` via `LitSprite2dPipeline` after `Lighting2dPass` (no double-darkening).
 3. `examples/2d/verify_w2d_6b.py` & `examples/2d/verify_w2d_5b.py`:
    - Create `verify_w2d_6b.py` running `41/41` unit tests, `--release` build, `dusk_farm_shadows.png` & `spirit_cave_shadows_normal.png` captures, and chaining `verify_w2d_6a.py --skip-5b` + `verify_w2d_5b.py --skip-5a`.
+
+## Results
+- `cargo test --manifest-path games/windrest-haven/runner/Cargo.toml`: `41 passed; 0 failed` (0 warnings in `windrest-haven-runner`).
+- `cargo build --release` + `verify_w2d_6b.py`: `dusk_farm_shadows.png` & `spirit_cave_shadows_normal.png` captured, visually verified, and distinct; chained `W2D-6A` and `W2D-5B` gates both passed.
