@@ -1,0 +1,49 @@
+{
+  "schema": "age.tileset/2",
+  "atlases": [
+    {
+      "id": "plat",
+      "path": "tiles.png",
+      "width": 384,
+      "height": 128
+    }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "sky",
+      "atlas": "plat",
+      "rect": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 2,
+      "name": "cloud",
+      "atlas": "plat",
+      "rect": [
+        64,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 3,
+      "name": "cave",
+      "atlas": "plat",
+      "rect": [
+        128,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    }
+  ]
+}

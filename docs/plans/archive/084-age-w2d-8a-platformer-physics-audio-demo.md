@@ -1,7 +1,7 @@
 ---
 id: 084
 title: "AGE W2D-8A: Side-Scrolling Platformer Physics & Spatial Audio Showcase"
-status: in_progress
+status: done
 design: ../../auto-ui/docs/design/autographics/age-2d-godot-parity-roadmap.md
 ---
 
