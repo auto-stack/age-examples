@@ -5,7 +5,10 @@ use std::fs;
 use std::path::Path;
 
 use agp::assets::decode_png_bytes;
+use agp::gameplay2d::Season;
 use agp::physics2d::project_shadow_scale;
+use agp::render2d::canvas_material2d::{CanvasMaterial2D, CanvasMaterialCmd, CanvasMaterialPreset};
+use agp::render2d::gpu_particles2d::GpuParticles2dSystem;
 use agp::render2d::lighting2d::Lighting2dPass;
 use agp::render2d::lit_sprite2d::{
     generate_normal_map_from_rgba, generate_specular_map_from_rgba, LitSprite2dCmd,
@@ -14,7 +17,9 @@ use agp::render2d::lit_sprite2d::{
 use agp::render2d::oblique2d::{
     Oblique2dRenderer, ObliqueFrame, ObliqueSprite, YSortedSprite, DEFAULT_OBLIQUE_CAPACITY,
 };
-use agp::render2d::sprite_fx::{SpriteFxCmd, SpriteFxPipeline};
+use agp::render2d::postfx2d::PostFx2dPass;
+use agp::render2d::primitives2d::NinePatchRect;
+use agp::render2d::sprite_fx::{SpriteBlendMode, SpriteFxCmd, SpriteFxPipeline};
 use agp::renderer::sprite::frame_uv;
 use agp::renderer::GpuDevice;
 
@@ -28,6 +33,10 @@ pub struct SceneRenderer {
     fx_pipeline: SpriteFxPipeline,
     lighting_pass: Lighting2dPass,
     lit_pipeline: RefCell<LitSprite2dPipeline>,
+    postfx_pass: RefCell<PostFx2dPass>,
+    gpu_particles: RefCell<GpuParticles2dSystem>,
+    gpu_particles_season: RefCell<Season>,
+    outline_mat: CanvasMaterial2D,
 }
 
 impl SceneRenderer {
@@ -56,6 +65,19 @@ impl SceneRenderer {
             .map_err(|e| format!("Lighting2dPass: {e}"))?;
         let lit_pipeline = LitSprite2dPipeline::new(gpu, format)
             .map_err(|e| format!("LitSprite2dPipeline: {e}"))?;
+        let postfx_pass = PostFx2dPass::new(gpu, format, 1280, 720)
+            .map_err(|e| format!("PostFx2dPass: {e}"))?;
+        let gpu_cfg = world.seasonal_gpu_particle_config([world.cam_x + VIEW_W_TILES * 0.5, world.cam_y + VIEW_H_TILES * 0.5]);
+        let mut gpu_particles = GpuParticles2dSystem::new(gpu, format, gpu_cfg)
+            .map_err(|e| format!("GpuParticles2dSystem: {e}"))?;
+        gpu_particles.step(gpu, 0.05);
+        let outline_mat = CanvasMaterial2D::compile(
+            gpu,
+            format,
+            CanvasMaterialPreset::OutlineGlow.wgsl_snippet(),
+            SpriteBlendMode::Alpha,
+        )
+        .map_err(|e| format!("CanvasMaterial2D OutlineGlow: {e}"))?;
         let ore_atlas = world
             .manifest
             .sprites
@@ -75,6 +97,10 @@ impl SceneRenderer {
             fx_pipeline,
             lighting_pass,
             lit_pipeline: RefCell::new(lit_pipeline),
+            postfx_pass: RefCell::new(postfx_pass),
+            gpu_particles: RefCell::new(gpu_particles),
+            gpu_particles_season: RefCell::new(world.clock.season),
+            outline_mat,
         })
     }
 
@@ -504,6 +530,14 @@ impl SceneRenderer {
             _ => wgpu::Color { r: 0.14, g: 0.22, b: 0.11, a: 1.0 },
         };
 
+        let postfx_cfg = world.collect_postfx_config();
+        let pf_guard = self.postfx_pass.borrow();
+        let world_view: &wgpu::TextureView = if postfx_cfg.enabled {
+            pf_guard.scene_view()
+        } else {
+            view
+        };
+
         let frame = ObliqueFrame {
             clear_color,
             cam_left: left,
@@ -515,7 +549,31 @@ impl SceneRenderer {
             y_sorted,
             atmosphere,
         };
-        self.engine.render(gpu, view, &frame)?;
+        self.engine.render(gpu, world_view, &frame)?;
+
+        // Nearest interactable prop golden OutlineGlow shader highlight (drawn before Lighting2dPass so dusk ambiance blends naturally)
+        if let Some((skey, center, size)) = world.interactable_highlight_sprite() {
+            if let Some(entry) = world.manifest.sprites.get(&skey) {
+                if let Some(&[aw, ah]) = self.engine.atlas_sizes().get(&entry.atlas) {
+                    if let Ok(uv) = frame_uv(entry.rect, aw, ah, false) {
+                        let mut cmd = CanvasMaterialCmd::new(center, size, uv, &entry.atlas);
+                        cmd.params[0] = [2.6, 4.5, 0.20, 0.0];
+                        cmd.params[1] = [1.0, 0.90, 0.28, 0.98];
+                        self.outline_mat
+                            .render_with(
+                                gpu,
+                                world_view,
+                                [left, top, VIEW_W_TILES, VIEW_H_TILES],
+                                world.elapsed,
+                                &[cmd],
+                                self.engine.store(),
+                                None,
+                            )
+                            .map_err(|e| format!("outline_mat: {e}"))?;
+                    }
+                }
+            }
+        }
 
         let fade_alpha = world.fade_alpha();
         let occluders = world.collect_occluders();
@@ -529,7 +587,7 @@ impl SceneRenderer {
             self.lighting_pass
                 .apply_with_occluders(
                     gpu,
-                    view,
+                    world_view,
                     [left, top, VIEW_W_TILES, VIEW_H_TILES],
                     &modulate,
                     &lights,
@@ -566,7 +624,7 @@ impl SceneRenderer {
                             lp.set_ortho_camera(left, left + VIEW_W_TILES, top + VIEW_H_TILES, top);
                             lp.render_with(
                                 gpu,
-                                view,
+                                world_view,
                                 &lit_cmds,
                                 modulate.ambient,
                                 &lights,
@@ -579,6 +637,36 @@ impl SceneRenderer {
                 }
             }
         }
+
+        // Seasonal GPU Compute particles on outdoor zones
+        if world.current_map == "farm" || world.current_map == "qingxi_town" {
+            let mut gsys = self.gpu_particles.borrow_mut();
+            let mut prev_s = self.gpu_particles_season.borrow_mut();
+            let next_cfg =
+                world.seasonal_gpu_particle_config([left + VIEW_W_TILES * 0.5, top + VIEW_H_TILES * 0.5]);
+            if *prev_s != world.clock.season {
+                gsys.config = next_cfg;
+                gsys.reset_buffer(gpu);
+                *prev_s = world.clock.season;
+            } else {
+                gsys.config.origin = next_cfg.origin;
+            }
+            gsys.step(gpu, 0.032);
+            gsys.render(gpu, world_view, [left, top, VIEW_W_TILES, VIEW_H_TILES]);
+        }
+
+        if postfx_cfg.enabled {
+            pf_guard
+                .composite_to(
+                    gpu,
+                    view,
+                    [left, top, VIEW_W_TILES, VIEW_H_TILES],
+                    world.elapsed,
+                    &postfx_cfg,
+                )
+                .map_err(|e| format!("postfx2d: {e}"))?;
+        }
+        drop(pf_guard);
 
         let mut fx_cmds = Vec::with_capacity(140);
         if world.current_map == "farm" {
@@ -683,14 +771,21 @@ impl SceneRenderer {
             let [mx, my] = world.backpack_modal_scale();
             let panel_cx = left + VIEW_W_TILES * 0.5;
             let panel_cy = top + 4.75;
-            if let Some(s) = self.make_fx_sprite(
-                world,
-                "hud_backpack_panel",
-                [panel_cx, panel_cy],
-                [11.8 * mx, 4.75 * my],
-                [1.0, 1.0, 1.0, 0.98],
-            ) {
-                fx_cmds.push(s);
+            if let Some(entry) = world.manifest.sprites.get("hud_backpack_panel") {
+                if let Some(&dims) = self.engine.atlas_sizes().get(&entry.atlas) {
+                    let np = NinePatchRect {
+                        atlas: entry.atlas.clone(),
+                        rect: entry.rect,
+                        margins: [18, 18, 18, 18],
+                        center: [panel_cx, panel_cy],
+                        size: [11.8 * mx, 4.75 * my],
+                        border_world: [0.30 * mx, 0.30 * my, 0.30 * mx, 0.30 * my],
+                        color: [1.0, 1.0, 1.0, 0.98],
+                    };
+                    if let Ok(cmds) = np.build_cmds(dims) {
+                        fx_cmds.extend(cmds);
+                    }
+                }
             }
             let panel_top = panel_cy - 4.75 * 0.5 * my;
             for idx in 0..27usize {
