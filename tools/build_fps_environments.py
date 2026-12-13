@@ -113,39 +113,127 @@ def _make_target_sheet(out_dir: Path, name: str, moving: bool, seed: int) -> Non
     _save_triplet(out_dir, name, alb_u8, nrm_u8, orm_u8)
 
 
+def _add_micro_mineral_detail(painter, alb_u8, nrm_u8, orm_u8, seed: int, grain_amp: float = 0.08, nrm_amp: float = 1.35):
+    """Inject high-frequency 1K mineral grit into albedo, normal, and AO so surfaces read crisply up close."""
+    import numpy as np  # noqa: PLC0415
+
+    sz = alb_u8.shape[0]
+    rng = np.random.default_rng(seed)
+    grit = painter._fbm(rng, sz, ((max(64, sz // 4), 0.35), (max(128, sz // 2), 0.40), (sz, 0.25)))
+    delta = (grit - 0.5) * 2.0
+
+    alb_f = alb_u8.astype(np.float32)
+    alb_f[..., :3] *= (1.0 + delta[..., None] * grain_amp)
+    alb_out = np.clip(alb_f, 0, 255).astype(np.uint8)
+
+    micro_nrm = painter._height_to_normal(grit, strength=nrm_amp).astype(np.float32) / 255.0 * 2.0 - 1.0
+    base_nrm = nrm_u8.astype(np.float32) / 255.0 * 2.0 - 1.0
+    # Reoriented/UDN normal detail blend
+    blended = np.stack(
+        [base_nrm[..., 0] + micro_nrm[..., 0], base_nrm[..., 1] + micro_nrm[..., 1], base_nrm[..., 2]],
+        axis=-1,
+    )
+    blended /= np.maximum(np.linalg.norm(blended, axis=-1, keepdims=True), 1e-5)
+    nrm_out = np.clip((blended * 0.5 + 0.5) * 255.0, 0, 255).astype(np.uint8)
+
+    orm_f = orm_u8.astype(np.float32)
+    orm_f[..., 0] = np.clip(orm_f[..., 0] + delta * 14.0, 0, 255)
+    orm_f[..., 1] = np.clip(orm_f[..., 1] - delta * 12.0, 20, 255)
+    return alb_out, nrm_out, orm_f.astype(np.uint8)
+
+
 def prepare_textures(stage_tex_dir: Path, prop_tex_dir: Path) -> None:
     import numpy as np  # noqa: PLC0415
 
     sys.path.insert(0, str(PIPELINE_DIR))
     import age_pbr_painter as painter  # noqa: E402, PLC0415
 
-    # 1) Pre-tiled stage surface PBR sets (`assets/tex/*`) for crisp 1:1 UV primitive3d boxes
-    g_alb, g_nrm, g_orm = painter._build_preset_arrays("dust2_asphalt_ground", 512, seed=601)
-    _save_triplet(stage_tex_dir, "dust2_ground", *_tile_arrays(g_alb, g_nrm, g_orm, 4, 4, 1024))
+    # 1) Native seamless 1024x1024 stage PBR sets (`assets/tex/*`) for crisp World-Space GPU Triplanar tiling
+    g_alb, g_nrm, g_orm = painter._build_preset_arrays("dust2_asphalt_ground", 1024, seed=601)
+    g_alb, g_nrm, g_orm = _add_micro_mineral_detail(painter, g_alb, g_nrm, g_orm, seed=611, grain_amp=0.11, nrm_amp=1.55)
+    _save_triplet(stage_tex_dir, "dust2_ground", g_alb, g_nrm, g_orm)
 
-    s_alb, s_nrm, s_orm = painter._build_preset_arrays("sandstone_plaster", 512, seed=602)
-    _save_triplet(stage_tex_dir, "dust2_sandstone", *_tile_arrays(s_alb, s_nrm, s_orm, 4, 2, 1024))
+    s_alb, s_nrm, s_orm = painter._build_preset_arrays("sandstone_plaster", 1024, seed=602)
+    s_alb, s_nrm, s_orm = _add_micro_mineral_detail(painter, s_alb, s_nrm, s_orm, seed=612, grain_amp=0.09, nrm_amp=1.40)
+    _save_triplet(stage_tex_dir, "dust2_sandstone", s_alb, s_nrm, s_orm)
 
-    c_alb, c_nrm, c_orm = painter._build_preset_arrays("military_crate_wood", 512, seed=603)
-    # Add dark steel frame border + "A-SITE AMMO" stencil cleanly onto crate faces
-    border = 24
-    c_alb[:border, :, :3] = [44, 48, 52]
-    c_alb[-border:, :, :3] = [44, 48, 52]
-    c_alb[:, :border, :3] = [44, 48, 52]
-    c_alb[:, -border:, :3] = [44, 48, 52]
-    c_orm[:border, :, 2] = 210
-    c_orm[-border:, :, 2] = 210
-    c_orm[:, :border, 2] = 210
-    c_orm[:, -border:, 2] = 210
-    c_alb, c_orm = painter.stamp_stencil(c_alb, c_orm, "SITE AMMO", color=(226, 184, 58), hazard_bars=False, seed=604)
+    # Crisp 512x512 military crate: galvanized dark-steel edge frame, recessed corner rivets, wood planks & weathered stencil
+    from PIL import Image, ImageDraw, ImageFont  # noqa: PLC0415
+
+    crate_sz = 512
+    c_alb, c_nrm, c_orm = painter._build_preset_arrays("military_crate_wood", crate_sz, seed=603)
+    border = 32
+    steel_rgb = [52, 56, 62]
+    trim_rgb = [32, 35, 40]
+    c_alb[:border, :, :3] = steel_rgb
+    c_alb[-border:, :, :3] = steel_rgb
+    c_alb[:, :border, :3] = steel_rgb
+    c_alb[:, -border:, :3] = steel_rgb
+    # Inner bevel trim line
+    c_alb[border:border + 4, border:-border, :3] = trim_rgb
+    c_alb[-border - 4:-border, border:-border, :3] = trim_rgb
+    c_alb[border:-border, border:border + 4, :3] = trim_rgb
+    c_alb[border:-border, -border - 4:-border, :3] = trim_rgb
+    # Steel frame ORM: high AO=235 at outer frame, lower roughness=110, metallic=215
+    for y_sl, x_sl in (
+        (slice(0, border), slice(None)),
+        (slice(crate_sz - border, crate_sz), slice(None)),
+        (slice(None), slice(0, border)),
+        (slice(None), slice(crate_sz - border, crate_sz)),
+    ):
+        c_orm[y_sl, x_sl, 0] = 235
+        c_orm[y_sl, x_sl, 1] = 112
+        c_orm[y_sl, x_sl, 2] = 215
+    # Recessed bevel AO
+    for y_sl, x_sl in (
+        (slice(border, border + 4), slice(border, crate_sz - border)),
+        (slice(crate_sz - border - 4, crate_sz - border), slice(border, crate_sz - border)),
+        (slice(border, crate_sz - border), slice(border, border + 4)),
+        (slice(border, crate_sz - border), slice(crate_sz - border - 4, crate_sz - border)),
+    ):
+        c_orm[y_sl, x_sl, 0] = 95
+        c_orm[y_sl, x_sl, 1] = 195
+    # Corner rivets on steel frame
+    riv_img = Image.fromarray(c_alb, "RGBA")
+    riv_draw = ImageDraw.Draw(riv_img)
+    riv_orm = Image.fromarray(c_orm, "RGB")
+    riv_orm_d = ImageDraw.Draw(riv_orm)
+    for rx in (16, 48, 128, 256, 384, crate_sz - 48, crate_sz - 16):
+        for ry in (16, crate_sz - 16):
+            riv_draw.ellipse([rx - 4, ry - 4, rx + 4, ry + 4], fill=(92, 96, 102, 255), outline=(28, 30, 34, 255))
+            riv_orm_d.ellipse([rx - 4, ry - 4, rx + 4, ry + 4], fill=(245, 85, 235))
+    for ry in (48, 128, 256, 384, crate_sz - 48):
+        for rx in (16, crate_sz - 16):
+            riv_draw.ellipse([rx - 4, ry - 4, rx + 4, ry + 4], fill=(92, 96, 102, 255), outline=(28, 30, 34, 255))
+            riv_orm_d.ellipse([rx - 4, ry - 4, rx + 4, ry + 4], fill=(245, 85, 235))
+    c_alb = np.asarray(riv_img, dtype=np.uint8).copy()
+    c_orm = np.asarray(riv_orm, dtype=np.uint8).copy()
+    # Smaller crisp tactical stencil + hazard stripe in lower band
+    st_mask = Image.new("L", (crate_sz, crate_sz), 0)
+    st_draw = ImageDraw.Draw(st_mask)
+    try:
+        font_lg = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 34)
+        font_sm = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 20)
+    except OSError:
+        font_lg = font_sm = ImageFont.load_default()
+    st_draw.rectangle([72, 348, 146, 360], fill=215)
+    st_draw.text((160, 336), "AMMO 5.56", fill=235, font=font_lg)
+    st_draw.text((162, 374), "PORT AUTH // LOT-B4", fill=195, font=font_sm)
+    rng_st = np.random.default_rng(604)
+    wear_n = painter._fbm(rng_st, crate_sz, ((8, 0.4), (24, 0.35), (64, 0.25)))
+    sm = (np.asarray(st_mask, dtype=np.float32) / 255.0) * np.clip((wear_n - 0.25) * 1.9, 0.0, 1.0)
+    c_alb_f = c_alb.astype(np.float32)
+    c_alb_f[..., :3] = c_alb_f[..., :3] * (1.0 - sm[..., None]) + np.array([218.0, 174.0, 56.0]) * sm[..., None]
+    c_alb = np.clip(c_alb_f, 0, 255).astype(np.uint8)
     _save_triplet(stage_tex_dir, "dust2_crate", c_alb, c_nrm, c_orm)
 
-    # Shooting range slab: cooler clean concrete without heavy sand drifts
-    r_alb, r_nrm, r_orm = painter._build_preset_arrays("dust2_asphalt_ground", 512, seed=605)
+    # Shooting range slab: native 1024x1024 cooler clean concrete for Triplanar tiling
+    r_alb, r_nrm, r_orm = painter._build_preset_arrays("dust2_asphalt_ground", 1024, seed=605)
     r_alb[..., 0] = np.clip(r_alb[..., 0].astype(np.float32) * 0.94 + 22, 0, 255).astype(np.uint8)
     r_alb[..., 1] = np.clip(r_alb[..., 1].astype(np.float32) * 0.96 + 22, 0, 255).astype(np.uint8)
     r_alb[..., 2] = np.clip(r_alb[..., 2].astype(np.float32) * 1.02 + 24, 0, 255).astype(np.uint8)
-    _save_triplet(stage_tex_dir, "range_concrete", *_tile_arrays(r_alb, r_nrm, r_orm, 4, 4, 1024))
+    r_alb, r_nrm, r_orm = _add_micro_mineral_detail(painter, r_alb, r_nrm, r_orm, seed=613, grain_amp=0.09, nrm_amp=1.35)
+    _save_triplet(stage_tex_dir, "range_concrete", r_alb, r_nrm, r_orm)
 
     # 2) Backdrop & prop GLB texture sets (`artifacts/plan_081_tex/`)
     # Sized so full AC+AV scene closure stays < 64 MiB (`ac_asset.rs` union budget).
@@ -489,6 +577,7 @@ def main() -> int:
     parser.add_argument("--tex-dir", type=Path, default=DEFAULT_TEX_DIR)
     parser.add_argument("--stage-tex-dir", type=Path, default=STAGE_TEX_DIR)
     parser.add_argument("--out-dir", type=Path, default=ASSETS_DIR)
+    parser.add_argument("--textures-only", action="store_true", help="Only regenerate PBR textures (skip Blender GLB export)")
     args = parser.parse_args(argv)
 
     if args.blender:
@@ -496,6 +585,9 @@ def main() -> int:
         return 0
 
     prepare_textures(args.stage_tex_dir, args.tex_dir)
+    if args.textures_only:
+        print("PLAN-083: generated native 1024x1024 stage textures into", args.stage_tex_dir)
+        return 0
     cmd = [
         str(args.blender_bin),
         "--background",
