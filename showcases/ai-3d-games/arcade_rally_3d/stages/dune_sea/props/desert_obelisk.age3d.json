@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "meshes": {
+    "plinth": {
+      "kind": "bevel",
+      "radius": 0.16,
+      "segments": 2
+    },
+    "shaft": {
+      "kind": "lathe",
+      "segments": 4,
+      "caps": true,
+      "profile": [
+        [
+          0.5,
+          -0.5
+        ],
+        [
+          0.36842,
+          0.27778
+        ],
+        [
+          0.02632,
+          0.5
+        ]
+      ]
+    },
+    "beam": {
+      "kind": "bevel",
+      "radius": 0.14,
+      "segments": 2
+    }
+  },
+  "materials": {
+    "stone": {
+      "preset": "sandstone_brick",
+      "size": 256,
+      "bump": 1.5,
+      "wear": 0.2,
+      "tint": [
+        1.08,
+        0.78,
+        0.48
+      ],
+      "triplanar": 0.18
+    },
+    "gold": {
+      "color": [
+        1.0,
+        0.76,
+        0.2
+      ],
+      "emission": [
+        1.45,
+        0.92,
+        0.12
+      ]
+    }
+  },
+  "root": [
+    {
+      "mesh": "plinth",
+      "material": "stone",
+      "position": [
+        -5.2,
+        1.2,
+        0
+      ],
+      "scale": [
+        4.4,
+        2.4,
+        4.4
+      ]
+    },
+    {
+      "mesh": "plinth",
+      "material": "stone",
+      "position": [
+        5.2,
+        1.2,
+        0
+      ],
+      "scale": [
+        4.4,
+        2.4,
+        4.4
+      ]
+    },
+    {
+      "mesh": "shaft",
+      "material": "stone",
+      "position": [
+        -5.2,
+        11.4,
+        0
+      ],
+      "scale": [
+        3.8,
+        18.0,
+        3.8
+      ],
+      "rotation": [
+        0,
+        45,
+        0
+      ]
+    },
+    {
+      "mesh": "shaft",
+      "material": "stone",
+      "position": [
+        5.2,
+        11.4,
+        0
+      ],
+      "scale": [
+        3.8,
+        18.0,
+        3.8
+      ],
+      "rotation": [
+        0,
+        45,
+        0
+      ]
+    },
+    {
+      "mesh": "beam",
+      "material": "stone",
+      "position": [
+        0,
+        11.4,
+        0
+      ],
+      "scale": [
+        11.8,
+        2.1,
+        2.8
+      ]
+    },
+    {
+      "mesh": "beam",
+      "material": "gold",
+      "position": [
+        0,
+        11.4,
+        0
+      ],
+      "scale": [
+        9.6,
+        0.26,
+        2.95
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "name": "hero",
+      "eye": [
+        16,
+        10,
+        24
+      ],
+      "target": [
+        0,
+        8,
+        0
+      ]
+    }
+  ]
+}

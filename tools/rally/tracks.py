@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from .mesh import MeshPart, dump_parts_glb, gantry_banner_png, tarmac_texture_png
+from .mesh import MeshPart, concrete_pbr_maps, dump_parts_glb, gantry_banner_png, tarmac_pbr_maps
 from .spline import ROAD_HALF_WIDTH, sample_circuit_spline, verify_stage_geometry
 
 CIRCUIT_CONTROL_POINTS = [
@@ -168,21 +168,23 @@ def build_stage_circuit_glb(
     curb_w = 0.85
     wall_w = 0.55
 
-    parts = [MeshPart(i) for i in range(11)]
-    # 0: Textured Asphalt Deck, 1: Concrete Underdeck & Piers, 2: Coral Curbs, 3: Ivory Curbs,
-    # 4: Barrier Concrete, 5: Steel Guardrail, 6: Arch Warm, 7: Arch Cool, 8: Gantry Banner,
-    # 9: Electric Cyan >>> Boost Chevrons, 10: Radiant Gold >>> Boost Chevrons
+    parts = [MeshPart(i) for i in range(12)]
+    # 0: Textured PBR Asphalt Deck, 1: Concrete Underdeck & Piers, 2: Coral Curbs, 3: Ivory Curbs,
+    # 4: Barrier Concrete, 5: Steel Guardrail & Posts, 6: Arch Warm, 7: Arch Cool, 8: Gantry Banner,
+    # 9: Electric Cyan >>> Boost Chevrons, 10: Radiant Gold >>> Boost Chevrons, 11: Biome Rail LED Strip
 
     road_grid, road_uvs = [], []
-    under_grid = []
-    bar_l_grid, bar_r_grid = [], []
+    under_grid, under_uvs = [], []
+    bar_l_grid, bar_r_grid, bar_uvs = [], [], []
     rail_l_grid, rail_r_grid = [], []
+    led_l_grid, led_r_grid = [], []
 
     for i in range(n_rings + 1):
         pos, _, right, up, dist, total_len = frames[i % n_rings]
         if i == n_rings:
             dist = total_len
         v_coord = dist / 14.0
+        c_v = dist / 6.0
         px, py, pz = pos
 
         def pt(lat, dy):
@@ -201,6 +203,7 @@ def build_stage_circuit_glb(
             pt( hw + curb_w, -0.45),
             pt( hw + curb_w + wall_w, -0.05),
         ])
+        under_uvs.append([(0.0, c_v), (0.33, c_v), (0.66, c_v), (1.0, c_v)])
 
         bar_l_grid.append([
             pt(-hw - curb_w, 0.05),
@@ -214,26 +217,54 @@ def build_stage_circuit_glb(
             pt(hw + curb_w + 0.14, 0.92),
             pt(hw + curb_w, 0.05),
         ])
+        bar_uvs.append([(0.0, c_v), (0.25, c_v), (0.50, c_v), (0.75, c_v)])
+
         rail_l_grid.append([
             pt(-hw - curb_w - 0.10, 0.94),
-            pt(-hw - curb_w - 0.10, 1.28),
-            pt(-hw - curb_w - 0.36, 1.28),
+            pt(-hw - curb_w - 0.10, 1.30),
+            pt(-hw - curb_w - 0.36, 1.30),
             pt(-hw - curb_w - 0.36, 0.94),
         ])
         rail_r_grid.append([
             pt(hw + curb_w + 0.36, 0.94),
-            pt(hw + curb_w + 0.36, 1.28),
-            pt(hw + curb_w + 0.10, 1.28),
+            pt(hw + curb_w + 0.36, 1.30),
+            pt(hw + curb_w + 0.10, 1.30),
             pt(hw + curb_w + 0.10, 0.94),
+        ])
+        led_l_grid.append([
+            pt(-hw - curb_w - 0.085, 1.07),
+            pt(-hw - curb_w - 0.085, 1.15),
+            pt(-hw - curb_w - 0.125, 1.15),
+            pt(-hw - curb_w - 0.125, 1.07),
+        ])
+        led_r_grid.append([
+            pt(hw + curb_w + 0.125, 1.07),
+            pt(hw + curb_w + 0.125, 1.15),
+            pt(hw + curb_w + 0.085, 1.15),
+            pt(hw + curb_w + 0.085, 1.07),
         ])
 
     parts[0].add_smooth_grid(road_grid, road_uvs, closed_u=False, closed_v=False, flip=True)
-    parts[1].add_smooth_grid(under_grid, closed_u=False, closed_v=False, flip=False)
-    parts[4].add_smooth_grid(bar_l_grid, closed_u=False, closed_v=True, flip=False)
-    parts[4].add_smooth_grid(bar_r_grid, closed_u=False, closed_v=True, flip=False)
+    parts[1].add_smooth_grid(under_grid, under_uvs, closed_u=False, closed_v=False, flip=False)
+    parts[4].add_smooth_grid(bar_l_grid, bar_uvs, closed_u=False, closed_v=True, flip=False)
+    parts[4].add_smooth_grid(bar_r_grid, bar_uvs, closed_u=False, closed_v=True, flip=False)
     parts[5].add_smooth_grid(rail_l_grid, closed_u=False, closed_v=True, flip=False)
     parts[5].add_smooth_grid(rail_r_grid, closed_u=False, closed_v=True, flip=False)
+    parts[11].add_smooth_grid(led_l_grid, closed_u=False, closed_v=True, flip=False)
+    parts[11].add_smooth_grid(led_r_grid, closed_u=False, closed_v=True, flip=False)
     assert sum(n[1] for n in parts[0].normals) / max(1, len(parts[0].normals)) > 0.7, "road normal must point upward"
+
+    # Guardrail Steel Support Posts every 3 rings along both left & right rails
+    for i in range(0, n_rings, 3):
+        pos, fwd, right, up, _, _ = frames[i]
+        for side in (-1.0, 1.0):
+            lat = side * (hw + curb_w + 0.24)
+            p_c = (
+                pos[0] + right[0] * lat + up[0] * 1.10,
+                pos[1] + right[1] * lat + up[1] * 1.10,
+                pos[2] + right[2] * lat + up[2] * 1.10,
+            )
+            parts[5].add_oriented_prism(p_c, right, up, fwd, 0.075, 0.26, 0.095)
 
     for i in range(n_rings):
         p0, _, r0, u0, _, _ = frames[i]
@@ -275,69 +306,124 @@ def build_stage_circuit_glb(
         h = pier_top - pier_bot
         cy = 0.5 * (pier_top + pier_bot)
         for lat in (-lat_off, lat_off):
-            parts[1].add_flat_box((pos[0] + right[0] * lat, cy, pos[2] + right[2] * lat), (1.35, h, 1.55), ry=yaw)
-        parts[1].add_flat_box((pos[0], pier_top - 0.45, pos[2]), (lat_off * 2.0 + 2.0, 0.90, 1.75), ry=yaw)
+            parts[1].add_flat_box((pos[0] + right[0] * lat, cy, pos[2] + right[2] * lat), (1.30, h, 1.50), ry=yaw)
+            parts[1].add_flat_box((pos[0] + right[0] * lat, pier_bot + 0.45, pos[2] + right[2] * lat), (1.95, 0.90, 2.15), ry=yaw)
+        parts[1].add_flat_box((pos[0], pier_top - 0.42, pos[2]), (lat_off * 2.0 + 2.2, 0.88, 1.85), ry=yaw)
+        parts[5].add_flat_box((pos[0], pier_top - 0.95, pos[2]), (lat_off * 2.0 + 1.2, 0.28, 1.20), ry=yaw)
         if pier_style == "floating":
             parts[1].add_flat_box((pos[0], pier_bot - 0.45, pos[2]), (lat_off * 1.4 + 1.8, 0.95, 1.95), ry=yaw)
 
-    # Tubular Skybridge / Coaster Arches
+    # Double-chord Ribbed Truss Track Arches
     for idx, ri in enumerate(arch_indices):
-        pos, _, right, up, _, _ = frames[ri % n_rings]
+        pos, fwd, right, up, _, _ = frames[ri % n_rings]
         part_idx = 6 if idx % 2 == 0 else 7
-        span_pts = []
+        span_pts_a, span_pts_b = [], []
         n_arc = 14
         span_half = hw + 1.3
         for a in range(n_arc + 1):
             t = a / n_arc
             lat = -span_half + (span_half * 2.0) * t
             arch_h = math.sin(math.pi * t) * 8.2 - 0.2
-            span_pts.append((
-                pos[0] + right[0] * lat + up[0] * arch_h,
-                pos[1] + right[1] * lat + up[1] * arch_h,
-                pos[2] + right[2] * lat + up[2] * arch_h,
-            ))
-        for p_a, p_b in zip(span_pts, span_pts[1:]):
-            parts[part_idx].add_tube_segment(p_a, p_b, 0.34, 0.34, sides=10)
+            bx = pos[0] + right[0] * lat + up[0] * arch_h
+            by = pos[1] + right[1] * lat + up[1] * arch_h
+            bz = pos[2] + right[2] * lat + up[2] * arch_h
+            span_pts_a.append((bx - fwd[0] * 0.48, by - fwd[1] * 0.48, bz - fwd[2] * 0.48))
+            span_pts_b.append((bx + fwd[0] * 0.48, by + fwd[1] * 0.48, bz + fwd[2] * 0.48))
+        for p_a, p_b in zip(span_pts_a, span_pts_a[1:]):
+            parts[part_idx].add_tube_segment(p_a, p_b, 0.24, 0.24, sides=10)
+        for p_a, p_b in zip(span_pts_b, span_pts_b[1:]):
+            parts[part_idx].add_tube_segment(p_a, p_b, 0.24, 0.24, sides=10)
+        for p_a, p_b in zip(span_pts_a[::2], span_pts_b[::2]):
+            parts[5].add_tube_segment(p_a, p_b, 0.14, 0.14, sides=8)
 
     # Glowing Forward >>> Boost Chevrons & Gate Pylons
     for ri in boost_indices:
         _add_boost_chevron_gate(parts[9], parts[10], frames[ri % n_rings], hw)
 
-    # Sculpted Start/Finish Gantry at grid_pos
+    # Architectural Truss Start/Finish Gantry + 5-Pod F1 Start Lights at grid_pos
     gx, gy, gz = grid_pos
-    post_x = hw + 1.6
+    post_x = hw + 1.65
     for sx in (-post_x, post_x):
-        parts[5].add_flat_box((gx + sx, gy + 3.4, gz), (0.85, 7.2, 1.05))
-        parts[4].add_flat_box((gx + sx, gy + 0.9, gz), (1.15, 2.0, 1.35))
-    parts[5].add_flat_box((gx, gy + 6.95, gz), (post_x * 2.0 + 1.4, 0.55, 1.10))
+        parts[5].add_flat_box((sx + gx - 0.42, gy + 3.4, gz - 0.42), (0.36, 7.2, 0.36))
+        parts[5].add_flat_box((sx + gx + 0.42, gy + 3.4, gz + 0.42), (0.36, 7.2, 0.36))
+        parts[5].add_flat_box((sx + gx - 0.42, gy + 3.4, gz + 0.42), (0.36, 7.2, 0.36))
+        parts[5].add_flat_box((sx + gx + 0.42, gy + 3.4, gz - 0.42), (0.36, 7.2, 0.36))
+        parts[4].add_flat_box((gx + sx, gy + 0.9, gz), (1.28, 2.0, 1.40))
+    parts[5].add_flat_box((gx, gy + 6.95, gz), (post_x * 2.0 + 1.6, 0.62, 1.18))
+    parts[5].add_flat_box((gx, gy + 4.82, gz), (4.6, 0.34, 0.48))
+    for pod in (-1.6, -0.8, 0.0, 0.8, 1.6):
+        parts[5].add_flat_box((gx + pod, gy + 4.65, gz), (0.44, 0.46, 0.54))
+        parts[2].add_flat_box((gx + pod, gy + 4.64, gz - 0.27), (0.28, 0.28, 0.06))
     bw = hw + 0.6
     parts[8].add_flat_quad(
-        (gx - bw, gy + 5.15, gz - 0.58), (gx + bw, gy + 5.15, gz - 0.58),
-        (gx + bw, gy + 6.90, gz - 0.58), (gx - bw, gy + 6.90, gz - 0.58),
+        (gx - bw, gy + 5.15, gz - 0.62), (gx + bw, gy + 5.15, gz - 0.62),
+        (gx + bw, gy + 6.90, gz - 0.62), (gx - bw, gy + 6.90, gz - 0.62),
         uvs=[(0.0, 1.0), (1.0, 1.0), (1.0, 0.0), (0.0, 0.0)],
     )
     parts[8].add_flat_quad(
-        (gx + bw, gy + 5.15, gz + 0.58), (gx - bw, gy + 5.15, gz + 0.58),
-        (gx - bw, gy + 6.90, gz + 0.58), (gx + bw, gy + 6.90, gz + 0.58),
+        (gx + bw, gy + 5.15, gz + 0.62), (gx - bw, gy + 5.15, gz + 0.62),
+        (gx - bw, gy + 6.90, gz + 0.62), (gx + bw, gy + 6.90, gz + 0.62),
         uvs=[(0.0, 1.0), (1.0, 1.0), (1.0, 0.0), (0.0, 0.0)],
     )
 
-    asphalt_png = tarmac_texture_png(512, 512, stripe_rgb=stripe_rgb)
+    asphalt_alb, asphalt_nrm, asphalt_orm = tarmac_pbr_maps(
+        512, 512, stripe_rgb=stripe_rgb, wet_factor=(0.65 if asphalt_roughness < 0.55 else 0.15)
+    )
     banner_png = gantry_banner_png(512, 128)
+    conc_alb, conc_nrm, conc_orm = concrete_pbr_maps(512, 512)
     materials = [
-        {"name": "Textured Coastal Asphalt", "pbrMetallicRoughness": {"baseColorFactor": [*asphalt_rgb, 1], "baseColorTexture": {"index": 0}, "metallicFactor": asphalt_metallic, "roughnessFactor": asphalt_roughness}},
-        {"name": "Viaduct Concrete",         "pbrMetallicRoughness": {"baseColorFactor": [*pier_rgb, 1], "metallicFactor": 0.05, "roughnessFactor": 0.82}},
+        {
+            "name": "Textured Coastal Asphalt",
+            "pbrMetallicRoughness": {
+                "baseColorFactor": [*asphalt_rgb, 1],
+                "baseColorTexture": {"index": 0},
+                "metallicRoughnessTexture": {"index": 2},
+                "metallicFactor": max(0.08, asphalt_metallic),
+                "roughnessFactor": max(0.70, asphalt_roughness),
+            },
+            "normalTexture": {"index": 1, "scale": 1.15},
+            "occlusionTexture": {"index": 2, "strength": 0.75},
+        },
+        {
+            "name": "Viaduct Concrete",
+            "pbrMetallicRoughness": {
+                "baseColorFactor": [*pier_rgb, 1],
+                "baseColorTexture": {"index": 4},
+                "metallicRoughnessTexture": {"index": 6},
+                "metallicFactor": 0.10,
+                "roughnessFactor": 0.90,
+            },
+            "normalTexture": {"index": 5, "scale": 0.85},
+            "occlusionTexture": {"index": 6, "strength": 0.70},
+        },
         {"name": "Coral Curbs",              "pbrMetallicRoughness": {"baseColorFactor": [*curb_a_rgb, 1], "metallicFactor": 0.05, "roughnessFactor": 0.58}},
         {"name": "Ivory Curbs",              "pbrMetallicRoughness": {"baseColorFactor": [*curb_b_rgb, 1], "metallicFactor": 0.05, "roughnessFactor": 0.55}},
-        {"name": "Jersey Barrier",           "pbrMetallicRoughness": {"baseColorFactor": [*barrier_rgb, 1], "metallicFactor": 0.12, "roughnessFactor": 0.68}},
-        {"name": "Steel Guardrail",          "pbrMetallicRoughness": {"baseColorFactor": [*rail_rgb, 1], "metallicFactor": 0.65, "roughnessFactor": 0.34}},
-        {"name": "Sky Arch Warm",            "pbrMetallicRoughness": {"baseColorFactor": [*arch_warm_rgb, 1], "metallicFactor": 0.35, "roughnessFactor": 0.32}},
-        {"name": "Sky Arch Cool",            "pbrMetallicRoughness": {"baseColorFactor": [*arch_cool_rgb, 1], "metallicFactor": 0.35, "roughnessFactor": 0.32}},
-        {"name": "Gantry Banner",            "pbrMetallicRoughness": {"baseColorFactor": [1.0, 1.0, 1.0, 1], "baseColorTexture": {"index": 1}, "metallicFactor": 0.18, "roughnessFactor": 0.42}},
-        {"name": "Electric Cyan Boost Chevron", "pbrMetallicRoughness": {"baseColorFactor": [0.06, 0.96, 1.0, 1], "metallicFactor": 0.12, "roughnessFactor": 0.14}},
-        {"name": "Radiant Gold Boost Chevron",  "pbrMetallicRoughness": {"baseColorFactor": [1.0, 0.86, 0.14, 1], "metallicFactor": 0.16, "roughnessFactor": 0.14}},
+        {
+            "name": "Jersey Barrier",
+            "pbrMetallicRoughness": {
+                "baseColorFactor": [*barrier_rgb, 1],
+                "baseColorTexture": {"index": 4},
+                "metallicRoughnessTexture": {"index": 6},
+                "metallicFactor": 0.12,
+                "roughnessFactor": 0.82,
+            },
+            "normalTexture": {"index": 5, "scale": 0.80},
+        },
+        {"name": "Steel Guardrail",          "pbrMetallicRoughness": {"baseColorFactor": [*rail_rgb, 1], "metallicFactor": 0.76, "roughnessFactor": 0.30}},
+        {"name": "Sky Arch Warm",            "pbrMetallicRoughness": {"baseColorFactor": [*arch_warm_rgb, 1], "metallicFactor": 0.42, "roughnessFactor": 0.28}},
+        {"name": "Sky Arch Cool",            "pbrMetallicRoughness": {"baseColorFactor": [*arch_cool_rgb, 1], "metallicFactor": 0.42, "roughnessFactor": 0.28}},
+        {"name": "Gantry Banner",            "pbrMetallicRoughness": {"baseColorFactor": [1.0, 1.0, 1.0, 1], "baseColorTexture": {"index": 3}, "metallicFactor": 0.18, "roughnessFactor": 0.42}},
+        {"name": "Electric Cyan Boost Chevron", "pbrMetallicRoughness": {"baseColorFactor": [0.06, 0.96, 1.0, 1], "metallicFactor": 0.12, "roughnessFactor": 0.14}, "emissiveFactor": [0.06, 0.84, 0.95]},
+        {"name": "Radiant Gold Boost Chevron",  "pbrMetallicRoughness": {"baseColorFactor": [1.0, 0.86, 0.14, 1], "metallicFactor": 0.16, "roughnessFactor": 0.14}, "emissiveFactor": [0.85, 0.68, 0.08]},
+        {"name": "Safety Rail LED Guide",       "pbrMetallicRoughness": {"baseColorFactor": [*arch_cool_rgb, 1], "metallicFactor": 0.10, "roughnessFactor": 0.22}, "emissiveFactor": [c * 0.85 for c in arch_cool_rgb]},
     ]
-    return dump_parts_glb(glb_cls, mesh_name, parts, materials, embedded_pngs=[asphalt_png, banner_png])
+    return dump_parts_glb(
+        glb_cls,
+        mesh_name,
+        parts,
+        materials,
+        embedded_pngs=[asphalt_alb, asphalt_nrm, asphalt_orm, banner_png, conc_alb, conc_nrm, conc_orm],
+    )
 
 
 def build_coast_circuit_glb(glb_cls) -> bytes:
@@ -387,20 +473,7 @@ def _add_skyline_and_bridge_backdrop(parts: list[MeshPart], mountain_mat: int, t
             rings.append(row)
         parts[mountain_mat].add_smooth_grid(rings, closed_u=False, closed_v=True)
 
-    # Distant Coastal Bay Resort City Skyline (North-West & North-East horizons)
-    towers = [
-        (-102.0, 178.0, 14.0, 42.0, 14.0, 0.1),
-        ( -82.0, 192.0, 16.0, 58.0, 16.0, -0.2),
-        ( -60.0, 186.0, 12.0, 36.0, 12.0, 0.0),
-        ( -42.0, 196.0, 15.0, 48.0, 15.0, 0.3),
-        ( 240.0, 156.0, 16.0, 52.0, 16.0, -0.2),
-        ( 262.0, 138.0, 14.0, 38.0, 14.0, 0.15),
-        ( 248.0, 114.0, 13.0, 44.0, 13.0, 0.0),
-    ]
-    for tx, tz, w, h, d, ry in towers:
-        parts[white_mat].add_flat_box((tx, h * 0.5 - 3.0, tz), (w, h, d), ry=ry)
-        parts[tower_mat].add_flat_box((tx, h * 0.52 - 3.0, tz), (w * 1.02, h * 0.14, d * 1.02), ry=ry)
-        parts[accent_mat].add_flat_box((tx, h - 2.2, tz), (w * 0.65, 1.8, d * 0.65), ry=ry)
+    # Coastal bay resort city towers & grandstand are now generated cleanly via AGE 3D procedural entities (`entities.age3d.json`).
 
     # Grand Cable-Stayed Bay Bridge on Northern Horizon (z = 228, x = 40..220)
     bx0, bx1, bz, deck_y = 35.0, 225.0, 228.0, 18.0
@@ -510,24 +583,7 @@ def build_stage_scenery_glb(glb_cls, *, mesh_name: str, control_points, theme: s
     for p in palms:
         add_palm(*p)
 
-    # Tall Coastal Lighthouse on Cape (216, 94)
-    lhx, lhz = 216.0, 94.0
-    parts[4].add_tube_segment((lhx, -1.5, lhz), (lhx,  6.5, lhz), 3.6, 2.9, sides=14)
-    parts[5].add_tube_segment((lhx,  6.5, lhz), (lhx, 12.5, lhz), 2.9, 2.3, sides=14)
-    parts[4].add_tube_segment((lhx, 12.5, lhz), (lhx, 18.5, lhz), 2.3, 1.9, sides=14)
-    parts[6].add_tube_segment((lhx, 18.5, lhz), (lhx, 19.6, lhz), 2.6, 2.6, sides=14)
-    parts[6].add_tube_segment((lhx, 19.6, lhz), (lhx, 22.2, lhz), 1.5, 1.5, sides=12)
-    parts[5].add_tube_segment((lhx, 22.2, lhz), (lhx, 25.0, lhz), 1.9, 0.1, sides=12)
-
-    # Multi-tier Spectator Grandstand along West side of Start/Finish straight
-    for tier in range(5):
-        tx = -16.8 - tier * 1.4
-        ty = 0.6 + tier * 0.95
-        parts[4].add_flat_box((tx, ty, -18.0), (1.6, 0.9, 34.0))
-        parts[5 if tier % 2 == 0 else 6].add_flat_box((tx + 0.15, ty + 0.55, -18.0), (0.85, 0.25, 32.5))
-    parts[6].add_flat_box((-19.2, 7.6, -18.0), (8.6, 0.35, 35.6), rz=-0.16)
-    for cz in (-33.0, -23.0, -13.0, -3.0):
-        parts[6].add_flat_box((-22.8, 3.8, cz), (0.55, 7.6, 0.55))
+    # Lighthouse & Start/Finish Spectator Grandstand are now powered by AGE 3D procedural recipes (`lighthouse.age3d.json`, `grandstand.age3d.json`).
 
     # Distant Horizon Mountains, Resort Skyline, Cable-Stayed Bay Bridge & Sailboats
     _add_skyline_and_bridge_backdrop(parts, mountain_mat=7, tower_mat=8, accent_mat=5, white_mat=4, steel_mat=9)

@@ -143,7 +143,7 @@ node SkywayCoaster {
             half_extents: (0.84, 0.16, 1.75)
             offset: (0.0, 0.08, 0.0)
             mass: 160.0
-            friction: 0.04
+            friction: 0.0
         }
         model3d left_front {
             model: racer_wheel

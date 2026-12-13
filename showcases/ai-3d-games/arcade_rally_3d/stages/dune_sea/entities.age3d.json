@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "entities": [
+    {
+      "id": "dune_grandstand",
+      "asset": {
+        "source": "props/rally_outpost.age3d.json"
+      },
+      "position": [
+        -21.5,
+        0.2,
+        -20.0
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "id": "solar_collector_hub",
+      "asset": {
+        "source": "props/solar_tower.age3d.json"
+      },
+      "position": [
+        142.0,
+        -2.4,
+        24.0
+      ]
+    },
+    {
+      "id": "obelisk_gate_3",
+      "asset": {
+        "source": "props/desert_obelisk.age3d.json"
+      },
+      "position": [
+        -52.0,
+        -1.23,
+        28.0
+      ],
+      "rotation": [
+        0,
+        88,
+        0
+      ]
+    }
+  ]
+}

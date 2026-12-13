@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "meshes": {
+    "shaft": {
+      "kind": "lathe",
+      "segments": 24,
+      "caps": true,
+      "profile": [
+        [
+          0.36207,
+          -0.5
+        ],
+        [
+          0.2069,
+          -0.34615
+        ],
+        [
+          0.13793,
+          0.05385
+        ],
+        [
+          0.18966,
+          0.33077
+        ],
+        [
+          0.5,
+          0.42308
+        ],
+        [
+          0.39655,
+          0.5
+        ]
+      ]
+    },
+    "halo": {
+      "kind": "torus",
+      "tube": 0.06,
+      "segments": 32
+    },
+    "fin": {
+      "kind": "bevel",
+      "radius": 0.06,
+      "segments": 2
+    },
+    "cone": {
+      "kind": "cone",
+      "segments": 16
+    }
+  },
+  "materials": {
+    "concrete": {
+      "preset": "painted_plaster",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        1.02,
+        1.06,
+        1.1
+      ],
+      "triplanar": 0.25,
+      "roughness": 0.45
+    },
+    "glass": {
+      "color": [
+        0.05,
+        0.18,
+        0.26
+      ],
+      "metallic": 0.86,
+      "roughness": 0.08
+    },
+    "teal": {
+      "color": [
+        0.12,
+        0.94,
+        1.0
+      ],
+      "emission": [
+        0.12,
+        1.75,
+        2.05
+      ]
+    }
+  },
+  "rigs": {
+    "vane_rig": {
+      "bones": [
+        {
+          "name": "vane",
+          "offset": [
+            0,
+            36.5,
+            0
+          ]
+        }
+      ],
+      "clips": {
+        "spin": {
+          "duration": 3.0,
+          "tracks": [
+            {
+              "kind": "spin",
+              "bone": "vane",
+              "axis": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "modules": {
+    "spire": {
+      "rig": "vane_rig",
+      "clip": "spin",
+      "parts": [
+        {
+          "mesh": "shaft",
+          "material": "concrete",
+          "position": [
+            0.0,
+            16.25,
+            0.0
+          ],
+          "scale": [
+            11.6,
+            32.5,
+            11.6
+          ]
+        },
+        {
+          "mesh": "halo",
+          "material": "glass",
+          "position": [
+            0,
+            30.8,
+            0
+          ],
+          "scale": [
+            5.6,
+            1.8,
+            5.6
+          ]
+        },
+        {
+          "mesh": "halo",
+          "material": "teal",
+          "position": [
+            0,
+            31.8,
+            0
+          ],
+          "scale": [
+            5.9,
+            0.25,
+            5.9
+          ]
+        },
+        {
+          "mesh": "cone",
+          "material": "concrete",
+          "position": [
+            0,
+            34.4,
+            0
+          ],
+          "scale": [
+            2.2,
+            4.2,
+            2.2
+          ]
+        },
+        {
+          "mesh": "fin",
+          "material": "teal",
+          "bone": "vane",
+          "position": [
+            0,
+            0.4,
+            0
+          ],
+          "scale": [
+            3.8,
+            0.28,
+            0.22
+          ]
+        },
+        {
+          "mesh": "fin",
+          "material": "concrete",
+          "bone": "vane",
+          "position": [
+            0,
+            0.4,
+            0
+          ],
+          "rotation": [
+            0,
+            90,
+            0
+          ],
+          "scale": [
+            3.2,
+            0.24,
+            0.22
+          ]
+        }
+      ]
+    }
+  },
+  "root": [
+    {
+      "module": "spire"
+    }
+  ],
+  "shots": [
+    {
+      "name": "hero",
+      "eye": [
+        28,
+        26,
+        36
+      ],
+      "target": [
+        0,
+        22,
+        0
+      ]
+    }
+  ]
+}

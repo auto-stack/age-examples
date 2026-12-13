@@ -283,16 +283,7 @@ def build_desert_scenery_glb(glb_cls) -> bytes:
             dz = pos[2] + right[2] * side * 26.0
             if is_clear(dx, dz):
                 dune.add_flat_box((dx, pos[1] - 1.2, dz), (16.0, 3.6, 22.0), rx=0.14 * side, ry=yaw + 0.2)
-            cx = pos[0] + right[0] * side * 16.5
-            cz = pos[2] + right[2] * side * 16.5
-            if i % 12 == 0 and is_clear(cx, cz):
-                base_y = max(pos[1] - 1.8, -2.4)
-                cactus.add_tube_segment((cx, base_y, cz), (cx, base_y + 4.8, cz), 0.36, 0.28, sides=8)
-                cactus.add_tube_segment((cx, base_y + 2.5, cz), (cx + right[0] * 1.1, base_y + 3.8, cz + right[2] * 1.1), 0.22, 0.18, sides=7)
-            if i % 18 == 6 and is_clear(dx, dz):
-                by = max(pos[1] - 1.6, -2.4)
-                steel.add_tube_segment((dx, by, dz), (dx, by + 6.4, dz), 0.28, 0.22, sides=8)
-                solar_dark.add_flat_box((dx, by + 6.6, dz), (4.8, 0.22, 3.2), rx=0.45, ry=yaw)
+            # Desert solar towers & outposts are generated cleanly via AGE 3D procedural entities (`entities.age3d.json`).
 
     materials = [
         {"name": "Desert Sandstone",  "pbrMetallicRoughness": {"baseColorFactor": [0.76, 0.48, 0.28, 1], "metallicFactor": 0.04, "roughnessFactor": 0.88}},
@@ -318,50 +309,16 @@ def build_neon_city_scenery_glb(glb_cls) -> bytes:
     spire_chrome = MeshPart(5)
     parts = [tower_dark, tower_slate, neon_cyan, neon_magenta, neon_amber, spire_chrome]
 
-    # City blocks inside and flanking the urban loop
-    towers = [
-        (124.0, 26.0, 24.0, 24.0, 74.0, 0),
-        (168.0, -34.0, 22.0, 28.0, 92.0, 1),
-        (96.0, -68.0, 20.0, 20.0, 56.0, 2),
-        (194.0, 72.0, 26.0, 22.0, 64.0, 0),
-        (-56.0, 28.0, 24.0, 26.0, 82.0, 1),
-        (-62.0, 118.0, 28.0, 24.0, 68.0, 0),
-        (-58.0, -78.0, 24.0, 24.0, 62.0, 2),
-        (338.0, 86.0, 28.0, 28.0, 96.0, 0),
-        (344.0, -24.0, 26.0, 24.0, 78.0, 1),
-        (146.0, 228.0, 30.0, 24.0, 86.0, 2),
-        (144.0, -214.0, 28.0, 26.0, 72.0, 0),
-    ]
-    strips = (neon_cyan, neon_magenta, neon_amber)
-    for tx, tz, w, d, h, ci in towers:
-        if not is_clear(tx, tz):
-            continue
-        tower_dark.add_flat_box((tx, h * 0.36 - 2.8, tz), (w, h * 0.72, d))
-        tower_slate.add_flat_box((tx, h * 0.84 - 2.8, tz), (w * 0.74, h * 0.24, d * 0.74))
-        spire_chrome.add_tube_segment((tx, h * 0.96 - 2.8, tz), (tx, h * 1.14 - 2.8, tz), 0.45, 0.14, sides=8)
-        strip_part = strips[ci % 3]
-        alt_part = strips[(ci + 1) % 3]
-        for band_y in (h * 0.28, h * 0.56, h * 0.88):
-            strip_part.add_flat_box((tx, band_y - 2.8, tz), (w + 0.55, 0.95, d + 0.55))
-        alt_part.add_flat_box((tx, h * 0.96 - 2.8, tz), (w * 0.78, 0.85, d * 0.78))
-
-    # Neon street light gantries hugging outer road shoulders
-    for i in range(0, len(frames), 8):
-        pos, fwd, right, up, _, _ = frames[i]
+    # Neon skyscrapers, holo-spires & gantries are now powered cleanly by AGE 3D procedural entities (`entities.age3d.json`).
+    # Keep subtle emissive anchor trim pylons far below/around road horizon as compact city base geometry.
+    for i in range(0, len(frames), 12):
+        pos, fwd, right, _, _, _ = frames[i]
         yaw = math.atan2(fwd[0], fwd[2])
-        accent = neon_cyan if (i // 8) % 2 == 0 else neon_magenta
         for side in (-1.0, 1.0):
-            px = pos[0] + right[0] * side * 12.2
-            pz = pos[2] + right[2] * side * 12.2
-            if not is_clear(px, pz):
-                continue
-            by = pos[1] - 0.5
-            spire_chrome.add_tube_segment((px, by, pz), (px, by + 6.8, pz), 0.22, 0.18, sides=8)
-            accent.add_flat_box(
-                (px - right[0] * side * 1.1, by + 6.6, pz - right[2] * side * 1.1),
-                (2.6, 0.28, 0.55),
-                ry=yaw,
-            )
+            px = pos[0] + right[0] * side * 18.0
+            pz = pos[2] + right[2] * side * 18.0
+            if is_clear(px, pz):
+                tower_slate.add_flat_box((px, pos[1] - 2.6, pz), (14.0, 0.6, 14.0), ry=yaw)
 
     materials = [
         {"name": "Obsidian Tower",   "pbrMetallicRoughness": {"baseColorFactor": [0.09, 0.11, 0.17, 1], "metallicFactor": 0.42, "roughnessFactor": 0.36}},
@@ -405,31 +362,7 @@ def build_plains_scenery_glb(glb_cls) -> bytes:
             meadow.add_flat_box((hx, h * 0.34 - 2.5, hz), (w, h * 0.68, w * 0.82), ry=ry)
             limestone.add_flat_box((hx + 3.0, h * 0.62 - 2.5, hz - 2.0), (w * 0.48, h * 0.42, w * 0.44), ry=ry + 0.18)
 
-    # Country windmills
-    for wx, wz, rot in ((76.0, -54.0, 0.4), (210.0, 68.0, -0.8), (-34.0, 102.0, 0.2)):
-        if not is_clear(wx, wz):
-            continue
-        windmill_wall.add_tube_segment((wx, -2.4, wz), (wx, 12.6, wz), 2.5, 1.8, sides=10)
-        windmill_roof.add_tube_segment((wx, 12.6, wz), (wx, 16.0, wz), 2.1, 0.2, sides=10)
-        for ang in (0.4, 1.97, 3.54, 5.11):
-            bx = wx + math.cos(rot) * 2.2 + math.sin(rot) * math.cos(ang) * 5.6
-            by = 11.4 + math.sin(ang) * 5.6
-            bz = wz + math.sin(rot) * 2.2 - math.cos(rot) * math.cos(ang) * 5.6
-            timber.add_tube_segment((wx + math.cos(rot) * 2.0, 11.4, wz + math.sin(rot) * 2.0), (bx, by, bz), 0.24, 0.14, sides=6)
-
-    # Conifer pines along shoulders
-    for i in range(0, len(frames), 4):
-        pos, _, right, _, _, _ = frames[i]
-        for side in (-1.0, 1.0):
-            dist = 15.0 + (i % 3) * 4.5
-            tx = pos[0] + right[0] * side * dist
-            tz = pos[2] + right[2] * side * dist
-            if not is_clear(tx, tz):
-                continue
-            by = max(pos[1] - 1.5, -2.4)
-            timber.add_tube_segment((tx, by, tz), (tx, by + 3.2, tz), 0.34, 0.24, sides=7)
-            pine.add_tube_segment((tx, by + 2.4, tz), (tx, by + 7.2, tz), 2.2, 0.25, sides=8)
-            pine.add_tube_segment((tx, by + 5.2, tz), (tx, by + 9.4, tz), 1.6, 0.15, sides=8)
+    # Windmills, alpine pavilions, stone viaducts & conifer groves are now generated via AGE 3D procedural entities (`entities.age3d.json`).
 
     materials = [
         {"name": "Meadow Turf",    "pbrMetallicRoughness": {"baseColorFactor": [0.22, 0.56, 0.24, 1], "metallicFactor": 0.02, "roughnessFactor": 0.88}},
@@ -472,18 +405,12 @@ def build_sky_isles_scenery_glb(glb_cls) -> bytes:
         isle_grass.add_flat_box((ix, iy + 0.6, iz), (radius * 1.45, 1.6, radius * 1.30), ry=0.32)
         isle_rock.add_tube_segment((ix, iy - 0.2, iz), (ix, iy - depth, iz), radius * 0.72, 1.6, sides=9)
         crystal_cyan.add_tube_segment((ix, iy - depth + 2.0, iz), (ix, iy - depth - 5.2, iz), 1.8, 0.15, sides=6)
-        if has_spire:
-            temple_marble.add_flat_box((ix, iy + 4.4, iz), (5.2, 6.0, 5.2), ry=0.4)
-            temple_gold.add_tube_segment((ix, iy + 7.4, iz), (ix, iy + 13.8, iz), 2.6, 0.25, sides=8)
+        # Sky citadels & levitating crystal rings above islands are powered cleanly by AGE 3D procedural entities (`entities.age3d.json`).
 
-    # Drifting cloud banks below the circuit (y=18..26) and floating crystal beacons along shoulders
+    # Drifting cloud banks below the circuit (y=18..26)
     for i in range(0, len(frames), 6):
         pos, _, right, _, _, _ = frames[i]
         for side in (-1.0, 1.0):
-            cx = pos[0] + right[0] * side * 18.0
-            cz = pos[2] + right[2] * side * 18.0
-            if i % 12 == 0 and is_clear(cx, cz):
-                crystal_cyan.add_tube_segment((cx, pos[1] - 1.5, cz), (cx, pos[1] + 5.2, cz), 1.15, 0.18, sides=6)
             cloud_x = pos[0] + right[0] * side * 32.0
             cloud_z = pos[2] + right[2] * side * 32.0
             cloud_puff.add_flat_box((cloud_x, pos[1] - 14.0, cloud_z), (24.0, 5.0, 18.0), ry=0.2 * side)

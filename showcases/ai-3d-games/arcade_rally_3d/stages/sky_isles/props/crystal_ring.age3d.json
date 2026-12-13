@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "meshes": {
+    "ring": {
+      "kind": "torus",
+      "tube": 0.06,
+      "segments": 32
+    },
+    "crystal": {
+      "kind": "lathe",
+      "segments": 6,
+      "caps": true,
+      "profile": [
+        [
+          0.0,
+          -0.5
+        ],
+        [
+          0.5,
+          -0.01429
+        ],
+        [
+          0.0,
+          0.5
+        ]
+      ]
+    }
+  },
+  "materials": {
+    "gold": {
+      "preset": "gunmetal_phosphate",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        1.35,
+        1.04,
+        0.42
+      ],
+      "triplanar": 0.25,
+      "roughness": 0.22,
+      "metallic": 0.88
+    },
+    "cyan": {
+      "color": [
+        0.16,
+        0.94,
+        1.0
+      ],
+      "emission": [
+        0.18,
+        2.05,
+        2.45
+      ]
+    }
+  },
+  "rigs": {
+    "gyro_rig": {
+      "bones": [
+        {
+          "name": "outer",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "clips": {
+        "spin": {
+          "duration": 5.0,
+          "tracks": [
+            {
+              "kind": "spin",
+              "bone": "outer",
+              "axis": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "modules": {
+    "monument": {
+      "rig": "gyro_rig",
+      "clip": "spin",
+      "parts": [
+        {
+          "mesh": "crystal",
+          "material": "cyan",
+          "position": [
+            0.0,
+            0.1,
+            0.0
+          ],
+          "scale": [
+            2.8,
+            7.0,
+            2.8
+          ]
+        },
+        {
+          "mesh": "ring",
+          "material": "gold",
+          "bone": "outer",
+          "rotation": [
+            18,
+            0,
+            0
+          ],
+          "scale": [
+            4.4,
+            0.48,
+            4.4
+          ]
+        },
+        {
+          "mesh": "ring",
+          "material": "cyan",
+          "bone": "outer",
+          "rotation": [
+            -24,
+            45,
+            0
+          ],
+          "scale": [
+            3.2,
+            0.36,
+            3.2
+          ]
+        }
+      ]
+    }
+  },
+  "root": [
+    {
+      "module": "monument"
+    }
+  ],
+  "shots": [
+    {
+      "name": "hero",
+      "eye": [
+        5.5,
+        2.5,
+        7.5
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

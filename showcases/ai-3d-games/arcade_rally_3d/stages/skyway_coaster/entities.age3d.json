@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "entities": [
+    {
+      "id": "skyway_grandstand",
+      "asset": {
+        "source": "props/skyway_grandstand.age3d.json"
+      },
+      "position": [
+        -21.0,
+        0.3,
+        -18.0
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "id": "skyway_spire_0",
+      "asset": {
+        "source": "props/skyway_spire.age3d.json"
+      },
+      "position": [
+        44.0,
+        -2.6,
+        74.0
+      ],
+      "clip": "spin",
+      "phase": 0.0
+    },
+    {
+      "id": "skyway_spire_1",
+      "asset": {
+        "source": "props/skyway_spire.age3d.json"
+      },
+      "position": [
+        154.0,
+        -2.6,
+        152.0
+      ],
+      "clip": "spin",
+      "phase": 0.9
+    },
+    {
+      "id": "skyway_spire_2",
+      "asset": {
+        "source": "props/skyway_spire.age3d.json"
+      },
+      "position": [
+        238.0,
+        -2.6,
+        62.0
+      ],
+      "clip": "spin",
+      "phase": 1.8
+    },
+    {
+      "id": "skyway_spire_3",
+      "asset": {
+        "source": "props/skyway_spire.age3d.json"
+      },
+      "position": [
+        116.0,
+        -2.6,
+        -46.0
+      ],
+      "clip": "spin",
+      "phase": 2.5
+    },
+    {
+      "id": "skyway_spire_4",
+      "asset": {
+        "source": "props/skyway_spire.age3d.json"
+      },
+      "position": [
+        -48.0,
+        -2.6,
+        28.0
+      ],
+      "clip": "spin",
+      "phase": 0.4
+    }
+  ]
+}

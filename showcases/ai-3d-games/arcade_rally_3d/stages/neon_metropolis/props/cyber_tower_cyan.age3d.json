@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "meshes": {
+    "tier": {
+      "kind": "bevel",
+      "radius": 0.22,
+      "segments": 2
+    },
+    "band": {
+      "kind": "box"
+    },
+    "spire": {
+      "kind": "cylinder",
+      "segments": 10
+    }
+  },
+  "materials": {
+    "dark": {
+      "preset": "gunmetal_phosphate",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        0.32,
+        0.36,
+        0.48
+      ],
+      "triplanar": 0.25,
+      "roughness": 0.34,
+      "metallic": 0.65
+    },
+    "glass": {
+      "color": [
+        0.04,
+        0.08,
+        0.16
+      ],
+      "metallic": 0.86,
+      "roughness": 0.1
+    },
+    "neon": {
+      "color": [
+        0.1,
+        0.94,
+        1.0
+      ],
+      "emission": [
+        0.145,
+        1.363,
+        1.45
+      ]
+    }
+  },
+  "root": [
+    {
+      "mesh": "tier",
+      "material": "dark",
+      "position": [
+        0,
+        19.0,
+        0
+      ],
+      "scale": [
+        18.0,
+        48.0,
+        18.0
+      ]
+    },
+    {
+      "mesh": "band",
+      "material": "glass",
+      "position": [
+        0,
+        10.0,
+        0
+      ],
+      "scale": [
+        18.3,
+        3.2,
+        18.3
+      ],
+      "repeat": {
+        "count": 6,
+        "step": [
+          0,
+          5.4,
+          0
+        ]
+      }
+    },
+    {
+      "mesh": "band",
+      "material": "neon",
+      "position": [
+        0,
+        14.0,
+        0
+      ],
+      "scale": [
+        18.6,
+        0.55,
+        18.6
+      ],
+      "repeat": {
+        "count": 4,
+        "step": [
+          0,
+          9.5,
+          0
+        ]
+      }
+    },
+    {
+      "mesh": "tier",
+      "material": "dark",
+      "position": [
+        0,
+        52.0,
+        0
+      ],
+      "scale": [
+        12.8,
+        16.0,
+        12.8
+      ]
+    },
+    {
+      "mesh": "band",
+      "material": "neon",
+      "position": [
+        0,
+        59.5,
+        0
+      ],
+      "scale": [
+        13.2,
+        0.72,
+        13.2
+      ]
+    },
+    {
+      "mesh": "spire",
+      "material": "dark",
+      "position": [
+        0,
+        66.0,
+        0
+      ],
+      "scale": [
+        0.45,
+        12.0,
+        0.45
+      ]
+    },
+    {
+      "mesh": "spire",
+      "material": "neon",
+      "position": [
+        0,
+        71.8,
+        0
+      ],
+      "scale": [
+        0.65,
+        1.2,
+        0.65
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "name": "hero",
+      "eye": [
+        42,
+        34,
+        52
+      ],
+      "target": [
+        0,
+        32,
+        0
+      ]
+    }
+  ]
+}

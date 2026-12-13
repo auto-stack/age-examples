@@ -1,0 +1,643 @@
+{
+  "version": 1,
+  "entities": [
+    {
+      "id": "alpine_grandstand",
+      "asset": {
+        "source": "props/alpine_pavilion.age3d.json"
+      },
+      "position": [
+        -21.0,
+        0.3,
+        -18.0
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "id": "alpine_viaduct_arch",
+      "asset": {
+        "source": "props/stone_arch.age3d.json"
+      },
+      "position": [
+        134.0,
+        -2.0,
+        -52.0
+      ],
+      "rotation": [
+        0,
+        24,
+        0
+      ]
+    },
+    {
+      "id": "alpine_turbine_0",
+      "asset": {
+        "source": "props/alpine_turbine.age3d.json"
+      },
+      "position": [
+        76.0,
+        -2.2,
+        -54.0
+      ],
+      "rotation": [
+        0,
+        -35,
+        0
+      ],
+      "clip": "spin",
+      "phase": 0.0
+    },
+    {
+      "id": "alpine_turbine_1",
+      "asset": {
+        "source": "props/alpine_turbine.age3d.json"
+      },
+      "position": [
+        210.0,
+        -2.2,
+        68.0
+      ],
+      "rotation": [
+        0,
+        -10,
+        0
+      ],
+      "clip": "spin",
+      "phase": 1.1
+    },
+    {
+      "id": "alpine_turbine_2",
+      "asset": {
+        "source": "props/alpine_turbine.age3d.json"
+      },
+      "position": [
+        -46.0,
+        -2.2,
+        102.0
+      ],
+      "rotation": [
+        0,
+        15,
+        0
+      ],
+      "clip": "spin",
+      "phase": 2.0
+    },
+    {
+      "id": "alpine_turbine_3",
+      "asset": {
+        "source": "props/alpine_turbine.age3d.json"
+      },
+      "position": [
+        144.0,
+        -2.2,
+        198.0
+      ],
+      "rotation": [
+        0,
+        40,
+        0
+      ],
+      "clip": "spin",
+      "phase": 0.5
+    },
+    {
+      "id": "pines_0_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        16.98,
+        -1.1,
+        -64.03
+      ]
+    },
+    {
+      "id": "pines_0_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        -16.98,
+        -1.1,
+        -75.97
+      ]
+    },
+    {
+      "id": "pines_12_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        18.0,
+        -1.11,
+        -14.29
+      ],
+      "rotation": [
+        0,
+        84,
+        0
+      ]
+    },
+    {
+      "id": "pines_12_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        -18.0,
+        -1.11,
+        -14.29
+      ],
+      "rotation": [
+        0,
+        84,
+        0
+      ]
+    },
+    {
+      "id": "pines_24_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        16.37,
+        -1.12,
+        37.64
+      ],
+      "rotation": [
+        0,
+        168,
+        0
+      ]
+    },
+    {
+      "id": "pines_24_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        -18.72,
+        -1.12,
+        45.67
+      ],
+      "rotation": [
+        0,
+        168,
+        0
+      ]
+    },
+    {
+      "id": "pines_36_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        34.19,
+        0.83,
+        85.75
+      ],
+      "rotation": [
+        0,
+        252,
+        0
+      ]
+    },
+    {
+      "id": "pines_36_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        2.44,
+        0.83,
+        102.71
+      ],
+      "rotation": [
+        0,
+        252,
+        0
+      ]
+    },
+    {
+      "id": "pines_48_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        66.6,
+        5.01,
+        118.95
+      ],
+      "rotation": [
+        0,
+        336,
+        0
+      ]
+    },
+    {
+      "id": "pines_48_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        46.97,
+        5.01,
+        149.12
+      ],
+      "rotation": [
+        0,
+        336,
+        0
+      ]
+    },
+    {
+      "id": "pines_60_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        110.05,
+        10.01,
+        135.85
+      ],
+      "rotation": [
+        0,
+        60,
+        0
+      ]
+    },
+    {
+      "id": "pines_60_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        107.11,
+        10.01,
+        171.73
+      ],
+      "rotation": [
+        0,
+        60,
+        0
+      ]
+    },
+    {
+      "id": "pines_72_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        157.26,
+        11.56,
+        127.15
+      ],
+      "rotation": [
+        0,
+        144,
+        0
+      ]
+    },
+    {
+      "id": "pines_72_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        169.72,
+        11.56,
+        160.92
+      ],
+      "rotation": [
+        0,
+        144,
+        0
+      ]
+    },
+    {
+      "id": "pines_84_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        201.15,
+        10.66,
+        103.06
+      ],
+      "rotation": [
+        0,
+        228,
+        0
+      ]
+    },
+    {
+      "id": "pines_84_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        223.85,
+        10.66,
+        131.01
+      ],
+      "rotation": [
+        0,
+        228,
+        0
+      ]
+    },
+    {
+      "id": "pines_96_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        234.44,
+        6.51,
+        65.36
+      ],
+      "rotation": [
+        0,
+        312,
+        0
+      ]
+    },
+    {
+      "id": "pines_96_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        264.56,
+        6.51,
+        85.07
+      ],
+      "rotation": [
+        0,
+        312,
+        0
+      ]
+    },
+    {
+      "id": "pines_108_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        255.24,
+        2.52,
+        19.63
+      ],
+      "rotation": [
+        0,
+        36,
+        0
+      ]
+    },
+    {
+      "id": "pines_108_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        289.95,
+        2.52,
+        29.15
+      ],
+      "rotation": [
+        0,
+        36,
+        0
+      ]
+    },
+    {
+      "id": "pines_120_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        259.68,
+        -0.08,
+        -28.94
+      ],
+      "rotation": [
+        0,
+        120,
+        0
+      ]
+    },
+    {
+      "id": "pines_120_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        295.4,
+        -0.08,
+        -33.41
+      ],
+      "rotation": [
+        0,
+        120,
+        0
+      ]
+    },
+    {
+      "id": "pines_132_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        241.9,
+        1.26,
+        -73.27
+      ],
+      "rotation": [
+        0,
+        204,
+        0
+      ]
+    },
+    {
+      "id": "pines_132_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        272.23,
+        1.26,
+        -92.66
+      ],
+      "rotation": [
+        0,
+        204,
+        0
+      ]
+    },
+    {
+      "id": "pines_144_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        209.09,
+        4.66,
+        -111.58
+      ],
+      "rotation": [
+        0,
+        288,
+        0
+      ]
+    },
+    {
+      "id": "pines_144_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        232.2,
+        4.66,
+        -139.18
+      ],
+      "rotation": [
+        0,
+        288,
+        0
+      ]
+    },
+    {
+      "id": "pines_156_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        166.64,
+        7.16,
+        -131.01
+      ],
+      "rotation": [
+        0,
+        12,
+        0
+      ]
+    },
+    {
+      "id": "pines_156_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        173.83,
+        7.16,
+        -166.28
+      ],
+      "rotation": [
+        0,
+        12,
+        0
+      ]
+    },
+    {
+      "id": "pines_168_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        116.21,
+        7.57,
+        -133.5
+      ],
+      "rotation": [
+        0,
+        96,
+        0
+      ]
+    },
+    {
+      "id": "pines_168_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        112.39,
+        7.57,
+        -169.3
+      ],
+      "rotation": [
+        0,
+        96,
+        0
+      ]
+    },
+    {
+      "id": "pines_180_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        67.41,
+        3.69,
+        -120.28
+      ],
+      "rotation": [
+        0,
+        180,
+        0
+      ]
+    },
+    {
+      "id": "pines_180_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        53.3,
+        3.69,
+        -153.4
+      ],
+      "rotation": [
+        0,
+        180,
+        0
+      ]
+    },
+    {
+      "id": "pines_192_-1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        31.24,
+        0.14,
+        -93.59
+      ],
+      "rotation": [
+        0,
+        264,
+        0
+      ]
+    },
+    {
+      "id": "pines_192_1",
+      "asset": {
+        "source": "props/pine_cluster.age3d.json"
+      },
+      "position": [
+        1.36,
+        0.14,
+        -113.66
+      ],
+      "rotation": [
+        0,
+        264,
+        0
+      ]
+    }
+  ]
+}

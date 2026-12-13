@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "meshes": {
+    "tier": {
+      "kind": "bevel",
+      "radius": 0.45,
+      "segments": 2
+    },
+    "spire": {
+      "kind": "lathe",
+      "segments": 12,
+      "caps": true,
+      "profile": [
+        [
+          0.5,
+          -0.5
+        ],
+        [
+          0.4375,
+          -0.25
+        ],
+        [
+          0.3125,
+          0.08333
+        ],
+        [
+          0.25,
+          0.33333
+        ],
+        [
+          0.16667,
+          0.5
+        ]
+      ]
+    }
+  },
+  "materials": {
+    "terracotta": {
+      "preset": "sandstone_brick",
+      "size": 256,
+      "bump": 1.6,
+      "wear": 0.2,
+      "tint": [
+        1.02,
+        0.62,
+        0.36
+      ],
+      "triplanar": 0.14
+    },
+    "ochre": {
+      "preset": "sandstone_brick",
+      "size": 256,
+      "bump": 1.4,
+      "wear": 0.2,
+      "tint": [
+        1.14,
+        0.78,
+        0.46
+      ],
+      "triplanar": 0.16
+    }
+  },
+  "root": [
+    {
+      "mesh": "tier",
+      "material": "terracotta",
+      "position": [
+        0,
+        4.0,
+        0
+      ],
+      "scale": [
+        14.0,
+        8.0,
+        12.0
+      ]
+    },
+    {
+      "mesh": "tier",
+      "material": "ochre",
+      "position": [
+        1.2,
+        10.5,
+        -0.8
+      ],
+      "rotation": [
+        0,
+        14,
+        0
+      ],
+      "scale": [
+        10.4,
+        5.5,
+        9.2
+      ]
+    },
+    {
+      "mesh": "spire",
+      "material": "terracotta",
+      "position": [
+        -2.2,
+        24.0,
+        1.0
+      ],
+      "scale": [
+        9.6,
+        24.0,
+        9.6
+      ]
+    },
+    {
+      "mesh": "tier",
+      "material": "ochre",
+      "position": [
+        1.0,
+        16.5,
+        -0.5
+      ],
+      "scale": [
+        7.2,
+        4.2,
+        6.6
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "name": "hero",
+      "eye": [
+        26,
+        16,
+        28
+      ],
+      "target": [
+        0,
+        10,
+        0
+      ]
+    }
+  ]
+}

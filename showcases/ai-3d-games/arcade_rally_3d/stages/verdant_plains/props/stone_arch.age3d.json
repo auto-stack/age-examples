@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "meshes": {
+    "pier": {
+      "kind": "bevel",
+      "radius": 0.16,
+      "segments": 2
+    },
+    "deck": {
+      "kind": "bevel",
+      "radius": 0.14,
+      "segments": 2
+    }
+  },
+  "materials": {
+    "stone": {
+      "preset": "sandstone_brick",
+      "size": 256,
+      "bump": 1.3,
+      "wear": 0.2,
+      "tint": [
+        0.84,
+        0.86,
+        0.84
+      ],
+      "triplanar": 0.2
+    }
+  },
+  "modules": {
+    "bay": {
+      "parts": [
+        {
+          "mesh": "pier",
+          "material": "stone",
+          "position": [
+            -4.0,
+            5.5,
+            0
+          ],
+          "scale": [
+            2.2,
+            11.0,
+            3.2
+          ]
+        },
+        {
+          "mesh": "deck",
+          "material": "stone",
+          "position": [
+            0,
+            10.2,
+            0
+          ],
+          "scale": [
+            8.4,
+            2.4,
+            3.4
+          ]
+        }
+      ]
+    }
+  },
+  "root": [
+    {
+      "module": "bay",
+      "position": [
+        -12,
+        0,
+        0
+      ],
+      "repeat": {
+        "count": 4,
+        "step": [
+          8.2,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mesh": "pier",
+      "material": "stone",
+      "position": [
+        16.8,
+        5.5,
+        0
+      ],
+      "scale": [
+        2.2,
+        11.0,
+        3.2
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "name": "hero",
+      "eye": [
+        18,
+        9,
+        28
+      ],
+      "target": [
+        0,
+        5,
+        0
+      ]
+    }
+  ]
+}

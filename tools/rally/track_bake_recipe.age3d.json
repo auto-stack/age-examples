@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "meshes": {
+    "slab": { "kind": "box" }
+  },
+  "materials": {
+    "asphalt": {
+      "preset": "asphalt_wet",
+      "size": 2048,
+      "bump": 1.35,
+      "roughness": 0.78,
+      "wear": 0.22
+    },
+    "concrete": {
+      "preset": "weathered_concrete",
+      "size": 2048,
+      "bump": 1.30,
+      "roughness": 0.84,
+      "wear": 0.20
+    }
+  },
+  "root": [
+    { "mesh": "slab", "material": "asphalt", "scale": [4, 0.2, 4] },
+    { "mesh": "slab", "material": "concrete", "position": [6, 0, 0], "scale": [4, 0.2, 4] }
+  ],
+  "shots": [
+    { "name": "top", "eye": [3, 6, 4], "target": [3, 0, 0] }
+  ]
+}

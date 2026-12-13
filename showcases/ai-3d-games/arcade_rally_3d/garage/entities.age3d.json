@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "entities": [
+    {
+      "id": "backdrop_arch",
+      "asset": {
+        "source": "props/showroom_arch.age3d.json"
+      },
+      "position": [
+        0.0,
+        0.0,
+        -8.5
+      ]
+    },
+    {
+      "id": "stanchion_0",
+      "asset": {
+        "source": "props/showroom_stanchion.age3d.json"
+      },
+      "position": [
+        6.837,
+        0.0,
+        2.832
+      ],
+      "rotation": [
+        0,
+        -112.5,
+        0
+      ]
+    },
+    {
+      "id": "stanchion_1",
+      "asset": {
+        "source": "props/showroom_stanchion.age3d.json"
+      },
+      "position": [
+        2.832,
+        0.0,
+        6.837
+      ],
+      "rotation": [
+        0,
+        -157.5,
+        0
+      ]
+    },
+    {
+      "id": "stanchion_2",
+      "asset": {
+        "source": "props/showroom_stanchion.age3d.json"
+      },
+      "position": [
+        -2.832,
+        0.0,
+        6.837
+      ],
+      "rotation": [
+        0,
+        157.5,
+        0
+      ]
+    },
+    {
+      "id": "stanchion_3",
+      "asset": {
+        "source": "props/showroom_stanchion.age3d.json"
+      },
+      "position": [
+        -6.837,
+        0.0,
+        2.832
+      ],
+      "rotation": [
+        0,
+        112.5,
+        0
+      ]
+    },
+    {
+      "id": "stanchion_4",
+      "asset": {
+        "source": "props/showroom_stanchion.age3d.json"
+      },
+      "position": [
+        -6.837,
+        0.0,
+        -2.832
+      ],
+      "rotation": [
+        0,
+        67.5,
+        0
+      ]
+    },
+    {
+      "id": "stanchion_5",
+      "asset": {
+        "source": "props/showroom_stanchion.age3d.json"
+      },
+      "position": [
+        -2.832,
+        0.0,
+        -6.837
+      ],
+      "rotation": [
+        0,
+        22.5,
+        0
+      ]
+    },
+    {
+      "id": "stanchion_6",
+      "asset": {
+        "source": "props/showroom_stanchion.age3d.json"
+      },
+      "position": [
+        2.832,
+        0.0,
+        -6.837
+      ],
+      "rotation": [
+        0,
+        -22.5,
+        0
+      ]
+    },
+    {
+      "id": "stanchion_7",
+      "asset": {
+        "source": "props/showroom_stanchion.age3d.json"
+      },
+      "position": [
+        6.837,
+        0.0,
+        -2.832
+      ],
+      "rotation": [
+        0,
+        -67.5,
+        0
+      ]
+    }
+  ]
+}

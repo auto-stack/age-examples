@@ -223,7 +223,7 @@ def build_physics_trimesh(num_rings: int = 80, control_points=None, half_width: 
     if control_points is None:
         from .tracks import CIRCUIT_CONTROL_POINTS
         control_points = CIRCUIT_CONTROL_POINTS
-    """Build closed 3D banked trimesh split into high-grip floor_tris and vertical low-friction wall_tris."""
+    """Build closed 3D banked trimesh split into high-grip floor_tris and flush low-friction vertical wall_tris."""
     frames = sample_circuit_spline(num_rings, control_points)
     verts = []
     floor_w = half_width + 0.85

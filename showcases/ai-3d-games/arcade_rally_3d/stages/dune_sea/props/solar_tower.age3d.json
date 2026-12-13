@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "meshes": {
+    "tower": {
+      "kind": "lathe",
+      "segments": 20,
+      "caps": true,
+      "profile": [
+        [
+          0.5,
+          -0.5
+        ],
+        [
+          0.34375,
+          -0.14286
+        ],
+        [
+          0.28125,
+          0.42857
+        ],
+        [
+          0.375,
+          0.5
+        ]
+      ]
+    },
+    "core": {
+      "kind": "cylinder",
+      "segments": 18
+    },
+    "mirror": {
+      "kind": "bevel",
+      "radius": 0.06,
+      "segments": 2
+    },
+    "post": {
+      "kind": "cylinder",
+      "segments": 8
+    }
+  },
+  "materials": {
+    "concrete": {
+      "preset": "weathered_concrete",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        1.08,
+        1.0,
+        0.9
+      ],
+      "triplanar": 0.25
+    },
+    "sun": {
+      "color": [
+        1.0,
+        0.88,
+        0.34
+      ],
+      "emission": [
+        3.2,
+        2.2,
+        0.45
+      ]
+    },
+    "mirror_m": {
+      "color": [
+        0.16,
+        0.26,
+        0.42
+      ],
+      "metallic": 0.9,
+      "roughness": 0.14
+    },
+    "steel": {
+      "preset": "rust_metal",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        0.85,
+        0.8,
+        0.78
+      ],
+      "triplanar": 0.25
+    }
+  },
+  "modules": {
+    "panel": {
+      "parts": [
+        {
+          "mesh": "post",
+          "material": "steel",
+          "position": [
+            0,
+            0.9,
+            10.5
+          ],
+          "scale": [
+            0.18,
+            1.8,
+            0.18
+          ]
+        },
+        {
+          "mesh": "mirror",
+          "material": "mirror_m",
+          "position": [
+            0,
+            1.9,
+            10.5
+          ],
+          "rotation": [
+            -34,
+            0,
+            0
+          ],
+          "scale": [
+            3.2,
+            0.16,
+            2.2
+          ]
+        }
+      ]
+    }
+  },
+  "root": [
+    {
+      "mesh": "tower",
+      "material": "concrete",
+      "position": [
+        0.0,
+        14.0,
+        0.0
+      ],
+      "scale": [
+        6.4,
+        28.0,
+        6.4
+      ]
+    },
+    {
+      "mesh": "core",
+      "material": "sun",
+      "position": [
+        0,
+        30.8,
+        0
+      ],
+      "scale": [
+        2.2,
+        5.2,
+        2.2
+      ]
+    },
+    {
+      "mesh": "post",
+      "material": "concrete",
+      "position": [
+        0,
+        34.0,
+        0
+      ],
+      "scale": [
+        2.5,
+        1.2,
+        2.5
+      ]
+    },
+    {
+      "module": "panel",
+      "repeat": {
+        "count": 12,
+        "turn": 30
+      }
+    },
+    {
+      "module": "panel",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.35,
+        1.1,
+        1.48
+      ],
+      "repeat": {
+        "count": 16,
+        "turn": 22.5
+      }
+    }
+  ],
+  "shots": [
+    {
+      "name": "hero",
+      "eye": [
+        24,
+        18,
+        34
+      ],
+      "target": [
+        0,
+        14,
+        0
+      ]
+    }
+  ]
+}

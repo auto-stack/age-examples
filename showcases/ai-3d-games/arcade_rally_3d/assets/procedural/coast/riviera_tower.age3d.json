@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "meshes": {
+    "block": {
+      "kind": "bevel",
+      "radius": 0.18,
+      "segments": 2
+    },
+    "slab": {
+      "kind": "box"
+    },
+    "spire": {
+      "kind": "cylinder",
+      "segments": 10
+    }
+  },
+  "materials": {
+    "facade": {
+      "preset": "painted_plaster",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        1.05,
+        1.06,
+        1.08
+      ],
+      "triplanar": 0.25,
+      "roughness": 0.62
+    },
+    "podium": {
+      "preset": "weathered_concrete",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        0.95,
+        0.96,
+        0.98
+      ],
+      "triplanar": 0.25
+    },
+    "glass": {
+      "color": [
+        0.06,
+        0.16,
+        0.22
+      ],
+      "metallic": 0.85,
+      "roughness": 0.1
+    },
+    "trim": {
+      "color": [
+        0.16,
+        0.84,
+        0.96
+      ],
+      "emission": [
+        0.136,
+        0.714,
+        0.816
+      ]
+    }
+  },
+  "root": [
+    {
+      "mesh": "block",
+      "material": "podium",
+      "position": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        14.0,
+        5.0,
+        14.0
+      ]
+    },
+    {
+      "mesh": "block",
+      "material": "facade",
+      "position": [
+        0,
+        21.0,
+        0
+      ],
+      "scale": [
+        10.8,
+        34.0,
+        10.8
+      ]
+    },
+    {
+      "mesh": "slab",
+      "material": "glass",
+      "position": [
+        0,
+        7.5,
+        0
+      ],
+      "scale": [
+        11.1,
+        2.1,
+        11.1
+      ],
+      "repeat": {
+        "count": 7,
+        "step": [
+          0,
+          4.2,
+          0
+        ]
+      }
+    },
+    {
+      "mesh": "block",
+      "material": "facade",
+      "position": [
+        0,
+        40.5,
+        0
+      ],
+      "scale": [
+        8.0,
+        5.4,
+        8.0
+      ]
+    },
+    {
+      "mesh": "slab",
+      "material": "trim",
+      "position": [
+        0,
+        42.8,
+        0
+      ],
+      "scale": [
+        8.3,
+        0.55,
+        8.3
+      ]
+    },
+    {
+      "mesh": "spire",
+      "material": "podium",
+      "position": [
+        0,
+        47.0,
+        0
+      ],
+      "scale": [
+        0.35,
+        8.2,
+        0.35
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "name": "hero",
+      "eye": [
+        34,
+        24,
+        38
+      ],
+      "target": [
+        0,
+        20,
+        0
+      ]
+    }
+  ]
+}

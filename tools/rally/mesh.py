@@ -1,10 +1,106 @@
-"""Low-level triangle mesh builders, procedural PNGs, and GLB serialization."""
+"""Low-level triangle mesh builders, procedural/baked PBR maps, and GLB serialization."""
 
 from __future__ import annotations
 
+import io
 import math
 import struct
 import zlib
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+TRACKS_PBR_DIR = REPO_ROOT / "showcases" / "ai-3d-games" / "arcade_rally_3d" / "assets" / "tracks_pbr"
+
+
+def _pil_to_png_bytes(img: Image.Image) -> bytes:
+    buf = io.BytesIO()
+    img.save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
+def _tile_map(path: Path, width: int, height: int, repeats: int, resample) -> np.ndarray:
+    sub_w = max(32, width // repeats)
+    sub_h = max(32, height // repeats)
+    sub = np.asarray(Image.open(path).convert("RGB").resize((sub_w, sub_h), resample), dtype=np.float32)
+    tiled = np.tile(sub, (repeats, repeats, 1))
+    return tiled[:height, :width]
+
+
+def tarmac_pbr_maps(
+    width: int = 512,
+    height: int = 512,
+    stripe_rgb=(242, 194, 58),
+    wet_factor: float = 0.0,
+) -> tuple[bytes, bytes, bytes]:
+    """Composite crisp motorsport tarmac markings over fine-tiled GPU-baked `asphalt_wet` PBR maps."""
+    p_alb = TRACKS_PBR_DIR / "asphalt_albedo.jpg"
+    p_nrm = TRACKS_PBR_DIR / "asphalt_normal.png"
+    p_orm = TRACKS_PBR_DIR / "asphalt_orm.png"
+
+    if p_alb.is_file() and p_nrm.is_file() and p_orm.is_file():
+        alb = _tile_map(p_alb, width, height, 4, Image.Resampling.LANCZOS)
+        nrm_arr = _tile_map(p_nrm, width, height, 4, Image.Resampling.BILINEAR)
+        orm = _tile_map(p_orm, width, height, 4, Image.Resampling.BILINEAR)
+        # Convert Voronoi aggregate into subtle dark motorsport tarmac micro-grain (no giant pale puddles)
+        mean_luma = float(np.mean(alb))
+        alb = np.clip((alb - mean_luma) * 0.42 + 46.0, 26.0, 82.0)
+        nrm_arr[:, :, 0] = np.clip((nrm_arr[:, :, 0] - 128.0) * 0.55 + 128.0, 64.0, 192.0)
+        nrm_arr[:, :, 1] = np.clip((nrm_arr[:, :, 1] - 128.0) * 0.55 + 128.0, 64.0, 192.0)
+        nrm_img = Image.fromarray(np.clip(nrm_arr, 0, 255).astype(np.uint8), mode="RGB")
+        orm[:, :, 1] = np.clip(orm[:, :, 1] * 0.65 + 78.0, 110.0, 225.0)
+    else:
+        alb = np.full((height, width, 3), (48.0, 52.0, 58.0), dtype=np.float32)
+        nrm_img = Image.new("RGB", (width, height), (128, 128, 255))
+        orm = np.full((height, width, 3), (220.0, 200.0, 12.0), dtype=np.float32)
+
+    yy, xx = np.mgrid[0:height, 0:width]
+    u = xx / float(max(1, width - 1))
+
+    # Rubberized dual racing-line tire grooves & slight sheen polish
+    groove = np.maximum(
+        np.exp(-((u - 0.30) / 0.11) ** 2),
+        np.exp(-((u - 0.70) / 0.11) ** 2),
+    )
+    alb = np.clip(alb - (10.0 * groove)[:, :, None], 18.0, 255.0)
+    orm[:, :, 1] = np.clip(orm[:, :, 1] * (1.0 - 0.24 * wet_factor) - 20.0 * groove, 34.0, 240.0)
+
+    # Crisp white shoulder track limits + subtle red/white outer warning dashes
+    shoulder = ((u >= 0.025) & (u <= 0.050)) | ((u >= 0.950) & (u <= 0.975))
+    edge_band = ((u >= 0.008) & (u < 0.025)) | ((u > 0.975) & (u <= 0.992))
+    dash_y = ((yy // 64) % 2) == 0
+    center_dash = (u >= 0.491) & (u <= 0.509) & (((yy // 48) % 2) == 0)
+
+    alb[shoulder] = (232.0, 236.0, 242.0)
+    alb[edge_band & dash_y] = (196.0, 72.0, 64.0)
+    alb[edge_band & (~dash_y)] = (232.0, 236.0, 240.0)
+    alb[center_dash] = tuple(float(c) for c in stripe_rgb)
+    # Paint stripes are slightly smoother than aggregate asphalt
+    paint_mask = shoulder | edge_band | center_dash
+    orm[paint_mask, 1] = 115.0
+
+    alb_bytes = _pil_to_png_bytes(Image.fromarray(np.clip(alb, 0, 255).astype(np.uint8), mode="RGB"))
+    nrm_bytes = _pil_to_png_bytes(nrm_img)
+    orm_bytes = _pil_to_png_bytes(Image.fromarray(np.clip(orm, 0, 255).astype(np.uint8), mode="RGB"))
+    return alb_bytes, nrm_bytes, orm_bytes
+
+
+def concrete_pbr_maps(width: int = 512, height: int = 512) -> tuple[bytes, bytes, bytes]:
+    """Load GPU-baked `weathered_concrete` PBR maps with 2x2 architectural tiling."""
+    p_alb = TRACKS_PBR_DIR / "concrete_albedo.jpg"
+    p_nrm = TRACKS_PBR_DIR / "concrete_normal.png"
+    p_orm = TRACKS_PBR_DIR / "concrete_orm.png"
+    if p_alb.is_file() and p_nrm.is_file() and p_orm.is_file():
+        alb = Image.fromarray(np.clip(_tile_map(p_alb, width, height, 2, Image.Resampling.LANCZOS), 0, 255).astype(np.uint8), mode="RGB")
+        nrm = Image.fromarray(np.clip(_tile_map(p_nrm, width, height, 2, Image.Resampling.BILINEAR), 0, 255).astype(np.uint8), mode="RGB")
+        orm = Image.fromarray(np.clip(_tile_map(p_orm, width, height, 2, Image.Resampling.BILINEAR), 0, 255).astype(np.uint8), mode="RGB")
+    else:
+        alb = Image.new("RGB", (width, height), (196, 200, 204))
+        nrm = Image.new("RGB", (width, height), (128, 128, 255))
+        orm = Image.new("RGB", (width, height), (235, 210, 12))
+    return _pil_to_png_bytes(alb), _pil_to_png_bytes(nrm), _pil_to_png_bytes(orm)
 
 def encode_opaque_png(width: int, height: int, pixel_fn) -> bytes:
     def chunk(tag: bytes, payload: bytes) -> bytes:
