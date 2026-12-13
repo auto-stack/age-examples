@@ -1,0 +1,42 @@
+[
+  { "op": "push_trail_point", "pos": [1.6, 3.6] },
+  { "op": "push_trail_point", "pos": [2.2, 3.1] },
+  { "op": "push_trail_point", "pos": [2.8, 3.45] },
+  { "op": "capture", "label": "frame_base" },
+  {
+    "op": "set_prop_material_params",
+    "prop_id": "rune_monolith",
+    "params": [[0.58, 0.12, 8.0, 0.0], [1.0, 0.52, 0.1, 1.0], [0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0]]
+  },
+  { "op": "move_camera", "dx": 1.4, "dy": 0.0 },
+  { "op": "push_trail_point", "pos": [3.5, 3.1] },
+  { "op": "step", "steps": 6, "dt": 0.04 },
+  { "op": "capture", "label": "frame_dissolve_trail" },
+  {
+    "op": "set_post_fx",
+    "config": {
+      "enabled": true,
+      "bloom_enabled": true,
+      "bloom_threshold": 0.45,
+      "bloom_intensity": 1.25,
+      "vignette_strength": 0.42,
+      "vignette_radius": 0.78,
+      "saturation": 1.15,
+      "contrast": 1.08,
+      "temperature": 0.18,
+      "water_regions": [
+        {
+          "min": [0.0, 4.9],
+          "max": [16.0, 7.2],
+          "tint": [0.22, 0.48, 0.8, 0.22],
+          "wave_amp": 0.015,
+          "wave_freq": 40.0,
+          "wave_speed": 4.0,
+          "reflect_alpha": 0.78
+        }
+      ]
+    }
+  },
+  { "op": "step", "steps": 6, "dt": 0.04 },
+  { "op": "capture", "label": "frame_bloom_reflection" }
+]
