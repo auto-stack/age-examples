@@ -1,0 +1,104 @@
+{
+  "schema": "age.game2d/2",
+  "title": "W2D-11A Unified CharacterBody2D, Area2D Physics Fields & GPU RichText",
+  "tilemap": "map.json",
+  "viewport": [896, 512],
+  "camera": {
+    "left": 0.0,
+    "top": 0.0,
+    "width": 14.0,
+    "height": 8.0,
+    "clear_color": [0.06, 0.08, 0.14, 1.0]
+  },
+  "player": {
+    "atlas": "w2d9",
+    "rect": [192, 0, 64, 64],
+    "spawn": [1.5, 4.4],
+    "size": [0.68, 0.68],
+    "radius": 0.30,
+    "speed": 4.2,
+    "jump_impulse": 10.5
+  },
+  "character_body": {
+    "motion_mode": "grounded",
+    "up_direction": [0.0, -1.0],
+    "floor_max_angle": 0.85,
+    "floor_constant_speed": true,
+    "floor_stop_on_slope": true,
+    "floor_snap_length": 0.25,
+    "gravity": 22.0,
+    "jump_speed": 10.5
+  },
+  "physics_bodies": [
+    {
+      "kind": "static",
+      "pos": [7.0, 5.45],
+      "shape": { "shape_type": "box", "half_extents": [6.8, 0.40] },
+      "tag": "main_floor"
+    },
+    {
+      "kind": "static",
+      "pos": [0.0, 0.0],
+      "shape": {
+        "shape_type": "concave_polygon",
+        "points": [[2.6, 5.05], [5.8, 3.65], [7.8, 3.65], [7.8, 5.05]]
+      },
+      "tag": "concave_ramp_plateau"
+    },
+    {
+      "kind": "static",
+      "pos": [13.2, 3.2],
+      "shape": { "shape_type": "box", "half_extents": [0.40, 2.40] },
+      "tag": "east_wall"
+    },
+    {
+      "kind": "static",
+      "pos": [10.6, 1.3],
+      "shape": { "shape_type": "box", "half_extents": [0.30, 0.25] },
+      "tag": "groove_rail"
+    },
+    {
+      "kind": "dynamic",
+      "pos": [10.6, 1.8],
+      "shape": { "shape_type": "box", "half_extents": [0.42, 0.28] },
+      "tag": "groove_slider"
+    }
+  ],
+  "physics_joints": [
+    {
+      "body_a_index": 3,
+      "body_b_index": 4,
+      "spec": {
+        "joint_type": "groove",
+        "anchor_a": [0.0, 0.0],
+        "groove_start": [0.0, 0.4],
+        "groove_end": [0.0, 2.2]
+      }
+    }
+  ],
+  "physics_areas": [
+    {
+      "name": "spirit_water_area",
+      "pos": [10.6, 3.4],
+      "shape": { "shape_type": "box", "half_extents": [2.1, 1.9] },
+      "priority": 2,
+      "space_override": "replace",
+      "gravity_override": [0.0, 6.0],
+      "linear_damp_override": 0.45,
+      "audio_bus_override": "CaveReverb"
+    }
+  ],
+  "i18n": {
+    "default_locale": "en",
+    "active_locale": "en",
+    "tables": {
+      "en": {
+        "demo_msg": "[b][color=#56D4F8]CharacterBody2D[/color][/b] climbed the ConcavePolygon slope & entered [color=#FFD966]Area2D[/color].\n[url=quest:elder]Click: Inspect Spirit Cave Quest[/url]"
+      },
+      "zh_CN": {
+        "demo_msg": "[b][color=#FFD966]风栖桃源物理场[/color][/b]：[color=#66F0A8]CharacterBody2D[/color] 已爬坡并进入 [wave][color=#56D4F8]CaveReverb[/color][/wave] 低重力区。\n[url=quest:elder]点击查看：灵泉洞窟任务详情 (Quest URL)[/url]"
+      }
+    }
+  },
+  "rich_text_key": "demo_msg"
+}
