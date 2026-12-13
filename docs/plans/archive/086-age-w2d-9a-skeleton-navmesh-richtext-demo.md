@@ -1,7 +1,7 @@
 ---
 id: 086
 title: "AGE W2D-9A: Skeleton/IK + Polygon NavMesh/RVO + RichText/I18n Showcase"
-status: in_progress
+status: done
 design: ../../auto-ui/docs/design/autographics/age-2d-godot-parity-roadmap.md
 ---
 

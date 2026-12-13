@@ -1,0 +1,14 @@
+[
+  { "op": "advance_rich_text", "dt": 0.6, "skip": false },
+  { "op": "step_skeleton_ik", "skeleton_id": "crane_2bone", "upper_idx": 0, "lower_idx": 1, "target": [10.4, 4.9], "bend_sign": 1.0 },
+  { "op": "capture", "label": "frame_ik_pose" },
+  { "op": "step_skeleton_ik", "skeleton_id": "crane_2bone", "upper_idx": 0, "lower_idx": 1, "target": [9.9, 4.2], "bend_sign": -1.0 },
+  { "op": "step_skeleton_fabrik", "skeleton_id": "chain_fabrik", "chain": [0, 1, 2], "target": [8.0, 4.9], "max_iters": 32 },
+  { "op": "step_nav_crowd", "steps": 45, "dt": 0.03 },
+  { "op": "advance_rich_text", "dt": 0.6, "skip": false },
+  { "op": "capture", "label": "frame_nav_crowd" },
+  { "op": "step_nav_crowd", "steps": 35, "dt": 0.03 },
+  { "op": "set_locale", "locale": "zh_CN", "text_key": "banner" },
+  { "op": "advance_rich_text", "dt": 0.1, "skip": true },
+  { "op": "capture", "label": "frame_richtext_i18n" }
+]

@@ -1,0 +1,49 @@
+{
+  "schema": "age.tileset/2",
+  "atlases": [
+    {
+      "id": "w2d9",
+      "path": "tiles.png",
+      "width": 256,
+      "height": 64
+    }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "floor",
+      "atlas": "w2d9",
+      "rect": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 2,
+      "name": "rune",
+      "atlas": "w2d9",
+      "rect": [
+        64,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 3,
+      "name": "wall",
+      "atlas": "w2d9",
+      "rect": [
+        128,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    }
+  ]
+}
