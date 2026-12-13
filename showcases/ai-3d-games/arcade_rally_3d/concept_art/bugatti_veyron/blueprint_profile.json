@@ -1,0 +1,265 @@
+{
+  "id": "bugatti_veyron",
+  "name": "Veyron Tribute",
+  "paint_linear": [
+    0.0374,
+    0.0598,
+    0.1507
+  ],
+  "accent_linear": [
+    0.76,
+    0.77,
+    0.79
+  ],
+  "caliper_linear": [
+    0.2,
+    0.56,
+    0.96
+  ],
+  "length": 4.46,
+  "roof_height": 1.21,
+  "max_half_width": 1.0,
+  "stations": [
+    {
+      "u": -1.0,
+      "half_width": 0.6445,
+      "bottom_y": -0.31,
+      "top_y": 0.2416,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.9355,
+      "half_width": 0.7474,
+      "bottom_y": -0.3217,
+      "top_y": 0.2783,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.871,
+      "half_width": 0.8904,
+      "bottom_y": -0.3422,
+      "top_y": 0.3295,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.8065,
+      "half_width": 0.9655,
+      "bottom_y": -0.3501,
+      "top_y": 0.3498,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.7419,
+      "half_width": 0.9785,
+      "bottom_y": -0.3522,
+      "top_y": 0.3706,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.6774,
+      "half_width": 0.9891,
+      "bottom_y": -0.3557,
+      "top_y": 0.4062,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.6129,
+      "half_width": 0.9951,
+      "bottom_y": -0.3589,
+      "top_y": 0.4911,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.5484,
+      "half_width": 0.9996,
+      "bottom_y": -0.36,
+      "top_y": 0.5202,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.4839,
+      "half_width": 0.9955,
+      "bottom_y": -0.3614,
+      "top_y": 0.5497,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.4194,
+      "half_width": 0.9858,
+      "bottom_y": -0.3641,
+      "top_y": 0.5878,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.3548,
+      "half_width": 0.9802,
+      "bottom_y": -0.3671,
+      "top_y": 0.6255,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.2903,
+      "half_width": 0.9792,
+      "bottom_y": -0.3693,
+      "top_y": 0.6567,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.2258,
+      "half_width": 0.9798,
+      "bottom_y": -0.37,
+      "top_y": 0.6501,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.1613,
+      "half_width": 0.9788,
+      "bottom_y": -0.37,
+      "top_y": 0.6673,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.0968,
+      "half_width": 0.9778,
+      "bottom_y": -0.37,
+      "top_y": 0.6925,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.0323,
+      "half_width": 0.9742,
+      "bottom_y": -0.37,
+      "top_y": 0.7106,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.0323,
+      "half_width": 0.9739,
+      "bottom_y": -0.37,
+      "top_y": 0.72,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.0968,
+      "half_width": 0.9733,
+      "bottom_y": -0.3689,
+      "top_y": 0.7041,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.1613,
+      "half_width": 0.97,
+      "bottom_y": -0.366,
+      "top_y": 0.6682,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.2258,
+      "half_width": 0.9703,
+      "bottom_y": -0.3626,
+      "top_y": 0.622,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.2903,
+      "half_width": 0.9713,
+      "bottom_y": -0.3603,
+      "top_y": 0.5817,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.3548,
+      "half_width": 0.97,
+      "bottom_y": -0.36,
+      "top_y": 0.552,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.4194,
+      "half_width": 0.9794,
+      "bottom_y": -0.36,
+      "top_y": 0.5032,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.4839,
+      "half_width": 0.985,
+      "bottom_y": -0.36,
+      "top_y": 0.4437,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.5484,
+      "half_width": 0.9905,
+      "bottom_y": -0.36,
+      "top_y": 0.4015,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.6129,
+      "half_width": 0.9913,
+      "bottom_y": -0.36,
+      "top_y": 0.3744,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.6774,
+      "half_width": 0.989,
+      "bottom_y": -0.3587,
+      "top_y": 0.3535,
+      "squareness": 2.007
+    },
+    {
+      "u": 0.7419,
+      "half_width": 0.971,
+      "bottom_y": -0.3522,
+      "top_y": 0.3056,
+      "squareness": 2.039
+    },
+    {
+      "u": 0.8065,
+      "half_width": 0.9358,
+      "bottom_y": -0.3445,
+      "top_y": 0.2515,
+      "squareness": 2.078
+    },
+    {
+      "u": 0.871,
+      "half_width": 0.8663,
+      "bottom_y": -0.3401,
+      "top_y": 0.2067,
+      "squareness": 2.1
+    },
+    {
+      "u": 0.9355,
+      "half_width": 0.7261,
+      "bottom_y": -0.3267,
+      "top_y": 0.1444,
+      "squareness": 2.144
+    },
+    {
+      "u": 1.0,
+      "half_width": 0.6085,
+      "bottom_y": -0.31,
+      "top_y": 0.0183,
+      "squareness": 2.2
+    }
+  ],
+  "canopy": [
+    -0.48,
+    0.38,
+    0.27,
+    0.69
+  ],
+  "body_textures": {
+    "albedo": "showcases/ai-3d-games/arcade_rally_3d/concept_art/bugatti_veyron/textures/bugatti_veyron_albedo_2k.jpg",
+    "normal": "showcases/ai-3d-games/arcade_rally_3d/concept_art/bugatti_veyron/textures/bugatti_veyron_normal_2k.png",
+    "orm": "showcases/ai-3d-games/arcade_rally_3d/concept_art/bugatti_veyron/textures/bugatti_veyron_orm_2k.png",
+    "emissive": "showcases/ai-3d-games/arcade_rally_3d/concept_art/bugatti_veyron/textures/bugatti_veyron_emissive_2k.jpg"
+  },
+  "wheel_textures": {
+    "albedo": "showcases/ai-3d-games/arcade_rally_3d/concept_art/bugatti_veyron/textures/bugatti_veyron_wheel_albedo.jpg",
+    "normal": "showcases/ai-3d-games/arcade_rally_3d/concept_art/bugatti_veyron/textures/bugatti_veyron_wheel_normal.png",
+    "orm": "showcases/ai-3d-games/arcade_rally_3d/concept_art/bugatti_veyron/textures/bugatti_veyron_wheel_orm.png"
+  }
+}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import math
 import shutil
@@ -12,6 +13,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
@@ -25,8 +28,15 @@ WHEEL_HUBS = (
     (0.88, -0.13, -1.32),
     (-0.88, -0.13, -1.32),
 )
-TOTAL_CARS_DIR_MAX_BYTES = 12 * 1024 * 1024
+TOTAL_CARS_DIR_MAX_BYTES = 128 * 1024 * 1024
 ALLOWED_SEMANTICS = {"POSITION", "NORMAL", "TEXCOORD_0"}
+BENIGN_SCENE_EXTENSIONS = {
+    "KHR_texture_transform",
+    "KHR_materials_ior",
+    "KHR_materials_specular",
+    "KHR_materials_emissive_strength",
+    "KHR_materials_unlit",
+}
 DEFAULT_BLENDER_CANDIDATES = (
     Path(r"E:\soft\Blender 5.3\blender.exe"),
     Path(r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"),
@@ -52,13 +62,19 @@ def find_blender(explicit: str | None = None) -> Path:
 def _reject_features(val: object) -> None:
     if isinstance(val, dict):
         for k, v in val.items():
-            if k == "extensions" and (not isinstance(v, dict) or len(v) > 0):
-                raise ValueError("unsupported: non-empty glTF extensions")
-            if k in ("extensionsUsed", "extensionsRequired") and (
-                not isinstance(v, list) or len(v) > 0
-            ):
-                raise ValueError(f"unsupported: non-empty {k}")
-            if k != "extras":
+            if k == "extensions":
+                if not isinstance(v, dict):
+                    raise ValueError("unsupported: invalid glTF extensions object")
+                bad = [ext for ext in v if ext not in BENIGN_SCENE_EXTENSIONS]
+                if bad:
+                    raise ValueError(f"unsupported: glTF extensions {bad}")
+            elif k in ("extensionsUsed", "extensionsRequired"):
+                if not isinstance(v, list):
+                    raise ValueError(f"unsupported: invalid {k}")
+                bad = [ext for ext in v if ext not in BENIGN_SCENE_EXTENSIONS]
+                if bad:
+                    raise ValueError(f"unsupported: {k} {bad}")
+            elif k != "extras":
                 _reject_features(v)
     elif isinstance(val, list):
         for item in val:
@@ -180,15 +196,31 @@ def _mesh_world_matrices(doc: dict) -> dict[int, list[float]]:
     return mesh_mats
 
 
-def inspect_glb_common(path: Path, max_primitives: int) -> tuple[list[tuple[float, float, float]], int, int]:
+def inspect_glb_common(path: Path, max_primitives: int) -> tuple[list[tuple[float, float, float]], int, int, list[tuple[int, int]]]:
     doc, bin_blob = parse_glb(path)
     if doc.get("asset", {}).get("version") != "2.0":
         raise ValueError(f"{path.name}: glTF asset.version must be 2.0")
     _reject_features(doc)
-    for key in ("images", "textures", "animations", "skins"):
+    for key in ("animations", "skins"):
         val = doc.get(key)
         if val is not None and (not isinstance(val, list) or len(val) > 0):
             raise ValueError(f"{path.name}: unsupported non-empty {key}")
+    image_sizes: list[tuple[int, int]] = []
+    for idx, img_def in enumerate(doc.get("images") or []):
+        bv_idx = img_def.get("bufferView")
+        if bv_idx is None:
+            raise ValueError(f"{path.name}: image {idx} must be embedded via bufferView")
+        bv = doc["bufferViews"][bv_idx]
+        off = bv.get("byteOffset", 0)
+        ln = bv["byteLength"]
+        raw = bin_blob[off : off + ln]
+        with Image.open(io.BytesIO(raw)) as im:
+            if im.format not in ("PNG", "JPEG"):
+                raise ValueError(f"{path.name}: image {idx} format {im.format} must be PNG or JPEG")
+            w, h = im.size
+            if w > 2048 or h > 2048:
+                raise ValueError(f"{path.name}: image {idx} dimensions {w}x{h} exceed 2048x2048")
+            image_sizes.append((w, h))
     buffers = doc.get("buffers", [])
     if len(buffers) != 1 or "uri" in buffers[0]:
         raise ValueError(f"{path.name}: expected 1 embedded buffer without uri")
@@ -231,7 +263,7 @@ def inspect_glb_common(path: Path, max_primitives: int) -> tuple[list[tuple[floa
             tris += ind_acc["count"] // 3
         else:
             tris += len(pos) // 3
-    return verts, tris, len(prims)
+    return verts, tris, len(prims), image_sizes
 
 
 def verify_car_pair(cars_dir: Path, spec: CarSpec) -> dict:
@@ -242,9 +274,11 @@ def verify_car_pair(cars_dir: Path, spec: CarSpec) -> dict:
     if not wheel_path.is_file():
         raise FileNotFoundError(f"missing wheel GLB: {wheel_path}")
 
-    b_verts, b_tris, b_prims = inspect_glb_common(body_path, max_primitives=16)
-    if not (6000 <= b_tris <= 16000):
-        raise AssertionError(f"{spec.id}: body tris {b_tris} not in [6000, 16000]")
+    b_verts, b_tris, b_prims, b_imgs = inspect_glb_common(body_path, max_primitives=16)
+    if not (8000 <= b_tris <= 60000):
+        raise AssertionError(f"{spec.id}: body tris {b_tris} not in [8000, 60000]")
+    if (2048, 2048) not in b_imgs:
+        raise AssertionError(f"{spec.id}: expected >=1 embedded 2048x2048 texture, found {b_imgs}")
 
     xs = [v[0] for v in b_verts]
     ys = [v[1] for v in b_verts]
@@ -283,9 +317,11 @@ def verify_car_pair(cars_dir: Path, spec: CarSpec) -> dict:
             f"{spec.id}: {arch_violations} body vertices inside wheel arch cylinder (min_r={worst_r:.4f} < 0.365)"
         )
 
-    w_verts, w_tris, w_prims = inspect_glb_common(wheel_path, max_primitives=5)
-    if not (1200 <= w_tris <= 3200):
-        raise AssertionError(f"{spec.id}-wheel: tris {w_tris} not in [1200, 3200]")
+    w_verts, w_tris, w_prims, w_imgs = inspect_glb_common(wheel_path, max_primitives=5)
+    if not (1500 <= w_tris <= 16000):
+        raise AssertionError(f"{spec.id}-wheel: tris {w_tris} not in [1500, 16000]")
+    if not w_imgs:
+        raise AssertionError(f"{spec.id}-wheel: expected embedded PBR texture")
     wxs = [v[0] for v in w_verts]
     wys = [v[1] for v in w_verts]
     wzs = [v[2] for v in w_verts]
@@ -305,6 +341,7 @@ def verify_car_pair(cars_dir: Path, spec: CarSpec) -> dict:
         "body_tris": b_tris,
         "body_prims": b_prims,
         "body_bytes": body_path.stat().st_size,
+        "body_max_tex": list(max(b_imgs)),
         "length": round(length, 3),
         "half_w": round(half_w, 3),
         "min_y": round(min_y, 3),
@@ -313,13 +350,14 @@ def verify_car_pair(cars_dir: Path, spec: CarSpec) -> dict:
         "wheel_tris": w_tris,
         "wheel_prims": w_prims,
         "wheel_bytes": wheel_path.stat().st_size,
+        "wheel_max_tex": list(max(w_imgs)),
         "wheel_radius": round(w_rad, 4),
         "wheel_half_x": round(w_half_x, 4),
     }
 
 
 def verify_studio_glb(studio_path: Path) -> dict:
-    s_verts, s_tris, s_prims = inspect_glb_common(studio_path, max_primitives=16)
+    s_verts, s_tris, s_prims, _ = inspect_glb_common(studio_path, max_primitives=16)
     size_bytes = studio_path.stat().st_size
     if size_bytes >= 1024 * 1024:
         raise AssertionError(f"{studio_path.name}: size {size_bytes} >= 1 MB")
@@ -349,7 +387,7 @@ def _sha256(path: Path) -> str:
 
 def check_repro(cars_dir: Path, blender_exe: Path, car_id: str = "coral_arrow") -> dict[str, str]:
     repo_root = Path(__file__).resolve().parents[2]
-    script = repo_root / "tools" / "rally" / "blender_cars.py"
+    script = repo_root / "tools" / "rally" / "blender_cars_hd.py"
     if not script.is_file():
         raise FileNotFoundError(f"missing {script}")
     with tempfile.TemporaryDirectory(prefix="rally-car-repro-") as tmp:
@@ -362,7 +400,7 @@ def check_repro(cars_dir: Path, blender_exe: Path, car_id: str = "coral_arrow") 
             "--",
             "--out",
             tmp,
-            "--only",
+            "--car",
             car_id,
         ]
         res = subprocess.run(cmd, cwd=repo_root, capture_output=True, text=True)
@@ -404,7 +442,7 @@ def main() -> int:
 
     if total_bytes > TOTAL_CARS_DIR_MAX_BYTES:
         raise AssertionError(
-            f"total GLB size {total_bytes} bytes exceeds 12 MB budget ({TOTAL_CARS_DIR_MAX_BYTES})"
+            f"total GLB size {total_bytes} bytes exceeds 128 MB budget ({TOTAL_CARS_DIR_MAX_BYTES})"
         )
 
     studio_path = Path(args.studio) if args.studio else cars_dir.parent / "garage-studio.glb"

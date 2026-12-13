@@ -1,0 +1,265 @@
+{
+  "id": "koenigsegg_jesko",
+  "name": "Jesko Tribute",
+  "paint_linear": [
+    0.92,
+    0.93,
+    0.94
+  ],
+  "accent_linear": [
+    0.05,
+    0.06,
+    0.08
+  ],
+  "caliper_linear": [
+    0.88,
+    0.16,
+    0.12
+  ],
+  "length": 4.6,
+  "roof_height": 1.21,
+  "max_half_width": 1.01,
+  "stations": [
+    {
+      "u": -1.0,
+      "half_width": 0.6655,
+      "bottom_y": -0.33,
+      "top_y": 0.209,
+      "squareness": 2.8
+    },
+    {
+      "u": -0.9355,
+      "half_width": 0.7555,
+      "bottom_y": -0.3443,
+      "top_y": 0.2375,
+      "squareness": 2.729
+    },
+    {
+      "u": -0.871,
+      "half_width": 0.9016,
+      "bottom_y": -0.3661,
+      "top_y": 0.2812,
+      "squareness": 2.62
+    },
+    {
+      "u": -0.8065,
+      "half_width": 0.9527,
+      "bottom_y": -0.3704,
+      "top_y": 0.2922,
+      "squareness": 2.592
+    },
+    {
+      "u": -0.7419,
+      "half_width": 0.9774,
+      "bottom_y": -0.3728,
+      "top_y": 0.3116,
+      "squareness": 2.544
+    },
+    {
+      "u": -0.6774,
+      "half_width": 0.9907,
+      "bottom_y": -0.3762,
+      "top_y": 0.3386,
+      "squareness": 2.476
+    },
+    {
+      "u": -0.6129,
+      "half_width": 1.001,
+      "bottom_y": -0.3791,
+      "top_y": 0.4742,
+      "squareness": 2.419
+    },
+    {
+      "u": -0.5484,
+      "half_width": 1.0022,
+      "bottom_y": -0.38,
+      "top_y": 0.4797,
+      "squareness": 2.399
+    },
+    {
+      "u": -0.4839,
+      "half_width": 0.9972,
+      "bottom_y": -0.3813,
+      "top_y": 0.4901,
+      "squareness": 2.374
+    },
+    {
+      "u": -0.4194,
+      "half_width": 1.0028,
+      "bottom_y": -0.3837,
+      "top_y": 0.5129,
+      "squareness": 2.326
+    },
+    {
+      "u": -0.3548,
+      "half_width": 0.9919,
+      "bottom_y": -0.3865,
+      "top_y": 0.5392,
+      "squareness": 2.269
+    },
+    {
+      "u": -0.2903,
+      "half_width": 0.9887,
+      "bottom_y": -0.3889,
+      "top_y": 0.5719,
+      "squareness": 2.222
+    },
+    {
+      "u": -0.2258,
+      "half_width": 0.9798,
+      "bottom_y": -0.39,
+      "top_y": 0.5961,
+      "squareness": 2.2
+    },
+    {
+      "u": -0.1613,
+      "half_width": 0.9724,
+      "bottom_y": -0.39,
+      "top_y": 0.6166,
+      "squareness": 2.19
+    },
+    {
+      "u": -0.0968,
+      "half_width": 0.9635,
+      "bottom_y": -0.39,
+      "top_y": 0.65,
+      "squareness": 2.163
+    },
+    {
+      "u": -0.0323,
+      "half_width": 0.9607,
+      "bottom_y": -0.39,
+      "top_y": 0.6884,
+      "squareness": 2.132
+    },
+    {
+      "u": 0.0323,
+      "half_width": 0.9576,
+      "bottom_y": -0.39,
+      "top_y": 0.7116,
+      "squareness": 2.107
+    },
+    {
+      "u": 0.0968,
+      "half_width": 0.9543,
+      "bottom_y": -0.3899,
+      "top_y": 0.7114,
+      "squareness": 2.101
+    },
+    {
+      "u": 0.1613,
+      "half_width": 0.9824,
+      "bottom_y": -0.3882,
+      "top_y": 0.6804,
+      "squareness": 2.118
+    },
+    {
+      "u": 0.2258,
+      "half_width": 0.9535,
+      "bottom_y": -0.3852,
+      "top_y": 0.6307,
+      "squareness": 2.148
+    },
+    {
+      "u": 0.2903,
+      "half_width": 0.9549,
+      "bottom_y": -0.3821,
+      "top_y": 0.5696,
+      "squareness": 2.179
+    },
+    {
+      "u": 0.3548,
+      "half_width": 0.9601,
+      "bottom_y": -0.3802,
+      "top_y": 0.5197,
+      "squareness": 2.198
+    },
+    {
+      "u": 0.4194,
+      "half_width": 0.9636,
+      "bottom_y": -0.38,
+      "top_y": 0.4891,
+      "squareness": 2.205
+    },
+    {
+      "u": 0.4839,
+      "half_width": 0.9747,
+      "bottom_y": -0.38,
+      "top_y": 0.4289,
+      "squareness": 2.228
+    },
+    {
+      "u": 0.5484,
+      "half_width": 0.9859,
+      "bottom_y": -0.38,
+      "top_y": 0.3518,
+      "squareness": 2.259
+    },
+    {
+      "u": 0.6129,
+      "half_width": 0.991,
+      "bottom_y": -0.38,
+      "top_y": 0.3059,
+      "squareness": 2.287
+    },
+    {
+      "u": 0.6774,
+      "half_width": 0.9903,
+      "bottom_y": -0.38,
+      "top_y": 0.2538,
+      "squareness": 2.3
+    },
+    {
+      "u": 0.7419,
+      "half_width": 1.0005,
+      "bottom_y": -0.3761,
+      "top_y": 0.2441,
+      "squareness": 2.339
+    },
+    {
+      "u": 0.8065,
+      "half_width": 0.9609,
+      "bottom_y": -0.3678,
+      "top_y": 0.1845,
+      "squareness": 2.422
+    },
+    {
+      "u": 0.871,
+      "half_width": 0.9014,
+      "bottom_y": -0.361,
+      "top_y": 0.1259,
+      "squareness": 2.49
+    },
+    {
+      "u": 0.9355,
+      "half_width": 0.7871,
+      "bottom_y": -0.3542,
+      "top_y": 0.0664,
+      "squareness": 2.558
+    },
+    {
+      "u": 1.0,
+      "half_width": 0.6,
+      "bottom_y": -0.34,
+      "top_y": -0.0344,
+      "squareness": 2.7
+    }
+  ],
+  "canopy": [
+    -0.38,
+    0.46,
+    0.24,
+    0.63
+  ],
+  "body_textures": {
+    "albedo": "showcases/ai-3d-games/arcade_rally_3d/concept_art/koenigsegg_jesko/textures/koenigsegg_jesko_albedo_2k.jpg",
+    "normal": "showcases/ai-3d-games/arcade_rally_3d/concept_art/koenigsegg_jesko/textures/koenigsegg_jesko_normal_2k.png",
+    "orm": "showcases/ai-3d-games/arcade_rally_3d/concept_art/koenigsegg_jesko/textures/koenigsegg_jesko_orm_2k.png",
+    "emissive": "showcases/ai-3d-games/arcade_rally_3d/concept_art/koenigsegg_jesko/textures/koenigsegg_jesko_emissive_2k.jpg"
+  },
+  "wheel_textures": {
+    "albedo": "showcases/ai-3d-games/arcade_rally_3d/concept_art/koenigsegg_jesko/textures/koenigsegg_jesko_wheel_albedo.jpg",
+    "normal": "showcases/ai-3d-games/arcade_rally_3d/concept_art/koenigsegg_jesko/textures/koenigsegg_jesko_wheel_normal.png",
+    "orm": "showcases/ai-3d-games/arcade_rally_3d/concept_art/koenigsegg_jesko/textures/koenigsegg_jesko_wheel_orm.png"
+  }
+}

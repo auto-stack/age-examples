@@ -1,0 +1,265 @@
+{
+  "id": "coral_arrow",
+  "name": "Coral Arrow GT",
+  "paint_linear": [
+    0.5904,
+    0.1478,
+    0.1097
+  ],
+  "accent_linear": [
+    0.96,
+    0.92,
+    0.8
+  ],
+  "caliper_linear": [
+    0.94,
+    0.18,
+    0.14
+  ],
+  "length": 4.4,
+  "roof_height": 1.12,
+  "max_half_width": 0.98,
+  "stations": [
+    {
+      "u": -1.0,
+      "half_width": 0.6308,
+      "bottom_y": -0.32,
+      "top_y": 0.209,
+      "squareness": 2.8
+    },
+    {
+      "u": -0.9355,
+      "half_width": 0.8396,
+      "bottom_y": -0.3358,
+      "top_y": 0.2328,
+      "squareness": 2.721
+    },
+    {
+      "u": -0.871,
+      "half_width": 0.8873,
+      "bottom_y": -0.3579,
+      "top_y": 0.2658,
+      "squareness": 2.611
+    },
+    {
+      "u": -0.8065,
+      "half_width": 0.8934,
+      "bottom_y": -0.3608,
+      "top_y": 0.2738,
+      "squareness": 2.584
+    },
+    {
+      "u": -0.7419,
+      "half_width": 0.9158,
+      "bottom_y": -0.364,
+      "top_y": 0.2929,
+      "squareness": 2.52
+    },
+    {
+      "u": -0.6774,
+      "half_width": 0.9476,
+      "bottom_y": -0.3677,
+      "top_y": 0.3153,
+      "squareness": 2.446
+    },
+    {
+      "u": -0.6129,
+      "half_width": 0.9667,
+      "bottom_y": -0.3699,
+      "top_y": 0.3532,
+      "squareness": 2.402
+    },
+    {
+      "u": -0.5484,
+      "half_width": 0.9719,
+      "bottom_y": -0.3708,
+      "top_y": 0.3702,
+      "squareness": 2.392
+    },
+    {
+      "u": -0.4839,
+      "half_width": 0.9685,
+      "bottom_y": -0.3733,
+      "top_y": 0.4024,
+      "squareness": 2.367
+    },
+    {
+      "u": -0.4194,
+      "half_width": 0.9576,
+      "bottom_y": -0.3765,
+      "top_y": 0.4347,
+      "squareness": 2.335
+    },
+    {
+      "u": -0.3548,
+      "half_width": 0.9585,
+      "bottom_y": -0.3791,
+      "top_y": 0.4641,
+      "squareness": 2.309
+    },
+    {
+      "u": -0.2903,
+      "half_width": 0.9533,
+      "bottom_y": -0.38,
+      "top_y": 0.4827,
+      "squareness": 2.3
+    },
+    {
+      "u": -0.2258,
+      "half_width": 0.9498,
+      "bottom_y": -0.38,
+      "top_y": 0.5169,
+      "squareness": 2.283
+    },
+    {
+      "u": -0.1613,
+      "half_width": 0.9462,
+      "bottom_y": -0.38,
+      "top_y": 0.5662,
+      "squareness": 2.251
+    },
+    {
+      "u": -0.0968,
+      "half_width": 0.9404,
+      "bottom_y": -0.38,
+      "top_y": 0.6094,
+      "squareness": 2.218
+    },
+    {
+      "u": -0.0323,
+      "half_width": 0.9397,
+      "bottom_y": -0.38,
+      "top_y": 0.633,
+      "squareness": 2.201
+    },
+    {
+      "u": 0.0323,
+      "half_width": 0.9422,
+      "bottom_y": -0.38,
+      "top_y": 0.6278,
+      "squareness": 2.2
+    },
+    {
+      "u": 0.0968,
+      "half_width": 0.9471,
+      "bottom_y": -0.38,
+      "top_y": 0.6028,
+      "squareness": 2.2
+    },
+    {
+      "u": 0.1613,
+      "half_width": 0.9498,
+      "bottom_y": -0.38,
+      "top_y": 0.5671,
+      "squareness": 2.2
+    },
+    {
+      "u": 0.2258,
+      "half_width": 0.9497,
+      "bottom_y": -0.38,
+      "top_y": 0.526,
+      "squareness": 2.2
+    },
+    {
+      "u": 0.2903,
+      "half_width": 0.9563,
+      "bottom_y": -0.38,
+      "top_y": 0.4912,
+      "squareness": 2.201
+    },
+    {
+      "u": 0.3548,
+      "half_width": 0.9608,
+      "bottom_y": -0.3788,
+      "top_y": 0.4509,
+      "squareness": 2.225
+    },
+    {
+      "u": 0.4194,
+      "half_width": 0.9571,
+      "bottom_y": -0.3763,
+      "top_y": 0.3956,
+      "squareness": 2.273
+    },
+    {
+      "u": 0.4839,
+      "half_width": 0.9642,
+      "bottom_y": -0.3735,
+      "top_y": 0.335,
+      "squareness": 2.329
+    },
+    {
+      "u": 0.5484,
+      "half_width": 0.9685,
+      "bottom_y": -0.3711,
+      "top_y": 0.2951,
+      "squareness": 2.377
+    },
+    {
+      "u": 0.6129,
+      "half_width": 0.9663,
+      "bottom_y": -0.37,
+      "top_y": 0.2759,
+      "squareness": 2.4
+    },
+    {
+      "u": 0.6774,
+      "half_width": 0.9531,
+      "bottom_y": -0.3688,
+      "top_y": 0.254,
+      "squareness": 2.412
+    },
+    {
+      "u": 0.7419,
+      "half_width": 0.9238,
+      "bottom_y": -0.3655,
+      "top_y": 0.2121,
+      "squareness": 2.445
+    },
+    {
+      "u": 0.8065,
+      "half_width": 0.8848,
+      "bottom_y": -0.3619,
+      "top_y": 0.1697,
+      "squareness": 2.481
+    },
+    {
+      "u": 0.871,
+      "half_width": 0.8357,
+      "bottom_y": -0.36,
+      "top_y": 0.1336,
+      "squareness": 2.5
+    },
+    {
+      "u": 0.9355,
+      "half_width": 0.6901,
+      "bottom_y": -0.3423,
+      "top_y": 0.0804,
+      "squareness": 2.589
+    },
+    {
+      "u": 1.0,
+      "half_width": 0.6,
+      "bottom_y": -0.32,
+      "top_y": 0.014,
+      "squareness": 2.7
+    }
+  ],
+  "canopy": [
+    -0.54,
+    0.36,
+    0.22,
+    0.66
+  ],
+  "body_textures": {
+    "albedo": "showcases/ai-3d-games/arcade_rally_3d/concept_art/coral_arrow/textures/coral_arrow_albedo_2k.jpg",
+    "normal": "showcases/ai-3d-games/arcade_rally_3d/concept_art/coral_arrow/textures/coral_arrow_normal_2k.png",
+    "orm": "showcases/ai-3d-games/arcade_rally_3d/concept_art/coral_arrow/textures/coral_arrow_orm_2k.png",
+    "emissive": "showcases/ai-3d-games/arcade_rally_3d/concept_art/coral_arrow/textures/coral_arrow_emissive_2k.jpg"
+  },
+  "wheel_textures": {
+    "albedo": "showcases/ai-3d-games/arcade_rally_3d/concept_art/coral_arrow/textures/coral_arrow_wheel_albedo.jpg",
+    "normal": "showcases/ai-3d-games/arcade_rally_3d/concept_art/coral_arrow/textures/coral_arrow_wheel_normal.png",
+    "orm": "showcases/ai-3d-games/arcade_rally_3d/concept_art/coral_arrow/textures/coral_arrow_wheel_orm.png"
+  }
+}

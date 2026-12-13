@@ -1,0 +1,265 @@
+{
+  "id": "mclaren_p1",
+  "name": "P1 Tribute",
+  "paint_linear": [
+    0.7339,
+    0.2421,
+    0.0346
+  ],
+  "accent_linear": [
+    0.06,
+    0.07,
+    0.08
+  ],
+  "caliper_linear": [
+    1.0,
+    0.46,
+    0.06
+  ],
+  "length": 4.58,
+  "roof_height": 1.19,
+  "max_half_width": 0.98,
+  "stations": [
+    {
+      "u": -1.0,
+      "half_width": 0.6295,
+      "bottom_y": -0.33,
+      "top_y": 0.219,
+      "squareness": 2.2
+    },
+    {
+      "u": -0.9355,
+      "half_width": 0.7603,
+      "bottom_y": -0.3443,
+      "top_y": 0.2368,
+      "squareness": 2.164
+    },
+    {
+      "u": -0.871,
+      "half_width": 0.85,
+      "bottom_y": -0.3661,
+      "top_y": 0.2641,
+      "squareness": 2.11
+    },
+    {
+      "u": -0.8065,
+      "half_width": 0.9201,
+      "bottom_y": -0.3704,
+      "top_y": 0.271,
+      "squareness": 2.096
+    },
+    {
+      "u": -0.7419,
+      "half_width": 0.9587,
+      "bottom_y": -0.3728,
+      "top_y": 0.2831,
+      "squareness": 2.072
+    },
+    {
+      "u": -0.6774,
+      "half_width": 0.9726,
+      "bottom_y": -0.3762,
+      "top_y": 0.3,
+      "squareness": 2.038
+    },
+    {
+      "u": -0.6129,
+      "half_width": 0.9787,
+      "bottom_y": -0.3791,
+      "top_y": 0.3688,
+      "squareness": 2.009
+    },
+    {
+      "u": -0.5484,
+      "half_width": 0.9799,
+      "bottom_y": -0.38,
+      "top_y": 0.3785,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.4839,
+      "half_width": 0.9739,
+      "bottom_y": -0.3814,
+      "top_y": 0.4129,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.4194,
+      "half_width": 0.9645,
+      "bottom_y": -0.3841,
+      "top_y": 0.4581,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.3548,
+      "half_width": 0.9565,
+      "bottom_y": -0.3871,
+      "top_y": 0.5064,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.2903,
+      "half_width": 0.9548,
+      "bottom_y": -0.3893,
+      "top_y": 0.5483,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.2258,
+      "half_width": 0.9552,
+      "bottom_y": -0.39,
+      "top_y": 0.574,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.1613,
+      "half_width": 0.9492,
+      "bottom_y": -0.39,
+      "top_y": 0.6056,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.0968,
+      "half_width": 0.9421,
+      "bottom_y": -0.39,
+      "top_y": 0.6448,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.0323,
+      "half_width": 0.9348,
+      "bottom_y": -0.39,
+      "top_y": 0.6785,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.0323,
+      "half_width": 0.9286,
+      "bottom_y": -0.39,
+      "top_y": 0.697,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.0968,
+      "half_width": 0.9289,
+      "bottom_y": -0.3896,
+      "top_y": 0.6846,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.1613,
+      "half_width": 0.9297,
+      "bottom_y": -0.3873,
+      "top_y": 0.6439,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.2258,
+      "half_width": 0.9384,
+      "bottom_y": -0.3842,
+      "top_y": 0.5857,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.2903,
+      "half_width": 0.9668,
+      "bottom_y": -0.3814,
+      "top_y": 0.5242,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.3548,
+      "half_width": 0.9463,
+      "bottom_y": -0.38,
+      "top_y": 0.4836,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.4194,
+      "half_width": 0.9544,
+      "bottom_y": -0.38,
+      "top_y": 0.4406,
+      "squareness": 2.01
+    },
+    {
+      "u": 0.4839,
+      "half_width": 0.9636,
+      "bottom_y": -0.38,
+      "top_y": 0.3799,
+      "squareness": 2.037
+    },
+    {
+      "u": 0.5484,
+      "half_width": 0.973,
+      "bottom_y": -0.38,
+      "top_y": 0.3292,
+      "squareness": 2.069
+    },
+    {
+      "u": 0.6129,
+      "half_width": 0.9763,
+      "bottom_y": -0.38,
+      "top_y": 0.2883,
+      "squareness": 2.093
+    },
+    {
+      "u": 0.6774,
+      "half_width": 0.9725,
+      "bottom_y": -0.3797,
+      "top_y": 0.2632,
+      "squareness": 2.102
+    },
+    {
+      "u": 0.7419,
+      "half_width": 0.9499,
+      "bottom_y": -0.3742,
+      "top_y": 0.2226,
+      "squareness": 2.129
+    },
+    {
+      "u": 0.8065,
+      "half_width": 0.8939,
+      "bottom_y": -0.366,
+      "top_y": 0.1727,
+      "squareness": 2.17
+    },
+    {
+      "u": 0.871,
+      "half_width": 0.8219,
+      "bottom_y": -0.3604,
+      "top_y": 0.1345,
+      "squareness": 2.198
+    },
+    {
+      "u": 0.9355,
+      "half_width": 0.6881,
+      "bottom_y": -0.3489,
+      "top_y": 0.077,
+      "squareness": 2.237
+    },
+    {
+      "u": 1.0,
+      "half_width": 0.6,
+      "bottom_y": -0.33,
+      "top_y": -0.0034,
+      "squareness": 2.3
+    }
+  ],
+  "canopy": [
+    -0.4,
+    0.42,
+    0.24,
+    0.61
+  ],
+  "body_textures": {
+    "albedo": "showcases/ai-3d-games/arcade_rally_3d/concept_art/mclaren_p1/textures/mclaren_p1_albedo_2k.jpg",
+    "normal": "showcases/ai-3d-games/arcade_rally_3d/concept_art/mclaren_p1/textures/mclaren_p1_normal_2k.png",
+    "orm": "showcases/ai-3d-games/arcade_rally_3d/concept_art/mclaren_p1/textures/mclaren_p1_orm_2k.png",
+    "emissive": "showcases/ai-3d-games/arcade_rally_3d/concept_art/mclaren_p1/textures/mclaren_p1_emissive_2k.jpg"
+  },
+  "wheel_textures": {
+    "albedo": "showcases/ai-3d-games/arcade_rally_3d/concept_art/mclaren_p1/textures/mclaren_p1_wheel_albedo.jpg",
+    "normal": "showcases/ai-3d-games/arcade_rally_3d/concept_art/mclaren_p1/textures/mclaren_p1_wheel_normal.png",
+    "orm": "showcases/ai-3d-games/arcade_rally_3d/concept_art/mclaren_p1/textures/mclaren_p1_wheel_orm.png"
+  }
+}

@@ -1,0 +1,265 @@
+{
+  "id": "laferrari",
+  "name": "LaFerrari Tribute",
+  "paint_linear": [
+    0.5022,
+    0.0375,
+    0.0375
+  ],
+  "accent_linear": [
+    0.08,
+    0.08,
+    0.1
+  ],
+  "caliper_linear": [
+    0.94,
+    0.16,
+    0.12
+  ],
+  "length": 4.6,
+  "roof_height": 1.11,
+  "max_half_width": 0.99,
+  "stations": [
+    {
+      "u": -1.0,
+      "half_width": 0.6505,
+      "bottom_y": -0.33,
+      "top_y": 0.1753,
+      "squareness": 2.7
+    },
+    {
+      "u": -0.9355,
+      "half_width": 0.7908,
+      "bottom_y": -0.3417,
+      "top_y": 0.2066,
+      "squareness": 2.612
+    },
+    {
+      "u": -0.871,
+      "half_width": 0.8973,
+      "bottom_y": -0.3622,
+      "top_y": 0.2373,
+      "squareness": 2.459
+    },
+    {
+      "u": -0.8065,
+      "half_width": 0.9522,
+      "bottom_y": -0.3701,
+      "top_y": 0.2495,
+      "squareness": 2.398
+    },
+    {
+      "u": -0.7419,
+      "half_width": 0.9693,
+      "bottom_y": -0.3722,
+      "top_y": 0.262,
+      "squareness": 2.357
+    },
+    {
+      "u": -0.6774,
+      "half_width": 0.9823,
+      "bottom_y": -0.3757,
+      "top_y": 0.2833,
+      "squareness": 2.286
+    },
+    {
+      "u": -0.6129,
+      "half_width": 0.9881,
+      "bottom_y": -0.3789,
+      "top_y": 0.3547,
+      "squareness": 2.221
+    },
+    {
+      "u": -0.5484,
+      "half_width": 0.9899,
+      "bottom_y": -0.38,
+      "top_y": 0.3722,
+      "squareness": 2.2
+    },
+    {
+      "u": -0.4839,
+      "half_width": 0.9827,
+      "bottom_y": -0.3813,
+      "top_y": 0.3951,
+      "squareness": 2.187
+    },
+    {
+      "u": -0.4194,
+      "half_width": 0.9728,
+      "bottom_y": -0.3837,
+      "top_y": 0.4267,
+      "squareness": 2.163
+    },
+    {
+      "u": -0.3548,
+      "half_width": 0.9687,
+      "bottom_y": -0.3865,
+      "top_y": 0.461,
+      "squareness": 2.135
+    },
+    {
+      "u": -0.2903,
+      "half_width": 0.9611,
+      "bottom_y": -0.3889,
+      "top_y": 0.492,
+      "squareness": 2.111
+    },
+    {
+      "u": -0.2258,
+      "half_width": 0.9565,
+      "bottom_y": -0.39,
+      "top_y": 0.5104,
+      "squareness": 2.1
+    },
+    {
+      "u": -0.1613,
+      "half_width": 0.9555,
+      "bottom_y": -0.39,
+      "top_y": 0.5272,
+      "squareness": 2.09
+    },
+    {
+      "u": -0.0968,
+      "half_width": 0.9531,
+      "bottom_y": -0.39,
+      "top_y": 0.5606,
+      "squareness": 2.063
+    },
+    {
+      "u": -0.0323,
+      "half_width": 0.9503,
+      "bottom_y": -0.39,
+      "top_y": 0.5919,
+      "squareness": 2.032
+    },
+    {
+      "u": 0.0323,
+      "half_width": 0.9458,
+      "bottom_y": -0.39,
+      "top_y": 0.6164,
+      "squareness": 2.007
+    },
+    {
+      "u": 0.0968,
+      "half_width": 0.9431,
+      "bottom_y": -0.3899,
+      "top_y": 0.6152,
+      "squareness": 2.001
+    },
+    {
+      "u": 0.1613,
+      "half_width": 0.9448,
+      "bottom_y": -0.388,
+      "top_y": 0.5808,
+      "squareness": 2.02
+    },
+    {
+      "u": 0.2258,
+      "half_width": 0.9566,
+      "bottom_y": -0.3847,
+      "top_y": 0.5272,
+      "squareness": 2.053
+    },
+    {
+      "u": 0.2903,
+      "half_width": 0.9506,
+      "bottom_y": -0.3815,
+      "top_y": 0.4723,
+      "squareness": 2.085
+    },
+    {
+      "u": 0.3548,
+      "half_width": 0.9564,
+      "bottom_y": -0.38,
+      "top_y": 0.431,
+      "squareness": 2.1
+    },
+    {
+      "u": 0.4194,
+      "half_width": 0.9669,
+      "bottom_y": -0.38,
+      "top_y": 0.3932,
+      "squareness": 2.109
+    },
+    {
+      "u": 0.4839,
+      "half_width": 0.9735,
+      "bottom_y": -0.38,
+      "top_y": 0.3443,
+      "squareness": 2.133
+    },
+    {
+      "u": 0.5484,
+      "half_width": 0.9767,
+      "bottom_y": -0.38,
+      "top_y": 0.2999,
+      "squareness": 2.163
+    },
+    {
+      "u": 0.6129,
+      "half_width": 0.9793,
+      "bottom_y": -0.38,
+      "top_y": 0.2603,
+      "squareness": 2.189
+    },
+    {
+      "u": 0.6774,
+      "half_width": 0.9744,
+      "bottom_y": -0.38,
+      "top_y": 0.2335,
+      "squareness": 2.2
+    },
+    {
+      "u": 0.7419,
+      "half_width": 0.9423,
+      "bottom_y": -0.3761,
+      "top_y": 0.2001,
+      "squareness": 2.219
+    },
+    {
+      "u": 0.8065,
+      "half_width": 0.8894,
+      "bottom_y": -0.3678,
+      "top_y": 0.1445,
+      "squareness": 2.261
+    },
+    {
+      "u": 0.871,
+      "half_width": 0.8148,
+      "bottom_y": -0.361,
+      "top_y": 0.0919,
+      "squareness": 2.295
+    },
+    {
+      "u": 0.9355,
+      "half_width": 0.6761,
+      "bottom_y": -0.3513,
+      "top_y": 0.0423,
+      "squareness": 2.387
+    },
+    {
+      "u": 1.0,
+      "half_width": 0.6,
+      "bottom_y": -0.33,
+      "top_y": -0.0367,
+      "squareness": 2.6
+    }
+  ],
+  "canopy": [
+    -0.38,
+    0.5,
+    0.21,
+    0.64
+  ],
+  "body_textures": {
+    "albedo": "showcases/ai-3d-games/arcade_rally_3d/concept_art/laferrari/textures/laferrari_albedo_2k.jpg",
+    "normal": "showcases/ai-3d-games/arcade_rally_3d/concept_art/laferrari/textures/laferrari_normal_2k.png",
+    "orm": "showcases/ai-3d-games/arcade_rally_3d/concept_art/laferrari/textures/laferrari_orm_2k.png",
+    "emissive": "showcases/ai-3d-games/arcade_rally_3d/concept_art/laferrari/textures/laferrari_emissive_2k.jpg"
+  },
+  "wheel_textures": {
+    "albedo": "showcases/ai-3d-games/arcade_rally_3d/concept_art/laferrari/textures/laferrari_wheel_albedo.jpg",
+    "normal": "showcases/ai-3d-games/arcade_rally_3d/concept_art/laferrari/textures/laferrari_wheel_normal.png",
+    "orm": "showcases/ai-3d-games/arcade_rally_3d/concept_art/laferrari/textures/laferrari_wheel_orm.png"
+  }
+}
