@@ -68,21 +68,26 @@ node ShootingRange {
             damping: 0.0
         }
         hemisphereLight fill {
-            sky_color: (0.64, 0.80, 0.96)
-            ground_color: (0.28, 0.22, 0.16)
-            energy: 0.72
+            sky_color: (0.46, 0.64, 0.86)
+            ground_color: (0.24, 0.20, 0.15)
+            energy: 0.26
         }
         directionalLight sun {
-            direction: (-0.42, -0.78, -0.45)
-            color: (1.0, 0.95, 0.86)
-            energy: 2.35
+            direction: (0.45, 0.78, 0.32)
+            color: (1.00, 0.94, 0.84)
+            energy: 3.20
         }
         envLight sky {
             kind: "sky"
-            intensity: 0.68
-            sky_color: (0.60, 0.78, 0.96)
-            horizon_color: (0.78, 0.71, 0.59)
-            ground_color: (0.24, 0.20, 0.15)
+            intensity: 0.36
+            sky_color: (0.50, 0.68, 0.90)
+            horizon_color: (0.78, 0.72, 0.62)
+            ground_color: (0.22, 0.18, 0.14)
+        }
+        fog3d haze {
+            mode: "exp2"
+            color: (0.74, 0.76, 0.78)
+            density: 0.008
         }
         postfx3d grade {
             tonemapping: "aces"
@@ -273,6 +278,7 @@ node ShootingRange {
             albedo_map: "assets/tex/dust2_crate_albedo.png"
             normal_map: "assets/tex/dust2_crate_normal.png"
             roughness_map: "assets/tex/dust2_crate_orm.png"
+            metallic_map: "assets/tex/dust2_crate_orm.png"
             pickable: true
         }
         rigidBody3d crouch_jump_crate_body {
@@ -295,6 +301,7 @@ node ShootingRange {
             albedo_map: "assets/tex/dust2_crate_albedo.png"
             normal_map: "assets/tex/dust2_crate_normal.png"
             roughness_map: "assets/tex/dust2_crate_orm.png"
+            metallic_map: "assets/tex/dust2_crate_orm.png"
             pickable: true
         }
         rigidBody3d weapon_bench_body {
@@ -361,6 +368,7 @@ node ShootingRange {
             albedo_map: "assets/tex/dust2_crate_albedo.png"
             normal_map: "assets/tex/dust2_crate_normal.png"
             roughness_map: "assets/tex/dust2_crate_orm.png"
+            metallic_map: "assets/tex/dust2_crate_orm.png"
             pickable: true
         }
         rigidBody3d popup_barrier_body {
