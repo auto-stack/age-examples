@@ -1,7 +1,7 @@
 ---
 id: 087
 title: "AGE W2D-9B: WindRest Haven Bilingual RichText/I18n Dialogue & RVO NPC Crowd Avoidance"
-status: in_progress
+status: done
 design: ../../auto-ui/docs/design/autographics/age-2d-godot-parity-roadmap.md
 ---
 

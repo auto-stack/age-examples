@@ -379,6 +379,10 @@ impl ApplicationHandler for App {
                     Key::Named(NamedKey::F5) => {
                         let _ = self.world.warp_to_zone("spirit_cave");
                     }
+                    Key::Named(NamedKey::F7) => {
+                        let loc = self.world.toggle_locale().to_string();
+                        println!("Locale -> {loc}: {}", self.world.tr("hud.title"));
+                    }
                     Key::Named(NamedKey::F12) => {
                         self.shot_count += 1;
                         if let Ok(off) = OffscreenTarget::new(&self.gpu, 1280, 720) {

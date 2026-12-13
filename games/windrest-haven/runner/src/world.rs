@@ -12,8 +12,9 @@ use agp::audio::{AudioBus, AudioListener2d, AudioStreamPlayer2d, BusEffectPreset
 use agp::core::hot_reload::HotReloadWatcher;
 use agp::gameplay2d::{
     check_warp, load_verified, save_atomic, AStarGrid2d, Container, CraftRecipe, CraftingBook,
-    ItemDef, ItemQuality, ItemRegistry, MachineInstance, NpcAgent, NpcScheduleEntry,
-    RecipeIngredient, SaveV2Payload, Season, WarpPortal, Weather, WorldClock,
+    I18nTable, ItemDef, ItemQuality, ItemRegistry, MachineInstance, NavigationRegion2d, NpcAgent,
+    NpcScheduleEntry, RecipeIngredient, RichTextLabelState, RvoAgent2d, RvoCrowd2d, SaveV2Payload,
+    Season, WarpPortal, Weather, WorldClock,
 };
 use agp::input2d::{InputMapDoc, InputState2D};
 use agp::physics2d::{BodyId2d, BodyKind2d, BodySpec2d, ColliderShape2d, ElevationState, PhysicsWorld2d};
@@ -484,6 +485,8 @@ pub struct World {
     pub plot_nodes: Vec<NodeId>,
     #[cfg(test)]
     pub autobump_calibrated_count: usize,
+    pub i18n: I18nTable,
+    pub dialogue_rich_text: RichTextLabelState,
     last_walk_beat: i32,
     physics: PhysicsWorld2d,
     player_body: BodyId2d,
@@ -1010,6 +1013,48 @@ impl World {
             },
         );
 
+        let mut i18n = I18nTable::new("zh_CN");
+        i18n.load_locale(
+            "zh_CN",
+            BTreeMap::from([
+                ("hud.title".into(), "[b][color=#FFCC44]风栖桃源[/color][/b]".into()),
+                (
+                    "dialogue.elder_0".into(),
+                    "[b][color=#66E0A3]村长老伯[/color][/b]：[wave]欢迎回到青溪镇！[/wave]".into(),
+                ),
+                (
+                    "dialogue.elder_1".into(),
+                    "春耕稻谷、青茶、[color=#FF8866]朱果[/color]皆可随手耕种。".into(),
+                ),
+                (
+                    "dialogue.elder_2".into(),
+                    "[speed=45]去灵矿洞穴时别忘了带上灵镐！[/speed]".into(),
+                ),
+                ("cave.hint".into(), "[color=#88D8FF]灵矿幽谷混响已开启[/color]".into()),
+            ]),
+        );
+        i18n.load_locale(
+            "en",
+            BTreeMap::from([
+                ("hud.title".into(), "[b][color=#FFCC44]WindRest Haven[/color][/b]".into()),
+                (
+                    "dialogue.elder_0".into(),
+                    "[b][color=#66E0A3]Village Elder[/color][/b]: [wave]Welcome back to Qingxi Town![/wave]".into(),
+                ),
+                (
+                    "dialogue.elder_1".into(),
+                    "Spring rice, green tea, and [color=#FF8866]berries[/color] await planting.".into(),
+                ),
+                (
+                    "dialogue.elder_2".into(),
+                    "[speed=45]Bring a Spirit Pickaxe into Spirit Cave![/speed]".into(),
+                ),
+                ("cave.hint".into(), "[color=#88D8FF]Spirit Cave Reverb Enabled[/color]".into()),
+            ]),
+        );
+        let dialogue_rich_text =
+            RichTextLabelState::new(i18n.tr("dialogue.elder_0"), [0.96, 0.96, 1.0, 1.0], 24.0);
+
         let mut world = Self {
             vm,
             player_x: map.spawn.x,
@@ -1076,6 +1121,8 @@ impl World {
             plot_nodes,
             #[cfg(test)]
             autobump_calibrated_count,
+            i18n,
+            dialogue_rich_text,
             last_walk_beat: 0,
             physics,
             player_body,
@@ -1579,6 +1626,84 @@ impl World {
             }
         }
         best.map(|(_, k, c, s)| (k, c, s))
+    }
+
+    pub fn tr(&self, key: &str) -> String {
+        self.i18n.tr(key)
+    }
+
+    pub fn toggle_locale(&mut self) -> &str {
+        let next = if self.i18n.active_locale == "zh_CN" {
+            "en"
+        } else {
+            "zh_CN"
+        };
+        let _ = self.i18n.set_locale(next);
+        let key = format!("dialogue.elder_{}", self.talk_line.min(TALK_LINE_COUNT - 1));
+        self.dialogue_rich_text.set_text(self.i18n.tr(&key));
+        &self.i18n.active_locale
+    }
+
+    pub fn town_plaza_nav_region(&self) -> NavigationRegion2d {
+        // Walkable L-corridor plaza wrapping the Qingxi Town lantern kiosk
+        let poly = [
+            [2.0, 3.0],
+            [18.0, 3.0],
+            [18.0, 9.0],
+            [9.5, 9.0],
+            [9.5, 14.0],
+            [2.0, 14.0],
+        ];
+        NavigationRegion2d::from_polygon(&poly).expect("valid town plaza nav polygon")
+    }
+
+    pub fn step_npc_crowd_avoidance(&mut self, dt: f32, follow_paths: bool) {
+        let mut agents = Vec::with_capacity(1 + self.town_npcs.len());
+        let mk_goal = |ag: &NpcAgent| {
+            if follow_paths {
+                ag.current_path
+                    .first()
+                    .map(|&[cx, cy]| [cx as f32 + 0.5, cy as f32 + 0.5])
+                    .unwrap_or(ag.pos)
+            } else {
+                ag.pos
+            }
+        };
+        agents.push(RvoAgent2d {
+            id: self.elder_agent.id.clone(),
+            pos: self.elder_agent.pos,
+            vel: [0.0, 0.0],
+            goal: mk_goal(&self.elder_agent),
+            radius: 0.40,
+            max_speed: 1.8,
+        });
+        for npc in &self.town_npcs {
+            agents.push(RvoAgent2d {
+                id: npc.id.clone(),
+                pos: npc.pos,
+                vel: [0.0, 0.0],
+                goal: mk_goal(npc),
+                radius: 0.40,
+                max_speed: 1.8,
+            });
+        }
+        let mut crowd = RvoCrowd2d {
+            agents,
+            ..Default::default()
+        };
+        let town_nav = if self.current_map == "qingxi_town" {
+            Some(self.town_plaza_nav_region())
+        } else {
+            None
+        };
+        crowd.step(dt, town_nav.as_ref());
+        if let Some(elder) = crowd.agents.first() {
+            self.elder_agent.pos = elder.pos;
+            self.elder_pos = elder.pos;
+        }
+        for (npc, rvo) in self.town_npcs.iter_mut().zip(crowd.agents.iter().skip(1)) {
+            npc.pos = rvo.pos;
+        }
     }
 
     #[cfg(test)]
@@ -2213,6 +2338,7 @@ impl World {
         for npc in &mut self.town_npcs {
             npc.step_schedule(&self.clock, &self.nav_grids, dt);
         }
+        self.step_npc_crowd_avoidance(dt, false);
         if self.duckling_sheet_loaded {
             self.duckling_pos[0] = 16.5 + (self.elapsed * 0.9).sin() * 0.85;
         }
@@ -2249,6 +2375,7 @@ impl World {
                 self.audio_events.push(AudioEvent::TalkClose);
             } else {
                 self.action_timer += dt;
+                self.dialogue_rich_text.step(dt);
                 self.is_moving = false;
                 allow_move = false;
             }
@@ -2347,6 +2474,8 @@ impl World {
             if self.talk_line + 1 < TALK_LINE_COUNT {
                 self.talk_line += 1;
                 self.action_timer = 0.0;
+                self.dialogue_rich_text
+                    .set_text(self.i18n.tr(&format!("dialogue.elder_{}", self.talk_line)));
                 self.audio_events.push(AudioEvent::TalkLine(self.talk_line));
             } else {
                 self.active_action = ACTION_NONE;
@@ -2366,6 +2495,7 @@ impl World {
             self.action_timer = 0.0;
             self.is_moving = false;
             self.walk_timer = 0.0;
+            self.dialogue_rich_text.set_text(self.i18n.tr("dialogue.elder_0"));
             self.audio_events.push(AudioEvent::TalkLine(0));
             return true;
         }
@@ -3715,5 +3845,60 @@ mod tests {
         let sample = engine.play_sfx_spatial(&emitter, listener, 1.0).unwrap();
         assert!(sample.in_range);
         assert!(sample.reverb_tail);
+    }
+
+    #[test]
+    fn w2d9b_i18n_switches_between_zh_cn_and_en() {
+        let mut world = World::load(&project_root()).expect("world load");
+        assert_eq!(world.i18n.active_locale, "zh_CN");
+        assert!(world.tr("hud.title").contains("风栖桃源"));
+        assert_eq!(world.toggle_locale(), "en");
+        assert!(world.tr("hud.title").contains("WindRest Haven"));
+        assert_eq!(world.toggle_locale(), "zh_CN");
+    }
+
+    #[test]
+    fn w2d9b_bbcode_dialogue_typewriter_steps_and_completes() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.player_x = world.elder_pos[0];
+        world.player_foot_y = world.elder_pos[1] + 0.8;
+        assert!(world.interact());
+        assert_eq!(world.dialogue_rich_text.visible_count(), 0);
+        world.step(0.0, 0.0, 0.25);
+        let mid = world.dialogue_rich_text.visible_count();
+        assert!(mid > 0 && mid < world.dialogue_rich_text.total_chars);
+        for _ in 0..30 {
+            world.step(0.0, 0.0, 0.1);
+        }
+        assert!(world.dialogue_rich_text.is_complete());
+        assert!(world.dialogue_rich_text.visible_text().contains("青溪镇"));
+    }
+
+    #[test]
+    fn w2d9b_town_plaza_navmesh_paths_cleanly_around_corner() {
+        let world = World::load(&project_root()).expect("world load");
+        let nav = world.town_plaza_nav_region();
+        let path = nav.find_path([16.5, 5.0], [5.0, 12.5]);
+        assert!(path.len() >= 3);
+        for pt in path {
+            assert!(nav.contains_point(pt).is_some(), "pt out of plaza: {pt:?}");
+        }
+    }
+
+    #[test]
+    fn w2d9b_rvo_crowd_keeps_town_npcs_separated() {
+        let mut world = World::load(&project_root()).expect("world load");
+        if world.town_npcs.len() >= 2 {
+            world.town_npcs[0].pos = [8.0, 8.0];
+            world.town_npcs[0].current_path = vec![[11, 8]];
+            world.town_npcs[1].pos = [11.0, 8.0];
+            world.town_npcs[1].current_path = vec![[8, 8]];
+            for _ in 0..60 {
+                world.step_npc_crowd_avoidance(0.03, true);
+            }
+            let d = (world.town_npcs[0].pos[0] - world.town_npcs[1].pos[0])
+                .hypot(world.town_npcs[0].pos[1] - world.town_npcs[1].pos[1]);
+            assert!(d >= 0.75, "expected NPC RVO separation >= 0.75, got {d}");
+        }
     }
 }
