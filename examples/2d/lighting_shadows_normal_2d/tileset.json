@@ -1,0 +1,11 @@
+{
+  "schema": "age.tileset/2",
+  "atlases": [
+    { "id": "courtyard", "path": "courtyard_atlas.png", "width": 256, "height": 64 },
+    { "id": "courtyard_n", "path": "courtyard_normal.png", "width": 256, "height": 64 },
+    { "id": "courtyard_s", "path": "courtyard_specular.png", "width": 256, "height": 64 }
+  ],
+  "tiles": [
+    { "id": 1, "name": "cobblestone", "atlas": "courtyard", "rect": [0, 0, 64, 64], "solid": false }
+  ]
+}
