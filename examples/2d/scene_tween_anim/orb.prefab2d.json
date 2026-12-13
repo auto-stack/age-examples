@@ -1,0 +1,30 @@
+{
+  "schema": "age.prefab2d/1",
+  "nodes": [
+    {
+      "name": "orb",
+      "kind": "sprite2d",
+      "atlas": "scene",
+      "rect": [80, 0, 16, 16],
+      "size": [1.0, 1.0],
+      "groups": ["orbs"]
+    },
+    {
+      "name": "sensor",
+      "parent": "orb",
+      "kind": "area2d",
+      "half_extents": [0.65, 0.65],
+      "monitoring": true,
+      "monitorable": true
+    }
+  ],
+  "connections": [
+    {
+      "source": "sensor",
+      "signal": "area_entered",
+      "target": "orb",
+      "handler": "on_orb_contact",
+      "one_shot": false
+    }
+  ]
+}

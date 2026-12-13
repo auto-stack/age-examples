@@ -1,0 +1,78 @@
+{
+  "schema": "age.scene2d/1",
+  "nodes": [
+    {
+      "name": "stage",
+      "kind": "node2d",
+      "transform": { "position": [6.0, 3.6], "rotation": 0.0, "scale": [1.0, 1.0] }
+    },
+    {
+      "name": "beacon_pedestal",
+      "parent": "stage",
+      "kind": "sprite2d",
+      "transform": { "position": [0.0, 0.0] },
+      "atlas": "scene",
+      "rect": [64, 0, 16, 16],
+      "size": [1.4, 1.4],
+      "z_index": 2
+    },
+    {
+      "name": "beacon_zone",
+      "parent": "stage/beacon_pedestal",
+      "kind": "area2d",
+      "half_extents": [0.9, 0.9],
+      "monitoring": true,
+      "monitorable": true
+    },
+    {
+      "name": "orbit_arm",
+      "parent": "stage",
+      "kind": "node2d",
+      "transform": { "position": [0.0, 0.0], "rotation": 0.0 }
+    },
+    {
+      "name": "orbit_lantern",
+      "parent": "stage/orbit_arm",
+      "kind": "sprite2d",
+      "transform": { "position": [1.8, 0.0] },
+      "atlas": "scene",
+      "rect": [48, 0, 16, 16],
+      "size": [1.0, 1.1],
+      "z_index": 3
+    },
+    {
+      "name": "beat_timer",
+      "parent": "stage",
+      "kind": "timer2d",
+      "wait_time": 0.15,
+      "one_shot": true,
+      "autostart": true
+    }
+  ],
+  "instances": [
+    {
+      "prefab": "orb.prefab2d.json",
+      "name": "orb_left",
+      "parent": "stage",
+      "overrides": [
+        { "target_path": ".", "position": [-3.0, -0.5] }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "source": "stage/beat_timer",
+      "signal": "timeout",
+      "target": "stage/beacon_pedestal",
+      "handler": "on_beacon_pulse",
+      "one_shot": true
+    },
+    {
+      "source": "stage/beacon_pedestal/beacon_zone",
+      "signal": "area_entered",
+      "target": "stage/beacon_pedestal",
+      "handler": "on_beacon_overlap",
+      "one_shot": false
+    }
+  ]
+}
