@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
-use agp::audio::AudioEngine;
+use agp::audio::{AudioBus, AudioEngine, AudioListener2d, AudioStreamPlayer2d};
 use agp::input2d::{default_gamepad_backend, GamepadBackend};
 use agp::renderer::capture::capture_png;
 use agp::renderer::{GpuDevice, OffscreenTarget, WindowTarget};
@@ -230,6 +230,31 @@ fn load_game_audio(project: &Path, audio: &mut AudioEngine) {
                 eprintln!("warning: {err}");
             }
         }
+    }
+}
+
+fn play_world_sfx(
+    audio: &mut AudioEngine,
+    world: &World,
+    listener: AudioListener2d,
+    ev: &AudioEvent,
+    key: &str,
+    vol: f64,
+    rate: f64,
+) {
+    if let Some((pos, bus)) = world.spatial_event_origin(ev) {
+        let em = AudioStreamPlayer2d {
+            id: key.into(),
+            sound_key: key.into(),
+            position: pos,
+            max_distance: 14.0,
+            attenuation_exp: 1.5,
+            base_volume: vol,
+            bus,
+        };
+        let _ = audio.play_sfx_spatial(&em, listener, rate);
+    } else {
+        let _ = audio.play_sfx(key, vol, rate);
     }
 }
 
@@ -462,24 +487,27 @@ impl ApplicationHandler for App {
                 );
                 self.world.step(mv[0], mv[1], dt);
                 self.audio.update();
-                for ev in self.world.drain_audio_events() {
+                let listener = self.world.audio_listener();
+                let audio_events = self.world.drain_audio_events();
+                let mut zone_warped = false;
+                for ev in audio_events {
                     match ev {
                         AudioEvent::Footstep(sfx) => {
                             self.step_toggle = !self.step_toggle;
                             let rate = if self.step_toggle { 0.95 } else { 1.06 };
-                            let _ = self.audio.play_sfx(sfx, 0.44, rate);
+                            play_world_sfx(&mut self.audio, &self.world, listener, &AudioEvent::Footstep(sfx), sfx, 0.44, rate);
                         }
                         AudioEvent::Plant => {
-                            let _ = self.audio.play_sfx("sfx_plant", 0.72, 1.0);
+                            play_world_sfx(&mut self.audio, &self.world, listener, &AudioEvent::Plant, "sfx_plant", 0.72, 1.0);
                         }
                         AudioEvent::Water => {
-                            let _ = self.audio.play_sfx("sfx_water", 0.72, 1.0);
+                            play_world_sfx(&mut self.audio, &self.world, listener, &AudioEvent::Water, "sfx_water", 0.72, 1.0);
                         }
                         AudioEvent::Harvest => {
-                            let _ = self.audio.play_sfx("sfx_harvest", 0.78, 1.0);
+                            play_world_sfx(&mut self.audio, &self.world, listener, &AudioEvent::Harvest, "sfx_harvest", 0.78, 1.0);
                         }
                         AudioEvent::TalkLine(idx) => {
-                            let _ = self.audio.play_sfx("sfx_talk_open", 0.38, 1.0);
+                            play_world_sfx(&mut self.audio, &self.world, listener, &AudioEvent::TalkLine(idx), "sfx_talk_open", 0.38, 1.0);
                             let _ = self.audio.play_voice(&format!("voice_elder_{idx}"), 0.95);
                         }
                         AudioEvent::TalkClose => {
@@ -490,13 +518,26 @@ impl ApplicationHandler for App {
                             self.audio.set_bgm_volume(if dusk { 0.26 } else { 0.36 });
                         }
                         AudioEvent::Jump => {
-                            let _ = self.audio.play_sfx("sfx_step_grass", 0.55, 1.25);
+                            play_world_sfx(&mut self.audio, &self.world, listener, &AudioEvent::Jump, "sfx_step_grass", 0.55, 1.25);
                         }
                         AudioEvent::AttackSwing | AudioEvent::OreMined | AudioEvent::EnemyDefeated => {
-                            let _ = self.audio.play_sfx("sfx_harvest", 0.65, 1.12);
+                            play_world_sfx(&mut self.audio, &self.world, listener, &AudioEvent::AttackSwing, "sfx_harvest", 0.65, 1.12);
                         }
-                        AudioEvent::ShopTrade | AudioEvent::ZoneWarp | AudioEvent::WeatherChanged => {
+                        AudioEvent::ShopTrade | AudioEvent::WeatherChanged => {
                             let _ = self.audio.play_sfx("sfx_talk_open", 0.45, 1.0);
+                        }
+                        AudioEvent::ZoneWarp => {
+                            zone_warped = true;
+                        }
+                    }
+                }
+                if zone_warped {
+                    let eff = self.world.zone_bus_effect();
+                    self.audio.set_bus_effect(AudioBus::Sfx, eff);
+                    self.audio.set_bus_effect(AudioBus::Ambience, eff);
+                    for em in self.world.collect_spatial_emitters() {
+                        if em.bus == AudioBus::Ambience {
+                            let _ = self.audio.play_sfx_spatial(&em, listener, 1.0);
                         }
                     }
                 }
@@ -525,6 +566,9 @@ fn run_window(project: &Path) -> Result<(), String> {
     let world = World::load(project)?;
     let mut audio = AudioEngine::new_default();
     load_game_audio(project, &mut audio);
+    let init_eff = world.zone_bus_effect();
+    audio.set_bus_effect(AudioBus::Sfx, init_eff);
+    audio.set_bus_effect(AudioBus::Ambience, init_eff);
     if audio.has_sound("bgm_village") {
         let _ = audio.play_bgm("bgm_village", 0.36);
     }
