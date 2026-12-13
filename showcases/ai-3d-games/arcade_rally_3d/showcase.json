@@ -2,7 +2,7 @@
   "schema": "ag-examples.ai-3d-game-track-b/1",
   "id": "showcases/ai-3d-games/arcade_rally_3d",
   "title": "Prism Coast Rally",
-  "plan": "PLAN-073",
+  "plan": "PLAN-089",
   "wave": "F1.13-WorldTour",
   "upstream_contracts": [
     "auto-ui/PLAN-175",
@@ -18,7 +18,8 @@
     "auto-ui/PLAN-212",
     "auto-ui/PLAN-213",
     "auto-ui/PLAN-214",
-    "auto-ui/PLAN-215"
+    "auto-ui/PLAN-215",
+    "auto-ui/PLAN-234"
   ],
   "entry": "main",
   "entry_node": "PrismCoast",
@@ -65,110 +66,110 @@
       {
         "path": "assets/cars/bugatti_veyron-wheel.glb",
         "license": "CC0-1.0",
-        "sha256": "fa0e697f2f985002c6212f6b9b79a9d211e8b1300f0cab5573452527e9f9f51e",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "80bf87f81c2a7e7be5e0fc8613d1aed958b8c87b3eafaa78fb079ccfef4f2242",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/bugatti_veyron.glb",
         "license": "CC0-1.0",
-        "sha256": "2602de2053dbcce692e6beea0cdb5cb57ebfcf4a95d9f48f5506ac5f7e209701",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "cc09d75887f9ec5cbc1a6e57928cd559886f6c5e3d0b727b0428e781bc934970",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/coral_arrow-wheel.glb",
         "license": "CC0-1.0",
-        "sha256": "558aa5821c6c8b5914e2ccc7c9528ed783a32a512cac08129170ae0ba9184085",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "a880748eaf4b5a315977b74f211114a18a20731c891cb2cef5e5d839eab4895b",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/coral_arrow.glb",
         "license": "CC0-1.0",
-        "sha256": "20ef1aeaccda3ffe76de056f4c88698a149fc786d2bfee797ad6f0df0e1f7d80",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "5496ff4914d845ea95347b1cc95585e1da8ef8995ab4e579b60392d638a0fdc1",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/koenigsegg_jesko-wheel.glb",
         "license": "CC0-1.0",
-        "sha256": "548e37088c77cbca2945f13e10d1454bacfec720178e40a6af8249186dea4486",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "23675aab17b4b66dfae96fec3293eddc264282a6e95855595570ceb450cd3dbc",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/koenigsegg_jesko.glb",
         "license": "CC0-1.0",
-        "sha256": "6c4025f3938eceee2535cddff47eea8e1c3b84b8caf34fc0cbd56d992a0078c6",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "e8ccc5655f6516e1d49a3b674aa79a2c0eed8ae61f82f741ae8ef61750785042",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/laferrari-wheel.glb",
         "license": "CC0-1.0",
-        "sha256": "068d417fcc13eafa26b869e87866db985ea63e376f448dc33db277d0a2682e20",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "ee3b5c02998c46c06062093b1f9ded701151871f07e6b92394389da4f0f46dfd",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/laferrari.glb",
         "license": "CC0-1.0",
-        "sha256": "4eeeb6057218837cc22764d8d12ca5c805b51053e173f1fb07c61edf0667ddbb",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "5db7d818f0268296f300f834c8712f87c24e643662ba86665bd57b34ebf09dda",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/lambo_aventador_svj-wheel.glb",
         "license": "CC0-1.0",
-        "sha256": "6788476ad736617c0869024b841540cbc31356526ec1a1405a3620e9a2c6b373",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "8c2d479fb08469c8bff09254b6a61aa721fccec2dac453f3a688972b54e4d13b",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/lambo_aventador_svj.glb",
         "license": "CC0-1.0",
-        "sha256": "330be4f35e3136f513bf099c927418782d864b0b2f33455baea5ede537af85e5",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "ac76a9d16b2ea20e599f6a92f3db22e4af2c0fd88e1e195bc74e17d030c24e17",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/mclaren_p1-wheel.glb",
         "license": "CC0-1.0",
-        "sha256": "2b9aa33243fed4d048aea8acee58a2756cf94ffa7720c80ddda92864a5b78c7b",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "1384a4879431966aac0a92a6607fb8fb4f33274d443b84509514896da6871ebe",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/mclaren_p1.glb",
         "license": "CC0-1.0",
-        "sha256": "904fd9c6d1b6cc2ee8d3034b1c65fe6110492733fdc88144b41c559caae696ec",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "021416d7289b5ab75b654aa388f38660abc6b20191673378d7f640f1f90628d5",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/porsche_918-wheel.glb",
         "license": "CC0-1.0",
-        "sha256": "b9281ad96a15c2c10d82bb16cedc8327256c61fa6b2f3d3da6890761872bcbb9",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "fb497c151e7e827ee5304be340b04a2b224fbda4d5e0cd1ac81e050edca1c148",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/porsche_918.glb",
         "license": "CC0-1.0",
-        "sha256": "fda8228486962ee43ef463ca88d17cdf6b18cc1b94f7fb2ebb9f9297f9554171",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "8d863d48a2bcd3ebd47fcb601ba0ec1b5c147fa99dc052cd09da6692f85e5309",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/xiaomi_su7_ultra-wheel.glb",
         "license": "CC0-1.0",
-        "sha256": "3eb5f5d62848c95482495f6f2c72018a6d7968327577b5372326340e39dfa165",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "13b9b5a3dccd7bb42726e99d028892e9c46ccb1bfa00e6a792b751db4779d48e",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/xiaomi_su7_ultra.glb",
         "license": "CC0-1.0",
-        "sha256": "b71d7a4d46d9673485a3055141fffbd224758560584b30c6949e274776f55d75",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "fb1d4671300a97da1add7a25aabc089edd6ba09b96637775677d8e4a595f419f",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/yangwang_u9_xtreme-wheel.glb",
         "license": "CC0-1.0",
-        "sha256": "f79677875554414a318528e14d442220ea0156018cf43a12de8d372749360b02",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "cc79ecb88914d62122dd10026842223bda19f13a9752a4654327d23b51ac2e97",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/cars/yangwang_u9_xtreme.glb",
         "license": "CC0-1.0",
-        "sha256": "b4697db82bf58b930cc6eb53210c65d94a090ddd0e4ff79a67045d36a5c45354",
-        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+        "sha256": "64897834b48e1510a3b61f403b3ff0a525ce34e306f50cee1374fbb932bbd182",
+        "origin": "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
       },
       {
         "path": "assets/checkpoint-chime.wav",

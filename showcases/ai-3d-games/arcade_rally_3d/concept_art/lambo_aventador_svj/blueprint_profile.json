@@ -1,0 +1,265 @@
+{
+  "id": "lambo_aventador_svj",
+  "name": "Aventador SVJ Tribute",
+  "paint_linear": [
+    0.2608,
+    0.5181,
+    0.0715
+  ],
+  "accent_linear": [
+    0.06,
+    0.07,
+    0.08
+  ],
+  "caliper_linear": [
+    0.48,
+    0.86,
+    0.12
+  ],
+  "length": 4.7,
+  "roof_height": 1.14,
+  "max_half_width": 1.01,
+  "stations": [
+    {
+      "u": -1.0,
+      "half_width": 0.6745,
+      "bottom_y": -0.33,
+      "top_y": 0.229,
+      "squareness": 4.0
+    },
+    {
+      "u": -0.9355,
+      "half_width": 0.7431,
+      "bottom_y": -0.3417,
+      "top_y": 0.2466,
+      "squareness": 3.941
+    },
+    {
+      "u": -0.871,
+      "half_width": 0.8713,
+      "bottom_y": -0.3622,
+      "top_y": 0.2773,
+      "squareness": 3.839
+    },
+    {
+      "u": -0.8065,
+      "half_width": 0.911,
+      "bottom_y": -0.3701,
+      "top_y": 0.2895,
+      "squareness": 3.798
+    },
+    {
+      "u": -0.7419,
+      "half_width": 0.9437,
+      "bottom_y": -0.3722,
+      "top_y": 0.302,
+      "squareness": 3.757
+    },
+    {
+      "u": -0.6774,
+      "half_width": 0.9751,
+      "bottom_y": -0.3757,
+      "top_y": 0.3233,
+      "squareness": 3.686
+    },
+    {
+      "u": -0.6129,
+      "half_width": 0.9914,
+      "bottom_y": -0.3789,
+      "top_y": 0.4196,
+      "squareness": 3.621
+    },
+    {
+      "u": -0.5484,
+      "half_width": 1.0012,
+      "bottom_y": -0.38,
+      "top_y": 0.4374,
+      "squareness": 3.599
+    },
+    {
+      "u": -0.4839,
+      "half_width": 1.0035,
+      "bottom_y": -0.3814,
+      "top_y": 0.4581,
+      "squareness": 3.571
+    },
+    {
+      "u": -0.4194,
+      "half_width": 0.9983,
+      "bottom_y": -0.3841,
+      "top_y": 0.4846,
+      "squareness": 3.518
+    },
+    {
+      "u": -0.3548,
+      "half_width": 1.0009,
+      "bottom_y": -0.3871,
+      "top_y": 0.5168,
+      "squareness": 3.459
+    },
+    {
+      "u": -0.2903,
+      "half_width": 0.9969,
+      "bottom_y": -0.3893,
+      "top_y": 0.5404,
+      "squareness": 3.413
+    },
+    {
+      "u": -0.2258,
+      "half_width": 0.9979,
+      "bottom_y": -0.39,
+      "top_y": 0.5521,
+      "squareness": 3.398
+    },
+    {
+      "u": -0.1613,
+      "half_width": 0.987,
+      "bottom_y": -0.39,
+      "top_y": 0.5763,
+      "squareness": 3.356
+    },
+    {
+      "u": -0.0968,
+      "half_width": 0.976,
+      "bottom_y": -0.39,
+      "top_y": 0.6133,
+      "squareness": 3.285
+    },
+    {
+      "u": -0.0323,
+      "half_width": 0.9716,
+      "bottom_y": -0.39,
+      "top_y": 0.6431,
+      "squareness": 3.221
+    },
+    {
+      "u": 0.0323,
+      "half_width": 0.9681,
+      "bottom_y": -0.39,
+      "top_y": 0.6489,
+      "squareness": 3.201
+    },
+    {
+      "u": 0.0968,
+      "half_width": 0.9669,
+      "bottom_y": -0.3884,
+      "top_y": 0.6246,
+      "squareness": 3.233
+    },
+    {
+      "u": 0.1613,
+      "half_width": 0.9682,
+      "bottom_y": -0.3854,
+      "top_y": 0.5819,
+      "squareness": 3.291
+    },
+    {
+      "u": 0.2258,
+      "half_width": 0.9715,
+      "bottom_y": -0.3823,
+      "top_y": 0.5304,
+      "squareness": 3.353
+    },
+    {
+      "u": 0.2903,
+      "half_width": 0.9881,
+      "bottom_y": -0.3803,
+      "top_y": 0.4867,
+      "squareness": 3.395
+    },
+    {
+      "u": 0.3548,
+      "half_width": 0.9707,
+      "bottom_y": -0.38,
+      "top_y": 0.459,
+      "squareness": 3.406
+    },
+    {
+      "u": 0.4194,
+      "half_width": 0.9775,
+      "bottom_y": -0.38,
+      "top_y": 0.4132,
+      "squareness": 3.441
+    },
+    {
+      "u": 0.4839,
+      "half_width": 0.9789,
+      "bottom_y": -0.38,
+      "top_y": 0.3565,
+      "squareness": 3.495
+    },
+    {
+      "u": 0.5484,
+      "half_width": 0.9826,
+      "bottom_y": -0.38,
+      "top_y": 0.3096,
+      "squareness": 3.549
+    },
+    {
+      "u": 0.6129,
+      "half_width": 0.9743,
+      "bottom_y": -0.38,
+      "top_y": 0.2716,
+      "squareness": 3.59
+    },
+    {
+      "u": 0.6774,
+      "half_width": 0.9631,
+      "bottom_y": -0.3797,
+      "top_y": 0.2499,
+      "squareness": 3.603
+    },
+    {
+      "u": 0.7419,
+      "half_width": 0.9209,
+      "bottom_y": -0.3746,
+      "top_y": 0.211,
+      "squareness": 3.654
+    },
+    {
+      "u": 0.8065,
+      "half_width": 0.8742,
+      "bottom_y": -0.3667,
+      "top_y": 0.1572,
+      "squareness": 3.733
+    },
+    {
+      "u": 0.871,
+      "half_width": 0.8149,
+      "bottom_y": -0.3608,
+      "top_y": 0.1042,
+      "squareness": 3.792
+    },
+    {
+      "u": 0.9355,
+      "half_width": 0.6968,
+      "bottom_y": -0.3542,
+      "top_y": 0.0535,
+      "squareness": 3.915
+    },
+    {
+      "u": 1.0,
+      "half_width": 0.6,
+      "bottom_y": -0.34,
+      "top_y": -0.0357,
+      "squareness": 4.2
+    }
+  ],
+  "canopy": [
+    -0.44,
+    0.42,
+    0.22,
+    0.65
+  ],
+  "body_textures": {
+    "albedo": "showcases/ai-3d-games/arcade_rally_3d/concept_art/lambo_aventador_svj/textures/lambo_aventador_svj_albedo_2k.jpg",
+    "normal": "showcases/ai-3d-games/arcade_rally_3d/concept_art/lambo_aventador_svj/textures/lambo_aventador_svj_normal_2k.png",
+    "orm": "showcases/ai-3d-games/arcade_rally_3d/concept_art/lambo_aventador_svj/textures/lambo_aventador_svj_orm_2k.png",
+    "emissive": "showcases/ai-3d-games/arcade_rally_3d/concept_art/lambo_aventador_svj/textures/lambo_aventador_svj_emissive_2k.jpg"
+  },
+  "wheel_textures": {
+    "albedo": "showcases/ai-3d-games/arcade_rally_3d/concept_art/lambo_aventador_svj/textures/lambo_aventador_svj_wheel_albedo.jpg",
+    "normal": "showcases/ai-3d-games/arcade_rally_3d/concept_art/lambo_aventador_svj/textures/lambo_aventador_svj_wheel_normal.png",
+    "orm": "showcases/ai-3d-games/arcade_rally_3d/concept_art/lambo_aventador_svj/textures/lambo_aventador_svj_wheel_orm.png"
+  }
+}

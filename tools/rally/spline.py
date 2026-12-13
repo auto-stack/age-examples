@@ -226,7 +226,7 @@ def build_physics_trimesh(num_rings: int = 80, control_points=None, half_width: 
     """Build closed 3D banked trimesh split into high-grip floor_tris and vertical low-friction wall_tris."""
     frames = sample_circuit_spline(num_rings, control_points)
     verts = []
-    floor_w = half_width + 0.70
+    floor_w = half_width + 0.85
     wall_w = floor_w
     for pos, _, right, up, _, _ in frames:
         px, py, pz = pos

@@ -1,0 +1,265 @@
+{
+  "id": "porsche_918",
+  "name": "918 Tribute",
+  "paint_linear": [
+    0.78,
+    0.79,
+    0.8
+  ],
+  "accent_linear": [
+    0.56,
+    0.92,
+    0.2
+  ],
+  "caliper_linear": [
+    0.56,
+    0.94,
+    0.18
+  ],
+  "length": 4.6,
+  "roof_height": 1.17,
+  "max_half_width": 0.97,
+  "stations": [
+    {
+      "u": -1.0,
+      "half_width": 0.6354,
+      "bottom_y": -0.32,
+      "top_y": 0.209,
+      "squareness": 2.2
+    },
+    {
+      "u": -0.9355,
+      "half_width": 0.7472,
+      "bottom_y": -0.3343,
+      "top_y": 0.234,
+      "squareness": 2.164
+    },
+    {
+      "u": -0.871,
+      "half_width": 0.8727,
+      "bottom_y": -0.3561,
+      "top_y": 0.2721,
+      "squareness": 2.11
+    },
+    {
+      "u": -0.8065,
+      "half_width": 0.9363,
+      "bottom_y": -0.3604,
+      "top_y": 0.2822,
+      "squareness": 2.1
+    },
+    {
+      "u": -0.7419,
+      "half_width": 0.949,
+      "bottom_y": -0.3628,
+      "top_y": 0.3016,
+      "squareness": 2.1
+    },
+    {
+      "u": -0.6774,
+      "half_width": 0.9626,
+      "bottom_y": -0.3662,
+      "top_y": 0.3286,
+      "squareness": 2.1
+    },
+    {
+      "u": -0.6129,
+      "half_width": 0.971,
+      "bottom_y": -0.3691,
+      "top_y": 0.4104,
+      "squareness": 2.1
+    },
+    {
+      "u": -0.5484,
+      "half_width": 0.9722,
+      "bottom_y": -0.37,
+      "top_y": 0.4289,
+      "squareness": 2.1
+    },
+    {
+      "u": -0.4839,
+      "half_width": 0.9681,
+      "bottom_y": -0.3714,
+      "top_y": 0.4582,
+      "squareness": 2.086
+    },
+    {
+      "u": -0.4194,
+      "half_width": 0.9576,
+      "bottom_y": -0.3741,
+      "top_y": 0.5085,
+      "squareness": 2.059
+    },
+    {
+      "u": -0.3548,
+      "half_width": 0.9444,
+      "bottom_y": -0.3771,
+      "top_y": 0.5479,
+      "squareness": 2.029
+    },
+    {
+      "u": -0.2903,
+      "half_width": 0.9413,
+      "bottom_y": -0.3793,
+      "top_y": 0.5975,
+      "squareness": 2.007
+    },
+    {
+      "u": -0.2258,
+      "half_width": 0.9381,
+      "bottom_y": -0.38,
+      "top_y": 0.6168,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.1613,
+      "half_width": 0.9326,
+      "bottom_y": -0.38,
+      "top_y": 0.6284,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.0968,
+      "half_width": 0.9243,
+      "bottom_y": -0.38,
+      "top_y": 0.5161,
+      "squareness": 2.0
+    },
+    {
+      "u": -0.0323,
+      "half_width": 0.9251,
+      "bottom_y": -0.38,
+      "top_y": 0.534,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.0323,
+      "half_width": 0.9244,
+      "bottom_y": -0.38,
+      "top_y": 0.5415,
+      "squareness": 2.0
+    },
+    {
+      "u": 0.0968,
+      "half_width": 0.9221,
+      "bottom_y": -0.3789,
+      "top_y": 0.661,
+      "squareness": 2.011
+    },
+    {
+      "u": 0.1613,
+      "half_width": 0.9221,
+      "bottom_y": -0.376,
+      "top_y": 0.6434,
+      "squareness": 2.04
+    },
+    {
+      "u": 0.2258,
+      "half_width": 0.952,
+      "bottom_y": -0.3726,
+      "top_y": 0.5819,
+      "squareness": 2.074
+    },
+    {
+      "u": 0.2903,
+      "half_width": 0.9244,
+      "bottom_y": -0.3703,
+      "top_y": 0.5248,
+      "squareness": 2.097
+    },
+    {
+      "u": 0.3548,
+      "half_width": 0.9317,
+      "bottom_y": -0.37,
+      "top_y": 0.485,
+      "squareness": 2.1
+    },
+    {
+      "u": 0.4194,
+      "half_width": 0.9428,
+      "bottom_y": -0.37,
+      "top_y": 0.4251,
+      "squareness": 2.1
+    },
+    {
+      "u": 0.4839,
+      "half_width": 0.9567,
+      "bottom_y": -0.37,
+      "top_y": 0.3939,
+      "squareness": 2.1
+    },
+    {
+      "u": 0.5484,
+      "half_width": 0.9628,
+      "bottom_y": -0.37,
+      "top_y": 0.3614,
+      "squareness": 2.1
+    },
+    {
+      "u": 0.6129,
+      "half_width": 0.9652,
+      "bottom_y": -0.37,
+      "top_y": 0.3308,
+      "squareness": 2.1
+    },
+    {
+      "u": 0.6774,
+      "half_width": 0.9606,
+      "bottom_y": -0.3687,
+      "top_y": 0.306,
+      "squareness": 2.107
+    },
+    {
+      "u": 0.7419,
+      "half_width": 0.9406,
+      "bottom_y": -0.3622,
+      "top_y": 0.2614,
+      "squareness": 2.139
+    },
+    {
+      "u": 0.8065,
+      "half_width": 0.9019,
+      "bottom_y": -0.3545,
+      "top_y": 0.2049,
+      "squareness": 2.178
+    },
+    {
+      "u": 0.871,
+      "half_width": 0.847,
+      "bottom_y": -0.3501,
+      "top_y": 0.1571,
+      "squareness": 2.2
+    },
+    {
+      "u": 0.9355,
+      "half_width": 0.6916,
+      "bottom_y": -0.3367,
+      "top_y": 0.1017,
+      "squareness": 2.244
+    },
+    {
+      "u": 1.0,
+      "half_width": 0.6,
+      "bottom_y": -0.32,
+      "top_y": 0.0272,
+      "squareness": 2.3
+    }
+  ],
+  "canopy": [
+    -0.44,
+    0.38,
+    0.24,
+    0.66
+  ],
+  "body_textures": {
+    "albedo": "showcases/ai-3d-games/arcade_rally_3d/concept_art/porsche_918/textures/porsche_918_albedo_2k.jpg",
+    "normal": "showcases/ai-3d-games/arcade_rally_3d/concept_art/porsche_918/textures/porsche_918_normal_2k.png",
+    "orm": "showcases/ai-3d-games/arcade_rally_3d/concept_art/porsche_918/textures/porsche_918_orm_2k.png",
+    "emissive": "showcases/ai-3d-games/arcade_rally_3d/concept_art/porsche_918/textures/porsche_918_emissive_2k.jpg"
+  },
+  "wheel_textures": {
+    "albedo": "showcases/ai-3d-games/arcade_rally_3d/concept_art/porsche_918/textures/porsche_918_wheel_albedo.jpg",
+    "normal": "showcases/ai-3d-games/arcade_rally_3d/concept_art/porsche_918/textures/porsche_918_wheel_normal.png",
+    "orm": "showcases/ai-3d-games/arcade_rally_3d/concept_art/porsche_918/textures/porsche_918_wheel_orm.png"
+  }
+}
