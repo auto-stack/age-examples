@@ -318,6 +318,31 @@ def verify_car_pair(cars_dir: Path, spec: CarSpec) -> dict:
     }
 
 
+def verify_studio_glb(studio_path: Path) -> dict:
+    s_verts, s_tris, s_prims = inspect_glb_common(studio_path, max_primitives=16)
+    size_bytes = studio_path.stat().st_size
+    if size_bytes >= 1024 * 1024:
+        raise AssertionError(f"{studio_path.name}: size {size_bytes} >= 1 MB")
+    xs = [v[0] for v in s_verts]
+    ys = [v[1] for v in s_verts]
+    zs = [v[2] for v in s_verts]
+    min_r = min(min(xs), min(zs))
+    max_r = max(max(xs), max(zs))
+    if max_r < 3.0 or min_r > -3.0:
+        raise AssertionError(f"{studio_path.name}: radius bounds [{min_r:.2f}, {max_r:.2f}] too small for turntable")
+    if min(ys) > 0.01 or max(ys) < 4.5:
+        raise AssertionError(f"{studio_path.name}: height bounds [{min(ys):.2f}, {max(ys):.2f}] invalid")
+    return {
+        "file": studio_path.name,
+        "tris": s_tris,
+        "prims": s_prims,
+        "bytes": size_bytes,
+        "min_y": round(min(ys), 3),
+        "max_y": round(max(ys), 3),
+        "max_r": round(max_r, 3),
+    }
+
+
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -361,6 +386,7 @@ def main() -> int:
         default="showcases/ai-3d-games/arcade_rally_3d/assets/cars",
         help="Directory containing generated car and wheel GLBs",
     )
+    parser.add_argument("--studio", default=None, help="Optional path to garage-studio.glb")
     parser.add_argument("--repro", action="store_true", help="Re-export coral_arrow via Blender and verify SHA-256")
     parser.add_argument("--blender", default=None, help="Explicit path to blender.exe")
     args = parser.parse_args()
@@ -381,6 +407,9 @@ def main() -> int:
             f"total GLB size {total_bytes} bytes exceeds 12 MB budget ({TOTAL_CARS_DIR_MAX_BYTES})"
         )
 
+    studio_path = Path(args.studio) if args.studio else cars_dir.parent / "garage-studio.glb"
+    studio_info = verify_studio_glb(studio_path) if studio_path.is_file() else None
+
     repro_hashes = None
     if args.repro:
         blender_exe = find_blender(args.blender)
@@ -392,6 +421,7 @@ def main() -> int:
         "count": len(results),
         "total_bytes": total_bytes,
         "total_mb": round(total_bytes / (1024 * 1024), 3),
+        "studio": studio_info,
         "cars": results,
         "repro_sha256": repro_hashes,
     }

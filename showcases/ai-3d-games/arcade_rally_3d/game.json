@@ -6,6 +6,10 @@
   "title": "Prism Coast Rally",
   "game": "none",
   "hud": "rally",
+  "garage": {
+    "project": "garage",
+    "turntable_speed": 0.45
+  },
   "default_car": "coral_arrow",
   "cars": [
     {

@@ -2,8 +2,8 @@
   "schema": "ag-examples.ai-3d-game-track-b/1",
   "id": "showcases/ai-3d-games/arcade_rally_3d",
   "title": "Prism Coast Rally",
-  "plan": "PLAN-070",
-  "wave": "F1.10-Cars",
+  "plan": "PLAN-071",
+  "wave": "F1.11-Garage",
   "upstream_contracts": [
     "auto-ui/PLAN-175",
     "auto-ui/PLAN-176",
@@ -15,7 +15,8 @@
     "auto-ui/PLAN-194",
     "auto-ui/PLAN-210",
     "auto-ui/PLAN-211",
-    "auto-ui/PLAN-212"
+    "auto-ui/PLAN-212",
+    "auto-ui/PLAN-213"
   ],
   "entry": "main",
   "entry_node": "PrismCoast",
@@ -232,6 +233,12 @@
         "license": "CC0-1.0",
         "sha256": "760ef6e1655251faf6c2bf61a1a5c218cd136d5460f186d8d70427553da618fc",
         "origin": "Original synthesized finish line major triad fanfare."
+      },
+      {
+        "path": "assets/garage-studio.glb",
+        "license": "CC0-1.0",
+        "sha256": "9bce0e25fd6c0988df6b18d3f729ad37ee96f84a3424ea8b84bdf6f47bbd01bd",
+        "origin": "Original Blender 5.3 procedural showroom studio, cyclorama, turntable plinth, and overhead softbox lighting GLB."
       },
       {
         "path": "assets/grid-marking.png",
