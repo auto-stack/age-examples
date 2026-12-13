@@ -4,10 +4,11 @@ use std::cell::RefCell;
 use std::fs;
 use std::path::Path;
 
-use agp::assets::decode_png_bytes;
+use agp::assets::{decode_png_bytes, ImageData};
 use agp::gameplay2d::{layout_rich_text, parse_bbcode, Season};
 use agp::physics2d::project_shadow_scale;
 use agp::render2d::canvas_material2d::{CanvasMaterial2D, CanvasMaterialCmd, CanvasMaterialPreset};
+use agp::render2d::compositor2d::{BackBufferCopy2d, CanvasGroup2dPass, MultiMesh2dPipeline};
 use agp::render2d::gpu_particles2d::GpuParticles2dSystem;
 use agp::render2d::lighting2d::Lighting2dPass;
 use agp::render2d::lit_sprite2d::{
@@ -21,7 +22,7 @@ use agp::render2d::postfx2d::PostFx2dPass;
 use agp::render2d::primitives2d::NinePatchRect;
 use agp::render2d::sprite_fx::{SpriteBlendMode, SpriteFxCmd, SpriteFxPipeline};
 use agp::render2d::text::{DynamicTextRenderer, RichTextRenderStyle};
-use agp::renderer::sprite::frame_uv;
+use agp::renderer::sprite::{frame_uv, SpriteStore};
 use agp::renderer::GpuDevice;
 
 use crate::world::{World, ACTION_TALK};
@@ -38,6 +39,11 @@ pub struct SceneRenderer {
     gpu_particles: RefCell<GpuParticles2dSystem>,
     gpu_particles_season: RefCell<Season>,
     outline_mat: CanvasMaterial2D,
+    refraction_mat: CanvasMaterial2D,
+    refract_store: SpriteStore,
+    multimesh_pipeline: MultiMesh2dPipeline,
+    canvas_group_pass: RefCell<CanvasGroup2dPass>,
+    back_buffer_copy: RefCell<BackBufferCopy2d>,
     dynamic_text: RefCell<DynamicTextRenderer>,
 }
 
@@ -96,6 +102,28 @@ impl SceneRenderer {
         }
         let dynamic_text = DynamicTextRenderer::load_default_with_cjk(gpu, format, 21.0)
             .map_err(|e| format!("DynamicTextRenderer: {e}"))?;
+        let refraction_mat = CanvasMaterial2D::compile(
+            gpu,
+            format,
+            CanvasMaterialPreset::ScreenRefraction.wgsl_snippet(),
+            SpriteBlendMode::Alpha,
+        )
+        .map_err(|e| format!("CanvasMaterial2D ScreenRefraction: {e}"))?;
+        let mut refract_store = SpriteStore::default();
+        let white4 = ImageData {
+            width: 4,
+            height: 4,
+            rgba: vec![255u8; 4 * 4 * 4],
+            source_sha256: "wr_white4x4".into(),
+        };
+        refract_store
+            .get_or_upload(gpu, "__wr_white", &white4)
+            .map_err(|e| format!("refract_store upload: {e}"))?;
+        let multimesh_pipeline = MultiMesh2dPipeline::new(gpu, format)
+            .map_err(|e| format!("MultiMesh2dPipeline: {e}"))?;
+        let canvas_group_pass = CanvasGroup2dPass::new(gpu, format, 1280, 720)
+            .map_err(|e| format!("CanvasGroup2dPass: {e}"))?;
+        let back_buffer_copy = BackBufferCopy2d::new(gpu, format, 1280, 720);
         Ok(Self {
             engine,
             fx_pipeline,
@@ -105,6 +133,11 @@ impl SceneRenderer {
             gpu_particles: RefCell::new(gpu_particles),
             gpu_particles_season: RefCell::new(world.clock.season),
             outline_mat,
+            refraction_mat,
+            refract_store,
+            multimesh_pipeline,
+            canvas_group_pass: RefCell::new(canvas_group_pass),
+            back_buffer_copy: RefCell::new(back_buffer_copy),
             dynamic_text: RefCell::new(dynamic_text),
         })
     }
@@ -260,6 +293,7 @@ impl SceneRenderer {
         }
 
         let mut y_sorted = Vec::with_capacity(112);
+        let mut occluded_canopies = Vec::new();
         for ent in &zone.entities {
             if ent.is_bridge || ent.sprite.is_empty() {
                 continue;
@@ -270,6 +304,12 @@ impl SceneRenderer {
             } else {
                 ent.sprite.as_str()
             };
+            if world.is_entity_occluding_player(ent) {
+                if let Some(cmd) = self.make_fx_sprite(world, sprite_key, [ent.x, cy], [ent.w, ent.h], day_tint) {
+                    occluded_canopies.push(cmd);
+                }
+                continue;
+            }
             if let Some(sprite) =
                 Self::make_sprite(world, sprite_key, [ent.x, cy], [ent.w, ent.h], false, day_tint)
             {
@@ -521,6 +561,74 @@ impl SceneRenderer {
         };
         self.engine.render(gpu, world_view, &frame)?;
 
+        // Instanced GPU meadow grass foliage (`MultiMesh2dPipeline`) in 1 draw call
+        let meadow_blades = world.collect_meadow_multimesh();
+        if !meadow_blades.is_empty() {
+            self.multimesh_pipeline
+                .render(
+                    gpu,
+                    world_view,
+                    [left, top, VIEW_W_TILES, VIEW_H_TILES],
+                    world.elapsed,
+                    0.075,
+                    2.6,
+                    &meadow_blades,
+                    None,
+                    None,
+                )
+                .map_err(|e| format!("multimesh2d meadow: {e}"))?;
+        }
+
+        // Flattened `CanvasGroup2dPass` eave/tree-canopy occlusion fade (`alpha = 0.52`, zero seam)
+        if !occluded_canopies.is_empty() {
+            let mut cg = self.canvas_group_pass.borrow_mut();
+            let group_view = cg
+                .begin_group(gpu, 1280, 720)
+                .map_err(|e| format!("canvas_group begin_group: {e}"))?;
+            self.fx_pipeline.set_ortho_camera_with(
+                gpu.queue(),
+                left,
+                right,
+                bottom,
+                top,
+                world.elapsed,
+            );
+            self.fx_pipeline
+                .render_with(gpu.device(), gpu.queue(), group_view, &occluded_canopies, self.engine.store())
+                .map_err(|e| format!("canvas_group fx: {e}"))?;
+            let eave_alpha = world.player_behind_eave_fade();
+            cg.composite_to(gpu, world_view, [1.0, 1.0, 1.0, eave_alpha]);
+        }
+
+        // Live creek water refraction (`BackBufferCopy2d` + `CanvasMaterialPreset::ScreenRefraction`)
+        let refract_rects = world.collect_creek_refraction_rects();
+        if !refract_rects.is_empty() && postfx_cfg.enabled {
+            let mut bbc = self.back_buffer_copy.borrow_mut();
+            bbc.copy_from_texture(gpu, pf_guard.scene_texture(), 1280, 720, None)
+                .map_err(|e| format!("BackBufferCopy2d creek: {e}"))?;
+            let refract_cmds: Vec<CanvasMaterialCmd> = refract_rects
+                .into_iter()
+                .map(|r| {
+                    let mut cmd =
+                        CanvasMaterialCmd::new([r[0], r[1]], [r[2], r[3]], [0.0, 0.0, 1.0, 1.0], "__wr_white");
+                    cmd.params[0] = [0.012, 20.0, 3.2, 0.0];
+                    cmd.params[1] = [0.46, 0.80, 0.96, 0.14];
+                    cmd
+                })
+                .collect();
+            self.refraction_mat
+                .render_with(
+                    gpu,
+                    world_view,
+                    [left, top, VIEW_W_TILES, VIEW_H_TILES],
+                    world.elapsed,
+                    &refract_cmds,
+                    &self.refract_store,
+                    Some(bbc.view()),
+                )
+                .map_err(|e| format!("ScreenRefraction creek: {e}"))?;
+        }
+
         // Nearest interactable prop golden OutlineGlow shader highlight (drawn before Lighting2dPass so dusk ambiance blends naturally)
         if let Some((skey, center, size)) = world.interactable_highlight_sprite() {
             if let Some(entry) = world.manifest.sprites.get(&skey) {
@@ -547,20 +655,22 @@ impl SceneRenderer {
 
         let fade_alpha = world.fade_alpha();
         let occluders = world.collect_occluders();
+        let dir_lights = world.collect_directional_lights();
         let (modulate, lights) = if world.is_dusk || world.current_map == "spirit_cave" {
             world.collect_lights()
         } else {
             (agp::render2d::lighting2d::CanvasModulate::default(), Vec::new())
         };
-        if world.is_dusk || world.current_map == "spirit_cave" || fade_alpha > 0.01 {
+        if world.is_dusk || world.current_map == "spirit_cave" || !dir_lights.is_empty() || fade_alpha > 0.01 {
             let fade = (fade_alpha > 0.01).then_some(([0.04, 0.03, 0.06], fade_alpha));
             self.lighting_pass
-                .apply_with_occluders(
+                .apply_full(
                     gpu,
                     world_view,
                     [left, top, VIEW_W_TILES, VIEW_H_TILES],
                     &modulate,
                     &lights,
+                    &dir_lights,
                     &occluders,
                     fade,
                 )

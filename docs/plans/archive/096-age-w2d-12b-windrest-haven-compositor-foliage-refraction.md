@@ -3,7 +3,7 @@
 > **Owner**: `age-examples` (`games/windrest-haven/runner`, `examples/2d/verify_w2d_12b.py`)  
 > **Phase / Design**: Phase 3 Wave 2 (`W2D-12B`), governed by `age-2d-phase3-godot-deep-parity-design.md`  
 > **Worktree**: `D:\autostack\age-examples-w2d12b` (`branch: plan-096-w2d12b`)  
-> **Status**: `IN_PROGRESS`
+> **Status**: `DONE`
 
 ---
 
@@ -29,7 +29,7 @@ Upgrade flagship **WindRest Haven** (`games/windrest-haven/runner`) with W2D-12 
 
 ## 3. Acceptance Checklist & Verification
 
-- [ ] `windrest-haven` unit tests (`cargo test --lib -- --test-threads=1`): all `>= 61/61` pass, 0 compiler warnings.
-- [ ] `python examples/2d/verify_w2d_12b.py` passes (unit suite + `--release` + 3 distinct captures + chained `verify_w2d_12a.py`).
-- [ ] Visually inspect `windrest_meadow_refraction.png`, `windrest_eave_canvas_group.png`, and `windrest_dusk_dir_light.png` via `read_file`.
-- [ ] Plan archived to `docs/plans/archive/`, merged `--no-ff` to `master`, `WindRestHaven.exe` synced, worktree removed.
+- [x] `windrest-haven` unit tests (`cargo test -- --test-threads=1`): **61 passed; 0 failed**, 0 compiler warnings in `windrest-haven-runner`.
+- [x] `python examples/2d/verify_w2d_12b.py` passes (unit suite + `--release` + 3 distinct captures + chained `verify_w2d_12a.py`).
+- [x] Visually inspected `windrest_meadow_refraction.png`, `windrest_eave_canvas_group.png`, and `windrest_dusk_dir_light.png` via `read_file` (confirmed clean meadow instancing without canopy overlap, uniform `0.52` `CanvasGroup2dPass` eave translucency, animated creek `ScreenRefraction`, and dusk `DirectionalLight2D` parallel shadows).
+- [x] Plan archived to `docs/plans/archive/`, merged `--no-ff` to `master`, `WindRestHaven.exe` synced, worktree removed.
