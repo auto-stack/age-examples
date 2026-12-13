@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import subprocess
 import tempfile
 from pathlib import Path
@@ -19,18 +20,75 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _verify_stage_grid(stage_name: str, rally_cfg: dict, expected_field: int) -> None:
+    field_size = rally_cfg.get("field_size")
+    assert field_size == expected_field, (stage_name, field_size, expected_field)
+    rivals = rally_cfg.get("rival_nodes", [])
+    assert len(rivals) == field_size - 1, (stage_name, rivals, field_size)
+    assert rally_cfg.get("ai_rivals") is True, (stage_name, rally_cfg.get("ai_rivals"))
+    samples = rally_cfg.get("track", {}).get("samples", [])
+    assert len(samples) == 256, (stage_name, len(samples))
+
+    grid = rally_cfg.get("grid", {})
+    anchor_s = grid["anchor_s"]
+    first_row_gap = grid.get("first_row_gap", 0.0)
+    row_spacing = grid.get("row_spacing", 7.0)
+    stagger = grid.get("stagger", 3.5)
+
+    n = len(samples)
+    cum = [0.0]
+    for i in range(n):
+        a = samples[i]
+        b = samples[(i + 1) % n]
+        cum.append(cum[-1] + math.sqrt((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 + (b[2] - a[2]) ** 2))
+
+    boost_cp = next((cp for cp in rally_cfg.get("checkpoints", []) if cp.get("sensor") == "boost_zone"), None)
+    assert boost_cp is not None, (stage_name, "missing boost_zone checkpoint")
+    bx, _, bz = boost_cp["position"]
+    i_boost = min(range(n), key=lambda i: (samples[i][0] - bx) ** 2 + (samples[i][2] - bz) ** 2)
+    s_boost = cum[i_boost]
+
+    slots_s = [
+        anchor_s - (first_row_gap + (k // 2) * row_spacing + (k % 2) * stagger)
+        for k in range(field_size)
+    ]
+    s_min, s_max = min(slots_s), max(slots_s)
+    assert s_min >= 3.0, f"{stage_name}: grid min s={s_min:.2f} < 3.0m"
+    assert s_max <= s_boost - 6.0, f"{stage_name}: grid max s={s_max:.2f} > boost_s-6 ({s_boost - 6.0:.2f})"
+
+    tangents = []
+    for i in range(n):
+        if s_min <= cum[i] <= s_max:
+            p_prev = samples[(i - 1) % n]
+            p_next = samples[(i + 1) % n]
+            dx, dz = p_next[0] - p_prev[0], p_next[2] - p_prev[2]
+            ln = math.hypot(dx, dz) + 1e-8
+            tangents.append((dx / ln, dz / ln))
+    assert len(tangents) >= 2, (stage_name, tangents)
+    ref = tangents[0]
+    max_deg = max(
+        math.degrees(math.acos(max(-1.0, min(1.0, ref[0] * t[0] + ref[1] * t[1]))))
+        for t in tangents
+    )
+    assert max_deg < 5.0, f"{stage_name}: grid heading change {max_deg:.2f}deg >= 5.0deg"
+
+
 def verify_manifest_and_assets() -> dict:
     showcase = json.loads((RALLY_DIR / "showcase.json").read_text(encoding="utf-8"))
     game = json.loads((RALLY_DIR / "game.json").read_text(encoding="utf-8"))
     assert game.get("hud") == "rally", game
+    drivers = game.get("drivers", [])
+    assert len(drivers) == 9, len(drivers)
     assert game.get("rally", {}).get("total_laps", 0) >= 3, game
     assert len(game.get("rally", {}).get("waypoints", [])) >= 12, game
     assert len(game.get("rally", {}).get("checkpoints", [])) == 4, game
-    assert game.get("rally", {}).get("rival_nodes") == ["rival_1", "rival_2", "rival_3"], game
     stages = game.get("stages", [])
     assert len(stages) == 3, game
-    for stage in stages:
+    expected_fields = (6, 6, 4)
+    _verify_stage_grid("top-rally", game["rally"], expected_fields[0])
+    for stage, exp_f in zip(stages, expected_fields):
         assert (RALLY_DIR / stage["project"] / "main.at").is_file(), stage
+        _verify_stage_grid(stage["name"], stage["rally"], exp_f)
 
     audio = game.get("audio", {})
     for key in ("drive_loop", "drift_loop", "boost", "countdown", "checkpoint", "collision", "finish"):
@@ -86,12 +144,14 @@ def main() -> None:
     stage3_png = work / "04_stage3_skyway_coaster.png"
     ac_png = work / "05_stage1_ac.png"
 
-    countdown_report = run_exe(exe, ["--smoke-frames", "20"], countdown_png)
+    countdown_report = run_exe(exe, ["--stage", "1", "--seed", "7", "--smoke-frames", "20"], countdown_png)
     assert countdown_report["hud_kind"] == "rally", countdown_report
     assert countdown_report["hud_active"] is True, countdown_report
     assert countdown_report["rally_countdown"] is False, countdown_report
+    assert countdown_report["rally_laps"] == 1 and countdown_report["rally_sector"] == 0, countdown_report
+    assert countdown_report.get("rally_field_size") == 6, countdown_report
 
-    drive_report = run_exe(exe, ["--stage", "1", "--smoke-frames", "240", "--smoke-rally-drive"], stage1_png)
+    drive_report = run_exe(exe, ["--stage", "1", "--seed", "7", "--smoke-frames", "240", "--smoke-rally-drive"], stage1_png)
     assert drive_report["hud_kind"] == "rally", drive_report
     assert drive_report["rally_countdown"] is True, drive_report
     assert drive_report["rally_peak_speed"] >= 125.0, drive_report
@@ -100,55 +160,105 @@ def main() -> None:
     assert drive_report.get("avg_frame_ms", 999.0) < 16.6, drive_report
     assert drive_report["sha256"] != countdown_report["sha256"], "frame hash did not advance"
 
-    stage2_report = run_exe(exe, ["--stage", "2", "--smoke-frames", "180", "--smoke-rally-drive"], stage2_png)
+    stage2_report = run_exe(exe, ["--stage", "2", "--seed", "7", "--smoke-frames", "180", "--smoke-rally-drive"], stage2_png)
     assert stage2_report["hud_kind"] == "rally", stage2_report
     assert stage2_report.get("rally_stage") == "Azure Canyon", stage2_report
     assert stage2_report["rally_peak_speed"] >= 115.0, stage2_report
     assert stage2_report.get("avg_frame_ms", 999.0) < 16.6, stage2_report
 
-    stage3_report = run_exe(exe, ["--stage", "3", "--smoke-frames", "180", "--smoke-rally-drive"], stage3_png)
+    stage3_report = run_exe(exe, ["--stage", "3", "--seed", "7", "--smoke-frames", "180", "--smoke-rally-drive"], stage3_png)
     assert stage3_report["hud_kind"] == "rally", stage3_report
     assert stage3_report.get("rally_stage") == "Skyway Coaster", stage3_report
     assert stage3_report["rally_peak_speed"] >= 115.0, stage3_report
     assert stage3_report.get("avg_frame_ms", 999.0) < 16.6, stage3_report
 
-    ac_report = run_exe(exe, ["--stage", "1", "--backend", "ac", "--smoke-frames", "120", "--smoke-rally-drive"], ac_png)
+    ac_report = run_exe(exe, ["--stage", "1", "--seed", "7", "--backend", "ac", "--smoke-frames", "120", "--smoke-rally-drive"], ac_png)
     assert ac_report["backend"] == "ac", ac_report
     assert ac_report.get("avg_frame_ms", 999.0) < 16.6, ac_report
 
-    # Full 3-lap digital-keyboard autopilot self-play proof across all 3 stages: must finish 1st / 4!
-    win_reports = {}
+    # Mid-race pack capture for visual inspection
+    midrace_png = work / "05b_midrace_pack.png"
+    midrace_rep = run_exe(
+        exe,
+        ["--stage", "1", "--difficulty", "normal", "--seed", "7", "--smoke-frames", "160", "--smoke-rally-autopilot"],
+        midrace_png,
+    )
+    assert midrace_rep["rally_countdown"] is True, midrace_rep
+
+    # Grid slot randomization check across seeds 1..6
+    seed_slots = []
+    for seed in range(1, 7):
+        srep = run_exe(exe, ["--stage", "1", "--seed", str(seed), "--smoke-frames", "10"], work / f"_seed_{seed}.png")
+        slot = srep.get("rally_grid_slot")
+        assert isinstance(slot, int) and 1 <= slot <= 6, srep
+        seed_slots.append(slot)
+    assert len(set(seed_slots)) >= 2, f"expected >=2 distinct grid slots across seeds 1..6, got {seed_slots}"
+
+    # Easy difficulty full 3-lap autopilot across all 3 stages: must finish 1ST with 0 respawns!
+    easy_reports = {}
     for idx, tag in ((1, "stage1"), (2, "stage2"), (3, "stage3")):
-        win_png = work / f"0{5 + idx}_{tag}_podium.png"
-        rep = run_exe(exe, ["--stage", str(idx), "--smoke-frames", "9000", "--smoke-rally-autopilot"], win_png)
-        assert rep.get("rally_finished") is True, f"Stage {idx} did not finish 3 laps: {rep}"
-        assert rep.get("rally_place") == 1, f"Stage {idx} did not win 1st place: {rep}"
-        assert rep.get("rally_respawns", 99) == 0, f"Stage {idx} went offtrack: {rep}"
-        win_reports[tag] = rep
+        win_png = work / f"0{5 + idx}_{tag}_easy_podium.png"
+        rep = run_exe(
+            exe,
+            ["--stage", str(idx), "--difficulty", "easy", "--seed", "7", "--smoke-frames", "12000", "--smoke-rally-autopilot"],
+            win_png,
+        )
+        assert rep.get("rally_finished") is True, f"Easy Stage {idx} did not finish: {rep}"
+        assert rep.get("rally_place") == 1, f"Easy Stage {idx} did not win 1ST: {rep}"
+        assert rep.get("rally_respawns", 99) == 0, f"Easy Stage {idx} went offtrack: {rep}"
+        assert rep.get("rally_min_up_y", 0.0) >= 0.70, f"Easy Stage {idx} unstable flip: {rep}"
+        easy_reports[tag] = rep
+
+    # Normal difficulty (--seed 7) full 3-lap autopilot: front half + all AI finish in bounds + >=3% time spread!
+    normal_reports = {}
+    for idx, tag, field_sz in ((1, "stage1", 6), (2, "stage2", 6), (3, "stage3", 4)):
+        res_png = work / f"0{8 + idx}_{tag}_normal_results.png"
+        rep = run_exe(
+            exe,
+            ["--stage", str(idx), "--difficulty", "normal", "--seed", "7", "--smoke-frames", "12000", "--smoke-rally-autopilot"],
+            res_png,
+        )
+        assert rep.get("rally_finished") is True, f"Normal Stage {idx} did not finish: {rep}"
+        assert rep.get("rally_respawns", 99) == 0, f"Normal Stage {idx} went offtrack: {rep}"
+        assert rep.get("rally_min_up_y", 0.0) >= 0.70, f"Normal Stage {idx} unstable flip: {rep}"
+        assert rep.get("rally_field_size") == field_sz, rep
+        assert rep.get("rally_place", 99) <= field_sz // 2, f"Normal Stage {idx} not front half: {rep}"
+        ai_rows = rep.get("rally_ai", [])
+        assert len(ai_rows) == field_sz - 1, (idx, ai_rows)
+        for ai in ai_rows:
+            assert ai["finished"] is True, f"Normal Stage {idx} AI did not finish: {ai}"
+            assert ai["max_abs_d"] <= ai["half_width"], f"Normal Stage {idx} AI offtrack: {ai}"
+            assert ai["time"] is not None, ai
+        times = [ai["time"] for ai in ai_rows] + [rep["rally_total_time"]]
+        spread = (max(times) - min(times)) / min(times)
+        assert spread >= 0.03, f"Normal Stage {idx} finish spread {spread:.4f} < 3%: {times}"
+        normal_reports[tag] = rep
 
     summary = {
-        "schema": "ag-examples.f1-rally-playable/3",
+        "schema": "ag-examples.f1-rally-playable/4",
         "ok": True,
         "manifest": manifest_info,
+        "seed_slots_1_to_6": seed_slots,
         "countdown": countdown_report,
         "drive_stage1": drive_report,
         "drive_stage2": stage2_report,
         "drive_stage3": stage3_report,
         "drive_ac": ac_report,
-        "autopilot_wins": win_reports,
+        "easy_wins": easy_reports,
+        "normal_results": normal_reports,
         "seconds": round(perf_counter() - start, 3),
     }
     (work / "report.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     fps1 = 1000.0 / max(drive_report["avg_frame_ms"], 0.001)
     fps2 = 1000.0 / max(stage2_report["avg_frame_ms"], 0.001)
     fps3 = 1000.0 / max(stage3_report["avg_frame_ms"], 0.001)
-    w1, w2, w3 = win_reports["stage1"], win_reports["stage2"], win_reports["stage3"]
+    e1, e2, e3 = easy_reports["stage1"], easy_reports["stage2"], easy_reports["stage3"]
+    n1, n2, n3 = normal_reports["stage1"], normal_reports["stage2"], normal_reports["stage3"]
     print(
-        f"PASS F1.7 Rally (3 stages + 1ST wins): "
-        f"S1={fps1:.1f}fps/{w1['rally_total_time']:.2f}s(1ST), "
-        f"S2={fps2:.1f}fps/{w2['rally_total_time']:.2f}s(1ST), "
-        f"S3={fps3:.1f}fps/{w3['rally_total_time']:.2f}s(1ST), "
-        f"AC={1000.0 / max(ac_report['avg_frame_ms'], 0.001):.1f}fps ({summary['seconds']:.3f}s)"
+        f"PASS F1.9 Rally (AI + Random Grid, 3 stages): "
+        f"Easy(1ST)=[{e1['rally_total_time']:.2f}s, {e2['rally_total_time']:.2f}s, {e3['rally_total_time']:.2f}s] "
+        f"Normal=[P{n1['rally_place']}/6 {n1['rally_total_time']:.2f}s, P{n2['rally_place']}/6 {n2['rally_total_time']:.2f}s, P{n3['rally_place']}/4 {n3['rally_total_time']:.2f}s] "
+        f"FPS=[{fps1:.1f}, {fps2:.1f}, {fps3:.1f}] Slots={seed_slots} AC={1000.0 / max(ac_report['avg_frame_ms'], 0.001):.1f}fps ({summary['seconds']:.3f}s)"
     )
 
 
