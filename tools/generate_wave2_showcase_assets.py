@@ -410,19 +410,10 @@ def racer_livery(body_name, body_rgb, stripe_rgb, accent_name="Stripes"):
     })
 
 
-def racer():
-    from rally_gt_builder import build_gt_supercar_glb
-    return build_gt_supercar_glb(
-        Glb, "Coral Arrow", [0.94, 0.16, 0.08], [0.97, 0.93, 0.78], "Ivory stripes", include_wheels=False
-    )
-
-
 def main():
     from rally_gt_builder import (
         build_coast_circuit_glb,
         build_coast_scenery_glb,
-        build_gt_supercar_glb,
-        build_wheel_glb,
         verify_circuit_geometry,
     )
 
@@ -445,23 +436,6 @@ def main():
 
     (rally / "coast-circuit.glb").write_bytes(build_coast_circuit_glb(Glb))
     (rally / "coast-scenery.glb").write_bytes(build_coast_scenery_glb(Glb))
-    (rally / "wheel.glb").write_bytes(build_wheel_glb(Glb))
-    (rally / "coral-arrow.glb").write_bytes(racer())
-    (rally / "rival-azure.glb").write_bytes(
-        build_gt_supercar_glb(
-            Glb, "Azure Rival", [0.10, 0.56, 0.96], [0.95, 0.98, 1.0], "White stripes", include_wheels=True
-        )
-    )
-    (rally / "rival-gold.glb").write_bytes(
-        build_gt_supercar_glb(
-            Glb, "Gold Rival", [0.98, 0.74, 0.10], [0.14, 0.18, 0.24], "Carbon stripes", include_wheels=True
-        )
-    )
-    (rally / "rival-emerald.glb").write_bytes(
-        build_gt_supercar_glb(
-            Glb, "Emerald Rival", [0.10, 0.80, 0.54], [0.90, 0.98, 0.42], "Lime stripes", include_wheels=True
-        )
-    )
     (rally / "grid-marking.png").write_bytes(rgba_png(256, checker_hires))
     (rally / "throttle-flare.png").write_bytes(rgba_png(128, spark_hires))
     (rally / "tire-dust.png").write_bytes(rgba_png(128, dust_hires))

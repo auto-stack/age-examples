@@ -98,7 +98,7 @@ def verify_manifest_and_assets() -> dict:
     local_files = showcase["assets"]["local_files"]
     actual = {
         p.relative_to(RALLY_DIR).as_posix()
-        for p in (RALLY_DIR / "assets").iterdir()
+        for p in (RALLY_DIR / "assets").rglob("*")
         if p.is_file() and p.name != "LICENSE.md"
     }
     assert {row["path"] for row in local_files} == actual, (local_files, actual)
@@ -115,7 +115,8 @@ def run_exe(exe: Path, args: list[str], out_png: Path) -> dict:
         cwd=RALLY_DIR,
         capture_output=True,
         text=True,
-        timeout=180,
+        # 12000-frame autopilot runs take ~80s; headroom for shared-machine load
+        timeout=420,
     )
     if proc.returncode != 0:
         raise AssertionError(f"{exe.name} failed ({proc.returncode}):\n{proc.stdout}\n{proc.stderr}")

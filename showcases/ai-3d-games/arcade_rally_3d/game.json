@@ -6,6 +6,336 @@
   "title": "Prism Coast Rally",
   "game": "none",
   "hud": "rally",
+  "default_car": "coral_arrow",
+  "cars": [
+    {
+      "id": "coral_arrow",
+      "name": "Coral Arrow GT",
+      "maker": "Prism Works",
+      "class": "S1",
+      "model": "assets/cars/coral_arrow.glb",
+      "wheel": "assets/cars/coral_arrow-wheel.glb",
+      "color": [
+        0.95,
+        0.33,
+        0.24
+      ],
+      "stats": {
+        "power_hp": 720,
+        "zero_100_s": 3.0,
+        "top_speed_kmh_real": 330,
+        "weight_kg": 1420,
+        "drivetrain": "RWD"
+      },
+      "ratings": {
+        "speed": 8.4,
+        "accel": 8.6,
+        "handling": 8.8,
+        "braking": 8.5
+      },
+      "handling": null,
+      "audio": {
+        "engine": "v8",
+        "pitch": 1.0
+      }
+    },
+    {
+      "id": "laferrari",
+      "name": "LaFerrari Tribute",
+      "maker": "Maranello",
+      "class": "S2",
+      "model": "assets/cars/laferrari.glb",
+      "wheel": "assets/cars/laferrari-wheel.glb",
+      "color": [
+        0.8,
+        0.05,
+        0.05
+      ],
+      "stats": {
+        "power_hp": 950,
+        "zero_100_s": 2.6,
+        "top_speed_kmh_real": 352,
+        "weight_kg": 1365,
+        "drivetrain": "RWD"
+      },
+      "ratings": {
+        "speed": 9.3,
+        "accel": 9.3,
+        "handling": 9.4,
+        "braking": 9.3
+      },
+      "handling": {
+        "cruise_speed": 44.0,
+        "top_speed": 47.5,
+        "boost_speed": 50.5,
+        "aero_limit": 52.5,
+        "accel_mult": 1.05
+      },
+      "audio": {
+        "engine": "v12",
+        "pitch": 1.15
+      }
+    },
+    {
+      "id": "lambo_aventador_svj",
+      "name": "Aventador SVJ Tribute",
+      "maker": "Sant'Agata",
+      "class": "S2",
+      "model": "assets/cars/lambo_aventador_svj.glb",
+      "wheel": "assets/cars/lambo_aventador_svj-wheel.glb",
+      "color": [
+        0.45,
+        0.8,
+        0.1
+      ],
+      "stats": {
+        "power_hp": 770,
+        "zero_100_s": 2.8,
+        "top_speed_kmh_real": 350,
+        "weight_kg": 1525,
+        "drivetrain": "AWD"
+      },
+      "ratings": {
+        "speed": 9.1,
+        "accel": 9.1,
+        "handling": 8.9,
+        "braking": 9.0
+      },
+      "handling": {
+        "cruise_speed": 43.5,
+        "top_speed": 47.0,
+        "boost_speed": 50.0,
+        "aero_limit": 52.0,
+        "accel_mult": 1.04
+      },
+      "audio": {
+        "engine": "v12",
+        "pitch": 1.22
+      }
+    },
+    {
+      "id": "bugatti_veyron",
+      "name": "Veyron Tribute",
+      "maker": "Molsheim",
+      "class": "S2",
+      "model": "assets/cars/bugatti_veyron.glb",
+      "wheel": "assets/cars/bugatti_veyron-wheel.glb",
+      "color": [
+        0.08,
+        0.12,
+        0.3
+      ],
+      "stats": {
+        "power_hp": 1200,
+        "zero_100_s": 2.5,
+        "top_speed_kmh_real": 415,
+        "weight_kg": 1888,
+        "drivetrain": "AWD"
+      },
+      "ratings": {
+        "speed": 9.7,
+        "accel": 8.7,
+        "handling": 8.2,
+        "braking": 8.6
+      },
+      "handling": {
+        "cruise_speed": 45.5,
+        "top_speed": 49.0,
+        "boost_speed": 52.0,
+        "aero_limit": 54.0,
+        "accel_mult": 0.98
+      },
+      "audio": {
+        "engine": "w16",
+        "pitch": 0.85
+      }
+    },
+    {
+      "id": "yangwang_u9_xtreme",
+      "name": "U9 Xtreme Tribute",
+      "maker": "Shenzhen EV",
+      "class": "S2",
+      "model": "assets/cars/yangwang_u9_xtreme.glb",
+      "wheel": "assets/cars/yangwang_u9_xtreme-wheel.glb",
+      "color": [
+        0.05,
+        0.07,
+        0.12
+      ],
+      "stats": {
+        "power_hp": 1305,
+        "zero_100_s": 2.3,
+        "top_speed_kmh_real": 390,
+        "weight_kg": 2280,
+        "drivetrain": "AWD EV"
+      },
+      "ratings": {
+        "speed": 9.5,
+        "accel": 9.8,
+        "handling": 8.7,
+        "braking": 9.1
+      },
+      "handling": {
+        "cruise_speed": 44.5,
+        "top_speed": 48.0,
+        "boost_speed": 51.0,
+        "aero_limit": 53.0,
+        "accel_mult": 1.08
+      },
+      "audio": {
+        "engine": "ev",
+        "pitch": 1.0
+      }
+    },
+    {
+      "id": "xiaomi_su7_ultra",
+      "name": "SU7 Ultra Tribute",
+      "maker": "Beijing EV",
+      "class": "S1",
+      "model": "assets/cars/xiaomi_su7_ultra.glb",
+      "wheel": "assets/cars/xiaomi_su7_ultra-wheel.glb",
+      "color": [
+        0.98,
+        0.78,
+        0.1
+      ],
+      "stats": {
+        "power_hp": 1548,
+        "zero_100_s": 1.98,
+        "top_speed_kmh_real": 350,
+        "weight_kg": 2360,
+        "drivetrain": "AWD EV"
+      },
+      "ratings": {
+        "speed": 8.9,
+        "accel": 9.6,
+        "handling": 8.4,
+        "braking": 8.8
+      },
+      "handling": {
+        "cruise_speed": 43.0,
+        "top_speed": 46.5,
+        "boost_speed": 49.5,
+        "aero_limit": 51.5,
+        "accel_mult": 1.06
+      },
+      "audio": {
+        "engine": "ev",
+        "pitch": 1.25
+      }
+    },
+    {
+      "id": "porsche_918",
+      "name": "918 Tribute",
+      "maker": "Zuffenhausen",
+      "class": "S2",
+      "model": "assets/cars/porsche_918.glb",
+      "wheel": "assets/cars/porsche_918-wheel.glb",
+      "color": [
+        0.78,
+        0.79,
+        0.8
+      ],
+      "stats": {
+        "power_hp": 887,
+        "zero_100_s": 2.6,
+        "top_speed_kmh_real": 345,
+        "weight_kg": 1634,
+        "drivetrain": "AWD"
+      },
+      "ratings": {
+        "speed": 8.9,
+        "accel": 9.6,
+        "handling": 9.5,
+        "braking": 9.4
+      },
+      "handling": {
+        "cruise_speed": 43.0,
+        "top_speed": 46.5,
+        "boost_speed": 49.5,
+        "aero_limit": 51.5,
+        "accel_mult": 1.07
+      },
+      "audio": {
+        "engine": "v8",
+        "pitch": 1.3
+      }
+    },
+    {
+      "id": "mclaren_p1",
+      "name": "P1 Tribute",
+      "maker": "Woking",
+      "class": "S2",
+      "model": "assets/cars/mclaren_p1.glb",
+      "wheel": "assets/cars/mclaren_p1-wheel.glb",
+      "color": [
+        1.0,
+        0.45,
+        0.05
+      ],
+      "stats": {
+        "power_hp": 903,
+        "zero_100_s": 2.8,
+        "top_speed_kmh_real": 350,
+        "weight_kg": 1450,
+        "drivetrain": "RWD"
+      },
+      "ratings": {
+        "speed": 9.3,
+        "accel": 9.2,
+        "handling": 9.6,
+        "braking": 9.5
+      },
+      "handling": {
+        "cruise_speed": 44.0,
+        "top_speed": 47.5,
+        "boost_speed": 50.5,
+        "aero_limit": 52.5,
+        "accel_mult": 1.05
+      },
+      "audio": {
+        "engine": "v8",
+        "pitch": 1.05
+      }
+    },
+    {
+      "id": "koenigsegg_jesko",
+      "name": "Jesko Tribute",
+      "maker": "Angelholm",
+      "class": "S2",
+      "model": "assets/cars/koenigsegg_jesko.glb",
+      "wheel": "assets/cars/koenigsegg_jesko-wheel.glb",
+      "color": [
+        0.92,
+        0.93,
+        0.94
+      ],
+      "stats": {
+        "power_hp": 1600,
+        "zero_100_s": 2.5,
+        "top_speed_kmh_real": 480,
+        "weight_kg": 1420,
+        "drivetrain": "RWD"
+      },
+      "ratings": {
+        "speed": 9.8,
+        "accel": 9.0,
+        "handling": 9.1,
+        "braking": 9.2
+      },
+      "handling": {
+        "cruise_speed": 46.0,
+        "top_speed": 49.5,
+        "boost_speed": 52.5,
+        "aero_limit": 54.5,
+        "accel_mult": 1.03
+      },
+      "audio": {
+        "engine": "v8",
+        "pitch": 1.1
+      }
+    }
+  ],
   "drivers": [
     {
       "id": "precise",
@@ -9674,6 +10004,12 @@
   ],
   "audio": {
     "drive_loop": "assets/motor-loop.wav",
+    "engine_loops": {
+      "v8": "assets/engine-v8.wav",
+      "v12": "assets/engine-v12.wav",
+      "w16": "assets/engine-w16.wav",
+      "ev": "assets/engine-ev.wav"
+    },
     "drift_loop": "assets/drift-loop.wav",
     "boost": "assets/boost-burst.wav",
     "countdown": "assets/countdown-beep.wav",

@@ -1,4 +1,4 @@
-use resources: racer, rival_azure, rival_gold, rival_emerald, rival_crimson, wheel_mesh, coast_circuit, coast_scenery
+use resources: racer, racer_wheel, rival_car_1, rival_wheel_1, rival_car_2, rival_wheel_2, rival_car_3, rival_wheel_3, rival_car_4, rival_wheel_4, rival_car_5, rival_wheel_5, coast_circuit, coast_scenery
 
 fn lap_signal(laps int, best int) float {
     if laps > 0 && best > 0 { return 1.55 }
@@ -145,19 +145,19 @@ node PrismCoast {
             friction: 0.04
         }
         model3d left_front {
-            model: wheel_mesh
+            model: racer_wheel
             position: (0.88, 0.6500, -20.6800)
         }
         model3d right_front {
-            model: wheel_mesh
+            model: racer_wheel
             position: (-0.88, 0.6500, -20.6800)
         }
         model3d left_rear {
-            model: wheel_mesh
+            model: racer_wheel
             position: (0.88, 0.6500, -23.3200)
         }
         model3d right_rear {
-            model: wheel_mesh
+            model: racer_wheel
             position: (-0.88, 0.6500, -23.3200)
         }
         vehicleController3d driver {
@@ -174,7 +174,7 @@ node PrismCoast {
         }
 
         model3d rival_1 {
-            model: rival_azure
+            model: rival_car_1
             position: (-4.2787, 0.7890, -18.2978)
             yaw: 0.0035
         }
@@ -190,27 +190,27 @@ node PrismCoast {
             restitution: 0.25
         }
         model3d rival_1_wheel_fl {
-            model: wheel_mesh
+            model: rival_wheel_1
             position: (-3.3941, 0.6590, -16.9809)
             yaw: 0.0035
         }
         model3d rival_1_wheel_fr {
-            model: wheel_mesh
+            model: rival_wheel_1
             position: (-5.1541, 0.6590, -16.9747)
             yaw: 0.0035
         }
         model3d rival_1_wheel_rl {
-            model: wheel_mesh
+            model: rival_wheel_1
             position: (-3.4034, 0.6590, -19.6209)
             yaw: 0.0035
         }
         model3d rival_1_wheel_rr {
-            model: wheel_mesh
+            model: rival_wheel_1
             position: (-5.1634, 0.6590, -19.6147)
             yaw: 0.0035
         }
         model3d rival_2 {
-            model: rival_gold
+            model: rival_car_2
             position: (4.1722, 0.7830, -16.2441)
             yaw: 0.0012
         }
@@ -226,27 +226,27 @@ node PrismCoast {
             restitution: 0.25
         }
         model3d rival_2_wheel_fl {
-            model: wheel_mesh
+            model: rival_wheel_2
             position: (5.0537, 0.6530, -14.9251)
             yaw: 0.0012
         }
         model3d rival_2_wheel_fr {
-            model: wheel_mesh
+            model: rival_wheel_2
             position: (3.2937, 0.6530, -14.9231)
             yaw: 0.0012
         }
         model3d rival_2_wheel_rl {
-            model: wheel_mesh
+            model: rival_wheel_2
             position: (5.0506, 0.6530, -17.5651)
             yaw: 0.0012
         }
         model3d rival_2_wheel_rr {
-            model: wheel_mesh
+            model: rival_wheel_2
             position: (3.2906, 0.6530, -17.5631)
             yaw: 0.0012
         }
         model3d rival_3 {
-            model: rival_emerald
+            model: rival_car_3
             position: (-4.2000, 0.7824, -13.8917)
             yaw: 0.0000
         }
@@ -262,27 +262,27 @@ node PrismCoast {
             restitution: 0.25
         }
         model3d rival_3_wheel_fl {
-            model: wheel_mesh
+            model: rival_wheel_3
             position: (-3.3200, 0.6524, -12.5717)
             yaw: 0.0000
         }
         model3d rival_3_wheel_fr {
-            model: wheel_mesh
+            model: rival_wheel_3
             position: (-5.0800, 0.6524, -12.5717)
             yaw: 0.0000
         }
         model3d rival_3_wheel_rl {
-            model: wheel_mesh
+            model: rival_wheel_3
             position: (-3.3200, 0.6524, -15.2117)
             yaw: 0.0000
         }
         model3d rival_3_wheel_rr {
-            model: wheel_mesh
+            model: rival_wheel_3
             position: (-5.0800, 0.6524, -15.2117)
             yaw: 0.0000
         }
         model3d rival_4 {
-            model: rival_crimson
+            model: rival_car_4
             position: (4.2000, 0.7971, -7.1305)
             yaw: 0.0000
         }
@@ -298,27 +298,27 @@ node PrismCoast {
             restitution: 0.25
         }
         model3d rival_4_wheel_fl {
-            model: wheel_mesh
+            model: rival_wheel_4
             position: (5.0800, 0.6671, -5.8105)
             yaw: 0.0000
         }
         model3d rival_4_wheel_fr {
-            model: wheel_mesh
+            model: rival_wheel_4
             position: (3.3200, 0.6671, -5.8105)
             yaw: 0.0000
         }
         model3d rival_4_wheel_rl {
-            model: wheel_mesh
+            model: rival_wheel_4
             position: (5.0800, 0.6671, -8.4505)
             yaw: 0.0000
         }
         model3d rival_4_wheel_rr {
-            model: wheel_mesh
+            model: rival_wheel_4
             position: (3.3200, 0.6671, -8.4505)
             yaw: 0.0000
         }
         model3d rival_5 {
-            model: rival_azure
+            model: rival_car_5
             position: (-4.2000, 0.8020, -4.8768)
             yaw: 0.0000
         }
@@ -334,22 +334,22 @@ node PrismCoast {
             restitution: 0.25
         }
         model3d rival_5_wheel_fl {
-            model: wheel_mesh
+            model: rival_wheel_5
             position: (-3.3200, 0.6720, -3.5568)
             yaw: 0.0000
         }
         model3d rival_5_wheel_fr {
-            model: wheel_mesh
+            model: rival_wheel_5
             position: (-5.0800, 0.6720, -3.5568)
             yaw: 0.0000
         }
         model3d rival_5_wheel_rl {
-            model: wheel_mesh
+            model: rival_wheel_5
             position: (-3.3200, 0.6720, -6.1968)
             yaw: 0.0000
         }
         model3d rival_5_wheel_rr {
-            model: wheel_mesh
+            model: rival_wheel_5
             position: (-5.0800, 0.6720, -6.1968)
             yaw: 0.0000
         }
