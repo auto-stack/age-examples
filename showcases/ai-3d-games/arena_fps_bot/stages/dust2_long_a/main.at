@@ -692,7 +692,9 @@ node Dust2LongA {
         // 3P CT Police Avatar, 1P PBR Viewmodels, 3P Weapons, Grenades & Drop Pool
         model3d player_body {
             model: ct_police
+            deform: true
             position: (0.0, -30.0, 0.0)
+            clip: "Idle"
         }
         model3d vm_rifle {
             model: vm_rifle_model
