@@ -219,15 +219,15 @@ def verify_stage_geometry(
     return total_len, min_r, max_slope_deg, elev_span
 
 
-def build_physics_trimesh(num_rings: int = 80, control_points=None, half_width: float = ROAD_HALF_WIDTH):
+def build_physics_trimesh(num_rings: int = 140, control_points=None, half_width: float = ROAD_HALF_WIDTH):
     if control_points is None:
         from .tracks import CIRCUIT_CONTROL_POINTS
         control_points = CIRCUIT_CONTROL_POINTS
-    """Build closed 3D banked trimesh split into high-grip floor_tris and vertical low-friction wall_tris."""
+    """Build closed 3D banked trimesh with wide extended floor under low-friction raised guardrails."""
     frames = sample_circuit_spline(num_rings, control_points)
     verts = []
-    floor_w = half_width + 0.85
-    wall_w = floor_w
+    wall_w = half_width + 0.82
+    floor_w = wall_w + 2.50
     for pos, _, right, up, _, _ in frames:
         px, py, pz = pos
         def pt(lat, dy):
@@ -236,23 +236,25 @@ def build_physics_trimesh(num_rings: int = 80, control_points=None, half_width: 
                 round(py + right[1] * lat + up[1] * dy, 4),
                 round(pz + right[2] * lat + up[2] * dy, 4),
             )
-        verts.append(pt(-wall_w, 3.6))
-        verts.append(pt(-floor_w, 0.0))
-        verts.append(pt( floor_w, 0.0))
-        verts.append(pt( wall_w, 3.6))
+        verts.append(pt(-wall_w - 0.12, 3.6))  # +0: left wall top
+        verts.append(pt(-wall_w, 0.14))        # +1: left wall base (floated above road so wheel raycasts never snag)
+        verts.append(pt(-floor_w, 0.0))        # +2: extended left floor outer edge
+        verts.append(pt( floor_w, 0.0))        # +3: extended right floor outer edge
+        verts.append(pt( wall_w, 0.14))        # +4: right wall base
+        verts.append(pt( wall_w + 0.12, 3.6))  # +5: right wall top
 
     floor_tris = []
     wall_tris = []
     for i in range(num_rings):
         j = (i + 1) % num_rings
-        b0 = i * 4
-        b1 = j * 4
-        floor_tris.append((b0 + 1, b0 + 2, b1 + 1))
-        floor_tris.append((b0 + 2, b1 + 2, b1 + 1))
+        b0 = i * 6
+        b1 = j * 6
+        floor_tris.append((b0 + 2, b0 + 3, b1 + 2))
+        floor_tris.append((b0 + 3, b1 + 3, b1 + 2))
         wall_tris.append((b0 + 0, b0 + 1, b1 + 0))
         wall_tris.append((b0 + 1, b1 + 1, b1 + 0))
-        wall_tris.append((b0 + 2, b0 + 3, b1 + 2))
-        wall_tris.append((b0 + 3, b1 + 3, b1 + 2))
+        wall_tris.append((b0 + 4, b0 + 5, b1 + 4))
+        wall_tris.append((b0 + 5, b1 + 5, b1 + 4))
     return verts, floor_tris, wall_tris
 
 
