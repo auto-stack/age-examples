@@ -1,0 +1,72 @@
+{
+  "schema": "age.game2d/2",
+  "title": "W2D-9A Skeleton/IK, Polygon NavMesh/RVO & RichText/I18n Showcase",
+  "tilemap": "map.json",
+  "viewport": [896, 512],
+  "camera": {
+    "left": 0.0,
+    "top": 0.0,
+    "width": 14.0,
+    "height": 8.0,
+    "clear_color": [0.06, 0.08, 0.14, 1.0]
+  },
+  "player": {
+    "atlas": "w2d9",
+    "rect": [192, 0, 64, 64],
+    "spawn": [12.8, 6.2],
+    "size": [0.7, 0.7],
+    "radius": 0.25,
+    "speed": 3.5,
+    "jump_impulse": 6.0
+  },
+  "skeletons": [
+    {
+      "id": "crane_2bone",
+      "root_pos": [7.5, 5.8],
+      "bones": [
+        { "name": "upper", "parent": null, "local_pos": [0.0, 0.0], "local_angle_rad": -0.3, "length": 1.8 },
+        { "name": "lower", "parent": 0, "local_pos": [1.8, 0.0], "local_angle_rad": 0.4, "length": 1.5 }
+      ]
+    },
+    {
+      "id": "chain_fabrik",
+      "root_pos": [5.8, 6.2],
+      "bones": [
+        { "name": "seg0", "parent": null, "local_pos": [0.0, 0.0], "local_angle_rad": -0.4, "length": 1.1 },
+        { "name": "seg1", "parent": 0, "local_pos": [1.1, 0.0], "local_angle_rad": 0.2, "length": 1.0 },
+        { "name": "seg2", "parent": 1, "local_pos": [1.0, 0.0], "local_angle_rad": 0.2, "length": 0.9 }
+      ]
+    }
+  ],
+  "nav_region": {
+    "vertices": [
+      [1.2, 1.0],
+      [12.5, 1.0],
+      [12.5, 3.6],
+      [5.2, 3.6],
+      [5.2, 6.2],
+      [1.2, 6.2]
+    ]
+  },
+  "rvo_crowd": {
+    "agents": [
+      { "id": "villager_a", "pos": [11.6, 2.2], "goal": [2.2, 5.4], "radius": 0.36, "max_speed": 2.8 },
+      { "id": "villager_b", "pos": [2.2, 5.4], "goal": [11.6, 2.2], "radius": 0.36, "max_speed": 2.8 },
+      { "id": "villager_c", "pos": [6.5, 1.8], "goal": [2.0, 2.2], "radius": 0.34, "max_speed": 2.4 },
+      { "id": "villager_d", "pos": [3.5, 2.0], "goal": [9.5, 2.4], "radius": 0.34, "max_speed": 2.4 }
+    ]
+  },
+  "i18n": {
+    "default_locale": "en",
+    "active_locale": "en",
+    "tables": {
+      "en": {
+        "banner": "[b][color=#56D4F8]NavMesh Funnel[/color][/b] & [wave][color=#FFCC44]2-Bone / FABRIK IK[/color][/wave]"
+      },
+      "zh_CN": {
+        "banner": "[b][color=#FFCC44]风栖桃源双语对话[/color][/b]：[wave][color=#66F0A8]RVO群体避障与骨骼IK已就绪[/color][/wave]！"
+      }
+    }
+  },
+  "rich_text_key": "banner"
+}
