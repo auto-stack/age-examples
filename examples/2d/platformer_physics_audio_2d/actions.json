@@ -1,0 +1,14 @@
+[
+  { "op": "step_platformer", "ix": 1.0, "jump": false, "drop_through": false, "steps": 33, "dt": 0.02 },
+  { "op": "capture", "label": "frame_slope_climb" },
+  { "op": "step_platformer", "ix": 1.0, "jump": false, "drop_through": false, "steps": 25, "dt": 0.02 },
+  { "op": "step_platformer", "ix": 0.0, "jump": true, "drop_through": false, "steps": 1, "dt": 0.02 },
+  { "op": "step_platformer", "ix": 0.2, "jump": false, "drop_through": false, "steps": 45, "dt": 0.02 },
+  { "op": "capture", "label": "frame_oneway_jump" },
+  { "op": "step_platformer", "ix": 0.4, "jump": false, "drop_through": true, "steps": 1, "dt": 0.02 },
+  { "op": "step_platformer", "ix": 1.0, "jump": false, "drop_through": false, "steps": 30, "dt": 0.02 },
+  { "op": "step_platformer", "ix": 0.0, "jump": false, "drop_through": false, "steps": 18, "dt": 0.02 },
+  { "op": "trigger_spatial_audio", "emitter_id": "left_bell" },
+  { "op": "trigger_spatial_audio", "emitter_id": "right_waterfall" },
+  { "op": "capture", "label": "frame_moving_platform" }
+]
