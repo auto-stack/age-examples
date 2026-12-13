@@ -873,6 +873,24 @@ node {node_name} {{
             albedo_map: "assets/tire-dust.png"
             seed: 137
         }}
+        particleEmitter3d impact_sparks {{
+            target_node: "chassis"
+            position: (0.0, -0.10, 0.95)
+            burst_event: "CollisionStart"
+            burst_source: "car"
+            burst_event_count: 26
+            max_particles: 96
+            lifetime_min: 0.18
+            lifetime_max: 0.45
+            velocity_min: (-3.2, 1.2, -3.2)
+            velocity_max: (3.2, 3.8, 3.2)
+            size_start: 0.11
+            size_end: 0.02
+            color_start: (1.35, 0.85, 0.24)
+            blending: "additive"
+            albedo_map: "assets/drift-spark.png"
+            seed: 317
+        }}
     }}
 }}
 """
@@ -1596,14 +1614,14 @@ def emit_rally_scene(repo_root: Path):
             })
     showcase_path = rally_dir / "showcase.json"
     sc = json.loads(showcase_path.read_text(encoding="utf-8"))
-    sc["plan"] = "PLAN-072"
-    sc["wave"] = "F1.12-WorldTour"
+    sc["plan"] = "PLAN-073"
+    sc["wave"] = "F1.13-WorldTour"
     sc["upstream_contracts"] = [
         "auto-ui/PLAN-175", "auto-ui/PLAN-176", "auto-ui/PLAN-177",
         "auto-ui/PLAN-178", "auto-ui/PLAN-191", "auto-ui/PLAN-192",
         "auto-ui/PLAN-193", "auto-ui/PLAN-194",
         "auto-ui/PLAN-210", "auto-ui/PLAN-211", "auto-ui/PLAN-212", "auto-ui/PLAN-213",
-        "auto-ui/PLAN-214",
+        "auto-ui/PLAN-214", "auto-ui/PLAN-215",
     ]
     sc["assets"]["local_files"] = local_files
     showcase_path.write_text(json.dumps(sc, indent=2) + "\n", encoding="utf-8", newline="\n")

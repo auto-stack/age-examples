@@ -2,8 +2,8 @@
   "schema": "ag-examples.ai-3d-game-track-b/1",
   "id": "showcases/ai-3d-games/arcade_rally_3d",
   "title": "Prism Coast Rally",
-  "plan": "PLAN-072",
-  "wave": "F1.12-WorldTour",
+  "plan": "PLAN-073",
+  "wave": "F1.13-WorldTour",
   "upstream_contracts": [
     "auto-ui/PLAN-175",
     "auto-ui/PLAN-176",
@@ -17,7 +17,8 @@
     "auto-ui/PLAN-211",
     "auto-ui/PLAN-212",
     "auto-ui/PLAN-213",
-    "auto-ui/PLAN-214"
+    "auto-ui/PLAN-214",
+    "auto-ui/PLAN-215"
   ],
   "entry": "main",
   "entry_node": "PrismCoast",
