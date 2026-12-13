@@ -1,11 +1,21 @@
-# Prism Coast Rally
+# Prism Coast Rally — World Tour
 
-Drive your chosen supercar across 7 banked world biome circuits against up to 9 named AI rival drivers on staggered randomized grids (`Prism Coast` 6 cars, `Azure Canyon` 6 cars, `Skyway Coaster` 4 cars, `Dune Sea` Desert 8 cars, `Neon Metropolis` Neon City 10 cars, `Verdant Plains` Plains 7 cars, `Sky Isles` Aerial 5 cars). Follow the lit boost stripes, cliff checkpoint, and harbor checkpoint across 3 laps before crossing the checkered start/finish gantry.
+Race 9 procedural supercars across 7 banked world biome circuits against up to 9 personality-driven AI rivals on randomized staggered grids (`Prism Coast` 6 cars, `Azure Canyon` 6 cars, `Skyway Coaster` 4 cars, `Dune Sea` Desert 8 cars, `Neon Metropolis` Neon City 10 cars, `Verdant Plains` Plains 7 cars, `Sky Isles` Aerial 5 cars).
 
-Double-click `arcade-rally-3d.exe` in this folder (or launch via `age-3d-window`) to enter the **3D Spotlight Garage Showroom** and browse 9 tribute supercars (`Coral Arrow GT`, `LaFerrari Tribute`, `Aventador SVJ Tribute`, `Veyron Tribute`, `U9 Xtreme Tribute`, `SU7 Ultra Tribute`, `918 Tribute`, `P1 Tribute`, `Jesko Tribute`) on the rotating showroom turntable before picking a circuit and difficulty. Passing `--stage 1..7|<id>` launches directly onto that race grid.
+Double-click `arcade-rally-3d.exe` in this folder (or launch via `age-3d-window`) to enter the **3D Spotlight Garage Showroom** and browse 9 tribute supercars (`Coral Arrow GT`, `LaFerrari Tribute`, `Aventador SVJ Tribute`, `Veyron Tribute`, `U9 Xtreme Tribute`, `SU7 Ultra Tribute`, `918 Tribute`, `P1 Tribute`, `Jesko Tribute`) with per-car handling/audio specs and track records before choosing a circuit and AI difficulty.
 
-- **Garage & Track Select**: `A/D` or `Left/Right` to browse cars, drag mouse to orbit around the turntable, `Enter` to open Track & Difficulty Select (`W/S` choose track, `A/D` difficulty, `T` steering sensitivity, `Enter` start race, `Esc` back/quit).
-- **Racing Controls**: `W/A/S/D` or Arrow keys to drive, `Space` to handbrake/drift into corners, `Shift` to fire nitro boost, `T` to cycle steering sensitivity (`Low`/`Medium`/`High`), `1..7` to switch stages, `R` to restart the race, `Esc` to return to Garage, drag/scroll to orbit/zoom the chase camera.
-- **CLI options**: `--garage`, `--stage 1..7|<id>`, `--car <id>`, `--difficulty easy|normal|hard`, `--seed N`, `--grid-slot N`, `--steer-sens low|medium|high`.
+- **Showroom & Track Select**:
+  - `A / D` or `Left / Right`: Browse supercars on the rotating turntable (drag mouse to orbit).
+  - `Enter`: Open Track & Difficulty Select (`W / S` choose circuit & view personal `BEST` record, `A / D` difficulty `Easy / Normal / Hard`, `T` steering sensitivity, `Enter` launch race, `Esc` back/quit).
+- **World Tour Racing Features & Controls**:
+  - `W / S` or `Up / Down`: Throttle / Brake / Reverse (hold throttle near the final start lights for **Perfect Launch** boost).
+  - `A / D` or `Left / Right`: Progressive speed-attenuated steering.
+  - `Space`: Handbrake / Drift charge (**Mini-Turbo** & **Super-Turbo** boost releases + Skill Chain points).
+  - `E`: Fire Nitro boost (recharged by drift combos, boost pads, and **Slipstream Drafting** closely behind rivals).
+  - `C`: Cycle 4 camera views (**Chase**, **Far Chase**, **Hood**, **Cinematic** TV trackside angles).
+  - `T`: Cycle steering sensitivity (`Low` / `Medium` / `High`).
+  - `1..7`: Jump directly between the 7 world circuits; `R` restart race; `P` pause; `Esc` return to Garage.
+  - **Live Race Systems**: F1 5-pod start lights gantry, 4Hz live standings & gap tower (`P# CODE +gap`), `WRONG WAY` warning, slipstream drafting (`+NITRO`), Skill Chain combo system (`DRIFT`, `SLIPSTREAM`, `NEAR MISS`, `OVERTAKE`, `AIRTIME`), collision spark bursts, and local personal-best persistence in `.save/records.json`.
+- **CLI options**: `--garage`, `--stage 1..7|<id>`, `--car <id>`, `--difficulty easy|normal|hard`, `--camera chase|far|hood|cinematic`, `--seed N`, `--grid-slot N`, `--steer-sens low|medium|high`.
 
-The original procedural GT supercars, wheel hubs, banked circuit meshes, textures, sprites, and phase-aligned audio loops carry CC0-1.0 provenance in [showcase.json](showcase.json).
+All procedural car/wheel bodies, banked circuits, biome scenery, textures, sprites, and phase-aligned audio loops carry CC0-1.0 provenance in [showcase.json](showcase.json) and [assets/LICENSE.md](assets/LICENSE.md).
