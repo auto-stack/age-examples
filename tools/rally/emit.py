@@ -20,6 +20,7 @@ from .biomes import (
 )
 from .car_specs import CAR_SPECS, CAR_SPEC_BY_ID, car_entry_dict, default_car_id
 from .engine_audio import ENGINE_AUDIO_FILES, write_engine_wavs
+from .procedural_scenery import emit_all_procedural_scenery
 from .spline import (
     ROAD_HALF_WIDTH,
     _yaw_pitch_from_fwd,
@@ -685,17 +686,8 @@ node {node_name} {{
         }}
         collider3d coachwork {{
             body: "car"
-            shape: "convex_hull"
-            vertices: [
-                (-0.52, -0.16,  1.78), ( 0.52, -0.16,  1.78),
-                (-0.92, -0.16,  1.12), ( 0.92, -0.16,  1.12),
-                (-0.92, -0.16, -1.12), ( 0.92, -0.16, -1.12),
-                (-0.52, -0.16, -1.78), ( 0.52, -0.16, -1.78),
-                (-0.52,  0.16,  1.78), ( 0.52,  0.16,  1.78),
-                (-0.92,  0.16,  1.12), ( 0.92,  0.16,  1.12),
-                (-0.92,  0.16, -1.12), ( 0.92,  0.16, -1.12),
-                (-0.52,  0.16, -1.78), ( 0.52,  0.16, -1.78)
-            ]
+            shape: "box"
+            half_extents: (0.84, 0.16, 1.75)
             offset: (0.0, 0.08, 0.0)
             mass: 160.0
             friction: 0.0
@@ -758,7 +750,7 @@ node {node_name} {{
             body: "roadway"
             shape: "trimesh"
             friction: 0.0
-            restitution: 0.16
+            restitution: 0.08
             vertices: [
 {verts_lines}
             ]
@@ -1488,6 +1480,19 @@ def emit_rally_scene(repo_root: Path):
     # Emit Garage Showroom scene (garage/main.at + garage/resources.at)
     _emit_garage_scene(rally_dir / "garage")
 
+    # Emit AGE 3D Procedural HD scenery recipes & `entities.age3d.json` sidecars (Garage + all 7 stages)
+    stage_defs_proc = [
+        {"id": "prism_coast", "control_points": CIRCUIT_CONTROL_POINTS, "half_width": ROAD_HALF_WIDTH},
+        {"id": "azure_canyon", "control_points": STAGE2_CONTROL_POINTS, "half_width": 8.25},
+        {"id": "skyway_coaster", "control_points": STAGE3_CONTROL_POINTS, "half_width": 8.0},
+        {"id": "dune_sea", "control_points": DUNE_SEA_CONTROL_POINTS, "half_width": 8.8},
+        {"id": "neon_metropolis", "control_points": NEON_METROPOLIS_CONTROL_POINTS, "half_width": 9.2},
+        {"id": "verdant_plains", "control_points": VERDANT_PLAINS_CONTROL_POINTS, "half_width": 8.6},
+        {"id": "sky_isles", "control_points": SKY_ISLES_CONTROL_POINTS, "half_width": 8.6},
+    ]
+    procedural_worlds = emit_all_procedural_scenery(rally_dir, stage_defs_proc)
+    print(f"Emitted AGE 3D procedural entity worlds: {len(procedural_worlds)}")
+
     game_json = {
         "project": "src",
         "profile": "wave2",
@@ -1611,11 +1616,14 @@ def emit_rally_scene(repo_root: Path):
     for p in sorted(assets_dir.rglob("*")):
         if p.is_file() and p.name != "LICENSE.md":
             rel = p.relative_to(rally_dir).as_posix()
-            origin = (
-                "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
-                if rel.startswith("assets/cars/")
-                else origins[rel]
-            )
+            if rel.startswith("assets/cars/"):
+                origin = "Original Blender 5.3 HD 2K PBR tribute model (concept-to-4view-to-SubD), no trademarks"
+            elif rel.startswith("assets/procedural/"):
+                origin = "Original AGE 3D procedural architecture/landscape recipe (`asset3d` v1)."
+            elif rel.startswith("assets/tracks_pbr/"):
+                origin = "Original AGE 3D `age-asset bake` procedural asphalt/concrete PBR tiles."
+            else:
+                origin = origins[rel]
             local_files.append({
                 "path": rel,
                 "license": "CC0-1.0",
@@ -1624,7 +1632,7 @@ def emit_rally_scene(repo_root: Path):
             })
     showcase_path = rally_dir / "showcase.json"
     sc = json.loads(showcase_path.read_text(encoding="utf-8"))
-    sc["plan"] = "PLAN-090"
+    sc["plan"] = "PLAN-094"
     sc["wave"] = "F1.13-WorldTour"
     sc["upstream_contracts"] = [
         "auto-ui/PLAN-175", "auto-ui/PLAN-176", "auto-ui/PLAN-177",

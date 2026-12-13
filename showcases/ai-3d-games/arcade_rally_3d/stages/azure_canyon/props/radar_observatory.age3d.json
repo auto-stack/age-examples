@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "meshes": {
+    "base": {
+      "kind": "lathe",
+      "segments": 18,
+      "caps": true,
+      "profile": [
+        [
+          0.5,
+          -0.5
+        ],
+        [
+          0.44737,
+          -0.17391
+        ],
+        [
+          0.36842,
+          0.36957
+        ],
+        [
+          0.42105,
+          0.5
+        ]
+      ]
+    },
+    "dish": {
+      "kind": "lathe",
+      "segments": 20,
+      "caps": false,
+      "profile": [
+        [
+          0.03125,
+          -0.5
+        ],
+        [
+          0.25,
+          -0.31481
+        ],
+        [
+          0.4375,
+          0.12963
+        ],
+        [
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    "mast": {
+      "kind": "cylinder",
+      "segments": 10
+    }
+  },
+  "materials": {
+    "concrete": {
+      "preset": "weathered_concrete",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        1.02,
+        0.96,
+        0.88
+      ],
+      "triplanar": 0.25
+    },
+    "steel": {
+      "preset": "gunmetal_phosphate",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        0.88,
+        0.92,
+        0.96
+      ],
+      "triplanar": 0.25,
+      "roughness": 0.28,
+      "metallic": 0.84
+    },
+    "cyan": {
+      "color": [
+        0.16,
+        0.88,
+        1.0
+      ],
+      "emission": [
+        0.14,
+        1.65,
+        2.05
+      ]
+    }
+  },
+  "rigs": {
+    "dish_rig": {
+      "bones": [
+        {
+          "name": "turntable",
+          "offset": [
+            0,
+            10.2,
+            0
+          ]
+        }
+      ],
+      "clips": {
+        "scan": {
+          "duration": 5.0,
+          "tracks": [
+            {
+              "kind": "spin",
+              "bone": "turntable",
+              "axis": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "modules": {
+    "obs": {
+      "rig": "dish_rig",
+      "clip": "scan",
+      "parts": [
+        {
+          "mesh": "base",
+          "material": "concrete",
+          "position": [
+            0.0,
+            4.6,
+            0.0
+          ],
+          "scale": [
+            7.6,
+            9.2,
+            7.6
+          ]
+        },
+        {
+          "mesh": "mast",
+          "material": "cyan",
+          "position": [
+            0,
+            9.5,
+            0
+          ],
+          "scale": [
+            2.9,
+            0.55,
+            2.9
+          ]
+        },
+        {
+          "mesh": "mast",
+          "material": "steel",
+          "bone": "turntable",
+          "position": [
+            0,
+            0.8,
+            0
+          ],
+          "scale": [
+            0.55,
+            1.6,
+            0.55
+          ]
+        },
+        {
+          "mesh": "dish",
+          "material": "concrete",
+          "position": [
+            0,
+            2.4156,
+            1.1319
+          ],
+          "scale": [
+            6.4,
+            1.35,
+            6.4
+          ],
+          "rotation": [
+            52,
+            0,
+            0
+          ],
+          "bone": "turntable"
+        },
+        {
+          "mesh": "mast",
+          "material": "cyan",
+          "bone": "turntable",
+          "position": [
+            0,
+            3.1,
+            2.2
+          ],
+          "rotation": [
+            52,
+            0,
+            0
+          ],
+          "scale": [
+            0.18,
+            2.4,
+            0.18
+          ]
+        }
+      ]
+    }
+  },
+  "root": [
+    {
+      "module": "obs"
+    }
+  ],
+  "shots": [
+    {
+      "name": "hero",
+      "eye": [
+        14,
+        11,
+        16
+      ],
+      "target": [
+        0,
+        7,
+        0
+      ]
+    }
+  ]
+}

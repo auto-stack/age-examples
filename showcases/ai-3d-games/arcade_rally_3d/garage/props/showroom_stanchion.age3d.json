@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "meshes": {
+    "base": {
+      "kind": "lathe",
+      "segments": 24,
+      "profile": [
+        [
+          0.48,
+          0.0
+        ],
+        [
+          0.46,
+          0.14
+        ],
+        [
+          0.26,
+          0.28
+        ],
+        [
+          0.22,
+          0.35
+        ]
+      ]
+    },
+    "mast": {
+      "kind": "bevel",
+      "radius": 0.04,
+      "segments": 2
+    },
+    "ring": {
+      "kind": "torus",
+      "tube": 0.09,
+      "segments": 24
+    }
+  },
+  "materials": {
+    "carbon": {
+      "preset": "tactical_polymer",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        0.22,
+        0.24,
+        0.28
+      ],
+      "triplanar": 0.25,
+      "roughness": 0.42
+    },
+    "steel": {
+      "preset": "gunmetal_phosphate",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        1.35,
+        1.4,
+        1.48
+      ],
+      "triplanar": 0.25,
+      "roughness": 0.22,
+      "metallic": 0.88
+    },
+    "cyan": {
+      "color": [
+        0.18,
+        0.92,
+        1.0
+      ],
+      "emission": [
+        0.22,
+        1.85,
+        2.2
+      ]
+    }
+  },
+  "root": [
+    {
+      "mesh": "base",
+      "material": "carbon",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "mesh": "mast",
+      "material": "steel",
+      "position": [
+        0,
+        2.2,
+        0
+      ],
+      "scale": [
+        0.22,
+        3.8,
+        0.34
+      ]
+    },
+    {
+      "mesh": "mast",
+      "material": "cyan",
+      "position": [
+        0,
+        2.3,
+        0.17
+      ],
+      "scale": [
+        0.06,
+        3.3,
+        0.04
+      ]
+    },
+    {
+      "mesh": "ring",
+      "material": "steel",
+      "position": [
+        0,
+        4.15,
+        0
+      ],
+      "scale": [
+        0.36,
+        0.12,
+        0.36
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "name": "hero",
+      "eye": [
+        1.8,
+        2.2,
+        4.2
+      ],
+      "target": [
+        0,
+        2.0,
+        0
+      ]
+    }
+  ]
+}

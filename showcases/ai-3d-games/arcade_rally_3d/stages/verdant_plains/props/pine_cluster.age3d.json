@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "meshes": {
+    "trunk": {
+      "kind": "lathe",
+      "segments": 10,
+      "caps": true,
+      "profile": [
+        [
+          0.5,
+          -0.5
+        ],
+        [
+          0.33333,
+          -0.08824
+        ],
+        [
+          0.14286,
+          0.5
+        ]
+      ]
+    },
+    "bough": {
+      "kind": "cone",
+      "segments": 10
+    }
+  },
+  "materials": {
+    "bark": {
+      "preset": "wood_crate",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        0.46,
+        0.3,
+        0.2
+      ],
+      "triplanar": 0.25,
+      "roughness": 0.9
+    },
+    "pine": {
+      "color": [
+        0.06,
+        0.28,
+        0.12
+      ],
+      "metallic": 0.02,
+      "roughness": 0.86
+    }
+  },
+  "modules": {
+    "tree": {
+      "parts": [
+        {
+          "mesh": "trunk",
+          "material": "bark",
+          "position": [
+            0.0,
+            4.25,
+            0.0
+          ],
+          "scale": [
+            0.84,
+            8.5,
+            0.84
+          ]
+        },
+        {
+          "mesh": "bough",
+          "material": "pine",
+          "position": [
+            0,
+            3.8,
+            0
+          ],
+          "scale": [
+            2.6,
+            3.2,
+            2.6
+          ]
+        },
+        {
+          "mesh": "bough",
+          "material": "pine",
+          "position": [
+            0,
+            5.8,
+            0
+          ],
+          "scale": [
+            2.1,
+            2.9,
+            2.1
+          ]
+        },
+        {
+          "mesh": "bough",
+          "material": "pine",
+          "position": [
+            0,
+            7.8,
+            0
+          ],
+          "scale": [
+            1.5,
+            2.6,
+            1.5
+          ]
+        }
+      ]
+    }
+  },
+  "root": [
+    {
+      "module": "tree",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "module": "tree",
+      "position": [
+        3.2,
+        0,
+        2.4
+      ],
+      "scale": [
+        0.85,
+        0.88,
+        0.85
+      ]
+    },
+    {
+      "module": "tree",
+      "position": [
+        -2.8,
+        0,
+        2.1
+      ],
+      "scale": [
+        1.12,
+        1.15,
+        1.12
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "name": "hero",
+      "eye": [
+        10,
+        6,
+        14
+      ],
+      "target": [
+        0,
+        4.5,
+        0
+      ]
+    }
+  ]
+}

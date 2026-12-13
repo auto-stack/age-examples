@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "meshes": {
+    "slab": {
+      "kind": "box"
+    },
+    "bevel": {
+      "kind": "bevel",
+      "radius": 0.08,
+      "segments": 2
+    },
+    "post": {
+      "kind": "cylinder",
+      "segments": 12
+    }
+  },
+  "materials": {
+    "concrete": {
+      "preset": "weathered_concrete",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        1.05,
+        1.05,
+        1.04
+      ],
+      "triplanar": 0.25
+    },
+    "canopy": {
+      "preset": "wood_crate",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        1.08,
+        0.86,
+        0.64
+      ],
+      "triplanar": 0.25
+    },
+    "steel": {
+      "preset": "gunmetal_phosphate",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        0.75,
+        0.8,
+        0.86
+      ],
+      "triplanar": 0.25,
+      "roughness": 0.28,
+      "metallic": 0.82
+    },
+    "glass": {
+      "color": [
+        0.04,
+        0.1,
+        0.15
+      ],
+      "metallic": 0.84,
+      "roughness": 0.1
+    },
+    "accent": {
+      "color": [
+        0.88,
+        0.26,
+        0.2
+      ],
+      "emission": [
+        0.836,
+        0.247,
+        0.19
+      ]
+    }
+  },
+  "root": [
+    {
+      "mesh": "bevel",
+      "material": "concrete",
+      "position": [
+        0,
+        0.65,
+        0
+      ],
+      "scale": [
+        28.0,
+        1.3,
+        9.2
+      ]
+    },
+    {
+      "mesh": "bevel",
+      "material": "concrete",
+      "position": [
+        0,
+        1.45,
+        -0.8
+      ],
+      "scale": [
+        27.2,
+        0.75,
+        1.4
+      ],
+      "repeat": {
+        "count": 5,
+        "step": [
+          0,
+          0.78,
+          -1.25
+        ]
+      }
+    },
+    {
+      "mesh": "slab",
+      "material": "accent",
+      "position": [
+        0,
+        1.88,
+        0.0
+      ],
+      "scale": [
+        26.8,
+        0.16,
+        0.16
+      ],
+      "repeat": {
+        "count": 4,
+        "step": [
+          0,
+          0.78,
+          -1.25
+        ]
+      }
+    },
+    {
+      "mesh": "bevel",
+      "material": "glass",
+      "position": [
+        0,
+        5.65,
+        -4.6
+      ],
+      "scale": [
+        25.6,
+        1.9,
+        2.2
+      ]
+    },
+    {
+      "mesh": "bevel",
+      "material": "canopy",
+      "position": [
+        0,
+        7.65,
+        -1.2
+      ],
+      "rotation": [
+        10,
+        0,
+        0
+      ],
+      "scale": [
+        29.4,
+        0.42,
+        10.6
+      ]
+    },
+    {
+      "mesh": "slab",
+      "material": "accent",
+      "position": [
+        0,
+        6.72,
+        3.85
+      ],
+      "scale": [
+        29.4,
+        0.24,
+        0.18
+      ]
+    },
+    {
+      "mesh": "post",
+      "material": "steel",
+      "position": [
+        -12.0,
+        4.1,
+        -5.2
+      ],
+      "scale": [
+        0.36,
+        7.2,
+        0.36
+      ],
+      "repeat": {
+        "count": 5,
+        "step": [
+          6.0,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "shots": [
+    {
+      "name": "hero",
+      "eye": [
+        18,
+        9,
+        24
+      ],
+      "target": [
+        0,
+        3.5,
+        0
+      ]
+    }
+  ]
+}

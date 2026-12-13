@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "meshes": {
+    "tier": {
+      "kind": "bevel",
+      "radius": 0.22,
+      "segments": 2
+    },
+    "ring": {
+      "kind": "torus",
+      "tube": 0.05,
+      "segments": 36
+    },
+    "mast": {
+      "kind": "cylinder",
+      "segments": 10
+    }
+  },
+  "materials": {
+    "dark": {
+      "preset": "gunmetal_phosphate",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        0.3,
+        0.34,
+        0.46
+      ],
+      "triplanar": 0.25,
+      "roughness": 0.3,
+      "metallic": 0.68
+    },
+    "cyan": {
+      "color": [
+        0.1,
+        0.94,
+        1.0
+      ],
+      "emission": [
+        0.14,
+        1.95,
+        2.35
+      ]
+    },
+    "magenta": {
+      "color": [
+        1.0,
+        0.22,
+        0.72
+      ],
+      "emission": [
+        2.05,
+        0.26,
+        1.3
+      ]
+    }
+  },
+  "rigs": {
+    "holo_rig": {
+      "bones": [
+        {
+          "name": "rings",
+          "offset": [
+            0,
+            62.0,
+            0
+          ]
+        }
+      ],
+      "clips": {
+        "spin": {
+          "duration": 4.0,
+          "tracks": [
+            {
+              "kind": "spin",
+              "bone": "rings",
+              "axis": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "modules": {
+    "tower": {
+      "rig": "holo_rig",
+      "clip": "spin",
+      "parts": [
+        {
+          "mesh": "tier",
+          "material": "dark",
+          "position": [
+            0,
+            26.0,
+            0
+          ],
+          "scale": [
+            16.0,
+            52.0,
+            16.0
+          ]
+        },
+        {
+          "mesh": "tier",
+          "material": "cyan",
+          "position": [
+            0,
+            52.2,
+            0
+          ],
+          "scale": [
+            16.4,
+            0.75,
+            16.4
+          ]
+        },
+        {
+          "mesh": "mast",
+          "material": "dark",
+          "position": [
+            0,
+            60.0,
+            0
+          ],
+          "scale": [
+            0.55,
+            16.0,
+            0.55
+          ]
+        },
+        {
+          "mesh": "ring",
+          "material": "cyan",
+          "bone": "rings",
+          "rotation": [
+            16,
+            0,
+            0
+          ],
+          "scale": [
+            11.5,
+            1.0,
+            11.5
+          ]
+        },
+        {
+          "mesh": "ring",
+          "material": "magenta",
+          "bone": "rings",
+          "position": [
+            0,
+            3.2,
+            0
+          ],
+          "rotation": [
+            -18,
+            35,
+            0
+          ],
+          "scale": [
+            8.4,
+            0.9,
+            8.4
+          ]
+        }
+      ]
+    }
+  },
+  "root": [
+    {
+      "module": "tower"
+    }
+  ],
+  "shots": [
+    {
+      "name": "hero",
+      "eye": [
+        42,
+        42,
+        54
+      ],
+      "target": [
+        0,
+        40,
+        0
+      ]
+    }
+  ]
+}

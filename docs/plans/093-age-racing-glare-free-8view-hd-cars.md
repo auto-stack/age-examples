@@ -1,8 +1,7 @@
-# PLAN-091: Glare-Free 8-Angle Hard-Surface 9-Car Remake
+# PLAN-093: Glare-Free 8-Angle Hard-Surface 9-Car Remake
 
-- **Status**: Complete (Verified in `D:\autostack\age-examples-plan-091`, branch `plan-091`)
+- **Status**: Complete (Verified in `D:\autostack\age-examples-plan-091` / `plan-092`)
 - **Track**: Racing HD Overhaul Phase 2 (`docs/design/games/racing-hd-overhaul.md`)
-- **Worktree**: `D:\autostack\age-examples-plan-091` (branch `plan-091` from `plan-090`)
 
 ## Goal
 Eliminate baked studio specular reflections and shape distortion across all 9 playable cars in `showcases/ai-3d-games/arcade_rally_3d/` by replacing glossy turnaround photo-projection with:

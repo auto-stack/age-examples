@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "meshes": {
+    "base": {
+      "kind": "lathe",
+      "segments": 16,
+      "caps": true,
+      "profile": [
+        [
+          0.01351,
+          -0.5
+        ],
+        [
+          0.23649,
+          0.08442
+        ],
+        [
+          0.48649,
+          0.40909
+        ],
+        [
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    "col": {
+      "kind": "cylinder",
+      "segments": 14
+    },
+    "dome": {
+      "kind": "sphere",
+      "segments": 20
+    },
+    "crystal": {
+      "kind": "lathe",
+      "segments": 6,
+      "caps": true,
+      "profile": [
+        [
+          0.0,
+          -0.5
+        ],
+        [
+          0.5,
+          -0.01515
+        ],
+        [
+          0.0,
+          0.5
+        ]
+      ]
+    }
+  },
+  "materials": {
+    "marble": {
+      "preset": "painted_plaster",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        1.04,
+        1.02,
+        0.96
+      ],
+      "triplanar": 0.25,
+      "roughness": 0.42
+    },
+    "bronze": {
+      "preset": "gunmetal_phosphate",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        1.22,
+        0.94,
+        0.46
+      ],
+      "triplanar": 0.25,
+      "roughness": 0.28,
+      "metallic": 0.84
+    },
+    "rock": {
+      "preset": "weathered_concrete",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        0.74,
+        0.78,
+        0.86
+      ],
+      "triplanar": 0.25
+    },
+    "aether": {
+      "color": [
+        0.16,
+        0.94,
+        1.0
+      ],
+      "emission": [
+        0.18,
+        1.95,
+        2.35
+      ]
+    }
+  },
+  "modules": {
+    "pillar": {
+      "parts": [
+        {
+          "mesh": "col",
+          "material": "marble",
+          "position": [
+            0,
+            4.6,
+            5.4
+          ],
+          "scale": [
+            0.55,
+            6.4,
+            0.55
+          ]
+        }
+      ]
+    }
+  },
+  "root": [
+    {
+      "mesh": "base",
+      "material": "rock",
+      "position": [
+        0.0,
+        -6.3,
+        0.0
+      ],
+      "scale": [
+        14.8,
+        15.4,
+        14.8
+      ]
+    },
+    {
+      "mesh": "col",
+      "material": "marble",
+      "position": [
+        0,
+        1.6,
+        0
+      ],
+      "scale": [
+        6.4,
+        0.8,
+        6.4
+      ]
+    },
+    {
+      "module": "pillar",
+      "repeat": {
+        "count": 8,
+        "turn": 45
+      }
+    },
+    {
+      "mesh": "col",
+      "material": "bronze",
+      "position": [
+        0,
+        8.2,
+        0
+      ],
+      "scale": [
+        6.2,
+        0.9,
+        6.2
+      ]
+    },
+    {
+      "mesh": "dome",
+      "material": "bronze",
+      "position": [
+        0,
+        8.8,
+        0
+      ],
+      "scale": [
+        5.2,
+        4.4,
+        5.2
+      ]
+    },
+    {
+      "mesh": "crystal",
+      "material": "aether",
+      "position": [
+        0,
+        4.7,
+        0
+      ],
+      "scale": [
+        2.4,
+        6.6,
+        2.4
+      ]
+    },
+    {
+      "mesh": "crystal",
+      "material": "aether",
+      "position": [
+        0,
+        -14.68,
+        0
+      ],
+      "scale": [
+        2.16,
+        7.92,
+        2.16
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "name": "hero",
+      "eye": [
+        18,
+        8,
+        24
+      ],
+      "target": [
+        0,
+        2,
+        0
+      ]
+    }
+  ]
+}

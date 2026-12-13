@@ -2,7 +2,7 @@
   "schema": "ag-examples.ai-3d-game-track-b/1",
   "id": "showcases/ai-3d-games/arcade_rally_3d",
   "title": "Prism Coast Rally",
-  "plan": "PLAN-090",
+  "plan": "PLAN-094",
   "wave": "F1.13-WorldTour",
   "upstream_contracts": [
     "auto-ui/PLAN-175",
@@ -55,13 +55,13 @@
       {
         "path": "assets/canyon-circuit.glb",
         "license": "CC0-1.0",
-        "sha256": "07c5d97def4a5a361907ab403955c45cc8e8e8c1e379af76f18413b86a5525a6",
+        "sha256": "8484c041396afcde2ae11aba95c905c2203e356a6cecf6c792e0dc61940e8551",
         "origin": "Original 200-segment banked 3D Azure Canyon circuit GLB with glowing chevron boost pads, viaduct piers, and canyon arches."
       },
       {
         "path": "assets/canyon-scenery.glb",
         "license": "CC0-1.0",
-        "sha256": "7fc8b5dc3046bc12882da1c0c9b2dc669b58cc513d1aa7445a5f15f8ad6cc1bb",
+        "sha256": "3d27e0c5ddc7b0115c9f20689960c82f3a7cc4c65c7d5a46f37fb46eed8009d7",
         "origin": "Original sculpted canyon mesas, coastal islands, lighthouse, skyline, suspension bridge, and yachts GLB."
       },
       {
@@ -181,13 +181,13 @@
       {
         "path": "assets/coast-circuit.glb",
         "license": "CC0-1.0",
-        "sha256": "3d4b70a3462be02bde115032166f114f03733723d697e49f6256f2bd0981ae39",
+        "sha256": "d426611c564f817dff89a790979e888fa88d540cbbbde0df142c276ae0a3ed32",
         "origin": "Original 200-segment seamless spline coastal circuit GLB with glowing chevron boost pads, embedded textures, curbs, rails, arches, and viaduct piers."
       },
       {
         "path": "assets/coast-scenery.glb",
         "license": "CC0-1.0",
-        "sha256": "196136c579b000a6ac8fec12edb1af1eb3275e01e36219941e9a3f489c24b48d",
+        "sha256": "f5050240cb8c8e47939ca1af152472bb44d621749cfb32ad34e5ada60289aa50",
         "origin": "Original sculpted bay islands, palm trees, lighthouse, skyline, suspension bridge, yachts, grandstands, and chevrons GLB."
       },
       {
@@ -199,13 +199,13 @@
       {
         "path": "assets/desert-circuit.glb",
         "license": "CC0-1.0",
-        "sha256": "4eb9fbb66530a863989043a7b1e30a1fb4e676132e56fbe1e0e1a03389a0965a",
+        "sha256": "aa2083571f47008222dbe41b59bee8ee3aa44a1b9438a405ff8401f1aad46617",
         "origin": "Original 200-segment banked Dune Sea desert circuit GLB with sandstone piers, boost pads, and desert arches."
       },
       {
         "path": "assets/desert-scenery.glb",
         "license": "CC0-1.0",
-        "sha256": "542fe41c30922c2c65eba35e64ec7363d9c08377e1738537a8a111d5a52afe22",
+        "sha256": "2122ea54a0a119a62ec7a8f29d68260d46f2ced09c16dd0ac837277e16d23f4e",
         "origin": "Original sculpted terracotta mesas, rolling sand dunes, saguaro cacti, and solar masts GLB."
       },
       {
@@ -271,49 +271,73 @@
       {
         "path": "assets/neon-city-circuit.glb",
         "license": "CC0-1.0",
-        "sha256": "202e1b65d80271b9ee27e8fec5fb3dbc84dd45b1dd0b5934aff9e6cfb9b06680",
+        "sha256": "bc57e3260a2e5b41f23970644ab7b99067c2d69a26737edbc8c24c55bfef9044",
         "origin": "Original 200-segment banked Neon Metropolis expressway GLB with cyan/rose neon curbs and arches."
       },
       {
         "path": "assets/neon-city-scenery.glb",
         "license": "CC0-1.0",
-        "sha256": "40605a3ab494809fa2fbb8b0c9469e82eaee2685d9729aa1d271980e75b54215",
+        "sha256": "31b6e36b87fcc50c59cbc664315776b7d4bb3b2d4a4a9f1ae06c61fb8a0c456b",
         "origin": "Original sculpted dusk city skyscrapers with emissive neon strips and illuminated gantries GLB."
       },
       {
         "path": "assets/plains-circuit.glb",
         "license": "CC0-1.0",
-        "sha256": "9512f5be6af578506246f76157bb7135129729153e9961bc5a78710324a828dc",
+        "sha256": "3fd4ceab3997e08e6fbd44bff63ca469ca87ce350193aab1f77433069bc01b37",
         "origin": "Original 200-segment banked Verdant Plains highland circuit GLB with emerald curbs and timber rails."
       },
       {
         "path": "assets/plains-scenery.glb",
         "license": "CC0-1.0",
-        "sha256": "d3e0d8ab162146fc1d99521363ab52956de68bdf7cc2eaa8fc4581187995bcbf",
+        "sha256": "3bffb33f7c5796f00049ec99fa592f62dd8a50535f188deeae30c9594ec0728e",
         "origin": "Original sculpted countryside hills, alpine lake, windmills, and pine groves GLB."
+      },
+      {
+        "path": "assets/procedural/coast/grandstand.age3d.json",
+        "license": "CC0-1.0",
+        "sha256": "7d48bd4f720a7cd9a9a6ccf6c847e0d140dd59dbfd739fc3b7517381db451409",
+        "origin": "Original AGE 3D procedural architecture/landscape recipe (`asset3d` v1)."
+      },
+      {
+        "path": "assets/procedural/coast/lighthouse.age3d.json",
+        "license": "CC0-1.0",
+        "sha256": "d27f08556ec18e75c6bd0f816be587da12a37611c00896123a8c57bb2161ae80",
+        "origin": "Original AGE 3D procedural architecture/landscape recipe (`asset3d` v1)."
+      },
+      {
+        "path": "assets/procedural/coast/riviera_tower.age3d.json",
+        "license": "CC0-1.0",
+        "sha256": "3a58cbd76c5053381b209665b9a20f4872044568acff751855c2622bd3226bd3",
+        "origin": "Original AGE 3D procedural architecture/landscape recipe (`asset3d` v1)."
+      },
+      {
+        "path": "assets/procedural/coast/wind_turbine.age3d.json",
+        "license": "CC0-1.0",
+        "sha256": "ff8fa659ec7de24da726024cbca56ae26e854461324803f1ca42aece797fcf0e",
+        "origin": "Original AGE 3D procedural architecture/landscape recipe (`asset3d` v1)."
       },
       {
         "path": "assets/sky-isles-circuit.glb",
         "license": "CC0-1.0",
-        "sha256": "98dc6a98ac42b50bc55cd9cf67c17098ac1261e6acc2bd590581926f5009d1e7",
+        "sha256": "27a612dc644c9af0b96df9b27fe6d53b4e8e6daf862795de3146dff56acedb15",
         "origin": "Original 200-segment high-altitude Sky Isles circuit GLB with floating under-pylons and aether arches."
       },
       {
         "path": "assets/sky-isles-scenery.glb",
         "license": "CC0-1.0",
-        "sha256": "34d58c80890f5206652391d4fb119bdb1ee237e27b063deefdfde48ac267a712",
+        "sha256": "70a8a8ea875714c5ebdbbfb8e575a08cd022362bc18c6563774994e049d14654",
         "origin": "Original floating sky sanctuary islands, tapered granite roots, clouds, and glow crystals GLB."
       },
       {
         "path": "assets/skyway-circuit.glb",
         "license": "CC0-1.0",
-        "sha256": "00ba0f71143839deff889a9d82c36cc80a739312009a58e94ad5ee4d59f245d5",
+        "sha256": "ff16f6db021722eb91758f45301dcd260af204fc18527bec8973589f5573e2cc",
         "origin": "Original 200-segment banked 3D rollercoaster figure-8 overpass circuit GLB with glowing chevron boost pads and straddle piers."
       },
       {
         "path": "assets/skyway-scenery.glb",
         "license": "CC0-1.0",
-        "sha256": "0af0f552f7d6b21f5a7028b92f3feea6dbad612ffef07bfd1ea41b7f760ec173",
+        "sha256": "5e171a231f4a27959bfe495742099d08d36d3d8b4b7bc45649cb9c29116eb0eb",
         "origin": "Original skyway coaster rings, coastal city skyline, suspension bridge, mountains, yachts, and lighthouse GLB."
       },
       {
@@ -327,6 +351,42 @@
         "license": "CC0-1.0",
         "sha256": "69a1f89843b6e75898978048771eae2874ec23637d64523589117c8aed9ff86f",
         "origin": "Original 128x128 granular tire dust sprite."
+      },
+      {
+        "path": "assets/tracks_pbr/asphalt_albedo.jpg",
+        "license": "CC0-1.0",
+        "sha256": "8a808aec1d8b1bb2f1d3b7925df364e5ddc67459db2156442e9a77df940e8425",
+        "origin": "Original AGE 3D `age-asset bake` procedural asphalt/concrete PBR tiles."
+      },
+      {
+        "path": "assets/tracks_pbr/asphalt_normal.png",
+        "license": "CC0-1.0",
+        "sha256": "edee3694a4fc13c028e2b2be64ebe4e0e571815fa853e9f18a40592755e0f73e",
+        "origin": "Original AGE 3D `age-asset bake` procedural asphalt/concrete PBR tiles."
+      },
+      {
+        "path": "assets/tracks_pbr/asphalt_orm.png",
+        "license": "CC0-1.0",
+        "sha256": "8c46fdedda0db1d48491df8ac3b756a5e83875283169ce1019b57518e52e572d",
+        "origin": "Original AGE 3D `age-asset bake` procedural asphalt/concrete PBR tiles."
+      },
+      {
+        "path": "assets/tracks_pbr/concrete_albedo.jpg",
+        "license": "CC0-1.0",
+        "sha256": "5acc6823d804f12da690c9f39f3413560cf4ec76036487381274dfacebce3c45",
+        "origin": "Original AGE 3D `age-asset bake` procedural asphalt/concrete PBR tiles."
+      },
+      {
+        "path": "assets/tracks_pbr/concrete_normal.png",
+        "license": "CC0-1.0",
+        "sha256": "4f52af43803202eed4e8bfeb91ba475bc96d5d64bd7668b11f8a29fd6161f597",
+        "origin": "Original AGE 3D `age-asset bake` procedural asphalt/concrete PBR tiles."
+      },
+      {
+        "path": "assets/tracks_pbr/concrete_orm.png",
+        "license": "CC0-1.0",
+        "sha256": "9ff6ca3ec7cb2b54b77786a6eab16ad86fa49d5bd4b5efd658820fa1e3950621",
+        "origin": "Original AGE 3D `age-asset bake` procedural asphalt/concrete PBR tiles."
       },
       {
         "path": "assets/wall-thud.wav",

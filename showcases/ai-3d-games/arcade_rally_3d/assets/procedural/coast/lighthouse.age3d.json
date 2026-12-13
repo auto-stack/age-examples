@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "meshes": {
+    "tower_w": {
+      "kind": "lathe",
+      "segments": 20,
+      "caps": true,
+      "profile": [
+        [
+          0.5,
+          -0.5
+        ],
+        [
+          0.40278,
+          -0.13158
+        ],
+        [
+          0.30556,
+          0.34211
+        ],
+        [
+          0.26389,
+          0.5
+        ]
+      ]
+    },
+    "collar": {
+      "kind": "cylinder",
+      "segments": 18
+    },
+    "cap": {
+      "kind": "cone",
+      "segments": 18
+    },
+    "beam": {
+      "kind": "box"
+    }
+  },
+  "materials": {
+    "white": {
+      "preset": "painted_plaster",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        1.08,
+        1.08,
+        1.06
+      ],
+      "triplanar": 0.25
+    },
+    "coral": {
+      "preset": "painted_plaster",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        0.96,
+        0.26,
+        0.2
+      ],
+      "triplanar": 0.25
+    },
+    "iron": {
+      "preset": "gunmetal_phosphate",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        0.35,
+        0.4,
+        0.48
+      ],
+      "triplanar": 0.25,
+      "roughness": 0.3,
+      "metallic": 0.84
+    },
+    "lamp": {
+      "color": [
+        1.0,
+        0.88,
+        0.42
+      ],
+      "emission": [
+        2.4,
+        1.85,
+        0.65
+      ]
+    }
+  },
+  "rigs": {
+    "beacon_rig": {
+      "bones": [
+        {
+          "name": "lens",
+          "offset": [
+            0,
+            21.0,
+            0
+          ]
+        }
+      ],
+      "clips": {
+        "spin": {
+          "duration": 4.2,
+          "tracks": [
+            {
+              "kind": "spin",
+              "bone": "lens",
+              "axis": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "modules": {
+    "beacon": {
+      "rig": "beacon_rig",
+      "clip": "spin",
+      "parts": [
+        {
+          "mesh": "tower_w",
+          "material": "white",
+          "position": [
+            0.0,
+            9.5,
+            0.0
+          ],
+          "scale": [
+            7.2,
+            19.0,
+            7.2
+          ]
+        },
+        {
+          "mesh": "collar",
+          "material": "coral",
+          "position": [
+            0,
+            9.5,
+            0
+          ],
+          "scale": [
+            2.85,
+            5.2,
+            2.85
+          ]
+        },
+        {
+          "mesh": "collar",
+          "material": "iron",
+          "position": [
+            0,
+            19.3,
+            0
+          ],
+          "scale": [
+            2.55,
+            0.75,
+            2.55
+          ]
+        },
+        {
+          "mesh": "collar",
+          "material": "lamp",
+          "position": [
+            0,
+            21.0,
+            0
+          ],
+          "scale": [
+            1.55,
+            2.4,
+            1.55
+          ]
+        },
+        {
+          "mesh": "cap",
+          "material": "coral",
+          "position": [
+            0,
+            23.6,
+            0
+          ],
+          "scale": [
+            2.05,
+            2.8,
+            2.05
+          ]
+        },
+        {
+          "mesh": "beam",
+          "material": "lamp",
+          "bone": "lens",
+          "position": [
+            0,
+            0,
+            2.2
+          ],
+          "scale": [
+            0.45,
+            0.45,
+            3.2
+          ]
+        }
+      ]
+    }
+  },
+  "root": [
+    {
+      "module": "beacon"
+    }
+  ],
+  "shots": [
+    {
+      "name": "hero",
+      "eye": [
+        22,
+        16,
+        26
+      ],
+      "target": [
+        0,
+        12,
+        0
+      ]
+    }
+  ]
+}

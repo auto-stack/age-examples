@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "entities": [
+    {
+      "id": "neon_grandstand",
+      "asset": {
+        "source": "props/neon_grandstand.age3d.json"
+      },
+      "position": [
+        -21.5,
+        0.2,
+        -20.0
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "id": "holo_spire_0",
+      "asset": {
+        "source": "props/holo_spire.age3d.json"
+      },
+      "position": [
+        124.0,
+        -2.6,
+        24.0
+      ],
+      "clip": "spin",
+      "phase": 0.0
+    },
+    {
+      "id": "holo_spire_1",
+      "asset": {
+        "source": "props/holo_spire.age3d.json"
+      },
+      "position": [
+        -56.0,
+        -2.6,
+        32.0
+      ],
+      "clip": "spin",
+      "phase": 1.1
+    },
+    {
+      "id": "holo_spire_2",
+      "asset": {
+        "source": "props/holo_spire.age3d.json"
+      },
+      "position": [
+        324.0,
+        -2.6,
+        74.0
+      ],
+      "clip": "spin",
+      "phase": 2.2
+    },
+    {
+      "id": "holo_spire_3",
+      "asset": {
+        "source": "props/holo_spire.age3d.json"
+      },
+      "position": [
+        176.0,
+        -2.6,
+        -48.0
+      ],
+      "clip": "spin",
+      "phase": 0.7
+    },
+    {
+      "id": "cyber_0",
+      "asset": {
+        "source": "props/cyber_tower_cyan.age3d.json"
+      },
+      "position": [
+        92.0,
+        -2.6,
+        -68.0
+      ],
+      "scale": [
+        1.0,
+        0.88,
+        1.0
+      ]
+    },
+    {
+      "id": "cyber_1",
+      "asset": {
+        "source": "props/cyber_tower_rose.age3d.json"
+      },
+      "position": [
+        192.0,
+        -2.6,
+        76.0
+      ],
+      "scale": [
+        1.1,
+        1.12,
+        1.1
+      ]
+    },
+    {
+      "id": "cyber_2",
+      "asset": {
+        "source": "props/cyber_tower_gold.age3d.json"
+      },
+      "position": [
+        -62.0,
+        -2.6,
+        118.0
+      ],
+      "scale": [
+        1.05,
+        0.95,
+        1.05
+      ]
+    },
+    {
+      "id": "cyber_3",
+      "asset": {
+        "source": "props/cyber_tower_cyan.age3d.json"
+      },
+      "position": [
+        -58.0,
+        -2.6,
+        -82.0
+      ],
+      "scale": [
+        0.95,
+        0.92,
+        0.95
+      ]
+    },
+    {
+      "id": "cyber_4",
+      "asset": {
+        "source": "props/cyber_tower_rose.age3d.json"
+      },
+      "position": [
+        334.0,
+        -2.6,
+        -30.0
+      ],
+      "scale": [
+        1.15,
+        1.2,
+        1.15
+      ]
+    },
+    {
+      "id": "cyber_5",
+      "asset": {
+        "source": "props/cyber_tower_cyan.age3d.json"
+      },
+      "position": [
+        148.0,
+        -2.6,
+        224.0
+      ],
+      "scale": [
+        1.2,
+        1.18,
+        1.2
+      ]
+    },
+    {
+      "id": "cyber_6",
+      "asset": {
+        "source": "props/cyber_tower_gold.age3d.json"
+      },
+      "position": [
+        144.0,
+        -2.6,
+        -210.0
+      ],
+      "scale": [
+        1.1,
+        1.05,
+        1.1
+      ]
+    }
+  ]
+}

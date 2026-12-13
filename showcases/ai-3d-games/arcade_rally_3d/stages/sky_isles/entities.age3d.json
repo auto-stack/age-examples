@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "entities": [
+    {
+      "id": "sky_grandstand",
+      "asset": {
+        "source": "props/sky_grandstand.age3d.json"
+      },
+      "position": [
+        -21.0,
+        33.8,
+        -16.0
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "id": "citadel_0",
+      "asset": {
+        "source": "props/sky_citadel.age3d.json"
+      },
+      "position": [
+        132.0,
+        46.5,
+        12.0
+      ],
+      "scale": [
+        1.25,
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "id": "citadel_1",
+      "asset": {
+        "source": "props/sky_citadel.age3d.json"
+      },
+      "position": [
+        206.0,
+        52.5,
+        44.0
+      ],
+      "rotation": [
+        0,
+        35,
+        0
+      ],
+      "scale": [
+        1.05,
+        1.05,
+        1.05
+      ]
+    },
+    {
+      "id": "citadel_2",
+      "asset": {
+        "source": "props/sky_citadel.age3d.json"
+      },
+      "position": [
+        138.0,
+        56.5,
+        204.0
+      ],
+      "rotation": [
+        0,
+        70,
+        0
+      ],
+      "scale": [
+        1.15,
+        1.15,
+        1.15
+      ]
+    },
+    {
+      "id": "citadel_3",
+      "asset": {
+        "source": "props/sky_citadel.age3d.json"
+      },
+      "position": [
+        142.0,
+        40.5,
+        -190.0
+      ],
+      "rotation": [
+        0,
+        105,
+        0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ]
+    },
+    {
+      "id": "crystal_ring_0",
+      "asset": {
+        "source": "props/crystal_ring.age3d.json"
+      },
+      "position": [
+        -18.44,
+        39.2,
+        -69.46
+      ],
+      "clip": "spin",
+      "phase": 0.0
+    },
+    {
+      "id": "crystal_ring_18",
+      "asset": {
+        "source": "props/crystal_ring.age3d.json"
+      },
+      "position": [
+        17.27,
+        39.11,
+        18.12
+      ],
+      "clip": "spin",
+      "phase": 4.5
+    },
+    {
+      "id": "crystal_ring_36",
+      "asset": {
+        "source": "props/crystal_ring.age3d.json"
+      },
+      "position": [
+        1.42,
+        41.8,
+        104.99
+      ],
+      "clip": "spin",
+      "phase": 9.0
+    },
+    {
+      "id": "crystal_ring_54",
+      "asset": {
+        "source": "props/crystal_ring.age3d.json"
+      },
+      "position": [
+        86.24,
+        50.47,
+        135.15
+      ],
+      "clip": "spin",
+      "phase": 13.5
+    },
+    {
+      "id": "crystal_ring_72",
+      "asset": {
+        "source": "props/crystal_ring.age3d.json"
+      },
+      "position": [
+        165.07,
+        60.1,
+        173.16
+      ],
+      "clip": "spin",
+      "phase": 18.0
+    },
+    {
+      "id": "crystal_ring_90",
+      "asset": {
+        "source": "props/crystal_ring.age3d.json"
+      },
+      "position": [
+        215.13,
+        60.74,
+        97.0
+      ],
+      "clip": "spin",
+      "phase": 22.5
+    },
+    {
+      "id": "crystal_ring_108",
+      "asset": {
+        "source": "props/crystal_ring.age3d.json"
+      },
+      "position": [
+        285.22,
+        54.61,
+        39.83
+      ],
+      "clip": "spin",
+      "phase": 27.0
+    },
+    {
+      "id": "crystal_ring_126",
+      "asset": {
+        "source": "props/crystal_ring.age3d.json"
+      },
+      "position": [
+        242.53,
+        46.93,
+        -38.99
+      ],
+      "clip": "spin",
+      "phase": 31.5
+    },
+    {
+      "id": "crystal_ring_144",
+      "asset": {
+        "source": "props/crystal_ring.age3d.json"
+      },
+      "position": [
+        222.06,
+        43.19,
+        -127.98
+      ],
+      "clip": "spin",
+      "phase": 36.0
+    },
+    {
+      "id": "crystal_ring_162",
+      "asset": {
+        "source": "props/crystal_ring.age3d.json"
+      },
+      "position": [
+        130.3,
+        46.21,
+        -124.83
+      ],
+      "clip": "spin",
+      "phase": 40.5
+    },
+    {
+      "id": "crystal_ring_180",
+      "asset": {
+        "source": "props/crystal_ring.age3d.json"
+      },
+      "position": [
+        45.82,
+        41.83,
+        -153.87
+      ],
+      "clip": "spin",
+      "phase": 45.0
+    },
+    {
+      "id": "crystal_ring_198",
+      "asset": {
+        "source": "props/crystal_ring.age3d.json"
+      },
+      "position": [
+        19.17,
+        39.24,
+        -75.93
+      ],
+      "clip": "spin",
+      "phase": 49.5
+    }
+  ]
+}

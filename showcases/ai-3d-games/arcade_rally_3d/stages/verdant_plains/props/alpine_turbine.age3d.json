@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "meshes": {
+    "mast": {
+      "kind": "lathe",
+      "segments": 20,
+      "caps": true,
+      "profile": [
+        [
+          0.5,
+          -0.5
+        ],
+        [
+          0.39655,
+          -0.26
+        ],
+        [
+          0.28276,
+          0.14
+        ],
+        [
+          0.2,
+          0.5
+        ]
+      ]
+    },
+    "pod": {
+      "kind": "bevel",
+      "radius": 0.18,
+      "segments": 2
+    },
+    "hub": {
+      "kind": "sphere",
+      "segments": 16
+    },
+    "blade": {
+      "kind": "bevel",
+      "radius": 0.06,
+      "segments": 2
+    }
+  },
+  "materials": {
+    "paint": {
+      "preset": "painted_plaster",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        1.08,
+        1.09,
+        1.1
+      ],
+      "triplanar": 0.25,
+      "roughness": 0.38
+    },
+    "steel": {
+      "preset": "gunmetal_phosphate",
+      "size": 256,
+      "bump": 1.1,
+      "wear": 0.2,
+      "tint": [
+        0.78,
+        0.82,
+        0.88
+      ],
+      "triplanar": 0.25,
+      "roughness": 0.28,
+      "metallic": 0.82
+    },
+    "beacon": {
+      "color": [
+        1.0,
+        0.32,
+        0.16
+      ],
+      "emission": [
+        1.9,
+        0.42,
+        0.14
+      ]
+    }
+  },
+  "rigs": {
+    "rotor_rig": {
+      "bones": [
+        {
+          "name": "rotor",
+          "offset": [
+            0,
+            25.4,
+            1.4
+          ]
+        }
+      ],
+      "clips": {
+        "spin": {
+          "duration": 3.6,
+          "tracks": [
+            {
+              "kind": "spin",
+              "bone": "rotor",
+              "axis": [
+                0,
+                0,
+                1
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "modules": {
+    "turbine": {
+      "rig": "rotor_rig",
+      "clip": "spin",
+      "parts": [
+        {
+          "mesh": "mast",
+          "material": "paint",
+          "position": [
+            0.0,
+            12.5,
+            0.0
+          ],
+          "scale": [
+            2.9,
+            25.0,
+            2.9
+          ]
+        },
+        {
+          "mesh": "pod",
+          "material": "paint",
+          "position": [
+            0,
+            25.4,
+            -0.2
+          ],
+          "scale": [
+            1.35,
+            1.35,
+            3.2
+          ]
+        },
+        {
+          "mesh": "hub",
+          "material": "beacon",
+          "position": [
+            0,
+            26.3,
+            -1.2
+          ],
+          "scale": [
+            0.22,
+            0.22,
+            0.22
+          ]
+        },
+        {
+          "mesh": "hub",
+          "material": "steel",
+          "bone": "rotor",
+          "scale": [
+            0.75,
+            0.75,
+            0.95
+          ]
+        },
+        {
+          "mesh": "blade",
+          "material": "paint",
+          "bone": "rotor",
+          "position": [
+            0,
+            5.6,
+            0
+          ],
+          "scale": [
+            0.52,
+            11.2,
+            0.14
+          ]
+        },
+        {
+          "mesh": "blade",
+          "material": "paint",
+          "bone": "rotor",
+          "position": [
+            4.85,
+            -2.8,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            -120
+          ],
+          "scale": [
+            0.52,
+            11.2,
+            0.14
+          ]
+        },
+        {
+          "mesh": "blade",
+          "material": "paint",
+          "bone": "rotor",
+          "position": [
+            -4.85,
+            -2.8,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            120
+          ],
+          "scale": [
+            0.52,
+            11.2,
+            0.14
+          ]
+        }
+      ]
+    }
+  },
+  "root": [
+    {
+      "module": "turbine"
+    }
+  ],
+  "shots": [
+    {
+      "name": "hero",
+      "eye": [
+        24,
+        22,
+        34
+      ],
+      "target": [
+        0,
+        18,
+        0
+      ]
+    }
+  ]
+}
