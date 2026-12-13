@@ -17,7 +17,10 @@ use agp::gameplay2d::{
     Season, WarpPortal, Weather, WorldClock,
 };
 use agp::input2d::{InputMapDoc, InputState2D};
-use agp::physics2d::{BodyId2d, BodyKind2d, BodySpec2d, ColliderShape2d, ElevationState, PhysicsWorld2d};
+use agp::physics2d::{
+    AreaOverlapEvent2d, BodyId2d, BodyKind2d, BodySpec2d, ColliderShape2d, ElevationState,
+    PhysicsArea2dSpec, PhysicsWorld2d, SpaceOverrideMode2d,
+};
 use agp::render2d::anim2d::{AnimClipDef, AnimNotifyDef, AnimNotifyEvent, SpriteAnimGraph};
 use agp::render2d::autobump::{autobump_rect, merge_solid_cells, AutoBumpConfig};
 use agp::render2d::autotile::{blob47_index, blob47_mask, NEIGHBORS_8};
@@ -110,6 +113,7 @@ fn build_nav_grid_for_zone(zone: &VillageMap) -> AStarGrid2d {
 }
 
 fn build_zone_physics(
+    zone_name: &str,
     zone: &VillageMap,
     player_pos: [f32; 2],
 ) -> Result<(PhysicsWorld2d, BodyId2d), String> {
@@ -181,6 +185,39 @@ fn build_zone_physics(
                 },
             })?;
         }
+    }
+    if zone_name == "spirit_cave" {
+        physics.add_area(PhysicsArea2dSpec {
+            name: "spirit_cave_reverb".into(),
+            pos: [mw * 0.5, mh * 0.5],
+            shape: ColliderShape2d::Box {
+                half_extents: [mw * 0.48, mh * 0.48],
+            },
+            priority: 2,
+            space_override: SpaceOverrideMode2d::Replace,
+            gravity_override: None,
+            gravity_is_point: false,
+            gravity_point_center: [0.0, 0.0],
+            gravity_point_strength: 0.0,
+            linear_damp_override: Some(0.20),
+            audio_bus_override: Some("CaveReverb".into()),
+        })?;
+    } else if zone_name == "farm" {
+        physics.add_area(PhysicsArea2dSpec {
+            name: "farm_creek_damp".into(),
+            pos: [16.5, 11.2],
+            shape: ColliderShape2d::Box {
+                half_extents: [4.2, 2.8],
+            },
+            priority: 1,
+            space_override: SpaceOverrideMode2d::Replace,
+            gravity_override: None,
+            gravity_is_point: false,
+            gravity_point_center: [0.0, 0.0],
+            gravity_point_strength: 0.0,
+            linear_damp_override: Some(0.45),
+            audio_bus_override: Some("WaterDamp".into()),
+        })?;
     }
     Ok((physics, player_body))
 }
@@ -487,6 +524,10 @@ pub struct World {
     pub autobump_calibrated_count: usize,
     pub i18n: I18nTable,
     pub dialogue_rich_text: RichTextLabelState,
+    pub active_area_bus: Option<String>,
+    pub active_area_damp: f32,
+    pub area_overlap_events: Vec<AreaOverlapEvent2d>,
+    pub last_harvest_notice: String,
     last_walk_beat: i32,
     physics: PhysicsWorld2d,
     player_body: BodyId2d,
@@ -535,7 +576,7 @@ impl World {
         let terrain_tileset = TileSetV2::load(project_root, "assets/terrain.tileset.json")?;
 
         let (physics, player_body) =
-            build_zone_physics(&map, [map.spawn.x, map.spawn.y - 0.225])?;
+            build_zone_physics("farm", &map, [map.spawn.x, map.spawn.y - 0.225])?;
 
         // Decode sprite atlases for AutoBump footprint calibration on props/structures.
         let mut decoded_atlases = HashMap::new();
@@ -1020,7 +1061,7 @@ impl World {
                 ("hud.title".into(), "[b][color=#FFCC44]风栖桃源[/color][/b]".into()),
                 (
                     "dialogue.elder_0".into(),
-                    "[b][color=#66E0A3]村长老伯[/color][/b]：[wave]欢迎回到青溪镇！[/wave]".into(),
+                    "[b][color=#66E0A3]村长老伯[/color][/b]：[wave]欢迎回到青溪镇·风栖桃源！[/wave]\n春耕稻谷、青茶与[color=#FFCC44]灵矿洞穴[/color]都在等待探索。".into(),
                 ),
                 (
                     "dialogue.elder_1".into(),
@@ -1031,6 +1072,8 @@ impl World {
                     "[speed=45]去灵矿洞穴时别忘了带上灵镐！[/speed]".into(),
                 ),
                 ("cave.hint".into(), "[color=#88D8FF]灵矿幽谷混响已开启[/color]".into()),
+                ("harvest.crop_one".into(), "收获了 {count} 份{item}！".into()),
+                ("harvest.crop_other".into(), "累计收获 {count} 份{item}！".into()),
             ]),
         );
         i18n.load_locale(
@@ -1039,7 +1082,7 @@ impl World {
                 ("hud.title".into(), "[b][color=#FFCC44]WindRest Haven[/color][/b]".into()),
                 (
                     "dialogue.elder_0".into(),
-                    "[b][color=#66E0A3]Village Elder[/color][/b]: [wave]Welcome back to Qingxi Town![/wave]".into(),
+                    "[b][color=#66E0A3]Village Elder[/color][/b]: [wave]Welcome back to Qingxi Town![/wave]\nSpring rice, green tea, and [color=#FFCC44]Spirit Cave[/color] await exploration.".into(),
                 ),
                 (
                     "dialogue.elder_1".into(),
@@ -1050,6 +1093,8 @@ impl World {
                     "[speed=45]Bring a Spirit Pickaxe into Spirit Cave![/speed]".into(),
                 ),
                 ("cave.hint".into(), "[color=#88D8FF]Spirit Cave Reverb Enabled[/color]".into()),
+                ("harvest.crop_one".into(), "Harvested {count} {item}!".into()),
+                ("harvest.crop_other".into(), "Harvested {count} {item}s!".into()),
             ]),
         );
         let dialogue_rich_text =
@@ -1123,6 +1168,10 @@ impl World {
             autobump_calibrated_count,
             i18n,
             dialogue_rich_text,
+            active_area_bus: None,
+            active_area_damp: 0.0,
+            area_overlap_events: Vec::new(),
+            last_harvest_notice: String::new(),
             last_walk_beat: 0,
             physics,
             player_body,
@@ -1130,6 +1179,7 @@ impl World {
             manifest,
             terrain_tileset,
         };
+        world.refresh_area_space();
         world.snap_camera(20.0, 11.25);
         Ok(world)
     }
@@ -1142,12 +1192,28 @@ impl World {
         }
     }
 
+    pub fn refresh_area_space(&mut self) {
+        let space = self.physics.evaluate_space_at(
+            [self.player_x, self.player_foot_y - 0.225],
+            [0.0, 0.0],
+            0.0,
+        );
+        self.active_area_bus = space.audio_bus;
+        self.active_area_damp = space.linear_damp;
+    }
+
     pub fn sync_zone_physics(&mut self) {
         let zone = self.active_zone().clone();
-        if let Ok((phys, body)) = build_zone_physics(&zone, [self.player_x, self.player_foot_y - 0.225]) {
+        if let Ok((phys, body)) = build_zone_physics(
+            &self.current_map,
+            &zone,
+            [self.player_x, self.player_foot_y - 0.225],
+        ) {
             self.physics = phys;
             self.player_body = body;
         }
+        self.area_overlap_events.clear();
+        self.refresh_area_space();
         let zw = zone.width as f32;
         let zh = zone.height as f32;
         if zw >= 20.0 && zh >= 11.25 {
@@ -2216,10 +2282,6 @@ impl World {
         }
     }
 
-    pub fn dialogue_reveal(&self) -> f32 {
-        (self.action_timer / 0.55).clamp(0.05, 1.0)
-    }
-
     fn spawn_action_fx(&mut self, action: i32, tx: f32, ty: f32) {
         match action {
             ACTION_PLANT => {
@@ -2390,13 +2452,19 @@ impl World {
         }
 
         // Movement & facing via ACE AutoVM (`farmer.at`) + rapier2d sliding & elevation clearance
+        let _ = self
+            .physics
+            .set_body_pos(self.player_body, [self.player_x, self.player_foot_y - 0.225]);
+        self.refresh_area_space();
+        let evs = self.physics.step_area_overlaps();
+        if !evs.is_empty() {
+            self.area_overlap_events.extend(evs);
+        }
         if allow_move && has_move_input {
-            let dx = self.vm.step_dx(ix, iy, dt);
-            let dy = self.vm.step_dy(ix, iy, dt);
+            let damp_scale = 1.0 / (1.0 + self.active_area_damp.max(0.0));
+            let dx = self.vm.step_dx(ix, iy, dt) * damp_scale;
+            let dy = self.vm.step_dy(ix, iy, dt) * damp_scale;
 
-            let _ = self
-                .physics
-                .set_body_pos(self.player_body, [self.player_x, self.player_foot_y - 0.225]);
             if let Ok(mv) =
                 self.physics
                     .move_character_2d(self.player_body, [dx, dy], self.player_elev.z, dt)
@@ -2406,6 +2474,7 @@ impl World {
                     self.player_foot_y = mv.pos[1] + 0.225;
                 }
             }
+            self.refresh_area_space();
 
             if self.warp_cooldown <= 0.0 {
                 let _ = self.check_and_warp();
@@ -2556,6 +2625,12 @@ impl World {
                 self.map.plots[idx].stage = 0;
                 self.map.plots[idx].age = 0.0;
                 self.harvested = (self.harvested + 1).min(99);
+                self.last_harvest_notice = self.i18n.tr_n(
+                    "harvest.crop_one",
+                    "harvest.crop_other",
+                    self.harvested as i64,
+                    &[("item", old_crop.harvest_item_id())],
+                );
                 self.backpack.add_item(
                     old_crop.harvest_item_id(),
                     1,
@@ -3900,5 +3975,58 @@ mod tests {
                 .hypot(world.town_npcs[0].pos[1] - world.town_npcs[1].pos[1]);
             assert!(d >= 0.75, "expected NPC RVO separation >= 0.75, got {d}");
         }
+    }
+
+    #[test]
+    fn w2d11b_area2d_cave_and_creek_space_override() {
+        let mut world = World::load(&project_root()).expect("world load");
+        // Move to farm creek pond area -> WaterDamp + 0.45 damp
+        world.player_x = 16.5;
+        world.player_foot_y = 11.2;
+        world.step(0.0, 0.0, 0.05);
+        assert_eq!(world.active_area_bus.as_deref(), Some("WaterDamp"));
+        assert!((world.active_area_damp - 0.45).abs() < 1e-4);
+
+        // Warp to spirit_cave -> CaveReverb + 0.20 damp
+        world.warp_to_zone("spirit_cave").expect("cave warp");
+        assert_eq!(world.active_area_bus.as_deref(), Some("CaveReverb"));
+        assert!((world.active_area_damp - 0.20).abs() < 1e-4);
+    }
+
+    #[test]
+    fn w2d11b_richtext_layout_wraps_cjk_and_en() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.dialogue_rich_text.set_text(world.i18n.tr("dialogue.elder_0"));
+        world.dialogue_rich_text.skip();
+        let spans = world.dialogue_rich_text.visible_spans();
+        let layout = agp::gameplay2d::layout_rich_text(&spans, [0.0, 0.0], 260.0, 32.0, 0.2, |c| {
+            if c as u32 >= 0x2E80 { 22.0 } else { 11.0 }
+        });
+        assert!(layout.line_count >= 2, "expected wrapped CJK dialogue, got {}", layout.line_count);
+    }
+
+    #[test]
+    fn w2d11b_i18n_tr_n_pluralization() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.toggle_locale(); // en
+        let one = world.i18n.tr_n("harvest.crop_one", "harvest.crop_other", 1, &[("item", "rice")]);
+        let many = world.i18n.tr_n("harvest.crop_one", "harvest.crop_other", 3, &[("item", "rice")]);
+        assert_eq!(one, "Harvested 1 rice!");
+        assert_eq!(many, "Harvested 3 rices!");
+        world.toggle_locale(); // back to zh_CN
+        let zh = world.i18n.tr_n("harvest.crop_one", "harvest.crop_other", 2, &[("item", "rice")]);
+        assert!(zh.contains("2"));
+    }
+
+    #[test]
+    fn w2d11b_area_overlap_events() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.warp_to_zone("spirit_cave").expect("cave warp");
+        world.step(0.0, 0.0, 0.05);
+        assert!(
+            world.area_overlap_events.iter().any(|e| e.entered && e.area_name == "spirit_cave_reverb"),
+            "expected spirit_cave_reverb enter event, got {:?}",
+            world.area_overlap_events
+        );
     }
 }

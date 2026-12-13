@@ -53,6 +53,8 @@ struct CaptureShot {
     backpack_open: bool,
     #[serde(default)]
     hotbar: Option<usize>,
+    #[serde(default)]
+    locale: Option<String>,
 }
 
 fn default_dt() -> f32 {
@@ -127,6 +129,7 @@ fn run_capture(
             zone: None,
             backpack_open: false,
             hotbar: None,
+            locale: None,
         }]
     };
 
@@ -143,6 +146,9 @@ fn run_capture(
         }
         if world.backpack_open != shot.backpack_open {
             world.toggle_backpack();
+        }
+        if let Some(loc) = shot.locale.as_deref() {
+            let _ = world.i18n.set_locale(loc);
         }
         world.player_x = shot.x;
         world.player_foot_y = shot.foot_y;
