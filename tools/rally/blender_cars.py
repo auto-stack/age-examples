@@ -50,8 +50,6 @@ def make_mat(
         bsdf.inputs["Base Color"].default_value = (*color, 1.0)
         bsdf.inputs["Metallic"].default_value = metallic
         bsdf.inputs["Roughness"].default_value = roughness
-        # Keep IOR=1.5, Specular IOR Level=0.5, Alpha=1.0, Emission Strength=1.0
-        # so Blender's glTF exporter emits zero material extensions.
         if emission is not None and "Emission Color" in bsdf.inputs:
             bsdf.inputs["Emission Color"].default_value = (
                 min(1.0, max(0.0, emission[0])),
@@ -109,6 +107,71 @@ def _smoothstep(edge0: float, edge1: float, x: float) -> float:
 
 def _signed_pow(v: float, p: float) -> float:
     return math.copysign(abs(v) ** p, v)
+
+
+def _section_params(spec: CarSpec, u: float, half_len: float) -> tuple[float, float, float, float, float, float, float, float, float]:
+    """Shared section parameters used by both `_loft_main_body` and `_body_top_y`."""
+    z_g = u * half_len
+    hw, bot_y, top_y, sq = _sample_stations(spec, u)
+    has_haunch = "four_door" not in spec.features
+    front_fender = math.exp(-((z_g - 1.32) / 0.42) ** 2)
+    rear_fender = math.exp(-((z_g + 1.32) / 0.46) ** 2)
+    fender_swell = (
+        (0.045 * front_fender + 0.055 * rear_fender)
+        if has_haunch
+        else (0.02 * (front_fender + rear_fender))
+    )
+    mid_coke = 1.0 - (0.045 * math.exp(-(u / 0.25) ** 2) if "shrink_wrap_sides" in spec.features else 0.0)
+    eff_hw = min(spec.max_half_width - 0.01, hw * mid_coke + fender_swell * 0.55)
+    u_rear, u_front, belt_y, roof_w_frac = spec.canopy
+    canopy_mask = _smoothstep(u_rear - 0.14, u_rear + 0.12, u) * (
+        1.0 - _smoothstep(u_front - 0.12, u_front + 0.14, u)
+    )
+    return eff_hw, bot_y, top_y, sq, belt_y, roof_w_frac, canopy_mask, front_fender, rear_fender
+
+
+def _upper_surface_xy(
+    spec: CarSpec,
+    ex: float,
+    ey: float,
+    params: tuple[float, float, float, float, float, float, float, float, float],
+) -> tuple[float, float]:
+    eff_hw, _, top_y, _, belt_y, roof_w_frac, canopy_mask, front_fender, rear_fender = params
+    y_raw = belt_y + (top_y - belt_y) * max(0.0, ey)
+    if y_raw <= belt_y:
+        return ex * eff_hw, y_raw
+    h_frac = max(0.0, min(1.0, (y_raw - belt_y) / max(0.04, top_y - belt_y)))
+    target_w = roof_w_frac + (1.0 - roof_w_frac) * (1.0 - h_frac ** 0.78)
+    w_scale = 1.0 * (1.0 - canopy_mask) + target_w * canopy_mask
+    shoulder = math.exp(-((abs(ex) - 0.72) / 0.24) ** 2)
+    hood_channel = (1.0 - canopy_mask) * (front_fender * 0.04 + rear_fender * 0.045)
+    center_dip = (
+        (0.025 if "angular_hood" in spec.features else 0.018)
+        * (1.0 - canopy_mask)
+        * max(0.0, 1.0 - (abs(ex) / 0.55) ** 2)
+    )
+    y_g = min(0.815, y_raw + hood_channel * shoulder - center_dip)
+    return ex * eff_hw * w_scale, y_g
+
+
+def _body_top_y(spec: CarSpec, x: float, z_g: float, half_len: float) -> float:
+    """Evaluate exact upper-surface glTF Y at `(x, z_g)` matching the loft cross-section."""
+    u = max(-1.0, min(1.0, z_g / max(1e-5, half_len)))
+    params = _section_params(spec, u, half_len)
+    eff_hw, _, top_y, sq, belt_y, roof_w_frac, canopy_mask, _, _ = params
+    w_scale = 1.0
+    ex = 0.0
+    # 4 fixed-point steps invert canopy horizontal taper accurately for roof/buttress decals.
+    for _ in range(4):
+        ex = min(0.999, abs(x) / max(1e-4, eff_hw * w_scale))
+        ey = max(0.0, 1.0 - ex ** sq) ** (1.0 / sq)
+        h_frac = max(0.0, min(1.0, ((belt_y + (top_y - belt_y) * ey) - belt_y) / max(0.04, top_y - belt_y)))
+        target_w = roof_w_frac + (1.0 - roof_w_frac) * (1.0 - h_frac ** 0.78)
+        w_scale = 1.0 * (1.0 - canopy_mask) + target_w * canopy_mask
+    ex = min(0.999, abs(x) / max(1e-4, eff_hw * w_scale))
+    ey = max(0.0, 1.0 - ex ** sq) ** (1.0 / sq)
+    _, y_g = _upper_surface_xy(spec, ex, ey, params)
+    return y_g
 
 
 def _create_car_materials(spec: CarSpec) -> dict[str, bpy.types.Material]:
@@ -226,6 +289,61 @@ def _add_cyl_bmesh(
     sub.free()
 
 
+def _add_conforming_strip(
+    bm: bmesh.types.BMesh,
+    spec: CarSpec,
+    half_len: float,
+    path_xz: list[tuple[float, float]],
+    half_widths: list[float],
+    y_bot_off: float,
+    y_top_off: float,
+    mat_idx: int,
+) -> None:
+    """Build a surface-hugging 3D strip following `_body_top_y` across `(x, z)` waypoints."""
+    n = len(path_xz)
+    if n < 2:
+        return
+    sub = bmesh.new()
+    rings: list[list[bmesh.types.BMVert]] = []
+    for i, (cx, cz) in enumerate(path_xz):
+        if i == 0:
+            dx, dz = path_xz[1][0] - cx, path_xz[1][1] - cz
+        elif i == n - 1:
+            dx, dz = cx - path_xz[-2][0], cz - path_xz[-2][1]
+        else:
+            dx, dz = path_xz[i + 1][0] - path_xz[i - 1][0], path_xz[i + 1][1] - path_xz[i - 1][1]
+        dlen = max(1e-5, math.hypot(dx, dz))
+        nx_p, nz_p = -dz / dlen, dx / dlen
+        hw = half_widths[i]
+        lx, lz = cx - hw * nx_p, cz - hw * nz_p
+        rx, rz = cx + hw * nx_p, cz + hw * nz_p
+        yl = _body_top_y(spec, lx, lz, half_len)
+        yc = _body_top_y(spec, cx, cz, half_len)
+        yr = _body_top_y(spec, rx, rz, half_len)
+        # 6-point closed section (left-top, center-top, right-top, right-bot, center-bot, left-bot)
+        rings.append([
+            sub.verts.new(to_b(lx, yl + y_top_off, lz)),
+            sub.verts.new(to_b(cx, yc + y_top_off, cz)),
+            sub.verts.new(to_b(rx, yr + y_top_off, rz)),
+            sub.verts.new(to_b(rx, yr + y_bot_off, rz)),
+            sub.verts.new(to_b(cx, yc + y_bot_off, cz)),
+            sub.verts.new(to_b(lx, yl + y_bot_off, lz)),
+        ])
+    for i in range(n - 1):
+        for p in range(6):
+            q = (p + 1) % 6
+            f = sub.faces.new((rings[i][p], rings[i + 1][p], rings[i + 1][q], rings[i][q]))
+            f.material_index = mat_idx
+            f.smooth = True
+    f0 = sub.faces.new(tuple(reversed(rings[0])))
+    f0.material_index = mat_idx
+    f1 = sub.faces.new(tuple(rings[-1]))
+    f1.material_index = mat_idx
+    bmesh.ops.recalc_face_normals(sub, faces=sub.faces)
+    _merge_bmesh(bm, sub)
+    sub.free()
+
+
 def _add_radial_spoke(
     bm: bmesh.types.BMesh,
     x_center: float,
@@ -265,17 +383,16 @@ def _add_radial_spoke(
 
 def _build_aligned_u_samples(spec: CarSpec) -> list[float]:
     u_rear, u_front, _, _ = spec.canopy
-    base = [-1.0 + 2.0 * i / 65.0 for i in range(66)]
+    base = [-1.0 + 2.0 * i / 87.0 for i in range(88)]
     anchors = [
         max(-0.96, min(0.96, u_rear + 0.04)),
         max(-0.96, min(0.96, u_rear + 0.22)),
         max(-0.96, min(0.96, u_front - 0.24)),
         max(-0.96, min(0.96, u_front - 0.04)),
     ]
-    # Keep exact canopy anchors, filtering base samples within 0.012 of any anchor.
     kept = list(anchors)
     for u in base:
-        if all(abs(u - a) > 0.012 for a in anchors):
+        if all(abs(u - a) > 0.010 for a in anchors):
             kept.append(u)
     kept.sort()
     if kept[0] > -1.0:
@@ -286,29 +403,19 @@ def _build_aligned_u_samples(spec: CarSpec) -> list[float]:
 
 
 def _build_aligned_ring_angles() -> list[float]:
-    # Critical angles (radians from top center) aligned to crisp stripe, glass, & beltline seams:
-    # 0..0.06: center gap between dual stripes
-    # 0.06..0.19: stripe width
-    # 0.34: roof paint spine edge
-    # 0.48: upper A/B-pillar & side window top rail
-    # 0.66: upper windshield shoulder
-    # 0.85: side-window / lower A-pillar beltline
-    # 1.88: lower carbon rocker line
     anchors = [
         0.0, 0.06, 0.19, 0.34, 0.48, 0.66, 0.85, 1.05, 1.25, 1.45,
         1.65, 1.88, 2.15, 2.45, 2.75, math.pi,
     ]
-    # Add mirrored side cleanly
     full = list(anchors)
     for a in reversed(anchors[1:-1]):
         full.append(2.0 * math.pi - a)
-    # Subdivide any wide gaps so surface curvature stays dense (~48 ring vertices)
     refined: list[float] = []
     for i, a in enumerate(full):
         refined.append(a)
         nxt = full[(i + 1) % len(full)]
         span = (nxt - a) if i + 1 < len(full) else (2.0 * math.pi - a)
-        steps = max(1, int(round(span / 0.14)))
+        steps = max(1, int(round(span / 0.11)))
         for s in range(1, steps):
             refined.append(a + span * (s / steps))
     return refined
@@ -321,33 +428,17 @@ def _loft_main_body(spec: CarSpec, mat_indices: dict[str, int]) -> bmesh.types.B
     n_sec = len(u_samples)
     n_ring = len(ring_angles)
     half_len = (spec.length - 0.09) * 0.5
-    u_rear, u_front, belt_y, roof_w_frac = spec.canopy
-    has_haunch = "four_door" not in spec.features
+    u_rear, u_front, _, _ = spec.canopy
     has_two_tone = "two_tone" in spec.features
     has_stripes = "dual_stripes" in spec.features
-    has_angular = "angular_hood" in spec.features
-    has_shrink = "shrink_wrap_sides" in spec.features
 
     rings: list[list[bmesh.types.BMVert]] = []
     ring_meta: list[tuple[float, float, float, float]] = []
 
     for si, u in enumerate(u_samples):
         z_g = u * half_len
-        hw, bot_y, top_y, sq = _sample_stations(spec, u)
-
-        front_fender = math.exp(-((z_g - 1.32) / 0.42) ** 2)
-        rear_fender = math.exp(-((z_g + 1.32) / 0.46) ** 2)
-        fender_swell = (
-            (0.045 * front_fender + 0.055 * rear_fender)
-            if has_haunch
-            else (0.02 * (front_fender + rear_fender))
-        )
-        mid_coke = 1.0 - (0.045 * math.exp(-(u / 0.25) ** 2) if has_shrink else 0.0)
-        eff_hw = min(spec.max_half_width - 0.01, hw * mid_coke + fender_swell * 0.55)
-
-        canopy_mask = _smoothstep(u_rear - 0.14, u_rear + 0.12, u) * (
-            1.0 - _smoothstep(u_front - 0.12, u_front + 0.14, u)
-        )
+        params = _section_params(spec, u, half_len)
+        eff_hw, bot_y, top_y, sq, belt_y, _, _, _, _ = params
         end_scale = 0.94 if (si == 0 or si == n_sec - 1) else 1.0
 
         ring_verts: list[bmesh.types.BMVert] = []
@@ -358,28 +449,13 @@ def _loft_main_body(spec: CarSpec, mat_indices: dict[str, int]) -> bmesh.types.B
             ey = _signed_pow(sy, 2.0 / sq)
 
             if ey >= 0.0:
-                y_raw = belt_y + (top_y - belt_y) * ey
-                if y_raw <= belt_y:
-                    y_g = y_raw
-                    w_scale = 1.0
-                else:
-                    h_frac = (y_raw - belt_y) / max(0.04, top_y - belt_y)
-                    target_w = roof_w_frac + (1.0 - roof_w_frac) * (1.0 - h_frac ** 0.78)
-                    w_scale = 1.0 * (1.0 - canopy_mask) + target_w * canopy_mask
-                    shoulder = math.exp(-((abs(ex) - 0.72) / 0.24) ** 2)
-                    hood_channel = (1.0 - canopy_mask) * (front_fender * 0.04 + rear_fender * 0.045)
-                    center_dip = (
-                        (0.025 if has_angular else 0.018)
-                        * (1.0 - canopy_mask)
-                        * max(0.0, 1.0 - (abs(ex) / 0.55) ** 2)
-                    )
-                    y_g = min(0.815, y_raw + hood_channel * shoulder - center_dip)
+                x_g, y_g = _upper_surface_xy(spec, ex, ey, params)
             else:
                 y_g = belt_y + (belt_y - bot_y) * ey
                 w_scale = 0.91 + 0.09 * (1.0 - abs(ey) ** 2.4)
+                x_g = ex * eff_hw * w_scale
 
-            x_g = ex * eff_hw * w_scale * end_scale
-            ring_verts.append(bm.verts.new(to_b(x_g, y_g, z_g)))
+            ring_verts.append(bm.verts.new(to_b(x_g * end_scale, y_g, z_g)))
         rings.append(ring_verts)
         ring_meta.append((u, eff_hw, belt_y, top_y))
 
@@ -398,7 +474,6 @@ def _loft_main_body(spec: CarSpec, mat_indices: dict[str, int]) -> bmesh.types.B
             a0 = ring_angles[ri]
             a1 = ring_angles[rj] if rj > ri else 2.0 * math.pi
             a_mid = 0.5 * (a0 + a1)
-            # Symmetric angle from top center line [0, pi]
             sym_a = a_mid if a_mid <= math.pi else (2.0 * math.pi - a_mid)
 
             f = bm.faces.new((r0[ri], r1[ri], r1[rj], r0[rj]))
@@ -421,7 +496,6 @@ def _loft_main_body(spec: CarSpec, mat_indices: dict[str, int]) -> bmesh.types.B
                 mat_idx = mat_indices["accent"]
             f.material_index = mat_idx
 
-    # Smooth rounded bevel rings on front/rear caps
     rc0 = to_b(0.0, 0.46 * spec.stations[0][2] + 0.54 * spec.stations[0][3], -half_len - 0.002)
     fc0 = to_b(0.0, 0.58 * spec.stations[-1][2] + 0.42 * spec.stations[-1][3], half_len + 0.005)
     rear_bevel = [bm.verts.new(v.co.lerp(rc0, 0.50) + Vector((0.0, 0.008, 0.0))) for v in rings[0]]
@@ -486,16 +560,60 @@ def _cut_wheel_arches(body_obj: bpy.types.Object, liner_mat: bpy.types.Material)
         bpy.data.meshes.remove(mesh)
 
 
+def _add_surface_headlights(bm: bmesh.types.BMesh, spec: CarSpec, half_len: float, mi: dict[str, int]) -> None:
+    nose_hw, _, _, _ = _sample_stations(spec, 0.88)
+    n_seg = 9
+    style = spec.headlight_style
+
+    def make_path(sx: float, z0: float, z1: float, x0: float, x1: float) -> list[tuple[float, float]]:
+        pts = []
+        for k in range(n_seg):
+            t = k / (n_seg - 1)
+            # Subtle curved fender sweep
+            tc = t ** 1.15
+            px = sx * (x0 + (x1 - x0) * t)
+            pz = z0 + (z1 - z0) * tc
+            pts.append((px, pz))
+        return pts
+
+    if style in ("blade", "slash"):
+        z0, z1 = half_len - 0.14, half_len - 0.44
+        x0, x1 = nose_hw * 0.32, nose_hw * 0.72
+        lens_hw = 0.024
+    elif style == "quad_round":
+        # Two wide rounded lamp pads inside a continuous nose bezel
+        for sx in (-1.0, 1.0):
+            base_path = make_path(sx, half_len - 0.14, half_len - 0.34, nose_hw * 0.34, nose_hw * 0.68)
+            _add_conforming_strip(bm, spec, half_len, base_path, [0.050] * n_seg, -0.002, 0.004, mi["carbon"])
+            for p0, p1 in ((0.36, 0.49), (0.55, 0.68)):
+                pad_path = [
+                    (sx * (nose_hw * (p0 + (p1 - p0) * (k / 5.0))), half_len - 0.15 - 0.18 * ((p0 + (p1 - p0) * (k / 5.0) - 0.34) / 0.34))
+                    for k in range(6)
+                ]
+                _add_conforming_strip(bm, spec, half_len, pad_path, [0.036] * 6, 0.001, 0.009, mi["headlight"])
+        return
+    else:
+        z0, z1 = half_len - 0.14, half_len - 0.38
+        x0, x1 = nose_hw * 0.30, nose_hw * 0.68
+        lens_hw = 0.034 if style != "water_drop" else 0.040
+
+    bez_hw = lens_hw + 0.014
+    for sx in (-1.0, 1.0):
+        path = make_path(sx, z0, z1, x0, x1)
+        _add_conforming_strip(bm, spec, half_len, path, [bez_hw] * n_seg, -0.002, 0.004, mi["carbon"])
+        _add_conforming_strip(bm, spec, half_len, path[1:-1], [lens_hw] * (n_seg - 2), 0.002, 0.009, mi["headlight"])
+
+
 def _add_aero_and_details(bm: bmesh.types.BMesh, spec: CarSpec, mi: dict[str, int]) -> None:
     half_len = (spec.length - 0.09) * 0.5
-    front_hw, front_bot, front_top, _ = _sample_stations(spec, 0.90)
+    front_hw, front_bot, _, _ = _sample_stations(spec, 0.90)
     nose_hw, nose_bot, nose_top, _ = _sample_stations(spec, 0.98)
-    mid_hw, mid_bot, _, _ = _sample_stations(spec, 0.0)
-    rear_hw, rear_bot, deck_y, _ = _sample_stations(spec, -0.88)
+    mid_hw, _, _, _ = _sample_stations(spec, 0.0)
+    rear_hw, _, deck_y, _ = _sample_stations(spec, -0.88)
     tail_hw, tail_bot, tail_top, _ = _sample_stations(spec, -0.97)
-    side_w = spec.max_half_width
+    u_rear, _, _, roof_w_frac = spec.canopy
 
-    # 1. Contour-matched flush front splitter (stays inside tapered nose footprint)
+    # 1. Contour-matched flush front splitter (hugs tapered nose underside)
     split_z0 = max(1.78, half_len - 0.34)
     split_z1 = half_len + (0.036 if "large_splitter" in spec.features else 0.022)
     split_n = 7
@@ -504,8 +622,8 @@ def _add_aero_and_details(bm: bmesh.types.BMesh, spec: CarSpec, mi: dict[str, in
         frac = k / (split_n - 1)
         sz = split_z0 + (split_z1 - split_z0) * frac
         shw, sbot, _, _ = _sample_stations(spec, min(1.0, sz / max(1e-5, half_len)))
-        w = shw * (0.72 - 0.08 * frac)
-        y_lo = max(-0.405, sbot - 0.006)
+        w = shw * (0.62 - 0.10 * frac)
+        y_lo = max(-0.405, sbot - 0.003)
         y_hi = sbot + 0.035
         s_rings.append([
             bm.verts.new(to_b(-w, y_lo, sz)),
@@ -523,28 +641,29 @@ def _add_aero_and_details(bm: bmesh.types.BMesh, spec: CarSpec, mi: dict[str, in
         f.material_index = mi["carbon"]
 
     if "front_canards" in spec.features:
+        # Clamped strictly inside 0.85 * front_hw so canards never protrude past nose outline
         for sx in (-1.0, 1.0):
             _add_box_bmesh(
                 bm,
-                (sx * (front_hw * 0.88), front_bot + 0.14, half_len - 0.16),
-                (0.065, 0.011, 0.14),
+                (sx * (front_hw * 0.77), front_bot + 0.14, half_len - 0.22),
+                (0.045, 0.010, 0.11),
                 mi["carbon"],
                 rot_y_deg=-sx * 16.0,
                 rot_x_deg=12.0,
             )
     if "nose_splitter_vane" in spec.features:
-        for sx in (-0.28, 0.28):
-            _add_box_bmesh(bm, (sx, nose_bot + 0.06, half_len - 0.01), (0.014, 0.065, 0.055), mi["carbon"])
+        for sx in (-0.26, 0.26):
+            _add_box_bmesh(bm, (sx, nose_bot + 0.06, half_len - 0.01), (0.014, 0.060, 0.050), mi["carbon"])
 
-    # 2. Flush rocker side skirts strictly within local body sill width (z in [-0.84, +0.84])
+    # 2. Flush rocker side skirts strictly within lower sill contour (no protruding ground plates)
     for sx in (-1.0, 1.0):
         sk_rings = []
         for k in range(6):
             sz = -0.84 + 1.68 * (k / 5.0)
             lhw, lbot, _, _ = _sample_stations(spec, sz / max(1e-5, half_len))
-            x_in = sx * lhw * 0.56
-            x_out = sx * lhw * 0.75
-            y_lo = max(-0.405, lbot - 0.004)
+            x_in = sx * lhw * 0.50
+            x_out = sx * lhw * 0.65
+            y_lo = max(-0.405, lbot + 0.004)
             y_hi = lbot + 0.052
             pts = [(x_in, y_lo), (x_out, y_lo), (x_out * 0.98, y_hi), (x_in, y_hi)]
             if sx < 0.0:
@@ -559,38 +678,33 @@ def _add_aero_and_details(bm: bmesh.types.BMesh, spec: CarSpec, mi: dict[str, in
             f = bm.faces.new(tuple(reversed(end_ring)) if rev else tuple(end_ring))
             f.material_index = mi["carbon"]
         if "side_blades" in spec.features:
-            _add_box_bmesh(
-                bm,
-                (sx * (mid_hw * 0.88), -0.10, -0.34),
-                (0.018, 0.16, 0.30),
-                mi["carbon"],
-                rot_y_deg=sx * 6.0,
-            )
+            _add_box_bmesh(bm, (sx * (mid_hw * 0.87), -0.10, -0.34), (0.016, 0.15, 0.28), mi["carbon"], rot_y_deg=sx * 6.0)
         elif "c_side_line" in spec.features:
-            # Sculpted three-segment C-signature trim hugging door curvature
             _add_box_bmesh(bm, (sx * (mid_hw * 0.86), 0.10, -0.22), (0.014, 0.025, 0.28), mi["accent"], rot_x_deg=-8.0)
             _add_box_bmesh(bm, (sx * (mid_hw * 0.87), -0.02, -0.50), (0.014, 0.14, 0.026), mi["accent"])
             _add_box_bmesh(bm, (sx * (mid_hw * 0.84), -0.14, -0.24), (0.014, 0.025, 0.26), mi["accent"])
         elif "side_scoops" in spec.features or "hex_intakes" in spec.features:
-            _add_box_bmesh(
-                bm,
-                (sx * (mid_hw * 0.87), -0.02, -0.54),
-                (0.040, 0.10, 0.19),
-                mi["grille"],
-            )
+            _add_box_bmesh(bm, (sx * (mid_hw * 0.86), -0.02, -0.54), (0.036, 0.095, 0.18), mi["grille"])
 
-    # 3. Flush rear diffuser tucked cleanly into tail bumper width
-    diff_z = -half_len + 0.12
-    diff_y = max(-0.395, tail_bot + 0.025)
-    _add_box_bmesh(bm, (0.0, diff_y, diff_z), (tail_hw * 0.72, 0.038, 0.12), mi["carbon"])
+    # 3. Tucked rear diffuser strictly inside tail underside (zero hanging teeth)
+    dz0 = -half_len + 0.04
+    dz1 = -half_len + 0.28
+    diff_z = 0.5 * (dz0 + dz1)
+    diff_top = tail_bot + 0.045
+    diff_bot = max(-0.405, tail_bot - 0.002)
+    diff_cy = 0.5 * (diff_top + diff_bot)
+    diff_hy = max(0.012, 0.5 * (diff_top - diff_bot))
+    _add_box_bmesh(bm, (0.0, diff_cy, diff_z), (tail_hw * 0.66, diff_hy, 0.5 * (dz1 - dz0)), mi["carbon"])
     fin_count = 6 if "wide_diffuser" in spec.features else 4
+    fin_hy = min(0.024, diff_hy + 0.004)
+    fin_cy = max(-0.398 + fin_hy, tail_bot + 0.014)
     for i in range(fin_count):
-        fx = -tail_hw * 0.56 + (2.0 * tail_hw * 0.56) * (i / max(1, fin_count - 1))
-        _add_box_bmesh(bm, (fx, diff_y + 0.005, diff_z - 0.025), (0.013, 0.048, 0.13), mi["carbon"])
+        fx = -tail_hw * 0.50 + (2.0 * tail_hw * 0.50) * (i / max(1, fin_count - 1))
+        _add_box_bmesh(bm, (fx, fin_cy, diff_z), (0.011, fin_hy, 0.11), mi["carbon"])
 
-    # 4. Rear wing variants with angled endplates anchored into sampled deck height
+    # 4. Rear wing variants anchored into sampled deck height
     wing_z = -half_len + 0.18
-    wing_deck_hw, _, wing_deck_y, _ = _sample_stations(spec, wing_z / max(1e-5, half_len))
+    _, _, wing_deck_y, _ = _sample_stations(spec, wing_z / max(1e-5, half_len))
     wing_y = min(0.76, max(deck_y, wing_deck_y) + 0.23)
     w_span = rear_hw * 0.92
     strut_bot = wing_deck_y - 0.03
@@ -625,7 +739,7 @@ def _add_aero_and_details(bm: bmesh.types.BMesh, spec: CarSpec, mi: dict[str, in
         for sx in (-0.34, 0.34):
             _add_box_bmesh(bm, (sx, 0.5 * (strut_bot + ly), wing_z + 0.06), (0.020, 0.5 * (ly - strut_bot) + 0.01, 0.045), mi["carbon"])
 
-    # 5. Aerodynamic side mirrors kept strictly inside |x| <= 1.00 (rot_y_deg yaw, not roll)
+    # 5. Aerodynamic side mirrors strictly inside |x| <= 1.00
     mirror_z = 0.52
     mirror_y = spec.canopy[2] + 0.04
     mirror_hw, _, _, _ = _sample_stations(spec, mirror_z / max(1e-5, half_len))
@@ -634,7 +748,7 @@ def _add_aero_and_details(bm: bmesh.types.BMesh, spec: CarSpec, mi: dict[str, in
         _add_box_bmesh(bm, (mx - sx * 0.04, mirror_y - 0.015, mirror_z), (0.05, 0.012, 0.02), mi["carbon"], rot_y_deg=-sx * 16.0)
         _add_box_bmesh(bm, (mx, mirror_y, mirror_z - 0.01), (0.055, 0.032, 0.050), mi["paint"], rot_y_deg=-sx * 10.0, taper_z=0.72)
 
-    # 6. Front lower intake grille & crisp symmetric LED headlights seated flush ON fender nose
+    # 6. Front lower intake grille & surface-conforming LED headlights
     grille_y = 0.5 * (nose_bot + nose_top) - 0.045
     if "horseshoe_grille" in spec.features:
         _add_box_bmesh(bm, (0.0, grille_y + 0.03, half_len + 0.012), (0.21, 0.10, 0.022), mi["grille"])
@@ -642,21 +756,7 @@ def _add_aero_and_details(bm: bmesh.types.BMesh, spec: CarSpec, mi: dict[str, in
     else:
         _add_box_bmesh(bm, (0.0, grille_y - 0.02, half_len + 0.002), (nose_hw * 0.54, 0.048, 0.026), mi["grille"])
 
-    hl_z = half_len - 0.23
-    hl_hw, _, hl_top, _ = _sample_stations(spec, hl_z / max(1e-5, half_len))
-    hl_y = hl_top - 0.008
-    for sx in (-1.0, 1.0):
-        hx = sx * hl_hw * 0.62
-        # Yaw symmetrically outward (-sx*18 around vertical Y) & pitch along nose slope (+18 around X)
-        _add_box_bmesh(bm, (hx, hl_y, hl_z), (0.145, 0.016, 0.10), mi["carbon"], rot_y_deg=-sx * 18.0, rot_x_deg=18.0)
-        if spec.headlight_style in ("blade", "slash", "boomerang", "y_shape", "x_bar"):
-            _add_box_bmesh(bm, (hx, hl_y + 0.008, hl_z + 0.010), (0.125, 0.010, 0.048), mi["headlight"], rot_y_deg=-sx * 18.0, rot_x_deg=18.0)
-            _add_box_bmesh(bm, (hx * 0.94, hl_y + 0.020, hl_z - 0.060), (0.030, 0.010, 0.085), mi["headlight"], rot_y_deg=-sx * 10.0, rot_x_deg=18.0)
-        elif spec.headlight_style == "quad_round":
-            for ox, oy in ((-0.052, 0.010), (0.052, -0.004)):
-                _add_cyl_bmesh(bm, (hx + ox, hl_y + oy + 0.010, hl_z + 0.014), 0.040, 0.040, 0.026, 16, "Z", mi["headlight"])
-        else:
-            _add_box_bmesh(bm, (hx, hl_y + 0.009, hl_z + 0.006), (0.120, 0.014, 0.075), mi["headlight"], rot_y_deg=-sx * 14.0, rot_x_deg=18.0)
+    _add_surface_headlights(bm, spec, half_len, mi)
 
     # 7. Taillights & bezel seated proudly on rear upper fascia
     tl_z = -half_len - 0.006
@@ -672,7 +772,7 @@ def _add_aero_and_details(bm: bmesh.types.BMesh, spec: CarSpec, mi: dict[str, in
         for sx in (-1.0, 1.0):
             _add_box_bmesh(bm, (sx * tail_hw * 0.56, tl_y, tl_z - 0.004), (0.16, 0.020, 0.018), mi["taillight"], rot_y_deg=sx * 8.0)
 
-    # 8. Exhaust tips projecting cleanly out of rear diffuser / fascia
+    # 8. Exhaust tips projecting out of rear fascia
     ex_z = -half_len - 0.005
     ex_y = tail_bot + 0.09
     if spec.exhaust_type in ("quad_outer", "quad_round"):
@@ -688,38 +788,56 @@ def _add_aero_and_details(bm: bmesh.types.BMesh, spec: CarSpec, mi: dict[str, in
             _add_cyl_bmesh(bm, (sx, ex_y + 0.02, ex_z), 0.050, 0.050, 0.08, 16, "Z", mi["exhaust"])
     elif spec.exhaust_type == "top_exit":
         for sx in (-0.16, 0.16):
-            _add_cyl_bmesh(bm, (sx, deck_y + 0.02, -1.02), 0.048, 0.048, 0.08, 16, "Y", mi["exhaust"])
+            ty = _body_top_y(spec, sx, -1.02, half_len)
+            _add_cyl_bmesh(bm, (sx, ty + 0.004, -1.02), 0.044, 0.044, 0.024, 16, "Y", mi["exhaust"])
 
-    # 9. Special superstructure features (anchored strictly to local sampled roof/deck heights)
+    # 9. Surface-conforming superstructure features, badge, and flush vents/louvers
     if "flying_buttress" in spec.features:
-        _, _, fb_top, _ = _sample_stations(spec, -0.78 / max(1e-5, half_len))
+        z_start = u_rear * half_len
+        z_end = -half_len + 0.55
+        roof_hw_rear, _, _, _ = _sample_stations(spec, u_rear)
+        deck_hw_rear, _, _, _ = _sample_stations(spec, z_end / max(1e-5, half_len))
+        x_start = roof_hw_rear * roof_w_frac * 0.90
+        x_end = deck_hw_rear * 0.60
         for sx in (-1.0, 1.0):
-            _add_box_bmesh(bm, (sx * 0.48, fb_top + 0.04, -0.78), (0.040, 0.065, 0.38), mi["paint"], rot_x_deg=-18.0)
+            fb_path = [
+                (sx * (x_start + (x_end - x_start) * (k / 7.0)), z_start + (z_end - z_start) * (k / 7.0))
+                for k in range(8)
+            ]
+            _add_conforming_strip(bm, spec, half_len, fb_path, [0.025] * 8, -0.005, 0.035, mi["paint"])
+
     if "twin_roof_scoops" in spec.features:
-        _, _, sc_top, _ = _sample_stations(spec, -0.05 / max(1e-5, half_len))
         for sx in (-0.13, 0.13):
-            _add_box_bmesh(bm, (sx, sc_top - 0.025, -0.05), (0.052, 0.030, 0.22), mi["carbon"])
+            sc_path = [(sx, -0.22 + 0.30 * (k / 6.0)) for k in range(7)]
+            _add_conforming_strip(bm, spec, half_len, sc_path, [0.038] * 7, -0.003, 0.012, mi["carbon"])
+
     if "targa_rollbar" in spec.features:
-        tg_hw, _, tg_top, _ = _sample_stations(spec, -0.35 / max(1e-5, half_len))
-        _add_box_bmesh(bm, (0.0, tg_top - 0.04, -0.35), (tg_hw * 0.58, 0.055, 0.10), mi["paint"])
+        tg_hw, _, _, _ = _sample_stations(spec, -0.35 / max(1e-5, half_len))
+        rw = tg_hw * roof_w_frac * 0.88
+        tg_path = [(-rw + (2.0 * rw) * (k / 11.0), -0.35) for k in range(12)]
+        _add_conforming_strip(bm, spec, half_len, tg_path, [0.055] * 12, 0.002, 0.012, mi["accent"])
+
     if "ev_fin" in spec.features:
-        _, _, fin_top, _ = _sample_stations(spec, -0.45 / max(1e-5, half_len))
-        _add_box_bmesh(bm, (0.0, fin_top + 0.005, -0.45), (0.012, 0.038, 0.10), mi["carbon"], rot_x_deg=-18.0)
+        fin_path = [(0.0, -0.52 + 0.15 * (k / 4.0)) for k in range(5)]
+        _add_conforming_strip(bm, spec, half_len, fin_path, [0.010] * 5, -0.003, 0.022, mi["carbon"])
 
     badge_z = half_len - 0.24
-    _, _, badge_top, _ = _sample_stations(spec, badge_z / max(1e-5, half_len))
-    _add_cyl_bmesh(bm, (0.0, badge_top + 0.002, badge_z), 0.036, 0.036, 0.010, 16, "Y", mi["badge"])
+    badge_y = _body_top_y(spec, 0.0, badge_z, half_len)
+    _add_cyl_bmesh(bm, (0.0, badge_y + 0.002, badge_z), 0.035, 0.035, 0.010, 16, "Y", mi["badge"])
 
-    hood_z = half_len - 0.72
-    _, _, hood_top, _ = _sample_stations(spec, hood_z / max(1e-5, half_len))
-    _add_box_bmesh(bm, (0.0, hood_top - 0.020, hood_z), (0.28, 0.008, 0.14), mi["grille"], rot_x_deg=14.0)
+    hood_z0 = half_len - 0.82
+    hood_z1 = half_len - 0.56
     for i in range(4):
-        _add_box_bmesh(bm, (-0.18 + 0.12 * i, hood_top - 0.014, hood_z), (0.010, 0.007, 0.13), mi["carbon"], rot_x_deg=14.0)
+        vx = -0.18 + 0.12 * i
+        v_path = [(vx, hood_z0 + (hood_z1 - hood_z0) * (k / 4.0)) for k in range(5)]
+        _add_conforming_strip(bm, spec, half_len, v_path, [0.014] * 5, -0.003, 0.007, mi["grille"])
+
     if "four_door" not in spec.features:
         for i in range(5):
             lz = -0.68 - 0.13 * i
-            _, _, dy, _ = _sample_stations(spec, lz / max(1e-5, half_len))
-            _add_box_bmesh(bm, (0.0, dy - 0.004, lz), (max(0.24, rear_hw * (0.35 - 0.02 * i)), 0.009, 0.032), mi["grille"], rot_x_deg=-10.0)
+            lw = max(0.22, rear_hw * (0.34 - 0.02 * i))
+            l_path = [(-lw + 2.0 * lw * (k / 6.0), lz) for k in range(7)]
+            _add_conforming_strip(bm, spec, half_len, l_path, [0.022] * 7, -0.003, 0.007, mi["grille"])
 
 
 def build_car_body(spec: CarSpec, out_dir: Path) -> Path:
@@ -750,10 +868,8 @@ def build_car_body(spec: CarSpec, out_dir: Path) -> Path:
 
     tri_count = sum(max(1, len(p.vertices) - 2) for p in body_obj.data.polygons)
     if tri_count > MAX_BODY_TRIS:
-        dec = body_obj.modifiers.new(name="BudgetCap", type="DECIMATE")
-        dec.ratio = MAX_BODY_TRIS / max(1, tri_count)
-        bpy.ops.object.modifier_apply(modifier=dec.name)
-    elif tri_count < MIN_BODY_TRIS:
+        raise RuntimeError(f"{spec.id}: body tris {tri_count} exceeds {MAX_BODY_TRIS} (reduce loft density cleanly)")
+    if tri_count < MIN_BODY_TRIS:
         raise RuntimeError(f"{spec.id}: body tris {tri_count} below minimum {MIN_BODY_TRIS}")
 
     body_obj.name = spec.id
@@ -857,7 +973,6 @@ def _add_rim_and_spokes(bm: bmesh.types.BMesh, style: str, rim_idx: int, cap_idx
         for i in range(n_arms):
             base_ang = 2.0 * math.pi * i / n_arms
             if split_ang > 0.0:
-                # Stem from hub to Y-fork at r=0.115, then twin outer spokes to rim barrel r=0.238
                 _add_radial_spoke(bm, x_off, 0.015, base_ang, 0.055, 0.125, 0.018, 0.016, rim_idx)
                 for delta in (-split_ang * 0.5, split_ang * 0.5):
                     _add_radial_spoke(
