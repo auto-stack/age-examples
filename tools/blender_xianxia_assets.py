@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Blender 5.3+ procedural Chinese Xianxia 3D asset generator for AGE Showcase.
+"""Blender 5.3+ procedural Chinese Xianxia 3D asset generator for AGE Showcase (Phase 2).
 
 Run via Blender CLI:
   blender --background --python tools/blender_xianxia_assets.py -- --out-dir showcases/ai-3d-games/xianxia_cloud_realm/assets
@@ -7,12 +7,13 @@ Run via Blender CLI:
 Conventions (matching autographics-auto-driver Wave3 / Action RPG + glTF Y-up):
   - Blender axes: +Y = Forward (maps to glTF -Z), +Z = Up (maps to glTF +Y), +X = Right.
   - Bases / feet rest cleanly at Z = 0.0 (except floating flying-sword & sky-target centered vertically).
-  - Strict AGE GLB admission rules (`crates/autographics-auto-driver/src/authoring/assets.rs`):
+  - Phase 2 AGE GLB admission rules (`crates/autographics-auto-driver/src/authoring/assets.rs` + `scene_assets.rs`):
       * glTF 2.0 binary (.glb), single scene, 1 embedded BIN buffer, JSON + BIN chunks only
-      * Zero extensions (`extensions`, `extensionsUsed`, `extensionsRequired` stripped)
-      * Opaque flat-PBR materials (`baseColorFactor` alpha=1.0, metallic in [0,1], roughness in [0,1])
-      * No textures, no emissiveFactor, no doubleSided
-      * <= 16 mesh primitives, POSITION + NORMAL attributes only, finite nonzero unit normals
+      * Embedded PNG PBR textures (`baseColorTexture`, `normalTexture` + `scale`,
+        `metallicRoughnessTexture` [G=roughness, B=metallic], optional `emissiveTexture`)
+      * `doubleSided` supported for silk ribbons / cloaks / robes
+      * Only benign KHR extensions (or zero extensions), <= 32 images, <= 64 primitives
+      * POSITION + NORMAL + TEXCOORD_0 attributes, finite nonzero unit normals
 """
 
 from __future__ import annotations
@@ -20,8 +21,10 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import shutil
 import struct
 import sys
+import tempfile
 from pathlib import Path
 
 import bpy
@@ -29,31 +32,313 @@ import bmesh
 from mathutils import Euler, Matrix, Vector
 
 
+_TEMP_TEX_DIRS: list[Path] = []
+_ALLOWED_GLTF_EXTENSIONS = {
+    "KHR_texture_transform",
+    "KHR_materials_ior",
+    "KHR_materials_specular",
+    "KHR_materials_emissive_strength",
+    "KHR_materials_unlit",
+}
+
+
 # ---------------------------------------------------------------------------
-# Scene & Material Utilities
+# Scene, Procedural PBR Texture Synthesis & Material Utilities
 # ---------------------------------------------------------------------------
 
 def clear_scene() -> None:
+    for d in _TEMP_TEX_DIRS:
+        shutil.rmtree(d, ignore_errors=True)
+    _TEMP_TEX_DIRS.clear()
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def make_mat(name: str, rgba: tuple[float, float, float, float], metallic: float, roughness: float):
+def _clamp01(x: float) -> float:
+    return 0.0 if x < 0.0 else (1.0 if x > 1.0 else x)
+
+
+def _save_and_pack_png(name: str, width: int, height: int, rgba_pixels: list[float], non_color: bool = False):
+    tmp_dir = Path(tempfile.mkdtemp(prefix="xianxia_pbr_"))
+    _TEMP_TEX_DIRS.append(tmp_dir)
+    img = bpy.data.images.new(name=name, width=width, height=height, alpha=True)
+    img.pixels.foreach_set(rgba_pixels)
+    out_png = tmp_dir / f"{name}.png"
+    img.filepath_raw = str(out_png)
+    img.file_format = "PNG"
+    img.save()
+    bpy.data.images.remove(img)
+    packed = bpy.data.images.load(str(out_png), check_existing=False)
+    packed.name = name
+    if non_color:
+        packed.colorspace_settings.name = "Non-Color"
+    packed.pack()
+    return packed
+
+
+def _pattern_height_and_tint(pattern: str, u: float, v: float) -> tuple[float, float, float, float]:
+    """Return (height_[0..1], shade_mul, detail_accent, emissive_mask) at (u, v)."""
+    tau = math.tau
+    if pattern == "silk_cloud":
+        wave = 0.5 + 0.5 * math.sin(u * tau * 3.0 + math.sin(v * tau * 2.0) * 1.3)
+        twill = 0.5 + 0.5 * math.sin((u * 14.0 + v * 10.0) * tau)
+        hem_band = max(0.0, 1.0 - abs(v - 0.14) / 0.11)
+        filigree = max(0.0, wave - 0.62) * 2.2 * hem_band + max(0.0, 1.0 - abs(v - 0.05) / 0.03)
+        h = 0.45 + 0.14 * twill + 0.22 * min(1.0, filigree)
+        shade = 0.88 + 0.16 * v + 0.08 * wave - 0.05 * twill
+        return h, shade, min(1.0, filigree), 0.0
+
+    if pattern == "glaze_tile":
+        cols = 10.0
+        rows = 6.0
+        tile_x = abs(math.sin(u * math.pi * cols))
+        row_phase = (v * rows) % 1.0
+        step = 0.85 if row_phase < 0.88 else 0.25
+        h = 0.35 + 0.45 * (tile_x ** 0.7) * step
+        shade = 0.80 + 0.24 * (tile_x ** 0.8) * step
+        accent = max(0.0, 1.0 - row_phase / 0.14) * 0.35
+        return h, shade, accent, 0.0
+
+    if pattern == "jade_stone":
+        bx = abs(((u * 4.0) % 1.0) - 0.5) * 2.0
+        by = abs(((v * 4.0) % 1.0) - 0.5) * 2.0
+        seam = min(1.0, max(0.0, (1.0 - max(bx, by)) * 12.0))
+        vein = 0.5 + 0.5 * math.sin((u * 2.5 - v * 1.8) * tau + math.sin(u * tau * 2.0))
+        h = 0.35 + 0.50 * seam + 0.08 * vein
+        shade = 0.84 + 0.16 * seam - 0.06 * vein
+        return h, shade, vein * 0.2, 0.0
+
+    if pattern == "lacquer_wood":
+        grain = 0.5 + 0.5 * math.sin(u * tau * 9.0 + math.sin(v * tau * 2.0) * 1.8)
+        h = 0.45 + 0.24 * grain
+        shade = 0.86 + 0.18 * grain
+        return h, shade, grain * 0.18, 0.0
+
+    if pattern == "hair_ink":
+        strand = 0.5 + 0.5 * math.sin(u * tau * 18.0 + math.sin(v * tau * 3.0) * 0.5)
+        shine = max(0.0, 1.0 - abs(v - 0.62) / 0.18) * (0.4 + 0.6 * strand)
+        h = 0.35 + 0.45 * strand
+        shade = 0.78 + 0.34 * shine
+        return h, shade, shine * 0.45, 0.0
+
+    if pattern == "jade_rune":
+        cx, cy = abs(u - 0.5) * 2.0, abs(v - 0.5) * 2.0
+        spine = max(0.0, 1.0 - cx * 4.5)
+        glyph = max(0.0, math.sin(v * tau * 6.0) * math.cos(u * tau * 4.0)) * (1.0 - cx * 0.6)
+        glow = _clamp01(spine * 0.65 + max(0.0, glyph) * 0.95)
+        h = 0.50 + 0.30 * glow
+        shade = 0.88 + 0.20 * glow + 0.08 * (1.0 - cy)
+        return h, shade, glow * 0.5, glow
+
+    if pattern == "demon_scale":
+        su = (u * 8.0) % 1.0
+        sv = (v * 6.0) % 1.0
+        scale = _clamp01(1.0 - ((su - 0.5) ** 2 + (sv - 0.35) ** 2) * 3.2)
+        h = 0.25 + 0.70 * scale
+        shade = 0.76 + 0.32 * scale
+        accent = max(0.0, scale - 0.65) * 1.8
+        return h, shade, min(1.0, accent), 0.0
+
+    if pattern == "hellfire":
+        r = math.hypot(u - 0.5, v - 0.5) * 2.0
+        swirl = 0.5 + 0.5 * math.sin(math.atan2(v - 0.5, u - 0.5) * 6.0 + r * 8.0)
+        core = _clamp01(1.15 - r * 0.85 + 0.35 * swirl)
+        h = 0.40 + 0.45 * swirl
+        shade = 0.85 + 0.30 * core
+        return h, shade, swirl * 0.4, core
+
+    if pattern == "deer_coat":
+        belly = _clamp01(1.0 - abs(v - 0.20) * 3.0)
+        cloud = 0.5 + 0.5 * math.sin(u * tau * 4.0 + math.cos(v * tau * 3.0) * 2.0)
+        spots = max(0.0, math.sin(u * tau * 7.0) * math.sin(v * tau * 5.0) - 0.48) * 2.2
+        accent = _clamp01(spots + max(0.0, cloud - 0.72) * 1.4)
+        h = 0.45 + 0.16 * cloud + 0.20 * accent
+        shade = 0.90 + 0.12 * belly + 0.08 * cloud
+        return h, shade, accent, accent * 0.28
+
+    if pattern == "bullseye":
+        r = math.hypot(u - 0.5, v - 0.5) * 2.0
+        ring = 0.5 + 0.5 * math.cos(r * tau * 4.5)
+        weave = 0.5 + 0.5 * math.sin(u * tau * 14.0) * math.cos(v * tau * 14.0)
+        h = 0.42 + 0.32 * ring + 0.14 * weave
+        shade = 0.88 + 0.16 * ring
+        return h, shade, 0.0, 0.0
+
+    # metal_filigree / skin_porcelain fallback
+    if pattern == "metal_filigree":
+        engr = 0.5 + 0.5 * math.sin(u * tau * 6.0) * math.sin(v * tau * 4.0)
+        h = 0.40 + 0.40 * engr
+        shade = 0.86 + 0.20 * engr
+        return h, shade, engr * 0.3, 0.0
+
+    soft = 0.5 + 0.5 * math.sin(u * tau * 2.0) * math.sin(v * tau * 2.0)
+    return 0.5 + 0.06 * soft, 0.96 + 0.06 * soft, 0.0, 0.0
+
+
+def _build_pbr_texture_bundle(
+    name: str,
+    rgba: tuple[float, float, float, float],
+    metallic: float,
+    roughness: float,
+    pattern: str,
+    accent_rgb: tuple[float, float, float] | None,
+    emissive_rgb: tuple[float, float, float] | None,
+    size: int = 64,
+):
+    """Synthesize baseColor, tangent-space normal, metallicRoughness, and optional emissive PNGs."""
+    r0, g0, b0 = rgba[0], rgba[1], rgba[2]
+    ar, ag, ab = accent_rgb if accent_rgb is not None else (min(1.0, r0 * 1.18 + 0.10), min(1.0, g0 * 1.12 + 0.08), min(1.0, b0 * 1.04 + 0.04))
+
+    heights = [[0.5] * size for _ in range(size)]
+    bc_pixels: list[float] = []
+    mr_pixels: list[float] = []
+    em_pixels: list[float] = []
+
+    for y in range(size):
+        v = y / max(1, size - 1)
+        for x in range(size):
+            u = x / max(1, size - 1)
+            h, shade, accent, em_mask = _pattern_height_and_tint(pattern, u, v)
+            heights[y][x] = h
+
+            cr = _clamp01((r0 * (1.0 - accent) + ar * accent) * shade)
+            cg = _clamp01((g0 * (1.0 - accent) + ag * accent) * shade)
+            cb = _clamp01((b0 * (1.0 - accent) + ab * accent) * shade)
+            bc_pixels.extend((cr, cg, cb, 1.0))
+
+            local_rough = _clamp01(roughness - 0.12 * accent + 0.08 * (0.5 - h))
+            local_metal = _clamp01(metallic + 0.25 * accent if metallic < 0.7 else metallic)
+            # glTF metallicRoughnessTexture spec: G = roughness, B = metallic
+            mr_pixels.extend((0.0, local_rough, local_metal, 1.0))
+
+            if emissive_rgb is not None:
+                em_pixels.extend((
+                    _clamp01(emissive_rgb[0] * em_mask),
+                    _clamp01(emissive_rgb[1] * em_mask),
+                    _clamp01(emissive_rgb[2] * em_mask),
+                    1.0,
+                ))
+
+    # Central-difference tangent-space normal map from height field
+    nm_pixels: list[float] = []
+    bump_gain = 2.6
+    for y in range(size):
+        ym = max(0, y - 1)
+        yp = min(size - 1, y + 1)
+        for x in range(size):
+            xm = max(0, x - 1)
+            xp = min(size - 1, x + 1)
+            dx = (heights[y][xp] - heights[y][xm]) * bump_gain
+            dy = (heights[yp][x] - heights[ym][x]) * bump_gain
+            nx, ny, nz = -dx, -dy, 1.0
+            inv_len = 1.0 / math.sqrt(nx * nx + ny * ny + nz * nz)
+            nm_pixels.extend((
+                0.5 + 0.5 * nx * inv_len,
+                0.5 + 0.5 * ny * inv_len,
+                0.5 + 0.5 * nz * inv_len,
+                1.0,
+            ))
+
+    img_bc = _save_and_pack_png(f"{name}_bc", size, size, bc_pixels, non_color=False)
+    img_nm = _save_and_pack_png(f"{name}_nm", size, size, nm_pixels, non_color=True)
+    img_mr = _save_and_pack_png(f"{name}_mr", size, size, mr_pixels, non_color=True)
+    img_em = _save_and_pack_png(f"{name}_em", size, size, em_pixels, non_color=False) if emissive_rgb is not None else None
+    return img_bc, img_nm, img_mr, img_em
+
+
+def make_mat(
+    name: str,
+    rgba: tuple[float, float, float, float],
+    metallic: float,
+    roughness: float,
+    *,
+    pattern: str = "metal_filigree",
+    accent_rgb: tuple[float, float, float] | None = None,
+    normal_strength: float = 0.65,
+    emissive: tuple[float, float, float] | None = None,
+    emissive_strength: float = 1.0,
+    double_sided: bool = False,
+):
     mat = bpy.data.materials.new(name=name)
     if getattr(mat, "node_tree", None) is None:
         mat.use_nodes = True
-    mat.use_backface_culling = True
+    mat.use_backface_culling = not double_sided
     nt = mat.node_tree
     bsdf = nt.nodes.get("Principled BSDF")
     if bsdf is None:
         bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Base Color"].default_value = (rgba[0], rgba[1], rgba[2], 1.0)
-    bsdf.inputs["Metallic"].default_value = max(0.0, min(1.0, metallic))
-    bsdf.inputs["Roughness"].default_value = max(0.0, min(1.0, roughness))
+
+    img_bc, img_nm, img_mr, img_em = _build_pbr_texture_bundle(
+        name, rgba, metallic, roughness, pattern, accent_rgb, emissive
+    )
+
+    tex_bc = nt.nodes.new("ShaderNodeTexImage")
+    tex_bc.image = img_bc
+    nt.links.new(tex_bc.outputs["Color"], bsdf.inputs["Base Color"])
+
+    tex_mr = nt.nodes.new("ShaderNodeTexImage")
+    tex_mr.image = img_mr
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(tex_mr.outputs["Color"], sep.inputs["Color"])
+    nt.links.new(sep.outputs["Green"], bsdf.inputs["Roughness"])
+    nt.links.new(sep.outputs["Blue"], bsdf.inputs["Metallic"])
+
+    tex_nm = nt.nodes.new("ShaderNodeTexImage")
+    tex_nm.image = img_nm
+    nm_node = nt.nodes.new("ShaderNodeNormalMap")
+    nm_node.inputs["Strength"].default_value = max(0.0, min(2.0, normal_strength))
+    nt.links.new(tex_nm.outputs["Color"], nm_node.inputs["Color"])
+    nt.links.new(nm_node.outputs["Normal"], bsdf.inputs["Normal"])
+
+    if img_em is not None and "Emission Color" in bsdf.inputs:
+        tex_em = nt.nodes.new("ShaderNodeTexImage")
+        tex_em.image = img_em
+        nt.links.new(tex_em.outputs["Color"], bsdf.inputs["Emission Color"])
+        if "Emission Strength" in bsdf.inputs:
+            bsdf.inputs["Emission Strength"].default_value = max(0.0, min(1.0, emissive_strength))
+
     if "Alpha" in bsdf.inputs:
         bsdf.inputs["Alpha"].default_value = 1.0
     if "Specular IOR Level" in bsdf.inputs:
         bsdf.inputs["Specular IOR Level"].default_value = 0.45
     return mat
+
+
+def _ensure_mesh_uvs(obj: bpy.types.Object) -> None:
+    """Populate clean seam-free dominant-axis box UVs in [0.02, 0.98] if no UV layer exists yet."""
+    mesh = obj.data
+    if len(mesh.uv_layers) > 0:
+        return
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    uv_layer = bm.loops.layers.uv.verify()
+    verts = bm.verts[:]
+    if verts:
+        xs = [v.co.x for v in verts]
+        ys = [v.co.y for v in verts]
+        zs = [v.co.z for v in verts]
+        min_x, max_x = min(xs), max(xs)
+        min_y, max_y = min(ys), max(ys)
+        min_z, max_z = min(zs), max(zs)
+        dx = max(1e-4, max_x - min_x)
+        dy = max(1e-4, max_y - min_y)
+        dz = max(1e-4, max_z - min_z)
+        for face in bm.faces:
+            nx, ny, nz = abs(face.normal.x), abs(face.normal.y), abs(face.normal.z)
+            for loop in face.loops:
+                co = loop.vert.co
+                if nz >= nx and nz >= ny:
+                    u = (co.x - min_x) / dx
+                    v = (co.y - min_y) / dy
+                elif ny >= nx and ny >= nz:
+                    u = (co.x - min_x) / dx
+                    v = (co.z - min_z) / dz
+                else:
+                    u = (co.y - min_y) / dy
+                    v = (co.z - min_z) / dz
+                loop[uv_layer].uv = (0.02 + 0.96 * _clamp01(u), 0.02 + 0.96 * _clamp01(v))
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
 
 
 def link_obj(obj) -> bpy.types.Object:
@@ -69,6 +354,7 @@ def assign_mat_and_smooth(obj, mat, smooth: bool = True) -> bpy.types.Object:
     for poly in obj.data.polygons:
         poly.material_index = 0
         poly.use_smooth = smooth
+    _ensure_mesh_uvs(obj)
     return obj
 
 
@@ -416,19 +702,30 @@ def make_curved_roof_tier(
             u_ring.append(bm.verts.new((v.co.x * 0.99, v.co.y * 0.99, v.co.z - thickness)))
         under_rings.append(u_ring)
 
+    uv_layer = bm.loops.layers.uv.verify()
     for s_idx in range(radial_steps):
         a, b = rings[s_idx], rings[s_idx + 1]
         ua, ub = under_rings[s_idx], under_rings[s_idx + 1]
+        v0 = 0.02 + 0.96 * (s_idx / radial_steps)
+        v1 = 0.02 + 0.96 * ((s_idx + 1) / radial_steps)
         for k in range(sides):
             kn = (k + 1) % sides
-            bm.faces.new((a[k], a[kn], b[kn], b[k]))
-            bm.faces.new((ua[kn], ua[k], ub[k], ub[kn]))
+            f_top = bm.faces.new((a[k], a[kn], b[kn], b[k]))
+            for loop, uv in zip(f_top.loops, ((0.04, v0), (0.96, v0), (0.96, v1), (0.04, v1))):
+                loop[uv_layer].uv = uv
+            f_bot = bm.faces.new((ua[kn], ua[k], ub[k], ub[kn]))
+            for loop, uv in zip(f_bot.loops, ((0.96, v0), (0.04, v0), (0.04, v1), (0.96, v1))):
+                loop[uv_layer].uv = uv
 
     # Close outer eave rim & inner top collar
     for k in range(sides):
         kn = (k + 1) % sides
-        bm.faces.new((rings[0][kn], rings[0][k], under_rings[0][k], under_rings[0][kn]))
-        bm.faces.new((rings[-1][k], rings[-1][kn], under_rings[-1][kn], under_rings[-1][k]))
+        f_out = bm.faces.new((rings[0][kn], rings[0][k], under_rings[0][k], under_rings[0][kn]))
+        for loop, uv in zip(f_out.loops, ((0.96, 0.02), (0.04, 0.02), (0.04, 0.08), (0.96, 0.08))):
+            loop[uv_layer].uv = uv
+        f_in = bm.faces.new((rings[-1][k], rings[-1][kn], under_rings[-1][kn], under_rings[-1][k]))
+        for loop, uv in zip(f_in.loops, ((0.04, 0.92), (0.96, 0.92), (0.96, 0.98), (0.04, 0.98))):
+            loop[uv_layer].uv = uv
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(name + "_roof")
@@ -465,7 +762,7 @@ def make_curved_roof_tier(
 
 
 def finalize_and_export_glb(objects: list[bpy.types.Object], model_name: str, out_path: Path) -> None:
-    """Join parts, triangulate, fix normals, export GLB, and sanitize for AGE driver."""
+    """Join parts, triangulate, fix normals, export textured PBR GLB, and validate for AGE driver."""
     bpy.ops.object.select_all(action="DESELECT")
     for obj in objects:
         obj.select_set(True)
@@ -489,6 +786,7 @@ def finalize_and_export_glb(objects: list[bpy.types.Object], model_name: str, ou
     bm.to_mesh(active.data)
     bm.free()
 
+    _ensure_mesh_uvs(active)
     active.data.update()
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -499,32 +797,49 @@ def finalize_and_export_glb(objects: list[bpy.types.Object], model_name: str, ou
         export_yup=True,
         export_apply=True,
         export_normals=True,
-        export_texcoords=False,
+        export_texcoords=True,
+        export_image_format="AUTO",
         export_materials="EXPORT",
         export_cameras=False,
         export_lights=False,
     )
-    info = sanitize_glb_for_age(out_path)
+    info = validate_phase2_glb_for_age(out_path)
     print(
-        f"  [Blender 5.3] {out_path.name}: verts={info['vertices']}, tris={info['triangles']}, "
-        f"prims={info['primitives']}, bytes={info['bytes']}"
+        f"  [Blender 5.3 PBR] {out_path.name}: verts={info['vertices']}, tris={info['triangles']}, "
+        f"prims={info['primitives']}, imgs={info['images']}, bytes={info['bytes']}"
     )
 
 
-def _strip_extensions(node) -> None:
+def _filter_extensions(node) -> None:
     if isinstance(node, dict):
-        for k in ("extensions", "extensionsUsed", "extensionsRequired"):
-            node.pop(k, None)
+        if "extensionsUsed" in node and isinstance(node["extensionsUsed"], list):
+            kept = [e for e in node["extensionsUsed"] if e in _ALLOWED_GLTF_EXTENSIONS]
+            if kept:
+                node["extensionsUsed"] = kept
+            else:
+                node.pop("extensionsUsed", None)
+        if "extensionsRequired" in node and isinstance(node["extensionsRequired"], list):
+            kept = [e for e in node["extensionsRequired"] if e in _ALLOWED_GLTF_EXTENSIONS]
+            if kept:
+                node["extensionsRequired"] = kept
+            else:
+                node.pop("extensionsRequired", None)
+        if "extensions" in node and isinstance(node["extensions"], dict):
+            kept_ext = {k: v for k, v in node["extensions"].items() if k in _ALLOWED_GLTF_EXTENSIONS}
+            if kept_ext:
+                node["extensions"] = kept_ext
+            else:
+                node.pop("extensions", None)
         for k, v in list(node.items()):
             if k != "extras":
-                _strip_extensions(v)
+                _filter_extensions(v)
     elif isinstance(node, list):
         for v in node:
-            _strip_extensions(v)
+            _filter_extensions(v)
 
 
-def sanitize_glb_for_age(path: Path) -> dict:
-    """Ensure GLB passes `autographics-auto-driver/src/authoring/assets.rs` strictly."""
+def validate_phase2_glb_for_age(path: Path) -> dict:
+    """Validate & preserve Phase 2 PBR GLB against AGE scene_assets admission rules."""
     raw = path.read_bytes()
     magic, version, total_len = struct.unpack_from("<III", raw, 0)
     if magic != 0x46546C67 or version != 2 or total_len != len(raw):
@@ -539,26 +854,30 @@ def sanitize_glb_for_age(path: Path) -> dict:
     blen, btype = struct.unpack_from("<II", raw, b_off)
     if btype != 0x004E4942:
         raise ValueError(f"{path}: second chunk must be BIN")
-    bin_bytes = raw[b_off + 8 : b_off + 8 + blen]
+    bin_mut = bytearray(raw[b_off + 8 : b_off + 8 + blen])
 
-    _strip_extensions(doc)
+    _filter_extensions(doc)
     doc["scene"] = 0
-    for forbidden in ("images", "textures", "samplers", "animations", "skins"):
+    for forbidden in ("animations", "skins"):
         doc.pop(forbidden, None)
 
-    for mat in doc.get("materials", []):
+    images = doc.get("images", [])
+    if len(images) > 32:
+        raise ValueError(f"{path}: image count {len(images)} exceeds engine scene_asset limit 32")
+
+    materials = doc.get("materials", [])
+    for mat in materials:
         pbr = mat.get("pbrMetallicRoughness", {})
-        bcf = [max(0.0, min(1.0, float(x))) for x in pbr.get("baseColorFactor", [0.8, 0.8, 0.8, 1.0])[:3]]
-        bcf.append(1.0)
-        metal = max(0.0, min(1.0, float(pbr.get("metallicFactor", 0.0))))
-        rough = max(0.0, min(1.0, float(pbr.get("roughnessFactor", 0.6))))
-        mat.clear()
-        mat["name"] = "PBR"
-        mat["pbrMetallicRoughness"] = {
-            "baseColorFactor": bcf,
-            "metallicFactor": metal,
-            "roughnessFactor": rough,
-        }
+        if "baseColorFactor" in pbr:
+            bcf = [max(0.0, min(1.0, float(x))) for x in pbr["baseColorFactor"][:3]]
+            bcf.append(max(0.0, min(1.0, float(pbr["baseColorFactor"][3]) if len(pbr["baseColorFactor"]) > 3 else 1.0)))
+            pbr["baseColorFactor"] = bcf
+        if "metallicFactor" in pbr:
+            pbr["metallicFactor"] = max(0.0, min(1.0, float(pbr["metallicFactor"])))
+        if "roughnessFactor" in pbr:
+            pbr["roughnessFactor"] = max(0.0, min(1.0, float(pbr["roughnessFactor"])))
+        if "emissiveFactor" in mat:
+            mat["emissiveFactor"] = [max(0.0, min(1.0, float(x))) for x in mat["emissiveFactor"][:3]]
 
     # Ensure nodes have clean identity transforms
     for node in doc.get("nodes", []):
@@ -567,7 +886,6 @@ def sanitize_glb_for_age(path: Path) -> dict:
         node.pop("rotation", None)
         node.pop("scale", None)
 
-    # Check primitives: only POSITION + NORMAL, count <= 16
     verts_total = 0
     tris_total = 0
     prims_total = 0
@@ -576,14 +894,17 @@ def sanitize_glb_for_age(path: Path) -> dict:
 
     for mesh in doc.get("meshes", []):
         prims = mesh.get("primitives", [])
-        if len(prims) > 16:
-            raise ValueError(f"{path}: primitive count {len(prims)} exceeds engine limit 16")
+        if len(prims) > 64:
+            raise ValueError(f"{path}: primitive count {len(prims)} exceeds engine scene_asset limit 64")
         for p in prims:
             prims_total += 1
             attrs = p.get("attributes", {})
             for sem in list(attrs.keys()):
-                if sem not in ("POSITION", "NORMAL"):
+                if sem not in ("POSITION", "NORMAL", "TEXCOORD_0"):
                     attrs.pop(sem)
+            if "POSITION" not in attrs or "NORMAL" not in attrs or "TEXCOORD_0" not in attrs:
+                raise ValueError(f"{path}: primitive missing required POSITION/NORMAL/TEXCOORD_0")
+
             pos_acc = accessors[attrs["POSITION"]]
             norm_acc = accessors[attrs["NORMAL"]]
             verts_total += int(pos_acc["count"])
@@ -592,20 +913,18 @@ def sanitize_glb_for_age(path: Path) -> dict:
             else:
                 tris_total += int(pos_acc["count"]) // 3
 
-            # Verify no zero-length normals crept in (fix in BIN if needed)
+            # Repair zero or non-finite normals in place without touching image bufferViews
             bv = buffer_views[norm_acc["bufferView"]]
             n_off = int(bv.get("byteOffset", 0)) + int(norm_acc.get("byteOffset", 0))
             stride = int(bv.get("byteStride", 12))
-            bin_mut = bytearray(bin_bytes)
             for vi in range(int(norm_acc["count"])):
                 at = n_off + vi * stride
                 nx, ny, nz = struct.unpack_from("<fff", bin_mut, at)
                 l2 = nx * nx + ny * ny + nz * nz
                 if not math.isfinite(l2) or l2 < 1e-8:
                     struct.pack_into("<fff", bin_mut, at, 0.0, 1.0, 0.0)
-            bin_bytes = bytes(bin_mut)
 
-    # Pad BIN to 4-byte alignment
+    bin_bytes = bytes(bin_mut)
     bin_pad = (-len(bin_bytes)) % 4
     bin_bytes = bin_bytes + (b"\x00" * bin_pad)
     if doc.get("buffers"):
@@ -626,6 +945,7 @@ def sanitize_glb_for_age(path: Path) -> dict:
         "vertices": verts_total,
         "triangles": tris_total,
         "primitives": prims_total,
+        "images": len(images),
         "bytes": len(repacked),
     }
 
@@ -637,12 +957,12 @@ def sanitize_glb_for_age(path: Path) -> dict:
 def build_sword_immortal(out_path: Path) -> None:
     """青莲剑修 Sword Cultivator (~1.88m tall, +Y forward, curved robes & floating ribbons)."""
     clear_scene()
-    m_robe = make_mat("CloudSilk", (0.90, 0.94, 0.98, 1.0), 0.05, 0.50)
-    m_azure = make_mat("AzureSilk", (0.14, 0.54, 0.72, 1.0), 0.14, 0.38)
-    m_jade = make_mat("CeladonJade", (0.18, 0.88, 0.68, 1.0), 0.24, 0.24)
-    m_gold = make_mat("ImmortalGold", (0.95, 0.76, 0.28, 1.0), 0.86, 0.22)
-    m_skin = make_mat("WarmPorcelain", (0.96, 0.84, 0.76, 1.0), 0.02, 0.56)
-    m_hair = make_mat("InkHair", (0.09, 0.10, 0.14, 1.0), 0.12, 0.58)
+    m_robe = make_mat("CloudSilk", (0.90, 0.94, 0.98, 1.0), 0.05, 0.50, pattern="silk_cloud", accent_rgb=(0.76, 0.88, 0.96))
+    m_azure = make_mat("AzureSilk", (0.14, 0.54, 0.72, 1.0), 0.14, 0.38, pattern="silk_cloud", accent_rgb=(0.94, 0.80, 0.36), double_sided=True)
+    m_jade = make_mat("CeladonJade", (0.18, 0.88, 0.68, 1.0), 0.24, 0.24, pattern="jade_rune", emissive=(0.15, 0.95, 0.78), emissive_strength=0.65, double_sided=True)
+    m_gold = make_mat("ImmortalGold", (0.95, 0.76, 0.28, 1.0), 0.86, 0.22, pattern="metal_filigree")
+    m_skin = make_mat("WarmPorcelain", (0.96, 0.84, 0.76, 1.0), 0.02, 0.56, pattern="skin_porcelain", normal_strength=0.18)
+    m_hair = make_mat("InkHair", (0.09, 0.10, 0.14, 1.0), 0.12, 0.58, pattern="hair_ink", accent_rgb=(0.18, 0.24, 0.34), normal_strength=0.75)
 
     objs: list[bpy.types.Object] = []
 
@@ -754,10 +1074,10 @@ def build_sword_immortal(out_path: Path) -> None:
 def build_flying_sword(out_path: Path) -> None:
     """青霜仙剑 Celestial Jian Sword (~2.2m, tip at +Y, horizontal lotus guard & sweeping tassel)."""
     clear_scene()
-    m_blade = make_mat("JadeSpiritBlade", (0.24, 0.92, 0.78, 1.0), 0.56, 0.16)
-    m_gold = make_mat("LotusGold", (0.96, 0.78, 0.28, 1.0), 0.88, 0.18)
-    m_hilt = make_mat("RosewoodHilt", (0.14, 0.16, 0.22, 1.0), 0.42, 0.44)
-    m_tassel = make_mat("CrimsonSilk", (0.92, 0.20, 0.22, 1.0), 0.12, 0.42)
+    m_blade = make_mat("JadeSpiritBlade", (0.24, 0.92, 0.78, 1.0), 0.56, 0.16, pattern="jade_rune", emissive=(0.20, 0.98, 0.84), emissive_strength=0.85)
+    m_gold = make_mat("LotusGold", (0.96, 0.78, 0.28, 1.0), 0.88, 0.18, pattern="metal_filigree")
+    m_hilt = make_mat("RosewoodHilt", (0.14, 0.16, 0.22, 1.0), 0.42, 0.44, pattern="lacquer_wood")
+    m_tassel = make_mat("CrimsonSilk", (0.92, 0.20, 0.22, 1.0), 0.12, 0.42, pattern="silk_cloud", double_sided=True)
 
     objs: list[bpy.types.Object] = []
 
@@ -845,11 +1165,11 @@ def build_flying_sword(out_path: Path) -> None:
 def build_spirit_wisp(out_path: Path) -> None:
     """魔教幽魅 Chinese Demonic Cult Phantom (~1.95m tall, +Y forward — NO robot!)."""
     clear_scene()
-    m_robe = make_mat("AbyssalCultRobe", (0.11, 0.08, 0.18, 1.0), 0.16, 0.54)
-    m_crimson = make_mat("BloodSilk", (0.86, 0.12, 0.18, 1.0), 0.18, 0.34)
-    m_mask = make_mat("PaleFoxMask", (0.94, 0.90, 0.84, 1.0), 0.06, 0.42)
-    m_gold = make_mat("CursedGold", (0.88, 0.64, 0.22, 1.0), 0.82, 0.26)
-    m_horn = make_mat("ObsidianHorn", (0.18, 0.12, 0.16, 1.0), 0.45, 0.32)
+    m_robe = make_mat("AbyssalCultRobe", (0.11, 0.08, 0.18, 1.0), 0.16, 0.54, pattern="silk_cloud", accent_rgb=(0.38, 0.10, 0.22), double_sided=True)
+    m_crimson = make_mat("BloodSilk", (0.86, 0.12, 0.18, 1.0), 0.18, 0.34, pattern="hellfire", emissive=(0.95, 0.14, 0.16), emissive_strength=0.85)
+    m_mask = make_mat("PaleFoxMask", (0.94, 0.90, 0.84, 1.0), 0.06, 0.42, pattern="skin_porcelain", normal_strength=0.25)
+    m_gold = make_mat("CursedGold", (0.88, 0.64, 0.22, 1.0), 0.82, 0.26, pattern="metal_filigree")
+    m_horn = make_mat("ObsidianHorn", (0.18, 0.12, 0.16, 1.0), 0.45, 0.32, pattern="demon_scale")
 
     objs: list[bpy.types.Object] = []
 
@@ -940,11 +1260,11 @@ def build_spirit_wisp(out_path: Path) -> None:
 def build_realm_boss(out_path: Path) -> None:
     """血煞魔尊 Towering Crimson Demon Overlord (~3.45m tall, +Y forward — Chinese Xianxia Boss)."""
     clear_scene()
-    m_obsidian = make_mat("DemonObsidian", (0.13, 0.10, 0.16, 1.0), 0.56, 0.36)
-    m_crimson = make_mat("BloodArmor", (0.86, 0.12, 0.16, 1.0), 0.44, 0.28)
-    m_bronze = make_mat("ImperialBronze", (0.90, 0.62, 0.22, 1.0), 0.86, 0.24)
-    m_fire = make_mat("HellfireCore", (1.00, 0.36, 0.12, 1.0), 0.20, 0.22)
-    m_mane = make_mat("SilverDemonMane", (0.18, 0.17, 0.22, 1.0), 0.15, 0.52)
+    m_obsidian = make_mat("DemonObsidian", (0.13, 0.10, 0.16, 1.0), 0.56, 0.36, pattern="demon_scale", accent_rgb=(0.28, 0.18, 0.26), normal_strength=0.85)
+    m_crimson = make_mat("BloodArmor", (0.86, 0.12, 0.16, 1.0), 0.44, 0.28, pattern="demon_scale", accent_rgb=(0.98, 0.42, 0.18), double_sided=True)
+    m_bronze = make_mat("ImperialBronze", (0.90, 0.62, 0.22, 1.0), 0.86, 0.24, pattern="metal_filigree")
+    m_fire = make_mat("HellfireCore", (1.00, 0.36, 0.12, 1.0), 0.20, 0.22, pattern="hellfire", emissive=(1.0, 0.36, 0.10), emissive_strength=1.0)
+    m_mane = make_mat("SilverDemonMane", (0.18, 0.17, 0.22, 1.0), 0.15, 0.52, pattern="hair_ink")
 
     objs: list[bpy.types.Object] = []
 
@@ -1082,10 +1402,10 @@ def build_realm_boss(out_path: Path) -> None:
 def build_spirit_deer(out_path: Path) -> None:
     """九色仙鹿 Celestial Spirit Deer (~1.95m tall with golden antlers, +Y forward)."""
     clear_scene()
-    m_coat = make_mat("PearlJadeCoat", (0.93, 0.96, 0.94, 1.0), 0.06, 0.44)
-    m_gold = make_mat("AntlerGold", (0.96, 0.80, 0.28, 1.0), 0.84, 0.22)
-    m_jade = make_mat("SpiritJade", (0.20, 0.90, 0.72, 1.0), 0.26, 0.22)
-    m_hoof = make_mat("ObsidianHoof", (0.16, 0.18, 0.22, 1.0), 0.45, 0.35)
+    m_coat = make_mat("PearlJadeCoat", (0.93, 0.96, 0.94, 1.0), 0.06, 0.44, pattern="deer_coat", accent_rgb=(0.26, 0.88, 0.76), emissive=(0.24, 0.90, 0.78), emissive_strength=0.35)
+    m_gold = make_mat("AntlerGold", (0.96, 0.80, 0.28, 1.0), 0.84, 0.22, pattern="metal_filigree")
+    m_jade = make_mat("SpiritJade", (0.20, 0.90, 0.72, 1.0), 0.26, 0.22, pattern="jade_rune", emissive=(0.18, 0.95, 0.76), emissive_strength=0.55)
+    m_hoof = make_mat("ObsidianHoof", (0.16, 0.18, 0.22, 1.0), 0.45, 0.35, pattern="demon_scale")
 
     objs: list[bpy.types.Object] = []
 
@@ -1179,10 +1499,10 @@ def build_spirit_deer(out_path: Path) -> None:
 def build_jade_pagoda(out_path: Path) -> None:
     """飞檐云阁 Three-Tier Octagonal Curved-Eave Chinese Cloud Pavilion (~11.8m tall)."""
     clear_scene()
-    m_jade_stone = make_mat("WhiteJadeStone", (0.84, 0.88, 0.86, 1.0), 0.06, 0.66)
-    m_vermilion = make_mat("VermilionLacquer", (0.72, 0.16, 0.15, 1.0), 0.16, 0.40)
-    m_tile = make_mat("EmeraldGlazeTile", (0.14, 0.58, 0.48, 1.0), 0.26, 0.30)
-    m_gold = make_mat("PagodaGold", (0.94, 0.75, 0.26, 1.0), 0.86, 0.22)
+    m_jade_stone = make_mat("WhiteJadeStone", (0.84, 0.88, 0.86, 1.0), 0.06, 0.66, pattern="jade_stone", normal_strength=0.75)
+    m_vermilion = make_mat("VermilionLacquer", (0.72, 0.16, 0.15, 1.0), 0.16, 0.40, pattern="lacquer_wood", normal_strength=0.55)
+    m_tile = make_mat("EmeraldGlazeTile", (0.14, 0.58, 0.48, 1.0), 0.26, 0.30, pattern="glaze_tile", accent_rgb=(0.24, 0.78, 0.62), normal_strength=0.90)
+    m_gold = make_mat("PagodaGold", (0.94, 0.75, 0.26, 1.0), 0.86, 0.22, pattern="metal_filigree")
 
     objs: list[bpy.types.Object] = []
 
@@ -1246,10 +1566,10 @@ def build_jade_pagoda(out_path: Path) -> None:
 def build_practice_target(out_path: Path) -> None:
     """演武圆靶 Traditional Round Martial-Arts Target on curved wooden easel (~2.25m tall)."""
     clear_scene()
-    m_wood = make_mat("CedarEasel", (0.44, 0.26, 0.16, 1.0), 0.08, 0.68)
-    m_red = make_mat("VermilionRing", (0.88, 0.18, 0.18, 1.0), 0.14, 0.36)
-    m_ivory = make_mat("IvoryFace", (0.95, 0.93, 0.87, 1.0), 0.08, 0.44)
-    m_gold = make_mat("BullseyeGold", (0.98, 0.78, 0.22, 1.0), 0.86, 0.22)
+    m_wood = make_mat("CedarEasel", (0.44, 0.26, 0.16, 1.0), 0.08, 0.68, pattern="lacquer_wood")
+    m_red = make_mat("VermilionRing", (0.88, 0.18, 0.18, 1.0), 0.14, 0.36, pattern="bullseye")
+    m_ivory = make_mat("IvoryFace", (0.95, 0.93, 0.87, 1.0), 0.08, 0.44, pattern="bullseye")
+    m_gold = make_mat("BullseyeGold", (0.98, 0.78, 0.22, 1.0), 0.86, 0.22, pattern="metal_filigree")
 
     objs: list[bpy.types.Object] = []
 
@@ -1284,9 +1604,9 @@ def build_practice_target(out_path: Path) -> None:
 def build_sky_target(out_path: Path) -> None:
     """悬浮八卦灵环 Celestial Bagua Sky Ring Target (~2.2m diameter)."""
     clear_scene()
-    m_obsidian = make_mat("ObsidianBagua", (0.15, 0.18, 0.25, 1.0), 0.54, 0.30)
-    m_jade = make_mat("BaguaJade", (0.20, 0.92, 0.76, 1.0), 0.30, 0.20)
-    m_gold = make_mat("SpiritGold", (0.98, 0.80, 0.26, 1.0), 0.88, 0.18)
+    m_obsidian = make_mat("ObsidianBagua", (0.15, 0.18, 0.25, 1.0), 0.54, 0.30, pattern="demon_scale")
+    m_jade = make_mat("BaguaJade", (0.20, 0.92, 0.76, 1.0), 0.30, 0.20, pattern="jade_rune", emissive=(0.18, 0.96, 0.80), emissive_strength=0.85)
+    m_gold = make_mat("SpiritGold", (0.98, 0.80, 0.26, 1.0), 0.88, 0.18, pattern="metal_filigree", emissive=(1.0, 0.78, 0.24), emissive_strength=0.60)
 
     objs: list[bpy.types.Object] = []
     rot = (90.0, 0.0, 0.0)
@@ -1322,8 +1642,11 @@ def generate_all(out_dir: Path) -> None:
         ("sky-target.glb", build_sky_target),
     ]
     print(f"Generating {len(builders)} Xianxia GLB models via Blender {bpy.app.version_string}...")
-    for fname, fn in builders:
-        fn(out_dir / fname)
+    try:
+        for fname, fn in builders:
+            fn(out_dir / fname)
+    finally:
+        clear_scene()
 
 
 def parse_args() -> argparse.Namespace:

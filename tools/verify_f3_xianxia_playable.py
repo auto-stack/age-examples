@@ -38,6 +38,8 @@ def run_case(window_bin: Path, out_dir: Path, name: str, extra_args: list[str]) 
 def check_sanctuary(report: dict, label: str, min_fps: float = 60.0) -> None:
     if report.get("hud_kind") != "action":
         raise AssertionError(f"{label}: expected hud_kind=='action', got {report.get('hud_kind')}")
+    if report.get("shadow_enabled") is not True:
+        raise AssertionError(f"{label}: expected shadow_enabled==True, got {report.get('shadow_enabled')}")
     if not report.get("action_sandbox_mode"):
         raise AssertionError(f"{label}: expected action_sandbox_mode==True, got {report.get('action_sandbox_mode')}")
     if report.get("action_stage") != "Cloud Sanctuary Grounds":
@@ -77,6 +79,8 @@ def check_sanctuary(report: dict, label: str, min_fps: float = 60.0) -> None:
 def check_victory(report: dict, label: str, min_fps: float = 60.0) -> None:
     if report.get("hud_kind") != "action":
         raise AssertionError(f"{label}: expected hud_kind=='action', got {report.get('hud_kind')}")
+    if report.get("shadow_enabled") is not True:
+        raise AssertionError(f"{label}: expected shadow_enabled==True, got {report.get('shadow_enabled')}")
     if not report.get("action_victory"):
         raise AssertionError(
             f"{label}: autopilot did not achieve victory (boss_defeated={report.get('action_boss_defeated')}, "
