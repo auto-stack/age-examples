@@ -811,6 +811,121 @@ node {node_name} {{
     }
 
 
+def _emit_garage_scene(garage_dir: Path) -> None:
+    """Emit `garage/resources.at` and `garage/main.at` for the 3D spotlight turntable showroom."""
+    garage_dir.mkdir(parents=True, exist_ok=True)
+    res_lines = ['let studio_model = model3d.glb("assets/garage-studio.glb")']
+    use_names = ["studio_model"]
+    car_nodes = []
+    for spec in CAR_SPECS:
+        body_res = f"car_{spec.id}_model"
+        wheel_res = f"car_{spec.id}_wheel_model"
+        res_lines.append(f'let {body_res} = model3d.glb("assets/cars/{spec.id}.glb")')
+        res_lines.append(f'let {wheel_res} = model3d.glb("assets/cars/{spec.id}-wheel.glb")')
+        use_names.extend([body_res, wheel_res])
+        car_nodes.append(
+            f"""        model3d car_{spec.id} {{
+            model: {body_res}
+            position: (0.0, -200.0, 0.0)
+        }}"""
+        )
+        for wname in RIVAL_WHEEL_NAMES:
+            car_nodes.append(
+                f"""        model3d car_{spec.id}_wheel_{wname} {{
+            model: {wheel_res}
+            position: (0.0, -200.0, 0.0)
+        }}"""
+            )
+
+    (garage_dir / "resources.at").write_text("\n".join(res_lines) + "\n", encoding="utf-8", newline="\n")
+
+    main_at = f"""use resources: {", ".join(use_names)}
+
+node GarageShowroom {{
+    msg {{ Reset }}
+    model {{
+        var active int = 1
+    }}
+    on {{
+        .Reset -> {{ .active = 1 }}
+    }}
+    view-3d {{
+        envLight studio_env {{
+            kind: "sky"
+            intensity: 0.72
+            sky_color: (0.20, 0.28, 0.42)
+            horizon_color: (0.34, 0.42, 0.56)
+            ground_color: (0.08, 0.10, 0.14)
+        }}
+        hemisphereLight studio_fill {{
+            sky_color: (0.72, 0.84, 0.98)
+            ground_color: (0.14, 0.17, 0.22)
+            energy: 0.78
+        }}
+        directionalLight studio_key {{
+            direction: (0.48, 0.84, 0.46)
+            color: (1.00, 0.97, 0.92)
+            energy: 2.15
+        }}
+        pointLight rim_warm {{
+            position: (-4.8, 3.2, -4.6)
+            color: (1.00, 0.68, 0.34)
+            energy: 5.5
+            distance: 15.0
+        }}
+        pointLight fill_cool {{
+            position: (5.2, 2.5, -3.4)
+            color: (0.28, 0.78, 1.00)
+            energy: 4.8
+            distance: 15.0
+        }}
+        pointLight plinth_accent {{
+            position: (0.0, 0.65, 2.2)
+            color: (0.20, 0.88, 1.00)
+            energy: 2.6
+            distance: 10.0
+        }}
+        fog3d showroom_haze {{
+            mode: "linear"
+            color: (0.04, 0.05, 0.08)
+            near: 14.0
+            far: 34.0
+        }}
+        postfx3d showroom_grade {{
+            tonemapping: "aces"
+            exposure: 1.06
+            bloom_enabled: true
+            bloom_strength: 0.18
+            bloom_threshold: 0.90
+            bloom_radius: 0.42
+        }}
+        camera3d showroom_lens {{
+            fov: 42.0
+        }}
+        cameraController3d showroom_orbit {{
+            mode: "orbit"
+            target: (-0.15, 0.70, 0.0)
+            distance: 6.65
+            min_distance: 4.0
+            max_distance: 9.2
+            yaw: 0.62
+            pitch: -0.22
+            min_pitch: -0.68
+            max_pitch: -0.05
+            damping: 10.0
+            pointer_lock: false
+        }}
+        model3d studio {{
+            model: studio_model
+            position: (0.0, 0.0, 0.0)
+        }}
+{chr(10).join(car_nodes)}
+    }}
+}}
+"""
+    (garage_dir / "main.at").write_text(main_at, encoding="utf-8", newline="\n")
+
+
 def emit_rally_scene(repo_root: Path):
     """Build Stage 1, 2, 3 GLBs + stage .at sources + game.json + showcase.json."""
     import sys
@@ -991,6 +1106,9 @@ def emit_rally_scene(repo_root: Path):
         grid_pos=(0.0, 0.50, -24.0),
     )
 
+    # Emit Garage Showroom scene (garage/main.at + garage/resources.at)
+    _emit_garage_scene(rally_dir / "garage")
+
     game_json = {
         "project": "src",
         "profile": "wave2",
@@ -999,6 +1117,10 @@ def emit_rally_scene(repo_root: Path):
         "title": "Prism Coast Rally",
         "game": "none",
         "hud": "rally",
+        "garage": {
+            "project": "garage",
+            "turntable_speed": 0.45,
+        },
         "default_car": default_car_id(),
         "cars": [car_entry_dict(spec) for spec in CAR_SPECS],
         "drivers": DRIVERS_ROSTER,
@@ -1054,6 +1176,7 @@ def emit_rally_scene(repo_root: Path):
         "assets/engine-v8.wav": "Original phase-aligned harmonic cross-plane V8 engine loop.",
         "assets/engine-w16.wav": "Original phase-aligned harmonic W16 quad-turbo engine loop.",
         "assets/finish-fanfare.wav": "Original synthesized finish line major triad fanfare.",
+        "assets/garage-studio.glb": "Original Blender 5.3 procedural showroom studio, cyclorama, turntable plinth, and overhead softbox lighting GLB.",
         "assets/grid-marking.png": "Original 256x256 finish line checker texture.",
         "assets/motor-loop.wav": "Original phase-aligned harmonic engine loop.",
         "assets/skyway-circuit.glb": "Original 200-segment banked 3D rollercoaster figure-8 overpass circuit GLB with glowing chevron boost pads and straddle piers.",
@@ -1079,13 +1202,13 @@ def emit_rally_scene(repo_root: Path):
             })
     showcase_path = rally_dir / "showcase.json"
     sc = json.loads(showcase_path.read_text(encoding="utf-8"))
-    sc["plan"] = "PLAN-070"
-    sc["wave"] = "F1.10-Cars"
+    sc["plan"] = "PLAN-071"
+    sc["wave"] = "F1.11-Garage"
     sc["upstream_contracts"] = [
         "auto-ui/PLAN-175", "auto-ui/PLAN-176", "auto-ui/PLAN-177",
         "auto-ui/PLAN-178", "auto-ui/PLAN-191", "auto-ui/PLAN-192",
         "auto-ui/PLAN-193", "auto-ui/PLAN-194",
-        "auto-ui/PLAN-210", "auto-ui/PLAN-211", "auto-ui/PLAN-212",
+        "auto-ui/PLAN-210", "auto-ui/PLAN-211", "auto-ui/PLAN-212", "auto-ui/PLAN-213",
     ]
     sc["assets"]["local_files"] = local_files
     showcase_path.write_text(json.dumps(sc, indent=2) + "\n", encoding="utf-8", newline="\n")

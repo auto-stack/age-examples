@@ -79,6 +79,12 @@ def verify_manifest_and_assets() -> dict:
     assert game.get("hud") == "rally", game
     drivers = game.get("drivers", [])
     assert len(drivers) == 9, len(drivers)
+    garage = game.get("garage", {})
+    assert garage.get("project") == "garage", garage
+    assert float(garage.get("turntable_speed", 0.0)) > 0.0, garage
+    assert (RALLY_DIR / "garage" / "main.at").is_file(), "missing garage/main.at"
+    assert (RALLY_DIR / "garage" / "resources.at").is_file(), "missing garage/resources.at"
+    assert (RALLY_DIR / "assets" / "garage-studio.glb").is_file(), "missing assets/garage-studio.glb"
     assert game.get("rally", {}).get("total_laps", 0) >= 3, game
     assert len(game.get("rally", {}).get("waypoints", [])) >= 12, game
     assert len(game.get("rally", {}).get("checkpoints", [])) == 4, game
@@ -138,6 +144,30 @@ def main() -> None:
 
     start = perf_counter()
     manifest_info = verify_manifest_and_assets()
+
+    garage_png = work / "00a_garage.png"
+    cycle_png = work / "00b_garage_cycle.png"
+    flow_png = work / "00c_garage_flow.png"
+
+    garage_report = run_exe(exe, ["--smoke-garage", "--smoke-frames", "180"], garage_png)
+    assert garage_report.get("hud_kind") == "garage", garage_report
+    assert garage_report.get("flow_state") == "garage", garage_report
+    assert garage_report.get("garage_cars_count") == 9, garage_report
+    assert garage_report.get("avg_frame_ms", 999.0) < 16.6, garage_report
+
+    cycle_report = run_exe(exe, ["--smoke-garage-cycle", "--smoke-frames", "30"], cycle_png)
+    assert cycle_report.get("hud_kind") == "garage", cycle_report
+    cycle_cars = cycle_report.get("garage_cycle_cars", [])
+    cycle_hashes = cycle_report.get("garage_cycle_hashes", [])
+    assert len(cycle_cars) == 9 and len(cycle_hashes) == 9, cycle_report
+    assert len(set(cycle_hashes)) == 9, f"expected 9 distinct car renders, got {cycle_hashes}"
+    assert cycle_report.get("garage_rotation_changed") is True, cycle_report
+
+    flow_report = run_exe(exe, ["--smoke-flow", "--smoke-frames", "30"], flow_png)
+    assert flow_report.get("flow_transitions") == ["garage", "track_select", "racing", "garage"], flow_report
+    assert flow_report.get("flow_state") == "garage", flow_report
+    assert flow_report.get("rally_car") == flow_report.get("garage_car") == "laferrari", flow_report
+    assert flow_report.get("rally_stage") == "Azure Canyon", flow_report
 
     countdown_png = work / "01_countdown.png"
     stage1_png = work / "02_stage1_prism_coast.png"
@@ -236,9 +266,12 @@ def main() -> None:
         normal_reports[tag] = rep
 
     summary = {
-        "schema": "ag-examples.f1-rally-playable/4",
+        "schema": "ag-examples.f1-rally-playable/5",
         "ok": True,
         "manifest": manifest_info,
+        "garage": garage_report,
+        "garage_cycle": cycle_report,
+        "garage_flow": flow_report,
         "seed_slots_1_to_6": seed_slots,
         "countdown": countdown_report,
         "drive_stage1": drive_report,
@@ -256,7 +289,8 @@ def main() -> None:
     e1, e2, e3 = easy_reports["stage1"], easy_reports["stage2"], easy_reports["stage3"]
     n1, n2, n3 = normal_reports["stage1"], normal_reports["stage2"], normal_reports["stage3"]
     print(
-        f"PASS F1.9 Rally (AI + Random Grid, 3 stages): "
+        f"PASS F1.11 Rally (Garage + AI + Random Grid, 3 stages): "
+        f"Garage=[9cars, {garage_report['avg_frame_ms']:.2f}ms/f, flow=OK] "
         f"Easy(1ST)=[{e1['rally_total_time']:.2f}s, {e2['rally_total_time']:.2f}s, {e3['rally_total_time']:.2f}s] "
         f"Normal=[P{n1['rally_place']}/6 {n1['rally_total_time']:.2f}s, P{n2['rally_place']}/6 {n2['rally_total_time']:.2f}s, P{n3['rally_place']}/4 {n3['rally_total_time']:.2f}s] "
         f"FPS=[{fps1:.1f}, {fps2:.1f}, {fps3:.1f}] Slots={seed_slots} AC={1000.0 / max(ac_report['avg_frame_ms'], 0.001):.1f}fps ({summary['seconds']:.3f}s)"
