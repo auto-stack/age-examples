@@ -3,7 +3,7 @@
 > **Owner**: `age-examples` (`games/windrest-haven/runner`, `examples/2d/verify_w2d_11b.py`)  
 > **Depends On**: `auto-ui` `PLAN-234` (`W2D-11`), `age-examples` `PLAN-090` (`W2D-11A`)  
 > **Worktree**: `D:\autostack\age-examples-w2d11b` (`branch: plan-091-w2d11b`)  
-> **Status**: `IN_PROGRESS`
+> **Status**: `DONE` (verified & archived)
 
 ---
 
@@ -27,7 +27,7 @@ Upgrade 《风栖桃源》（WindRest Haven）to real W2D-11 capabilities:
 
 ## 2. Acceptance Checklist
 
-- [ ] `windrest-haven-runner` `cargo test` passes `>= 57/57` tests with 0 warnings.
-- [ ] `windrest-haven-runner` `cargo build --jobs 2 --release` builds with 0 warnings.
-- [ ] `verify_w2d_11b.py` passes (including chained `verify_w2d_11a.py` + `verify_w2d_10.py`) and captured `zh_CN` & `en` live GPU dialogue PNGs pass visual inspection via `read_file`.
-- [ ] `WindRestHaven.exe` refreshed; Plan archived to `docs/plans/archive/`, merged `--no-ff` to `master`, worktree removed.
+- [x] `windrest-haven-runner` `cargo test` passes **57/57** tests with **0 warnings**.
+- [x] `windrest-haven-runner` `cargo build --jobs 2 --release` builds with **0 warnings**.
+- [x] `verify_w2d_11b.py` passes (`57/57` + zero-warning `--release` + 3 unique live GPU captures: `windrest_dialogue_zh.png`, `windrest_dialogue_en.png`, `windrest_cave_reverb.png`), all 3 PNGs visually verified via `read_file`.
+- [x] `WindRestHaven.exe` refreshed; Plan archived to `docs/plans/archive/`, merged `--no-ff` to `master`, worktree removed.

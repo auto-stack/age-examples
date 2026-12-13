@@ -5,7 +5,7 @@ use std::fs;
 use std::path::Path;
 
 use agp::assets::decode_png_bytes;
-use agp::gameplay2d::Season;
+use agp::gameplay2d::{layout_rich_text, parse_bbcode, Season};
 use agp::physics2d::project_shadow_scale;
 use agp::render2d::canvas_material2d::{CanvasMaterial2D, CanvasMaterialCmd, CanvasMaterialPreset};
 use agp::render2d::gpu_particles2d::GpuParticles2dSystem;
@@ -20,6 +20,7 @@ use agp::render2d::oblique2d::{
 use agp::render2d::postfx2d::PostFx2dPass;
 use agp::render2d::primitives2d::NinePatchRect;
 use agp::render2d::sprite_fx::{SpriteBlendMode, SpriteFxCmd, SpriteFxPipeline};
+use agp::render2d::text::{DynamicTextRenderer, RichTextRenderStyle};
 use agp::renderer::sprite::frame_uv;
 use agp::renderer::GpuDevice;
 
@@ -37,6 +38,7 @@ pub struct SceneRenderer {
     gpu_particles: RefCell<GpuParticles2dSystem>,
     gpu_particles_season: RefCell<Season>,
     outline_mat: CanvasMaterial2D,
+    dynamic_text: RefCell<DynamicTextRenderer>,
 }
 
 impl SceneRenderer {
@@ -92,6 +94,8 @@ impl SceneRenderer {
                 let _ = lit_pipeline.register_linear_texture(gpu, "props_specular", &spec);
             }
         }
+        let dynamic_text = DynamicTextRenderer::load_default_with_cjk(gpu, format, 21.0)
+            .map_err(|e| format!("DynamicTextRenderer: {e}"))?;
         Ok(Self {
             engine,
             fx_pipeline,
@@ -101,29 +105,7 @@ impl SceneRenderer {
             gpu_particles: RefCell::new(gpu_particles),
             gpu_particles_season: RefCell::new(world.clock.season),
             outline_mat,
-        })
-    }
-
-    fn make_cropped_sprite(
-        world: &World,
-        sprite_key: &str,
-        left_x: f32,
-        center_y: f32,
-        full_size: [f32; 2],
-        width_frac: f32,
-        color: [f32; 4],
-    ) -> Option<ObliqueSprite> {
-        let entry = world.manifest.sprites.get(sprite_key)?;
-        let frac = width_frac.clamp(0.05, 1.0);
-        let crop_px = ((entry.rect[2] as f32) * frac).round().max(1.0) as u32;
-        let crop_w = full_size[0] * (crop_px as f32 / entry.rect[2].max(1) as f32);
-        Some(ObliqueSprite {
-            atlas: entry.atlas.clone(),
-            rect: [entry.rect[0], entry.rect[1], crop_px, entry.rect[3]],
-            center: [left_x + crop_w * 0.5, center_y],
-            size: [crop_w, full_size[1]],
-            flip: false,
-            color,
+            dynamic_text: RefCell::new(dynamic_text),
         })
     }
 
@@ -510,18 +492,6 @@ impl SceneRenderer {
             ) {
                 atmosphere.push(s);
             }
-            let line_key = format!("dialogue_line_{}", world.talk_line);
-            if let Some(s) = Self::make_cropped_sprite(
-                world,
-                &line_key,
-                box_left + 2.95,
-                box_cy + 0.10,
-                [11.25, 1.125],
-                world.dialogue_reveal(),
-                [1.0, 1.0, 1.0, 1.0],
-            ) {
-                atmosphere.push(s);
-            }
         }
 
         let clear_color = match world.current_map.as_str() {
@@ -895,6 +865,55 @@ impl SceneRenderer {
             self.fx_pipeline
                 .render_with(gpu.device(), gpu.queue(), view, &fx_cmds, self.engine.store())
                 .map_err(|e| format!("fx render_with: {e}"))?;
+        }
+
+        // Real GPU DynamicTextRenderer overlay (live CJK/EN dialogue + locale & Area2D bus pill)
+        {
+            let mut dt = self.dynamic_text.borrow_mut();
+            let area_tag = world
+                .active_area_bus
+                .as_deref()
+                .unwrap_or(world.current_map.as_str());
+            let badge_src = format!(
+                "[b][color=#FFE8A3]{}[/color][/b] | [color=#88D8FF]{area_tag}[/color]",
+                world.i18n.active_locale
+            );
+            let mut all_quads = Vec::new();
+            let badge_spans = parse_bbcode(&badge_src, [1.0, 1.0, 1.0, 1.0], 120.0);
+            let badge_layout =
+                layout_rich_text(&badge_spans, [1042.0, 88.0], 230.0, 26.0, world.elapsed, |ch| {
+                    dt.measure_char(ch)
+                });
+            let style = RichTextRenderStyle::default();
+            all_quads.extend(dt.build_rich_quads(gpu, &badge_layout, &style));
+
+            if !world.last_harvest_notice.is_empty() {
+                let notice_spans =
+                    parse_bbcode(&world.last_harvest_notice, [0.95, 0.98, 0.72, 1.0], 120.0);
+                let notice_layout = layout_rich_text(
+                    &notice_spans,
+                    [420.0, 26.0],
+                    440.0,
+                    28.0,
+                    world.elapsed,
+                    |ch| dt.measure_char(ch),
+                );
+                all_quads.extend(dt.build_rich_quads(gpu, &notice_layout, &style));
+            }
+
+            if world.active_action == ACTION_TALK {
+                let spans = world.dialogue_rich_text.visible_spans();
+                let dlg_layout =
+                    layout_rich_text(&spans, [332.0, 520.0], 736.0, 30.0, world.elapsed, |ch| {
+                        dt.measure_char(ch)
+                    });
+                all_quads.extend(dt.build_rich_quads(gpu, &dlg_layout, &style));
+            }
+
+            if !all_quads.is_empty() {
+                dt.set_ortho_camera(gpu, 0.0, 1280.0, 720.0, 0.0);
+                dt.render(gpu, view, &all_quads);
+            }
         }
         Ok(())
     }
