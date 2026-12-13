@@ -1,7 +1,7 @@
 ---
 id: 085
 title: "AGE W2D-8B: WindRest Haven Spatial 2D Audio & Spirit Cave Reverb"
-status: in_progress
+status: done
 design: ../../auto-ui/docs/design/autographics/age-2d-godot-parity-roadmap.md
 ---
 

@@ -6,6 +6,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use agp::assets::decode_png_bytes;
+#[cfg(test)]
+use agp::audio::evaluate_spatial_2d;
+use agp::audio::{AudioBus, AudioListener2d, AudioStreamPlayer2d, BusEffectPreset};
 use agp::core::hot_reload::HotReloadWatcher;
 use agp::gameplay2d::{
     check_warp, load_verified, save_atomic, AStarGrid2d, Container, CraftRecipe, CraftingBook,
@@ -336,6 +339,15 @@ impl Facing {
             Self::North => 1,
             Self::East => 2,
             Self::West => 3,
+        }
+    }
+
+    pub fn unit(self) -> [f32; 2] {
+        match self {
+            Self::South => [0.0, 1.0],
+            Self::North => [0.0, -1.0],
+            Self::East => [1.0, 0.0],
+            Self::West => [-1.0, 0.0],
         }
     }
 }
@@ -1573,6 +1585,112 @@ impl World {
     pub fn lighting_at_point(&self, point: [f32; 2]) -> [f32; 3] {
         let (modulate, lights) = self.collect_lights();
         evaluate_light_at(modulate.ambient, &lights, point)
+    }
+
+    pub fn zone_bus_effect(&self) -> BusEffectPreset {
+        match self.current_map.as_str() {
+            "spirit_cave" => BusEffectPreset::CaveReverb,
+            _ => BusEffectPreset::Dry,
+        }
+    }
+
+    pub fn audio_listener(&self) -> AudioListener2d {
+        AudioListener2d {
+            position: [self.player_x, self.player_foot_y],
+            pan_range: 10.0,
+        }
+    }
+
+    pub fn collect_spatial_emitters(&self) -> Vec<AudioStreamPlayer2d> {
+        let mut emitters = Vec::new();
+        match self.current_map.as_str() {
+            "farm" => {
+                emitters.push(AudioStreamPlayer2d {
+                    id: "farm_creek_water".into(),
+                    sound_key: "sfx_water".into(),
+                    position: [24.4, 13.5],
+                    max_distance: 14.0,
+                    attenuation_exp: 1.5,
+                    base_volume: 0.72,
+                    bus: AudioBus::Ambience,
+                });
+                emitters.push(AudioStreamPlayer2d {
+                    id: "farm_bell_post".into(),
+                    sound_key: "sfx_talk_open".into(),
+                    position: [15.0, 12.0],
+                    max_distance: 14.0,
+                    attenuation_exp: 1.5,
+                    base_volume: 0.65,
+                    bus: AudioBus::Sfx,
+                });
+            }
+            "spirit_cave" => {
+                emitters.push(AudioStreamPlayer2d {
+                    id: "cave_crystal_hum".into(),
+                    sound_key: "sfx_dusk".into(),
+                    position: [10.5, 8.2],
+                    max_distance: 16.0,
+                    attenuation_exp: 1.3,
+                    base_volume: 0.80,
+                    bus: AudioBus::Ambience,
+                });
+                for node in &self.ore_nodes {
+                    if !node.mined {
+                        emitters.push(AudioStreamPlayer2d {
+                            id: format!("cave_{}", node.id),
+                            sound_key: "sfx_harvest".into(),
+                            position: [node.x, node.y],
+                            max_distance: 12.0,
+                            attenuation_exp: 1.5,
+                            base_volume: 0.75,
+                            bus: AudioBus::Sfx,
+                        });
+                    }
+                }
+            }
+            "qingxi_town" => {
+                emitters.push(AudioStreamPlayer2d {
+                    id: "town_lantern_plaza".into(),
+                    sound_key: "sfx_talk_open".into(),
+                    position: [10.0, 9.0],
+                    max_distance: 15.0,
+                    attenuation_exp: 1.5,
+                    base_volume: 0.60,
+                    bus: AudioBus::Ambience,
+                });
+            }
+            _ => {
+                emitters.push(AudioStreamPlayer2d {
+                    id: "interior_hearth".into(),
+                    sound_key: "sfx_dusk".into(),
+                    position: [8.0, 4.5],
+                    max_distance: 12.0,
+                    attenuation_exp: 1.5,
+                    base_volume: 0.55,
+                    bus: AudioBus::Ambience,
+                });
+            }
+        }
+        emitters
+    }
+
+    pub fn spatial_event_origin(&self, ev: &AudioEvent) -> Option<([f32; 2], AudioBus)> {
+        let [fx, fy] = self.facing.unit();
+        match ev {
+            AudioEvent::Footstep(_) | AudioEvent::Jump => {
+                Some(([self.player_x, self.player_foot_y], AudioBus::Sfx))
+            }
+            AudioEvent::Plant | AudioEvent::Water | AudioEvent::Harvest => Some((
+                [self.player_x + fx * 0.9, self.player_foot_y + fy * 0.9],
+                AudioBus::Sfx,
+            )),
+            AudioEvent::AttackSwing | AudioEvent::OreMined | AudioEvent::EnemyDefeated => Some((
+                [self.player_x + fx * 1.1, self.player_foot_y + fy * 1.1],
+                AudioBus::Sfx,
+            )),
+            AudioEvent::TalkLine(_) => Some(([self.player_x + fx, self.player_foot_y], AudioBus::Sfx)),
+            _ => None,
+        }
     }
 
     pub fn craft_rice_cake(&mut self) -> Result<(), String> {
@@ -3532,5 +3650,70 @@ mod tests {
         assert_eq!(cmds.len(), 9);
         assert!((cmds[0].size[0] - 0.3).abs() < 1e-4);
         assert!((cmds[8].size[1] - 0.3).abs() < 1e-4);
+    }
+
+    #[test]
+    fn w2d8b_spirit_cave_enables_cave_reverb_bus_effect() {
+        let mut world = World::load(&project_root()).expect("world load");
+        assert_eq!(world.zone_bus_effect(), BusEffectPreset::Dry);
+        world.warp_to_zone("spirit_cave").expect("warp spirit_cave");
+        assert_eq!(world.zone_bus_effect(), BusEffectPreset::CaveReverb);
+        world.warp_to_zone("farm").expect("warp farm");
+        assert_eq!(world.zone_bus_effect(), BusEffectPreset::Dry);
+    }
+
+    #[test]
+    fn w2d8b_farm_and_cave_emit_zone_spatial_audio_emitters() {
+        let mut world = World::load(&project_root()).expect("world load");
+        let farm_emitters = world.collect_spatial_emitters();
+        assert!(farm_emitters.iter().any(|e| e.id == "farm_creek_water"));
+        assert!(farm_emitters.iter().any(|e| e.id == "farm_bell_post"));
+
+        world.warp_to_zone("spirit_cave").expect("warp spirit_cave");
+        let cave_emitters = world.collect_spatial_emitters();
+        assert!(cave_emitters.iter().any(|e| e.id == "cave_crystal_hum"));
+        assert!(cave_emitters.iter().any(|e| e.id.starts_with("cave_")));
+    }
+
+    #[test]
+    fn w2d8b_spatial_audio_pans_left_right_and_attenuates_over_distance() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.player_x = 18.0;
+        world.player_foot_y = 13.5;
+        let listener = world.audio_listener();
+        let emitters = world.collect_spatial_emitters();
+        let bell_left = emitters.iter().find(|e| e.id == "farm_bell_post").unwrap();
+        let creek_right = emitters.iter().find(|e| e.id == "farm_creek_water").unwrap();
+
+        let left_sample = evaluate_spatial_2d(bell_left, listener, 1.0, BusEffectPreset::Dry);
+        let right_sample = evaluate_spatial_2d(creek_right, listener, 1.0, BusEffectPreset::Dry);
+        assert!(left_sample.pan < -0.2, "bell to west should pan left: {left_sample:?}");
+        assert!(right_sample.pan > 0.5, "creek to east should pan right: {right_sample:?}");
+
+        world.player_x = 0.0;
+        let far_sample = evaluate_spatial_2d(creek_right, world.audio_listener(), 1.0, BusEffectPreset::Dry);
+        assert!(!far_sample.in_range);
+        assert_eq!(far_sample.volume, 0.0);
+    }
+
+    #[test]
+    fn w2d8b_spatial_audio_engine_routes_cave_reverb_with_mock_backend() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.warp_to_zone("spirit_cave").expect("warp spirit_cave");
+        let effect = world.zone_bus_effect();
+        assert_eq!(effect, BusEffectPreset::CaveReverb);
+
+        let emitter = world.collect_spatial_emitters().into_iter().next().unwrap();
+        let listener = world.audio_listener();
+        let mut engine = agp::audio::AudioEngine::new_mock(44100);
+        let wav_path = project_root()
+            .join("assets")
+            .join("audio")
+            .join(format!("{}.wav", emitter.sound_key));
+        engine.load_file(&emitter.sound_key, &wav_path).unwrap();
+        engine.set_bus_effect(AudioBus::Ambience, effect);
+        let sample = engine.play_sfx_spatial(&emitter, listener, 1.0).unwrap();
+        assert!(sample.in_range);
+        assert!(sample.reverb_tail);
     }
 }
