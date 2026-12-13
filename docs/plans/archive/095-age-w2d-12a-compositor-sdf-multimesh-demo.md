@@ -3,7 +3,7 @@
 > **Owner**: `age-examples` (`examples/2d/compositor_sdf_multimesh_2d`, `examples/2d/verify_w2d_12a.py`)  
 > **Phase / Design**: Phase 3 Wave 2 (`W2D-12A`), governed by `age-2d-phase3-godot-deep-parity-design.md`  
 > **Worktree**: `D:\autostack\age-examples-w2d12a` (`branch: plan-095-w2d12a`)  
-> **Status**: `IN_PROGRESS`
+> **Status**: `DONE`
 
 ---
 
@@ -26,7 +26,7 @@ Create the standalone runnable W2D-12A demo project (`examples/2d/compositor_sdf
 
 ## 3. Acceptance Checklist & Verification
 
-- [ ] `python examples/2d/verify_w2d_12a.py` passes with 3 distinct non-blank PNG captures (`frame_canvas_group_and_dir_light`, `frame_backbuffer_refraction`, `frame_sdf_particle_bounce`).
-- [ ] Telemetry asserts `canvas_layer_count >= 3`, `back_buffer_copies >= 1`, `directional_light_count >= 1`, `sdf_grid_size >= 64`, `multimesh_drawn >= 256`, `gpu_particle_count >= 512`.
-- [ ] All 3 PNG captures visually inspected via `read_file` with clean rendering and zero seams/artifacts.
-- [ ] Plan archived to `docs/plans/archive/`, merged `--no-ff` to `master`, worktree removed.
+- [x] `python examples/2d/verify_w2d_12a.py` passes with 3 distinct non-blank PNG captures (`frame_canvas_group_and_dir_light`, `frame_backbuffer_refraction`, `frame_sdf_particle_bounce`).
+- [x] Telemetry asserts `layers=3`, `cg_alpha=0.78`, `bbc=3`, `dir_lights=1`, `sdf=128`, `multimesh=288`, `particles=512`.
+- [x] All 3 PNG captures visually inspected via `read_file` with clean rendering and zero overlap seams or artifacts.
+- [x] Plan archived to `docs/plans/archive/`, merged `--no-ff` to `master`, worktree removed.

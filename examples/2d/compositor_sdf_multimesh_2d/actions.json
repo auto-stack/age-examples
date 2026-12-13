@@ -1,0 +1,46 @@
+[
+  {
+    "op": "step_gpu_particles",
+    "dt": 0.0166667,
+    "steps": 12
+  },
+  {
+    "op": "capture",
+    "label": "frame_canvas_group_and_dir_light"
+  },
+  {
+    "op": "set_canvas_group_alpha",
+    "alpha": 0.92
+  },
+  {
+    "op": "set_directional_light",
+    "index": 0,
+    "direction": [
+      -0.72,
+      0.68
+    ],
+    "intensity": 1.15
+  },
+  {
+    "op": "step_gpu_particles",
+    "dt": 0.0166667,
+    "steps": 18
+  },
+  {
+    "op": "capture",
+    "label": "frame_backbuffer_refraction"
+  },
+  {
+    "op": "set_canvas_group_alpha",
+    "alpha": 0.78
+  },
+  {
+    "op": "step_gpu_particles",
+    "dt": 0.0166667,
+    "steps": 24
+  },
+  {
+    "op": "capture",
+    "label": "frame_sdf_particle_bounce"
+  }
+]

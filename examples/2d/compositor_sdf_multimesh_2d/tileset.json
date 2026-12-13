@@ -1,0 +1,61 @@
+{
+  "schema": "age.tileset/2",
+  "atlases": [
+    {
+      "id": "w2d12",
+      "path": "atlas.png",
+      "width": 256,
+      "height": 128
+    }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "stone",
+      "atlas": "w2d12",
+      "rect": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 2,
+      "name": "meadow",
+      "atlas": "w2d12",
+      "rect": [
+        64,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 3,
+      "name": "creek_bed",
+      "atlas": "w2d12",
+      "rect": [
+        128,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 4,
+      "name": "pillar",
+      "atlas": "w2d12",
+      "rect": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "solid": false
+    }
+  ]
+}
