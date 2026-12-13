@@ -1,0 +1,10 @@
+[
+  { "op": "capture", "label": "hard_shadow_left" },
+  { "op": "set_light_pos", "index": 0, "pos": [9.8, 3.5] },
+  { "op": "set_shadow_filter", "index": 0, "filter": "pcf13", "smooth": 0.32 },
+  { "op": "capture", "label": "soft_shadow_right" },
+  { "op": "set_day_night_curve_time", "t": 0.78 },
+  { "op": "set_light_pos", "index": 0, "pos": [6.1, 1.7] },
+  { "op": "set_shadow_filter", "index": 0, "filter": "pcf5", "smooth": 0.22 },
+  { "op": "capture", "label": "golden_hour_curve" }
+]
