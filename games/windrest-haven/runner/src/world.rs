@@ -27,11 +27,13 @@ use agp::render2d::autotile::{blob47_index, blob47_mask, NEIGHBORS_8};
 #[cfg(test)]
 use agp::render2d::autotile::cardinal_mask;
 use agp::render2d::camera2d::Camera2d;
+use agp::render2d::compositor2d::MultiMesh2dInstance;
 use agp::render2d::gpu_particles2d::{GpuParticlePreset, GpuParticles2dConfig};
 #[cfg(test)]
 use agp::render2d::lighting2d::{evaluate_light_at, evaluate_light_with_shadows, shadow_visibility_at};
 use agp::render2d::lighting2d::{
-    CanvasModulate, DayNightCurve2D, LightOccluder2D, PointLight2d, ShadowFilter2D,
+    CanvasModulate, DayNightCurve2D, DirectionalLight2D, LightOccluder2D, PointLight2d,
+    ShadowFilter2D,
 };
 use agp::render2d::particles2d::{ParticleEmitter2d, ParticleEmitterConfig, ParticlePreset};
 use agp::render2d::postfx2d::{PostFx2dConfig, WaterReflectionRegion};
@@ -1605,6 +1607,129 @@ impl World {
                 }
             })
             .collect()
+    }
+
+    /// Generates GPU-instanced meadow grass blades (`MultiMesh2dPipeline`) across outdoor
+    /// grass tiles, colored per season so 1 draw call animates the entire homestead breeze.
+    pub fn collect_meadow_multimesh(&self) -> Vec<MultiMesh2dInstance> {
+        if self.current_map != "farm" && self.current_map != "qingxi_town" {
+            return Vec::new();
+        }
+        let zone = self.active_zone();
+        let (col_a, col_b) = match self.clock.season {
+            Season::Spring => ([0.34, 0.72, 0.30, 0.90], [0.48, 0.82, 0.38, 0.94]),
+            Season::Summer => ([0.26, 0.66, 0.28, 0.90], [0.38, 0.78, 0.34, 0.94]),
+            Season::Autumn => ([0.74, 0.60, 0.26, 0.90], [0.86, 0.68, 0.30, 0.94]),
+            Season::Winter => ([0.68, 0.80, 0.78, 0.88], [0.78, 0.88, 0.88, 0.92]),
+        };
+        let mut out = Vec::with_capacity(640);
+        for ty in 0..zone.height {
+            for tx in 0..zone.width {
+                let key = zone.ground[ty][tx].as_str();
+                if !key.starts_with("grass") {
+                    continue;
+                }
+                let blocked_by_entity = zone.entities.iter().any(|e| {
+                    let cx = tx as f32 + 0.5;
+                    let cy = ty as f32 + 0.5;
+                    let in_coll = e.coll.is_some_and(|c| {
+                        cx >= c[0] - 0.15 && cx <= c[2] + 0.15 && cy >= c[1] - 0.15 && cy <= c[3] + 0.15
+                    });
+                    let in_visual = !e.sprite.is_empty()
+                        && !e.is_bridge
+                        && cx >= e.x - e.w * 0.44
+                        && cx <= e.x + e.w * 0.44
+                        && cy >= e.foot_y - e.h * 0.85
+                        && cy <= e.foot_y + 0.10;
+                    in_coll || in_visual
+                });
+                if blocked_by_entity {
+                    continue;
+                }
+                for sub in 0..2usize {
+                    let seed = (tx * 73 + ty * 139 + sub * 37) as f32;
+                    let ox = 0.25 + ((seed * 0.618).fract()) * 0.55;
+                    let oy = 0.32 + ((seed * 0.381).fract()) * 0.55;
+                    let bx = tx as f32 + ox;
+                    let by = ty as f32 + oy;
+                    if (bx - self.player_x).hypot(by - self.player_foot_y) < 0.75 {
+                        continue;
+                    }
+                    let tint = if (tx + ty + sub) % 2 == 0 { col_a } else { col_b };
+                    out.push(MultiMesh2dInstance {
+                        pos: [bx, by],
+                        size: [0.09, 0.22 + (sub as f32) * 0.05],
+                        rotation: ((tx + sub) as f32 * 0.7).sin() * 0.08,
+                        uv_rect: [0.0, 0.0, 1.0, 1.0],
+                        color: tint,
+                        wind_phase: bx * 0.55 + by * 0.35,
+                    });
+                    if out.len() >= 960 {
+                        return out;
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// True if `ent` is an overhead house eave or tree canopy currently occluding the player.
+    pub fn is_entity_occluding_player(&self, ent: &MapEntity) -> bool {
+        let is_canopy = matches!(
+            ent.sprite.as_str(),
+            "farmhouse" | "shop_building" | "peach_tree" | "willow" | "bamboo"
+        );
+        if !is_canopy {
+            return false;
+        }
+        self.player_foot_y < ent.foot_y - 0.10
+            && self.player_foot_y >= ent.foot_y - ent.h * 0.88
+            && (self.player_x - ent.x).abs() <= ent.w * 0.46
+    }
+
+    /// Uniform `CanvasGroup2dPass` alpha (`0.52`) when the player walks behind any eave or canopy.
+    pub fn player_behind_eave_fade(&self) -> f32 {
+        if self
+            .active_zone()
+            .entities
+            .iter()
+            .any(|e| self.is_entity_occluding_player(e))
+        {
+            0.52
+        } else {
+            1.0
+        }
+    }
+
+    /// Creek water surface rectangles `[cx, cy, w, h]` sampled by `BackBufferCopy2d` + `ScreenRefraction`.
+    pub fn collect_creek_refraction_rects(&self) -> Vec<[f32; 4]> {
+        self.collect_water_reflection_regions()
+            .into_iter()
+            .map(|r| {
+                [
+                    (r.min[0] + r.max[0]) * 0.5,
+                    (r.min[1] + r.max[1]) * 0.5,
+                    (r.max[0] - r.min[0]).max(0.2),
+                    (r.max[1] - r.min[1]).max(0.2),
+                ]
+            })
+            .collect()
+    }
+
+    /// Parallel sunset `DirectionalLight2D` for outdoor zones at dusk.
+    pub fn collect_directional_lights(&self) -> Vec<DirectionalLight2D> {
+        if !self.is_dusk || (self.current_map != "farm" && self.current_map != "qingxi_town") {
+            return Vec::new();
+        }
+        vec![DirectionalLight2D {
+            direction: [0.80, 0.60],
+            color: [1.0, 0.78, 0.50],
+            intensity: 0.82,
+            shadow_enabled: true,
+            shadow_color: [0.05, 0.07, 0.16, 0.78],
+            shadow_max_distance: 12.0,
+            ..Default::default()
+        }]
     }
 
     pub fn collect_postfx_config(&self) -> PostFx2dConfig {
@@ -4028,5 +4153,48 @@ mod tests {
             "expected spirit_cave_reverb enter event, got {:?}",
             world.area_overlap_events
         );
+    }
+
+    #[test]
+    fn w2d12b_meadow_multimesh_spawns_over_320_blades_and_adapts_to_season() {
+        let mut world = World::load(&project_root()).expect("world load");
+        let spring = world.collect_meadow_multimesh();
+        assert!(spring.len() >= 320, "expected >= 320 farm grass blades, got {}", spring.len());
+        world.clock.season = Season::Autumn;
+        let autumn = world.collect_meadow_multimesh();
+        assert_eq!(autumn.len(), spring.len());
+        assert_ne!(spring[0].color, autumn[0].color);
+    }
+
+    #[test]
+    fn w2d12b_eave_and_canopy_occlusion_triggers_canvas_group_fade() {
+        let mut world = World::load(&project_root()).expect("world load");
+        assert!((world.player_behind_eave_fade() - 1.0).abs() < 1e-4);
+        // Walk behind farmhouse eave (center x=9.8, foot_y=8.9, h=6.5)
+        world.player_x = 9.8;
+        world.player_foot_y = 7.4;
+        assert!((world.player_behind_eave_fade() - 0.52).abs() < 1e-4);
+    }
+
+    #[test]
+    fn w2d12b_creek_refraction_rects_match_farm_water_regions() {
+        let world = World::load(&project_root()).expect("world load");
+        let rects = world.collect_creek_refraction_rects();
+        let regions = world.collect_water_reflection_regions();
+        assert!(!rects.is_empty());
+        assert_eq!(rects.len(), regions.len());
+        assert!(rects.iter().all(|r| r[2] > 0.2 && r[3] > 0.2));
+    }
+
+    #[test]
+    fn w2d12b_dusk_directional_light_enables_parallel_shadows_outdoors() {
+        let mut world = World::load(&project_root()).expect("world load");
+        assert!(world.collect_directional_lights().is_empty());
+        world.toggle_dusk();
+        let dls = world.collect_directional_lights();
+        assert_eq!(dls.len(), 1);
+        assert!(dls[0].shadow_enabled && dls[0].intensity > 0.5);
+        world.warp_to_zone("cottage").expect("cottage warp");
+        assert!(world.collect_directional_lights().is_empty());
     }
 }
