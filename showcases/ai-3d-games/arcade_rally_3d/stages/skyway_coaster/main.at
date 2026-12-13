@@ -1,4 +1,4 @@
-use resources: racer, rival_violet, rival_azure, rival_gold, wheel_mesh, coast_circuit, coast_scenery
+use resources: racer, racer_wheel, rival_car_1, rival_wheel_1, rival_car_2, rival_wheel_2, rival_car_3, rival_wheel_3, coast_circuit, coast_scenery
 
 fn lap_signal(laps int, best int) float {
     if laps > 0 && best > 0 { return 1.55 }
@@ -145,19 +145,19 @@ node SkywayCoaster {
             friction: 0.04
         }
         model3d left_front {
-            model: wheel_mesh
+            model: racer_wheel
             position: (0.88, 0.8500, -18.6800)
         }
         model3d right_front {
-            model: wheel_mesh
+            model: racer_wheel
             position: (-0.88, 0.8500, -18.6800)
         }
         model3d left_rear {
-            model: wheel_mesh
+            model: racer_wheel
             position: (0.88, 0.8500, -21.3200)
         }
         model3d right_rear {
-            model: wheel_mesh
+            model: racer_wheel
             position: (-0.88, 0.8500, -21.3200)
         }
         vehicleController3d driver {
@@ -174,7 +174,7 @@ node SkywayCoaster {
         }
 
         model3d rival_1 {
-            model: rival_violet
+            model: rival_car_1
             position: (-5.2005, 1.0801, -4.5605)
             yaw: 0.1216
         }
@@ -190,27 +190,27 @@ node SkywayCoaster {
             restitution: 0.25
         }
         model3d rival_1_wheel_fl {
-            model: wheel_mesh
+            model: rival_wheel_1
             position: (-4.1669, 0.9501, -3.3569)
             yaw: 0.1216
         }
         model3d rival_1_wheel_fr {
-            model: wheel_mesh
+            model: rival_wheel_1
             position: (-5.9139, 0.9501, -3.1435)
             yaw: 0.1216
         }
         model3d rival_1_wheel_rl {
-            model: wheel_mesh
+            model: rival_wheel_1
             position: (-4.4871, 0.9501, -5.9774)
             yaw: 0.1216
         }
         model3d rival_1_wheel_rr {
-            model: wheel_mesh
+            model: rival_wheel_1
             position: (-6.2341, 0.9501, -5.7640)
             yaw: 0.1216
         }
         model3d rival_2 {
-            model: rival_azure
+            model: rival_car_2
             position: (3.0801, 1.0906, -0.6446)
             yaw: 0.1396
         }
@@ -226,27 +226,27 @@ node SkywayCoaster {
             restitution: 0.25
         }
         model3d rival_2_wheel_fl {
-            model: wheel_mesh
+            model: rival_wheel_2
             position: (4.1352, 0.9606, 0.5400)
             yaw: 0.1396
         }
         model3d rival_2_wheel_fr {
-            model: wheel_mesh
+            model: rival_wheel_2
             position: (2.3924, 0.9606, 0.7850)
             yaw: 0.1396
         }
         model3d rival_2_wheel_rl {
-            model: wheel_mesh
+            model: rival_wheel_2
             position: (3.7678, 0.9606, -2.0743)
             yaw: 0.1396
         }
         model3d rival_2_wheel_rr {
-            model: wheel_mesh
+            model: rival_wheel_2
             position: (2.0250, 0.9606, -1.8293)
             yaw: 0.1396
         }
         model3d rival_3 {
-            model: rival_gold
+            model: rival_car_3
             position: (-5.0600, 1.2237, 3.4676)
             yaw: 0.1616
         }
@@ -262,22 +262,22 @@ node SkywayCoaster {
             restitution: 0.25
         }
         model3d rival_3_wheel_fl {
-            model: wheel_mesh
+            model: rival_wheel_3
             position: (-3.9791, 1.0937, 4.6288)
             yaw: 0.1616
         }
         model3d rival_3_wheel_fr {
-            model: wheel_mesh
+            model: rival_wheel_3
             position: (-5.7162, 1.0937, 4.9120)
             yaw: 0.1616
         }
         model3d rival_3_wheel_rl {
-            model: wheel_mesh
+            model: rival_wheel_3
             position: (-4.4038, 1.0937, 2.0232)
             yaw: 0.1616
         }
         model3d rival_3_wheel_rr {
-            model: wheel_mesh
+            model: rival_wheel_3
             position: (-6.1409, 1.0937, 2.3063)
             yaw: 0.1616
         }

@@ -2,8 +2,8 @@
   "schema": "ag-examples.ai-3d-game-track-b/1",
   "id": "showcases/ai-3d-games/arcade_rally_3d",
   "title": "Prism Coast Rally",
-  "plan": "PLAN-069",
-  "wave": "F1.9-AI",
+  "plan": "PLAN-070",
+  "wave": "F1.10-Cars",
   "upstream_contracts": [
     "auto-ui/PLAN-175",
     "auto-ui/PLAN-176",
@@ -14,7 +14,8 @@
     "auto-ui/PLAN-193",
     "auto-ui/PLAN-194",
     "auto-ui/PLAN-210",
-    "auto-ui/PLAN-211"
+    "auto-ui/PLAN-211",
+    "auto-ui/PLAN-212"
   ],
   "entry": "main",
   "entry_node": "PrismCoast",
@@ -59,6 +60,114 @@
         "origin": "Original sculpted canyon mesas, coastal islands, lighthouse, skyline, suspension bridge, and yachts GLB."
       },
       {
+        "path": "assets/cars/bugatti_veyron-wheel.glb",
+        "license": "CC0-1.0",
+        "sha256": "fa0e697f2f985002c6212f6b9b79a9d211e8b1300f0cab5573452527e9f9f51e",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/bugatti_veyron.glb",
+        "license": "CC0-1.0",
+        "sha256": "2602de2053dbcce692e6beea0cdb5cb57ebfcf4a95d9f48f5506ac5f7e209701",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/coral_arrow-wheel.glb",
+        "license": "CC0-1.0",
+        "sha256": "558aa5821c6c8b5914e2ccc7c9528ed783a32a512cac08129170ae0ba9184085",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/coral_arrow.glb",
+        "license": "CC0-1.0",
+        "sha256": "20ef1aeaccda3ffe76de056f4c88698a149fc786d2bfee797ad6f0df0e1f7d80",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/koenigsegg_jesko-wheel.glb",
+        "license": "CC0-1.0",
+        "sha256": "548e37088c77cbca2945f13e10d1454bacfec720178e40a6af8249186dea4486",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/koenigsegg_jesko.glb",
+        "license": "CC0-1.0",
+        "sha256": "6c4025f3938eceee2535cddff47eea8e1c3b84b8caf34fc0cbd56d992a0078c6",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/laferrari-wheel.glb",
+        "license": "CC0-1.0",
+        "sha256": "068d417fcc13eafa26b869e87866db985ea63e376f448dc33db277d0a2682e20",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/laferrari.glb",
+        "license": "CC0-1.0",
+        "sha256": "4eeeb6057218837cc22764d8d12ca5c805b51053e173f1fb07c61edf0667ddbb",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/lambo_aventador_svj-wheel.glb",
+        "license": "CC0-1.0",
+        "sha256": "6788476ad736617c0869024b841540cbc31356526ec1a1405a3620e9a2c6b373",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/lambo_aventador_svj.glb",
+        "license": "CC0-1.0",
+        "sha256": "330be4f35e3136f513bf099c927418782d864b0b2f33455baea5ede537af85e5",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/mclaren_p1-wheel.glb",
+        "license": "CC0-1.0",
+        "sha256": "2b9aa33243fed4d048aea8acee58a2756cf94ffa7720c80ddda92864a5b78c7b",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/mclaren_p1.glb",
+        "license": "CC0-1.0",
+        "sha256": "904fd9c6d1b6cc2ee8d3034b1c65fe6110492733fdc88144b41c559caae696ec",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/porsche_918-wheel.glb",
+        "license": "CC0-1.0",
+        "sha256": "b9281ad96a15c2c10d82bb16cedc8327256c61fa6b2f3d3da6890761872bcbb9",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/porsche_918.glb",
+        "license": "CC0-1.0",
+        "sha256": "fda8228486962ee43ef463ca88d17cdf6b18cc1b94f7fb2ebb9f9297f9554171",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/xiaomi_su7_ultra-wheel.glb",
+        "license": "CC0-1.0",
+        "sha256": "3eb5f5d62848c95482495f6f2c72018a6d7968327577b5372326340e39dfa165",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/xiaomi_su7_ultra.glb",
+        "license": "CC0-1.0",
+        "sha256": "b71d7a4d46d9673485a3055141fffbd224758560584b30c6949e274776f55d75",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/yangwang_u9_xtreme-wheel.glb",
+        "license": "CC0-1.0",
+        "sha256": "f79677875554414a318528e14d442220ea0156018cf43a12de8d372749360b02",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
+        "path": "assets/cars/yangwang_u9_xtreme.glb",
+        "license": "CC0-1.0",
+        "sha256": "b4697db82bf58b930cc6eb53210c65d94a090ddd0e4ff79a67045d36a5c45354",
+        "origin": "Original Blender 5.3 procedural tribute model, no trademarks"
+      },
+      {
         "path": "assets/checkpoint-chime.wav",
         "license": "CC0-1.0",
         "sha256": "2700bd34de38fa5f0bcce09134b389588dab361e53d75725117c3ee48c5df109",
@@ -75,12 +184,6 @@
         "license": "CC0-1.0",
         "sha256": "196136c579b000a6ac8fec12edb1af1eb3275e01e36219941e9a3f489c24b48d",
         "origin": "Original sculpted bay islands, palm trees, lighthouse, skyline, suspension bridge, yachts, grandstands, and chevrons GLB."
-      },
-      {
-        "path": "assets/coral-arrow.glb",
-        "license": "CC0-1.0",
-        "sha256": "480116e94ae0457db55b61d7463187671be665a74c136e858afbaa13e974d87f",
-        "origin": "Original sculpted Coral Arrow GT supercar GLB with aero wing, glass canopy, LED lamps, and racing stripes."
       },
       {
         "path": "assets/countdown-beep.wav",
@@ -101,6 +204,30 @@
         "origin": "Original 128x128 additive drift spark streak sprite."
       },
       {
+        "path": "assets/engine-ev.wav",
+        "license": "CC0-1.0",
+        "sha256": "212866eb9d1198df87435f11271ccd54ac61c9ad15e059561cf13fda678547af",
+        "origin": "Original phase-aligned harmonic EV motor whine loop."
+      },
+      {
+        "path": "assets/engine-v12.wav",
+        "license": "CC0-1.0",
+        "sha256": "c879926c5fbea78639eb41efe6be21dbded52b55de7fcf243039d02bf46e295a",
+        "origin": "Original phase-aligned harmonic V12 engine loop."
+      },
+      {
+        "path": "assets/engine-v8.wav",
+        "license": "CC0-1.0",
+        "sha256": "f468f216800a2506be148b4ea26d0407125107c4c710fa148262201f1e32c267",
+        "origin": "Original phase-aligned harmonic cross-plane V8 engine loop."
+      },
+      {
+        "path": "assets/engine-w16.wav",
+        "license": "CC0-1.0",
+        "sha256": "5f758d9a3ce56c61eb2579c2bc2ce9f87e378b34325369fcc7353bbb16aa9e87",
+        "origin": "Original phase-aligned harmonic W16 quad-turbo engine loop."
+      },
+      {
         "path": "assets/finish-fanfare.wav",
         "license": "CC0-1.0",
         "sha256": "760ef6e1655251faf6c2bf61a1a5c218cd136d5460f186d8d70427553da618fc",
@@ -117,36 +244,6 @@
         "license": "CC0-1.0",
         "sha256": "ad1ebb3090700bf342be058f0f705c401e13ef2e9e18faefe73e1c041d4118b0",
         "origin": "Original phase-aligned harmonic engine loop."
-      },
-      {
-        "path": "assets/rival-azure.glb",
-        "license": "CC0-1.0",
-        "sha256": "6af8ad43b626dc85da1abfc9777c238fc49c28fa8548b356fa1d6cede341c806",
-        "origin": "Original sculpted Azure Rival GT supercar body GLB (wheels mounted separately)."
-      },
-      {
-        "path": "assets/rival-crimson.glb",
-        "license": "CC0-1.0",
-        "sha256": "2b20b560d6cbee15d3694c8f2091704b26582e6d1ed2f322beb997140e01f925",
-        "origin": "Original sculpted Crimson Rival GT supercar body GLB (wheels mounted separately)."
-      },
-      {
-        "path": "assets/rival-emerald.glb",
-        "license": "CC0-1.0",
-        "sha256": "7fc10f8197d1f5f14e14ca408f99e9341caf5f2f2772fc7d13da8064fe0429b7",
-        "origin": "Original sculpted Emerald Rival GT supercar body GLB (wheels mounted separately)."
-      },
-      {
-        "path": "assets/rival-gold.glb",
-        "license": "CC0-1.0",
-        "sha256": "13cdca154311be9c4f3cead92c42f96c4133207ead4bbbba1cd785ae70d15ce6",
-        "origin": "Original sculpted Gold Rival GT supercar body GLB (wheels mounted separately)."
-      },
-      {
-        "path": "assets/rival-violet.glb",
-        "license": "CC0-1.0",
-        "sha256": "9918d161235d124f2a2438f45ba9a2d75129c91986376b07f4b08132411057e7",
-        "origin": "Original sculpted Violet Rival GT supercar body GLB (wheels mounted separately)."
       },
       {
         "path": "assets/skyway-circuit.glb",
@@ -177,12 +274,6 @@
         "license": "CC0-1.0",
         "sha256": "23f8f003be625dc45ff1536901db5f1c2fa1295de3ee1d79f3b7699f096c3dfb",
         "origin": "Original synthesized guardrail collision thud."
-      },
-      {
-        "path": "assets/wheel.glb",
-        "license": "CC0-1.0",
-        "sha256": "4d4fe8b38568e4ade42c5035ea1b60957c741d587063054c38d9de0183883f58",
-        "origin": "Original forged 5-spoke Y-split alloy wheel GLB with tire, rotor, and caliper."
       }
     ]
   }
