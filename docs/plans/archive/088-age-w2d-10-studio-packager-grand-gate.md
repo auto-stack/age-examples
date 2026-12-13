@@ -1,7 +1,7 @@
 ---
 id: 088
 title: "AGE W2D-10: Studio 2.0 Workflow, PCK Packager & Phase-2 Grand Gate"
-status: in_progress
+status: done
 design: ../../auto-ui/docs/design/autographics/age-2d-godot-parity-roadmap.md
 ---
 
