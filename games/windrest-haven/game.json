@@ -21,6 +21,7 @@
     "assets/village_map.json",
     "assets/world_maps.json",
     "assets/terrain.tileset.json",
+    "assets/input_map.json",
     "assets/village_duckling.png",
     "assets/village_duckling.sprite.json",
     "assets/audio/bgm_village.wav",

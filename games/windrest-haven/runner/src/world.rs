@@ -3,14 +3,16 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use agp::assets::decode_png_bytes;
+use agp::core::hot_reload::HotReloadWatcher;
 use agp::gameplay2d::{
     check_warp, load_verified, save_atomic, AStarGrid2d, Container, CraftRecipe, CraftingBook,
     ItemDef, ItemQuality, ItemRegistry, MachineInstance, NpcAgent, NpcScheduleEntry,
     RecipeIngredient, SaveV2Payload, Season, WarpPortal, Weather, WorldClock,
 };
+use agp::input2d::{InputMapDoc, InputState2D};
 use agp::physics2d::{BodyId2d, BodyKind2d, BodySpec2d, ColliderShape2d, ElevationState, PhysicsWorld2d};
 use agp::render2d::anim2d::{AnimClipDef, AnimNotifyDef, AnimNotifyEvent, SpriteAnimGraph};
 use agp::render2d::autobump::{autobump_rect, merge_solid_cells, AutoBumpConfig};
@@ -23,6 +25,11 @@ use agp::render2d::lighting2d::evaluate_light_at;
 use agp::render2d::lighting2d::{CanvasModulate, PointLight2d};
 use agp::render2d::particles2d::{ParticleEmitter2d, ParticleEmitterConfig, ParticlePreset};
 use agp::render2d::tileset::{PropValue, TileSetV2};
+use agp::scene2d::{
+    AnimKeyframe, AnimTrack, AnimTrackClip, AnimationPlayer2D, EaseType, InterpolationMode, NodeId,
+    NodeKind2D, SceneTree2D, SignalBus2D, SignalPayload, TrackValue, Transform2D, TransitionType,
+    TweenManager, TweenProp, TweenValue,
+};
 use serde::Deserialize;
 
 use crate::auto_vm::AutoVm;
@@ -446,6 +453,17 @@ pub struct World {
     pub duckling_pos: [f32; 2],
     pub duckling_sheet_loaded: bool,
     pub dialogue_flags: BTreeSet<String>,
+    pub project_root: PathBuf,
+    pub input_state: InputState2D,
+    pub hot_watcher: HotReloadWatcher,
+    pub hot_reload_count: usize,
+    pub scene_tree: SceneTree2D,
+    pub signal_bus: SignalBus2D,
+    pub tween_mgr: TweenManager,
+    pub anim_player: AnimationPlayer2D,
+    pub backpack_node: NodeId,
+    pub fade_node: NodeId,
+    pub plot_nodes: Vec<NodeId>,
     #[cfg(test)]
     pub autobump_calibrated_count: usize,
     last_walk_beat: i32,
@@ -897,6 +915,83 @@ impl World {
             .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
             .is_some_and(|v| v["schema"] == "age.sprite/1");
 
+        let input_map_path = assets.join("input_map.json");
+        let input_map = if input_map_path.is_file() {
+            InputMapDoc::load_file(&input_map_path)?
+        } else {
+            InputMapDoc::default_rpg_and_platform()
+        };
+        let input_state = InputState2D::new(input_map);
+        let hot_watcher = HotReloadWatcher::with_project_root(project_root);
+
+        let mut scene_tree = SceneTree2D::new();
+        let backpack_node = scene_tree.spawn(
+            "ui_backpack",
+            None,
+            Transform2D::identity(),
+            NodeKind2D::Node2D,
+        )?;
+        let fade_node = scene_tree.spawn(
+            "screen_fade",
+            None,
+            Transform2D::identity(),
+            NodeKind2D::Node2D,
+        )?;
+        if let Some(n) = scene_tree.get_mut(fade_node) {
+            n.modulate = [0.04, 0.03, 0.06, 0.0];
+        }
+        let mut plot_nodes = Vec::with_capacity(map.plots.len());
+        for i in 0..map.plots.len() {
+            let pid = scene_tree.spawn(
+                format!("plot_{i}"),
+                None,
+                Transform2D::identity(),
+                NodeKind2D::Node2D,
+            )?;
+            plot_nodes.push(pid);
+        }
+        let mut anim_player = AnimationPlayer2D::new(fade_node);
+        anim_player.add_clip(
+            "zone_fade",
+            AnimTrackClip {
+                duration: 0.36,
+                looping: false,
+                tracks: vec![
+                    AnimTrack {
+                        node_path: ".".into(),
+                        property: "alpha".into(),
+                        interpolation: InterpolationMode::Linear,
+                        keyframes: vec![
+                            AnimKeyframe {
+                                time: 0.0,
+                                value: TrackValue::Float(0.0),
+                            },
+                            AnimKeyframe {
+                                time: 0.14,
+                                value: TrackValue::Float(0.80),
+                            },
+                            AnimKeyframe {
+                                time: 0.36,
+                                value: TrackValue::Float(0.0),
+                            },
+                        ],
+                    },
+                    AnimTrack {
+                        node_path: ".".into(),
+                        property: "method".into(),
+                        interpolation: InterpolationMode::Nearest,
+                        keyframes: vec![AnimKeyframe {
+                            time: 0.14,
+                            value: TrackValue::Method {
+                                signal: "fade_midpoint".into(),
+                                payload: SignalPayload::Empty,
+                            },
+                        }],
+                    },
+                ],
+            },
+        );
+
         let mut world = Self {
             vm,
             player_x: map.spawn.x,
@@ -950,6 +1045,17 @@ impl World {
             duckling_pos: [16.5, 11.2],
             duckling_sheet_loaded,
             dialogue_flags: BTreeSet::new(),
+            project_root: project_root.to_path_buf(),
+            input_state,
+            hot_watcher,
+            hot_reload_count: 0,
+            scene_tree,
+            signal_bus: SignalBus2D::new(),
+            tween_mgr: TweenManager::new(),
+            anim_player,
+            backpack_node,
+            fade_node,
+            plot_nodes,
             #[cfg(test)]
             autobump_calibrated_count,
             last_walk_beat: 0,
@@ -1060,9 +1166,78 @@ impl World {
 
     pub fn toggle_backpack(&mut self) {
         self.backpack_open = !self.backpack_open;
-        if !self.backpack_open {
+        if self.backpack_open {
+            if let Some(n) = self.scene_tree.get_mut(self.backpack_node) {
+                n.local.scale = [0.84, 0.84];
+            }
+            self.tween_mgr.create_tween(self.backpack_node).tween_property(
+                self.backpack_node,
+                TweenProp::Scale,
+                Some(TweenValue::Vec2([0.84, 0.84])),
+                TweenValue::Vec2([1.0, 1.0]),
+                0.20,
+                TransitionType::Back,
+                EaseType::Out,
+            );
+        } else {
             self.held_swap_slot = None;
         }
+    }
+
+    pub fn tween_plot(&mut self, idx: usize) {
+        if let Some(&pid) = self.plot_nodes.get(idx) {
+            if let Some(n) = self.scene_tree.get_mut(pid) {
+                n.local.scale = [0.62, 0.62];
+            }
+            self.tween_mgr.create_tween(pid).tween_property(
+                pid,
+                TweenProp::Scale,
+                Some(TweenValue::Vec2([0.62, 0.62])),
+                TweenValue::Vec2([1.0, 1.0]),
+                0.24,
+                TransitionType::Back,
+                EaseType::Out,
+            );
+        }
+    }
+
+    pub fn plot_scale(&self, idx: usize) -> [f32; 2] {
+        self.plot_nodes
+            .get(idx)
+            .and_then(|&id| self.scene_tree.get(id))
+            .map_or([1.0, 1.0], |n| n.local.scale)
+    }
+
+    pub fn backpack_modal_scale(&self) -> [f32; 2] {
+        self.scene_tree
+            .get(self.backpack_node)
+            .map_or([1.0, 1.0], |n| n.local.scale)
+    }
+
+    pub fn fade_alpha(&self) -> f32 {
+        self.scene_tree
+            .get(self.fade_node)
+            .map_or(0.0, |n| n.modulate[3])
+    }
+
+    pub fn hot_reload(&mut self) -> Result<usize, String> {
+        let delta = self.hot_watcher.poll()?;
+        if !delta.changed_scripts.is_empty() {
+            self.vm = AutoVm::compile_project(&self.project_root)?;
+        }
+        let imap_path = self.project_root.join("assets").join("input_map.json");
+        if imap_path.is_file() {
+            if let Ok(doc) = InputMapDoc::load_file(&imap_path) {
+                self.input_state.reload_map(doc);
+            }
+        }
+        let changed = delta.changed_scripts.len()
+            + delta.changed_json.len()
+            + delta.changed_textures.len();
+        if changed > 0 {
+            self.hot_reload_count += 1;
+        }
+        Ok(changed)
     }
 
     pub fn swap_backpack_slots(&mut self, a: usize, b: usize) -> bool {
@@ -1177,6 +1352,12 @@ impl World {
         self.sync_zone_physics();
         self.snap_camera(20.0, 11.25);
         self.audio_events.push(AudioEvent::ZoneWarp);
+        let _ = self.anim_player.play("zone_fade");
+        self.signal_bus.emit(
+            self.fade_node,
+            "zone_warped",
+            SignalPayload::Str(self.current_map.clone()),
+        );
         Ok(())
     }
 
@@ -1324,6 +1505,12 @@ impl World {
             self.sync_zone_physics();
             self.snap_camera(20.0, 11.25);
             self.audio_events.push(AudioEvent::ZoneWarp);
+            let _ = self.anim_player.play("zone_fade");
+            self.signal_bus.emit(
+                self.fade_node,
+                "zone_warped",
+                SignalPayload::Str(self.current_map.clone()),
+            );
             true
         } else {
             false
@@ -1357,6 +1544,12 @@ impl World {
             self.is_dusk = false;
             self.audio_events.push(AudioEvent::DuskChanged(false));
         }
+        let _ = self.anim_player.play("zone_fade");
+        self.signal_bus.emit(
+            self.fade_node,
+            "day_started",
+            SignalPayload::Int(i64::from(self.clock.day)),
+        );
         earned
     }
 
@@ -1746,6 +1939,11 @@ impl World {
             self.cam_x = cam_rect[0];
             self.cam_y = cam_rect[1];
         }
+        self.scene_tree.step(dt, &mut self.signal_bus);
+        self.tween_mgr
+            .step(dt, &mut self.scene_tree, &mut self.signal_bus);
+        self.anim_player
+            .step(dt, &mut self.scene_tree, &mut self.signal_bus);
     }
 
     pub fn target_plot_index(&self) -> Option<usize> {
@@ -1867,6 +2065,12 @@ impl World {
                 self.camera2d.add_trauma(0.25);
                 self.spawn_action_fx(ACTION_HARVEST, tx as f32 + 0.5, ty as f32 + 0.5);
                 self.audio_events.push(AudioEvent::Harvest);
+                self.tween_plot(idx);
+                self.signal_bus.emit(
+                    self.plot_nodes.get(idx).copied().unwrap_or(NodeId::INVALID),
+                    "crop_harvested",
+                    SignalPayload::Str(old_crop.harvest_item_id().to_string()),
+                );
                 return true;
             }
 
@@ -1898,6 +2102,7 @@ impl World {
                 self.action_anim.set_state("tool_use", Some("idle".into()));
                 self.spawn_action_fx(ACTION_PLANT, tx as f32 + 0.5, ty as f32 + 0.5);
                 self.audio_events.push(AudioEvent::Plant);
+                self.tween_plot(idx);
                 return true;
             }
 
@@ -1914,6 +2119,7 @@ impl World {
                 self.action_anim.set_state("tool_use", Some("idle".into()));
                 self.spawn_action_fx(ACTION_WATER, tx as f32 + 0.5, ty as f32 + 0.5);
                 self.audio_events.push(AudioEvent::Water);
+                self.tween_plot(idx);
                 return true;
             }
             return false;
@@ -1944,6 +2150,16 @@ impl World {
                         age: 0.0,
                         crop_kind: CropKind::Rice,
                     });
+                    let new_idx = self.map.plots.len() - 1;
+                    if let Ok(pid) = self.scene_tree.spawn(
+                        format!("plot_{new_idx}"),
+                        None,
+                        Transform2D::identity(),
+                        NodeKind2D::Node2D,
+                    ) {
+                        self.plot_nodes.push(pid);
+                        self.tween_plot(new_idx);
+                    }
                     self.active_action = ACTION_PLANT;
                     self.action_timer = 0.0;
                     self.audio_events.push(AudioEvent::Plant);
@@ -2793,5 +3009,143 @@ mod tests {
         let world = World::load(&root).unwrap();
         assert_eq!(world.manifest.tile_px, 64);
         assert!(world.active_zone().width >= 30);
+    }
+
+    #[test]
+    fn windrest_inputmap_keyboard_and_mock_gamepad_move_and_buffer() {
+        let mut world = World::load(&project_root()).expect("world load");
+        let start_x = world.player_x;
+
+        // Analog gamepad stick + South button buffered interact
+        let mut mock = agp::input2d::MockGamepadBackend::new(true);
+        mock.snapshot.axes[agp::input2d::GamepadAxis::LeftX.index()] = 1.0;
+        mock.snapshot.buttons.insert(agp::input2d::GamepadBtn::East); // jump
+        use agp::input2d::GamepadBackend;
+        world.input_state.set_gamepad(mock.poll());
+        world.input_state.step(0.016);
+        assert!(world.input_state.consume_buffered("jump"));
+
+        let mv = world
+            .input_state
+            .get_vector("move_left", "move_right", "move_up", "move_down");
+        assert!(mv[0] > 0.8);
+        world.step(mv[0], mv[1], 0.10);
+        assert!(world.player_x > start_x);
+    }
+
+    #[test]
+    fn windrest_tween2d_crop_bounce_and_backpack_pop() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.toggle_backpack();
+        assert!(world.backpack_open);
+        assert!(world.backpack_modal_scale()[0] < 0.9);
+        world.step(0.0, 0.0, 0.12);
+        assert!(world.backpack_modal_scale()[0] > 0.92);
+
+        world.select_hotbar(4); // tea_seed
+        world.player_x = 9.5;
+        world.player_foot_y = 15.65;
+        world.facing = Facing::South;
+        assert!(world.interact());
+        assert!(world.plot_scale(9)[0] < 0.8);
+        for _ in 0..8 {
+            world.step(0.0, 0.0, 0.04);
+        }
+        assert!((world.plot_scale(9)[0] - 1.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn windrest_anim_player_zone_fade_and_signal_bus_events() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.warp_to_zone("cottage").unwrap();
+        assert_eq!(world.anim_player.current_clip(), Some("zone_fade"));
+        for _ in 0..3 {
+            world.step(0.0, 0.0, 0.05);
+        }
+        assert!(world.fade_alpha() > 0.65);
+        for _ in 0..6 {
+            world.step(0.0, 0.0, 0.05);
+        }
+        assert!(world.fade_alpha() < 0.05);
+
+        let signals: Vec<String> = world
+            .signal_bus
+            .history()
+            .iter()
+            .map(|s| s.signal.clone())
+            .collect();
+        assert!(signals.iter().any(|s| s == "zone_warped"));
+        assert!(signals.iter().any(|s| s == "fade_midpoint"));
+        assert!(signals.iter().any(|s| s == "animation_finished"));
+    }
+
+    #[test]
+    fn windrest_f6_hot_reload_updates_at_vm_and_preserves_state() {
+        let base = project_root();
+        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let tmp = std::env::temp_dir().join(format!("windrest_hotreload_{nonce}"));
+        fs::create_dir_all(tmp.join("src")).unwrap();
+        fs::create_dir_all(tmp.join("assets").join("audio")).unwrap();
+        for name in ["village.at", "crops.at", "farmer.at", "main.at"] {
+            fs::copy(base.join("src").join(name), tmp.join("src").join(name)).unwrap();
+        }
+        for name in [
+            "atlas.manifest.json",
+            "village_map.json",
+            "world_maps.json",
+            "terrain.tileset.json",
+            "terrain_autotile.png",
+            "terrain.png",
+            "structures.png",
+            "props.png",
+            "actors.png",
+            "ui.png",
+            "input_map.json",
+        ] {
+            let src = base.join("assets").join(name);
+            if src.is_file() {
+                fs::copy(src, tmp.join("assets").join(name)).unwrap();
+            }
+        }
+
+        let mut world = World::load(&tmp).expect("world load");
+        world.gold = 777;
+        world.player_x = 14.2;
+        assert_eq!(world.hot_reload().unwrap(), 0);
+
+        let farmer_src = fs::read_to_string(tmp.join("src").join("farmer.at")).unwrap();
+        fs::write(tmp.join("src").join("farmer.at"), farmer_src.replace("4.6", "9.2")).unwrap();
+
+        let changed = world.hot_reload().unwrap();
+        assert!(changed >= 1);
+        assert_eq!(world.hot_reload_count, 1);
+        assert_eq!(world.gold, 777);
+        assert!((world.player_x - 14.2).abs() < 1e-4);
+        assert!((world.vm.step_dx(1.0, 0.0, 0.1) - 0.92).abs() < 1e-3);
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn windrest_inputmap_rebind_persists_roundtrip() {
+        let root = project_root();
+        let doc = InputMapDoc::load_file(&root.join("assets").join("input_map.json")).unwrap();
+        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let tmp_file = std::env::temp_dir().join(format!("windrest_rebind_{nonce}.json"));
+
+        let mut modified = doc;
+        modified.rebind_action(
+            "interact",
+            vec![agp::input2d::InputBinding::Key {
+                code: "KeyZ".into(),
+            }],
+        );
+        modified.save_file(&tmp_file).unwrap();
+        let reloaded = InputMapDoc::load_file(&tmp_file).unwrap();
+        let _ = fs::remove_file(&tmp_file);
+
+        let mut state = InputState2D::new(reloaded);
+        state.set_key("KeyZ", true);
+        state.step(0.016);
+        assert!(state.is_action_just_pressed("interact"));
     }
 }

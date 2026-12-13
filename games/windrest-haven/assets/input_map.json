@@ -1,0 +1,67 @@
+{
+  "schema": "age.inputmap/1",
+  "buffer_secs": 0.12,
+  "actions": {
+    "move_left": [
+      { "type": "key", "code": "KeyA" },
+      { "type": "key", "code": "ArrowLeft" },
+      { "type": "gamepad_button", "button": "d_pad_left" },
+      { "type": "gamepad_axis", "axis": "left_x", "dir": -1, "deadzone": 0.22 }
+    ],
+    "move_right": [
+      { "type": "key", "code": "KeyD" },
+      { "type": "key", "code": "ArrowRight" },
+      { "type": "gamepad_button", "button": "d_pad_right" },
+      { "type": "gamepad_axis", "axis": "left_x", "dir": 1, "deadzone": 0.22 }
+    ],
+    "move_up": [
+      { "type": "key", "code": "KeyW" },
+      { "type": "key", "code": "ArrowUp" },
+      { "type": "gamepad_button", "button": "d_pad_up" },
+      { "type": "gamepad_axis", "axis": "left_y", "dir": -1, "deadzone": 0.22 }
+    ],
+    "move_down": [
+      { "type": "key", "code": "KeyS" },
+      { "type": "key", "code": "ArrowDown" },
+      { "type": "gamepad_button", "button": "d_pad_down" },
+      { "type": "gamepad_axis", "axis": "left_y", "dir": 1, "deadzone": 0.22 }
+    ],
+    "interact": [
+      { "type": "key", "code": "Space" },
+      { "type": "key", "code": "KeyE" },
+      { "type": "gamepad_button", "button": "south" }
+    ],
+    "jump": [
+      { "type": "key", "code": "KeyJ" },
+      { "type": "key", "code": "ShiftLeft" },
+      { "type": "gamepad_button", "button": "east" }
+    ],
+    "attack_or_mine": [
+      { "type": "key", "code": "KeyX" },
+      { "type": "gamepad_button", "button": "west" }
+    ],
+    "toggle_backpack": [
+      { "type": "key", "code": "Tab" },
+      { "type": "key", "code": "KeyI" },
+      { "type": "gamepad_button", "button": "north" }
+    ],
+    "hotbar_prev": [
+      { "type": "mouse_wheel", "dir": 1 },
+      { "type": "gamepad_button", "button": "left_shoulder" }
+    ],
+    "hotbar_next": [
+      { "type": "mouse_wheel", "dir": -1 },
+      { "type": "gamepad_button", "button": "right_shoulder" }
+    ],
+    "toggle_dusk": [
+      { "type": "key", "code": "KeyT" },
+      { "type": "gamepad_button", "button": "back" }
+    ],
+    "craft_ingot": [
+      { "type": "key", "code": "KeyG" }
+    ],
+    "hot_reload": [
+      { "type": "key", "code": "F6" }
+    ]
+  }
+}
