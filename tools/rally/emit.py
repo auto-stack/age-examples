@@ -7,6 +7,17 @@ import json
 import math
 from pathlib import Path
 
+from .biomes import (
+    BIOME_ATMOSPHERES,
+    DUNE_SEA_CONTROL_POINTS,
+    NEON_METROPOLIS_CONTROL_POINTS,
+    SKY_ISLES_CONTROL_POINTS,
+    VERDANT_PLAINS_CONTROL_POINTS,
+    build_desert_scenery_glb,
+    build_neon_city_scenery_glb,
+    build_plains_scenery_glb,
+    build_sky_isles_scenery_glb,
+)
 from .car_specs import CAR_SPECS, CAR_SPEC_BY_ID, car_entry_dict, default_car_id
 from .engine_audio import ENGINE_AUDIO_FILES, write_engine_wavs
 from .spline import (
@@ -43,6 +54,10 @@ RIVAL_STATIC_SLOTS = [
     (2.05,  4.2),
     (2.35, -4.2),
     (2.45,  4.2),
+    (2.65, -4.2),
+    (2.85,  4.2),
+    (3.05, -4.2),
+    (3.25,  4.2),
 ]
 LEGACY_CAR_GLBS = (
     "coral-arrow.glb",
@@ -232,6 +247,120 @@ def _verify_grid_straight(
     )
 
 
+def _biome_env_blocks(atmosphere_key: str) -> tuple[str, tuple[float, float, float]]:
+    """Build sky/lighting/fog/postfx/ground node declarations and dust color for a stage biome."""
+    if atmosphere_key == "coast":
+        env_block = """        sky3d horizon {
+            sun_direction: (0.42, 0.72, 0.14)
+            turbidity: 2.0
+            rayleigh: 1.9
+            mie_coefficient: 0.004
+            mie_directional_g: 0.78
+            exposure: 1.15
+        }
+        envLight coast {
+            kind: "sky"
+            intensity: 1.05
+            sky_color: (0.28, 0.62, 0.94)
+            horizon_color: (0.76, 0.89, 0.92)
+            ground_color: (0.28, 0.40, 0.40)
+        }
+        hemisphereLight fill {
+            sky_color: (0.62, 0.82, 1.0)
+            ground_color: (0.31, 0.45, 0.42)
+            energy: 0.95
+        }
+        directionalLight sun {
+            direction: (0.46, 0.82, 0.35)
+            color: (1.0, 0.93, 0.78)
+            energy: 1.85
+        }
+        fog3d sea_air {
+            mode: "linear"
+            color: (0.50, 0.76, 0.90)
+            near: 190.0
+            far: 480.0
+        }
+        postfx3d bright_day {
+            tonemapping: "aces"
+            exposure: 1.02
+            bloom_enabled: true
+            bloom_strength: 0.14 + .boost * 0.28
+            bloom_threshold: 0.92
+            bloom_radius: 0.46
+        }"""
+        ground_block = """        primitive3d turquoise_sea {
+            kind: "box"
+            position: (85.0, -2.85, 22.0)
+            width: 820.0
+            height: 0.30
+            depth: 820.0
+            color: (0.035, 0.58, 0.74)
+            metallic: 0.18
+            roughness: 0.30
+        }"""
+        return env_block, ground_block, (0.87, 0.73, 0.55)
+
+    cfg = BIOME_ATMOSPHERES[atmosphere_key]
+    sky = cfg["sky"]
+    env = cfg["env"]
+    hemi = cfg["hemi"]
+    sun = cfg["sun"]
+    fog = cfg["fog"]
+    pfx = cfg["postfx"]
+    g = cfg["ground"]
+    env_block = f"""        sky3d horizon {{
+            sun_direction: ({sky['sun_direction'][0]}, {sky['sun_direction'][1]}, {sky['sun_direction'][2]})
+            turbidity: {sky['turbidity']}
+            rayleigh: {sky['rayleigh']}
+            mie_coefficient: {sky['mie_coefficient']}
+            mie_directional_g: {sky['mie_directional_g']}
+            exposure: {sky['exposure']}
+        }}
+        envLight {env['name']} {{
+            kind: "sky"
+            intensity: {env['intensity']}
+            sky_color: ({env['sky_color'][0]}, {env['sky_color'][1]}, {env['sky_color'][2]})
+            horizon_color: ({env['horizon_color'][0]}, {env['horizon_color'][1]}, {env['horizon_color'][2]})
+            ground_color: ({env['ground_color'][0]}, {env['ground_color'][1]}, {env['ground_color'][2]})
+        }}
+        hemisphereLight fill {{
+            sky_color: ({hemi['sky_color'][0]}, {hemi['sky_color'][1]}, {hemi['sky_color'][2]})
+            ground_color: ({hemi['ground_color'][0]}, {hemi['ground_color'][1]}, {hemi['ground_color'][2]})
+            energy: {hemi['energy']}
+        }}
+        directionalLight sun {{
+            direction: ({sun['direction'][0]}, {sun['direction'][1]}, {sun['direction'][2]})
+            color: ({sun['color'][0]}, {sun['color'][1]}, {sun['color'][2]})
+            energy: {sun['energy']}
+        }}
+        fog3d sea_air {{
+            mode: "linear"
+            color: ({fog['color'][0]}, {fog['color'][1]}, {fog['color'][2]})
+            near: {fog['near']}
+            far: {fog['far']}
+        }}
+        postfx3d bright_day {{
+            tonemapping: "aces"
+            exposure: {pfx['exposure']}
+            bloom_enabled: true
+            bloom_strength: {pfx['bloom_base']} + .boost * 0.28
+            bloom_threshold: {pfx['bloom_threshold']}
+            bloom_radius: {pfx['bloom_radius']}
+        }}"""
+    ground_block = f"""        primitive3d {g['name']} {{
+            kind: "box"
+            position: ({g['pos'][0]}, {g['pos'][1]}, {g['pos'][2]})
+            width: {g['size'][0]}
+            height: {g['size'][1]}
+            depth: {g['size'][2]}
+            color: ({g['color'][0]}, {g['color'][1]}, {g['color'][2]})
+            metallic: {g['metallic']}
+            roughness: {g['roughness']}
+        }}"""
+    return env_block, ground_block, cfg["dust_color"]
+
+
 def _emit_single_stage(
     *,
     stage_dir: Path,
@@ -248,6 +377,8 @@ def _emit_single_stage(
     rival_car_ids: list[str],
     spawn_pos: tuple[float, float, float],
     grid_pos: tuple[float, float, float],
+    atmosphere_key: str = "coast",
+    respawn_drop: float = 6.0,
 ):
     """Emit main.at and resources.at for a stage and return its RallyManifest dictionary."""
     stage_dir.mkdir(parents=True, exist_ok=True)
@@ -364,6 +495,7 @@ def _emit_single_stage(
         manifest_checkpoints.append({"sensor": bname, "position": [round(cx_pos, 3), round(pos[1] + 0.5, 3), round(cz_pos, 3)], "yaw": round(yaw, 4)})
 
     sx, sy, sz = spawn_pos
+    env_at, ground_at, dust_rgb = _biome_env_blocks(atmosphere_key)
     sensors_at = "\n".join(sensor_blocks)
 
     rival_count = field_size - 1
@@ -514,45 +646,7 @@ node {node_name} {{
         }}
     }}
     view-3d {{
-        sky3d horizon {{
-            sun_direction: (0.42, 0.72, 0.14)
-            turbidity: 2.0
-            rayleigh: 1.9
-            mie_coefficient: 0.004
-            mie_directional_g: 0.78
-            exposure: 1.15
-        }}
-        envLight coast {{
-            kind: "sky"
-            intensity: 1.05
-            sky_color: (0.28, 0.62, 0.94)
-            horizon_color: (0.76, 0.89, 0.92)
-            ground_color: (0.28, 0.40, 0.40)
-        }}
-        hemisphereLight fill {{
-            sky_color: (0.62, 0.82, 1.0)
-            ground_color: (0.31, 0.45, 0.42)
-            energy: 0.95
-        }}
-        directionalLight sun {{
-            direction: (0.46, 0.82, 0.35)
-            color: (1.0, 0.93, 0.78)
-            energy: 1.85
-        }}
-        fog3d sea_air {{
-            mode: "linear"
-            color: (0.50, 0.76, 0.90)
-            near: 190.0
-            far: 480.0
-        }}
-        postfx3d bright_day {{
-            tonemapping: "aces"
-            exposure: 1.02
-            bloom_enabled: true
-            bloom_strength: 0.14 + .boost * 0.28
-            bloom_threshold: 0.92
-            bloom_radius: 0.46
-        }}
+{env_at}
         camera3d lens {{ fov: 60.0 + .boost * 18.0 }}
         cameraController3d chase {{
             mode: "follow"
@@ -576,16 +670,7 @@ node {node_name} {{
             model: coast_scenery
             position: (0.0, 0.0, 0.0)
         }}
-        primitive3d turquoise_sea {{
-            kind: "box"
-            position: (85.0, -2.85, 22.0)
-            width: 820.0
-            height: 0.30
-            depth: 820.0
-            color: (0.035, 0.58, 0.74)
-            metallic: 0.18
-            roughness: 0.30
-        }}
+{ground_at}
 
         model3d chassis {{
             model: racer
@@ -722,7 +807,7 @@ node {node_name} {{
             seed: 67
         }}
         particleEmitter3d surf_dust {{
-            position: (-11.0, 0.12, 18.0)
+            position: (-11.0, {0.12 if atmosphere_key == "coast" else sy - 0.66:.2f}, 18.0)
             emit_shape: "sphere"
             emit_radius: 1.2
             rate: 16.0
@@ -733,7 +818,7 @@ node {node_name} {{
             velocity_max: (0.25, 0.62, 0.10)
             size_start: 0.11
             size_end: 0.28
-            color_start: (0.87, 0.73, 0.55)
+            color_start: ({dust_rgb[0]}, {dust_rgb[1]}, {dust_rgb[2]})
             albedo_map: "assets/tire-dust.png"
             seed: 187
         }}
@@ -795,6 +880,7 @@ node {node_name} {{
 
     return {
         "total_laps": 3,
+        "respawn_drop": respawn_drop,
         "field_size": field_size,
         "ai_rivals": True,
         "spawn_position": [round(sx, 3), round(sy, 3), round(sz, 3)],
@@ -945,9 +1031,25 @@ def emit_rally_scene(repo_root: Path):
     s3_len, s3_r, s3_slope, s3_elev = verify_stage_geometry(
         STAGE3_CONTROL_POINTS, half_width=8.0, min_radius_req=16.0, max_slope_req=14.5, min_elev_span_req=28.0
     )
-    print(f"Stage 1 (Prism Coast):    lap={s1_len:.1f}m minR={s1_r:.1f}m slope={s1_slope:.1f}deg elev={s1_elev:.1f}m")
-    print(f"Stage 2 (Azure Canyon):   lap={s2_len:.1f}m minR={s2_r:.1f}m slope={s2_slope:.1f}deg elev={s2_elev:.1f}m")
-    print(f"Stage 3 (Skyway Coaster): lap={s3_len:.1f}m minR={s3_r:.1f}m slope={s3_slope:.1f}deg elev={s3_elev:.1f}m")
+    s4_len, s4_r, s4_slope, s4_elev = verify_stage_geometry(
+        DUNE_SEA_CONTROL_POINTS, half_width=8.8, min_radius_req=20.0, max_slope_req=12.0, min_elev_span_req=8.0
+    )
+    s5_len, s5_r, s5_slope, s5_elev = verify_stage_geometry(
+        NEON_METROPOLIS_CONTROL_POINTS, half_width=9.2, min_radius_req=20.0, max_slope_req=12.0, min_elev_span_req=8.0
+    )
+    s6_len, s6_r, s6_slope, s6_elev = verify_stage_geometry(
+        VERDANT_PLAINS_CONTROL_POINTS, half_width=8.6, min_radius_req=20.0, max_slope_req=12.0, min_elev_span_req=6.0
+    )
+    s7_len, s7_r, s7_slope, s7_elev = verify_stage_geometry(
+        SKY_ISLES_CONTROL_POINTS, half_width=8.6, min_radius_req=20.0, max_slope_req=12.0, min_elev_span_req=18.0
+    )
+    print(f"Stage 1 (Prism Coast):     lap={s1_len:.1f}m minR={s1_r:.1f}m slope={s1_slope:.1f}deg elev={s1_elev:.1f}m")
+    print(f"Stage 2 (Azure Canyon):    lap={s2_len:.1f}m minR={s2_r:.1f}m slope={s2_slope:.1f}deg elev={s2_elev:.1f}m")
+    print(f"Stage 3 (Skyway Coaster):  lap={s3_len:.1f}m minR={s3_r:.1f}m slope={s3_slope:.1f}deg elev={s3_elev:.1f}m")
+    print(f"Stage 4 (Dune Sea):        lap={s4_len:.1f}m minR={s4_r:.1f}m slope={s4_slope:.1f}deg elev={s4_elev:.1f}m")
+    print(f"Stage 5 (Neon Metropolis): lap={s5_len:.1f}m minR={s5_r:.1f}m slope={s5_slope:.1f}deg elev={s5_elev:.1f}m")
+    print(f"Stage 6 (Verdant Plains):  lap={s6_len:.1f}m minR={s6_r:.1f}m slope={s6_slope:.1f}deg elev={s6_elev:.1f}m")
+    print(f"Stage 7 (Sky Isles):       lap={s7_len:.1f}m minR={s7_r:.1f}m slope={s7_slope:.1f}deg elev={s7_elev:.1f}m")
 
     # Stage 1 GLBs
     (assets_dir / "coast-circuit.glb").write_bytes(build_coast_circuit_glb(Glb))
@@ -1002,6 +1104,113 @@ def emit_rally_scene(repo_root: Path):
             Glb, mesh_name="Skyway Coaster Scenery", control_points=STAGE3_CONTROL_POINTS, theme="skyway", half_width=8.0
         )
     )
+
+    # Stage 4 GLBs: Dune Sea (Desert)
+    s4_frames = sample_circuit_spline(200, DUNE_SEA_CONTROL_POINTS)
+    s4_boosts = [nearest_ring(s4_frames, 0.0, 6.0), nearest_ring(s4_frames, 278.0, 132.0), nearest_ring(s4_frames, 204.0, -138.0)]
+    s4_arches = [i for i, f in enumerate(s4_frames) if f[0][1] > 4.0][::8][:5]
+    (assets_dir / "desert-circuit.glb").write_bytes(
+        build_stage_circuit_glb(
+            Glb,
+            mesh_name="Dune Sea Circuit",
+            control_points=DUNE_SEA_CONTROL_POINTS,
+            half_width=8.8,
+            grid_pos=(0.0, 0.40, -34.0),
+            boost_indices=s4_boosts,
+            arch_indices=s4_arches,
+            stripe_rgb=(255, 190, 74),
+            arch_warm_rgb=(0.94, 0.44, 0.16),
+            arch_cool_rgb=(0.96, 0.76, 0.28),
+            asphalt_rgb=(0.94, 0.88, 0.78),
+            pier_rgb=(0.70, 0.50, 0.34),
+            curb_a_rgb=(0.88, 0.36, 0.14),
+            curb_b_rgb=(0.96, 0.86, 0.68),
+            barrier_rgb=(0.78, 0.66, 0.50),
+            rail_rgb=(0.48, 0.36, 0.26),
+        )
+    )
+    (assets_dir / "desert-scenery.glb").write_bytes(build_desert_scenery_glb(Glb))
+
+    # Stage 5 GLBs: Neon Metropolis (Neon City)
+    s5_frames = sample_circuit_spline(200, NEON_METROPOLIS_CONTROL_POINTS)
+    s5_boosts = [nearest_ring(s5_frames, 0.0, 6.0), nearest_ring(s5_frames, 186.0, 172.0), nearest_ring(s5_frames, 176.0, -154.0)]
+    s5_arches = [i for i, f in enumerate(s5_frames) if f[0][1] > 2.5][::8][:6]
+    (assets_dir / "neon-city-circuit.glb").write_bytes(
+        build_stage_circuit_glb(
+            Glb,
+            mesh_name="Neon Metropolis Circuit",
+            control_points=NEON_METROPOLIS_CONTROL_POINTS,
+            half_width=9.2,
+            grid_pos=(0.0, 0.40, -40.0),
+            boost_indices=s5_boosts,
+            arch_indices=s5_arches,
+            stripe_rgb=(70, 240, 255),
+            arch_warm_rgb=(1.0, 0.20, 0.68),
+            arch_cool_rgb=(0.10, 0.94, 1.0),
+            asphalt_rgb=(0.68, 0.74, 0.86),
+            asphalt_metallic=0.14,
+            asphalt_roughness=0.58,
+            pier_rgb=(0.18, 0.22, 0.32),
+            curb_a_rgb=(0.10, 0.92, 1.0),
+            curb_b_rgb=(0.96, 0.20, 0.68),
+            barrier_rgb=(0.24, 0.28, 0.40),
+            rail_rgb=(0.42, 0.52, 0.74),
+        )
+    )
+    (assets_dir / "neon-city-scenery.glb").write_bytes(build_neon_city_scenery_glb(Glb))
+
+    # Stage 6 GLBs: Verdant Plains (Plains)
+    s6_frames = sample_circuit_spline(200, VERDANT_PLAINS_CONTROL_POINTS)
+    s6_boosts = [nearest_ring(s6_frames, 0.0, 6.0), nearest_ring(s6_frames, 206.0, 122.0), nearest_ring(s6_frames, 122.0, -152.0)]
+    s6_arches = [i for i, f in enumerate(s6_frames) if f[0][1] > 4.0][::8][:5]
+    (assets_dir / "plains-circuit.glb").write_bytes(
+        build_stage_circuit_glb(
+            Glb,
+            mesh_name="Verdant Plains Circuit",
+            control_points=VERDANT_PLAINS_CONTROL_POINTS,
+            half_width=8.6,
+            grid_pos=(0.0, 0.50, -30.0),
+            boost_indices=s6_boosts,
+            arch_indices=s6_arches,
+            stripe_rgb=(248, 224, 96),
+            arch_warm_rgb=(0.82, 0.46, 0.22),
+            arch_cool_rgb=(0.24, 0.74, 0.40),
+            asphalt_rgb=(0.94, 0.96, 0.92),
+            pier_rgb=(0.58, 0.56, 0.50),
+            curb_a_rgb=(0.22, 0.66, 0.28),
+            curb_b_rgb=(0.95, 0.94, 0.88),
+            barrier_rgb=(0.82, 0.80, 0.74),
+            rail_rgb=(0.34, 0.46, 0.36),
+        )
+    )
+    (assets_dir / "plains-scenery.glb").write_bytes(build_plains_scenery_glb(Glb))
+
+    # Stage 7 GLBs: Sky Isles (Sky Isles y=32..62)
+    s7_frames = sample_circuit_spline(200, SKY_ISLES_CONTROL_POINTS)
+    s7_boosts = [nearest_ring(s7_frames, 0.0, 4.0), nearest_ring(s7_frames, 184.0, 146.0), nearest_ring(s7_frames, 128.0, -144.0)]
+    s7_arches = [i for i, f in enumerate(s7_frames) if f[0][1] > 40.0][::7][:6]
+    (assets_dir / "sky-isles-circuit.glb").write_bytes(
+        build_stage_circuit_glb(
+            Glb,
+            mesh_name="Sky Isles Circuit",
+            control_points=SKY_ISLES_CONTROL_POINTS,
+            half_width=8.6,
+            grid_pos=(0.0, 34.0, -24.0),
+            boost_indices=s7_boosts,
+            arch_indices=s7_arches,
+            stripe_rgb=(132, 240, 255),
+            arch_warm_rgb=(0.98, 0.78, 0.24),
+            arch_cool_rgb=(0.22, 0.88, 1.0),
+            asphalt_rgb=(0.96, 0.98, 1.0),
+            pier_rgb=(0.86, 0.88, 0.92),
+            curb_a_rgb=(0.18, 0.80, 0.98),
+            curb_b_rgb=(0.98, 0.92, 0.66),
+            barrier_rgb=(0.90, 0.92, 0.96),
+            rail_rgb=(0.72, 0.78, 0.88),
+            pier_style="floating",
+        )
+    )
+    (assets_dir / "sky-isles-scenery.glb").write_bytes(build_sky_isles_scenery_glb(Glb))
 
     # Remove legacy single-body/wheel GLBs superseded by assets/cars/*.glb
     for legacy_name in LEGACY_CAR_GLBS:
@@ -1106,6 +1315,148 @@ def emit_rally_scene(repo_root: Path):
         grid_pos=(0.0, 0.50, -24.0),
     )
 
+    # Emit Stage 4: Dune Sea (Desert, 8 cars)
+    s4_manifest = _emit_single_stage(
+        stage_dir=rally_dir / "stages" / "dune_sea",
+        circuit_glb="desert-circuit.glb",
+        scenery_glb="desert-scenery.glb",
+        node_name="DuneSea",
+        control_points=DUNE_SEA_CONTROL_POINTS,
+        half_width=8.8,
+        ring_count_mesh=200,
+        boost_specs=[
+            {"x": 0.0, "z": 6.0, "stripe": "boost_stripe", "body": "boost_zone", "collider": "boost_sensor", "is_checkpoint": True},
+            {"x": 278.0, "z": 132.0, "stripe": "boost_stripe_2", "body": "boost_pad_2", "collider": "boost_sensor_2"},
+            {"x": 204.0, "z": -138.0, "stripe": "boost_stripe_1", "body": "boost_pad_1", "collider": "boost_sensor_1"},
+        ],
+        checkpoints_spec=[
+            {"x": 194.0, "z": 178.0, "stripe": "cliff_stripe", "body": "cliff_zone", "collider": "cliff_sensor", "color": (0.29, 0.54, 0.98), "emissive": (0.06, 0.18, 0.45)},
+            {"x": 286.0, "z": -56.0, "stripe": "harbor_stripe", "body": "harbor_zone", "collider": "harbor_sensor", "color": (0.94, 0.62, 0.16), "emissive": (0.35, 0.18, 0.02)},
+            {"x": 0.0, "z": -34.0, "stripe": "grid_stripe", "body": "grid_zone", "collider": "grid_sensor", "color": (0.92, 0.96, 0.98), "grid": True},
+        ],
+        field_size=8,
+        grid_anchor_s=30.0,
+        rival_car_ids=[
+            "laferrari",
+            "lambo_aventador_svj",
+            "bugatti_veyron",
+            "yangwang_u9_xtreme",
+            "xiaomi_su7_ultra",
+            "porsche_918",
+            "mclaren_p1",
+        ],
+        spawn_pos=(0.0, 0.88, -30.0),
+        grid_pos=(0.0, 0.40, -34.0),
+        atmosphere_key="desert",
+        respawn_drop=6.0,
+    )
+
+    # Emit Stage 5: Neon Metropolis (Neon City, 10 cars)
+    s5_manifest = _emit_single_stage(
+        stage_dir=rally_dir / "stages" / "neon_metropolis",
+        circuit_glb="neon-city-circuit.glb",
+        scenery_glb="neon-city-scenery.glb",
+        node_name="NeonMetropolis",
+        control_points=NEON_METROPOLIS_CONTROL_POINTS,
+        half_width=9.2,
+        ring_count_mesh=200,
+        boost_specs=[
+            {"x": 0.0, "z": 6.0, "stripe": "boost_stripe", "body": "boost_zone", "collider": "boost_sensor", "is_checkpoint": True},
+            {"x": 186.0, "z": 172.0, "stripe": "boost_stripe_2", "body": "boost_pad_2", "collider": "boost_sensor_2"},
+            {"x": 176.0, "z": -154.0, "stripe": "boost_stripe_1", "body": "boost_pad_1", "collider": "boost_sensor_1"},
+        ],
+        checkpoints_spec=[
+            {"x": 92.0, "z": 176.0, "stripe": "cliff_stripe", "body": "cliff_zone", "collider": "cliff_sensor", "color": (0.10, 0.94, 1.00), "emissive": (0.04, 0.48, 0.65)},
+            {"x": 254.0, "z": -86.0, "stripe": "harbor_stripe", "body": "harbor_zone", "collider": "harbor_sensor", "color": (1.00, 0.24, 0.68), "emissive": (0.52, 0.06, 0.34)},
+            {"x": 0.0, "z": -40.0, "stripe": "grid_stripe", "body": "grid_zone", "collider": "grid_sensor", "color": (0.92, 0.96, 0.98), "grid": True},
+        ],
+        field_size=10,
+        grid_anchor_s=36.0,
+        rival_car_ids=[
+            "laferrari",
+            "lambo_aventador_svj",
+            "bugatti_veyron",
+            "yangwang_u9_xtreme",
+            "xiaomi_su7_ultra",
+            "porsche_918",
+            "mclaren_p1",
+            "koenigsegg_jesko",
+            "coral_arrow",
+        ],
+        spawn_pos=(0.0, 0.88, -36.0),
+        grid_pos=(0.0, 0.40, -40.0),
+        atmosphere_key="neon_city",
+        respawn_drop=6.0,
+    )
+
+    # Emit Stage 6: Verdant Plains (Plains, 7 cars)
+    s6_manifest = _emit_single_stage(
+        stage_dir=rally_dir / "stages" / "verdant_plains",
+        circuit_glb="plains-circuit.glb",
+        scenery_glb="plains-scenery.glb",
+        node_name="VerdantPlains",
+        control_points=VERDANT_PLAINS_CONTROL_POINTS,
+        half_width=8.6,
+        ring_count_mesh=200,
+        boost_specs=[
+            {"x": 0.0, "z": 6.0, "stripe": "boost_stripe", "body": "boost_zone", "collider": "boost_sensor", "is_checkpoint": True},
+            {"x": 206.0, "z": 122.0, "stripe": "boost_stripe_2", "body": "boost_pad_2", "collider": "boost_sensor_2"},
+            {"x": 122.0, "z": -152.0, "stripe": "boost_stripe_1", "body": "boost_pad_1", "collider": "boost_sensor_1"},
+        ],
+        checkpoints_spec=[
+            {"x": 112.0, "z": 154.0, "stripe": "cliff_stripe", "body": "cliff_zone", "collider": "cliff_sensor", "color": (0.29, 0.54, 0.98), "emissive": (0.06, 0.18, 0.45)},
+            {"x": 212.0, "z": -132.0, "stripe": "harbor_stripe", "body": "harbor_zone", "collider": "harbor_sensor", "color": (0.94, 0.62, 0.16), "emissive": (0.35, 0.18, 0.02)},
+            {"x": 0.0, "z": -30.0, "stripe": "grid_stripe", "body": "grid_zone", "collider": "grid_sensor", "color": (0.92, 0.96, 0.98), "grid": True},
+        ],
+        field_size=7,
+        grid_anchor_s=26.0,
+        rival_car_ids=[
+            "porsche_918",
+            "mclaren_p1",
+            "laferrari",
+            "xiaomi_su7_ultra",
+            "lambo_aventador_svj",
+            "bugatti_veyron",
+        ],
+        spawn_pos=(0.0, 0.98, -26.0),
+        grid_pos=(0.0, 0.50, -30.0),
+        atmosphere_key="plains",
+        respawn_drop=6.0,
+    )
+
+    # Emit Stage 7: Sky Isles (Sky Isles y=32..62, 5 cars)
+    s7_manifest = _emit_single_stage(
+        stage_dir=rally_dir / "stages" / "sky_isles",
+        circuit_glb="sky-isles-circuit.glb",
+        scenery_glb="sky-isles-scenery.glb",
+        node_name="SkyIsles",
+        control_points=SKY_ISLES_CONTROL_POINTS,
+        half_width=8.6,
+        ring_count_mesh=200,
+        boost_specs=[
+            {"x": 0.0, "z": 4.0, "stripe": "boost_stripe", "body": "boost_zone", "collider": "boost_sensor", "is_checkpoint": True},
+            {"x": 184.0, "z": 146.0, "stripe": "boost_stripe_2", "body": "boost_pad_2", "collider": "boost_sensor_2"},
+            {"x": 128.0, "z": -144.0, "stripe": "boost_stripe_1", "body": "boost_pad_1", "collider": "boost_sensor_1"},
+        ],
+        checkpoints_spec=[
+            {"x": 96.0, "z": 158.0, "stripe": "cliff_stripe", "body": "cliff_zone", "collider": "cliff_sensor", "color": (0.29, 0.54, 0.98), "emissive": (0.06, 0.18, 0.45)},
+            {"x": 220.0, "z": -106.0, "stripe": "harbor_stripe", "body": "harbor_zone", "collider": "harbor_sensor", "color": (0.94, 0.62, 0.16), "emissive": (0.35, 0.18, 0.02)},
+            {"x": 0.0, "z": -24.0, "stripe": "grid_stripe", "body": "grid_zone", "collider": "grid_sensor", "color": (0.92, 0.96, 0.98), "grid": True},
+        ],
+        field_size=5,
+        grid_anchor_s=20.0,
+        rival_car_ids=[
+            "koenigsegg_jesko",
+            "yangwang_u9_xtreme",
+            "xiaomi_su7_ultra",
+            "bugatti_veyron",
+        ],
+        spawn_pos=(0.0, 34.48, -20.0),
+        grid_pos=(0.0, 34.0, -24.0),
+        atmosphere_key="sky_isles",
+        respawn_drop=6.0,
+    )
+
     # Emit Garage Showroom scene (garage/main.at + garage/resources.at)
     _emit_garage_scene(rally_dir / "garage")
 
@@ -1129,6 +1480,7 @@ def emit_rally_scene(repo_root: Path):
             {
                 "id": "prism-coast",
                 "name": "Prism Coast",
+                "biome": "Coast",
                 "difficulty": "Beginner",
                 "project": "src",
                 "rally": s1_manifest,
@@ -1136,6 +1488,7 @@ def emit_rally_scene(repo_root: Path):
             {
                 "id": "azure-canyon",
                 "name": "Azure Canyon",
+                "biome": "Canyon",
                 "difficulty": "Intermediate",
                 "project": "stages/azure_canyon",
                 "rally": s2_manifest,
@@ -1143,9 +1496,42 @@ def emit_rally_scene(repo_root: Path):
             {
                 "id": "skyway-coaster",
                 "name": "Skyway Coaster",
+                "biome": "Skyway",
                 "difficulty": "Expert 3D",
                 "project": "stages/skyway_coaster",
                 "rally": s3_manifest,
+            },
+            {
+                "id": "dune-sea",
+                "name": "Dune Sea",
+                "biome": "Desert",
+                "difficulty": "Desert Rally",
+                "project": "stages/dune_sea",
+                "rally": s4_manifest,
+            },
+            {
+                "id": "neon-metropolis",
+                "name": "Neon Metropolis",
+                "biome": "Neon City",
+                "difficulty": "Midnight Pro",
+                "project": "stages/neon_metropolis",
+                "rally": s5_manifest,
+            },
+            {
+                "id": "verdant-plains",
+                "name": "Verdant Plains",
+                "biome": "Plains",
+                "difficulty": "Highland Tour",
+                "project": "stages/verdant_plains",
+                "rally": s6_manifest,
+            },
+            {
+                "id": "sky-isles",
+                "name": "Sky Isles",
+                "biome": "Sky Isles",
+                "difficulty": "Aerial 3D",
+                "project": "stages/sky_isles",
+                "rally": s7_manifest,
             },
         ],
         "audio": {
@@ -1169,6 +1555,8 @@ def emit_rally_scene(repo_root: Path):
         "assets/coast-circuit.glb": "Original 200-segment seamless spline coastal circuit GLB with glowing chevron boost pads, embedded textures, curbs, rails, arches, and viaduct piers.",
         "assets/coast-scenery.glb": "Original sculpted bay islands, palm trees, lighthouse, skyline, suspension bridge, yachts, grandstands, and chevrons GLB.",
         "assets/countdown-beep.wav": "Original synthesized race start countdown beep.",
+        "assets/desert-circuit.glb": "Original 200-segment banked Dune Sea desert circuit GLB with sandstone piers, boost pads, and desert arches.",
+        "assets/desert-scenery.glb": "Original sculpted terracotta mesas, rolling sand dunes, saguaro cacti, and solar masts GLB.",
         "assets/drift-loop.wav": "Original synthesized seamless tire drift screech loop.",
         "assets/drift-spark.png": "Original 128x128 additive drift spark streak sprite.",
         "assets/engine-ev.wav": "Original phase-aligned harmonic EV motor whine loop.",
@@ -1179,6 +1567,12 @@ def emit_rally_scene(repo_root: Path):
         "assets/garage-studio.glb": "Original Blender 5.3 procedural showroom studio, cyclorama, turntable plinth, and overhead softbox lighting GLB.",
         "assets/grid-marking.png": "Original 256x256 finish line checker texture.",
         "assets/motor-loop.wav": "Original phase-aligned harmonic engine loop.",
+        "assets/neon-city-circuit.glb": "Original 200-segment banked Neon Metropolis expressway GLB with cyan/rose neon curbs and arches.",
+        "assets/neon-city-scenery.glb": "Original sculpted dusk city skyscrapers with emissive neon strips and illuminated gantries GLB.",
+        "assets/plains-circuit.glb": "Original 200-segment banked Verdant Plains highland circuit GLB with emerald curbs and timber rails.",
+        "assets/plains-scenery.glb": "Original sculpted countryside hills, alpine lake, windmills, and pine groves GLB.",
+        "assets/sky-isles-circuit.glb": "Original 200-segment high-altitude Sky Isles circuit GLB with floating under-pylons and aether arches.",
+        "assets/sky-isles-scenery.glb": "Original floating sky sanctuary islands, tapered granite roots, clouds, and glow crystals GLB.",
         "assets/skyway-circuit.glb": "Original 200-segment banked 3D rollercoaster figure-8 overpass circuit GLB with glowing chevron boost pads and straddle piers.",
         "assets/skyway-scenery.glb": "Original skyway coaster rings, coastal city skyline, suspension bridge, mountains, yachts, and lighthouse GLB.",
         "assets/throttle-flare.png": "Original 128x128 additive spark sprite for the boost trail.",
@@ -1202,13 +1596,14 @@ def emit_rally_scene(repo_root: Path):
             })
     showcase_path = rally_dir / "showcase.json"
     sc = json.loads(showcase_path.read_text(encoding="utf-8"))
-    sc["plan"] = "PLAN-071"
-    sc["wave"] = "F1.11-Garage"
+    sc["plan"] = "PLAN-072"
+    sc["wave"] = "F1.12-WorldTour"
     sc["upstream_contracts"] = [
         "auto-ui/PLAN-175", "auto-ui/PLAN-176", "auto-ui/PLAN-177",
         "auto-ui/PLAN-178", "auto-ui/PLAN-191", "auto-ui/PLAN-192",
         "auto-ui/PLAN-193", "auto-ui/PLAN-194",
         "auto-ui/PLAN-210", "auto-ui/PLAN-211", "auto-ui/PLAN-212", "auto-ui/PLAN-213",
+        "auto-ui/PLAN-214",
     ]
     sc["assets"]["local_files"] = local_files
     showcase_path.write_text(json.dumps(sc, indent=2) + "\n", encoding="utf-8", newline="\n")

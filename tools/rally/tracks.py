@@ -151,6 +151,15 @@ def build_stage_circuit_glb(
     stripe_rgb=(242, 194, 58),
     arch_warm_rgb=(0.96, 0.58, 0.18),
     arch_cool_rgb=(0.16, 0.78, 0.88),
+    asphalt_rgb=(1.0, 1.0, 1.0),
+    asphalt_metallic: float = 0.04,
+    asphalt_roughness: float = 0.84,
+    pier_rgb=(0.46, 0.53, 0.58),
+    curb_a_rgb=(0.92, 0.22, 0.20),
+    curb_b_rgb=(0.94, 0.95, 0.97),
+    barrier_rgb=(0.76, 0.80, 0.84),
+    rail_rgb=(0.22, 0.30, 0.42),
+    pier_style: str = "viaduct",
 ) -> bytes:
     """Watertight 200-ring banked 3D track with glowing >>> boost chevrons, curbs, rails, arches & piers."""
     frames = sample_circuit_spline(200, control_points)
@@ -257,7 +266,10 @@ def build_stage_circuit_glb(
         lat_off = hw + 3.2 if near_lower else hw * 0.62
         bank_drop = abs(right[1]) * (lat_off + 1.4) if abs(right[1]) > 0.01 else 0.0
         pier_top = pos[1] - 0.35 - bank_drop
-        pier_bot = -3.4
+        if pier_style == "floating":
+            pier_bot = pier_top - 5.2
+        else:
+            pier_bot = -3.4
         if pier_top - pier_bot <= 0.6:
             continue
         h = pier_top - pier_bot
@@ -265,6 +277,8 @@ def build_stage_circuit_glb(
         for lat in (-lat_off, lat_off):
             parts[1].add_flat_box((pos[0] + right[0] * lat, cy, pos[2] + right[2] * lat), (1.35, h, 1.55), ry=yaw)
         parts[1].add_flat_box((pos[0], pier_top - 0.45, pos[2]), (lat_off * 2.0 + 2.0, 0.90, 1.75), ry=yaw)
+        if pier_style == "floating":
+            parts[1].add_flat_box((pos[0], pier_bot - 0.45, pos[2]), (lat_off * 1.4 + 1.8, 0.95, 1.95), ry=yaw)
 
     # Tubular Skybridge / Coaster Arches
     for idx, ri in enumerate(arch_indices):
@@ -311,12 +325,12 @@ def build_stage_circuit_glb(
     asphalt_png = tarmac_texture_png(512, 512, stripe_rgb=stripe_rgb)
     banner_png = gantry_banner_png(512, 128)
     materials = [
-        {"name": "Textured Coastal Asphalt", "pbrMetallicRoughness": {"baseColorFactor": [1.0, 1.0, 1.0, 1], "baseColorTexture": {"index": 0}, "metallicFactor": 0.04, "roughnessFactor": 0.84}},
-        {"name": "Viaduct Concrete",         "pbrMetallicRoughness": {"baseColorFactor": [0.46, 0.53, 0.58, 1], "metallicFactor": 0.05, "roughnessFactor": 0.82}},
-        {"name": "Coral Curbs",              "pbrMetallicRoughness": {"baseColorFactor": [0.92, 0.22, 0.20, 1], "metallicFactor": 0.05, "roughnessFactor": 0.58}},
-        {"name": "Ivory Curbs",              "pbrMetallicRoughness": {"baseColorFactor": [0.94, 0.95, 0.97, 1], "metallicFactor": 0.05, "roughnessFactor": 0.55}},
-        {"name": "Jersey Barrier",           "pbrMetallicRoughness": {"baseColorFactor": [0.76, 0.80, 0.84, 1], "metallicFactor": 0.12, "roughnessFactor": 0.68}},
-        {"name": "Steel Guardrail",          "pbrMetallicRoughness": {"baseColorFactor": [0.22, 0.30, 0.42, 1], "metallicFactor": 0.65, "roughnessFactor": 0.34}},
+        {"name": "Textured Coastal Asphalt", "pbrMetallicRoughness": {"baseColorFactor": [*asphalt_rgb, 1], "baseColorTexture": {"index": 0}, "metallicFactor": asphalt_metallic, "roughnessFactor": asphalt_roughness}},
+        {"name": "Viaduct Concrete",         "pbrMetallicRoughness": {"baseColorFactor": [*pier_rgb, 1], "metallicFactor": 0.05, "roughnessFactor": 0.82}},
+        {"name": "Coral Curbs",              "pbrMetallicRoughness": {"baseColorFactor": [*curb_a_rgb, 1], "metallicFactor": 0.05, "roughnessFactor": 0.58}},
+        {"name": "Ivory Curbs",              "pbrMetallicRoughness": {"baseColorFactor": [*curb_b_rgb, 1], "metallicFactor": 0.05, "roughnessFactor": 0.55}},
+        {"name": "Jersey Barrier",           "pbrMetallicRoughness": {"baseColorFactor": [*barrier_rgb, 1], "metallicFactor": 0.12, "roughnessFactor": 0.68}},
+        {"name": "Steel Guardrail",          "pbrMetallicRoughness": {"baseColorFactor": [*rail_rgb, 1], "metallicFactor": 0.65, "roughnessFactor": 0.34}},
         {"name": "Sky Arch Warm",            "pbrMetallicRoughness": {"baseColorFactor": [*arch_warm_rgb, 1], "metallicFactor": 0.35, "roughnessFactor": 0.32}},
         {"name": "Sky Arch Cool",            "pbrMetallicRoughness": {"baseColorFactor": [*arch_cool_rgb, 1], "metallicFactor": 0.35, "roughnessFactor": 0.32}},
         {"name": "Gantry Banner",            "pbrMetallicRoughness": {"baseColorFactor": [1.0, 1.0, 1.0, 1], "baseColorTexture": {"index": 1}, "metallicFactor": 0.18, "roughnessFactor": 0.42}},
