@@ -1,7 +1,7 @@
 ---
 id: 083
 title: "W2D-7B: WindRest Haven Creek Water Reflections, Bloom/Vignette, Seasonal GPU Particles & OutlineGlow"
-status: in_progress
+status: done
 design: ../../auto-ui/docs/design/autographics/age-2d-godot-parity-roadmap.md
 ---
 
@@ -16,3 +16,8 @@ design: ../../auto-ui/docs/design/autographics/age-2d-godot-parity-roadmap.md
    - Render world passes into `postfx.scene_view()`, composite to `view` via `postfx.composite_to()`, then draw HUD directly onto `view`.
 3. `examples/2d/verify_w2d_6b.py` & `examples/2d/verify_w2d_7b.py`:
    - Relax `verify_w2d_6b.py` test count check (`>= 41 passed; 0 failed`) and add `verify_w2d_7b.py` gating `45/45` tests, zero-warning `--release` build, `farm_creek_reflection_petals.png` & `dusk_bloom_vignette.png` captures, and chaining `verify_w2d_7a.py --skip-6b` + `verify_w2d_6b.py --skip-chains`.
+
+## Results
+- `windrest-haven-runner`: `45 passed; 0 failed`, `--release` zero warnings.
+- Headless captures (`farm_creek_reflection_petals.png` & `dusk_bloom_vignette.png`) non-blank, distinct, and visually verified (clean bridge over rippled creek reflection, drifting seasonal petals, warm lantern Bloom + Vignette, golden `OutlineGlow` chest highlight, sharp post-composite HUD).
+- Full gate chain (`W2D-7B` -> `W2D-7A` -> `W2D-6B`) passed.

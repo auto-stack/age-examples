@@ -20,12 +20,16 @@ use agp::render2d::autotile::{blob47_index, blob47_mask, NEIGHBORS_8};
 #[cfg(test)]
 use agp::render2d::autotile::cardinal_mask;
 use agp::render2d::camera2d::Camera2d;
+use agp::render2d::gpu_particles2d::{GpuParticlePreset, GpuParticles2dConfig};
 #[cfg(test)]
 use agp::render2d::lighting2d::{evaluate_light_at, evaluate_light_with_shadows, shadow_visibility_at};
 use agp::render2d::lighting2d::{
     CanvasModulate, DayNightCurve2D, LightOccluder2D, PointLight2d, ShadowFilter2D,
 };
 use agp::render2d::particles2d::{ParticleEmitter2d, ParticleEmitterConfig, ParticlePreset};
+use agp::render2d::postfx2d::{PostFx2dConfig, WaterReflectionRegion};
+#[cfg(test)]
+use agp::render2d::primitives2d::NinePatchRect;
 use agp::render2d::tileset::{PropValue, TileSetV2};
 use agp::scene2d::{
     AnimKeyframe, AnimTrack, AnimTrackClip, AnimationPlayer2D, EaseType, InterpolationMode, NodeId,
@@ -1427,6 +1431,142 @@ impl World {
             }
         }
         occs
+    }
+
+    /// Merges vertically contiguous creek boxes on `farm` into reflective water zones,
+    /// leaving wooden bridges unmasked so bridges reflect naturally onto the water below.
+    pub fn collect_water_reflection_regions(&self) -> Vec<WaterReflectionRegion> {
+        if self.current_map != "farm" {
+            return Vec::new();
+        }
+        let mut sorted = self.map.water_colliders.clone();
+        sorted.sort_by(|a, b| {
+            a[0].total_cmp(&b[0])
+                .then_with(|| a[2].total_cmp(&b[2]))
+                .then_with(|| a[1].total_cmp(&b[1]))
+        });
+        let mut merged: Vec<[f32; 4]> = Vec::new();
+        for c in sorted {
+            if let Some(last) = merged.last_mut() {
+                if (last[0] - c[0]).abs() < 1e-3
+                    && (last[2] - c[2]).abs() < 1e-3
+                    && (last[3] - c[1]).abs() < 1e-3
+                {
+                    last[3] = c[3];
+                    continue;
+                }
+            }
+            merged.push(c);
+        }
+        merged
+            .into_iter()
+            .take(16)
+            .map(|mut b| {
+                // Keep bridge railings above/below y=12..15 out of the reflection mask.
+                if (b[3] - 12.0).abs() < 0.25 {
+                    b[3] = 11.25;
+                }
+                if (b[1] - 15.0).abs() < 0.25 {
+                    b[1] = 15.15;
+                }
+                WaterReflectionRegion {
+                    min: [b[0] + 0.15, b[1]],
+                    max: [b[2] - 0.15, b[3]],
+                    tint: [0.22, 0.56, 0.84, 0.10],
+                    wave_amp: 0.007,
+                    wave_freq: 36.0,
+                    wave_speed: 3.2,
+                    reflect_alpha: 0.36,
+                }
+            })
+            .collect()
+    }
+
+    pub fn collect_postfx_config(&self) -> PostFx2dConfig {
+        let water_regions = self.collect_water_reflection_regions();
+        if self.current_map == "spirit_cave" {
+            return PostFx2dConfig {
+                enabled: true,
+                bloom_enabled: true,
+                bloom_threshold: 0.65,
+                bloom_intensity: 0.62,
+                vignette_strength: 0.34,
+                vignette_radius: 0.78,
+                saturation: 1.06,
+                contrast: 1.05,
+                temperature: -0.05,
+                water_regions,
+            };
+        }
+        if self.is_dusk {
+            return PostFx2dConfig {
+                enabled: true,
+                bloom_enabled: true,
+                bloom_threshold: 0.68,
+                bloom_intensity: 0.58,
+                vignette_strength: 0.26,
+                vignette_radius: 0.82,
+                saturation: 1.05,
+                contrast: 1.04,
+                temperature: 0.08,
+                water_regions,
+            };
+        }
+        PostFx2dConfig {
+            enabled: self.current_map == "farm" || self.current_map == "qingxi_town",
+            bloom_enabled: true,
+            bloom_threshold: 0.80,
+            bloom_intensity: 0.22,
+            vignette_strength: 0.08,
+            vignette_radius: 0.90,
+            saturation: 1.02,
+            contrast: 1.01,
+            temperature: 0.0,
+            water_regions,
+        }
+    }
+
+    pub fn seasonal_gpu_particle_config(&self, cam_center: [f32; 2]) -> GpuParticles2dConfig {
+        let (preset, count, size_range) = match self.clock.season {
+            Season::Spring => (GpuParticlePreset::SpringPetals, 240, [0.04, 0.075]),
+            Season::Summer => (GpuParticlePreset::SummerFireflies, 180, [0.035, 0.07]),
+            Season::Autumn => (GpuParticlePreset::AutumnLeaves, 240, [0.045, 0.08]),
+            Season::Winter => (GpuParticlePreset::WinterSnow, 320, [0.03, 0.065]),
+        };
+        let mut cfg = GpuParticles2dConfig::preset(preset, cam_center, [11.5, 6.5], count);
+        cfg.size_range = size_range;
+        cfg
+    }
+
+    pub fn interactable_highlight_sprite(&self) -> Option<(String, [f32; 2], [f32; 2])> {
+        let mut best: Option<(f32, String, [f32; 2], [f32; 2])> = None;
+        let max_d2 = 2.6 * 2.6;
+        if self.current_map == "spirit_cave" {
+            for node in &self.ore_nodes {
+                if node.mined {
+                    continue;
+                }
+                let dx = node.x - self.player_x;
+                let dy = node.y - self.player_foot_y;
+                let d2 = dx * dx + dy * dy;
+                if d2 <= max_d2 && best.as_ref().is_none_or(|b| d2 < b.0) {
+                    best = Some((d2, "ore_vein".into(), [node.x, node.y - 0.72], [1.5, 1.5]));
+                }
+            }
+            return best.map(|(_, k, c, s)| (k, c, s));
+        }
+        for ent in &self.map.entities {
+            if ent.sprite == "shipping_bin" || ent.sprite == "well" {
+                let dx = ent.x - self.player_x;
+                let dy = ent.foot_y - self.player_foot_y;
+                let d2 = dx * dx + dy * dy;
+                if d2 <= max_d2 && best.as_ref().is_none_or(|b| d2 < b.0) {
+                    let cy = ent.foot_y - ent.h * 0.5;
+                    best = Some((d2, ent.sprite.clone(), [ent.x, cy], [ent.w, ent.h]));
+                }
+            }
+        }
+        best.map(|(_, k, c, s)| (k, c, s))
     }
 
     #[cfg(test)]
@@ -3321,5 +3461,76 @@ mod tests {
         let shadowed = evaluate_light_with_shadows(modulate.ambient, &lights, &occs, [8.3, 7.4]);
         assert!(lit[1] > shadowed[1] + 0.15);
         assert!(shadowed[0] <= unshadowed[0] + 1e-4);
+    }
+
+    #[test]
+    fn w2d7b_farm_collects_creek_water_reflection_regions() {
+        let world = World::load(&project_root()).expect("world load");
+        let regions = world.collect_water_reflection_regions();
+        assert!(
+            !regions.is_empty() && regions.len() <= 16,
+            "expected merged farm creek reflection regions <= 16, got {}",
+            regions.len()
+        );
+        // Wooden bridge sits around y=12..15, so regions are split around bridge cleanly.
+        assert!(regions.iter().any(|r| r.max[1] <= 12.1));
+        assert!(regions.iter().any(|r| r.min[1] >= 14.9));
+    }
+
+    #[test]
+    fn w2d7b_postfx_config_enables_bloom_for_dusk_and_cave() {
+        let mut world = World::load(&project_root()).expect("world load");
+        let day_fx = world.collect_postfx_config();
+        assert!(day_fx.enabled && !day_fx.water_regions.is_empty());
+
+        world.toggle_dusk();
+        let dusk_fx = world.collect_postfx_config();
+        assert!(dusk_fx.bloom_enabled && dusk_fx.bloom_intensity > day_fx.bloom_intensity);
+        assert!(dusk_fx.vignette_strength > day_fx.vignette_strength);
+
+        world.warp_to_zone("spirit_cave").expect("warp cave");
+        let cave_fx = world.collect_postfx_config();
+        assert!(cave_fx.enabled && cave_fx.bloom_enabled && cave_fx.vignette_strength >= 0.3);
+    }
+
+    #[test]
+    fn w2d7b_seasonal_gpu_particles_switch_across_four_seasons() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.clock.season = Season::Spring;
+        let spring = world.seasonal_gpu_particle_config([10.0, 10.0]);
+        world.clock.season = Season::Summer;
+        let summer = world.seasonal_gpu_particle_config([10.0, 10.0]);
+        world.clock.season = Season::Autumn;
+        let autumn = world.seasonal_gpu_particle_config([10.0, 10.0]);
+        world.clock.season = Season::Winter;
+        let winter = world.seasonal_gpu_particle_config([10.0, 10.0]);
+
+        assert!(!spring.additive && summer.additive);
+        assert_eq!(winter.shape, 3);
+        assert!(autumn.wind[0] > 0.7 && spring.color_start[0] >= 0.99);
+    }
+
+    #[test]
+    fn w2d7b_nine_patch_ui_frame_preserves_corners() {
+        let world = World::load(&project_root()).expect("world load");
+        let entry = world
+            .manifest
+            .sprites
+            .get("hud_backpack_panel")
+            .expect("hud_backpack_panel sprite");
+        let dims = world.manifest.atlases[&entry.atlas].size;
+        let np = NinePatchRect {
+            atlas: entry.atlas.clone(),
+            rect: entry.rect,
+            margins: [18, 18, 18, 18],
+            center: [10.0, 5.0],
+            size: [11.8, 4.75],
+            border_world: [0.3, 0.3, 0.3, 0.3],
+            color: [1.0; 4],
+        };
+        let cmds = np.build_cmds(dims).unwrap();
+        assert_eq!(cmds.len(), 9);
+        assert!((cmds[0].size[0] - 0.3).abs() < 1e-4);
+        assert!((cmds[8].size[1] - 0.3).abs() < 1e-4);
     }
 }

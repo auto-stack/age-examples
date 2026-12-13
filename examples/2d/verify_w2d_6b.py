@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -58,7 +59,8 @@ def main() -> int:
     )
     if proc_test.returncode != 0:
         raise AssertionError(f"windrest-haven cargo test failed:\n{proc_test.stdout}\n{proc_test.stderr}")
-    assert "41 passed; 0 failed" in proc_test.stdout, f"Expected 41 passed:\n{proc_test.stdout}"
+    m = re.search(r"(\d+) passed; (\d+) failed", proc_test.stdout)
+    assert m and int(m.group(1)) >= 41 and int(m.group(2)) == 0, f"Expected >=41 passed, 0 failed:\n{proc_test.stdout}"
 
     proc_rel = subprocess.run(
         ["cargo", "build", "--manifest-path", str(wr_manifest), "--release"],
@@ -78,7 +80,8 @@ def main() -> int:
     print("[PASS] windrest-haven-runner 41/41 tests & zero-warning --release build")
 
     print("[2/4] Capturing WindRest Haven W2D-6B dusk shadows & spirit cave normal/specular ore...")
-    runner_rel = wr_root / "runner" / "target" / "release" / "windrest-haven-runner.exe"
+    target_dir = Path(env["CARGO_TARGET_DIR"]) if env.get("CARGO_TARGET_DIR") else (wr_root / "runner" / "target")
+    runner_rel = target_dir / "release" / "windrest-haven-runner.exe"
     with tempfile.TemporaryDirectory(prefix="w2d_6b_") as tmp:
         shots_dir = args.save_shots if args.save_shots else Path(tmp) / "shots"
         shots_dir.mkdir(parents=True, exist_ok=True)
