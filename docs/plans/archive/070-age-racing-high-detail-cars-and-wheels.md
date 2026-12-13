@@ -1,7 +1,7 @@
 ---
 id: 070
 title: "AGE Racing F1.10: 9 High-Detail Classic Supercars & Custom Alloy Wheels"
-status: pending
+status: completed
 parent_design: ../../../auto-ui/docs/design/autographics/age-racing-world-tour-enhancement.md
 upstream_plan: ../../../auto-ui/docs/plans/212-age-racing-car-roster-overlay-and-audio.md
 ---
@@ -15,7 +15,7 @@ upstream_plan: ../../../auto-ui/docs/plans/212-age-racing-car-roster-overlay-and
 - [x] **T1 (`tools/rally/cars/`)**：实现 Catmull-Rom 放样骨架（轮拱几何切口、内衬、贴合面灯组/风挡玻璃、空气动力学碳纤维套件、中网/后视镜/尾翼/内收扩散器/排气管/通用圆形徽标盘）与专属多风格轮毂（48 段胎面+胎纹、Y/双辐/涡轮/网状/刀锋辐条、刹车盘、彩色卡钳）；预算严格控制在车身 ≤16,000 tris / ≤16 primitives、轮毂 ≤3,200 tris、总资产 ≤12MB。
 - [x] **T2 (9 款车型资产与清单)**：生成 `coral_arrow`、`laferrari`、`lambo_aventador_svj`、`bugatti_veyron`、`yangwang_u9_xtreme`、`xiaomi_su7_ultra`、`porsche_918`、`mclaren_p1`、`koenigsegg_jesko` 车体与轮毂 GLB，编写 `tools/rally/verify_cars.py`；写入 `game.json` 的 `cars[]`（含 stats/ratings/handling/audio）与 `default_car`；更新各赛道 `resources.at` 绑定。
 - [x] **T3 (Verify)**：`verify_cars.py` 通过；9 款车逐一跑 30 帧试玩截图并逐张视觉审查轮廓辨识度与无破面；`avg_frame_ms < 16.6`；既有校验与 `verify_wave2_gate.py --controls` 全绿。
-- [ ] **T4 (Review & Archive)**：独立复审、归档、合并清理。
+- [x] **T4 (Review & Archive)**：独立复审（`VERDICT: PASS`，零 must-fix）、归档、合并清理。
 
 ### 验证结果记录
 - `python tools/rally/verify_cars.py --repro`：9/9 车型+轮毂全过，总资产 `4,105,084 B`（`3.915 MB <= 12 MB`），车身 `11,988–13,148` tris（`8–10` primitives，`4.384–4.694m`），轮毂 `2,156–2,756` tris（`5` primitives，`r = 0.35m`），`arch_min_r = 0.4035 >= 0.365`，`coral_arrow` 复现 SHA-256 完全一致。
