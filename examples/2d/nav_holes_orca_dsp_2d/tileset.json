@@ -1,0 +1,25 @@
+{
+  "schema": "age.tileset/2",
+  "atlases": [
+    {
+      "id": "main",
+      "path": "atlas.png",
+      "width": 64,
+      "height": 32
+    }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "cobble_plaza",
+      "atlas": "main",
+      "rect": [0, 0, 32, 32]
+    },
+    {
+      "id": 2,
+      "name": "channel_water",
+      "atlas": "main",
+      "rect": [32, 0, 32, 32]
+    }
+  ]
+}

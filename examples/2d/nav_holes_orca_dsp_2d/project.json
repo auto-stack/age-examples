@@ -1,0 +1,506 @@
+{
+  "schema": "age.game2d/2",
+  "title": "nav_holes_orca_dsp_2d",
+  "viewport": [
+    960,
+    540
+  ],
+  "camera": {
+    "left": 0.0,
+    "top": 0.0,
+    "width": 18.0,
+    "height": 10.125
+  },
+  "tilemap": "map.json",
+  "player": {
+    "atlas": "main",
+    "rect": [
+      0,
+      0,
+      32,
+      32
+    ],
+    "spawn": [
+      1.5,
+      5.0
+    ],
+    "size": [
+      0.7,
+      0.9
+    ],
+    "radius": 0.3,
+    "speed": 4.0,
+    "jump_impulse": 9.0
+  },
+  "nav_regions": [
+    {
+      "vertices": [
+        [
+          0.8,
+          0.8
+        ],
+        [
+          10.8,
+          0.8
+        ],
+        [
+          10.8,
+          9.2
+        ],
+        [
+          0.8,
+          9.2
+        ]
+      ],
+      "holes": [
+        [
+          [
+            3.2,
+            3.8
+          ],
+          [
+            4.4,
+            3.8
+          ],
+          [
+            4.4,
+            6.2
+          ],
+          [
+            3.2,
+            6.2
+          ]
+        ],
+        [
+          [
+            7.4,
+            3.8
+          ],
+          [
+            8.6,
+            3.8
+          ],
+          [
+            8.6,
+            6.2
+          ],
+          [
+            7.4,
+            6.2
+          ]
+        ]
+      ],
+      "navigation_layers": 1
+    },
+    {
+      "vertices": [
+        [
+          12.8,
+          0.8
+        ],
+        [
+          17.2,
+          0.8
+        ],
+        [
+          17.2,
+          9.2
+        ],
+        [
+          12.8,
+          9.2
+        ]
+      ],
+      "holes": [],
+      "navigation_layers": 1
+    }
+  ],
+  "nav_links": [
+    {
+      "id": "channel_plank_bridge",
+      "start": [
+        10.6,
+        5.0
+      ],
+      "end": [
+        13.0,
+        5.0
+      ],
+      "bidirectional": true,
+      "cost": 1.0,
+      "navigation_layers": 1
+    }
+  ],
+  "nav_obstacles": [
+    {
+      "id": "center_crate",
+      "pos": [
+        6.0,
+        5.0
+      ],
+      "radius": 0.55,
+      "active": true
+    }
+  ],
+  "rvo_crowd": {
+    "agents": [
+      {
+        "id": "villager_00",
+        "pos": [
+          9.6,
+          5.0
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          2.4,
+          5.0
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_01",
+        "pos": [
+          9.4238,
+          6.1125
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          2.5762,
+          3.8875
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_02",
+        "pos": [
+          8.9125,
+          7.116
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          3.0875,
+          2.884
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_03",
+        "pos": [
+          8.116,
+          7.9125
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          3.884,
+          2.0875
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_04",
+        "pos": [
+          7.1125,
+          8.4238
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          4.8875,
+          1.5762
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_05",
+        "pos": [
+          6.0,
+          8.6
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          6.0,
+          1.4
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_06",
+        "pos": [
+          4.8875,
+          8.4238
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          7.1125,
+          1.5762
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_07",
+        "pos": [
+          3.884,
+          7.9125
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          8.116,
+          2.0875
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_08",
+        "pos": [
+          3.0875,
+          7.116
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          8.9125,
+          2.884
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_09",
+        "pos": [
+          2.5762,
+          6.1125
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          9.4238,
+          3.8875
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_10",
+        "pos": [
+          2.4,
+          5.0
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          9.6,
+          5.0
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_11",
+        "pos": [
+          2.5762,
+          3.8875
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          9.4238,
+          6.1125
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_12",
+        "pos": [
+          3.0875,
+          2.884
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          8.9125,
+          7.116
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_13",
+        "pos": [
+          3.884,
+          2.0875
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          8.116,
+          7.9125
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_14",
+        "pos": [
+          4.8875,
+          1.5762
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          7.1125,
+          8.4238
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_15",
+        "pos": [
+          6.0,
+          1.4
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          6.0,
+          8.6
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_16",
+        "pos": [
+          7.1125,
+          1.5762
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          4.8875,
+          8.4238
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_17",
+        "pos": [
+          8.116,
+          2.0875
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          3.884,
+          7.9125
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_18",
+        "pos": [
+          8.9125,
+          2.884
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          3.0875,
+          7.116
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      },
+      {
+        "id": "villager_19",
+        "pos": [
+          9.4238,
+          3.8875
+        ],
+        "vel": [
+          0.0,
+          0.0
+        ],
+        "goal": [
+          2.5762,
+          6.1125
+        ],
+        "radius": 0.24,
+        "max_speed": 2.6
+      }
+    ],
+    "neighbor_dist": 4.0,
+    "time_horizon": 1.5
+  },
+  "dsp_bus_preset": "cave_reverb",
+  "continuous_audio": [
+    {
+      "id": "waterfall_ambience",
+      "sound_key": "waterfall_loop",
+      "position": [
+        11.8,
+        5.0
+      ],
+      "max_distance": 15.0,
+      "attenuation_exp": 1.35,
+      "base_volume": 0.95,
+      "bus": "ambience"
+    }
+  ]
+}
