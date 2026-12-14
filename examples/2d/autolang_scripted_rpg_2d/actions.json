@@ -1,0 +1,11 @@
+[
+  { "op": "advance_rich_text", "dt": 0.016, "skip": true },
+  { "op": "capture", "label": "frame_script_start" },
+  { "op": "script_step", "dx": 1.0, "dy": 0.0, "steps": 22, "dt": 0.04 },
+  { "op": "capture", "label": "frame_script_sensor_patrol" },
+  { "op": "script_step", "dx": 1.0, "dy": 0.0, "steps": 9, "dt": 0.04 },
+  { "op": "script_interact", "target_tile": [8, 3] },
+  { "op": "script_call", "func": "on_hud_score", "args_i32": [1, 1], "args_f32": [] },
+  { "op": "script_step", "dx": 0.0, "dy": 0.0, "steps": 4, "dt": 0.04 },
+  { "op": "capture", "label": "frame_script_chest_interact" }
+]

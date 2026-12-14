@@ -1,0 +1,82 @@
+// Pure AutoLang gameplay rules for `autolang_scripted_rpg_2d` (zero game-specific Rust!)
+
+pub fn rule_dx(ix f32) f32 {
+    return ix
+}
+
+pub fn rule_dy(iy f32) f32 {
+    return iy
+}
+
+fn i32_to_f32_0_to_1200(v i32) f32 {
+    var acc f32 = 0.0
+    var x i32 = v
+    if x >= 600 {
+        acc = acc + 600.0
+        x = x - 600
+    }
+    if x >= 300 {
+        acc = acc + 300.0
+        x = x - 300
+    }
+    if x >= 150 {
+        acc = acc + 150.0
+        x = x - 150
+    }
+    if x >= 75 {
+        acc = acc + 75.0
+        x = x - 75
+    }
+    if x >= 38 {
+        acc = acc + 38.0
+        x = x - 38
+    }
+    if x >= 19 {
+        acc = acc + 19.0
+        x = x - 19
+    }
+    if x >= 10 {
+        acc = acc + 10.0
+        x = x - 10
+    }
+    if x >= 5 {
+        acc = acc + 5.0
+        x = x - 5
+    }
+    if x >= 2 {
+        acc = acc + 2.0
+        x = x - 2
+    }
+    if x >= 1 {
+        acc = acc + 1.0
+    }
+    return acc
+}
+
+pub fn patrol_wave(t_ms i32, period_ms i32) f32 {
+    let p i32 = period_ms
+    let q i32 = t_ms / p
+    let rem i32 = t_ms - q * p
+    let half i32 = p / 2
+    let half_f f32 = i32_to_f32_0_to_1200(half)
+    if rem <= half {
+        return i32_to_f32_0_to_1200(rem) / half_f
+    }
+    return i32_to_f32_0_to_1200(p - rem) / half_f
+}
+
+pub fn rule_sensor(st i32) i32 {
+    if st == 0 {
+        return 3
+    }
+    return 0
+}
+
+pub fn rule_chest_interact(tile_id i32, st i32) i32 {
+    if tile_id == 4 {
+        if st >= 1 {
+            return 2
+        }
+    }
+    return 0
+}

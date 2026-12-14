@@ -1,0 +1,50 @@
+{
+  "schema": "age.tileset/2",
+  "tile_px": 32,
+  "atlases": [
+    { "id": "main", "path": "atlas.png", "width": 128, "height": 64 }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "temple_floor",
+      "atlas": "main",
+      "rect": [0, 0, 32, 32],
+      "solid": false
+    },
+    {
+      "id": 2,
+      "name": "stone_wall",
+      "atlas": "main",
+      "rect": [32, 0, 32, 32],
+      "solid": true,
+      "physics_polygons": [
+        [[0.05, 0.05], [0.95, 0.05], [0.95, 0.95], [0.05, 0.95]]
+      ],
+      "occluder_polygons": [
+        [[0.08, 0.08], [0.92, 0.08], [0.92, 0.92], [0.08, 0.92]]
+      ]
+    },
+    {
+      "id": 3,
+      "name": "rune_plate",
+      "atlas": "main",
+      "rect": [64, 0, 32, 32],
+      "solid": false
+    },
+    {
+      "id": 4,
+      "name": "chest_closed",
+      "atlas": "main",
+      "rect": [96, 0, 32, 32],
+      "solid": false
+    },
+    {
+      "id": 5,
+      "name": "chest_open",
+      "atlas": "main",
+      "rect": [0, 32, 32, 32],
+      "solid": false
+    }
+  ]
+}

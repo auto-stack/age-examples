@@ -1,0 +1,42 @@
+// Pure AutoLang main script host entry for `autolang_scripted_rpg_2d`
+use rules: rule_dx, rule_dy, patrol_wave, rule_sensor, rule_chest_interact
+
+pub fn on_ready() i32 {
+    return 0
+}
+
+pub fn on_update_dx(px f32, py f32, ix f32, iy f32, dt f32, st i32) f32 {
+    return rule_dx(ix)
+}
+
+pub fn on_update_dy(px f32, py f32, ix f32, iy f32, dt f32, st i32) f32 {
+    return rule_dy(iy)
+}
+
+pub fn on_sensor_enter(sensor_hash i32, st i32) i32 {
+    return rule_sensor(st)
+}
+
+pub fn on_interact(px f32, py f32, tx i32, ty i32, tile_id i32, st i32) i32 {
+    return rule_chest_interact(tile_id, st)
+}
+
+pub fn on_npc_patrol_x(t_ms i32, npc_idx i32) f32 {
+    let w f32 = patrol_wave(t_ms, 2400)
+    return 4.5 + w * 4.5
+}
+
+pub fn on_npc_patrol_y(t_ms i32, npc_idx i32) f32 {
+    let w f32 = patrol_wave(t_ms + 600, 1800)
+    return 1.9 + w * 0.9
+}
+
+pub fn on_hud_score(st i32, coins i32) i32 {
+    return st * 100 + coins * 10
+}
+
+node ScriptedRpg {
+    model {
+        ready i32 = 1
+    }
+}
