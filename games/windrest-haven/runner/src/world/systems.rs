@@ -220,6 +220,8 @@ impl World {
             "spirit_ingot" => "icon_spirit_ingot",
             "slime_gel" => "icon_slime_gel",
             "milled_rice" => "icon_milled_rice",
+            "bamboo_rod" => "icon_pickaxe",
+            "river_carp" | "brook_trout" | "golden_koi" => "icon_peach_berry",
             _ => "icon_fresh_rice",
         }
     }
@@ -889,7 +891,12 @@ impl World {
                 [self.player_x + fx * 1.1, self.player_foot_y + fy * 1.1],
                 AudioBus::Sfx,
             )),
-            AudioEvent::TalkLine(_) => Some(([self.player_x + fx, self.player_foot_y], AudioBus::Sfx)),
+            AudioEvent::TalkLine(_) | AudioEvent::GiftGiven => {
+                Some(([self.player_x + fx, self.player_foot_y], AudioBus::Sfx))
+            }
+            AudioEvent::FishCast | AudioEvent::FishCatch => {
+                Some((self.fishing.bobber_pos, AudioBus::Sfx))
+            }
             _ => None,
         }
     }

@@ -361,6 +361,10 @@ pub enum AudioEvent {
     ShopTrade,
     ZoneWarp,
     WeatherChanged,
+    FishCast,
+    FishCatch,
+    GiftGiven,
+    UiMove,
 }
 
 #[derive(Debug, Clone)]

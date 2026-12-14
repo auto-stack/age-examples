@@ -5,9 +5,7 @@ pub(super) use std::collections::{BTreeMap, BTreeSet, HashMap};
 pub(super) use std::fs;
 pub(super) use std::path::{Path, PathBuf};
 
-pub(super) use agp::assets::{decode_png_bytes, AssetSource, DirAssetSource};
-#[cfg(test)]
-pub(super) use agp::assets::PckAssetSource;
+    pub(super) use agp::assets::{decode_png_bytes, AssetSource, DirAssetSource, PckAssetSource};
 #[cfg(test)]
 pub(super) use agp::audio::{evaluate_spatial_2d, measure_lpf_attenuation_db, measure_reverb_tail_rms};
 pub(super) use agp::audio::{
@@ -18,11 +16,12 @@ pub(super) use agp::core::hot_reload::HotReloadWatcher;
 #[cfg(test)]
 pub(super) use agp::gameplay2d::{NavigationLink2D, NavigationMap2d};
 pub(super) use agp::gameplay2d::{
-    check_warp, load_verified, save_atomic, AStarGrid2d, Container, CraftRecipe, CraftingBook,
-    I18nTable, ItemDef, ItemQuality, ItemRegistry, MachineInstance, NavPolygon2d,
-    NavigationObstacle2D, NavigationRegion2d, NpcAgent, NpcScheduleEntry, RecipeIngredient,
-    RichTextLabelState, RvoAgent2d, RvoCrowd2d, SaveV2Payload, Season, WarpPortal, Weather,
-    WorldClock,
+    check_warp, list_save_slots, load_verified, save_atomic, save_slot_path, AStarGrid2d,
+    Container, CraftRecipe, CraftingBook, FishingMiniGame, FriendshipBook,
+    GiftPreference, GiftResult, I18nTable, ItemDef, ItemQuality, ItemRegistry, MachineInstance,
+    NavPolygon2d, NavigationObstacle2D, NavigationRegion2d, NpcAgent,
+    NpcScheduleEntry, QuestEntry, QuestLog, RecipeIngredient, RichTextLabelState, RvoAgent2d,
+    RvoCrowd2d, SaveSlotSummary, SaveV2Payload, Season, UiFocusNav, WarpPortal, Weather, WorldClock,
 };
 pub(super) use agp::input2d::{InputMapDoc, InputState2D};
 pub(super) use agp::physics2d::{
@@ -62,11 +61,13 @@ pub(super) use crate::auto_vm::AutoVm;
 
 
 mod gameplay;
+mod menus;
 mod systems;
 #[cfg(test)]
 mod tests;
 mod types;
 
+pub use agp::gameplay2d::{FishingPhase, MenuScreenKind};
 pub use types::*;
 
 pub struct World {
@@ -150,6 +151,18 @@ pub struct World {
     pub creek_stream: SpatialStreamHandle,
     pub town_obstacles: Vec<NavigationObstacle2D>,
     pub last_harvest_notice: String,
+    pub vfs_source_kind: String,
+    pub vfs_entry_count: usize,
+    pub active_screen: MenuScreenKind,
+    pub menu_focus: UiFocusNav,
+    pub save_dir: PathBuf,
+    pub active_save_slot: usize,
+    pub save_slots: Vec<SaveSlotSummary>,
+    pub fishing: FishingMiniGame,
+    pub friendships: FriendshipBook,
+    pub quests: QuestLog,
+    pub last_banner: String,
+    pub fish_caught: u32,
     pub(super) last_walk_beat: i32,
     pub(super) physics: PhysicsWorld2d,
     pub(super) player_body: BodyId2d,
@@ -157,11 +170,28 @@ pub struct World {
 
 
 impl World {
+    #[allow(dead_code)]
     pub fn load(project_root: &Path) -> Result<Self, String> {
-        let vm = AutoVm::compile_project(project_root)?;
-
         let vfs = DirAssetSource::new(project_root);
-        let assets = project_root.join("assets");
+        Self::load_from_source(&vfs, "dir", vfs.entry_count(), project_root)
+    }
+
+    /// Loads WindRest Haven completely from a single packed `.pck` archive (zero loose assets).
+    #[allow(dead_code)]
+    pub fn load_from_pck(pck_path: &Path, save_root: &Path) -> Result<Self, String> {
+        let vfs = PckAssetSource::from_file(pck_path)?;
+        let entry_count = vfs.entry_count();
+        Self::load_from_source(&vfs, "pck", entry_count, save_root)
+    }
+
+    pub fn load_from_source(
+        vfs: &dyn AssetSource,
+        vfs_source_kind: &str,
+        vfs_entry_count: usize,
+        project_root: &Path,
+    ) -> Result<Self, String> {
+        let vm = AutoVm::compile_from_source(vfs)?;
+
         let manifest_raw = vfs
             .read_to_string("assets/atlas.manifest.json")
             .map_err(|e| format!("read atlas.manifest.json: {e}"))?;
@@ -200,7 +230,7 @@ impl World {
             BTreeMap::new()
         };
         zones.entry("farm".into()).or_insert_with(|| map.clone());
-        let terrain_tileset = TileSetV2::load_from_source(&vfs, "assets/terrain.tileset.json")?;
+        let terrain_tileset = TileSetV2::load_from_source(vfs, "assets/terrain.tileset.json")?;
 
         let (physics, player_body) =
             build_zone_physics("farm", &map, [map.spawn.x, map.spawn.y - 0.225])?;
@@ -209,7 +239,8 @@ impl World {
         let mut decoded_atlases = HashMap::new();
         for atlas_name in ["structures.png", "props.png"] {
             if let Some(info) = manifest.atlases.get(atlas_name) {
-                let bytes = fs::read(assets.join(atlas_name))
+                let bytes = vfs
+                    .read_bytes(&format!("assets/{atlas_name}"))
                     .map_err(|e| format!("read {atlas_name}: {e}"))?;
                 let img = decode_png_bytes(&bytes, &info.sha256)?;
                 decoded_atlases.insert(atlas_name.to_string(), img);
@@ -413,6 +444,10 @@ impl World {
             ("spirit_ore", "Spirit Ore", 95, false, None),
             ("slime_gel", "Slime Gel", 30, false, None),
             ("spirit_ingot", "Spirit Ingot", 260, false, None),
+            ("bamboo_rod", "Bamboo Rod", 0, false, Some("rod")),
+            ("river_carp", "River Carp", 45, true, None),
+            ("brook_trout", "Brook Trout", 65, true, None),
+            ("golden_koi", "Golden Koi", 180, true, None),
         ] {
             item_registry.register(ItemDef {
                 id: id.into(),
@@ -450,6 +485,7 @@ impl World {
         backpack.add_item("tea_seed", 6, ItemQuality::Normal, &item_registry);
         backpack.add_item("radish_seed", 6, ItemQuality::Normal, &item_registry);
         backpack.add_item("berry_seed", 6, ItemQuality::Normal, &item_registry);
+        backpack.add_item("bamboo_rod", 1, ItemQuality::Normal, &item_registry);
 
         let warps = vec![
             WarpPortal {
@@ -599,19 +635,23 @@ impl World {
                 buy_price: 150,
             },
         ];
-        let duckling_sheet_loaded = fs::read_to_string(assets.join("village_duckling.sprite.json"))
+        let duckling_sheet_loaded = vfs
+            .read_to_string("assets/village_duckling.sprite.json")
             .ok()
             .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
             .is_some_and(|v| v["schema"] == "age.sprite/1");
 
-        let input_map_path = assets.join("input_map.json");
-        let input_map = if input_map_path.is_file() {
-            InputMapDoc::load_file(&input_map_path)?
+        let input_map = if let Ok(bytes) = vfs.read_bytes("assets/input_map.json") {
+            InputMapDoc::from_json_bytes(&bytes)?
         } else {
             InputMapDoc::default_rpg_and_platform()
         };
         let input_state = InputState2D::new(input_map);
-        let hot_watcher = HotReloadWatcher::with_project_root(project_root);
+        let hot_watcher = if vfs_source_kind == "pck" {
+            HotReloadWatcher::with_project_root(&std::env::temp_dir().join("windrest_pck_noop"))
+        } else {
+            HotReloadWatcher::with_project_root(project_root)
+        };
 
         let mut scene_tree = SceneTree2D::new();
         let backpack_node = scene_tree.spawn(
@@ -761,6 +801,59 @@ impl World {
             })
             .collect();
 
+        let mut friendships = FriendshipBook::default();
+        friendships.register_npc(
+            "elder",
+            "Lin Bo",
+            &["golden_koi", "rice_cake"],
+            &["river_carp", "jade_radish"],
+            &["slime_gel"],
+        );
+        friendships.register_npc(
+            "merchant_su",
+            "Su Wanniang",
+            &["rice_cake", "brook_trout"],
+            &["jade_radish", "peach_berry"],
+            &["slime_gel"],
+        );
+        friendships.register_npc(
+            "blacksmith_shi",
+            "Shi Tiejun",
+            &["spirit_ingot", "spirit_ore"],
+            &["river_carp"],
+            &["rice_seed"],
+        );
+        let mut quests = QuestLog::default();
+        quests.add(QuestEntry {
+            id: "harvest_crops".into(),
+            title: "First Harvest".into(),
+            description: "Harvest 2 mature crops on your homestead.".into(),
+            goal_count: 2,
+            progress: 0,
+            reward_gold: 120,
+            claimed: false,
+        });
+        quests.add(QuestEntry {
+            id: "catch_fish".into(),
+            title: "Creek Angler".into(),
+            description: "Cast Bamboo Rod by the creek & catch a fish.".into(),
+            goal_count: 1,
+            progress: 0,
+            reward_gold: 150,
+            claimed: false,
+        });
+        quests.add(QuestEntry {
+            id: "befriend_elder".into(),
+            title: "Gift for Lin Bo".into(),
+            description: "Offer a heartfelt gift to Village Elder Lin Bo.".into(),
+            goal_count: 1,
+            progress: 0,
+            reward_gold: 200,
+            claimed: false,
+        });
+        let save_dir = project_root.join("saves");
+        let save_slots = list_save_slots(&save_dir, 3);
+
         let mut world = Self {
             vm,
             player_x: map.spawn.x,
@@ -856,6 +949,18 @@ impl World {
                 active: true,
             }],
             last_harvest_notice: String::new(),
+            vfs_source_kind: vfs_source_kind.to_string(),
+            vfs_entry_count,
+            active_screen: MenuScreenKind::InGame,
+            menu_focus: UiFocusNav::new(0, 1),
+            save_dir,
+            active_save_slot: 1,
+            save_slots,
+            fishing: FishingMiniGame::new(),
+            friendships,
+            quests,
+            last_banner: "Welcome to WindRest Haven".into(),
+            fish_caught: 0,
             last_walk_beat: 0,
             physics,
             player_body,

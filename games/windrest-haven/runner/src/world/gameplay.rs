@@ -147,9 +147,15 @@ impl World {
     pub fn talk_to_npc(&mut self, npc_id: &str) -> Result<String, String> {
         let target_name = if npc_id == "elder" {
             self.elder_agent.friendship += 10;
+            if let Some(n) = self.friendships.npcs.get_mut("elder") {
+                n.points = self.elder_agent.friendship.clamp(0, 1000);
+            }
             self.elder_agent.name.clone()
         } else if let Some(npc) = self.town_npcs.iter_mut().find(|n| n.id == npc_id) {
             npc.friendship += 10;
+            if let Some(n) = self.friendships.npcs.get_mut(npc_id) {
+                n.points = npc.friendship.clamp(0, 1000);
+            }
             npc.name.clone()
         } else {
             return Err(format!("npc: unknown {npc_id:?}"));
@@ -224,6 +230,7 @@ impl World {
         }
         self.player_stamina = 100;
         self.player_hp = 100;
+        self.friendships.reset_daily_gifts();
         self.rice_mill.tick_minutes(slept_min);
         if self.is_dusk {
             self.is_dusk = false;
@@ -239,12 +246,27 @@ impl World {
     }
 
     pub fn save_v2(&self, path: &Path) -> Result<String, String> {
-        let mut npc_friendship = BTreeMap::new();
+        let mut npc_friendship = self.friendships.points_map();
         let mut npc_positions = BTreeMap::new();
-        npc_friendship.insert("elder".into(), self.elder_agent.friendship);
+        npc_friendship.insert(
+            "elder".into(),
+            self.friendships
+                .npcs
+                .get("elder")
+                .map(|n| n.points)
+                .unwrap_or(0)
+                .max(self.elder_agent.friendship),
+        );
         npc_positions.insert("elder".into(), self.elder_agent.pos);
         for npc in &self.town_npcs {
-            npc_friendship.insert(npc.id.clone(), npc.friendship);
+            let pts = self
+                .friendships
+                .npcs
+                .get(&npc.id)
+                .map(|n| n.points)
+                .unwrap_or(0)
+                .max(npc.friendship);
+            npc_friendship.insert(npc.id.clone(), pts);
             npc_positions.insert(npc.id.clone(), npc.pos);
         }
         let payload = SaveV2Payload {
@@ -275,6 +297,7 @@ impl World {
             self.rice_mill = m;
         }
         self.dialogue_flags = payload.dialogue_flags;
+        self.friendships.apply_points_map(&payload.npc_friendship);
         if let Some(&f) = payload.npc_friendship.get("elder") {
             self.elder_agent.friendship = f;
         }
@@ -769,6 +792,7 @@ impl World {
                     ItemQuality::Normal,
                     &self.item_registry,
                 );
+                self.quests.advance("harvest_crops", 1);
                 self.active_action = ACTION_HARVEST;
                 self.action_timer = 0.0;
                 self.is_moving = false;

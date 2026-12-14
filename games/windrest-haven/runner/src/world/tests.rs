@@ -1553,3 +1553,172 @@ use super::*;
         assert!((instances[0].1[0] - 6.0).abs() < 1e-4 && (instances[0].1[1] - 4.75).abs() < 1e-4);
         assert!((instances[1].1[0] - 9.0).abs() < 1e-4 && (instances[1].1[1] - 6.75).abs() < 1e-4);
     }
+
+    #[test]
+    fn w2d18_fishing_minigame_catches_fish_advances_quest_and_emits_audio() {
+        let mut world = World::load(&project_root()).expect("world load");
+        let _ = world.drain_audio_events();
+        world.start_fishing().expect("cast");
+        assert_eq!(world.active_screen, MenuScreenKind::Fishing);
+        assert!(world.drain_audio_events().contains(&AudioEvent::FishCast));
+
+        let mut caught = false;
+        for _ in 0..120 {
+            let hold = world.fishing.phase == FishingPhase::BiteAlert
+                || world.fishing.bar_pos + world.fishing.bar_height * 0.5 < world.fishing.fish_pos;
+            if world.step_fishing(0.05, hold) == FishingPhase::Caught {
+                caught = true;
+                break;
+            }
+        }
+        assert!(caught, "expected fishing mini-game to reach Caught");
+        assert_eq!(world.fish_caught, 1);
+        assert!(world.backpack.count_of("river_carp") >= 1);
+        assert!(world.quests.entries.iter().find(|q| q.id == "catch_fish").unwrap().is_complete());
+        assert!(world.drain_audio_events().contains(&AudioEvent::FishCatch));
+    }
+
+    #[test]
+    fn w2d18_npc_gifting_loved_item_raises_elder_hearts_and_resets_after_sleep() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.player_x = world.elder_agent.pos[0];
+        world.player_foot_y = world.elder_agent.pos[1] + 1.0;
+        world.backpack.add_item("rice_cake", 1, ItemQuality::Normal, &world.item_registry);
+
+        let r1 = world.gift_nearest_npc(Some("rice_cake")).expect("gift elder");
+        assert_eq!(r1.npc_id, "elder");
+        assert_eq!(r1.hearts, 1);
+        assert_eq!(world.friendships.hearts_of("elder"), 1);
+        assert_eq!(world.elder_agent.friendship, 100);
+        assert!(world.quests.entries.iter().find(|q| q.id == "befriend_elder").unwrap().is_complete());
+
+        world.backpack.add_item("jade_radish", 2, ItemQuality::Normal, &world.item_registry);
+        let r_dup = world.gift_nearest_npc(Some("jade_radish")).expect("second gift same day");
+        assert!(r_dup.already_gifted_today);
+        assert_eq!(r_dup.delta_points, 0);
+
+        let _ = world.sleep_overnight();
+        let r_next_day = world.gift_nearest_npc(Some("jade_radish")).expect("gift after sleep");
+        assert!(!r_next_day.already_gifted_today);
+        assert!(r_next_day.delta_points > 0);
+    }
+
+    #[test]
+    fn w2d18_save_slots_one_to_three_atomic_save_list_and_load_roundtrip() {
+        let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let mut world = World::load(&project_root()).expect("world load");
+        world.save_dir = std::env::temp_dir().join(format!("windrest_slots_{stamp}"));
+
+        world.gold = 999;
+        world.clock.day = 4;
+        world.elder_agent.friendship = 220;
+        if let Some(n) = world.friendships.npcs.get_mut("elder") {
+            n.points = 220;
+        }
+        world.save_to_slot(2).expect("save slot 2");
+        assert!(!world.save_slots[0].exists);
+        assert!(world.save_slots[1].exists);
+        assert_eq!(world.save_slots[1].gold, 999);
+
+        world.gold = 10;
+        world.clock.day = 1;
+        world.load_from_slot(2).expect("load slot 2");
+        assert_eq!(world.gold, 999);
+        assert_eq!(world.clock.day, 4);
+        assert_eq!(world.friendships.hearts_of("elder"), 2);
+        let _ = fs::remove_dir_all(&world.save_dir);
+    }
+
+    #[test]
+    fn w2d18_title_and_modal_menu_focus_navigation_and_confirm() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.open_screen(MenuScreenKind::Title);
+        assert_eq!(world.active_screen, MenuScreenKind::Title);
+        world.menu_move(0, 2);
+        assert_eq!(world.menu_focus.selected, 2);
+        let msg = world.menu_confirm().expect("toggle locale");
+        assert!(msg.contains("Locale -> en"));
+        world.menu_move(0, -2);
+        assert_eq!(world.menu_focus.selected, 0);
+        let _ = world.menu_confirm().expect("enter game");
+        assert_eq!(world.active_screen, MenuScreenKind::InGame);
+    }
+
+    #[test]
+    fn w2d18_shop_crafting_and_quest_log_claim_reward_via_menu_confirm() {
+        let mut world = World::load(&project_root()).expect("world load");
+        let start_gold = world.gold;
+        world.open_screen(MenuScreenKind::Shop);
+        let _ = world.menu_confirm().expect("buy focused item");
+        assert!(world.gold < start_gold);
+
+        world.backpack.add_item("fresh_rice", 2, ItemQuality::Normal, &world.item_registry);
+        let cakes_before = world.backpack.count_of("rice_cake");
+        world.open_screen(MenuScreenKind::Crafting);
+        let _ = world.menu_confirm().expect("craft focused recipe");
+        assert_eq!(world.backpack.count_of("rice_cake"), cakes_before + 1);
+
+        assert!(world.quests.advance("catch_fish", 1));
+        world.open_screen(MenuScreenKind::QuestLog);
+        world.menu_move(0, 1);
+        let gold_before_claim = world.gold;
+        let _ = world.menu_confirm().expect("claim catch_fish");
+        assert_eq!(world.gold, gold_before_claim + 150);
+    }
+
+    #[test]
+    fn w2d18_autovm_and_world_load_from_pck_vfs_zero_loose_files() {
+        let root = project_root();
+        let mut files: Vec<(String, Vec<u8>)> = Vec::new();
+        for rel in [
+            "src/village.at",
+            "src/crops.at",
+            "src/farmer.at",
+            "src/main.at",
+            "assets/atlas.manifest.json",
+            "assets/village_map.json",
+            "assets/world_maps.json",
+            "assets/terrain.tileset.json",
+            "assets/structures.png",
+            "assets/props.png",
+            "assets/village_duckling.sprite.json",
+            "assets/input_map.json",
+        ] {
+            files.push((rel.into(), fs::read(root.join(rel)).unwrap()));
+        }
+        let borrowed: Vec<(&str, &[u8])> = files.iter().map(|(k, v)| (k.as_str(), v.as_slice())).collect();
+        let raw_pck = build_agepck01_bytes(&borrowed);
+
+        let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let iso_dir = std::env::temp_dir().join(format!("windrest_iso_pck_{stamp}"));
+        fs::create_dir_all(&iso_dir).unwrap();
+        let pck_path = iso_dir.join("WindRestHaven.pck");
+        fs::write(&pck_path, raw_pck).unwrap();
+
+        let world = World::load_from_pck(&pck_path, &iso_dir).expect("load_from_pck");
+        assert_eq!(world.vfs_source_kind, "pck");
+        assert_eq!(world.vfs_entry_count, 12);
+        let _ = fs::remove_dir_all(&iso_dir);
+    }
+
+    #[test]
+    fn w2d18_is_near_water_detects_creek_and_rejects_dry_courtyard() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.player_x = world.map.spawn.x;
+        world.player_foot_y = world.map.spawn.y;
+        assert!(!world.is_near_water());
+        world.player_x = 24.0;
+        world.player_foot_y = 12.6;
+        assert!(world.is_near_water());
+    }
+
+    #[test]
+    fn w2d18_seasonal_fishing_species_varies_across_seasons() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.clock.season = Season::Autumn;
+        world.start_fishing().unwrap();
+        assert_eq!(world.fishing.fish_id, "golden_koi");
+        world.clock.season = Season::Winter;
+        world.start_fishing().unwrap();
+        assert_eq!(world.fishing.fish_id, "brook_trout");
+    }
