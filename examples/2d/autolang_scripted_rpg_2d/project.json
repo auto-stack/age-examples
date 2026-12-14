@@ -1,0 +1,67 @@
+{
+  "schema": "age.game2d/2",
+  "title": "autolang_scripted_rpg_2d",
+  "viewport": [960, 540],
+  "camera": { "left": 0.0, "top": 0.0, "width": 12.0, "height": 6.75 },
+  "tilemap": "map.json",
+  "initial_map": "temple",
+  "player": {
+    "atlas": "main",
+    "rect": [32, 32, 32, 32],
+    "spawn": [2.5, 3.5],
+    "size": [0.85, 0.85],
+    "radius": 0.3,
+    "speed": 4.2,
+    "jump_impulse": 9.0
+  },
+  "triggers": [
+    { "id": "shrine_rune", "min": [4.7, 2.7], "max": [5.9, 3.9] }
+  ],
+  "npcs": [
+    {
+      "id": "shrine_spirit",
+      "name": "Shrine Spirit",
+      "atlas": "main",
+      "rect": [64, 32, 32, 32],
+      "size": [0.85, 0.85],
+      "map_id": "temple",
+      "pos": [4.5, 2.2]
+    }
+  ],
+  "particles": [
+    {
+      "id": "chest_spark",
+      "preset": "soil_burst",
+      "atlas": "main",
+      "rect": [96, 32, 32, 32],
+      "origin": [8.5, 3.4],
+      "rate": 0.0
+    }
+  ],
+  "lighting": {
+    "enabled": true,
+    "ambient": [0.58, 0.62, 0.72],
+    "lights": [
+      { "position": [5.5, 3.5], "color": [0.42, 0.92, 1.0], "intensity": 1.15, "radius": 4.4, "shadow_enabled": true, "shadow_filter": "pcf5" },
+      { "position": [8.5, 3.5], "color": [1.0, 0.82, 0.42], "intensity": 1.15, "radius": 4.6, "shadow_enabled": true, "shadow_filter": "pcf5" }
+    ]
+  },
+  "i18n": {
+    "default_locale": "en",
+    "active_locale": "en",
+    "tables": {
+      "en": {
+        "banner": "[color=#8ecae6]Step on the glowing rune to unlock the shrine chest.[/color]"
+      }
+    }
+  },
+  "rich_text_key": "banner",
+  "auto_scripts": {
+    "modules": [
+      { "id": "rules", "path": "scripts/rules.at" },
+      { "id": "main", "path": "scripts/main.at" }
+    ],
+    "entry_module": "app::main",
+    "interact_replace_tile": 5
+  }
+}

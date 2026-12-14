@@ -1,0 +1,10 @@
+[
+  { "op": "add_atlas", "id": "main", "path": "atlas.png", "width": 128, "height": 64 },
+  { "op": "export_pck",
+    "title": "AutoLangScriptedRpg2d",
+    "platform": "desktop_win64",
+    "entry_point": "project.json",
+    "out_pck": "scripted_rpg.pck",
+    "out_manifest": "scripted_rpg_manifest.json"
+  }
+]
