@@ -3,7 +3,8 @@
 > **Owner**: `age-examples` (`examples/2d/tileset_bake_pck_vfs_2d`, `games/windrest-haven`)  
 > **Phase / Design**: Phase 3 Wave 5 (`W2D-15`), paired with engine `auto-ui` `PLAN-239`  
 > **Worktree**: `D:\autostack\age-examples-w2d15` (`branch: plan-101-w2d15`)  
-> **Status**: `IN_PROGRESS`
+> **Status**: `COMPLETED`
+> **Verification**: `verify_w2d_15.py` passed (**73/73** `windrest-haven-runner` unit tests, zero-warning `--release` build, Studio 3.0 round-trip + 10-entry `.pck` pack, isolated `--pck` boot `phys=36, nav=48, occ=36, scene_tiles=2`, all 3 PNGs visually verified via `read_file`).
 
 ---
 
@@ -21,7 +22,7 @@
 
 ## 2. Acceptance Checklist
 
-- [ ] `verify_w2d_15.py` passes cleanly (`vfs_source_kind == "pck"`, baked polygons >= 2, `scene_tile_instances >= 1`, Studio 3.0 + isolated `--pck` PNGs non-blank & distinct).
-- [ ] `windrest-haven-runner` passes `>= 73/73` unit tests with 0 warnings.
-- [ ] All 3 PNGs visually verified via `read_file`.
-- [ ] `PLAN-101` archived & merged `--no-ff` to `master`, `WindRestHaven.exe` synced, worktree cleaned up.
+- [x] `verify_w2d_15.py` passes cleanly (`vfs_source_kind == "pck"`, baked polygons >= 2, `scene_tile_instances >= 1`, Studio 3.0 + isolated `--pck` PNGs non-blank & distinct).
+- [x] `windrest-haven-runner` passes `>= 73/73` unit tests (`73/73`) with 0 warnings.
+- [x] All 3 PNGs visually verified via `read_file`.
+- [x] `PLAN-101` archived & merged `--no-ff` to `master`, `WindRestHaven.exe` synced, worktree cleaned up.

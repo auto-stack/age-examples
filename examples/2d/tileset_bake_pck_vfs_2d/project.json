@@ -1,0 +1,25 @@
+{
+  "schema": "age.game2d/2",
+  "title": "tileset_bake_pck_vfs_2d",
+  "viewport": [960, 540],
+  "camera": { "left": 0.0, "top": 0.0, "width": 12.0, "height": 6.75 },
+  "tilemap": "map.json",
+  "player": {
+    "atlas": "gold",
+    "rect": [32, 0, 32, 32],
+    "spawn": [2.5, 4.5],
+    "size": [0.85, 0.85],
+    "radius": 0.3,
+    "speed": 4.2,
+    "jump_impulse": 9.0
+  },
+  "lighting": {
+    "enabled": true,
+    "ambient": [0.58, 0.62, 0.72],
+    "lights": [
+      { "position": [3.5, 2.5], "color": [1.0, 0.82, 0.45], "intensity": 1.15, "radius": 4.8, "shadow_enabled": true, "shadow_filter": "pcf5" },
+      { "position": [8.5, 3.5], "color": [0.45, 0.85, 1.0], "intensity": 1.05, "radius": 4.5, "shadow_enabled": true, "shadow_filter": "pcf5" }
+    ]
+  },
+  "render_baked_tile_overlays": true
+}
