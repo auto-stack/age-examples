@@ -39,11 +39,12 @@ use agp::render2d::particles2d::{ParticleEmitter2d, ParticleEmitterConfig, Parti
 use agp::render2d::postfx2d::{PostFx2dConfig, WaterReflectionRegion};
 #[cfg(test)]
 use agp::render2d::primitives2d::NinePatchRect;
+use agp::render2d::skeleton2d::JiggleChain2d;
 use agp::render2d::tileset::{PropValue, TileSetV2};
 use agp::scene2d::{
-    AnimKeyframe, AnimTrack, AnimTrackClip, AnimationPlayer2D, EaseType, InterpolationMode, NodeId,
-    NodeKind2D, SceneTree2D, SignalBus2D, SignalPayload, TrackValue, Transform2D, TransitionType,
-    TweenManager, TweenProp, TweenValue,
+    AnimKeyframe, AnimTrack, AnimTrackClip, AnimationPlayer2D, Curve2D, Curve2DPoint, EaseType,
+    InterpolationMode, NodeId, NodeKind2D, PathFollow2D, SceneTree2D, SignalBus2D, SignalPayload,
+    TrackValue, Transform2D, TransitionType, TweenManager, TweenProp, TweenValue,
 };
 use serde::Deserialize;
 
@@ -510,6 +511,9 @@ pub struct World {
     pub cave_chasm_x: [f32; 2],
     pub duckling_pos: [f32; 2],
     pub duckling_sheet_loaded: bool,
+    pub duckling_curve: Curve2D,
+    pub duckling_follow: PathFollow2D,
+    pub lantern_jiggles: Vec<JiggleChain2d>,
     pub dialogue_flags: BTreeSet<String>,
     pub project_root: PathBuf,
     pub input_state: InputState2D,
@@ -1102,6 +1106,40 @@ impl World {
         let dialogue_rich_text =
             RichTextLabelState::new(i18n.tr("dialogue.elder_0"), [0.96, 0.96, 1.0, 1.0], 24.0);
 
+        let duckling_curve = Curve2D::new(
+            vec![
+                Curve2DPoint::smooth([15.8, 11.4], [0.5, -0.4]),
+                Curve2DPoint::smooth([17.6, 10.6], [0.5, 0.3]),
+                Curve2DPoint::smooth([18.4, 12.1], [-0.4, 0.5]),
+                Curve2DPoint::smooth([16.4, 12.4], [-0.5, -0.3]),
+            ],
+            true,
+        );
+        let duckling_follow = PathFollow2D {
+            path_id: "duckling_courtyard".into(),
+            speed: 1.35,
+            loop_path: true,
+            rotates: false,
+            ..Default::default()
+        };
+        let lantern_jiggles: Vec<JiggleChain2d> = map
+            .entities
+            .iter()
+            .enumerate()
+            .filter(|(_, e)| e.sprite == "lantern_post")
+            .map(|(i, e)| {
+                let mut jc = JiggleChain2d::new(
+                    format!("lantern_tassel_{i}"),
+                    [e.x, e.foot_y - 1.25],
+                    3,
+                    0.18,
+                );
+                jc.width = 0.09;
+                jc.color = [0.96, 0.24, 0.22, 0.96];
+                jc
+            })
+            .collect();
+
         let mut world = Self {
             vm,
             player_x: map.spawn.x,
@@ -1154,6 +1192,9 @@ impl World {
             cave_chasm_x: [11.0, 12.6],
             duckling_pos: [16.5, 11.2],
             duckling_sheet_loaded,
+            duckling_curve,
+            duckling_follow,
+            lantern_jiggles,
             dialogue_flags: BTreeSet::new(),
             project_root: project_root.to_path_buf(),
             input_state,
@@ -1730,6 +1771,37 @@ impl World {
             shadow_max_distance: 12.0,
             ..Default::default()
         }]
+    }
+
+    /// Frustum-culled meadow grass (`MultiMesh2dInstance`) inside `cam_rect = [l, t, w, h]`.
+    pub fn collect_culled_meadow_multimesh(&self, cam_rect: [f32; 4]) -> Vec<MultiMesh2dInstance> {
+        let [l, t, w, h] = cam_rect;
+        self.collect_meadow_multimesh()
+            .into_iter()
+            .filter(|m| {
+                m.pos[0] >= l - 0.5
+                    && m.pos[0] <= l + w + 0.5
+                    && m.pos[1] >= t - 0.5
+                    && m.pos[1] <= t + h + 0.5
+            })
+            .collect()
+    }
+
+    /// Frustum-culled `JiggleChain2d` silk lantern tassels inside `cam_rect = [l, t, w, h]`.
+    pub fn collect_visible_lantern_jiggles(&self, cam_rect: [f32; 4]) -> Vec<&JiggleChain2d> {
+        if self.current_map != "farm" {
+            return Vec::new();
+        }
+        let [l, t, w, h] = cam_rect;
+        self.lantern_jiggles
+            .iter()
+            .filter(|j| {
+                j.anchor[0] >= l - 1.0
+                    && j.anchor[0] <= l + w + 1.0
+                    && j.anchor[1] >= t - 1.0
+                    && j.anchor[1] <= t + h + 1.0
+            })
+            .collect()
     }
 
     pub fn collect_postfx_config(&self) -> PostFx2dConfig {
@@ -2527,7 +2599,15 @@ impl World {
         }
         self.step_npc_crowd_avoidance(dt, false);
         if self.duckling_sheet_loaded {
-            self.duckling_pos[0] = 16.5 + (self.elapsed * 0.9).sin() * 0.85;
+            let (p, _) = self.duckling_follow.advance(dt, &mut self.duckling_curve);
+            self.duckling_pos = p;
+        }
+        let breeze = [
+            2.4 * (self.elapsed * 2.1).sin() + 1.4,
+            0.35 * (self.elapsed * 3.3).cos(),
+        ];
+        for jc in &mut self.lantern_jiggles {
+            jc.step(dt, breeze);
         }
 
         // Step 2.5D elevation axis for player & bouncing loot drops
@@ -4196,5 +4276,61 @@ mod tests {
         assert!(dls[0].shadow_enabled && dls[0].intensity > 0.5);
         world.warp_to_zone("cottage").expect("cottage warp");
         assert!(world.collect_directional_lights().is_empty());
+    }
+
+    #[test]
+    fn w2d13b_duckling_curve2d_loops_smoothly_around_courtyard() {
+        let mut world = World::load(&project_root()).expect("world load");
+        let len = world.duckling_curve.baked_length();
+        assert!(len > 5.0 && len < 14.0, "unexpected duckling loop len: {len}");
+        let p0 = world.duckling_pos;
+        world.step(0.0, 0.0, 0.8);
+        let p1 = world.duckling_pos;
+        assert!((p1[0] - p0[0]).hypot(p1[1] - p0[1]) > 0.25);
+    }
+
+    #[test]
+    fn w2d13b_lantern_jiggle_chains_react_to_wind() {
+        let mut world = World::load(&project_root()).expect("world load");
+        assert!(!world.lantern_jiggles.is_empty());
+        let tip0 = world.lantern_jiggles[0].nodes.last().unwrap().pos;
+        for _ in 0..20 {
+            world.lantern_jiggles[0].step(0.02, [9.0, 0.0]);
+        }
+        let tip1 = world.lantern_jiggles[0].nodes.last().unwrap().pos;
+        assert!(tip1[0] > tip0[0] + 0.08, "expected lantern tassel sway: {tip0:?} -> {tip1:?}");
+    }
+
+    #[test]
+    fn w2d13b_frustum_culling_filters_offscreen_jiggles_and_grass() {
+        let world = World::load(&project_root()).expect("world load");
+        let full_blades = world.collect_meadow_multimesh().len();
+        let cam_window = world.collect_culled_meadow_multimesh([0.0, 0.0, 12.0, 10.0]).len();
+        assert!(cam_window > 0 && cam_window < full_blades);
+        let far_jiggles = world.collect_visible_lantern_jiggles([90.0, 90.0, 10.0, 10.0]);
+        assert!(far_jiggles.is_empty());
+    }
+
+    #[test]
+    fn w2d13b_scene_tree_enabler_tracks_camera_visibility() {
+        let mut world = World::load(&project_root()).expect("world load");
+        let id = world
+            .scene_tree
+            .spawn(
+                "duckling_enabler",
+                None,
+                Transform2D::from_pos(16.5, 11.2),
+                NodeKind2D::VisibleOnScreenEnabler2D {
+                    half_extents: [1.0, 1.0],
+                    on_screen: false,
+                    pause_when_offscreen: true,
+                },
+            )
+            .unwrap();
+        let (ent, _) = world
+            .scene_tree
+            .update_visibility_notifiers([10.0, 6.0, 14.0, 10.0], &mut world.signal_bus);
+        assert_eq!(ent, 1);
+        assert!(!world.scene_tree.is_node_paused_by_enabler(id));
     }
 }

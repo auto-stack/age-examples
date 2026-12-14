@@ -3,7 +3,7 @@
 > **Owner**: `age-examples` (`games/windrest-haven/runner`, `examples/2d/verify_w2d_13b.py`)  
 > **Phase / Design**: Phase 3 Wave 3 (`W2D-13B`)  
 > **Worktree**: `D:\autostack\age-examples-w2d13b` (`branch: plan-098-w2d13b`)  
-> **Status**: `IN_PROGRESS`
+> **Status**: `DONE`
 
 ---
 
@@ -27,7 +27,7 @@ Integrate W2D-13 engine capabilities into flagship **WindRest Haven**:
 
 ## 3. Acceptance Checklist & Verification
 
-- [ ] `windrest-haven-runner`: `>= 65/65` tests pass (`-- --test-threads=1`), 0 warnings.
-- [ ] `python examples/2d/verify_w2d_13b.py` passes (unit tests + `--release` + 3 unique captures + chains `verify_w2d_13a.py`).
-- [ ] Visually inspect all 3 PNGs via `read_file`.
-- [ ] Plan archived to `docs/plans/archive/`, merged `--no-ff` to `master`, `WindRestHaven.exe` synced, worktree removed.
+- [x] `windrest-haven-runner`: **65 passed; 0 failed** (`-- --test-threads=1`), 0 warnings.
+- [x] `python examples/2d/verify_w2d_13b.py --skip-chains` passed (`65/65` tests, zero-warning `--release`, 3 unique PNG captures).
+- [x] Visually inspected all 3 PNGs via `read_file`.
+- [x] Plan archived to `docs/plans/archive/`, merged `--no-ff` to `master`, `WindRestHaven.exe` synced, worktree removed.

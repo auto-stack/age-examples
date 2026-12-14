@@ -19,7 +19,7 @@ use agp::render2d::oblique2d::{
     Oblique2dRenderer, ObliqueFrame, ObliqueSprite, YSortedSprite, DEFAULT_OBLIQUE_CAPACITY,
 };
 use agp::render2d::postfx2d::PostFx2dPass;
-use agp::render2d::primitives2d::NinePatchRect;
+use agp::render2d::primitives2d::{Line2d, NinePatchRect, Vector2dPipeline};
 use agp::render2d::sprite_fx::{SpriteBlendMode, SpriteFxCmd, SpriteFxPipeline};
 use agp::render2d::text::{DynamicTextRenderer, RichTextRenderStyle};
 use agp::renderer::sprite::{frame_uv, SpriteStore};
@@ -42,6 +42,7 @@ pub struct SceneRenderer {
     refraction_mat: CanvasMaterial2D,
     refract_store: SpriteStore,
     multimesh_pipeline: MultiMesh2dPipeline,
+    vector_pipeline: Vector2dPipeline,
     canvas_group_pass: RefCell<CanvasGroup2dPass>,
     back_buffer_copy: RefCell<BackBufferCopy2d>,
     dynamic_text: RefCell<DynamicTextRenderer>,
@@ -121,6 +122,8 @@ impl SceneRenderer {
             .map_err(|e| format!("refract_store upload: {e}"))?;
         let multimesh_pipeline = MultiMesh2dPipeline::new(gpu, format)
             .map_err(|e| format!("MultiMesh2dPipeline: {e}"))?;
+        let vector_pipeline = Vector2dPipeline::new(gpu, format)
+            .map_err(|e| format!("Vector2dPipeline: {e}"))?;
         let canvas_group_pass = CanvasGroup2dPass::new(gpu, format, 1280, 720)
             .map_err(|e| format!("CanvasGroup2dPass: {e}"))?;
         let back_buffer_copy = BackBufferCopy2d::new(gpu, format, 1280, 720);
@@ -136,6 +139,7 @@ impl SceneRenderer {
             refraction_mat,
             refract_store,
             multimesh_pipeline,
+            vector_pipeline,
             canvas_group_pass: RefCell::new(canvas_group_pass),
             back_buffer_copy: RefCell::new(back_buffer_copy),
             dynamic_text: RefCell::new(dynamic_text),
@@ -561,14 +565,15 @@ impl SceneRenderer {
         };
         self.engine.render(gpu, world_view, &frame)?;
 
-        // Instanced GPU meadow grass foliage (`MultiMesh2dPipeline`) in 1 draw call
-        let meadow_blades = world.collect_meadow_multimesh();
+        // Frustum-culled instanced GPU meadow grass foliage (`MultiMesh2dPipeline`) in 1 draw call
+        let cam_rect = [left, top, VIEW_W_TILES, VIEW_H_TILES];
+        let meadow_blades = world.collect_culled_meadow_multimesh(cam_rect);
         if !meadow_blades.is_empty() {
             self.multimesh_pipeline
                 .render(
                     gpu,
                     world_view,
-                    [left, top, VIEW_W_TILES, VIEW_H_TILES],
+                    cam_rect,
                     world.elapsed,
                     0.075,
                     2.6,
@@ -577,6 +582,23 @@ impl SceneRenderer {
                     None,
                 )
                 .map_err(|e| format!("multimesh2d meadow: {e}"))?;
+        }
+
+        // Visible JiggleChain2d red silk lantern tassels reacting to breeze
+        let visible_jiggles = world.collect_visible_lantern_jiggles(cam_rect);
+        if !visible_jiggles.is_empty() {
+            let tassel_lines: Vec<Line2d> = visible_jiggles
+                .into_iter()
+                .map(|j| Line2d {
+                    points: j.points_with_anchor(),
+                    width: j.width,
+                    color_start: [1.0, 0.84, 0.30, 0.96],
+                    color_end: j.color,
+                    closed: false,
+                })
+                .collect();
+            self.vector_pipeline
+                .render(gpu, world_view, cam_rect, &tassel_lines, &[], &[]);
         }
 
         // Flattened `CanvasGroup2dPass` eave/tree-canopy occlusion fade (`alpha = 0.52`, zero seam)
