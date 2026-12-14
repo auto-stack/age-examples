@@ -369,6 +369,48 @@ def build_dusk() -> np.ndarray:
     return bell / (float(np.max(np.abs(bell))) + 1e-6) * 0.55
 
 
+def build_fish_cast() -> np.ndarray:
+    n = int(round(0.32 * SR))
+    t = np.arange(n, dtype=np.float32) / SR
+    rng = np.random.default_rng(701)
+    whoosh = rng.normal(0.0, 0.3, n).astype(np.float32)
+    whoosh = np.convolve(whoosh, np.hanning(7).astype(np.float32) / 3.5, mode="same")
+    whoosh *= np.exp(-14.0 * t) * np.minimum(t / 0.015, 1.0)
+    plop_t = np.maximum(t - 0.16, 0.0)
+    plop = np.sin(2.0 * np.pi * (380.0 + 320.0 * plop_t) * plop_t) * np.exp(-32.0 * plop_t) * (t >= 0.16)
+    out = whoosh * 0.55 + plop * 0.65
+    return out / (float(np.max(np.abs(out))) + 1e-6) * 0.62
+
+
+def build_fish_catch() -> np.ndarray:
+    n = int(round(0.55 * SR))
+    out = np.zeros(n, dtype=np.float32)
+    for ts, nname in [(0.0, "D4"), (0.09, "Fs4"), (0.18, "A4"), (0.27, "D5")]:
+        idx = int(ts * SR)
+        sig = guzheng_pluck(NOTES[nname], 0.28, 0.35)
+        m = min(len(sig), n - idx)
+        out[idx : idx + m] += sig[:m]
+    return out / (float(np.max(np.abs(out))) + 1e-6) * 0.72
+
+
+def build_gift() -> np.ndarray:
+    n = int(round(0.42 * SR))
+    out = np.zeros(n, dtype=np.float32)
+    for ts, nname in [(0.0, "G4"), (0.10, "B4"), (0.20, "D5")]:
+        idx = int(ts * SR)
+        sig = guzheng_pluck(NOTES[nname], 0.24, 0.32)
+        m = min(len(sig), n - idx)
+        out[idx : idx + m] += sig[:m]
+    return out / (float(np.max(np.abs(out))) + 1e-6) * 0.62
+
+
+def build_ui_move() -> np.ndarray:
+    n = int(round(0.08 * SR))
+    t = np.arange(n, dtype=np.float32) / SR
+    sig = np.sin(2.0 * np.pi * 660.0 * t) * np.exp(-42.0 * t) * np.minimum(t / 0.003, 1.0)
+    return sig / (float(np.max(np.abs(sig))) + 1e-6) * 0.42
+
+
 def main() -> int:
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     write_wav(AUDIO_DIR / "bgm_village.wav", build_bgm_village(), stereo=True)
@@ -380,6 +422,10 @@ def main() -> int:
     write_wav(AUDIO_DIR / "sfx_harvest.wav", build_harvest())
     write_wav(AUDIO_DIR / "sfx_talk_open.wav", build_talk_open())
     write_wav(AUDIO_DIR / "sfx_dusk.wav", build_dusk())
+    write_wav(AUDIO_DIR / "sfx_fish_cast.wav", build_fish_cast())
+    write_wav(AUDIO_DIR / "sfx_fish_catch.wav", build_fish_catch())
+    write_wav(AUDIO_DIR / "sfx_gift.wav", build_gift())
+    write_wav(AUDIO_DIR / "sfx_ui_move.wav", build_ui_move())
     for p in sorted(AUDIO_DIR.iterdir()):
         print(f"{p.name:24s} {p.stat().st_size:9d} bytes")
     return 0

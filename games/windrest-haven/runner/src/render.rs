@@ -1,10 +1,9 @@
 //! Thin scene adapter consuming AGE's `agp::render2d::oblique2d` 4-pass renderer.
 
 use std::cell::RefCell;
-use std::fs;
 use std::path::Path;
 
-use agp::assets::{decode_png_bytes, ImageData};
+use agp::assets::{decode_png_bytes, AssetSource, DirAssetSource, ImageData};
 use agp::gameplay2d::{layout_rich_text, parse_bbcode, Season};
 use agp::physics2d::project_shadow_scale;
 use agp::render2d::canvas_material2d::{CanvasMaterial2D, CanvasMaterialCmd, CanvasMaterialPreset};
@@ -49,24 +48,33 @@ pub struct SceneRenderer {
 }
 
 impl SceneRenderer {
+    #[allow(dead_code)]
     pub fn new(
         gpu: &GpuDevice,
         format: wgpu::TextureFormat,
         project_root: &Path,
         world: &World,
     ) -> Result<Self, String> {
+        let vfs = DirAssetSource::new(project_root);
+        Self::new_from_source(gpu, format, &vfs, world)
+    }
+
+    /// Creates all GPU pipelines and registers atlases directly from [`AssetSource`] (folder or `.pck`).
+    pub fn new_from_source(
+        gpu: &GpuDevice,
+        format: wgpu::TextureFormat,
+        vfs: &dyn AssetSource,
+        world: &World,
+    ) -> Result<Self, String> {
         let mut engine = Oblique2dRenderer::new(gpu, format, DEFAULT_OBLIQUE_CAPACITY)?;
-        let assets = project_root.join("assets");
         for (name, info) in &world.manifest.atlases {
-            let bytes = fs::read(assets.join(name))
+            let bytes = vfs
+                .read_bytes(&format!("assets/{name}"))
                 .map_err(|e| format!("read {name}: {e}"))?;
             engine.register_png(gpu, name, &bytes, Some(&info.sha256))?;
         }
-        let duck_path = assets.join("village_duckling.png");
-        if duck_path.is_file() {
-            if let Ok(bytes) = fs::read(&duck_path) {
-                let _ = engine.register_png(gpu, "village_duckling.png", &bytes, None);
-            }
+        if let Ok(bytes) = vfs.read_bytes("assets/village_duckling.png") {
+            let _ = engine.register_png(gpu, "village_duckling.png", &bytes, None);
         }
         let fx_pipeline =
             SpriteFxPipeline::new(gpu, format).map_err(|e| format!("SpriteFxPipeline: {e}"))?;
@@ -93,7 +101,7 @@ impl SceneRenderer {
             .get("ore_vein")
             .map(|s| s.atlas.as_str())
             .unwrap_or("props.png");
-        if let Ok(bytes) = fs::read(assets.join(ore_atlas)) {
+        if let Ok(bytes) = vfs.read_bytes(&format!("assets/{ore_atlas}")) {
             if let Ok(img) = decode_png_bytes(&bytes, "") {
                 let norm = generate_normal_map_from_rgba(&img, 1.8);
                 let spec = generate_specular_map_from_rgba(&img, 0.30);
@@ -1046,6 +1054,13 @@ impl SceneRenderer {
                 dt.set_ortho_camera(gpu, 0.0, 1280.0, 720.0, 0.0);
                 dt.render(gpu, view, &all_quads);
             }
+            crate::ui_render::render_commercial_overlays(
+                gpu,
+                view,
+                &self.vector_pipeline,
+                &mut *dt,
+                world,
+            )?;
         }
         Ok(())
     }

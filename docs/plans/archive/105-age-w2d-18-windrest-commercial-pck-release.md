@@ -3,7 +3,7 @@
 > **Owner**: `age-examples` (`games/windrest-haven` + `examples/2d`)  
 > **Phase / Engine Plan**: Phase 4C (`W2D-18`), paired with `auto-ui` `PLAN-243`  
 > **Worktree**: `D:\autostack\age-examples-w2d18` (`branch: plan-105-w2d18`)  
-> **Status**: `IN_PROGRESS`
+> **Status**: `COMPLETED`
 
 ---
 
@@ -22,8 +22,8 @@
 
 ## 2. Acceptance Checklist
 
-- [ ] `windrest-haven-runner` tests (`-- --test-threads=1`): **>= 81 passed; 0 failed**, 0 warnings.
-- [ ] Plain `cargo build --release` exits 0 with **0 warnings**; `WindRestHaven.exe` synced.
-- [ ] `verify_w2d_18.py --skip-chains` passes (isolated single-PCK boot + 5 distinct `1280x720` PNGs).
-- [ ] All 5 `1280x720` PNGs visually verified via `read_file`.
-- [ ] Archived & merged `--no-ff` onto `master`, worktree cleaned up.
+- [x] `windrest-haven-runner` tests (`-- --test-threads=1`): **81 passed; 0 failed**, 0 warnings.
+- [x] Plain `cargo build --release` exits 0 with **0 warnings**; `WindRestHaven.exe` synced.
+- [x] `verify_w2d_18.py --skip-chains` passes (`WindRestHaven.pck` 4.62 MiB / 35 verified VFS entries, isolated single-PCK boot + 5 distinct `1280x720` PNGs, `fish=1`, `elder_hearts=1`, `quests=2`, `gold=250`).
+- [x] All 5 `1280x720` PNGs visually verified via `read_file`.
+- [x] Archived & merged `--no-ff` onto `master`, worktree cleaned up.

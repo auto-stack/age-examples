@@ -1,7 +1,8 @@
-//! 《风栖桃源》 (Windrest Haven) — AGE + ACE AutoVM native launcher (`--window` & `--capture-dir`).
+//! 《风栖桃源》 (Windrest Haven) — AGE + ACE AutoVM native launcher (`--window`, `--pck`, `--capture-dir`).
 
 mod auto_vm;
 mod render;
+mod ui_render;
 mod world;
 
 use std::env;
@@ -10,11 +11,13 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
+use agp::assets::{AssetSource, DirAssetSource, PckAssetSource};
 use agp::audio::{AudioBus, AudioEngine, AudioListener2d, AudioStreamPlayer2d};
+use agp::gameplay2d::Season;
 use agp::input2d::{default_gamepad_backend, GamepadBackend};
 use agp::renderer::capture::capture_png;
 use agp::renderer::{GpuDevice, OffscreenTarget, WindowTarget};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
 use winit::event::{ElementState, MouseButton, MouseScrollDelta, WindowEvent};
@@ -23,7 +26,7 @@ use winit::keyboard::{Key, NamedKey, PhysicalKey};
 use winit::window::{Window, WindowId};
 
 use render::{SceneRenderer, VIEW_H_TILES, VIEW_W_TILES};
-use world::{AudioEvent, Facing, World, ACTION_NONE};
+use world::{AudioEvent, Facing, FishingPhase, MenuScreenKind, World, ACTION_NONE};
 
 #[derive(Debug, Deserialize)]
 struct CaptureShot {
@@ -55,6 +58,41 @@ struct CaptureShot {
     hotbar: Option<usize>,
     #[serde(default)]
     locale: Option<String>,
+    #[serde(default)]
+    screen: Option<String>,
+    #[serde(default)]
+    menu_move: Option<[i32; 2]>,
+    #[serde(default)]
+    menu_confirm: bool,
+    #[serde(default)]
+    save_slot: Option<usize>,
+    #[serde(default)]
+    load_slot: Option<usize>,
+    #[serde(default)]
+    start_fishing: bool,
+    #[serde(default)]
+    fish_steps: usize,
+    #[serde(default)]
+    fish_hold_reel: bool,
+    #[serde(default)]
+    fish_auto_reel: bool,
+    #[serde(default)]
+    gift_item: Option<String>,
+    #[serde(default)]
+    season: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+struct RunReport {
+    vfs_source_kind: String,
+    vfs_entry_count: usize,
+    gold: u64,
+    season: String,
+    fish_caught: u32,
+    elder_hearts: u8,
+    quests_completed: usize,
+    save_slots_populated: usize,
+    shots_written: usize,
 }
 
 fn default_dt() -> f32 {
@@ -67,6 +105,19 @@ fn parse_facing(s: Option<&str>) -> Facing {
         Some("east") => Facing::East,
         Some("west") => Facing::West,
         _ => Facing::South,
+    }
+}
+
+fn parse_screen(s: &str) -> MenuScreenKind {
+    match s {
+        "title" => MenuScreenKind::Title,
+        "save_slots" => MenuScreenKind::SaveSlots,
+        "backpack" => MenuScreenKind::Backpack,
+        "shop" => MenuScreenKind::Shop,
+        "crafting" => MenuScreenKind::Crafting,
+        "quest_log" => MenuScreenKind::QuestLog,
+        "fishing" => MenuScreenKind::Fishing,
+        _ => MenuScreenKind::InGame,
     }
 }
 
@@ -97,17 +148,83 @@ fn discover_project_root() -> PathBuf {
         .to_path_buf()
 }
 
+fn open_runtime_vfs(
+    project: &Path,
+    explicit_pck: Option<&Path>,
+) -> Result<(Box<dyn AssetSource>, &'static str, usize, PathBuf), String> {
+    if let Some(pck_path) = explicit_pck {
+        let pck = PckAssetSource::from_file(pck_path)?;
+        let n = pck.entry_count();
+        let save_root = env::current_dir().unwrap_or_else(|_| {
+            pck_path
+                .parent()
+                .map(Path::to_path_buf)
+                .unwrap_or_else(|| PathBuf::from("."))
+        });
+        return Ok((Box::new(pck), "pck", n, save_root));
+    }
+
+    if project.join("assets").join("village_map.json").is_file()
+        && project.join("src").join("main.at").is_file()
+    {
+        let dir = DirAssetSource::new(project);
+        let n = dir.entry_count();
+        return Ok((Box::new(dir), "dir", n, project.to_path_buf()));
+    }
+
+    let sibling_pck = env::current_exe()
+        .ok()
+        .and_then(|e| e.parent().map(|d| d.join("WindRestHaven.pck")))
+        .filter(|p| p.is_file())
+        .or_else(|| {
+            env::current_dir()
+                .ok()
+                .map(|c| c.join("WindRestHaven.pck"))
+                .filter(|p| p.is_file())
+        });
+    if let Some(pck_path) = sibling_pck {
+        let pck = PckAssetSource::from_file(&pck_path)?;
+        let n = pck.entry_count();
+        let save_root = pck_path
+            .parent()
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| PathBuf::from("."));
+        return Ok((Box::new(pck), "pck", n, save_root));
+    }
+
+    let dir = DirAssetSource::new(project);
+    let n = dir.entry_count();
+    Ok((Box::new(dir), "dir", n, project.to_path_buf()))
+}
+
+fn build_report(world: &World, shots_written: usize) -> RunReport {
+    RunReport {
+        vfs_source_kind: world.vfs_source_kind.clone(),
+        vfs_entry_count: world.vfs_entry_count,
+        gold: world.gold,
+        season: format!("{:?}", world.clock.season),
+        fish_caught: world.fish_caught,
+        elder_hearts: world.friendships.hearts_of("elder"),
+        quests_completed: world.quests.completed_count(),
+        save_slots_populated: world.save_slots.iter().filter(|s| s.exists).count(),
+        shots_written,
+    }
+}
+
 fn run_capture(
     project: &Path,
+    pck: Option<&Path>,
     out_dir: &Path,
     script_path: Option<&Path>,
+    report_path: Option<&Path>,
 ) -> Result<(), String> {
     fs::create_dir_all(out_dir).map_err(|e| format!("create out_dir: {e}"))?;
+    let (vfs, kind, count, save_root) = open_runtime_vfs(project, pck)?;
     let gpu = GpuDevice::new().map_err(|e| format!("GpuDevice: {e}"))?;
-    let mut world = World::load(project)?;
+    let mut world = World::load_from_source(&*vfs, kind, count, &save_root)?;
     let target = OffscreenTarget::new(&gpu, 1280, 720)
         .map_err(|e| format!("OffscreenTarget: {e}"))?;
-    let renderer = SceneRenderer::new(&gpu, OffscreenTarget::FORMAT, project, &world)?;
+    let renderer = SceneRenderer::new_from_source(&gpu, OffscreenTarget::FORMAT, &*vfs, &world)?;
 
     let shots: Vec<CaptureShot> = if let Some(sp) = script_path {
         let raw = fs::read_to_string(sp).map_err(|e| format!("read script: {e}"))?;
@@ -130,9 +247,21 @@ fn run_capture(
             backpack_open: false,
             hotbar: None,
             locale: None,
+            screen: None,
+            menu_move: None,
+            menu_confirm: false,
+            save_slot: None,
+            load_slot: None,
+            start_fishing: false,
+            fish_steps: 0,
+            fish_hold_reel: false,
+            fish_auto_reel: false,
+            gift_item: None,
+            season: None,
         }]
     };
 
+    let mut written = 0usize;
     for shot in shots {
         if let Some(z) = shot.zone.as_deref() {
             let _ = world.warp_to_zone(z);
@@ -141,14 +270,36 @@ fn run_capture(
                 n.modulate[3] = 0.0;
             }
         }
+        if let Some(s) = shot.season.as_deref() {
+            world.clock.season = match s {
+                "summer" => Season::Summer,
+                "autumn" => Season::Autumn,
+                "winter" => Season::Winter,
+                _ => Season::Spring,
+            };
+        }
         if let Some(hb) = shot.hotbar {
             world.select_hotbar(hb);
         }
-        if world.backpack_open != shot.backpack_open {
-            world.toggle_backpack();
-        }
         if let Some(loc) = shot.locale.as_deref() {
             let _ = world.i18n.set_locale(loc);
+        }
+        if let Some(slot) = shot.save_slot {
+            world.save_to_slot(slot)?;
+        }
+        if let Some(slot) = shot.load_slot {
+            world.load_from_slot(slot)?;
+        }
+        if let Some(sc) = shot.screen.as_deref() {
+            world.open_screen(parse_screen(sc));
+        } else if world.backpack_open != shot.backpack_open {
+            world.toggle_backpack();
+        }
+        if let Some([dx, dy]) = shot.menu_move {
+            world.menu_move(dx, dy);
+        }
+        if shot.menu_confirm {
+            let _ = world.menu_confirm();
         }
         world.player_x = shot.x;
         world.player_foot_y = shot.foot_y;
@@ -171,6 +322,22 @@ fn run_capture(
         if shot.interact {
             world.interact();
         }
+        if shot.start_fishing {
+            let _ = world.start_fishing();
+        }
+        for _ in 0..shot.fish_steps {
+            let hold = if shot.fish_auto_reel {
+                world.fishing.phase == FishingPhase::BiteAlert
+                    || world.fishing.bar_pos + world.fishing.bar_height * 0.5
+                        < world.fishing.fish_pos
+            } else {
+                shot.fish_hold_reel
+            };
+            let _ = world.step_fishing(0.05, hold);
+        }
+        if let Some(item_id) = shot.gift_item.as_deref() {
+            let _ = world.gift_nearest_npc(if item_id.is_empty() { None } else { Some(item_id) });
+        }
         for _ in 0..shot.post_interact_steps {
             world.step(0.0, 0.0, shot.post_interact_dt);
         }
@@ -180,6 +347,7 @@ fn run_capture(
             .map_err(|e| format!("capture_png: {e}"))?;
         let dst = out_dir.join(&shot.name);
         fs::write(&dst, &png_bytes).map_err(|e| format!("write {}: {e}", dst.display()))?;
+        written += 1;
         println!(
             "CAPTURED {} ({} bytes, sprite={})",
             dst.display(),
@@ -187,11 +355,21 @@ fn run_capture(
             world.player_sprite_and_flip().0
         );
     }
+
+    if let Some(rp) = report_path {
+        if let Some(parent) = rp.parent() {
+            fs::create_dir_all(parent).map_err(|e| format!("create report dir: {e}"))?;
+        }
+        let rep = build_report(&world, written);
+        let json = serde_json::to_string_pretty(&rep).map_err(|e| format!("report json: {e}"))?;
+        fs::write(rp, json).map_err(|e| format!("write report {}: {e}", rp.display()))?;
+    }
     Ok(())
 }
 
 struct App {
-    project: PathBuf,
+    save_root: PathBuf,
+    vfs: Box<dyn AssetSource>,
     world: World,
     gpu: GpuDevice,
     audio: AudioEngine,
@@ -206,8 +384,7 @@ struct App {
     win_size: [f32; 2],
 }
 
-fn load_game_audio(project: &Path, audio: &mut AudioEngine) {
-    let aud_dir = project.join("assets").join("audio");
+fn load_game_audio_from_source(vfs: &dyn AssetSource, audio: &mut AudioEngine) {
     for key in [
         "bgm_village",
         "sfx_step_grass",
@@ -218,21 +395,25 @@ fn load_game_audio(project: &Path, audio: &mut AudioEngine) {
         "sfx_harvest",
         "sfx_talk_open",
         "sfx_dusk",
+        "sfx_fish_cast",
+        "sfx_fish_catch",
+        "sfx_gift",
+        "sfx_ui_move",
     ] {
-        let p = aud_dir.join(format!("{key}.wav"));
-        if p.is_file() {
-            if let Err(err) = audio.load_file(key, &p) {
+        let rel = format!("assets/audio/{key}.wav");
+        if let Ok(bytes) = vfs.read_bytes(&rel) {
+            if let Err(err) = audio.load_bytes(key, bytes) {
                 eprintln!("warning: {err}");
             }
         }
     }
     for i in 0..3 {
         let key = format!("voice_elder_{i}");
-        let mp3 = aud_dir.join(format!("{key}.mp3"));
-        let wav = aud_dir.join(format!("{key}.wav"));
-        let target = if mp3.is_file() { mp3 } else { wav };
-        if target.is_file() {
-            if let Err(err) = audio.load_file(&key, &target) {
+        let mp3 = format!("assets/audio/{key}.mp3");
+        let wav = format!("assets/audio/{key}.wav");
+        let bytes = vfs.read_bytes(&mp3).or_else(|_| vfs.read_bytes(&wav));
+        if let Ok(b) = bytes {
+            if let Err(err) = audio.load_bytes(&key, b) {
                 eprintln!("warning: {err}");
             }
         }
@@ -275,7 +456,7 @@ impl ApplicationHandler for App {
         let win = Arc::new(event_loop.create_window(attrs).expect("create_window"));
         let wt = WindowTarget::new(&self.gpu, win.clone(), 1280, 720)
             .expect("WindowTarget");
-        let renderer = SceneRenderer::new(&self.gpu, wt.format(), &self.project, &self.world)
+        let renderer = SceneRenderer::new_from_source(&self.gpu, wt.format(), &*self.vfs, &self.world)
             .expect("SceneRenderer");
         self.window = Some(win);
         self.target = Some(wt);
@@ -291,30 +472,24 @@ impl ApplicationHandler for App {
     ) {
         match event {
             WindowEvent::CloseRequested => event_loop.exit(),
-            WindowEvent::Resized(size) => {
-                self.win_size = [size.width.max(1) as f32, size.height.max(1) as f32];
+            WindowEvent::Resized(sz) => {
+                self.win_size = [sz.width.max(1) as f32, sz.height.max(1) as f32];
                 if let Some(wt) = self.target.as_mut() {
-                    let _ = wt.handle_resize(&self.gpu, size.width, size.height);
+                    let _ = wt.handle_resize(&self.gpu, sz.width, sz.height);
                 }
             }
             WindowEvent::CursorMoved { position, .. } => {
                 self.cursor_px = [position.x as f32, position.y as f32];
             }
-            WindowEvent::Focused(false) => {
-                self.world.input_state.clear_held();
-            }
-            WindowEvent::MouseWheel { delta, .. } => {
-                let step = match delta {
-                    MouseScrollDelta::LineDelta(_, y) => if y > 0.0 { 1 } else if y < 0.0 { -1 } else { 0 },
-                    MouseScrollDelta::PixelDelta(p) => if p.y > 0.0 { 1 } else if p.y < 0.0 { -1 } else { 0 },
-                };
-                if step != 0 {
-                    self.world.input_state.push_wheel_step(step);
-                }
-            }
-            WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Left, .. } => {
-                let wx = self.world.cam_x + (self.cursor_px[0] / self.win_size[0].max(1.0)) * VIEW_W_TILES;
-                let wy = self.world.cam_y + (self.cursor_px[1] / self.win_size[1].max(1.0)) * VIEW_H_TILES;
+            WindowEvent::MouseInput {
+                state: ElementState::Pressed,
+                button: MouseButton::Left,
+                ..
+            } => {
+                let wx = self.world.cam_x
+                    + (self.cursor_px[0] / self.win_size[0].max(1.0)) * VIEW_W_TILES;
+                let wy = self.world.cam_y
+                    + (self.cursor_px[1] / self.win_size[1].max(1.0)) * VIEW_H_TILES;
                 let bar_cx = self.world.cam_x + VIEW_W_TILES * 0.5;
                 let bar_cy = self.world.cam_y + VIEW_H_TILES - 0.84;
                 let slot_step = 11.8 * (81.0 / 756.0);
@@ -336,9 +511,11 @@ impl ApplicationHandler for App {
                 } else if self.world.backpack_open {
                     let panel_top = self.world.cam_y + 4.75 - 4.75 * 0.5;
                     for row in 0..3usize {
-                        let sy = panel_top + ((64.0 + 33.0 + row as f32 * 74.0) / 304.0) * 4.75;
+                        let sy =
+                            panel_top + ((64.0 + 33.0 + row as f32 * 74.0) / 304.0) * 4.75;
                         if (wy - sy).abs() <= 0.58 && (wx - bar_cx).abs() <= 5.9 {
-                            let col = ((wx - (bar_cx - 4.5 * slot_step)) / slot_step).floor() as isize;
+                            let col =
+                                ((wx - (bar_cx - 4.5 * slot_step)) / slot_step).floor() as isize;
                             if (0..9).contains(&col) {
                                 let idx = row * 9 + col as usize;
                                 self.world.backpack_cursor = idx;
@@ -350,24 +527,74 @@ impl ApplicationHandler for App {
                             }
                         }
                     }
+                } else if self.world.active_screen == MenuScreenKind::InGame {
+                    self.world.interact();
+                }
+            }
+            WindowEvent::MouseWheel { delta, .. } => {
+                let dy = match delta {
+                    MouseScrollDelta::LineDelta(_x, y) => y,
+                    MouseScrollDelta::PixelDelta(p) => p.y as f32,
+                };
+                if dy.abs() > 0.01 {
+                    let dir = if dy > 0.0 { -1 } else { 1 };
+                    if self.world.active_screen != MenuScreenKind::InGame {
+                        self.world.menu_move(0, dir);
+                    } else {
+                        self.world.scroll_hotbar(dir);
+                    }
                 }
             }
             WindowEvent::KeyboardInput { event, .. } => {
                 let down = event.state == ElementState::Pressed;
                 if let PhysicalKey::Code(code) = event.physical_key {
-                    self.world.input_state.set_key(&format!("{code:?}"), down);
+                    let key_name = format!("{code:?}");
+                    self.world.input_state.set_key(&key_name, down);
                 }
                 if !down || event.repeat {
                     return;
                 }
                 match &event.logical_key {
                     Key::Named(NamedKey::Escape) => {
-                        if self.world.backpack_open {
-                            self.world.toggle_backpack();
-                        } else if self.world.active_action == world::ACTION_TALK {
+                        if self.world.active_action == world::ACTION_TALK {
                             self.world.close_talk();
                         } else {
-                            event_loop.exit();
+                            self.world.menu_cancel();
+                        }
+                    }
+                    Key::Named(NamedKey::ArrowUp)
+                        if !matches!(
+                            self.world.active_screen,
+                            MenuScreenKind::InGame | MenuScreenKind::Fishing
+                        ) =>
+                    {
+                        self.world.menu_move(0, -1);
+                    }
+                    Key::Named(NamedKey::ArrowDown)
+                        if !matches!(
+                            self.world.active_screen,
+                            MenuScreenKind::InGame | MenuScreenKind::Fishing
+                        ) =>
+                    {
+                        self.world.menu_move(0, 1);
+                    }
+                    Key::Named(NamedKey::ArrowLeft)
+                        if self.world.active_screen == MenuScreenKind::Backpack =>
+                    {
+                        self.world.menu_move(-1, 0);
+                    }
+                    Key::Named(NamedKey::ArrowRight)
+                        if self.world.active_screen == MenuScreenKind::Backpack =>
+                    {
+                        self.world.menu_move(1, 0);
+                    }
+                    Key::Named(NamedKey::Enter)
+                        if self.world.active_screen != MenuScreenKind::InGame =>
+                    {
+                        if let Ok(res) = self.world.menu_confirm() {
+                            if res == "quit_requested" {
+                                event_loop.exit();
+                            }
                         }
                     }
                     Key::Named(NamedKey::F1) => {
@@ -385,9 +612,18 @@ impl ApplicationHandler for App {
                     Key::Named(NamedKey::F5) => {
                         let _ = self.world.warp_to_zone("spirit_cave");
                     }
+                    Key::Named(NamedKey::F6) => {
+                        let _ = self.world.save_to_slot(1);
+                    }
                     Key::Named(NamedKey::F7) => {
                         let loc = self.world.toggle_locale().to_string();
                         println!("Locale -> {loc}: {}", self.world.tr("hud.title"));
+                    }
+                    Key::Named(NamedKey::F8) => {
+                        let _ = self.world.load_from_slot(1);
+                    }
+                    Key::Named(NamedKey::F9) => {
+                        self.world.open_screen(MenuScreenKind::SaveSlots);
                     }
                     Key::Named(NamedKey::F12) => {
                         self.shot_count += 1;
@@ -395,7 +631,7 @@ impl ApplicationHandler for App {
                             if let Some(r) = &self.renderer {
                                 if r.render_to_view(&self.gpu, off.view(), &self.world).is_ok() {
                                     if let Ok((bytes, _)) = capture_png(&self.gpu, &off) {
-                                        let p = self.project.join(format!("shot_{}.png", self.shot_count));
+                                        let p = self.save_root.join(format!("shot_{}.png", self.shot_count));
                                         let _ = fs::write(&p, bytes);
                                         println!("Saved screenshot {}", p.display());
                                     }
@@ -408,8 +644,24 @@ impl ApplicationHandler for App {
                             let muted = self.audio.toggle_mute();
                             println!("Audio {}", if muted { "muted" } else { "unmuted" });
                         }
+                        "u" | "U" => {
+                            self.world.open_screen(MenuScreenKind::Shop);
+                        }
+                        "q" | "Q" => {
+                            let next = if self.world.active_screen == MenuScreenKind::QuestLog {
+                                MenuScreenKind::InGame
+                            } else {
+                                MenuScreenKind::QuestLog
+                            };
+                            self.world.open_screen(next);
+                        }
+                        "g" | "G" => {
+                            let _ = self.world.gift_nearest_npc(None);
+                        }
                         "c" | "C" => {
-                            let _ = self.world.craft_rice_cake();
+                            if self.world.active_screen == MenuScreenKind::InGame {
+                                let _ = self.world.craft_rice_cake();
+                            }
                         }
                         "b" | "B" => {
                             let _ = self.world.ship_crafted_goods();
@@ -419,15 +671,19 @@ impl ApplicationHandler for App {
                             println!("Slept overnight (+{earned}g -> {}g)", self.world.gold);
                         }
                         "f" | "F" => {
-                            let _ = self.world.check_and_warp();
+                            if self.world.active_screen == MenuScreenKind::Fishing {
+                                let _ = self.world.fishing.hook_bite();
+                            } else if self.world.is_near_water() {
+                                let _ = self.world.start_fishing();
+                            } else {
+                                let _ = self.world.check_and_warp();
+                            }
                         }
                         "k" | "K" => {
-                            let p = self.project.join("saves").join("slot1.json");
-                            let _ = self.world.save_v2(&p);
+                            let _ = self.world.save_to_slot(1);
                         }
                         "l" | "L" => {
-                            let p = self.project.join("saves").join("slot1.json");
-                            let _ = self.world.load_save_v2(&p);
+                            let _ = self.world.load_from_slot(1);
                         }
                         "p" | "P" => {
                             let _ = self.world.buy_from_shop("rice_seed", 1);
@@ -480,22 +736,32 @@ impl ApplicationHandler for App {
                 if self.world.input_state.is_action_just_pressed("hotbar_next") {
                     self.world.scroll_hotbar(-1);
                 }
-                if self.world.input_state.is_action_just_pressed("attack_or_mine") {
-                    self.world.attack_or_mine();
+                if self.world.active_screen == MenuScreenKind::Fishing {
+                    let hold = self.world.input_state.is_action_pressed("jump");
+                    let phase = self.world.step_fishing(dt, hold);
+                    if matches!(phase, FishingPhase::Caught | FishingPhase::Escaped)
+                        && self.world.fishing.timer > 1.2
+                    {
+                        self.world.open_screen(MenuScreenKind::InGame);
+                    }
+                } else if self.world.active_screen == MenuScreenKind::InGame {
+                    if self.world.input_state.is_action_just_pressed("attack_or_mine") {
+                        self.world.attack_or_mine();
+                    }
+                    if self.world.input_state.consume_buffered("jump") {
+                        self.world.jump();
+                    }
+                    if self.world.input_state.consume_buffered("interact") {
+                        self.world.interact();
+                    }
+                    let mv = self.world.input_state.get_vector(
+                        "move_left",
+                        "move_right",
+                        "move_up",
+                        "move_down",
+                    );
+                    self.world.step(mv[0], mv[1], dt);
                 }
-                if self.world.input_state.consume_buffered("jump") {
-                    self.world.jump();
-                }
-                if self.world.input_state.consume_buffered("interact") {
-                    self.world.interact();
-                }
-                let mv = self.world.input_state.get_vector(
-                    "move_left",
-                    "move_right",
-                    "move_up",
-                    "move_down",
-                );
-                self.world.step(mv[0], mv[1], dt);
                 self.audio.update();
                 let listener = self.world.audio_listener();
                 let audio_events = self.world.drain_audio_events();
@@ -536,6 +802,18 @@ impl ApplicationHandler for App {
                         AudioEvent::ShopTrade | AudioEvent::WeatherChanged => {
                             let _ = self.audio.play_sfx("sfx_talk_open", 0.45, 1.0);
                         }
+                        AudioEvent::FishCast => {
+                            play_world_sfx(&mut self.audio, &self.world, listener, &AudioEvent::FishCast, "sfx_fish_cast", 0.72, 1.0);
+                        }
+                        AudioEvent::FishCatch => {
+                            play_world_sfx(&mut self.audio, &self.world, listener, &AudioEvent::FishCatch, "sfx_fish_catch", 0.80, 1.0);
+                        }
+                        AudioEvent::GiftGiven => {
+                            play_world_sfx(&mut self.audio, &self.world, listener, &AudioEvent::GiftGiven, "sfx_gift", 0.76, 1.0);
+                        }
+                        AudioEvent::UiMove => {
+                            let _ = self.audio.play_sfx("sfx_ui_move", 0.42, 1.0);
+                        }
                         AudioEvent::ZoneWarp => {
                             zone_warped = true;
                         }
@@ -571,11 +849,15 @@ impl ApplicationHandler for App {
     }
 }
 
-fn run_window(project: &Path) -> Result<(), String> {
+fn run_window(project: &Path, pck: Option<&Path>, start_title: bool) -> Result<(), String> {
+    let (vfs, kind, count, save_root) = open_runtime_vfs(project, pck)?;
     let gpu = GpuDevice::new().map_err(|e| format!("GpuDevice: {e}"))?;
-    let world = World::load(project)?;
+    let mut world = World::load_from_source(&*vfs, kind, count, &save_root)?;
+    if start_title {
+        world.open_screen(MenuScreenKind::Title);
+    }
     let mut audio = AudioEngine::new_default();
-    load_game_audio(project, &mut audio);
+    load_game_audio_from_source(&*vfs, &mut audio);
     let init_eff = world.zone_bus_effect();
     audio.set_bus_effect(AudioBus::Sfx, init_eff);
     audio.set_bus_effect(AudioBus::Ambience, init_eff);
@@ -585,7 +867,8 @@ fn run_window(project: &Path) -> Result<(), String> {
     let event_loop = EventLoop::new().map_err(|e| format!("EventLoop: {e}"))?;
     event_loop.set_control_flow(ControlFlow::Poll);
     let mut app = App {
-        project: project.to_path_buf(),
+        save_root,
+        vfs,
         world,
         gpu,
         audio,
@@ -606,14 +889,21 @@ fn run_window(project: &Path) -> Result<(), String> {
 fn main() {
     let args: Vec<String> = env::args().collect();
     let mut project = discover_project_root();
+    let mut pck_path: Option<PathBuf> = None;
     let mut capture_dir: Option<PathBuf> = None;
     let mut script_path: Option<PathBuf> = None;
+    let mut report_path: Option<PathBuf> = None;
+    let mut start_title = false;
 
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
             "--project" if i + 1 < args.len() => {
                 project = PathBuf::from(&args[i + 1]);
+                i += 2;
+            }
+            "--pck" if i + 1 < args.len() => {
+                pck_path = Some(PathBuf::from(&args[i + 1]));
                 i += 2;
             }
             "--capture-dir" if i + 1 < args.len() => {
@@ -623,6 +913,14 @@ fn main() {
             "--script" if i + 1 < args.len() => {
                 script_path = Some(PathBuf::from(&args[i + 1]));
                 i += 2;
+            }
+            "--report" if i + 1 < args.len() => {
+                report_path = Some(PathBuf::from(&args[i + 1]));
+                i += 2;
+            }
+            "--title" => {
+                start_title = true;
+                i += 1;
             }
             "--window" => {
                 i += 1;
@@ -635,9 +933,15 @@ fn main() {
     }
 
     let res = if let Some(dir) = capture_dir {
-        run_capture(&project, &dir, script_path.as_deref())
+        run_capture(
+            &project,
+            pck_path.as_deref(),
+            &dir,
+            script_path.as_deref(),
+            report_path.as_deref(),
+        )
     } else {
-        run_window(&project)
+        run_window(&project, pck_path.as_deref(), start_title)
     };
     if let Err(e) = res {
         eprintln!("ERROR: {e}");

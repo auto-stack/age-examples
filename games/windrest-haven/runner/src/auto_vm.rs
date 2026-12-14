@@ -2,7 +2,6 @@
 //! via `ace-core` -> `ace-lowering` -> `ace-av-core` (ABC bytecode).
 
 use std::collections::HashMap;
-use std::fs;
 use std::path::Path;
 
 use ace_av_core::abc::{decode_abc, encode_abc};
@@ -13,6 +12,7 @@ use ace_core::source::age_h0::LegacyWidgetAlias;
 use ace_core::source::age_package::compile_age_package;
 use ace_core::source::packages::{PackageModuleInput, PACKAGES_CAPABILITY};
 use ace_lowering::lower_checked_owned;
+use agp::assets::{AssetSource, DirAssetSource};
 
 const MODULES: &[&str] = &["village", "crops", "farmer", "main"];
 const ENTRY_FNS: &[&str] = &[
@@ -43,12 +43,18 @@ pub struct AutoVm {
 
 impl AutoVm {
     pub fn compile_project(project_root: &Path) -> Result<Self, String> {
-        let src_dir = project_root.join("src");
+        let vfs = DirAssetSource::new(project_root);
+        Self::compile_from_source(&vfs)
+    }
+
+    /// Compiles `src/{village,crops,farmer,main}.at` directly from an [`AssetSource`] (folder or `.pck`).
+    pub fn compile_from_source(vfs: &dyn AssetSource) -> Result<Self, String> {
         let mut inputs = Vec::with_capacity(MODULES.len());
         for &m in MODULES {
-            let path = src_dir.join(format!("{m}.at"));
-            let source = fs::read_to_string(&path)
-                .map_err(|e| format!("read {}: {e}", path.display()))?;
+            let rel = format!("src/{m}.at");
+            let source = vfs
+                .read_to_string(&rel)
+                .map_err(|e| format!("read {rel}: {e}"))?;
             inputs.push(PackageModuleInput {
                 package: "app".into(),
                 version: "1.0.0".into(),
