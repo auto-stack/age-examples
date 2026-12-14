@@ -1,0 +1,512 @@
+{
+  "schema": "age.game2d/2",
+  "title": "W2D-13A AnimationTree, Path2D, Jiggle & GPU Skinning",
+  "tilemap": "map.json",
+  "scene2d": "scene.json",
+  "viewport": [
+    896,
+    512
+  ],
+  "camera": {
+    "left": 0.0,
+    "top": 0.0,
+    "width": 14.0,
+    "height": 8.0,
+    "clear_color": [
+      0.05,
+      0.07,
+      0.12,
+      1.0
+    ]
+  },
+  "player": {
+    "atlas": "a",
+    "rect": [
+      192,
+      0,
+      64,
+      64
+    ],
+    "spawn": [
+      2.5,
+      4.5
+    ],
+    "size": [
+      0.85,
+      0.85
+    ],
+    "radius": 0.3,
+    "speed": 4.0,
+    "jump_impulse": 8.0
+  },
+  "skeletons": [
+    {
+      "id": "knight_rig",
+      "root_pos": [
+        3.4,
+        3.8
+      ],
+      "bones": [
+        {
+          "name": "spine",
+          "parent": null,
+          "local_pos": [
+            0.0,
+            0.0
+          ],
+          "local_angle_rad": -0.2,
+          "length": 1.5
+        },
+        {
+          "name": "shoulder",
+          "parent": 0,
+          "local_pos": [
+            1.5,
+            0.0
+          ],
+          "local_angle_rad": 0.3,
+          "length": 1.4,
+          "min_angle": -1.1,
+          "max_angle": 1.1
+        },
+        {
+          "name": "blade",
+          "parent": 1,
+          "local_pos": [
+            1.4,
+            0.0
+          ],
+          "local_angle_rad": 0.2,
+          "length": 1.2,
+          "min_angle": -1.2,
+          "max_angle": 1.2
+        }
+      ]
+    }
+  ],
+  "skinned_meshes": [
+    {
+      "id": "banner_cape",
+      "skeleton_id": "knight_rig",
+      "atlas": "a",
+      "vertices": [
+        {
+          "rest_pos": [
+            3.4,
+            3.3
+          ],
+          "uv": [
+            0.25,
+            0.0
+          ],
+          "color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "bone_indices": [
+            0,
+            0
+          ],
+          "weights": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "rest_pos": [
+            4.9,
+            3.3
+          ],
+          "uv": [
+            0.37,
+            0.0
+          ],
+          "color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "bone_indices": [
+            0,
+            1
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "rest_pos": [
+            6.3,
+            3.3
+          ],
+          "uv": [
+            0.49,
+            0.0
+          ],
+          "color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "bone_indices": [
+            1,
+            2
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "rest_pos": [
+            7.5,
+            3.3
+          ],
+          "uv": [
+            0.5,
+            0.0
+          ],
+          "color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "bone_indices": [
+            2,
+            2
+          ],
+          "weights": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "rest_pos": [
+            3.4,
+            4.3
+          ],
+          "uv": [
+            0.25,
+            1.0
+          ],
+          "color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "bone_indices": [
+            0,
+            0
+          ],
+          "weights": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "rest_pos": [
+            4.9,
+            4.3
+          ],
+          "uv": [
+            0.37,
+            1.0
+          ],
+          "color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "bone_indices": [
+            0,
+            1
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "rest_pos": [
+            6.3,
+            4.3
+          ],
+          "uv": [
+            0.49,
+            1.0
+          ],
+          "color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "bone_indices": [
+            1,
+            2
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "rest_pos": [
+            7.5,
+            4.3
+          ],
+          "uv": [
+            0.5,
+            1.0
+          ],
+          "color": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "bone_indices": [
+            2,
+            2
+          ],
+          "weights": [
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "indices": [
+        0,
+        1,
+        5,
+        0,
+        5,
+        4,
+        1,
+        2,
+        6,
+        1,
+        6,
+        5,
+        2,
+        3,
+        7,
+        2,
+        7,
+        6
+      ]
+    }
+  ],
+  "anim_tree": {
+    "root_node": "loco_2d",
+    "clips": {
+      "pose_idle": {
+        "name": "pose_idle",
+        "duration_sec": 1.0,
+        "pose": {
+          "bone_rotations": {
+            "0": -0.5,
+            "1": 0.4,
+            "2": 0.2
+          }
+        }
+      },
+      "pose_charge": {
+        "name": "pose_charge",
+        "duration_sec": 1.0,
+        "pose": {
+          "bone_rotations": {
+            "0": 0.3,
+            "1": -0.6,
+            "2": 0.8
+          }
+        }
+      },
+      "pose_slash": {
+        "name": "pose_slash",
+        "duration_sec": 1.0,
+        "pose": {
+          "bone_rotations": {
+            "0": -0.9,
+            "1": -0.4,
+            "2": -0.7
+          }
+        }
+      }
+    },
+    "nodes": {
+      "loco_2d": {
+        "node_type": "blend_space_2d",
+        "space": {
+          "param_name": "stance",
+          "points": [
+            {
+              "pos": [
+                0.0,
+                0.0
+              ],
+              "clip": "pose_idle"
+            },
+            {
+              "pos": [
+                1.0,
+                0.0
+              ],
+              "clip": "pose_charge"
+            },
+            {
+              "pos": [
+                0.0,
+                1.0
+              ],
+              "clip": "pose_slash"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "paths": [
+    {
+      "id": "patrol_spline",
+      "curve": {
+        "closed": true,
+        "points": [
+          {
+            "pos": [
+              8.2,
+              2.2
+            ],
+            "in_ctrl": [
+              -1.4,
+              0.0
+            ],
+            "out_ctrl": [
+              1.4,
+              0.0
+            ]
+          },
+          {
+            "pos": [
+              12.4,
+              3.8
+            ],
+            "in_ctrl": [
+              0.0,
+              -1.2
+            ],
+            "out_ctrl": [
+              0.0,
+              1.2
+            ]
+          },
+          {
+            "pos": [
+              9.2,
+              6.2
+            ],
+            "in_ctrl": [
+              1.5,
+              0.0
+            ],
+            "out_ctrl": [
+              -1.5,
+              0.0
+            ]
+          },
+          {
+            "pos": [
+              7.2,
+              4.2
+            ],
+            "in_ctrl": [
+              0.0,
+              1.1
+            ],
+            "out_ctrl": [
+              0.0,
+              -1.1
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "path_followers": [
+    {
+      "path_id": "patrol_spline",
+      "speed": 4.5,
+      "loop_path": true
+    }
+  ],
+  "jiggle_chains": [
+    {
+      "id": "silk_banner",
+      "anchor": [
+        3.4,
+        3.8
+      ],
+      "nodes": [
+        {
+          "pos": [
+            3.4,
+            4.4
+          ],
+          "vel": [
+            0.0,
+            0.0
+          ],
+          "rest_length": 0.6
+        },
+        {
+          "pos": [
+            3.4,
+            5.0
+          ],
+          "vel": [
+            0.0,
+            0.0
+          ],
+          "rest_length": 0.6
+        },
+        {
+          "pos": [
+            3.4,
+            5.6
+          ],
+          "vel": [
+            0.0,
+            0.0
+          ],
+          "rest_length": 0.6
+        },
+        {
+          "pos": [
+            3.4,
+            6.2
+          ],
+          "vel": [
+            0.0,
+            0.0
+          ],
+          "rest_length": 0.6
+        }
+      ],
+      "width": 0.22,
+      "color": [
+        0.98,
+        0.36,
+        0.28,
+        0.96
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 > **Owner**: `age-examples` (`examples/2d/anim_tree_path_jiggle_2d`, `examples/2d/verify_w2d_13a.py`)  
 > **Phase / Design**: Phase 3 Wave 3 (`W2D-13A`)  
 > **Worktree**: `D:\autostack\age-examples-w2d13a` (`branch: plan-097-w2d13a`)  
-> **Status**: `IN_PROGRESS`
+> **Status**: `DONE`
 
 ---
 
@@ -27,6 +27,6 @@ Create standalone demo `examples/2d/anim_tree_path_jiggle_2d/` and `examples/2d/
 
 ## 3. Acceptance Checklist & Verification
 
-- [ ] `python examples/2d/verify_w2d_13a.py` passes with 3 distinct non-blank PNGs and telemetry verification.
-- [ ] Visually inspect all 3 PNG captures via `read_file`.
-- [ ] Plan archived to `docs/plans/archive/`, merged `--no-ff` to `master`, worktree removed.
+- [x] `python examples/2d/verify_w2d_13a.py` passes with 3 distinct non-blank PNGs and telemetry verification (`skinned=1`, `weights=3`, `vis_on_screen=0` post-pan).
+- [x] Visually inspected all 3 PNG captures via `read_file`.
+- [x] Plan archived to `docs/plans/archive/`, merged `--no-ff` to `master`, worktree removed.

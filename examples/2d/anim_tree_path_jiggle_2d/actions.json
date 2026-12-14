@@ -1,0 +1,92 @@
+[
+  {
+    "op": "set_anim_tree_param",
+    "name": "stance",
+    "value": [
+      0.85,
+      0.15
+    ]
+  },
+  {
+    "op": "step_anim_tree",
+    "dt": 0.05,
+    "steps": 4
+  },
+  {
+    "op": "step_path_follow",
+    "dt": 0.1,
+    "steps": 3
+  },
+  {
+    "op": "step_jiggle",
+    "dt": 0.016,
+    "steps": 12,
+    "wind": [
+      3.5,
+      0.0
+    ]
+  },
+  {
+    "op": "capture",
+    "label": "frame_blend_space_2d"
+  },
+  {
+    "op": "set_anim_tree_param",
+    "name": "stance",
+    "value": [
+      0.15,
+      0.9
+    ]
+  },
+  {
+    "op": "step_anim_tree",
+    "dt": 0.05,
+    "steps": 4
+  },
+  {
+    "op": "step_path_follow",
+    "dt": 0.1,
+    "steps": 12
+  },
+  {
+    "op": "step_jiggle",
+    "dt": 0.016,
+    "steps": 25,
+    "wind": [
+      14.0,
+      -1.5
+    ]
+  },
+  {
+    "op": "capture",
+    "label": "frame_path_follow_and_jiggle"
+  },
+  {
+    "op": "step_skeleton_ccd",
+    "skeleton_id": "knight_rig",
+    "chain": [
+      0,
+      1,
+      2
+    ],
+    "target": [
+      6.2,
+      5.2
+    ],
+    "max_iters": 20
+  },
+  {
+    "op": "step_path_follow",
+    "dt": 0.1,
+    "steps": 10
+  },
+  {
+    "op": "move_camera",
+    "dx": 5.8,
+    "dy": 0.0
+  },
+  {
+    "op": "capture",
+    "label": "frame_visibility_culling"
+  }
+]
