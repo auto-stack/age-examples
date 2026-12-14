@@ -1,0 +1,19 @@
+{
+  "schema": "age.prefab2d/1",
+  "nodes": [
+    {
+      "name": "TorchRoot",
+      "transform": { "position": [0.0, 0.0], "rotation": 0.0, "scale": [1.0, 1.0] },
+      "kind": "node2d"
+    },
+    {
+      "name": "TorchLight",
+      "parent": "TorchRoot",
+      "transform": { "position": [0.0, -0.15], "rotation": 0.0, "scale": [1.0, 1.0] },
+      "kind": "point_light2d",
+      "color": [1.0, 0.78, 0.42],
+      "intensity": 1.1,
+      "radius": 3.5
+    }
+  ]
+}

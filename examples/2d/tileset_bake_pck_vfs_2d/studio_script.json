@@ -1,0 +1,26 @@
+[
+  { "op": "add_atlas", "id": "stone", "path": "atlas_stone.png", "width": 64, "height": 32 },
+  { "op": "add_atlas", "id": "gold", "path": "atlas_gold.png", "width": 64, "height": 32 },
+  { "op": "scene_add_node", "name": "ShrineHero", "parent": null, "pos": [4.0, 2.5], "kind": { "kind": "node2d" } },
+  { "op": "scene_add_node", "name": "TorchBeacon", "parent": "Root/ShrineHero", "pos": [1.5, -0.5], "kind": { "kind": "point_light2d" } },
+  { "op": "scene_add_node", "name": "PillarMarker", "parent": null, "pos": [7.0, 3.0], "kind": { "kind": "node2d" } },
+  { "op": "viewport_pan_zoom", "pan": [0.0, 0.0], "zoom": 1.0, "snap_grid": 0.5 },
+  { "op": "viewport_pick", "screen_px": [128.0, 80.0], "px_per_unit": 32.0, "pick_radius": 0.5 },
+  { "op": "scene_set_gizmo", "mode": "translate" },
+  { "op": "drag_gizmo", "start_world": [4.0, 2.5], "end_world": [5.4, 3.6] },
+  { "op": "add_debug_shapes",
+    "solid_rects": [[0.0, 0.0, 12.0, 1.0], [4.05, 3.05, 4.95, 3.95], [7.05, 3.05, 7.95, 3.95]],
+    "nav_polys": [[[1.0, 1.0], [11.0, 1.0], [11.0, 2.8], [1.0, 2.8]], [[1.0, 4.2], [11.0, 4.2], [11.0, 6.0], [1.0, 6.0]]],
+    "light_circles": [[[3.5, 2.5], 2.2], [[8.5, 3.5], 2.0]]
+  },
+  { "op": "save_scene2d", "scene_file": "edited.scene2d.json" },
+  { "op": "load_scene2d", "scene_file": "edited.scene2d.json" },
+  { "op": "capture_debug_overlay", "label": "frame_studio3_gizmo_roundtrip" },
+  { "op": "export_pck",
+    "title": "TileSetBakePckVfs2d",
+    "platform": "desktop_win64",
+    "entry_point": "project.json",
+    "out_pck": "demo_bundle.pck",
+    "out_manifest": "demo_manifest.json"
+  }
+]

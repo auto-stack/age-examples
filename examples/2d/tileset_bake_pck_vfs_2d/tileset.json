@@ -1,0 +1,71 @@
+{
+  "schema": "age.tileset/2",
+  "tile_px": 32,
+  "atlases": [
+    { "id": "stone", "path": "atlas_stone.png", "width": 64, "height": 32 },
+    { "id": "gold", "path": "atlas_gold.png", "width": 64, "height": 32 }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "cobble_floor",
+      "atlas": "stone",
+      "rect": [0, 0, 32, 32],
+      "solid": false,
+      "nav_polygons": [
+        [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]
+      ]
+    },
+    {
+      "id": 2,
+      "name": "stone_wall",
+      "atlas": "stone",
+      "rect": [32, 0, 32, 32],
+      "solid": true,
+      "physics_polygons": [
+        [[0.05, 0.05], [0.95, 0.05], [0.95, 0.95], [0.05, 0.95]]
+      ],
+      "occluder_polygons": [
+        [[0.08, 0.08], [0.92, 0.08], [0.92, 0.92], [0.08, 0.92]]
+      ]
+    },
+    {
+      "id": 10,
+      "name": "gold_chevron",
+      "atlas": "gold",
+      "rect": [0, 0, 32, 32],
+      "solid": false,
+      "nav_polygons": [
+        [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]
+      ],
+      "alternatives": [
+        {
+          "id": 1,
+          "flip_h": true,
+          "modulate": [1.0, 0.55, 0.25, 1.0]
+        },
+        {
+          "id": 2,
+          "flip_h": true,
+          "transpose": true,
+          "modulate": [0.38, 0.88, 1.0, 1.0]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "hero_icon",
+      "atlas": "gold",
+      "rect": [32, 0, 32, 32],
+      "solid": false
+    }
+  ],
+  "scene_collection": [
+    {
+      "id": 100,
+      "name": "torch_prop",
+      "scene_path": "torch.prefab.json",
+      "offset": [0.5, 0.5]
+    }
+  ]
+}

@@ -5,7 +5,9 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use agp::assets::decode_png_bytes;
+use agp::assets::{decode_png_bytes, AssetSource, DirAssetSource};
+#[cfg(test)]
+use agp::assets::PckAssetSource;
 #[cfg(test)]
 use agp::audio::{evaluate_spatial_2d, measure_lpf_attenuation_db, measure_reverb_tail_rms};
 use agp::audio::{
@@ -46,6 +48,8 @@ use agp::render2d::postfx2d::{PostFx2dConfig, WaterReflectionRegion};
 #[cfg(test)]
 use agp::render2d::primitives2d::NinePatchRect;
 use agp::render2d::skeleton2d::JiggleChain2d;
+#[cfg(test)]
+use agp::render2d::TileMapV2;
 use agp::render2d::tileset::{PropValue, TileSetV2};
 use agp::scene2d::{
     AnimKeyframe, AnimTrack, AnimTrackClip, AnimationPlayer2D, Curve2D, Curve2DPoint, EaseType,
@@ -552,8 +556,10 @@ impl World {
     pub fn load(project_root: &Path) -> Result<Self, String> {
         let vm = AutoVm::compile_project(project_root)?;
 
+        let vfs = DirAssetSource::new(project_root);
         let assets = project_root.join("assets");
-        let manifest_raw = fs::read_to_string(assets.join("atlas.manifest.json"))
+        let manifest_raw = vfs
+            .read_to_string("assets/atlas.manifest.json")
             .map_err(|e| format!("read atlas.manifest.json: {e}"))?;
         let manifest: AtlasManifest = serde_json::from_str(&manifest_raw)
             .map_err(|e| format!("parse atlas.manifest.json: {e}"))?;
@@ -568,15 +574,17 @@ impl World {
             }
         }
 
-        let map_raw = fs::read_to_string(assets.join("village_map.json"))
+        let map_raw = vfs
+            .read_to_string("assets/village_map.json")
             .map_err(|e| format!("read village_map.json: {e}"))?;
         let map: VillageMap = serde_json::from_str(&map_raw)
             .map_err(|e| format!("parse village_map.json: {e}"))?;
         if map.schema != "windrest-haven.village-map/1" {
             return Err(format!("unsupported map schema: {}", map.schema));
         }
-        let mut zones: BTreeMap<String, VillageMap> = if assets.join("world_maps.json").is_file() {
-            let wraw = fs::read_to_string(assets.join("world_maps.json"))
+        let mut zones: BTreeMap<String, VillageMap> = if vfs.exists("assets/world_maps.json") {
+            let wraw = vfs
+                .read_to_string("assets/world_maps.json")
                 .map_err(|e| format!("read world_maps.json: {e}"))?;
             let bundle: WorldMapsBundle = serde_json::from_str(&wraw)
                 .map_err(|e| format!("parse world_maps.json: {e}"))?;
@@ -588,7 +596,7 @@ impl World {
             BTreeMap::new()
         };
         zones.entry("farm".into()).or_insert_with(|| map.clone());
-        let terrain_tileset = TileSetV2::load(project_root, "assets/terrain.tileset.json")?;
+        let terrain_tileset = TileSetV2::load_from_source(&vfs, "assets/terrain.tileset.json")?;
 
         let (physics, player_body) =
             build_zone_physics("farm", &map, [map.spawn.x, map.spawn.y - 0.225])?;
@@ -2030,6 +2038,11 @@ impl World {
     pub fn lighting_at_point(&self, point: [f32; 2]) -> [f32; 3] {
         let (modulate, lights) = self.collect_lights();
         evaluate_light_at(modulate.ambient, &lights, point)
+    }
+
+    #[cfg(test)]
+    pub fn load_asset_bytes_via_vfs(&self, rel: &str) -> Result<Vec<u8>, String> {
+        DirAssetSource::new(&self.project_root).read_bytes(rel)
     }
 
     pub fn zone_bus_effect(&self) -> BusEffectPreset {
@@ -4467,5 +4480,153 @@ mod tests {
         let mut r = vec![0.9f32; 512];
         world.audio_dsp.process_bus_block(AudioBus::Ambience, &mut l, &mut r);
         assert!(l.iter().all(|s| s.abs() <= 0.99));
+    }
+
+    fn build_agepck01_bytes(files: &[(&str, &[u8])]) -> Vec<u8> {
+        let mut header = Vec::from(*b"AGEPCK01");
+        header.extend_from_slice(&(files.len() as u32).to_le_bytes());
+        let mut index_size = header.len();
+        for (p, _) in files {
+            index_size += 2 + p.len() + 8 + 8;
+        }
+        let mut payload = Vec::new();
+        let mut cursor = index_size as u64;
+        for (p, bytes) in files {
+            let sz = bytes.len() as u64;
+            header.extend_from_slice(&(p.len() as u16).to_le_bytes());
+            header.extend_from_slice(p.as_bytes());
+            header.extend_from_slice(&cursor.to_le_bytes());
+            header.extend_from_slice(&sz.to_le_bytes());
+            payload.extend_from_slice(bytes);
+            cursor += sz;
+        }
+        header.extend_from_slice(&payload);
+        header
+    }
+
+    #[test]
+    fn w2d15_dir_vfs_reads_windrest_assets() {
+        let world = World::load(&project_root()).expect("world load");
+        let dir_src = DirAssetSource::new(&world.project_root);
+        assert_eq!(dir_src.source_kind(), "dir");
+        let manifest_vfs = world
+            .load_asset_bytes_via_vfs("assets/atlas.manifest.json")
+            .expect("vfs read manifest");
+        let map_vfs = world
+            .load_asset_bytes_via_vfs("assets\\village_map.json")
+            .expect("vfs read map");
+        let manifest_disk = fs::read(world.project_root.join("assets/atlas.manifest.json")).unwrap();
+        assert_eq!(manifest_vfs, manifest_disk);
+        assert!(!map_vfs.is_empty());
+        assert!(dir_src.read_bytes("../escape.txt").is_err());
+    }
+
+    #[test]
+    fn w2d15_pck_vfs_roundtrip_loads_windrest_manifest_zero_unpack() {
+        let root = project_root();
+        let manifest_bytes = fs::read(root.join("assets/atlas.manifest.json")).unwrap();
+        let map_bytes = fs::read(root.join("assets/village_map.json")).unwrap();
+        let tileset_bytes = fs::read(root.join("assets/terrain.tileset.json")).unwrap();
+        let raw_pck = build_agepck01_bytes(&[
+            ("assets/atlas.manifest.json", &manifest_bytes),
+            ("assets/village_map.json", &map_bytes),
+            ("assets/terrain.tileset.json", &tileset_bytes),
+        ]);
+        let pck = PckAssetSource::from_bytes(&raw_pck).expect("mount pck");
+        assert_eq!(pck.source_kind(), "pck");
+        assert_eq!(pck.read_bytes("assets/atlas.manifest.json").unwrap(), manifest_bytes);
+        let ts = TileSetV2::load_from_source(&pck, "assets/terrain.tileset.json")
+            .expect("load tileset from pck");
+        assert!(!ts.tiles().is_empty());
+    }
+
+    #[test]
+    fn w2d15_tileset_v2_baked_polygons_and_alternatives() {
+        let ts_bytes = br#"{
+            "schema": "age.tileset/2",
+            "tile_px": 32,
+            "atlases": [
+                {"id": "stone", "path": "assets/terrain_autotile.png", "width": 1536, "height": 2048}
+            ],
+            "tiles": [
+                {
+                    "id": 1,
+                    "name": "plaza_stone",
+                    "atlas": "stone",
+                    "rect": [0, 0, 64, 64],
+                    "nav_polygons": [[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]],
+                    "alternatives": [
+                        {"id": 1, "flip_h": true, "modulate": [0.9, 0.85, 0.7, 1.0]}
+                    ]
+                },
+                {
+                    "id": 2,
+                    "name": "well_curb",
+                    "atlas": "stone",
+                    "rect": [64, 0, 64, 64],
+                    "solid": true,
+                    "physics_polygons": [[[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]]],
+                    "occluder_polygons": [[[0.15, 0.15], [0.85, 0.15], [0.85, 0.85], [0.15, 0.85]]]
+                }
+            ]
+        }"#;
+        let ts = TileSetV2::from_json_bytes(ts_bytes).expect("parse tileset");
+        let alt = ts.tile(1).unwrap().alternative(1).expect("alternative 1");
+        assert!(alt.flip_h);
+
+        let map_bytes = br#"{
+            "schema": "age.tilemap/2",
+            "projection": {"layout": "square", "tile_w": 1.0, "tile_h": 1.0},
+            "tileset": "tileset.json",
+            "layers": [{
+                "name": "ground",
+                "pass": "ground",
+                "cells": [
+                    {"x": 2, "y": 3, "tile_id": 1, "alternative_id": 0},
+                    {"x": 3, "y": 3, "tile_id": 1, "alternative_id": 1},
+                    {"x": 4, "y": 3, "tile_id": 2}
+                ]
+            }]
+        }"#;
+        let map = TileMapV2::from_json_bytes(map_bytes, ts).expect("parse tilemap");
+        assert_eq!(map.bake_physics_polygons().len(), 1);
+        assert_eq!(map.bake_nav_polygons().len(), 2);
+        assert_eq!(map.bake_occluder_polygons().len(), 1);
+    }
+
+    #[test]
+    fn w2d15_scenes_collection_places_prefab_instances() {
+        let ts_bytes = br#"{
+            "schema": "age.tileset/2",
+            "atlases": [
+                {"id": "props", "path": "assets/props.png", "width": 256, "height": 256}
+            ],
+            "tiles": [
+                {"id": 1, "name": "floor", "atlas": "props", "rect": [0, 0, 32, 32]}
+            ],
+            "scene_collection": [
+                {"id": 100, "name": "lantern", "scene_path": "prefabs/lantern.prefab.json", "offset": [0.5, 0.25]}
+            ]
+        }"#;
+        let ts = TileSetV2::from_json_bytes(ts_bytes).expect("parse tileset");
+        let map_bytes = br#"{
+            "schema": "age.tilemap/2",
+            "projection": {"layout": "square", "tile_w": 1.0, "tile_h": 1.0},
+            "tileset": "tileset.json",
+            "layers": [{
+                "name": "props",
+                "pass": "overlay",
+                "cells": [
+                    {"x": 5, "y": 4, "tile_id": 100},
+                    {"x": 8, "y": 6, "tile_id": 100}
+                ]
+            }]
+        }"#;
+        let map = TileMapV2::from_json_bytes(map_bytes, ts).expect("parse tilemap");
+        let instances = map.collect_scene_instances();
+        assert_eq!(instances.len(), 2);
+        assert_eq!(instances[0].0, "prefabs/lantern.prefab.json");
+        assert!((instances[0].1[0] - 6.0).abs() < 1e-4 && (instances[0].1[1] - 4.75).abs() < 1e-4);
+        assert!((instances[1].1[0] - 9.0).abs() < 1e-4 && (instances[1].1[1] - 6.75).abs() < 1e-4);
     }
 }

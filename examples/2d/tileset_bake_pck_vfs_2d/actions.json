@@ -1,0 +1,6 @@
+[
+  { "op": "step", "steps": 4, "dt": 0.03 },
+  { "op": "capture", "label": "frame_pck_vfs_tileset_baked" },
+  { "op": "move", "dx": 1.0, "dy": -0.25, "steps": 35, "dt": 0.04 },
+  { "op": "capture", "label": "frame_pck_vfs_alternatives_scenes" }
+]
