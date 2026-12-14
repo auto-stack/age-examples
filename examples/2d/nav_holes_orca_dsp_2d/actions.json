@@ -1,0 +1,56 @@
+[
+  {
+    "op": "query_nav_map_path",
+    "start": [1.5, 5.0],
+    "goal": [10.0, 5.0],
+    "layer_mask": 1
+  },
+  {
+    "op": "step_spatial_audio",
+    "listener": [2.0, 5.0],
+    "dt": 0.05
+  },
+  {
+    "op": "capture",
+    "label": "frame_holed_nav_path"
+  },
+  {
+    "op": "step_nav_crowd",
+    "steps": 55,
+    "dt": 0.03
+  },
+  {
+    "op": "step_spatial_audio",
+    "listener": [8.5, 5.0],
+    "dt": 0.05
+  },
+  {
+    "op": "capture",
+    "label": "frame_orca_20_crossing"
+  },
+  {
+    "op": "toggle_nav_obstacle",
+    "id": "center_crate",
+    "active": false
+  },
+  {
+    "op": "query_nav_map_path",
+    "start": [1.5, 5.0],
+    "goal": [15.8, 5.0],
+    "layer_mask": 1
+  },
+  {
+    "op": "step_nav_crowd",
+    "steps": 100,
+    "dt": 0.03
+  },
+  {
+    "op": "step_spatial_audio",
+    "listener": [14.0, 5.0],
+    "dt": 0.05
+  },
+  {
+    "op": "capture",
+    "label": "frame_nav_link_and_dsp"
+  }
+]
