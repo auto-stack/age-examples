@@ -7,14 +7,20 @@ use std::path::{Path, PathBuf};
 
 use agp::assets::decode_png_bytes;
 #[cfg(test)]
-use agp::audio::evaluate_spatial_2d;
-use agp::audio::{AudioBus, AudioListener2d, AudioStreamPlayer2d, BusEffectPreset};
+use agp::audio::{evaluate_spatial_2d, measure_lpf_attenuation_db, measure_reverb_tail_rms};
+use agp::audio::{
+    AudioBus, AudioBusGraph, AudioListener2d, AudioStreamPlayer2d, BusEffectPreset,
+    SpatialStreamHandle,
+};
 use agp::core::hot_reload::HotReloadWatcher;
+#[cfg(test)]
+use agp::gameplay2d::{NavigationLink2D, NavigationMap2d};
 use agp::gameplay2d::{
     check_warp, load_verified, save_atomic, AStarGrid2d, Container, CraftRecipe, CraftingBook,
-    I18nTable, ItemDef, ItemQuality, ItemRegistry, MachineInstance, NavigationRegion2d, NpcAgent,
-    NpcScheduleEntry, RecipeIngredient, RichTextLabelState, RvoAgent2d, RvoCrowd2d, SaveV2Payload,
-    Season, WarpPortal, Weather, WorldClock,
+    I18nTable, ItemDef, ItemQuality, ItemRegistry, MachineInstance, NavPolygon2d,
+    NavigationObstacle2D, NavigationRegion2d, NpcAgent, NpcScheduleEntry, RecipeIngredient,
+    RichTextLabelState, RvoAgent2d, RvoCrowd2d, SaveV2Payload, Season, WarpPortal, Weather,
+    WorldClock,
 };
 use agp::input2d::{InputMapDoc, InputState2D};
 use agp::physics2d::{
@@ -533,6 +539,9 @@ pub struct World {
     pub active_area_bus: Option<String>,
     pub active_area_damp: f32,
     pub area_overlap_events: Vec<AreaOverlapEvent2d>,
+    pub audio_dsp: AudioBusGraph,
+    pub creek_stream: SpatialStreamHandle,
+    pub town_obstacles: Vec<NavigationObstacle2D>,
     pub last_harvest_notice: String,
     last_walk_beat: i32,
     physics: PhysicsWorld2d,
@@ -1214,6 +1223,26 @@ impl World {
             active_area_bus: None,
             active_area_damp: 0.0,
             area_overlap_events: Vec::new(),
+            audio_dsp: AudioBusGraph::new(44100),
+            creek_stream: SpatialStreamHandle::new(
+                AudioStreamPlayer2d {
+                    id: "farm_creek_water".into(),
+                    sound_key: "sfx_water".into(),
+                    position: [24.4, 13.5],
+                    max_distance: 14.0,
+                    attenuation_exp: 1.5,
+                    base_volume: 0.72,
+                    bus: AudioBus::Ambience,
+                },
+                true,
+            ),
+            town_obstacles: vec![NavigationObstacle2D {
+                id: "town_well_kiosk".into(),
+                pos: [7.1, 6.3],
+                radius: 0.9,
+                vertices: Vec::new(),
+                active: true,
+            }],
             last_harvest_notice: String::new(),
             last_walk_beat: 0,
             physics,
@@ -1907,17 +1936,45 @@ impl World {
         &self.i18n.active_locale
     }
 
+    pub fn town_plaza_nav_polygon(&self) -> NavPolygon2d {
+        // Walkable L-corridor plaza wrapping the Qingxi Town lantern kiosk, with a central well hole
+        NavPolygon2d {
+            vertices: vec![
+                [2.0, 3.0],
+                [18.0, 3.0],
+                [18.0, 9.0],
+                [9.5, 9.0],
+                [9.5, 14.0],
+                [2.0, 14.0],
+            ],
+            holes: vec![vec![[6.2, 5.4], [8.0, 5.4], [8.0, 7.2], [6.2, 7.2]]],
+            navigation_layers: 1,
+        }
+    }
+
     pub fn town_plaza_nav_region(&self) -> NavigationRegion2d {
-        // Walkable L-corridor plaza wrapping the Qingxi Town lantern kiosk
-        let poly = [
-            [2.0, 3.0],
-            [18.0, 3.0],
-            [18.0, 9.0],
-            [9.5, 9.0],
-            [9.5, 14.0],
-            [2.0, 14.0],
-        ];
-        NavigationRegion2d::from_polygon(&poly).expect("valid town plaza nav polygon")
+        NavigationRegion2d::from_nav_polygon(&self.town_plaza_nav_polygon())
+            .expect("valid holed town plaza nav polygon")
+    }
+
+    #[cfg(test)]
+    pub fn world_nav_map(&self) -> NavigationMap2d {
+        let plaza = self.town_plaza_nav_polygon();
+        let east_bank = NavPolygon2d {
+            vertices: vec![[21.0, 4.0], [26.0, 4.0], [26.0, 12.0], [21.0, 12.0]],
+            holes: Vec::new(),
+            navigation_layers: 2,
+        };
+        let bridge = NavigationLink2D {
+            id: "qingxi_footbridge".into(),
+            start: [17.6, 6.2],
+            end: [21.4, 6.2],
+            bidirectional: true,
+            cost: 1.0,
+            navigation_layers: 3,
+        };
+        NavigationMap2d::from_docs(&[plaza, east_bank], vec![bridge], self.town_obstacles.clone())
+            .expect("valid world navigation map")
     }
 
     pub fn step_npc_crowd_avoidance(&mut self, dt: f32, follow_paths: bool) {
@@ -1959,7 +2016,7 @@ impl World {
         } else {
             None
         };
-        crowd.step(dt, town_nav.as_ref());
+        crowd.step_with_obstacles(dt, town_nav.as_ref(), &self.town_obstacles);
         if let Some(elder) = crowd.agents.first() {
             self.elder_agent.pos = elder.pos;
             self.elder_pos = elder.pos;
@@ -1976,9 +2033,13 @@ impl World {
     }
 
     pub fn zone_bus_effect(&self) -> BusEffectPreset {
-        match self.current_map.as_str() {
-            "spirit_cave" => BusEffectPreset::CaveReverb,
-            _ => BusEffectPreset::Dry,
+        match self.active_area_bus.as_deref() {
+            Some("CaveReverb") => BusEffectPreset::CaveReverb,
+            Some("WaterDamp") => BusEffectPreset::UnderwaterLowpass,
+            _ => match self.current_map.as_str() {
+                "spirit_cave" => BusEffectPreset::CaveReverb,
+                _ => BusEffectPreset::Dry,
+            },
         }
     }
 
@@ -2598,6 +2659,11 @@ impl World {
             npc.step_schedule(&self.clock, &self.nav_grids, dt);
         }
         self.step_npc_crowd_avoidance(dt, false);
+        let eff = self.zone_bus_effect();
+        self.audio_dsp.set_bus_effect(AudioBus::Ambience, eff);
+        self.audio_dsp.set_bus_effect(AudioBus::Sfx, eff);
+        let listener = self.audio_listener();
+        self.creek_stream.update_spatial(listener, dt, 1.0, eff);
         if self.duckling_sheet_loaded {
             let (p, _) = self.duckling_follow.advance(dt, &mut self.duckling_curve);
             self.duckling_pos = p;
@@ -4332,5 +4398,74 @@ mod tests {
             .update_visibility_notifiers([10.0, 6.0, 14.0, 10.0], &mut world.signal_bus);
         assert_eq!(ent, 1);
         assert!(!world.scene_tree.is_node_paused_by_enabler(id));
+    }
+
+    #[test]
+    fn w2d14b_town_plaza_holed_navmesh_routes_around_well_hole() {
+        let world = World::load(&project_root()).expect("world load");
+        let nav = world.town_plaza_nav_region();
+        // Well interior center must NOT be walkable
+        assert!(nav.contains_point([7.1, 6.3]).is_none());
+        let path = nav.find_path([4.5, 6.3], [11.5, 6.3]);
+        assert!(path.len() >= 3);
+        for pt in &path {
+            assert!(nav.contains_point(*pt).is_some(), "path entered well hole: {pt:?}");
+        }
+    }
+
+    #[test]
+    fn w2d14b_nav_map_bridges_town_and_riverside_via_navigation_link() {
+        let world = World::load(&project_root()).expect("world load");
+        let nmap = world.world_nav_map();
+        // Mask = 1 (town only) cannot cross to east bank (layer 2)
+        let local_only = nmap.find_path([14.0, 4.5], [24.0, 10.5], 1);
+        assert_eq!(local_only.len(), 2, "mask 1 should not cross layer-2 bank directly");
+        // Mask = 3 (town + east bank + bridge link) bends through bridge `[17.6..21.4, 6.2]`
+        let full_path = nmap.find_path([14.0, 4.5], [24.0, 10.5], 3);
+        assert!(full_path.len() >= 3, "expected bridged waypoints, got {full_path:?}");
+        assert!(full_path.iter().any(|p| (p[0] - 17.6).abs() < 0.25 && (p[1] - 6.2).abs() < 0.25));
+        assert!(full_path.iter().any(|p| (p[0] - 21.4).abs() < 0.25 && (p[1] - 6.2).abs() < 0.25));
+    }
+
+    #[test]
+    fn w2d14b_orca_villagers_avoid_well_obstacle_without_overlap() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.current_map = "qingxi_town".into();
+        if world.town_npcs.len() >= 2 {
+            world.town_npcs[0].pos = [5.2, 6.3];
+            world.town_npcs[0].current_path = vec![[10, 6]];
+            world.town_npcs[1].pos = [9.2, 6.3];
+            world.town_npcs[1].current_path = vec![[4, 6]];
+            for _ in 0..80 {
+                world.step_npc_crowd_avoidance(0.03, true);
+            }
+            for npc in &world.town_npcs {
+                let d_well = (npc.pos[0] - 7.1).hypot(npc.pos[1] - 6.3);
+                assert!(d_well >= 0.9 + 0.40 - 0.05, "villager clipped into well obstacle: {d_well}");
+            }
+        }
+    }
+
+    #[test]
+    fn w2d14b_audio_bus_graph_dsp_and_continuous_creek_stream_track_player() {
+        let mut world = World::load(&project_root()).expect("world load");
+        world.player_x = 16.5;
+        world.player_foot_y = 11.2;
+        world.step(0.0, 0.0, 0.05);
+        assert_eq!(world.zone_bus_effect(), BusEffectPreset::UnderwaterLowpass);
+        let gain_far = world.creek_stream.current_volume;
+        world.player_x = 22.8;
+        world.player_foot_y = 13.0;
+        world.step(0.0, 0.0, 0.05);
+        let gain_near = world.creek_stream.current_volume;
+        assert!(gain_near > gain_far, "continuous SpatialStreamHandle should raise volume near creek: {gain_far} -> {gain_near}");
+
+        let rev_rms = measure_reverb_tail_rms(44100);
+        let lpf_db = -measure_lpf_attenuation_db(44100, 650.0, 5500.0);
+        assert!(rev_rms > 0.015 && lpf_db > 15.0);
+        let mut l = vec![0.9f32; 512];
+        let mut r = vec![0.9f32; 512];
+        world.audio_dsp.process_bus_block(AudioBus::Ambience, &mut l, &mut r);
+        assert!(l.iter().all(|s| s.abs() <= 0.99));
     }
 }

@@ -3,7 +3,8 @@
 > **Owner**: `age-examples` (`games/windrest-haven`)  
 > **Phase / Design**: Phase 3 Wave 4 (`W2D-14B`), paired with engine `auto-ui` `PLAN-238`  
 > **Worktree**: `D:\autostack\age-examples-w2d14b` (`branch: plan-100-w2d14b`)  
-> **Status**: `IN_PROGRESS`
+> **Status**: `COMPLETED`
+> **Verification**: `verify_w2d_14b.py` passed (**69/69** unit tests, zero-warning `--release` build, 3 unique WindRest Haven PNGs visually verified).
 
 ---
 
@@ -18,6 +19,6 @@
 
 ## 2. Acceptance Checklist
 
-- [ ] `windrest-haven-runner` passes `>= 69/69` unit tests with 0 warnings.
-- [ ] `verify_w2d_14b.py` passes cleanly & all 3 PNGs visually verified via `read_file`.
-- [ ] `PLAN-100` archived & merged `--no-ff` to `master`, `WindRestHaven.exe` synced, worktree cleaned up.
+- [x] `windrest-haven-runner` passes `>= 69/69` unit tests with 0 warnings.
+- [x] `verify_w2d_14b.py` passes cleanly & all 3 PNGs visually verified via `read_file`.
+- [x] `PLAN-100` archived & merged `--no-ff` to `master`, `WindRestHaven.exe` synced, worktree cleaned up.
