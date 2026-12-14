@@ -3,7 +3,8 @@
 > **Owner**: `age-examples` (`games/windrest-haven`, `examples/2d/verify_w2d_15.py`)  
 > **Phase / Design**: Phase 4 Step 0 (Engineering Hygiene), paired with `auto-ui` `PLAN-240`  
 > **Worktree**: `D:\autostack\age-examples-p102` (`branch: plan-102-hygiene`)  
-> **Status**: `IN_PROGRESS`
+> **Status**: `COMPLETED`
+> **Verification**: `windrest-haven-runner` **73/73 passed** (0 warnings), plain `cargo build --release` (no `--config` flags) exited 0 with 0 warnings, `verify_w2d_15.py --skip-chains` passed cleanly, `WindRestHaven.exe` synced.
 
 ---
 
@@ -21,7 +22,7 @@
 
 ## 2. Acceptance Checklist
 
-- [ ] `windrest-haven-runner` unit tests (`-- --test-threads=1`): **73/73 passed**, **0 warnings**.
-- [ ] Plain `cargo build --release` (no `--config` overrides): exits 0, **0 warnings** in `windrest-haven-runner`.
-- [ ] `verify_w2d_15.py --skip-chains` passes cleanly (`WindRestHaven.exe` synced).
-- [ ] Archived & merged `--no-ff` to `master`, worktree cleaned up.
+- [x] `windrest-haven-runner` unit tests (`-- --test-threads=1`): **73/73 passed**, **0 warnings**.
+- [x] Plain `cargo build --release` (no `--config` overrides): exits 0, **0 warnings** in `windrest-haven-runner`.
+- [x] `verify_w2d_15.py --skip-chains` passes cleanly (`WindRestHaven.exe` synced).
+- [x] Archived & merged `--no-ff` to `master`, worktree cleaned up.
