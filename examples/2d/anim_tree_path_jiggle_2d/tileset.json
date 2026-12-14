@@ -1,0 +1,37 @@
+{
+  "schema": "age.tileset/2",
+  "atlases": [
+    {
+      "id": "a",
+      "path": "atlas.png",
+      "width": 256,
+      "height": 64
+    }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "stone",
+      "atlas": "a",
+      "rect": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 2,
+      "name": "rune",
+      "atlas": "a",
+      "rect": [
+        128,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    }
+  ]
+}
