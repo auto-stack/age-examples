@@ -3,7 +3,7 @@
 > **Owner**: `age-examples` (`examples/2d`)  
 > **Phase / Engine Plan**: Phase 4B (`W2D-17`), paired with `auto-ui` `PLAN-242`  
 > **Worktree**: `D:\autostack\age-examples-w2d17` (`branch: plan-104-w2d17`)  
-> **Status**: `IN_PROGRESS`
+> **Status**: `COMPLETED`
 
 ---
 
@@ -19,7 +19,7 @@
 
 ## 2. Acceptance Checklist
 
-- [ ] `verify_w2d_17.py --skip-chains` passes (exit 0) cleanly.
-- [ ] Both `1024x640` composite workbench PNGs visually verified via `read_file`.
-- [ ] Single-PCK isolated `age-2d-window.exe --pck` boot verified.
-- [ ] Archived & merged `--no-ff` onto `master`, worktree cleaned up.
+- [x] `verify_w2d_17.py --skip-chains` passes (exit 0) cleanly.
+- [x] Both `1024x640` composite workbench PNGs visually verified via `read_file`.
+- [x] Single-PCK isolated `age-2d-window.exe --pck` boot verified (`autolang_scripted_rpg_2d`).
+- [x] Archived & merged `--no-ff` onto `master`, worktree cleaned up.
