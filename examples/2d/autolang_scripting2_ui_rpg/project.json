@@ -1,0 +1,32 @@
+{
+  "schema": "age.game2d/2",
+  "title": "autolang_scripting2_ui_rpg",
+  "tilemap": "map.json",
+  "viewport": [1280, 720],
+  "camera": { "left": 0.0, "top": 0.0, "width": 12.0, "height": 6.75 },
+  "player": {
+    "atlas": "main",
+    "rect": [0, 16, 16, 16],
+    "spawn": [5.5, 4.5],
+    "size": [0.8, 0.9],
+    "radius": 0.25,
+    "speed": 4.0,
+    "jump_impulse": 9.0
+  },
+  "ui_tree_file": "ui/hud.json",
+  "auto_scripts": {
+    "node_scripts": [
+      {
+        "node_name": "BossCtrl",
+        "script": "scripts/controller.at",
+        "on_ready": "on_node_ready",
+        "on_ui_action": "on_ui_cmd",
+        "on_signal": "on_sig_cmd",
+        "exports": {
+          "boss_hp": 100.0,
+          "attack_power": 40.0
+        }
+      }
+    ]
+  }
+}

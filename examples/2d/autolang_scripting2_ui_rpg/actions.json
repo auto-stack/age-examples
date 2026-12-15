@@ -1,0 +1,12 @@
+[
+  { "op": "capture", "label": "w2d20_start_1280" },
+  { "op": "ui_confirm" },
+  { "op": "ui_focus_move", "dir": [0, 1] },
+  { "op": "ui_confirm" },
+  { "op": "capture", "label": "w2d20_combat_ui_1280" },
+  { "op": "ui_focus_move", "dir": [0, -1] },
+  { "op": "ui_confirm" },
+  { "op": "ui_confirm" },
+  { "op": "set_viewport", "width": 800, "height": 480 },
+  { "op": "capture", "label": "w2d20_victory_800x480" }
+]

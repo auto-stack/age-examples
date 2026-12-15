@@ -1,0 +1,11 @@
+[
+  { "op": "add_atlas", "id": "main", "path": "atlas.png", "width": 64, "height": 32 },
+  {
+    "op": "export_pck",
+    "title": "Scripting2UiRpg",
+    "platform": "desktop_win64",
+    "entry_point": "project.json",
+    "out_pck": "scripting2_rpg.pck",
+    "out_manifest": "scripting2_rpg.manifest.json"
+  }
+]
