@@ -1,0 +1,35 @@
+// Pure AutoLang Scripting 2.0 Boss-Encounter UI Controller (Zero Rust code)
+
+fn main() int {
+    return 0
+}
+
+pub fn on_node_ready(ctx str) str {
+    return "ui_set_text|boss_lbl|[b][color=#FFD166]Stone Guardian · HP 100/100[/color][/b];ui_set_progress|boss_bar|100;ui_set_text|status_lbl|[color=#FFE8A3]Encounter Started![/color];set_banner|Guardian Awakens"
+}
+
+pub fn on_ui_cmd(ctx str) str {
+    if ctx.contains("event=ui_action:attack") {
+        if ctx.contains("boss_hp=100;") {
+            return "set_export|boss_hp|60;ui_set_progress|boss_bar|60;ui_set_text|boss_lbl|[b][color=#FFCC66]Stone Guardian · HP 60/100[/color][/b];ui_set_text|status_lbl|[color=#FFCC66]Strike 1: -40 HP![/color];play_sfx|sword_hit;set_banner|Strike 1 (-40)"
+        }
+        if ctx.contains("boss_hp=60;") {
+            return "set_export|boss_hp|20;ui_set_progress|boss_bar|20;ui_set_text|boss_lbl|[b][color=#FF8866]Stone Guardian · HP 20/100[/color][/b];ui_set_text|status_lbl|[color=#FF8866]Strike 2: Critical Stagger![/color];play_sfx|sword_hit;set_banner|Strike 2 (-40)"
+        }
+        return "set_export|boss_hp|0;ui_set_progress|boss_bar|0;ui_set_text|boss_lbl|[b][color=#66E0A3]Stone Guardian · DEFEATED[/color][/b];play_sfx|sword_hit;emit_signal|BossCtrl|boss_defeated"
+    }
+    if ctx.contains("event=ui_action:heal") {
+        return "ui_set_text|status_lbl|[color=#66E0A3]Tonic Restored +20 HP[/color];play_sfx|potion_sip;set_banner|Tonic Used"
+    }
+    if ctx.contains("event=ui_action:toggle_hint") {
+        return "ui_show|hint_lbl|false;ui_set_text|status_lbl|[color=#88D8FF]Hint Hidden[/color]"
+    }
+    return ""
+}
+
+pub fn on_sig_cmd(ctx str) str {
+    if ctx.contains("event=signal:boss_defeated") {
+        return "set_tile|0|5|3|2;add_gold|50;ui_set_text|status_lbl|[color=#FFD166]Trophy Unlocked (+50g)[/color];play_sfx|victory_fanfare;set_banner|Guardian Defeated (+50g)"
+    }
+    return ""
+}

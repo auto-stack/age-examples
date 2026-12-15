@@ -1,0 +1,119 @@
+{
+  "root": {
+    "id": "boss_modal",
+    "anchor": "center",
+    "min_size": [560.0, 380.0],
+    "kind": { "type": "panel" },
+    "children": [
+      {
+        "id": "boss_margin",
+        "anchor": "full_rect",
+        "kind": {
+          "type": "margin_container",
+          "left": 20.0,
+          "top": 16.0,
+          "right": 20.0,
+          "bottom": 16.0
+        },
+        "children": [
+          {
+            "id": "boss_vbox",
+            "anchor": "full_rect",
+            "kind": { "type": "vbox_container", "spacing": 8.0 },
+            "children": [
+              {
+                "id": "boss_lbl",
+                "min_size": [500.0, 30.0],
+                "h_flags": "expand_fill",
+                "v_flags": "shrink_begin",
+                "kind": {
+                  "type": "label",
+                  "text": "[b][color=#FFD166]Stone Guardian · HP 100/100[/color][/b]",
+                  "align": "center",
+                  "line_height": 26.0
+                }
+              },
+              {
+                "id": "boss_bar",
+                "min_size": [500.0, 22.0],
+                "h_flags": "expand_fill",
+                "v_flags": "shrink_begin",
+                "kind": {
+                  "type": "progress_bar",
+                  "value": 100.0,
+                  "max_value": 100.0
+                }
+              },
+              {
+                "id": "btn_attack",
+                "min_size": [500.0, 44.0],
+                "h_flags": "expand_fill",
+                "v_flags": "shrink_begin",
+                "focus_mode": "all",
+                "kind": {
+                  "type": "button",
+                  "label": "Strike Boss (-40 HP)",
+                  "action_id": "attack"
+                }
+              },
+              {
+                "id": "btn_heal",
+                "min_size": [500.0, 44.0],
+                "h_flags": "expand_fill",
+                "v_flags": "shrink_begin",
+                "focus_mode": "all",
+                "kind": {
+                  "type": "button",
+                  "label": "Drink Herb Tonic",
+                  "action_id": "heal"
+                }
+              },
+              {
+                "id": "btn_hint",
+                "min_size": [500.0, 44.0],
+                "h_flags": "expand_fill",
+                "v_flags": "shrink_begin",
+                "focus_mode": "all",
+                "kind": {
+                  "type": "button",
+                  "label": "Toggle Combat Hint",
+                  "action_id": "toggle_hint"
+                }
+              },
+              {
+                "id": "hint_lbl",
+                "min_size": [500.0, 26.0],
+                "h_flags": "expand_fill",
+                "v_flags": "shrink_begin",
+                "kind": {
+                  "type": "label",
+                  "text": "[color=#B8D4E8]Tip: Strike the Guardian until HP=0 (+50g)![/color]",
+                  "align": "left",
+                  "line_height": 22.0
+                }
+              },
+              {
+                "id": "status_lbl",
+                "min_size": [500.0, 26.0],
+                "h_flags": "expand_fill",
+                "v_flags": "shrink_begin",
+                "kind": {
+                  "type": "label",
+                  "text": "[color=#FFE8A3]Ready[/color]",
+                  "align": "left",
+                  "line_height": 22.0
+                }
+              },
+              {
+                "id": "tail_spacer",
+                "h_flags": "expand_fill",
+                "v_flags": "expand_fill",
+                "kind": { "type": "spacer" }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
