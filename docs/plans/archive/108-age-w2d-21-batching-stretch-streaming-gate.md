@@ -3,7 +3,7 @@
 > **Owner**: `age-examples` (`examples/2d/verify_w2d_21.py`)  
 > **Phase / Design**: Phase 5 P1 (`W2D-21`), governed by `auto-ui/docs/design/autographics/age-2d-phase5-p1-batching-studio4-design.md` & `PLAN-246`  
 > **Worktree**: `D:\autostack\age-examples-w2d21` (`branch: plan-108-w2d21`)  
-> **Status**: `IN_PROGRESS`
+> **Status**: `COMPLETED`
 
 ---
 
@@ -20,6 +20,6 @@
 
 ## 2. Acceptance Checklist
 
-- [ ] `verify_w2d_21.py` passes (`ALL W2D-21 GATES PASSED`).
-- [ ] All 3 captured PNGs (`1280x720`, `1600x720`, `800x480`) pass visual inspection.
-- [ ] Archived & merged `--no-ff` onto `master`, worktree cleaned up.
+- [x] `verify_w2d_21.py` passes (`batch=10000->3 draws, savings=0.9997, chunks=9, combat_bgm=1.00`, `[PASS] chained verify_w2d_20`, `ALL W2D-21 GATES PASSED`).
+- [x] All 3 captured PNGs (`1280x720`, `1600x720`, `800x480`) pass visual inspection.
+- [x] Archived & merged `--no-ff` onto `master`, worktree cleaned up.
