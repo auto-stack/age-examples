@@ -1,7 +1,11 @@
 //! Commercial in-game HUD, Title Screen, Save Slots, Fishing tension bar,
-//! Shop / Crafting / QuestLog overlays rendered via `Vector2dPipeline` + `DynamicTextRenderer`.
+//! Shop / Crafting / QuestLog overlays rendered via `agp::gameplay2d::UiTree2d`
+//! + `Vector2dPipeline` + `DynamicTextRenderer`.
 
-use agp::gameplay2d::{layout_rich_text, parse_bbcode, FishingPhase, MenuScreenKind};
+use agp::gameplay2d::{
+    layout_rich_text, parse_bbcode, AnchorPreset, ControlKind2d, ControlNode2d, FishingPhase,
+    MenuScreenKind, SizeFlags2d, StyleBox2d, TextAlign2d, UiTheme2d, UiTree2d,
+};
 use agp::render2d::primitives2d::{Line2d, Polygon2d, Vector2dPipeline};
 use agp::render2d::text::{DynamicTextRenderer, RichTextRenderStyle};
 use agp::renderer::GpuDevice;
@@ -26,11 +30,309 @@ fn push_text(
     max_w: f32,
     line_h: f32,
     elapsed: f32,
+    align: TextAlign2d,
 ) {
     let spans = parse_bbcode(bbcode, [0.96, 0.96, 0.98, 1.0], 180.0);
-    let layout = layout_rich_text(&spans, pos, max_w, line_h, elapsed, |ch| dt.measure_char(ch));
+    let aligned_x = match align {
+        TextAlign2d::Left => pos[0],
+        TextAlign2d::Center | TextAlign2d::Right if !bbcode.contains('\n') => {
+            let text_w: f32 = spans
+                .iter()
+                .flat_map(|s| s.text.chars())
+                .map(|ch| dt.measure_char(ch))
+                .sum();
+            let slack = (max_w - text_w).max(0.0);
+            if align == TextAlign2d::Center {
+                pos[0] + slack * 0.5
+            } else {
+                pos[0] + slack
+            }
+        }
+        _ => pos[0],
+    };
+    let layout = layout_rich_text(&spans, [aligned_x, pos[1]], max_w, line_h, elapsed, |ch| {
+        dt.measure_char(ch)
+    });
     let style = RichTextRenderStyle::default();
     quads.extend(dt.build_rich_quads(gpu, &layout, &style));
+}
+
+fn modal_shell(
+    modal_id: &str,
+    min_w: f32,
+    min_h: f32,
+    spacing: f32,
+    backdrop_alpha: f32,
+    children: Vec<ControlNode2d>,
+) -> ControlNode2d {
+    let margin = ControlNode2d::new(
+        format!("{modal_id}_margin"),
+        ControlKind2d::MarginContainer {
+            left: 20.0,
+            top: 16.0,
+            right: 20.0,
+            bottom: 16.0,
+        },
+    )
+    .with_anchor(AnchorPreset::FullRect)
+    .with_children(vec![ControlNode2d::new(
+        format!("{modal_id}_vbox"),
+        ControlKind2d::VBoxContainer { spacing },
+    )
+    .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ExpandFill)
+    .with_children(children)]);
+
+    let modal = ControlNode2d::new(modal_id, ControlKind2d::Panel { style: None })
+        .with_anchor(AnchorPreset::Center)
+        .with_min_size(min_w, min_h)
+        .with_children(vec![margin]);
+
+    ControlNode2d::new(
+        format!("{modal_id}_backdrop"),
+        ControlKind2d::Panel {
+            style: Some(StyleBox2d {
+                bg_color: [0.05, 0.07, 0.11, backdrop_alpha],
+                border_color: [0.0; 4],
+                border_width: 0.0,
+                padding: [0.0; 4],
+                nine_patch_sprite: None,
+            }),
+        },
+    )
+    .with_anchor(AnchorPreset::FullRect)
+    .with_children(vec![modal])
+}
+
+/// Constructs the adaptive `UiTree2d` for WindRest Haven's Title Screen.
+pub fn build_title_ui_tree(world: &World) -> UiTree2d {
+    let options = [
+        ("start_game", "开始游玩 · Start Game"),
+        ("save_slots", "存档管理 · Save Slots (1–3)"),
+        ("switch_locale", "切换语言 · Switch Locale"),
+        ("exit_game", "退出桌面 · Exit"),
+    ];
+    let mut nodes = vec![ControlNode2d::new(
+        "title_header",
+        ControlKind2d::Label {
+            text: "[b][color=#FFD166]风栖桃源 · WindRest Haven[/color][/b]\n[color=#B8D4E8]AGE 2D + AutoLang Single-PCK Edition[/color]".to_string(),
+            align: TextAlign2d::Left,
+            line_height: Some(30.0),
+        },
+    )
+    .with_min_size(520.0, 62.0)
+    .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ShrinkBegin)];
+
+    let mut btn_ids = Vec::with_capacity(options.len());
+    for (idx, (act, label)) in options.iter().enumerate() {
+        let id = format!("title_btn_{idx}");
+        btn_ids.push(id.clone());
+        nodes.push(
+            ControlNode2d::new(
+                id,
+                ControlKind2d::Button {
+                    label: (*label).to_string(),
+                    action_id: (*act).to_string(),
+                    disabled: false,
+                },
+            )
+            .with_min_size(480.0, 48.0)
+            .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ShrinkBegin),
+        );
+    }
+
+    nodes.push(
+        ControlNode2d::new("title_spacer", ControlKind2d::Spacer)
+            .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ExpandFill),
+    );
+    nodes.push(
+        ControlNode2d::new(
+            "title_footer",
+            ControlKind2d::Label {
+                text: "[color=#C4CBD4]Up/Down: Focus  |  Enter: Confirm  |  Esc: Menu[/color]"
+                    .to_string(),
+                align: TextAlign2d::Center,
+                line_height: Some(22.0),
+            },
+        )
+        .with_min_size(520.0, 26.0)
+        .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ShrinkEnd),
+    );
+
+    let root = modal_shell("title_panel", 600.0, 440.0, 10.0, 0.76, nodes);
+    let mut tree = UiTree2d::new(root, UiTheme2d::cozy_wood());
+    tree.focused_id = btn_ids
+        .get(world.menu_focus.selected)
+        .or_else(|| btn_ids.first())
+        .cloned();
+    tree
+}
+
+/// Constructs the adaptive `UiTree2d` for WindRest Haven's Save Slots overlay.
+pub fn build_save_slots_ui_tree(world: &World) -> UiTree2d {
+    let mut nodes = vec![ControlNode2d::new(
+        "slots_header",
+        ControlKind2d::Label {
+            text: "[b][color=#FFD166]存档槽位 · Save Slots[/color][/b]".to_string(),
+            align: TextAlign2d::Left,
+            line_height: Some(30.0),
+        },
+    )
+    .with_min_size(560.0, 34.0)
+    .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ShrinkBegin)];
+
+    let mut btn_ids = Vec::with_capacity(3);
+    for idx in 0..3usize {
+        let id = format!("slot_btn_{idx}");
+        btn_ids.push(id.clone());
+        let summary = world
+            .save_slots
+            .get(idx)
+            .map(|s| s.label.as_str())
+            .unwrap_or("Empty Slot");
+        nodes.push(
+            ControlNode2d::new(
+                id,
+                ControlKind2d::Button {
+                    label: summary.to_string(),
+                    action_id: format!("slot_{idx}"),
+                    disabled: false,
+                },
+            )
+            .with_min_size(560.0, 64.0)
+            .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ShrinkBegin),
+        );
+    }
+
+    nodes.push(
+        ControlNode2d::new("slots_spacer", ControlKind2d::Spacer)
+            .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ExpandFill),
+    );
+    nodes.push(
+        ControlNode2d::new(
+            "slots_footer",
+            ControlKind2d::Label {
+                text: "[color=#C4CBD4]Enter: Load or Save to slot  ·  Esc: Back[/color]"
+                    .to_string(),
+                align: TextAlign2d::Center,
+                line_height: Some(22.0),
+            },
+        )
+        .with_min_size(560.0, 26.0)
+        .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ShrinkEnd),
+    );
+
+    let root = modal_shell("slots_panel", 640.0, 420.0, 12.0, 0.78, nodes);
+    let mut tree = UiTree2d::new(root, UiTheme2d::cozy_wood());
+    tree.focused_id = btn_ids
+        .get(world.menu_focus.selected)
+        .or_else(|| btn_ids.first())
+        .cloned();
+    tree
+}
+
+/// Constructs the adaptive `UiTree2d` for Shop, Crafting, or Quest Log modals.
+pub fn build_modal_list_ui_tree(world: &World) -> UiTree2d {
+    let title = match world.active_screen {
+        MenuScreenKind::Shop => "[b][color=#FFD166]青溪商铺 · Village Shop[/color][/b]",
+        MenuScreenKind::Crafting => "[b][color=#FFD166]工坊合成 · Crafting[/color][/b]",
+        _ => "[b][color=#FFD166]村落委托 · Quest Log[/color][/b]",
+    };
+
+    let rows: Vec<String> = match world.active_screen {
+        MenuScreenKind::Shop => world
+            .shop_catalog
+            .iter()
+            .map(|o| format!("{}  —  [color=#FFD166]{}g[/color]", o.item_id, o.buy_price))
+            .collect(),
+        MenuScreenKind::Crafting => world
+            .crafting_book
+            .recipes()
+            .map(|r| {
+                let req = r
+                    .ingredients
+                    .iter()
+                    .map(|ing| format!("{}x{}", ing.count, ing.item_id))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                format!("{} ({}) -> {}x{}", r.id, req, r.output_count, r.output_id)
+            })
+            .collect(),
+        _ => world
+            .quests
+            .entries
+            .iter()
+            .map(|q| {
+                let st = if q.claimed {
+                    "[color=#88D8FF]CLAIMED[/color]"
+                } else if q.is_complete() {
+                    "[color=#66E0A3]READY TO CLAIM[/color]"
+                } else {
+                    "[color=#FFE8A3]ACTIVE[/color]"
+                };
+                format!(
+                    "{} ({}/{}) · +{}g  {}",
+                    q.title, q.progress, q.goal_count, q.reward_gold, st
+                )
+            })
+            .collect(),
+    };
+
+    let mut nodes = vec![ControlNode2d::new(
+        "modal_header",
+        ControlKind2d::Label {
+            text: title.to_string(),
+            align: TextAlign2d::Left,
+            line_height: Some(30.0),
+        },
+    )
+    .with_min_size(600.0, 34.0)
+    .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ShrinkBegin)];
+
+    let mut btn_ids = Vec::new();
+    for (idx, line) in rows.iter().take(5).enumerate() {
+        let id = format!("modal_row_{idx}");
+        btn_ids.push(id.clone());
+        nodes.push(
+            ControlNode2d::new(
+                id,
+                ControlKind2d::Button {
+                    label: line.clone(),
+                    action_id: format!("row_{idx}"),
+                    disabled: false,
+                },
+            )
+            .with_min_size(600.0, 48.0)
+            .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ShrinkBegin),
+        );
+    }
+
+    nodes.push(
+        ControlNode2d::new("modal_spacer", ControlKind2d::Spacer)
+            .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ExpandFill),
+    );
+    nodes.push(
+        ControlNode2d::new(
+            "modal_footer",
+            ControlKind2d::Label {
+                text: format!(
+                    "[color=#C4CBD4]{}  |  Enter: Confirm  |  Esc: Close[/color]",
+                    world.last_banner
+                ),
+                align: TextAlign2d::Left,
+                line_height: Some(22.0),
+            },
+        )
+        .with_min_size(600.0, 26.0)
+        .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ShrinkEnd),
+    );
+
+    let root = modal_shell("modal_panel", 680.0, 440.0, 8.0, 0.65, nodes);
+    let mut tree = UiTree2d::new(root, UiTheme2d::cozy_wood());
+    tree.focused_id = btn_ids
+        .get(world.menu_focus.selected)
+        .or_else(|| btn_ids.first())
+        .cloned();
+    tree
 }
 
 pub fn render_commercial_overlays(
@@ -39,144 +341,95 @@ pub fn render_commercial_overlays(
     vector_pipeline: &Vector2dPipeline,
     dt: &mut DynamicTextRenderer,
     world: &World,
+    viewport: [f32; 2],
 ) -> Result<(), String> {
     let mut polys: Vec<Polygon2d> = Vec::new();
     let mut lines: Vec<Line2d> = Vec::new();
     let mut quads = Vec::new();
+    let vw = viewport[0].max(1.0);
+    let vh = viewport[1].max(1.0);
     let wood_bg = [0.13, 0.09, 0.07, 0.94];
-    let card_bg = [0.19, 0.14, 0.11, 0.95];
     let gold_border = [0.92, 0.74, 0.34, 0.98];
     let muted_border = [0.48, 0.39, 0.28, 0.85];
-    let focus_fill = [0.34, 0.25, 0.14, 0.96];
 
     // 1. Always-on subtle status strip in gameplay / modal modes (not on Title)
     if !matches!(world.active_screen, MenuScreenKind::Title | MenuScreenKind::SaveSlots) {
         let elder_hearts = world.friendships.hearts_of("elder");
         let done_q = world.quests.completed_count();
         let total_q = world.quests.entries.len();
-        polys.push(box_poly(14.0, 62.0, 495.0, 96.0, [0.09, 0.08, 0.07, 0.78], gold_border, 1.5));
+        let strip_w = 481.0f32.min((vw - 28.0).max(200.0));
+        polys.push(box_poly(
+            14.0,
+            62.0,
+            14.0 + strip_w,
+            96.0,
+            [0.09, 0.08, 0.07, 0.78],
+            gold_border,
+            1.5,
+        ));
         let strip = format!(
             "[color=#FFE8A3]Day {} {:?}[/color] | [color=#FF7799]Elder {}/10[/color] | [color=#88D8FF]Quests {}/{}[/color]",
             world.clock.day, world.clock.season, elder_hearts, done_q, total_q
         );
-        push_text(gpu, dt, &mut quads, &strip, [24.0, 68.0], 465.0, 24.0, world.elapsed);
+        push_text(
+            gpu,
+            dt,
+            &mut quads,
+            &strip,
+            [24.0, 68.0],
+            (strip_w - 16.0).max(160.0),
+            24.0,
+            world.elapsed,
+            TextAlign2d::Left,
+        );
     }
 
     match world.active_screen {
         MenuScreenKind::InGame | MenuScreenKind::Backpack => {}
         MenuScreenKind::Title => {
-            polys.push(box_poly(0.0, 0.0, 1280.0, 720.0, [0.05, 0.07, 0.11, 0.76], [0.0; 4], 0.0));
-            polys.push(box_poly(330.0, 110.0, 950.0, 600.0, wood_bg, gold_border, 3.0));
-            push_text(
-                gpu,
-                dt,
-                &mut quads,
-                "[b][color=#FFD166]风栖桃源 · WindRest Haven[/color][/b]\n[color=#B8D4E8]AGE 2D + AutoLang Single-PCK Edition[/color]",
-                [395.0, 145.0],
-                500.0,
-                34.0,
-                world.elapsed,
-            );
-            let options = [
-                "开始游玩 · Start Game",
-                "存档管理 · Save Slots (1–3)",
-                "切换语言 · Switch Locale",
-                "退出桌面 · Exit",
-            ];
-            for (idx, label) in options.iter().enumerate() {
-                let y0 = 265.0 + idx as f32 * 68.0;
-                let focused = world.menu_focus.selected == idx;
-                polys.push(box_poly(
-                    395.0,
-                    y0,
-                    885.0,
-                    y0 + 52.0,
-                    if focused { focus_fill } else { card_bg },
-                    if focused { gold_border } else { muted_border },
-                    if focused { 2.5 } else { 1.5 },
-                ));
-                let prefix = if focused { "[color=#FFD166]▶[/color] " } else { "   " };
+            let tree = build_title_ui_tree(world);
+            let layout = tree.compute_layout([vw, vh]);
+            let (ui_polys, ui_texts) = tree.build_draw_list(&layout);
+            polys.extend(ui_polys);
+            for td in ui_texts {
                 push_text(
                     gpu,
                     dt,
                     &mut quads,
-                    &format!("{prefix}{label}"),
-                    [420.0, y0 + 13.0],
-                    440.0,
-                    26.0,
+                    &td.bbcode,
+                    td.pos,
+                    td.max_w,
+                    td.line_h,
                     world.elapsed,
+                    td.align,
                 );
             }
-            push_text(
-                gpu,
-                dt,
-                &mut quads,
-                "[color=#C4CBD4]Up/Down: Focus  |  Enter: Confirm  |  Esc: Menu[/color]",
-                [385.0, 558.0],
-                530.0,
-                22.0,
-                world.elapsed,
-            );
         }
         MenuScreenKind::SaveSlots => {
-            polys.push(box_poly(0.0, 0.0, 1280.0, 720.0, [0.05, 0.07, 0.11, 0.78], [0.0; 4], 0.0));
-            polys.push(box_poly(270.0, 115.0, 1010.0, 590.0, wood_bg, gold_border, 3.0));
-            push_text(
-                gpu,
-                dt,
-                &mut quads,
-                "[b][color=#FFD166]存档槽位 · Save Slots[/color][/b]",
-                [310.0, 145.0],
-                480.0,
-                30.0,
-                world.elapsed,
-            );
-            for idx in 0..3usize {
-                let y0 = 210.0 + idx as f32 * 96.0;
-                let focused = world.menu_focus.selected == idx;
-                polys.push(box_poly(
-                    310.0,
-                    y0,
-                    970.0,
-                    y0 + 76.0,
-                    if focused { focus_fill } else { card_bg },
-                    if focused { gold_border } else { muted_border },
-                    if focused { 2.5 } else { 1.5 },
-                ));
-                let summary = world
-                    .save_slots
-                    .get(idx)
-                    .map(|s| s.label.as_str())
-                    .unwrap_or("Empty Slot");
-                let tag = if focused { "[color=#FFD166]▶[/color] " } else { "   " };
+            let tree = build_save_slots_ui_tree(world);
+            let layout = tree.compute_layout([vw, vh]);
+            let (ui_polys, ui_texts) = tree.build_draw_list(&layout);
+            polys.extend(ui_polys);
+            for td in ui_texts {
                 push_text(
                     gpu,
                     dt,
                     &mut quads,
-                    &format!("{tag}{summary}"),
-                    [332.0, y0 + 23.0],
-                    610.0,
-                    26.0,
+                    &td.bbcode,
+                    td.pos,
+                    td.max_w,
+                    td.line_h,
                     world.elapsed,
+                    td.align,
                 );
             }
-            push_text(
-                gpu,
-                dt,
-                &mut quads,
-                "[color=#C4CBD4]Enter: Load existing slot or Save to empty slot  ·  Esc: Back[/color]",
-                [310.0, 535.0],
-                650.0,
-                22.0,
-                world.elapsed,
-            );
         }
         MenuScreenKind::Fishing => {
             // World-to-screen fishing line + ripple ring + crimson-white bobber
-            let px_sx = (world.player_x - world.cam_x) / 20.0 * 1280.0;
-            let px_sy = (world.player_foot_y - 0.65 - world.cam_y) / 11.25 * 720.0;
-            let bx_sx = (world.fishing.bobber_pos[0] - world.cam_x) / 20.0 * 1280.0;
-            let by_sy = (world.fishing.bobber_pos[1] - world.cam_y) / 11.25 * 720.0;
+            let px_sx = (world.player_x - world.cam_x) / 20.0 * vw;
+            let px_sy = (world.player_foot_y - 0.65 - world.cam_y) / 11.25 * vh;
+            let bx_sx = (world.fishing.bobber_pos[0] - world.cam_x) / 20.0 * vw;
+            let by_sy = (world.fishing.bobber_pos[1] - world.cam_y) / 11.25 * vh;
             lines.push(Line2d {
                 points: vec![[px_sx, px_sy], [bx_sx, by_sy]],
                 width: 2.2,
@@ -203,12 +456,14 @@ pub fn render_commercial_overlays(
                 1.5,
             ));
 
-            let track_x0 = 1126.0;
-            let track_x1 = 1172.0;
+            let panel_x1 = vw - 44.0;
+            let panel_x0 = panel_x1 - 130.0;
+            let track_x0 = panel_x0 + 20.0;
+            let track_x1 = track_x0 + 46.0;
             let track_y0 = 165.0;
-            let track_y1 = 515.0;
+            let track_y1 = (vh - 205.0).max(track_y0 + 180.0);
             let track_h = track_y1 - track_y0;
-            polys.push(box_poly(1106.0, 132.0, 1236.0, 548.0, wood_bg, gold_border, 2.5));
+            polys.push(box_poly(panel_x0, 132.0, panel_x1, track_y1 + 33.0, wood_bg, gold_border, 2.5));
             polys.push(box_poly(
                 track_x0,
                 track_y0,
@@ -219,7 +474,6 @@ pub fn render_commercial_overlays(
                 1.5,
             ));
 
-            // Green catch bar
             let bar_bot = track_y1 - world.fishing.bar_pos * track_h;
             let bar_top = (bar_bot - world.fishing.bar_height * track_h).max(track_y0);
             polys.push(box_poly(
@@ -232,7 +486,6 @@ pub fn render_commercial_overlays(
                 1.5,
             ));
 
-            // Golden fish marker
             let fy = track_y1 - world.fishing.fish_pos * track_h;
             polys.push(Polygon2d {
                 points: vec![
@@ -246,9 +499,8 @@ pub fn render_commercial_overlays(
                 outline_color: [0.22, 0.14, 0.05, 0.98],
             });
 
-            // Progress gauge bar
-            let px0 = 1190.0;
-            let px1 = 1214.0;
+            let px0 = track_x1 + 18.0;
+            let px1 = px0 + 24.0;
             polys.push(box_poly(px0, track_y0, px1, track_y1, [0.10, 0.12, 0.15, 0.95], muted_border, 1.0));
             let fill_top = track_y1 - world.fishing.progress.clamp(0.0, 1.0) * track_h;
             if fill_top < track_y1 - 1.0 {
@@ -273,110 +525,48 @@ pub fn render_commercial_overlays(
                 FishingPhase::Idle => "",
             };
             if !msg.is_empty() {
-                polys.push(box_poly(380.0, 82.0, 900.0, 126.0, wood_bg, gold_border, 2.0));
+                let banner_x0 = (vw - 520.0) * 0.5;
+                let banner_x1 = banner_x0 + 520.0;
+                polys.push(box_poly(banner_x0, 82.0, banner_x1, 126.0, wood_bg, gold_border, 2.0));
                 push_text(
                     gpu,
                     dt,
                     &mut quads,
                     &format!("{msg} ({})", world.fishing.fish_id),
-                    [402.0, 92.0],
+                    [banner_x0 + 22.0, 92.0],
                     480.0,
                     26.0,
                     world.elapsed,
+                    TextAlign2d::Left,
                 );
             }
         }
         MenuScreenKind::Shop | MenuScreenKind::Crafting | MenuScreenKind::QuestLog => {
-            polys.push(box_poly(0.0, 0.0, 1280.0, 720.0, [0.05, 0.07, 0.11, 0.65], [0.0; 4], 0.0));
-            polys.push(box_poly(250.0, 110.0, 1030.0, 585.0, wood_bg, gold_border, 3.0));
-            let title = match world.active_screen {
-                MenuScreenKind::Shop => "[b][color=#FFD166]青溪商铺 · Village Shop[/color][/b]",
-                MenuScreenKind::Crafting => "[b][color=#FFD166]工坊合成 · Crafting[/color][/b]",
-                _ => "[b][color=#FFD166]村落委托 · Quest Log[/color][/b]",
-            };
-            push_text(gpu, dt, &mut quads, title, [290.0, 138.0], 500.0, 30.0, world.elapsed);
-
-            let rows: Vec<String> = match world.active_screen {
-                MenuScreenKind::Shop => world
-                    .shop_catalog
-                    .iter()
-                    .map(|o| format!("{}  —  [color=#FFD166]{}g[/color]", o.item_id, o.buy_price))
-                    .collect(),
-                MenuScreenKind::Crafting => world
-                    .crafting_book
-                    .recipes()
-                    .map(|r| {
-                        let req = r
-                            .ingredients
-                            .iter()
-                            .map(|ing| format!("{}x{}", ing.count, ing.item_id))
-                            .collect::<Vec<_>>()
-                            .join(", ");
-                        format!("{} ({}) -> {}x{}", r.id, req, r.output_count, r.output_id)
-                    })
-                    .collect(),
-                _ => world
-                    .quests
-                    .entries
-                    .iter()
-                    .map(|q| {
-                        let st = if q.claimed {
-                            "[color=#88D8FF]CLAIMED[/color]"
-                        } else if q.is_complete() {
-                            "[color=#66E0A3]READY TO CLAIM[/color]"
-                        } else {
-                            "[color=#FFE8A3]ACTIVE[/color]"
-                        };
-                        format!(
-                            "{} ({}/{}) · +{}g  {}",
-                            q.title, q.progress, q.goal_count, q.reward_gold, st
-                        )
-                    })
-                    .collect(),
-            };
-
-            for (idx, line) in rows.iter().take(5).enumerate() {
-                let y0 = 195.0 + idx as f32 * 64.0;
-                let focused = world.menu_focus.selected == idx;
-                polys.push(box_poly(
-                    290.0,
-                    y0,
-                    990.0,
-                    y0 + 52.0,
-                    if focused { focus_fill } else { card_bg },
-                    if focused { gold_border } else { muted_border },
-                    if focused { 2.5 } else { 1.5 },
-                ));
-                let tag = if focused { "[color=#FFD166]▶[/color] " } else { "   " };
+            let tree = build_modal_list_ui_tree(world);
+            let layout = tree.compute_layout([vw, vh]);
+            let (ui_polys, ui_texts) = tree.build_draw_list(&layout);
+            polys.extend(ui_polys);
+            for td in ui_texts {
                 push_text(
                     gpu,
                     dt,
                     &mut quads,
-                    &format!("{tag}{line}"),
-                    [312.0, y0 + 14.0],
-                    650.0,
-                    24.0,
+                    &td.bbcode,
+                    td.pos,
+                    td.max_w,
+                    td.line_h,
                     world.elapsed,
+                    td.align,
                 );
             }
-            push_text(
-                gpu,
-                dt,
-                &mut quads,
-                &format!("[color=#C4CBD4]{}  |  Enter: Confirm  |  Esc: Close[/color]", world.last_banner),
-                [290.0, 540.0],
-                715.0,
-                22.0,
-                world.elapsed,
-            );
         }
     }
 
     if !polys.is_empty() || !lines.is_empty() {
-        vector_pipeline.render(gpu, view, [0.0, 0.0, 1280.0, 720.0], &lines, &polys, &[]);
+        vector_pipeline.render(gpu, view, [0.0, 0.0, vw, vh], &lines, &polys, &[]);
     }
     if !quads.is_empty() {
-        dt.set_ortho_camera(gpu, 0.0, 1280.0, 720.0, 0.0);
+        dt.set_ortho_camera(gpu, 0.0, vw, vh, 0.0);
         dt.render(gpu, view, &quads);
     }
     Ok(())
