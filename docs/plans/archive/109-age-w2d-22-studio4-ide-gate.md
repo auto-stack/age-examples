@@ -3,7 +3,7 @@
 > **Owner**: `age-examples` (`examples/2d/verify_w2d_22.py`)  
 > **Depends On**: `auto-ui` `PLAN-247` (`e1ae1520`)  
 > **Worktree**: `D:\autostack\age-examples-w2d22` (`branch: plan-109-w2d22`)  
-> **Status**: `IN_PROGRESS`
+> **Status**: `COMPLETED`
 
 ---
 
@@ -16,6 +16,6 @@
 
 ## 2. Acceptance Checklist
 
-- [ ] `python examples/2d/verify_w2d_22.py --save-shots ...` passes all assertions and chained `verify_w2d_21.py --skip-chains`.
-- [ ] Both `w2d22_studio4_dock_overview.png` and `w2d22_studio4_polygon_path_timeline.png` visually inspected via `read_file`.
-- [ ] Archived & merged `--no-ff` onto `master`, worktree cleaned up.
+- [x] `python examples/2d/verify_w2d_22.py --save-shots ...` passes all assertions and chained `verify_w2d_21.py --skip-chains` (`polys=3, paths=1, keys=3, playhead=0.75, boss_hp=95.0`).
+- [x] Both `w2d22_studio4_dock_overview.png` and `w2d22_studio4_polygon_path_timeline.png` visually inspected via `read_file`.
+- [x] Archived & merged `--no-ff` onto `master`, worktree cleaned up.
