@@ -420,6 +420,17 @@ def build_cottage_map() -> dict:
             "lantern": [8.0, 5.7],
             "shadow": [2.2, 0.8],
         },
+        {
+            "id": "cottage_hearth",
+            "sprite": "kitchen_hearth",
+            "x": 11.0,
+            "foot_y": 3.5,
+            "w": 1.85,
+            "h": 1.85,
+            "coll": [10.2, 2.2, 11.8, 3.4],
+            "lantern": [11.0, 2.8],
+            "shadow": [1.7, 0.5],
+        },
     ]
     return {
         "schema": "windrest-haven.village-map/1",
@@ -649,12 +660,184 @@ def build_spirit_cave_map() -> dict:
     }
 
 
+def build_bamboo_pasture_map() -> dict:
+    w, h = 30, 22
+    under = make_grass_grid(w, h)
+    ground = [row[:] for row in under]
+
+    # Pasture pond (east) & dirt paddock + north path to farm
+    for y in range(6, 12):
+        for x in range(22, 26):
+            ground[y][x] = f"water_{(x + y) % 3}"
+    for y in range(2, 15):
+        for x in range(13, 16):
+            ground[y][x] = f"stone_{hash_tile(x, y, 4)}"
+    for y in range(9, 17):
+        for x in range(6, 20):
+            if not (13 <= x <= 15):
+                ground[y][x] = f"dirt_{hash_tile(x, y, 2)}"
+
+    water_colls = [[22.0, 6.0, 26.0, 12.0]]
+    entities = [
+        {
+            "id": "pasture_barn",
+            "sprite": "pasture_barn",
+            "x": 8.5,
+            "foot_y": 7.2,
+            "w": 6.4,
+            "h": 5.3,
+            "coll": [5.6, 3.6, 11.4, 7.0],
+            "shadow": [6.0, 1.8],
+        },
+        {
+            "id": "pasture_trough_1",
+            "sprite": "hay_trough",
+            "x": 8.5,
+            "foot_y": 10.2,
+            "w": 2.4,
+            "h": 1.6,
+            "coll": [7.4, 9.3, 9.6, 10.2],
+            "shadow": [2.1, 0.6],
+        },
+        {
+            "id": "pasture_cheese_press",
+            "sprite": "machine_cheese_press",
+            "x": 16.5,
+            "foot_y": 8.2,
+            "w": 1.6,
+            "h": 1.6,
+            "coll": [15.9, 7.4, 17.1, 8.2],
+            "shadow": [1.3, 0.45],
+        },
+        {
+            "id": "pasture_tea_roaster",
+            "sprite": "machine_tea_roaster",
+            "x": 18.6,
+            "foot_y": 8.2,
+            "w": 1.6,
+            "h": 1.6,
+            "coll": [18.0, 7.4, 19.2, 8.2],
+            "lantern": [18.6, 7.6],
+            "shadow": [1.3, 0.45],
+        },
+        {
+            "id": "pasture_mayo_maker",
+            "sprite": "machine_mayo_maker",
+            "x": 20.6,
+            "foot_y": 8.2,
+            "w": 1.6,
+            "h": 1.6,
+            "coll": [20.0, 7.4, 21.2, 8.2],
+            "shadow": [1.3, 0.45],
+        },
+        {"id": "pasture_lantern_1", "sprite": "lantern_post", "x": 12.2, "foot_y": 8.6, "w": 1.35, "h": 2.25, "coll": [11.9, 8.2, 12.5, 8.6], "lantern": [12.2, 7.0], "shadow": [0.9, 0.4]},
+        {"id": "pasture_bamboo_1", "sprite": "bamboo", "x": 3.2, "foot_y": 6.4, "w": 2.9, "h": 3.85, "coll": [2.5, 5.8, 3.9, 6.4], "shadow": [2.4, 0.85]},
+        {"id": "pasture_bamboo_2", "sprite": "bamboo", "x": 27.2, "foot_y": 15.8, "w": 2.9, "h": 3.85, "coll": [26.5, 15.2, 27.9, 15.8], "shadow": [2.4, 0.85]},
+        {"id": "pasture_hay_1", "sprite": "haystack", "x": 4.8, "foot_y": 13.6, "w": 2.0, "h": 1.85, "coll": [3.9, 12.6, 5.7, 13.6], "shadow": [1.8, 0.6]},
+        {"id": "pasture_fence_w", "sprite": "fence_h", "x": 7.0, "foot_y": 17.6, "w": 2.0, "h": 1.1, "coll": [6.0, 17.0, 8.0, 17.6], "shadow": [1.8, 0.45]},
+        {"id": "pasture_fence_e", "sprite": "fence_h", "x": 18.0, "foot_y": 17.6, "w": 2.0, "h": 1.1, "coll": [17.0, 17.0, 19.0, 17.6], "shadow": [1.8, 0.45]},
+    ]
+    return {
+        "schema": "windrest-haven.village-map/1",
+        "title": "风栖桃源 · 翠竹牧场",
+        "width": w,
+        "height": h,
+        "spawn": {"x": 14.5, "y": 4.0},
+        "under_ground": under,
+        "ground": ground,
+        "plots": [],
+        "entities": entities,
+        "water_colliders": water_colls,
+    }
+
+
+def build_moon_festival_map() -> dict:
+    w, h = 28, 20
+    under = make_grass_grid(w, h)
+    ground = [row[:] for row in under]
+
+    # Moonlit stone festival plaza & north avenue back to Qingxi Town
+    for y in range(1, 16):
+        for x in range(12, 16):
+            ground[y][x] = f"stone_{hash_tile(x, y, 4)}"
+    for y in range(6, 15):
+        for x in range(5, 23):
+            ground[y][x] = f"stone_{hash_tile(x, y, 4)}"
+
+    entities = [
+        {
+            "id": "fest_arch",
+            "sprite": "festival_arch",
+            "x": 14.0,
+            "foot_y": 5.2,
+            "w": 6.4,
+            "h": 3.6,
+            "coll": None,
+            "lantern": [14.0, 3.6],
+            "shadow": [5.8, 1.2],
+        },
+        {
+            "id": "fest_fair_table",
+            "sprite": "festival_fair_table",
+            "x": 14.0,
+            "foot_y": 11.4,
+            "w": 4.4,
+            "h": 3.5,
+            "coll": [12.0, 9.2, 16.0, 11.2],
+            "lantern": [14.0, 9.8],
+            "shadow": [4.2, 1.2],
+        },
+        {
+            "id": "fest_stall_w",
+            "sprite": "festival_stall",
+            "x": 6.6,
+            "foot_y": 9.4,
+            "w": 3.4,
+            "h": 3.4,
+            "coll": [5.1, 7.2, 8.1, 9.3],
+            "lantern": [6.6, 7.4],
+            "shadow": [3.2, 1.0],
+        },
+        {
+            "id": "fest_stall_e",
+            "sprite": "festival_stall",
+            "x": 21.4,
+            "foot_y": 9.4,
+            "w": 3.4,
+            "h": 3.4,
+            "coll": [19.9, 7.2, 22.9, 9.3],
+            "lantern": [21.4, 7.4],
+            "shadow": [3.2, 1.0],
+        },
+        {"id": "fest_lantern_nw", "sprite": "lantern_post", "x": 8.8, "foot_y": 7.0, "w": 1.35, "h": 2.25, "coll": [8.5, 6.6, 9.1, 7.0], "lantern": [8.8, 5.4], "shadow": [0.9, 0.4]},
+        {"id": "fest_lantern_ne", "sprite": "lantern_post", "x": 19.2, "foot_y": 7.0, "w": 1.35, "h": 2.25, "coll": [18.9, 6.6, 19.5, 7.0], "lantern": [19.2, 5.4], "shadow": [0.9, 0.4]},
+        {"id": "fest_lantern_sw", "sprite": "lantern_post", "x": 8.8, "foot_y": 14.5, "w": 1.35, "h": 2.25, "coll": [8.5, 14.1, 9.1, 14.5], "lantern": [8.8, 12.9], "shadow": [0.9, 0.4]},
+        {"id": "fest_lantern_se", "sprite": "lantern_post", "x": 19.2, "foot_y": 14.5, "w": 1.35, "h": 2.25, "coll": [18.9, 14.1, 19.5, 14.5], "lantern": [19.2, 12.9], "shadow": [0.9, 0.4]},
+        {"id": "fest_peach_1", "sprite": "peach_tree", "x": 3.4, "foot_y": 6.2, "w": 3.8, "h": 4.25, "coll": [2.8, 5.6, 4.0, 6.2], "shadow": [3.0, 1.0]},
+        {"id": "fest_willow_1", "sprite": "willow", "x": 24.8, "foot_y": 15.8, "w": 4.0, "h": 4.5, "coll": [24.2, 15.1, 25.4, 15.8], "shadow": [3.3, 1.1]},
+    ]
+    return {
+        "schema": "windrest-haven.village-map/1",
+        "title": "风栖桃源 · 月华灯会",
+        "width": w,
+        "height": h,
+        "spawn": {"x": 14.0, "y": 14.2},
+        "under_ground": under,
+        "ground": ground,
+        "plots": [],
+        "entities": entities,
+        "water_colliders": [],
+    }
+
+
 def main() -> int:
     farm = build_farm_map()
     cottage = build_cottage_map()
     town = build_qingxi_town_map()
     shop = build_shop_interior_map()
     cave = build_spirit_cave_map()
+    pasture = build_bamboo_pasture_map()
+    festival = build_moon_festival_map()
 
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     VILLAGE_OUT.write_text(json.dumps(farm, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -666,11 +849,13 @@ def main() -> int:
             "qingxi_town": town,
             "shop_interior": shop,
             "spirit_cave": cave,
+            "bamboo_pasture": pasture,
+            "moon_festival": festival,
         },
     }
     WORLD_OUT.write_text(json.dumps(world_bundle, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(
-        f"Wrote {VILLAGE_OUT.name} + {WORLD_OUT.name} across 5 zones: "
+        f"Wrote {VILLAGE_OUT.name} + {WORLD_OUT.name} across 7 zones: "
         + ", ".join(f"{k}({v['width']}x{v['height']})" for k, v in world_bundle["zones"].items())
     )
     return 0

@@ -232,9 +232,13 @@ pub fn build_save_slots_ui_tree(world: &World) -> UiTree2d {
 
 /// Constructs the adaptive `UiTree2d` for Shop, Crafting, or Quest Log modals.
 pub fn build_modal_list_ui_tree(world: &World) -> UiTree2d {
-    let title = match world.active_screen {
+        let title = match world.active_screen {
         MenuScreenKind::Shop => "[b][color=#FFD166]青溪商铺 · Village Shop[/color][/b]",
         MenuScreenKind::Crafting => "[b][color=#FFD166]工坊合成 · Crafting[/color][/b]",
+        MenuScreenKind::Cooking => "[b][color=#FFD166]农舍灶台 · Kitchen Cooking[/color][/b]",
+        MenuScreenKind::FestivalFair => "[b][color=#FFD166]月华灯会 · Moon Fair Grange Judge[/color][/b]",
+        MenuScreenKind::WorldMap => "[b][color=#FFD166]风栖全境 · World Map (7 Zones)[/color][/b]",
+        MenuScreenKind::PastureBoard => "[b][color=#FFD166]翠竹牧场 · Livestock & Artisan Board[/color][/b]",
         _ => "[b][color=#FFD166]村落委托 · Quest Log[/color][/b]",
     };
 
@@ -257,6 +261,72 @@ pub fn build_modal_list_ui_tree(world: &World) -> UiTree2d {
                 format!("{} ({}) -> {}x{}", r.id, req, r.output_count, r.output_id)
             })
             .collect(),
+        MenuScreenKind::Cooking => world
+            .cooking_book
+            .recipes()
+            .map(|r| {
+                format!(
+                    "{} · +{} Stam [color=#66E0A3]Buff[/color]",
+                    r.name, r.stamina_restore
+                )
+            })
+            .collect(),
+        MenuScreenKind::FestivalFair => {
+            let summary = if let Some(j) = &world.festivals.last_judgment {
+                format!(
+                    "Last Score: {} pts | Rank: [color=#FFD166]{:?}[/color] | Stars: {}",
+                    j.total_score, j.rank, world.festivals.star_tokens
+                )
+            } else {
+                "Auto-fill 9 Display Slots (Crop/Dairy/Artisan/Fish/Mine/Cook)".to_string()
+            };
+            vec![
+                "Judge 9-Slot Moon Harvest Grange Fair (+Up to 1000g)".to_string(),
+                summary,
+            ]
+        }
+        MenuScreenKind::WorldMap => [
+            ("farm", "1. Windrest Farm (Homestead)"),
+            ("cottage", "2. Cozy Cottage (Bed & Hearth)"),
+            ("qingxi_town", "3. Qingxi Town Plaza"),
+            ("shop_interior", "4. General Store"),
+            ("spirit_cave", "5. Spirit Cave Mine"),
+            ("bamboo_pasture", "6. Bamboo Pasture & Artisan"),
+            ("moon_festival", "7. Moon Festival Grounds"),
+        ]
+        .iter()
+        .map(|(id, label)| {
+            if *id == world.current_map {
+                format!("[color=#66E0A3]* {label} [HERE][/color]")
+            } else {
+                (*label).to_string()
+            }
+        })
+        .collect(),
+        MenuScreenKind::PastureBoard => {
+            let fed = world.livestock.animals.iter().filter(|a| a.fed_today).count();
+            let ready = world
+                .livestock
+                .animals
+                .iter()
+                .filter(|a| a.ready_produce.is_some())
+                .count();
+            let art_ready = world
+                .workshop
+                .stations
+                .iter()
+                .filter(|s| s.machine.ready)
+                .count();
+            vec![
+                format!(
+                    "Feed & Pet All Animals ({fed}/{} fed today, hearts boosted)",
+                    world.livestock.animals.len()
+                ),
+                format!(
+                    "Collect Pasture Produce ({ready} animal / {art_ready} artisan ready)"
+                ),
+            ]
+        }
         _ => world
             .quests
             .entries
@@ -289,7 +359,7 @@ pub fn build_modal_list_ui_tree(world: &World) -> UiTree2d {
     .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ShrinkBegin)];
 
     let mut btn_ids = Vec::new();
-    for (idx, line) in rows.iter().take(5).enumerate() {
+    for (idx, line) in rows.iter().take(7).enumerate() {
         let id = format!("modal_row_{idx}");
         btn_ids.push(id.clone());
         nodes.push(
@@ -301,7 +371,7 @@ pub fn build_modal_list_ui_tree(world: &World) -> UiTree2d {
                     disabled: false,
                 },
             )
-            .with_min_size(600.0, 48.0)
+            .with_min_size(680.0, 44.0)
             .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ShrinkBegin),
         );
     }
@@ -310,23 +380,23 @@ pub fn build_modal_list_ui_tree(world: &World) -> UiTree2d {
         ControlNode2d::new("modal_spacer", ControlKind2d::Spacer)
             .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ExpandFill),
     );
+    let short_banner: String = world.last_banner.chars().take(34).collect();
     nodes.push(
         ControlNode2d::new(
             "modal_footer",
             ControlKind2d::Label {
                 text: format!(
-                    "[color=#C4CBD4]{}  |  Enter: Confirm  |  Esc: Close[/color]",
-                    world.last_banner
+                    "[color=#C4CBD4]{short_banner} | Enter: OK | Esc: Back[/color]"
                 ),
                 align: TextAlign2d::Left,
                 line_height: Some(22.0),
             },
         )
-        .with_min_size(600.0, 26.0)
+        .with_min_size(680.0, 26.0)
         .with_flags(SizeFlags2d::ExpandFill, SizeFlags2d::ShrinkEnd),
     );
 
-    let root = modal_shell("modal_panel", 680.0, 440.0, 8.0, 0.65, nodes);
+    let root = modal_shell("modal_panel", 760.0, 476.0, 8.0, 0.65, nodes);
     let mut tree = UiTree2d::new(root, UiTheme2d::cozy_wood());
     tree.focused_id = btn_ids
         .get(world.menu_focus.selected)
@@ -357,7 +427,7 @@ pub fn render_commercial_overlays(
         let elder_hearts = world.friendships.hearts_of("elder");
         let done_q = world.quests.completed_count();
         let total_q = world.quests.entries.len();
-        let strip_w = 481.0f32.min((vw - 28.0).max(200.0));
+        let strip_w = 560.0f32.min((vw - 28.0).max(200.0));
         polys.push(box_poly(
             14.0,
             62.0,
@@ -367,15 +437,26 @@ pub fn render_commercial_overlays(
             gold_border,
             1.5,
         ));
-        let strip = format!(
-            "[color=#FFE8A3]Day {} {:?}[/color] | [color=#FF7799]Elder {}/10[/color] | [color=#88D8FF]Quests {}/{}[/color]",
-            world.clock.day, world.clock.season, elder_hearts, done_q, total_q
+        let buff_str = if world.buffs.active_buffs().is_empty() {
+            String::new()
+        } else {
+            format!(" | [color=#66E0A3]Spd {:.2}x[/color]", world.buffs.speed_multiplier())
+        };
+        let status_txt = format!(
+            "[b][color=#FFD166]{}g[/color][/b] | {:?} D{} | Heart {} | Q {}/{}{}",
+            world.gold,
+            world.clock.season,
+            world.clock.day,
+            elder_hearts,
+            done_q,
+            total_q,
+            buff_str
         );
         push_text(
             gpu,
             dt,
             &mut quads,
-            &strip,
+            &status_txt,
             [24.0, 68.0],
             (strip_w - 16.0).max(160.0),
             24.0,
@@ -541,7 +622,13 @@ pub fn render_commercial_overlays(
                 );
             }
         }
-        MenuScreenKind::Shop | MenuScreenKind::Crafting | MenuScreenKind::QuestLog => {
+        MenuScreenKind::Shop
+        | MenuScreenKind::Crafting
+        | MenuScreenKind::QuestLog
+        | MenuScreenKind::Cooking
+        | MenuScreenKind::FestivalFair
+        | MenuScreenKind::WorldMap
+        | MenuScreenKind::PastureBoard => {
             let tree = build_modal_list_ui_tree(world);
             let layout = tree.compute_layout([vw, vh]);
             let (ui_polys, ui_texts) = tree.build_draw_list(&layout);

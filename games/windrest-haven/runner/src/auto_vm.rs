@@ -14,7 +14,7 @@ use ace_core::source::packages::{PackageModuleInput, PACKAGES_CAPABILITY};
 use ace_lowering::lower_checked_owned;
 use agp::assets::{AssetSource, DirAssetSource};
 
-const MODULES: &[&str] = &["village", "crops", "farmer", "main"];
+const MODULES: &[&str] = &["village", "crops", "farmer", "ranch", "main"];
 const ENTRY_FNS: &[&str] = &[
     "vm_step_dx",
     "vm_step_dy",
@@ -33,6 +33,9 @@ const ENTRY_FNS: &[&str] = &[
     "vm_action_frame",
     "vm_npc_talk_frame",
     "vm_bubble_dot_frame",
+    "vm_livestock_quality",
+    "vm_artisan_bonus_price",
+    "vm_fair_rank_code",
 ];
 
 pub struct AutoVm {
@@ -264,5 +267,23 @@ impl AutoVm {
     pub fn bubble_dot_frame(&self, elapsed: f32) -> i32 {
         let elapsed_ms = (elapsed * 1000.0).max(0.0) as i32;
         self.call_i32("vm_bubble_dot_frame", &[Value::I32(elapsed_ms)])
+    }
+
+    pub fn livestock_quality_tier(&self, friendship: i32, mood: i32) -> i32 {
+        self.call_i32(
+            "vm_livestock_quality",
+            &[Value::I32(friendship), Value::I32(mood)],
+        )
+    }
+
+    pub fn artisan_bonus_price(&self, base_price: i32, quality_tier: i32) -> i32 {
+        self.call_i32(
+            "vm_artisan_bonus_price",
+            &[Value::I32(base_price), Value::I32(quality_tier)],
+        )
+    }
+
+    pub fn fair_rank_code(&self, score: i32) -> i32 {
+        self.call_i32("vm_fair_rank_code", &[Value::I32(score)])
     }
 }

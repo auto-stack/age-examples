@@ -10,18 +10,21 @@ pub(super) use std::path::{Path, PathBuf};
 pub(super) use agp::audio::{evaluate_spatial_2d, measure_lpf_attenuation_db, measure_reverb_tail_rms};
 pub(super) use agp::audio::{
     AudioBus, AudioBusGraph, AudioListener2d, AudioStreamPlayer2d, BusEffectPreset,
-    SpatialStreamHandle,
+    LayeredBgmMixer, SpatialStreamHandle,
 };
 pub(super) use agp::core::hot_reload::HotReloadWatcher;
 #[cfg(test)]
 pub(super) use agp::gameplay2d::{NavigationLink2D, NavigationMap2d};
 pub(super) use agp::gameplay2d::{
     check_warp, list_save_slots, load_verified, save_atomic, save_slot_path, AStarGrid2d,
-    Container, CraftRecipe, CraftingBook, FishingMiniGame, FriendshipBook,
-    GiftPreference, GiftResult, I18nTable, ItemDef, ItemQuality, ItemRegistry, MachineInstance,
-    NavPolygon2d, NavigationObstacle2D, NavigationRegion2d, NpcAgent,
-    NpcScheduleEntry, QuestEntry, QuestLog, RecipeIngredient, RichTextLabelState, RvoAgent2d,
-    RvoCrowd2d, SaveSlotSummary, SaveV2Payload, Season, UiFocusNav, WarpPortal, Weather, WorldClock,
+    AnimalDef, AnimalSpecies, ArtisanStation, ArtisanWorkshop, BuffKind2d, BuffTracker2d,
+    Container, CookingBook, CookingRecipe, CraftRecipe, CraftingBook, FairCategory,
+    FairDisplaySlot, FairJudgment, FairRank, FestivalBook, FestivalDef, FishingMiniGame,
+    FriendshipBook, GiftPreference, GiftResult, I18nTable, ItemDef, ItemQuality, ItemRegistry,
+    LivestockBook, MachineInstance, NavPolygon2d, NavigationObstacle2D, NavigationRegion2d,
+    NpcAgent, NpcScheduleEntry, QuestEntry, QuestLog, RecipeIngredient, RichTextLabelState,
+    RvoAgent2d, RvoCrowd2d, SaveSlotSummary, SaveV2Payload, Season, UiFocusNav, WarpPortal,
+    Weather, WorldClock,
 };
 pub(super) use agp::input2d::{InputMapDoc, InputState2D};
 pub(super) use agp::physics2d::{
@@ -34,6 +37,7 @@ pub(super) use agp::render2d::autotile::{blob47_index, blob47_mask, NEIGHBORS_8}
 #[cfg(test)]
 pub(super) use agp::render2d::autotile::cardinal_mask;
 pub(super) use agp::render2d::camera2d::Camera2d;
+pub(super) use agp::render2d::chunk_stream::{ChunkStreamConfig, ChunkStreamer2d};
 pub(super) use agp::render2d::compositor2d::MultiMesh2dInstance;
 pub(super) use agp::render2d::gpu_particles2d::{GpuParticlePreset, GpuParticles2dConfig};
 #[cfg(test)]
@@ -163,6 +167,19 @@ pub struct World {
     pub quests: QuestLog,
     pub last_banner: String,
     pub fish_caught: u32,
+    pub livestock: LivestockBook,
+    pub workshop: ArtisanWorkshop,
+    pub cooking_book: CookingBook,
+    pub buffs: BuffTracker2d,
+    pub festivals: FestivalBook,
+    pub chunk_streamer: ChunkStreamer2d,
+    pub active_streamed_chunks: usize,
+    pub layered_bgm: LayeredBgmMixer,
+    pub(super) bgm_tag: String,
+    pub animals_petted: u32,
+    pub animal_produce_collected: u32,
+    pub artisan_collected: u32,
+    pub dishes_cooked: u32,
     pub(super) last_walk_beat: i32,
     pub(super) physics: PhysicsWorld2d,
     pub(super) player_body: BodyId2d,
@@ -195,8 +212,33 @@ impl World {
         let manifest_raw = vfs
             .read_to_string("assets/atlas.manifest.json")
             .map_err(|e| format!("read atlas.manifest.json: {e}"))?;
-        let manifest: AtlasManifest = serde_json::from_str(&manifest_raw)
+        let mut manifest: AtlasManifest = serde_json::from_str(&manifest_raw)
             .map_err(|e| format!("parse atlas.manifest.json: {e}"))?;
+        if vfs.exists("assets/pasture_festival.json") {
+            let extra_raw = vfs
+                .read_to_string("assets/pasture_festival.json")
+                .map_err(|e| format!("read pasture_festival.json: {e}"))?;
+            let extra: ExtraAtlasManifest = serde_json::from_str(&extra_raw)
+                .map_err(|e| format!("parse pasture_festival.json: {e}"))?;
+            manifest.atlases.insert(
+                extra.atlas.clone(),
+                AtlasFileInfo {
+                    sha256: extra.sha256,
+                    bytes: extra.bytes,
+                    size: [extra.width, extra.height],
+                },
+            );
+            for (k, rect) in extra.sprites {
+                manifest.sprites.insert(
+                    k,
+                    AtlasEntry {
+                        atlas: extra.atlas.clone(),
+                        rect,
+                        world_size: [rect[2] as f32 / 64.0, rect[3] as f32 / 64.0],
+                    },
+                );
+            }
+        }
         if manifest.schema != "windrest-haven.atlas-manifest/1"
             || (manifest.tile_px != 32 && manifest.tile_px != 64)
         {
@@ -448,6 +490,17 @@ impl World {
             ("river_carp", "River Carp", 45, true, None),
             ("brook_trout", "Brook Trout", 65, true, None),
             ("golden_koi", "Golden Koi", 180, true, None),
+            ("fresh_egg", "Fresh Egg", 55, true, None),
+            ("duck_egg", "Duck Egg", 95, true, None),
+            ("fresh_milk", "Fresh Milk", 125, true, None),
+            ("large_milk", "Large Milk", 190, true, None),
+            ("artisan_cheese", "Artisan Cheese", 230, true, None),
+            ("osmanthus_tea", "Osmanthus Roasted Tea", 210, true, None),
+            ("golden_mayo", "Golden Mayonnaise", 195, true, None),
+            ("osmanthus_cake", "Osmanthus Rice Cake", 260, true, None),
+            ("radish_milk_stew", "Jade Radish Cream Stew", 290, true, None),
+            ("cheese_tea", "Osmanthus Cheese Tea", 320, true, None),
+            ("hay_feed", "Pasture Hay Feed", 10, false, None),
         ] {
             item_registry.register(ItemDef {
                 id: id.into(),
@@ -552,6 +605,38 @@ impl World {
                 to_map: "qingxi_town".into(),
                 target_pos: [25.5, 6.2],
             },
+            WarpPortal {
+                id: "to_pasture".into(),
+                from_map: "farm".into(),
+                min: [15.5, 24.0],
+                max: [19.5, 26.0],
+                to_map: "bamboo_pasture".into(),
+                target_pos: [14.5, 4.0],
+            },
+            WarpPortal {
+                id: "exit_pasture".into(),
+                from_map: "bamboo_pasture".into(),
+                min: [12.5, 0.0],
+                max: [16.5, 2.3],
+                to_map: "farm".into(),
+                target_pos: [17.5, 22.8],
+            },
+            WarpPortal {
+                id: "to_festival".into(),
+                from_map: "qingxi_town".into(),
+                min: [8.0, 20.0],
+                max: [13.0, 22.0],
+                to_map: "moon_festival".into(),
+                target_pos: [14.0, 4.2],
+            },
+            WarpPortal {
+                id: "exit_festival".into(),
+                from_map: "moon_festival".into(),
+                min: [11.5, 0.0],
+                max: [16.5, 2.2],
+                to_map: "qingxi_town".into(),
+                target_pos: [10.5, 19.2],
+            },
         ];
         let rice_mill = MachineInstance {
             id: "rice_mill".into(),
@@ -633,6 +718,10 @@ impl World {
             ShopOffer {
                 item_id: "spirit_pickaxe".into(),
                 buy_price: 150,
+            },
+            ShopOffer {
+                item_id: "hay_feed".into(),
+                buy_price: 15,
             },
         ];
         let duckling_sheet_loaded = vfs
@@ -851,6 +940,155 @@ impl World {
             reward_gold: 200,
             claimed: false,
         });
+        quests.add(QuestEntry {
+            id: "pasture_care".into(),
+            title: "Bamboo Pasture Steward".into(),
+            description: "Tend livestock and collect farm-fresh egg or milk.".into(),
+            goal_count: 1,
+            progress: 0,
+            reward_gold: 220,
+            claimed: false,
+        });
+        quests.add(QuestEntry {
+            id: "moon_fair_champ".into(),
+            title: "Moon Fair Champion".into(),
+            description: "Submit 9 diverse goods to win the Moon Harvest Fair.".into(),
+            goal_count: 1,
+            progress: 0,
+            reward_gold: 500,
+            claimed: false,
+        });
+
+        let mut livestock = LivestockBook::new();
+        livestock.register_def(AnimalDef {
+            id: "hen".into(),
+            name: "Bamboo Hen".into(),
+            species: AnimalSpecies::Hen,
+            produce_item: "fresh_egg".into(),
+            deluxe_produce_item: None,
+            produce_interval_days: 1,
+            buy_price: 200,
+        });
+        livestock.register_def(AnimalDef {
+            id: "duck".into(),
+            name: "Jade Creek Duck".into(),
+            species: AnimalSpecies::Duck,
+            produce_item: "duck_egg".into(),
+            deluxe_produce_item: None,
+            produce_interval_days: 1,
+            buy_price: 320,
+        });
+        livestock.register_def(AnimalDef {
+            id: "cow".into(),
+            name: "Qingxi Spotted Cow".into(),
+            species: AnimalSpecies::Cow,
+            produce_item: "fresh_milk".into(),
+            deluxe_produce_item: Some("large_milk".into()),
+            produce_interval_days: 1,
+            buy_price: 550,
+        });
+        let _ = livestock.add_animal("xiao_hua", "hen", "XiaoHua", "bamboo_pasture", [8.0, 12.2]);
+        let _ = livestock.add_animal("cui_ya", "duck", "CuiYa", "bamboo_pasture", [18.5, 11.4]);
+        let _ = livestock.add_animal("qing_niu", "cow", "QingNiu", "bamboo_pasture", [11.5, 13.8]);
+
+        let mut workshop = ArtisanWorkshop::new();
+        for (id, label, x, input_item, output_item, process_hours) in [
+            ("cheese_press", "Cheese Press", 16.5, "fresh_milk", "artisan_cheese", 3.0),
+            ("tea_roaster", "Tea Roaster", 18.6, "tea_leaf", "osmanthus_tea", 2.0),
+            ("mayo_maker", "Mayo Maker", 20.6, "fresh_egg", "golden_mayo", 2.0),
+        ] {
+            workshop.add_station(ArtisanStation {
+                id: id.into(),
+                label: label.into(),
+                zone: "bamboo_pasture".into(),
+                pos: [x, 8.2],
+                input_item: input_item.into(),
+                output_item: output_item.into(),
+                process_hours,
+                machine: MachineInstance {
+                    id: id.into(),
+                    map_id: "bamboo_pasture".into(),
+                    pos: [x, 8.2],
+                    output_id: None,
+                    output_count: 1,
+                    remaining_minutes: 0,
+                    active: false,
+                    ready: false,
+                },
+                queued_quality: ItemQuality::Normal,
+            });
+        }
+
+        let mut cooking_book = CookingBook::new();
+        cooking_book.add_recipe(CookingRecipe {
+            id: "osmanthus_cake".into(),
+            name: "Osmanthus Rice Cake".into(),
+            ingredients: vec![
+                RecipeIngredient { item_id: "fresh_rice".into(), count: 1 },
+                RecipeIngredient { item_id: "fresh_egg".into(), count: 1 },
+            ],
+            output_item: "osmanthus_cake".into(),
+            stamina_restore: 40,
+            hp_restore: 20,
+            buff: Some((BuffKind2d::SpeedBoost, 0.28, 90.0)),
+        });
+        cooking_book.add_recipe(CookingRecipe {
+            id: "radish_milk_stew".into(),
+            name: "Jade Radish Cream Stew".into(),
+            ingredients: vec![
+                RecipeIngredient { item_id: "jade_radish".into(), count: 1 },
+                RecipeIngredient { item_id: "fresh_milk".into(), count: 1 },
+            ],
+            output_item: "radish_milk_stew".into(),
+            stamina_restore: 55,
+            hp_restore: 35,
+            buff: Some((BuffKind2d::MiningLuck, 2.0, 120.0)),
+        });
+        cooking_book.add_recipe(CookingRecipe {
+            id: "cheese_tea".into(),
+            name: "Osmanthus Cheese Tea".into(),
+            ingredients: vec![
+                RecipeIngredient { item_id: "artisan_cheese".into(), count: 1 },
+                RecipeIngredient { item_id: "osmanthus_tea".into(), count: 1 },
+            ],
+            output_item: "cheese_tea".into(),
+            stamina_restore: 65,
+            hp_restore: 30,
+            buff: Some((BuffKind2d::FishingFocus, 0.25, 120.0)),
+        });
+
+        let mut festivals = FestivalBook::new();
+        festivals.register_festival(FestivalDef {
+            id: "spring_blossom".into(),
+            name: "Spring Blossom Gala".into(),
+            season: Season::Spring,
+            day: 13,
+            zone: "moon_festival".into(),
+            description: "Celebrate peach blossoms at Qingxi lantern plaza.".into(),
+            grand_prize_gold: 600,
+        });
+        festivals.register_festival(FestivalDef {
+            id: "moon_harvest_fair".into(),
+            name: "Moon Harvest Fair".into(),
+            season: Season::Autumn,
+            day: 16,
+            zone: "moon_festival".into(),
+            description: "9-slot grange fair judging crops, dairy, artisan & fish.".into(),
+            grand_prize_gold: 1000,
+        });
+
+        let mut chunk_streamer = ChunkStreamer2d::new(ChunkStreamConfig {
+            chunk_edge_tiles: 8,
+            load_radius_chunks: 1,
+            evict_radius_chunks: 2,
+            max_loads_per_frame: 8,
+        });
+        let init_chunks = chunk_streamer.update([map.spawn.x, map.spawn.y]);
+        let mut layered_bgm = LayeredBgmMixer::new();
+        layered_bgm.add_layer("explore", "bgm_village", 1.0);
+        layered_bgm.add_layer("dusk", "sfx_dusk", 0.0);
+        layered_bgm.add_layer("combat", "sfx_harvest", 0.0);
+        layered_bgm.add_layer("festival", "sfx_talk_open", 0.0);
         let save_dir = project_root.join("saves");
         let save_slots = list_save_slots(&save_dir, 3);
 
@@ -961,6 +1199,19 @@ impl World {
             quests,
             last_banner: "Welcome to WindRest Haven".into(),
             fish_caught: 0,
+            livestock,
+            workshop,
+            cooking_book,
+            buffs: BuffTracker2d::new(),
+            festivals,
+            chunk_streamer,
+            active_streamed_chunks: init_chunks.active_count,
+            layered_bgm,
+            bgm_tag: String::new(),
+            animals_petted: 0,
+            animal_produce_collected: 0,
+            artisan_collected: 0,
+            dishes_cooked: 0,
             last_walk_beat: 0,
             physics,
             player_body,

@@ -3,7 +3,7 @@
 > **Owner**: `age-examples` (`games/windrest-haven`, `examples/2d/verify_w2d_23.py`)  
 > **Depends On**: `auto-ui` `PLAN-248` (`W2D-23` + Phase 5 P1 `CanvasBatcher2d` / `StretchMode2d` / `ChunkStreamer2d` / `LayeredBgmMixer`)  
 > **Worktree**: `D:\autostack\age-examples-w2d24` (`branch: plan-110-w2d24`)  
-> **Status**: `IN_PROGRESS`
+> **Status**: `COMPLETED`
 
 ---
 
@@ -23,6 +23,6 @@
 
 ## 2. Acceptance Checklist
 
-- [ ] `cargo test --jobs 1 --manifest-path games/windrest-haven/runner/Cargo.toml -- --test-threads=1` 全通过（`0 failed`, 0 warnings）。
-- [ ] `python examples/2d/verify_w2d_23.py --save-shots ...` 全通过（含 6 张截图视觉检查、`verify_w2d_22` 与 `verify_w2d_18` 串联）。
-- [ ] 更新 `WindRestHaven.exe`、`games/windrest-haven/README.md`，归档并 `--no-ff` 合并，清理 worktree。
+- [x] `cargo test --jobs 1 --manifest-path games/windrest-haven/runner/Cargo.toml -- --test-threads=1` 全通过（`84 passed; 0 failed`, 0 warnings）。
+- [x] `python examples/2d/verify_w2d_23.py --save-shots ...` 全通过（`zones=7, batch=519->12 (0.974), animals=3, artisan=2, cooked=1, fair=100 First, bgm_fest=1.00`，含 6 张截图视觉检查、`verify_w2d_22` 与 `verify_w2d_18` 串联）。
+- [x] 更新 `WindRestHaven.exe`、`games/windrest-haven/README.md`，归档并 `--no-ff` 合并，清理 worktree。

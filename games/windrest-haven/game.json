@@ -8,6 +8,7 @@
     "src/village.at",
     "src/crops.at",
     "src/farmer.at",
+    "src/ranch.at",
     "src/main.at"
   ],
   "assets": [
@@ -16,6 +17,8 @@
     "assets/structures.png",
     "assets/props.png",
     "assets/actors.png",
+    "assets/pasture_festival.png",
+    "assets/pasture_festival.json",
     "assets/ui.png",
     "assets/atlas.manifest.json",
     "assets/village_map.json",

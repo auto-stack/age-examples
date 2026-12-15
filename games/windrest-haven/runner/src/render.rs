@@ -6,6 +6,10 @@ use std::path::Path;
 use agp::assets::{decode_png_bytes, AssetSource, DirAssetSource, ImageData};
 use agp::gameplay2d::{layout_rich_text, parse_bbcode, Season};
 use agp::physics2d::project_shadow_scale;
+use agp::render2d::camera2d::{
+    compute_stretch_viewport, StretchAspect2d, StretchMode2d, StretchViewportResult,
+};
+use agp::render2d::canvas_batch::{CanvasBatchStats, CanvasBatcher2d, CanvasItem2d};
 use agp::render2d::canvas_material2d::{CanvasMaterial2D, CanvasMaterialCmd, CanvasMaterialPreset};
 use agp::render2d::compositor2d::{BackBufferCopy2d, CanvasGroup2dPass, MultiMesh2dPipeline};
 use agp::render2d::gpu_particles2d::GpuParticles2dSystem;
@@ -21,8 +25,9 @@ use agp::render2d::postfx2d::PostFx2dPass;
 use agp::render2d::primitives2d::{Line2d, NinePatchRect, Vector2dPipeline};
 use agp::render2d::sprite_fx::{SpriteBlendMode, SpriteFxCmd, SpriteFxPipeline};
 use agp::render2d::text::{DynamicTextRenderer, RichTextRenderStyle};
+use agp::renderer::capture::capture_png;
 use agp::renderer::sprite::{frame_uv, SpriteStore};
-use agp::renderer::GpuDevice;
+use agp::renderer::{GpuDevice, OffscreenTarget};
 
 use crate::world::{World, ACTION_TALK};
 
@@ -45,6 +50,8 @@ pub struct SceneRenderer {
     canvas_group_pass: RefCell<CanvasGroup2dPass>,
     back_buffer_copy: RefCell<BackBufferCopy2d>,
     dynamic_text: RefCell<DynamicTextRenderer>,
+    last_batch_stats: RefCell<CanvasBatchStats>,
+    last_stretch: RefCell<StretchViewportResult>,
 }
 
 impl SceneRenderer {
@@ -151,7 +158,100 @@ impl SceneRenderer {
             canvas_group_pass: RefCell::new(canvas_group_pass),
             back_buffer_copy: RefCell::new(back_buffer_copy),
             dynamic_text: RefCell::new(dynamic_text),
+            last_batch_stats: RefCell::new(CanvasBatchStats::default()),
+            last_stretch: RefCell::new(compute_stretch_viewport(
+                [1280, 720],
+                [1280, 720],
+                StretchMode2d::CanvasItems,
+                StretchAspect2d::Keep,
+            )),
         })
+    }
+
+    pub fn last_batch_stats(&self) -> CanvasBatchStats {
+        *self.last_batch_stats.borrow()
+    }
+
+    pub fn last_stretch(&self) -> StretchViewportResult {
+        *self.last_stretch.borrow()
+    }
+
+    pub fn render_to_view_sized(
+        &self,
+        gpu: &GpuDevice,
+        view: &wgpu::TextureView,
+        world: &World,
+        out_w: u32,
+        out_h: u32,
+    ) -> Result<(), String> {
+        let stretch = compute_stretch_viewport(
+            [1280, 720],
+            [out_w.max(1), out_h.max(1)],
+            StretchMode2d::CanvasItems,
+            StretchAspect2d::Keep,
+        );
+        *self.last_stretch.borrow_mut() = stretch;
+        if out_w == 1280 && out_h == 720 {
+            return self.render_to_view(gpu, view, world);
+        }
+        let base = OffscreenTarget::new(gpu, 1280, 720)
+            .map_err(|e| format!("stretch OffscreenTarget: {e}"))?;
+        self.render_to_view(gpu, base.view(), world)?;
+        let (_png, rgba) = capture_png(gpu, &base).map_err(|e| format!("stretch capture: {e}"))?;
+        let img = ImageData {
+            width: 1280,
+            height: 720,
+            rgba: rgba.into_raw(),
+            source_sha256: "wr_stretch_frame".into(),
+        };
+        let mut store = SpriteStore::default();
+        store
+            .get_or_upload(gpu, "wr_stretch_frame", &img)
+            .map_err(|e| format!("stretch upload: {e}"))?;
+
+        let mut enc = gpu
+            .device()
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("wr_stretch_clear"),
+            });
+        {
+            let _pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("wr_stretch_clear_pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view,
+                    resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                        store: wgpu::StoreOp::Store,
+                    },
+                    depth_slice: None,
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None,
+                occlusion_query_set: None,
+            });
+        }
+        gpu.queue().submit(std::iter::once(enc.finish()));
+
+        let [rx, ry, rw, rh] = stretch.render_rect_px;
+        let cmd = SpriteFxCmd::from_atlas_rect(
+            "wr_stretch_frame",
+            [1280, 720],
+            [0, 0, 1280, 720],
+            [rx + rw * 0.5, ry + rh * 0.5],
+            [rw, rh],
+            false,
+            [1.0, 1.0, 1.0, 1.0],
+        )
+        .map_err(|e| format!("stretch SpriteFxCmd: {e}"))?;
+        let ww = out_w.max(1) as f32;
+        let wh = out_h.max(1) as f32;
+        self.fx_pipeline
+            .set_ortho_camera_with(gpu.queue(), 0.0, ww, wh, 0.0, world.elapsed);
+        self.fx_pipeline
+            .render_with(gpu.device(), gpu.queue(), view, &[cmd], &store)
+            .map_err(|e| format!("stretch blit: {e}"))?;
+        Ok(())
     }
 
     fn make_sprite(
@@ -348,6 +448,66 @@ impl SceneRenderer {
                 ) {
                     y_sorted.push(YSortedSprite {
                         foot_y: npc.pos[1],
+                        sprite,
+                    });
+                }
+            }
+        }
+        if world.current_map == "moon_festival" {
+            for (npc_key, x, y) in [
+                ("elder_s_0", 11.4f32, 11.8f32),
+                ("npc_merchant_su", 16.8, 10.6),
+                ("npc_herbalist_liu", 9.8, 10.4),
+            ] {
+                if let Some(sprite) = Self::make_sprite(
+                    world,
+                    npc_key,
+                    [x, y - 0.85],
+                    [1.45, 1.72],
+                    false,
+                    day_tint,
+                ) {
+                    y_sorted.push(YSortedSprite { foot_y: y, sprite });
+                }
+            }
+        }
+        for anim in world.livestock.animals_in_zone(&world.current_map) {
+            let phase = ((world.elapsed * 3.5 + anim.phase_offset()) as u32) % 2;
+            let sprite_key = match (&anim.species, phase) {
+                (agp::gameplay2d::AnimalSpecies::Hen, 0) => "animal_hen_0",
+                (agp::gameplay2d::AnimalSpecies::Hen, _) => "animal_hen_1",
+                (agp::gameplay2d::AnimalSpecies::Duck, 0) => "animal_duck_0",
+                (agp::gameplay2d::AnimalSpecies::Duck, _) => "animal_duck_1",
+                (_, 0) => "animal_cow_0",
+                _ => "animal_cow_1",
+            };
+            let flip = (world.elapsed * 0.65 + anim.phase_offset()).cos() < 0.0;
+            if let Some(sprite) = Self::make_sprite(
+                world,
+                sprite_key,
+                [anim.pos[0], anim.pos[1] - 0.58],
+                [1.25, 1.25],
+                flip,
+                day_tint,
+            ) {
+                y_sorted.push(YSortedSprite {
+                    foot_y: anim.pos[1],
+                    sprite,
+                });
+            }
+        }
+        for st in world.workshop.stations_in_zone(&world.current_map) {
+            if st.machine.ready {
+                if let Some(sprite) = Self::make_sprite(
+                    world,
+                    "fx_buff_star",
+                    [st.pos[0], st.pos[1] - 1.55 + (world.elapsed * 5.0).sin() * 0.08],
+                    [0.52, 0.52],
+                    false,
+                    [1.0, 1.0, 1.0, 0.96],
+                ) {
+                    y_sorted.push(YSortedSprite {
+                        foot_y: st.pos[1] + 0.05,
                         sprite,
                     });
                 }
@@ -560,6 +720,56 @@ impl SceneRenderer {
             view
         };
 
+        let (_, _) = world.camera2d.snapped_subpixel_origin();
+        let mut batcher = CanvasBatcher2d::with_capacity(
+            ground.len() + overlays.len() + y_sorted.len() + atmosphere.len(),
+        );
+        let push_to_batcher = |batcher: &mut CanvasBatcher2d, layer: i32, list: &[ObliqueSprite]| {
+            for s in list {
+                batcher.submit(CanvasItem2d {
+                    layer,
+                    z_index: 0,
+                    y_sort_key: s.center[1],
+                    atlas_id: s.atlas.clone(),
+                    material_id: 0,
+                    blend_mode: SpriteBlendMode::Alpha,
+                    rect: [
+                        s.center[0] - s.size[0] * 0.5,
+                        s.center[1] - s.size[1] * 0.5,
+                        s.size[0],
+                        s.size[1],
+                    ],
+                    uv: [0.0, 0.0, 1.0, 1.0],
+                    tint: s.color,
+                    rotation: 0.0,
+                });
+            }
+        };
+        push_to_batcher(&mut batcher, 0, &ground);
+        push_to_batcher(&mut batcher, 1, &overlays);
+        for ys in &y_sorted {
+            batcher.submit(CanvasItem2d {
+                layer: 2,
+                z_index: 0,
+                y_sort_key: ys.foot_y,
+                atlas_id: ys.sprite.atlas.clone(),
+                material_id: 0,
+                blend_mode: SpriteBlendMode::Alpha,
+                rect: [
+                    ys.sprite.center[0] - ys.sprite.size[0] * 0.5,
+                    ys.sprite.center[1] - ys.sprite.size[1] * 0.5,
+                    ys.sprite.size[0],
+                    ys.sprite.size[1],
+                ],
+                uv: [0.0, 0.0, 1.0, 1.0],
+                tint: ys.sprite.color,
+                rotation: 0.0,
+            });
+        }
+        push_to_batcher(&mut batcher, 3, &atmosphere);
+        let (_, batch_stats) = batcher.flush_sorted(Some([left, top, VIEW_W_TILES, VIEW_H_TILES]));
+        *self.last_batch_stats.borrow_mut() = batch_stats;
+
         let frame = ObliqueFrame {
             clear_color,
             cam_left: left,
@@ -686,12 +896,18 @@ impl SceneRenderer {
         let fade_alpha = world.fade_alpha();
         let occluders = world.collect_occluders();
         let dir_lights = world.collect_directional_lights();
-        let (modulate, lights) = if world.is_dusk || world.current_map == "spirit_cave" {
-            world.collect_lights()
-        } else {
-            (agp::render2d::lighting2d::CanvasModulate::default(), Vec::new())
-        };
-        if world.is_dusk || world.current_map == "spirit_cave" || !dir_lights.is_empty() || fade_alpha > 0.01 {
+        let (modulate, lights) =
+            if world.is_dusk || world.current_map == "spirit_cave" || world.current_map == "moon_festival" {
+                world.collect_lights()
+            } else {
+                (agp::render2d::lighting2d::CanvasModulate::default(), Vec::new())
+            };
+        if world.is_dusk
+            || world.current_map == "spirit_cave"
+            || world.current_map == "moon_festival"
+            || !dir_lights.is_empty()
+            || fade_alpha > 0.01
+        {
             let fade = (fade_alpha > 0.01).then_some(([0.04, 0.03, 0.06], fade_alpha));
             self.lighting_pass
                 .apply_full(

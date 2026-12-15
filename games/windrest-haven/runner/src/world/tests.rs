@@ -37,7 +37,7 @@ use super::*;
         let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
         let tmp = std::env::temp_dir().join(format!("windrest_mut_{nonce}"));
         fs::create_dir_all(tmp.join("src")).unwrap();
-        for name in ["village.at", "crops.at", "main.at"] {
+        for name in ["village.at", "crops.at", "ranch.at", "main.at"] {
             fs::copy(base.join("src").join(name), tmp.join("src").join(name)).unwrap();
         }
         let farmer_src = fs::read_to_string(base.join("src").join("farmer.at")).unwrap();
@@ -874,7 +874,7 @@ use super::*;
         let tmp = std::env::temp_dir().join(format!("windrest_hotreload_{nonce}"));
         fs::create_dir_all(tmp.join("src")).unwrap();
         fs::create_dir_all(tmp.join("assets").join("audio")).unwrap();
-        for name in ["village.at", "crops.at", "farmer.at", "main.at"] {
+        for name in ["village.at", "crops.at", "farmer.at", "ranch.at", "main.at"] {
             fs::copy(base.join("src").join(name), tmp.join("src").join(name)).unwrap();
         }
         for name in [
@@ -1674,6 +1674,7 @@ use super::*;
             "src/village.at",
             "src/crops.at",
             "src/farmer.at",
+            "src/ranch.at",
             "src/main.at",
             "assets/atlas.manifest.json",
             "assets/village_map.json",
@@ -1697,7 +1698,7 @@ use super::*;
 
         let world = World::load_from_pck(&pck_path, &iso_dir).expect("load_from_pck");
         assert_eq!(world.vfs_source_kind, "pck");
-        assert_eq!(world.vfs_entry_count, 12);
+        assert_eq!(world.vfs_entry_count, 13);
         let _ = fs::remove_dir_all(&iso_dir);
     }
 
@@ -1766,5 +1767,76 @@ use super::*;
                 let (polys, texts) = tree.build_draw_list(&layout);
                 assert!(!polys.is_empty() && !texts.is_empty());
             }
+        }
+    }
+
+    #[test]
+    fn w2d24_seven_zones_ranch_vm_livestock_artisan_cooking_and_festival() {
+        let mut world = World::load(&project_root()).expect("world load");
+        assert_eq!(world.zones.len(), 7);
+        for z in [
+            "farm",
+            "cottage",
+            "qingxi_town",
+            "shop_interior",
+            "spirit_cave",
+            "bamboo_pasture",
+            "moon_festival",
+        ] {
+            assert!(world.zones.contains_key(z), "missing zone {z}");
+        }
+        assert!(world.manifest.sprites.contains_key("animal_cow_0"));
+        assert!(world.manifest.sprites.contains_key("festival_arch"));
+
+        // Verify 5th AutoLang module (`src/ranch.at`) live VM rules
+        assert_eq!(world.vm.livestock_quality_tier(700, 240), 3);
+        assert_eq!(world.vm.artisan_bonus_price(200, 2), 300);
+        assert_eq!(world.vm.fair_rank_code(96), 1);
+
+        // Bamboo pasture livestock -> sleep -> collect -> artisan cheese press -> cooking + buff
+        world.warp_to_zone("bamboo_pasture").unwrap();
+        assert_eq!(world.feed_and_pet_all_animals(), 3);
+        let _ = world.sleep_overnight();
+        assert_eq!(world.collect_all_animal_produce().unwrap(), 3);
+        assert!(world.backpack.count_of("fresh_milk") >= 1);
+        assert!(world.run_artisan_cycle("cheese_press", 3.5).unwrap());
+        assert!(world.backpack.count_of("artisan_cheese") >= 1);
+
+        world.backpack.add_item("fresh_rice", 1, ItemQuality::Normal, &world.item_registry);
+        let cooked = world.cook_and_eat("osmanthus_cake").unwrap();
+        assert!(cooked.contains("osmanthus_cake"));
+        assert!(world.buffs.speed_multiplier() > 1.2);
+
+        // Moon festival 9-slot grange fair
+        world.warp_to_zone("moon_festival").unwrap();
+        let res = world.auto_populate_and_judge_fair().unwrap();
+        assert_eq!(res.rank, agp::gameplay2d::FairRank::First);
+        assert!(res.total_score >= 90);
+    }
+
+    #[test]
+    fn w2d24_p1_chunk_streamer_layered_bgm_and_new_ui_trees() {
+        let mut world = World::load(&project_root()).expect("world load");
+        assert!(world.active_streamed_chunks >= 4);
+
+        world.warp_to_zone("moon_festival").unwrap();
+        for _ in 0..16 {
+            world.update_layered_bgm_targets(0.1);
+        }
+        let weights = world.bgm_layer_weights();
+        assert!(weights["festival"] > 0.95);
+        assert!(weights["explore"] < 0.25);
+
+        for screen in [
+            MenuScreenKind::Cooking,
+            MenuScreenKind::FestivalFair,
+            MenuScreenKind::WorldMap,
+            MenuScreenKind::PastureBoard,
+        ] {
+            world.open_screen(screen);
+            let tree = crate::ui_render::build_modal_list_ui_tree(&world);
+            let layout = tree.compute_layout([1280.0, 720.0]);
+            let (polys, texts) = tree.build_draw_list(&layout);
+            assert!(!polys.is_empty() && !texts.is_empty());
         }
     }

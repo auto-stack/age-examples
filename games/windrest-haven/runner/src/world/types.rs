@@ -192,6 +192,16 @@ pub struct AtlasFileInfo {
 }
 
 #[derive(Debug, Clone, Deserialize)]
+pub struct ExtraAtlasManifest {
+    pub atlas: String,
+    pub sha256: String,
+    pub bytes: usize,
+    pub width: u32,
+    pub height: u32,
+    pub sprites: HashMap<String, [u32; 4]>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
 pub struct AtlasManifest {
     pub schema: String,
     pub tile_px: u32,
@@ -365,6 +375,10 @@ pub enum AudioEvent {
     FishCatch,
     GiftGiven,
     UiMove,
+    AnimalPetted,
+    ArtisanReady,
+    DishCooked,
+    FairJudged,
 }
 
 #[derive(Debug, Clone)]

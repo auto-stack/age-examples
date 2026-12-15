@@ -80,6 +80,22 @@ struct CaptureShot {
     gift_item: Option<String>,
     #[serde(default)]
     season: Option<String>,
+    #[serde(default)]
+    viewport: Option<[u32; 2]>,
+    #[serde(default)]
+    feed_pet_animals: bool,
+    #[serde(default)]
+    sleep_night: bool,
+    #[serde(default)]
+    collect_animals: bool,
+    #[serde(default)]
+    artisan_demo: bool,
+    #[serde(default)]
+    cook_recipe: Option<String>,
+    #[serde(default)]
+    judge_fair: bool,
+    #[serde(default)]
+    bgm_step_sec: f32,
 }
 
 #[derive(Debug, Serialize)]
@@ -93,6 +109,20 @@ struct RunReport {
     quests_completed: usize,
     save_slots_populated: usize,
     shots_written: usize,
+    world_zones: usize,
+    batch_items_submitted: usize,
+    batch_draw_calls: usize,
+    batch_savings_ratio: f32,
+    active_streamed_chunks: usize,
+    bgm_layers: std::collections::BTreeMap<String, f32>,
+    animals_petted: u32,
+    animal_produce_collected: u32,
+    artisan_collected: u32,
+    dishes_cooked: u32,
+    active_buffs: usize,
+    fair_score: u32,
+    fair_rank: String,
+    stretch_letterboxed: bool,
 }
 
 fn default_dt() -> f32 {
@@ -117,6 +147,10 @@ fn parse_screen(s: &str) -> MenuScreenKind {
         "crafting" => MenuScreenKind::Crafting,
         "quest_log" => MenuScreenKind::QuestLog,
         "fishing" => MenuScreenKind::Fishing,
+        "cooking" => MenuScreenKind::Cooking,
+        "festival_fair" => MenuScreenKind::FestivalFair,
+        "world_map" => MenuScreenKind::WorldMap,
+        "pasture_board" => MenuScreenKind::PastureBoard,
         _ => MenuScreenKind::InGame,
     }
 }
@@ -197,7 +231,13 @@ fn open_runtime_vfs(
     Ok((Box::new(dir), "dir", n, project.to_path_buf()))
 }
 
-fn build_report(world: &World, shots_written: usize) -> RunReport {
+fn build_report(world: &World, renderer: &SceneRenderer, shots_written: usize) -> RunReport {
+    let bstats = renderer.last_batch_stats();
+    let stretch = renderer.last_stretch();
+    let (fair_score, fair_rank) = match &world.festivals.last_judgment {
+        Some(j) => (j.total_score, format!("{:?}", j.rank)),
+        None => (0, "None".into()),
+    };
     RunReport {
         vfs_source_kind: world.vfs_source_kind.clone(),
         vfs_entry_count: world.vfs_entry_count,
@@ -208,6 +248,20 @@ fn build_report(world: &World, shots_written: usize) -> RunReport {
         quests_completed: world.quests.completed_count(),
         save_slots_populated: world.save_slots.iter().filter(|s| s.exists).count(),
         shots_written,
+        world_zones: world.zones.len(),
+        batch_items_submitted: bstats.submitted_items,
+        batch_draw_calls: bstats.draw_calls,
+        batch_savings_ratio: bstats.batch_savings_ratio,
+        active_streamed_chunks: world.active_streamed_chunks,
+        bgm_layers: world.bgm_layer_weights(),
+        animals_petted: world.animals_petted,
+        animal_produce_collected: world.animal_produce_collected,
+        artisan_collected: world.artisan_collected,
+        dishes_cooked: world.dishes_cooked,
+        active_buffs: world.buffs.active_buffs().len(),
+        fair_score,
+        fair_rank,
+        stretch_letterboxed: stretch.letterboxed,
     }
 }
 
@@ -222,8 +276,6 @@ fn run_capture(
     let (vfs, kind, count, save_root) = open_runtime_vfs(project, pck)?;
     let gpu = GpuDevice::new().map_err(|e| format!("GpuDevice: {e}"))?;
     let mut world = World::load_from_source(&*vfs, kind, count, &save_root)?;
-    let target = OffscreenTarget::new(&gpu, 1280, 720)
-        .map_err(|e| format!("OffscreenTarget: {e}"))?;
     let renderer = SceneRenderer::new_from_source(&gpu, OffscreenTarget::FORMAT, &*vfs, &world)?;
 
     let shots: Vec<CaptureShot> = if let Some(sp) = script_path {
@@ -258,6 +310,14 @@ fn run_capture(
             fish_auto_reel: false,
             gift_item: None,
             season: None,
+            viewport: None,
+            feed_pet_animals: false,
+            sleep_night: false,
+            collect_animals: false,
+            artisan_demo: false,
+            cook_recipe: None,
+            judge_fair: false,
+            bgm_step_sec: 0.0,
         }]
     };
 
@@ -338,11 +398,41 @@ fn run_capture(
         if let Some(item_id) = shot.gift_item.as_deref() {
             let _ = world.gift_nearest_npc(if item_id.is_empty() { None } else { Some(item_id) });
         }
+        if shot.feed_pet_animals {
+            world.feed_and_pet_all_animals();
+        }
+        if shot.sleep_night {
+            let _ = world.sleep_overnight();
+        }
+        if shot.collect_animals {
+            let _ = world.collect_all_animal_produce();
+        }
+        if shot.artisan_demo {
+            let _ = world.run_artisan_cycle("cheese_press", 3.5);
+            let _ = world.run_artisan_cycle("tea_roaster", 2.5);
+        }
+        if let Some(rec_id) = shot.cook_recipe.as_deref() {
+            let _ = world.cook_and_eat(rec_id);
+        }
+        if shot.judge_fair {
+            let _ = world.auto_populate_and_judge_fair();
+        }
+        if shot.bgm_step_sec > 0.0 {
+            let mut rem = shot.bgm_step_sec;
+            while rem > 0.0 {
+                let d = rem.min(0.1);
+                world.update_layered_bgm_targets(d);
+                rem -= d;
+            }
+        }
         for _ in 0..shot.post_interact_steps {
             world.step(0.0, 0.0, shot.post_interact_dt);
         }
         world.snap_camera(VIEW_W_TILES, VIEW_H_TILES);
-        renderer.render_to_view(&gpu, target.view(), &world)?;
+        let [out_w, out_h] = shot.viewport.unwrap_or([1280, 720]);
+        let target = OffscreenTarget::new(&gpu, out_w.max(1), out_h.max(1))
+            .map_err(|e| format!("OffscreenTarget: {e}"))?;
+        renderer.render_to_view_sized(&gpu, target.view(), &world, out_w, out_h)?;
         let (png_bytes, _) = capture_png(&gpu, &target)
             .map_err(|e| format!("capture_png: {e}"))?;
         let dst = out_dir.join(&shot.name);
@@ -360,7 +450,7 @@ fn run_capture(
         if let Some(parent) = rp.parent() {
             fs::create_dir_all(parent).map_err(|e| format!("create report dir: {e}"))?;
         }
-        let rep = build_report(&world, written);
+        let rep = build_report(&world, &renderer, written);
         let json = serde_json::to_string_pretty(&rep).map_err(|e| format!("report json: {e}"))?;
         fs::write(rp, json).map_err(|e| format!("write report {}: {e}", rp.display()))?;
     }
@@ -625,6 +715,12 @@ impl ApplicationHandler for App {
                     Key::Named(NamedKey::F9) => {
                         self.world.open_screen(MenuScreenKind::SaveSlots);
                     }
+                    Key::Named(NamedKey::F10) => {
+                        let _ = self.world.warp_to_zone("bamboo_pasture");
+                    }
+                    Key::Named(NamedKey::F11) => {
+                        let _ = self.world.warp_to_zone("moon_festival");
+                    }
                     Key::Named(NamedKey::F12) => {
                         self.shot_count += 1;
                         if let Ok(off) = OffscreenTarget::new(&self.gpu, 1280, 720) {
@@ -694,6 +790,30 @@ impl ApplicationHandler for App {
                         "v" | "V" => {
                             let (season, weather) = self.world.cycle_season_weather_demo();
                             println!("Season: {season:?} | Weather: {weather:?}");
+                        }
+                        "z" | "Z" => {
+                            let next = if self.world.active_screen == MenuScreenKind::WorldMap {
+                                MenuScreenKind::InGame
+                            } else {
+                                MenuScreenKind::WorldMap
+                            };
+                            self.world.open_screen(next);
+                        }
+                        "r" | "R" => {
+                            let next = if self.world.active_screen == MenuScreenKind::PastureBoard {
+                                MenuScreenKind::InGame
+                            } else {
+                                MenuScreenKind::PastureBoard
+                            };
+                            self.world.open_screen(next);
+                        }
+                        "h" | "H" => {
+                            let next = if self.world.active_screen == MenuScreenKind::Cooking {
+                                MenuScreenKind::InGame
+                            } else {
+                                MenuScreenKind::Cooking
+                            };
+                            self.world.open_screen(next);
                         }
                         "1" => self.world.select_hotbar(0),
                         "2" => self.world.select_hotbar(1),
@@ -813,6 +933,12 @@ impl ApplicationHandler for App {
                         }
                         AudioEvent::UiMove => {
                             let _ = self.audio.play_sfx("sfx_ui_move", 0.42, 1.0);
+                        }
+                        AudioEvent::AnimalPetted
+                        | AudioEvent::ArtisanReady
+                        | AudioEvent::DishCooked
+                        | AudioEvent::FairJudged => {
+                            play_world_sfx(&mut self.audio, &self.world, listener, &AudioEvent::GiftGiven, "sfx_gift", 0.72, 1.06);
                         }
                         AudioEvent::ZoneWarp => {
                             zone_warped = true;

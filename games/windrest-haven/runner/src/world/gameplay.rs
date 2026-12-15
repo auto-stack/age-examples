@@ -28,6 +28,8 @@ impl World {
             "qingxi_town" => [3.2, 11.0],
             "shop_interior" => [8.0, 9.4],
             "spirit_cave" => [6.0, 14.5],
+            "bamboo_pasture" => [14.5, 4.0],
+            "moon_festival" => [14.0, 4.2],
             _ => return Err(format!("windrest.warp: unknown zone {zone:?}")),
         };
         self.current_map = zone.into();
@@ -232,6 +234,8 @@ impl World {
         self.player_hp = 100;
         self.friendships.reset_daily_gifts();
         self.rice_mill.tick_minutes(slept_min);
+        let _ = self.livestock.advance_day(&self.item_registry);
+        self.workshop.advance_hours((slept_min as f32) / 60.0);
         if self.is_dusk {
             self.is_dusk = false;
             self.audio_events.push(AudioEvent::DuskChanged(false));
@@ -504,6 +508,14 @@ impl World {
     }
 
     pub fn step(&mut self, ix: f32, iy: f32, dt: f32) {
+        self.buffs.step(dt);
+        self.livestock.step_wander(dt, self.elapsed);
+        let chunk_delta = self
+            .chunk_streamer
+            .update([self.player_x, self.player_foot_y]);
+        self.active_streamed_chunks = chunk_delta.active_count;
+        self.update_layered_bgm_targets(dt);
+
         let dt = dt.clamp(0.0, 0.1);
         self.elapsed += dt;
         self.warp_cooldown = (self.warp_cooldown - dt).max(0.0);
@@ -616,7 +628,7 @@ impl World {
             self.area_overlap_events.extend(evs);
         }
         if allow_move && has_move_input {
-            let damp_scale = 1.0 / (1.0 + self.active_area_damp.max(0.0));
+            let damp_scale = (1.0 / (1.0 + self.active_area_damp.max(0.0))) * self.buffs.speed_multiplier();
             let dx = self.vm.step_dx(ix, iy, dt) * damp_scale;
             let dy = self.vm.step_dy(ix, iy, dt) * damp_scale;
 
@@ -740,6 +752,23 @@ impl World {
                     let _ = self.backpack.remove_item("fresh_rice", 1);
                     let _ = self.rice_mill.start_processing("milled_rice", 1, 60);
                 }
+                return true;
+            }
+            // Kitchen Hearth at north-east opens Adaptive Cooking UI
+            if (self.player_x - 11.0).hypot(self.player_foot_y - 3.5) <= 2.4 {
+                self.open_screen(MenuScreenKind::Cooking);
+                return true;
+            }
+            return false;
+        }
+
+        if self.current_map == "bamboo_pasture" {
+            return self.care_nearest_pasture_or_artisan();
+        }
+
+        if self.current_map == "moon_festival" {
+            if (self.player_x - 14.0).hypot(self.player_foot_y - 10.6) <= 3.2 {
+                self.open_screen(MenuScreenKind::FestivalFair);
                 return true;
             }
             return false;
@@ -941,5 +970,218 @@ impl World {
                 _ => ("farmer_e_0", true),
             },
         }
+    }
+
+    pub fn update_layered_bgm_targets(&mut self, dt: f32) {
+        let tag = format!("{}:{}", self.current_map, self.is_dusk);
+        if self.bgm_tag != tag {
+            self.bgm_tag = tag;
+            let explore = if self.current_map == "spirit_cave" || self.current_map == "moon_festival" {
+                0.20
+            } else if self.is_dusk {
+                0.35
+            } else {
+                1.0
+            };
+            let dusk = if self.is_dusk && self.current_map != "spirit_cave" && self.current_map != "moon_festival" {
+                0.85
+            } else {
+                0.0
+            };
+            let combat = if self.current_map == "spirit_cave" { 1.0 } else { 0.0 };
+            let festival = if self.current_map == "moon_festival" { 1.0 } else { 0.0 };
+            self.layered_bgm.transition_to(
+                &[
+                    ("explore", explore),
+                    ("dusk", dusk),
+                    ("combat", combat),
+                    ("festival", festival),
+                ],
+                1.2,
+            );
+        }
+        self.layered_bgm.step(dt);
+    }
+
+    pub fn bgm_layer_weights(&self) -> BTreeMap<String, f32> {
+        self.layered_bgm.weights()
+    }
+
+    pub fn feed_and_pet_all_animals(&mut self) -> usize {
+        let ids: Vec<String> = self
+            .livestock
+            .animals_in_zone("bamboo_pasture")
+            .into_iter()
+            .map(|a| a.id.clone())
+            .collect();
+        let mut touched = 0usize;
+        for id in ids {
+            let _ = self.livestock.feed_animal(&id);
+            if let Ok(res) = self.livestock.pet_animal(&id) {
+                if !res.already_petted {
+                    self.animals_petted += 1;
+                    self.audio_events.push(AudioEvent::AnimalPetted);
+                }
+                touched += 1;
+            }
+            if let Some(a) = self.livestock.animals.iter().find(|x| x.id == id) {
+                self.fx_particles.push(FxParticle {
+                    sprite: "fx_heart",
+                    x: a.pos[0],
+                    y: a.pos[1] - 0.9,
+                    vx: 0.0,
+                    vy: -0.75,
+                    gravity: 0.0,
+                    age: 0.0,
+                    max_age: 0.9,
+                    size: 0.45,
+                });
+            }
+        }
+        self.last_banner = format!("Fed & petted {touched} pasture animals");
+        touched
+    }
+
+    pub fn collect_all_animal_produce(&mut self) -> Result<usize, String> {
+        let ids: Vec<String> = self.livestock.animals.iter().map(|a| a.id.clone()).collect();
+        let mut collected = 0usize;
+        for id in ids {
+            if let Some(st) = self
+                .livestock
+                .collect_produce(&id, &mut self.backpack, &self.item_registry)?
+            {
+                self.animal_produce_collected += st.count;
+                self.quests.advance("pasture_care", 1);
+                collected += 1;
+            }
+        }
+        if collected > 0 {
+            let _tier = self.livestock.animals.first().map_or(0, |a| {
+                self.vm
+                    .livestock_quality_tier(i32::from(a.friendship), i32::from(a.mood))
+            });
+            self.audio_events.push(AudioEvent::Harvest);
+            self.last_banner = format!("Collected {collected} fresh pasture products");
+        }
+        Ok(collected)
+    }
+
+    pub fn care_nearest_pasture_or_artisan(&mut self) -> bool {
+        let pos = [self.player_x, self.player_foot_y];
+        if let Some(aid) = self.livestock.find_nearest_in_zone("bamboo_pasture", pos, 2.5) {
+            let _ = self.livestock.feed_animal(&aid);
+            if let Ok(res) = self.livestock.pet_animal(&aid) {
+                if !res.already_petted {
+                    self.animals_petted += 1;
+                    self.audio_events.push(AudioEvent::AnimalPetted);
+                }
+            }
+            if let Ok(Some(_)) =
+                self.livestock
+                    .collect_produce(&aid, &mut self.backpack, &self.item_registry)
+            {
+                self.animal_produce_collected += 1;
+                self.quests.advance("pasture_care", 1);
+            }
+            return true;
+        }
+        if let Some(sid) = self.workshop.find_nearest_in_zone("bamboo_pasture", pos, 2.4) {
+            if let Ok(Some(_)) =
+                self.workshop
+                    .collect_station(&sid, &mut self.backpack, &self.item_registry)
+            {
+                self.artisan_collected += 1;
+                self.audio_events.push(AudioEvent::ArtisanReady);
+                return true;
+            }
+            if let Ok(true) = self.workshop.load_station(&sid, &mut self.backpack) {
+                return true;
+            }
+        }
+        self.open_screen(MenuScreenKind::PastureBoard);
+        true
+    }
+
+    pub fn run_artisan_cycle(&mut self, station_id: &str, advance_hours: f32) -> Result<bool, String> {
+        let loaded = self.workshop.load_station(station_id, &mut self.backpack)?;
+        self.workshop.advance_hours(advance_hours);
+        if let Some(st) =
+            self.workshop
+                .collect_station(station_id, &mut self.backpack, &self.item_registry)?
+        {
+            let _bonus = self
+                .vm
+                .artisan_bonus_price(200, st.quality as i32);
+            self.artisan_collected += st.count;
+            self.audio_events.push(AudioEvent::ArtisanReady);
+            self.last_banner = format!("Crafted artisan {} ({:?})", st.item_id, st.quality);
+            return Ok(true);
+        }
+        Ok(loaded)
+    }
+
+    pub fn cook_and_eat(&mut self, recipe_id: &str) -> Result<String, String> {
+        let out = self
+            .cooking_book
+            .cook(recipe_id, &mut self.backpack, &self.item_registry)?;
+        self.player_stamina = (self.player_stamina + out.stamina_restore).min(100);
+        self.player_hp = (self.player_hp + out.hp_restore).min(100);
+        self.dishes_cooked += 1;
+        if let Some(b) = out.buff.clone() {
+            self.buffs.apply_buff(b);
+        }
+        self.fx_particles.push(FxParticle {
+            sprite: "fx_buff_star",
+            x: self.player_x,
+            y: self.player_foot_y - 1.2,
+            vx: 0.0,
+            vy: -0.6,
+            gravity: 0.0,
+            age: 0.0,
+            max_age: 1.0,
+            size: 0.55,
+        });
+        self.audio_events.push(AudioEvent::DishCooked);
+        self.last_banner = format!("Cooked {} (speed {:.2}x)", out.stack.item_id, self.buffs.speed_multiplier());
+        Ok(self.last_banner.clone())
+    }
+
+    pub fn auto_populate_and_judge_fair(&mut self) -> Result<FairJudgment, String> {
+        self.clock.season = Season::Autumn;
+        self.clock.day = 16;
+        let candidates = [
+            ("fresh_rice", ItemQuality::Gold, FairCategory::Crop, 110),
+            ("tea_leaf", ItemQuality::Iridium, FairCategory::Crop, 140),
+            ("large_milk", ItemQuality::Gold, FairCategory::AnimalProduct, 190),
+            ("fresh_egg", ItemQuality::Silver, FairCategory::AnimalProduct, 85),
+            ("artisan_cheese", ItemQuality::Gold, FairCategory::Artisan, 230),
+            ("osmanthus_tea", ItemQuality::Gold, FairCategory::Artisan, 210),
+            ("golden_koi", ItemQuality::Iridium, FairCategory::Fish, 260),
+            ("spirit_ingot", ItemQuality::Normal, FairCategory::Mineral, 260),
+            ("cheese_tea", ItemQuality::Normal, FairCategory::Cooking, 320),
+        ];
+        for (idx, (id, quality, category, sell_price)) in candidates.into_iter().enumerate() {
+            self.festivals.submit_display_slot(
+                idx,
+                FairDisplaySlot {
+                    item_id: id.into(),
+                    quality,
+                    category,
+                    sell_price,
+                },
+            )?;
+        }
+        let res = self.festivals.evaluate_fair("moon_harvest_fair")?;
+        let _code = self.vm.fair_rank_code(res.total_score as i32);
+        self.gold += res.gold_reward;
+        if res.rank == FairRank::First {
+            self.quests.advance("moon_fair_champ", 1);
+        }
+        self.audio_events.push(AudioEvent::FairJudged);
+        self.last_banner = format!(
+            "Moon Fair {:?}: {} pts (+{}g)",
+            res.rank, res.total_score, res.gold_reward
+        );
+        Ok(res)
     }
 }

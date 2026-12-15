@@ -1,0 +1,112 @@
+{
+  "schema": "windrest-haven.extra-atlas/1",
+  "atlas": "pasture_festival.png",
+  "sha256": "d7c429a06196085340cfdf7ea9eaee838e13978555629af61d8b16c5562bd1ff",
+  "bytes": 10510,
+  "width": 1024,
+  "height": 512,
+  "sprites": {
+    "animal_hen_0": [
+      0,
+      0,
+      64,
+      64
+    ],
+    "animal_hen_1": [
+      64,
+      0,
+      64,
+      64
+    ],
+    "animal_duck_0": [
+      128,
+      0,
+      64,
+      64
+    ],
+    "animal_duck_1": [
+      192,
+      0,
+      64,
+      64
+    ],
+    "animal_cow_0": [
+      256,
+      0,
+      64,
+      64
+    ],
+    "animal_cow_1": [
+      320,
+      0,
+      64,
+      64
+    ],
+    "machine_cheese_press": [
+      384,
+      0,
+      64,
+      64
+    ],
+    "machine_tea_roaster": [
+      448,
+      0,
+      64,
+      64
+    ],
+    "machine_mayo_maker": [
+      512,
+      0,
+      64,
+      64
+    ],
+    "kitchen_hearth": [
+      576,
+      0,
+      64,
+      64
+    ],
+    "fx_heart": [
+      640,
+      0,
+      32,
+      32
+    ],
+    "fx_buff_star": [
+      672,
+      0,
+      32,
+      32
+    ],
+    "hay_trough": [
+      704,
+      0,
+      96,
+      64
+    ],
+    "pasture_barn": [
+      0,
+      96,
+      192,
+      160
+    ],
+    "festival_arch": [
+      224,
+      96,
+      224,
+      128
+    ],
+    "festival_fair_table": [
+      480,
+      96,
+      160,
+      128
+    ],
+    "festival_stall": [
+      672,
+      96,
+      128,
+      128
+    ]
+  }
+}
