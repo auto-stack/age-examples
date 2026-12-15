@@ -3,7 +3,7 @@
 > **Owner**: `age-examples` (`games/windrest-haven/runner` + `examples/2d/verify_w2d_19.py`)  
 > **Phase / Design**: Phase 5 P0 (`W2D-19`), governed by `auto-ui/docs/design/autographics/age-2d-phase5-p0-scripting-ui-design.md` & `PLAN-244`  
 > **Worktree**: `D:\autostack\age-examples-w2d19` (`branch: plan-106-w2d19`)  
-> **Status**: `IN_PROGRESS`
+> **Status**: `COMPLETED`
 
 ---
 
@@ -20,7 +20,7 @@
 
 ## 2. Acceptance Checklist
 
-- [ ] `windrest-haven-runner` unit tests pass (`>= 82 passed; 0 failed`), **0 warnings**.
-- [ ] Plain `cargo build --release` for `windrest-haven-runner` exits 0, **0 warnings**, and `WindRestHaven.exe` is synced.
-- [ ] `verify_w2d_19.py` passes and all 6 captured PNGs pass visual inspection.
-- [ ] Archived & merged `--no-ff` onto `master`, worktree cleaned up.
+- [x] `windrest-haven-runner` unit tests pass (`82 passed; 0 failed`), **0 warnings** in `windrest-haven-runner`.
+- [x] Plain `cargo build --release` for `windrest-haven-runner` exits 0, **0 warnings**, and `WindRestHaven.exe` is synced.
+- [x] `verify_w2d_19.py` passes (`ALL W2D-19 GATES PASSED`) and all 6 captured PNGs pass visual inspection.
+- [x] Archived & merged `--no-ff` onto `master`, worktree cleaned up.

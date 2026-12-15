@@ -1060,6 +1060,7 @@ impl SceneRenderer {
                 &self.vector_pipeline,
                 &mut *dt,
                 world,
+                [1280.0, 720.0],
             )?;
         }
         Ok(())

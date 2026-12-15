@@ -1722,3 +1722,49 @@ use super::*;
         world.start_fishing().unwrap();
         assert_eq!(world.fishing.fish_id, "brook_trout");
     }
+
+    #[test]
+    fn w2d19_ui_trees_center_and_fit_across_1280x720_and_800x480() {
+        let mut world = World::load(&project_root()).expect("world load");
+        for (screen, panel_id, focus_idx, expected_focus) in [
+            (MenuScreenKind::Title, "title_panel", 1usize, "title_btn_1"),
+            (MenuScreenKind::SaveSlots, "slots_panel", 2usize, "slot_btn_2"),
+            (MenuScreenKind::QuestLog, "modal_panel", 1usize, "modal_row_1"),
+        ] {
+            world.active_screen = screen;
+            world.menu_focus.selected = focus_idx;
+            let tree = match screen {
+                MenuScreenKind::Title => crate::ui_render::build_title_ui_tree(&world),
+                MenuScreenKind::SaveSlots => crate::ui_render::build_save_slots_ui_tree(&world),
+                _ => crate::ui_render::build_modal_list_ui_tree(&world),
+            };
+            assert_eq!(tree.focused_id.as_deref(), Some(expected_focus));
+
+            for vp in [[1280.0f32, 720.0], [800.0, 480.0]] {
+                let layout = tree.compute_layout(vp);
+                let panel = layout
+                    .rects
+                    .get(panel_id)
+                    .unwrap_or_else(|| panic!("missing panel {panel_id} at {vp:?}"));
+                let cx = panel.x + panel.w * 0.5;
+                let cy = panel.y + panel.h * 0.5;
+                assert!(
+                    (cx - vp[0] * 0.5).abs() <= 2.0 && (cy - vp[1] * 0.5).abs() <= 2.0,
+                    "panel {panel_id} not centered at {vp:?}: {panel:?}"
+                );
+                for (id, rect) in &layout.rects {
+                    assert!(
+                        rect.w > 0.0
+                            && rect.h > 0.0
+                            && rect.x >= -0.5
+                            && rect.y >= -0.5
+                            && rect.x + rect.w <= vp[0] + 0.5
+                            && rect.y + rect.h <= vp[1] + 0.5,
+                        "node {id} escaped viewport {vp:?}: {rect:?}"
+                    );
+                }
+                let (polys, texts) = tree.build_draw_list(&layout);
+                assert!(!polys.is_empty() && !texts.is_empty());
+            }
+        }
+    }
