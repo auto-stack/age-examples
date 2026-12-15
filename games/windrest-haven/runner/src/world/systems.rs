@@ -222,6 +222,9 @@ impl World {
             "milled_rice" => "icon_milled_rice",
             "bamboo_rod" => "icon_pickaxe",
             "river_carp" | "brook_trout" | "golden_koi" => "icon_peach_berry",
+            "fresh_egg" | "duck_egg" | "fresh_milk" | "large_milk" => "icon_milled_rice",
+            "artisan_cheese" | "golden_mayo" | "osmanthus_cake" | "radish_milk_stew" | "cheese_tea" => "icon_rice_cake",
+            "osmanthus_tea" => "icon_tea_leaf",
             _ => "icon_fresh_rice",
         }
     }
@@ -295,8 +298,12 @@ impl World {
             modulate.ambient = tint;
             modulate.enabled = self.clock.weather != Weather::Sunny || self.clock.season != Season::Spring;
         }
+        if !self.is_dusk && self.current_map == "moon_festival" {
+            modulate.ambient = [0.76, 0.78, 0.94];
+            modulate.enabled = true;
+        }
         let mut lights = Vec::new();
-        for ent in &self.map.entities {
+        for ent in &self.active_zone().entities {
             if let Some([lx, ly]) = ent.lantern {
                 let mut l = PointLight2d::radial_shadowed(
                     [lx, ly],
@@ -311,18 +318,20 @@ impl World {
                 lights.push(l);
             }
         }
-        for [gx, gy] in [[8.45, 7.1], [9.9, 7.1], [29.8, 7.6], [32.9, 7.2]] {
-            let mut l = PointLight2d::radial_shadowed(
-                [gx, gy],
-                4.2,
-                [1.0, 0.80, 0.48],
-                1.2,
-                ShadowFilter2D::Pcf5,
-                0.22,
-            );
-            l.height = 0.45;
-            l.shadow_color = [0.06, 0.08, 0.16, 0.78];
-            lights.push(l);
+        if self.current_map == "farm" {
+            for [gx, gy] in [[8.45, 7.1], [9.9, 7.1], [29.8, 7.6], [32.9, 7.2]] {
+                let mut l = PointLight2d::radial_shadowed(
+                    [gx, gy],
+                    4.2,
+                    [1.0, 0.80, 0.48],
+                    1.2,
+                    ShadowFilter2D::Pcf5,
+                    0.22,
+                );
+                l.height = 0.45;
+                l.shadow_color = [0.06, 0.08, 0.16, 0.78];
+                lights.push(l);
+            }
         }
         (modulate, lights)
     }
@@ -342,7 +351,7 @@ impl World {
             return occs;
         }
         let (_, lights) = self.collect_lights();
-        for (idx, ent) in self.map.entities.iter().enumerate() {
+        for (idx, ent) in self.active_zone().entities.iter().enumerate() {
             let Some(c) = ent.coll else {
                 continue;
             };
@@ -431,7 +440,11 @@ impl World {
     /// Generates GPU-instanced meadow grass blades (`MultiMesh2dPipeline`) across outdoor
     /// grass tiles, colored per season so 1 draw call animates the entire homestead breeze.
     pub fn collect_meadow_multimesh(&self) -> Vec<MultiMesh2dInstance> {
-        if self.current_map != "farm" && self.current_map != "qingxi_town" {
+        if self.current_map != "farm"
+            && self.current_map != "qingxi_town"
+            && self.current_map != "bamboo_pasture"
+            && self.current_map != "moon_festival"
+        {
             return Vec::new();
         }
         let zone = self.active_zone();
@@ -613,7 +626,10 @@ impl World {
             };
         }
         PostFx2dConfig {
-            enabled: self.current_map == "farm" || self.current_map == "qingxi_town",
+            enabled: matches!(
+                self.current_map.as_str(),
+                "farm" | "qingxi_town" | "bamboo_pasture" | "moon_festival"
+            ),
             bloom_enabled: true,
             bloom_threshold: 0.80,
             bloom_intensity: 0.22,
@@ -655,8 +671,8 @@ impl World {
             }
             return best.map(|(_, k, c, s)| (k, c, s));
         }
-        for ent in &self.map.entities {
-            if ent.sprite == "shipping_bin" || ent.sprite == "well" {
+        for ent in &self.active_zone().entities {
+            if ent.sprite == "shipping_bin" || ent.sprite == "well" || ent.sprite == "kitchen_hearth" || ent.sprite == "festival_fair_table" {
                 let dx = ent.x - self.player_x;
                 let dy = ent.foot_y - self.player_foot_y;
                 let d2 = dx * dx + dy * dy;

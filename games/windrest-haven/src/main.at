@@ -2,6 +2,7 @@
 use village: toggle_dusk, water_anim_frame
 use farmer: step_dx, step_dy, next_facing, walk_frame_idx, action_duration_ms, action_frame_idx, npc_talk_frame_idx, bubble_dot_frame
 use crops: crop_next_stage, crop_next_age, interact_next_stage, interact_next_watered, interact_seed_delta, interact_harvest_delta, interact_action_kind
+use ranch: livestock_quality_tier, artisan_bonus_price, fair_rank_code
 
 pub fn vm_step_dx(ix f32, iy f32, dt f32) f32 {
     return step_dx(ix, iy, dt)
@@ -69,6 +70,18 @@ pub fn vm_npc_talk_frame(elapsed_ms i32, talking i32) i32 {
 
 pub fn vm_bubble_dot_frame(elapsed_ms i32) i32 {
     return bubble_dot_frame(elapsed_ms)
+}
+
+pub fn vm_livestock_quality(friendship i32, mood i32) i32 {
+    return livestock_quality_tier(friendship, mood)
+}
+
+pub fn vm_artisan_bonus_price(base_price i32, quality_tier i32) i32 {
+    return artisan_bonus_price(base_price, quality_tier)
+}
+
+pub fn vm_fair_rank_code(score i32) i32 {
+    return fair_rank_code(score)
 }
 
 node WindrestVillage {

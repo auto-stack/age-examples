@@ -1,0 +1,43 @@
+// 《风栖桃源》牧场畜牧品质、工坊加工溢价与月华灯会评比规则模块 (ACE AutoVM 执行)
+// 返回品质档位: 0=Normal, 1=Silver, 2=Gold, 3=Iridium
+pub fn livestock_quality_tier(friendship i32, mood i32) i32 {
+    let score i32 = friendship + mood * 2
+    if score >= 1150 {
+        return 3
+    }
+    if score >= 820 {
+        return 2
+    }
+    if score >= 520 {
+        return 1
+    }
+    return 0
+}
+
+// 工坊精加工按品质档位计算售价: 0->100%, 1->125%, 2->150%, 3->200%
+pub fn artisan_bonus_price(base_price i32, quality_tier i32) i32 {
+    if quality_tier >= 3 {
+        return base_price * 2
+    }
+    if quality_tier == 2 {
+        return base_price + base_price / 2
+    }
+    if quality_tier == 1 {
+        return base_price + base_price / 4
+    }
+    return base_price
+}
+
+// 丰收展台评比总分转名次码: 1=一等奖, 2=二等奖, 3=三等奖, 4=参与奖
+pub fn fair_rank_code(score i32) i32 {
+    if score >= 90 {
+        return 1
+    }
+    if score >= 75 {
+        return 2
+    }
+    if score >= 60 {
+        return 3
+    }
+    return 4
+}

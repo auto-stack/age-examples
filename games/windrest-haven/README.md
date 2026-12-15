@@ -5,7 +5,9 @@
 ## 画面与技术特色
 
 - **AGE 公共 3/4 斜俯视角管线**：消费 `auto-ui` 的 `agp::render2d::oblique2d`（`Oblique2dRenderer` + `SpriteAnimClip`），支持四通道渲染（`Ground` → `Overlays` → `Y-Sorted Entities` → `Atmosphere`）与 `2048×2048` 锐利像素图集。
-- **真实 ACE AutoVM 驱动**：`src/{village,crops,farmer,main}.at` 由原生宿主在启动时实时通过 `compile_age_package` → `lower_checked_owned` → `verify_mir` → `encode_abc` → `verify_abc` 编译为字节码，在 `ace_av_core::execute_entry` 上驱动移动、朝向、4 拍行走动画、播种/浇水/采摘动作动画、村长交谈动画与作物生长交互。
+- **真实 ACE AutoVM 驱动**：`src/{village,crops,farmer,ranch,main}.at` 由原生宿主在启动时实时通过 `compile_age_package` → `lower_checked_owned` → `verify_mir` → `encode_abc` → `verify_abc` 编译为字节码，在 `ace_av_core::execute_entry` 上驱动移动、朝向、4 拍行走动画、播种/浇水/采摘动作动画、村长交谈、作物生长、牧场品质与庆典评比规则。
+- **7 大互联场景 & 星露谷级全循环**：覆盖 **风栖农场（`farm`）**、**温暖农舍（`cottage` 含睡床/碾米机/厨房灶台）**、**清溪镇（`qingxi_town`）**、**青溪杂货铺（`shop_interior`）**、**灵石矿洞（`spirit_cave`）**、**翠竹牧场（`bamboo_pasture` 鸡/鸭/牛畜牧 + 奶酪机/焙茶炉/蛋黄酱机）** 与 **月华灯会广场（`moon_festival` 四季庆典与九宫格丰收评比）**。
+- **Phase 5 P1/P2 全栈引擎底座**：接入 `CanvasBatcher2d` 自动合批、`StretchMode2d::CanvasItems + StretchAspect2d::Keep` 多分辨率自适应、`ChunkStreamer2d` 分块流式、四轨 `LayeredBgmMixer`（`explore / dusk / combat / festival`）以及自适应 `UiTree2d`（标题 / 存档槽 / 商铺 / 合成 / 委托 / 灶台料理 / 牧场看板 / 灯会评比 / 7 场景世界地图）。
 - **完整 5 套角色动作与特效动画**：走动（4 向 9 帧跨步摆臂）、播种（弯腰撒种 + 金色谷种抛洒粒子）、浇水（木勺倾水 + 碧蓝水花飞溅粒子）、采摘（弯腰挥镰 + 高举金黄稻束 + 升起稻穗与星芒粒子）、村长交谈（主角与村长双帧对话动作 + 跳动气泡 `...` + 江南宣纸中文对话框逐字显示）。
 - **江南音乐、分材质音效与对话语音（`agp::audio`）**：基于 AGE 引擎 `agp::audio::AudioEngine`（`kira 0.9`），播放 125 BPM 轻快欢愉的江南丝竹春日配乐（`bgm_village.wav`），按草地/青石板/木桥触发差异化脚步声、播种/浇水/采摘/昼夜风铃音效，以及村长 3 句自然温厚老者男声中文配音（`voice_elder_{0..2}.mp3`，播放时自动压低背景音乐 ducking）。
 - **零 Python 原生启动**：直接双击 `WindRestHaven.exe`、`launch.cmd` 或 `cargo run --release` 启动窗口。
@@ -21,7 +23,8 @@
 - `C / G`：制作米糕（`craft_rice_cake`）/ 锻造灵石锭（`craft_spirit_ingot`）
 - `B`：放入出货箱；`N`：过夜睡眠结算（推进季节/天气并雨天自动浇水）
 - `P / O`：买入稻种 / 卖出灵矿
-- `V`：演示切换四季与天气；走进农舍/杂货铺/矿洞大门或路边自动切图（带 `AnimationPlayer2D` 幕布淡入淡出），也可按 `F1–F5` 快速直达 5 大场景
+- `V`：演示切换四季与天气；走进农舍/杂货铺/矿洞/牧场/灯会广场入口或按 `Z` 打开 **7 场景世界地图**快速传送，也可按 `F1–F5` / `F10–F11` 直达 7 大场景
+- `H` / `R`：打开农舍灶台 **料理面板（含定时加速/采矿/钓鱼食物 Buff）** / **翠竹牧场与工坊看板**
 - `K / L`：Save v2 原子存档 / 校验读档
 - `T`（或手柄 `Back`）：切换 **晨光（Morning） / 暮色（Dusk）** 光照氛围
 - `F6`：实时热重载 `src/*.at` 逻辑脚本与 `assets/input_map.json`（保留当前位置、场景、金币与背包状态）

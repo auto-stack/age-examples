@@ -35,6 +35,19 @@ impl World {
             MenuScreenKind::QuestLog => {
                 self.menu_focus = UiFocusNav::new(self.quests.entries.len(), 1);
             }
+            MenuScreenKind::Cooking => {
+                let count = self.cooking_book.recipes.len();
+                self.menu_focus = UiFocusNav::new(count, 1);
+            }
+            MenuScreenKind::FestivalFair => {
+                self.menu_focus = UiFocusNav::new(2, 1);
+            }
+            MenuScreenKind::WorldMap => {
+                self.menu_focus = UiFocusNav::new(7, 1);
+            }
+            MenuScreenKind::PastureBoard => {
+                self.menu_focus = UiFocusNav::new(2, 1);
+            }
             MenuScreenKind::InGame | MenuScreenKind::Fishing => {
                 self.menu_focus = UiFocusNav::new(0, 1);
             }
@@ -144,6 +157,44 @@ impl World {
             MenuScreenKind::Fishing => {
                 let _ = self.fishing.hook_bite();
                 Ok("Fishing action".into())
+            }
+            MenuScreenKind::Cooking => {
+                let recipe_id = self
+                    .cooking_book
+                    .recipes()
+                    .nth(sel)
+                    .map(|r| r.id.clone())
+                    .ok_or_else(|| "cooking: empty selection".to_string())?;
+                self.cook_and_eat(&recipe_id)
+            }
+            MenuScreenKind::FestivalFair => {
+                let res = self.auto_populate_and_judge_fair()?;
+                Ok(format!("Fair {:?} ({} pts)", res.rank, res.total_score))
+            }
+            MenuScreenKind::WorldMap => {
+                let zones = [
+                    "farm",
+                    "cottage",
+                    "qingxi_town",
+                    "shop_interior",
+                    "spirit_cave",
+                    "bamboo_pasture",
+                    "moon_festival",
+                ];
+                let z = zones.get(sel).copied().unwrap_or("farm");
+                self.warp_to_zone(z)?;
+                self.open_screen(MenuScreenKind::InGame);
+                self.last_banner = format!("Fast traveled to {z}");
+                Ok(self.last_banner.clone())
+            }
+            MenuScreenKind::PastureBoard => {
+                if sel == 0 {
+                    let count = self.feed_and_pet_all_animals();
+                    Ok(format!("Fed & petted {count} pasture animals"))
+                } else {
+                    let n = self.collect_all_animal_produce()?;
+                    Ok(format!("Collected {n} pasture produce items"))
+                }
             }
             MenuScreenKind::Backpack | MenuScreenKind::InGame => Ok("ok".into()),
         }
