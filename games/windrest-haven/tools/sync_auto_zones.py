@@ -977,6 +977,40 @@ def generate(root: Path, check_only: bool = False) -> None:
             },
         ],
         "ui_tree_file": "ui/windrest_hud.json",
+        "i18n": {
+            "default_locale": "en",
+            "active_locale": "en",
+            "tables": {
+                "en": {
+                    "btn_map": "Map",
+                    "btn_ranch": "Ranch",
+                    "btn_cook": "Cook",
+                    "btn_fair": "Fair",
+                    "btn_bag": "Bag",
+                    "btn_opts": "Opts",
+                    "btn_sleep": "Sleep",
+                    "btn_lang": "EN/中文",
+                    "settings_title": "WindRest Haven · Options",
+                    "bgm_vol": "Music Bus Volume",
+                    "chk_minimap": "Show Corner Minimap",
+                    "btn_close": "Close [Esc]"
+                },
+                "zh_CN": {
+                    "btn_map": "地图",
+                    "btn_ranch": "牧场",
+                    "btn_cook": "烹饪",
+                    "btn_fair": "集市",
+                    "btn_bag": "背包",
+                    "btn_opts": "设置",
+                    "btn_sleep": "休息",
+                    "btn_lang": "中/EN",
+                    "settings_title": "风栖桃源 · 系统设置",
+                    "bgm_vol": "背景音乐总线音量",
+                    "chk_minimap": "显示右上角小地图",
+                    "btn_close": "关闭 [Esc]"
+                }
+            }
+        },
         "sandbox_scripts": True,
         "minimap": {
             "enabled": True,

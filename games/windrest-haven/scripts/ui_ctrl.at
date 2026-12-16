@@ -29,6 +29,75 @@ pub fn on_ui_action(ctx str) str {
     if ctx.contains("event=ui_action:key_settings") {
         return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|false;ui_show|panel_shop|false;ui_show|panel_quests|false;ui_show|panel_dialogue|false;ui_show|panel_settings|true;play_sfx|sfx_ui_move"
     }
+    if ctx.contains("event=ui_action:toggle_locale") {
+        if ctx.contains("locale=zh_CN;") {
+            return "set_locale|en;ui_set_text|banner_lbl|[color=#FFE8A3]Language switched to English[/color];play_sfx|sfx_ui_move;set_banner|Locale: EN"
+        }
+        return "set_locale|zh_CN;ui_set_text|banner_lbl|[color=#FFE8A3]界面已切换为简体中文[/color];play_sfx|sfx_ui_move;set_banner|语言: 中文"
+    }
+    if ctx.contains("event=ui_action:set_bgm_vol") {
+        if ctx.contains("slider.sl_bgm=0.00;") {
+            return "audio_bus_vol|music|0.00;kv_set|bgm_vol|0;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=5.00;") {
+            return "audio_bus_vol|music|0.05;kv_set|bgm_vol|5;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=10.00;") {
+            return "audio_bus_vol|music|0.10;kv_set|bgm_vol|10;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=15.00;") {
+            return "audio_bus_vol|music|0.15;kv_set|bgm_vol|15;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=20.00;") {
+            return "audio_bus_vol|music|0.20;kv_set|bgm_vol|20;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=25.00;") {
+            return "audio_bus_vol|music|0.25;kv_set|bgm_vol|25;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=30.00;") {
+            return "audio_bus_vol|music|0.30;kv_set|bgm_vol|30;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=35.00;") {
+            return "audio_bus_vol|music|0.35;kv_set|bgm_vol|35;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=40.00;") {
+            return "audio_bus_vol|music|0.40;kv_set|bgm_vol|40;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=45.00;") {
+            return "audio_bus_vol|music|0.45;kv_set|bgm_vol|45;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=50.00;") {
+            return "audio_bus_vol|music|0.50;kv_set|bgm_vol|50;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=55.00;") {
+            return "audio_bus_vol|music|0.55;kv_set|bgm_vol|55;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=60.00;") {
+            return "audio_bus_vol|music|0.60;kv_set|bgm_vol|60;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=65.00;") {
+            return "audio_bus_vol|music|0.65;kv_set|bgm_vol|65;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=70.00;") {
+            return "audio_bus_vol|music|0.70;kv_set|bgm_vol|70;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=75.00;") {
+            return "audio_bus_vol|music|0.75;kv_set|bgm_vol|75;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=80.00;") {
+            return "audio_bus_vol|music|0.80;kv_set|bgm_vol|80;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=85.00;") {
+            return "audio_bus_vol|music|0.85;kv_set|bgm_vol|85;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=90.00;") {
+            return "audio_bus_vol|music|0.90;kv_set|bgm_vol|90;play_sfx|sfx_ui_move"
+        }
+        if ctx.contains("slider.sl_bgm=95.00;") {
+            return "audio_bus_vol|music|0.95;kv_set|bgm_vol|95;play_sfx|sfx_ui_move"
+        }
+        return "audio_bus_vol|music|1.00;kv_set|bgm_vol|100;play_sfx|sfx_ui_move"
+    }
     if ctx.contains("event=ui_action:toggle_minimap") {
         if ctx.contains("checkbox.chk_minimap=1;") {
             return "set_minimap|true;kv_set|minimap_on|1;play_sfx|sfx_ui_move"
