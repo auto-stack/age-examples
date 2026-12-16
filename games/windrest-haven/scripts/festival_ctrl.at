@@ -1,0 +1,18 @@
+// Pure AutoLang Kitchen Cooking & Moon Harvest Fair Controller (Zero Rust)
+
+fn main() int {
+    return 0
+}
+
+pub fn on_ui_action(ctx str) str {
+    if ctx.contains("event=ui_action:cook_tea_cake") {
+        return "cook_dish|bamboo_tea_cake;ui_set_progress|stamina_bar|100;ui_set_text|stats_lbl|[color=#66E0A3]Buff: +30% Spd[/color];ui_set_text|cook_status|[color=#66E0A3]Baked Bamboo Tea Cake! Speed Boost +30% Active![/color];ui_set_text|banner_lbl|[color=#66E0A3]Cooked Bamboo Tea Cake (+30 Stamina, +30% Speed Buff)[/color];play_sfx|sfx_gift;set_banner|Tea Cake Buff Active"
+    }
+    if ctx.contains("event=ui_action:fair_exhibit") {
+        return "fair_fill_best;ui_set_text|fest_status|[color=#FFD166]9 Grange Showcase Slots Filled Across 6 Categories![/color];ui_set_text|banner_lbl|[color=#FFD166]Grange Table Ready (9/9 Slots Filled)[/color];play_sfx|sfx_ui_move;set_banner|9 Slots Exhibited"
+    }
+    if ctx.contains("event=ui_action:fair_judge") {
+        return "fair_judge|moon_festival;ui_set_text|stats_lbl|[color=#FFD166]1295g · Fair: 1st[/color];ui_set_text|fest_status|[color=#66E0A3]Rank: 1st Place! Grand Prize +1000g & 500 Star Tokens![/color];ui_set_text|banner_lbl|[color=#FFD166]Moon Harvest Fair Champion! First Place (+1000g)![/color];play_sfx|sfx_fish_catch;set_banner|Moon Fair 1st Place"
+    }
+    return ""
+}

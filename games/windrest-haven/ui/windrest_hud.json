@@ -1,0 +1,217 @@
+{
+  "root": {
+    "id": "hud_root",
+    "anchor": "full_rect",
+    "kind": {
+      "type": "panel",
+      "style": {
+        "bg_color": [0.0, 0.0, 0.0, 0.0],
+        "border_color": [0.0, 0.0, 0.0, 0.0],
+        "border_width": 0.0,
+        "padding": [12.0, 10.0, 12.0, 10.0]
+      }
+    },
+    "children": [
+      {
+        "id": "top_bar",
+        "anchor": "top_wide",
+        "offset": [0.0, 0.0, 0.0, 54.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "top_row",
+            "anchor": "full_rect",
+            "offset": [12.0, 9.0, -12.0, -9.0],
+            "kind": { "type": "hbox_container", "spacing": 8.0 },
+            "children": [
+              {
+                "id": "zone_lbl",
+                "min_size": [250.0, 32.0],
+                "kind": { "type": "label", "text": "[color=#FFD166]Farm · Autumn D15[/color]" }
+              },
+              {
+                "id": "stats_lbl",
+                "min_size": [215.0, 32.0],
+                "kind": { "type": "label", "text": "250g · Buff: None" }
+              },
+              {
+                "id": "stamina_bar",
+                "min_size": [90.0, 22.0],
+                "kind": { "type": "progress_bar", "value": 100.0, "max_value": 100.0, "fill_color": [0.42, 0.85, 0.48, 1.0] }
+              },
+              {
+                "id": "btn_map",
+                "min_size": [108.0, 34.0],
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Map", "action_id": "key_m" }
+              },
+              {
+                "id": "btn_ranch",
+                "min_size": [112.0, 34.0],
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Ranch", "action_id": "key_r" }
+              },
+              {
+                "id": "btn_cook",
+                "min_size": [108.0, 34.0],
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Cook", "action_id": "key_c" }
+              },
+              {
+                "id": "btn_fair",
+                "min_size": [108.0, 34.0],
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Fair", "action_id": "key_f" }
+              },
+              {
+                "id": "btn_sleep",
+                "min_size": [112.0, 34.0],
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Sleep", "action_id": "key_n" }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bottom_bar",
+        "anchor": "bottom_wide",
+        "offset": [0.0, -44.0, 0.0, 0.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "banner_lbl",
+            "anchor": "full_rect",
+            "offset": [14.0, 8.0, -14.0, -6.0],
+            "kind": { "type": "label", "text": "[color=#FFE8A3]Pure AutoLang Mode · WASD Move · E Interact · M/R/C/F Menus[/color]" }
+          }
+        ]
+      },
+      {
+        "id": "panel_world_map",
+        "visible": false,
+        "anchor": "center",
+        "min_size": [680.0, 420.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "map_margin",
+            "anchor": "full_rect",
+            "kind": { "type": "margin_container", "left": 20.0, "top": 16.0, "right": 20.0, "bottom": 16.0 },
+            "children": [
+              {
+                "id": "map_vbox",
+                "anchor": "full_rect",
+                "kind": { "type": "vbox_container", "spacing": 10.0 },
+                "children": [
+                  { "id": "map_hdr", "min_size": [600.0, 30.0], "kind": { "type": "label", "text": "[b][color=#FFD166]World Map · 7 Interconnected Zones[/color][/b]", "align": "center" } },
+                  { "id": "map_status", "min_size": [600.0, 26.0], "kind": { "type": "label", "text": "Active Zone: WindRest Farm" } },
+                  {
+                    "id": "map_grid",
+                    "min_size": [620.0, 220.0],
+                    "kind": { "type": "grid_container", "cols": 2, "h_spacing": 12.0, "v_spacing": 10.0 },
+                    "children": [
+                      { "id": "w_farm", "min_size": [290.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "1. WindRest Farm", "action_id": "travel_farm" } },
+                      { "id": "w_cottage", "min_size": [290.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "2. Cottage Kitchen", "action_id": "travel_cottage" } },
+                      { "id": "w_town", "min_size": [290.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "3. QingXi Town", "action_id": "travel_qingxi_town" } },
+                      { "id": "w_shop", "min_size": [290.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "4. General Store", "action_id": "travel_shop_interior" } },
+                      { "id": "w_cave", "min_size": [290.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "5. Spirit Crystal Cave", "action_id": "travel_spirit_cave" } },
+                      { "id": "w_pasture", "min_size": [290.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "6. Bamboo Pasture", "action_id": "travel_bamboo_pasture" } },
+                      { "id": "w_fest", "min_size": [290.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "7. Moon Festival Plaza", "action_id": "travel_moon_festival" } },
+                      { "id": "w_close", "min_size": [290.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close [Esc]", "action_id": "key_esc" } }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "panel_ranch",
+        "visible": false,
+        "anchor": "center",
+        "min_size": [680.0, 380.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "ranch_margin",
+            "anchor": "full_rect",
+            "kind": { "type": "margin_container", "left": 20.0, "top": 16.0, "right": 20.0, "bottom": 16.0 },
+            "children": [
+              {
+                "id": "ranch_vbox",
+                "anchor": "full_rect",
+                "kind": { "type": "vbox_container", "spacing": 10.0 },
+                "children": [
+                  { "id": "ranch_hdr", "min_size": [600.0, 30.0], "kind": { "type": "label", "text": "[b][color=#FFD166]Bamboo Pasture & Artisan Board[/color][/b]", "align": "center" } },
+                  { "id": "ranch_status", "min_size": [600.0, 28.0], "kind": { "type": "label", "text": "Animals: Hen, Duck, Cow · Stations: Cheese Press, Tea Roaster" } },
+                  { "id": "b_ranch_care", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Feed, Pet & Graze All Pasture Animals", "action_id": "ranch_care" } },
+                  { "id": "b_ranch_sleep", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Sleep Overnight (Roll Daily Produce)", "action_id": "ranch_sleep" } },
+                  { "id": "b_ranch_collect", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Collect Eggs, Feathers & Fresh Milk", "action_id": "ranch_collect" } },
+                  { "id": "b_artisan_run", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Process Artisan Cheese & Osmanthus Tea", "action_id": "artisan_run" } },
+                  { "id": "b_ranch_close", "min_size": [600.0, 38.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close [Esc]", "action_id": "key_esc" } }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "panel_cooking",
+        "visible": false,
+        "anchor": "center",
+        "min_size": [660.0, 290.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "cook_margin",
+            "anchor": "full_rect",
+            "kind": { "type": "margin_container", "left": 20.0, "top": 16.0, "right": 20.0, "bottom": 16.0 },
+            "children": [
+              {
+                "id": "cook_vbox",
+                "anchor": "full_rect",
+                "kind": { "type": "vbox_container", "spacing": 12.0 },
+                "children": [
+                  { "id": "cook_hdr", "min_size": [600.0, 30.0], "kind": { "type": "label", "text": "[b][color=#FFD166]Cottage Hearth Kitchen[/color][/b]", "align": "center" } },
+                  { "id": "cook_status", "min_size": [600.0, 28.0], "kind": { "type": "label", "text": "Recipe: Bamboo Tea Cake = 1x Rice + 1x Tea Leaf (+30% Spd)" } },
+                  { "id": "b_cook_cake", "min_size": [600.0, 42.0], "focus_mode": "all", "kind": { "type": "button", "label": "Cook Bamboo Tea Cake (+30 Sta, +30% Spd)", "action_id": "cook_tea_cake" } },
+                  { "id": "b_cook_close", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close [Esc]", "action_id": "key_esc" } }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "panel_festival",
+        "visible": false,
+        "anchor": "center",
+        "min_size": [680.0, 320.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "fest_margin",
+            "anchor": "full_rect",
+            "kind": { "type": "margin_container", "left": 20.0, "top": 16.0, "right": 20.0, "bottom": 16.0 },
+            "children": [
+              {
+                "id": "fest_vbox",
+                "anchor": "full_rect",
+                "kind": { "type": "vbox_container", "spacing": 12.0 },
+                "children": [
+                  { "id": "fest_hdr", "min_size": [600.0, 30.0], "kind": { "type": "label", "text": "[b][color=#FFD166]Moon Harvest Fair · 9-Slot Grange Table[/color][/b]", "align": "center" } },
+                  { "id": "fest_status", "min_size": [600.0, 28.0], "kind": { "type": "label", "text": "Submit 6 Categories (Crop/Animal/Artisan/Cook/Fish/Mineral)" } },
+                  { "id": "b_fair_exhibit", "min_size": [600.0, 42.0], "focus_mode": "all", "kind": { "type": "button", "label": "Auto-Fill 9 Best Showcase Items", "action_id": "fair_exhibit" } },
+                  { "id": "b_fair_judge", "min_size": [600.0, 42.0], "focus_mode": "all", "kind": { "type": "button", "label": "Judge Fair Display (+1000g Grand Prize)", "action_id": "fair_judge" } },
+                  { "id": "b_fest_close", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close [Esc]", "action_id": "key_esc" } }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

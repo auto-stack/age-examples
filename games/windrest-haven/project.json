@@ -1,0 +1,3366 @@
+{
+  "schema": "age.game2d/2",
+  "title": "WindRest Haven (Pure AutoLang)",
+  "tilemap": "zones/farm.tilemap.json",
+  "initial_map": "farm",
+  "viewport": [
+    1280,
+    720
+  ],
+  "base_viewport": [
+    1280,
+    720
+  ],
+  "stretch_mode": "canvas_items",
+  "stretch_aspect": "keep",
+  "camera": {
+    "left": 0.0,
+    "top": 0.0,
+    "width": 20.0,
+    "height": 11.25,
+    "clear_color": [
+      0.16,
+      0.25,
+      0.16,
+      1.0
+    ]
+  },
+  "camera_fx": {
+    "deadzone": [
+      1.5,
+      1.0
+    ],
+    "smooth_speed": 9.0,
+    "bounds": [
+      0.0,
+      0.0,
+      36.0,
+      26.0
+    ],
+    "pixels_per_unit": 64.0,
+    "integer_zoom": false,
+    "zoom": 1.0,
+    "max_shake_offset": 0.25
+  },
+  "lighting": {
+    "enabled": true,
+    "ambient": [
+      1.0,
+      0.99,
+      0.97
+    ],
+    "lights": [
+      {
+        "position": [
+          6.4,
+          7.4
+        ],
+        "radius": 4.6,
+        "color": [
+          1.0,
+          0.82,
+          0.45
+        ],
+        "intensity": 1.3,
+        "height": 0.45,
+        "shadow_enabled": true,
+        "shadow_filter": "pcf5",
+        "shadow_smooth": 0.22
+      },
+      {
+        "position": [
+          15.2,
+          10.1
+        ],
+        "radius": 4.6,
+        "color": [
+          1.0,
+          0.82,
+          0.45
+        ],
+        "intensity": 1.3,
+        "height": 0.45,
+        "shadow_enabled": true,
+        "shadow_filter": "pcf5",
+        "shadow_smooth": 0.22
+      },
+      {
+        "position": [
+          22.8,
+          10.3
+        ],
+        "radius": 4.6,
+        "color": [
+          1.0,
+          0.82,
+          0.45
+        ],
+        "intensity": 1.3,
+        "height": 0.45,
+        "shadow_enabled": true,
+        "shadow_filter": "pcf5",
+        "shadow_smooth": 0.22
+      },
+      {
+        "position": [
+          28.0,
+          8.6
+        ],
+        "radius": 4.6,
+        "color": [
+          1.0,
+          0.82,
+          0.45
+        ],
+        "intensity": 1.3,
+        "height": 0.45,
+        "shadow_enabled": true,
+        "shadow_filter": "pcf5",
+        "shadow_smooth": 0.22
+      },
+      {
+        "position": [
+          8.45,
+          7.1
+        ],
+        "radius": 4.2,
+        "color": [
+          1.0,
+          0.8,
+          0.48
+        ],
+        "intensity": 1.2,
+        "height": 0.45,
+        "shadow_enabled": true,
+        "shadow_filter": "pcf5",
+        "shadow_smooth": 0.22
+      },
+      {
+        "position": [
+          9.9,
+          7.1
+        ],
+        "radius": 4.2,
+        "color": [
+          1.0,
+          0.8,
+          0.48
+        ],
+        "intensity": 1.2,
+        "height": 0.45,
+        "shadow_enabled": true,
+        "shadow_filter": "pcf5",
+        "shadow_smooth": 0.22
+      },
+      {
+        "position": [
+          29.8,
+          7.6
+        ],
+        "radius": 4.2,
+        "color": [
+          1.0,
+          0.8,
+          0.48
+        ],
+        "intensity": 1.2,
+        "height": 0.45,
+        "shadow_enabled": true,
+        "shadow_filter": "pcf5",
+        "shadow_smooth": 0.22
+      }
+    ]
+  },
+  "player": {
+    "atlas": "actors",
+    "rect": [
+      0,
+      0,
+      104,
+      120
+    ],
+    "spawn": [
+      9.8,
+      10.6
+    ],
+    "size": [
+      1.5,
+      1.75
+    ],
+    "radius": 0.34,
+    "speed": 5.2,
+    "jump_impulse": 9.0,
+    "shadow_atlas": "terrain",
+    "shadow_rect": [
+      0,
+      0,
+      64,
+      64
+    ]
+  },
+  "anim_clips": {
+    "idle": {
+      "fps": 2.0,
+      "looping": true,
+      "frames": [
+        [
+          0,
+          0,
+          104,
+          120
+        ]
+      ]
+    },
+    "walk": {
+      "fps": 7.0,
+      "looping": true,
+      "frames": [
+        [
+          0,
+          0,
+          104,
+          120
+        ],
+        [
+          112,
+          0,
+          104,
+          120
+        ],
+        [
+          224,
+          0,
+          104,
+          120
+        ]
+      ]
+    }
+  },
+  "extra_atlases": {
+    "terrain": "assets/terrain.png",
+    "structures": "assets/structures.png",
+    "props": "assets/props.png",
+    "pasture_festival": "assets/pasture_festival.png",
+    "actors": "assets/actors.png",
+    "ui": "assets/ui.png"
+  },
+  "zones": {
+    "farm": {
+      "tilemap": "zones/farm.tilemap.json",
+      "display_name": "WindRest Farm",
+      "spawn": [
+        9.8,
+        10.6
+      ],
+      "props": [
+        {
+          "id": "farmhouse",
+          "atlas": "structures",
+          "rect": [
+            0,
+            0,
+            448,
+            416
+          ],
+          "world_pos": [
+            9.8,
+            5.65
+          ],
+          "size": [
+            7.0,
+            6.5
+          ],
+          "foot_y": 8.9
+        },
+        {
+          "id": "east_shop_outpost",
+          "atlas": "structures",
+          "rect": [
+            464,
+            0,
+            448,
+            416
+          ],
+          "world_pos": [
+            31.0,
+            6.65
+          ],
+          "size": [
+            6.4,
+            5.9
+          ],
+          "foot_y": 9.6
+        },
+        {
+          "id": "shipping_bin",
+          "atlas": "props",
+          "rect": [
+            532,
+            0,
+            112,
+            104
+          ],
+          "world_pos": [
+            14.3,
+            8.4875
+          ],
+          "size": [
+            1.75,
+            1.625
+          ],
+          "foot_y": 9.3
+        },
+        {
+          "id": "bridge",
+          "atlas": "props",
+          "rect": [
+            0,
+            0,
+            256,
+            160
+          ],
+          "world_pos": [
+            25.5,
+            12.775
+          ],
+          "size": [
+            4.4,
+            2.65
+          ],
+          "foot_y": 14.1
+        },
+        {
+          "id": "well",
+          "atlas": "props",
+          "rect": [
+            800,
+            170,
+            144,
+            168
+          ],
+          "world_pos": [
+            17.2,
+            10.375
+          ],
+          "size": [
+            2.1,
+            2.45
+          ],
+          "foot_y": 11.6
+        },
+        {
+          "id": "elder",
+          "atlas": "actors",
+          "rect": [
+            0,
+            128,
+            104,
+            120
+          ],
+          "world_pos": [
+            18.7,
+            10.925
+          ],
+          "size": [
+            1.375,
+            1.75
+          ],
+          "foot_y": 11.8
+        },
+        {
+          "id": "lantern_home_l",
+          "atlas": "props",
+          "rect": [
+            0,
+            348,
+            96,
+            160
+          ],
+          "world_pos": [
+            6.4,
+            7.875
+          ],
+          "size": [
+            1.35,
+            2.25
+          ],
+          "foot_y": 9.0
+        },
+        {
+          "id": "lantern_plaza",
+          "atlas": "props",
+          "rect": [
+            0,
+            348,
+            96,
+            160
+          ],
+          "world_pos": [
+            15.2,
+            10.575
+          ],
+          "size": [
+            1.35,
+            2.25
+          ],
+          "foot_y": 11.7
+        },
+        {
+          "id": "lantern_bridge",
+          "atlas": "props",
+          "rect": [
+            0,
+            348,
+            96,
+            160
+          ],
+          "world_pos": [
+            22.8,
+            10.775
+          ],
+          "size": [
+            1.35,
+            2.25
+          ],
+          "foot_y": 11.9
+        },
+        {
+          "id": "lantern_east",
+          "atlas": "props",
+          "rect": [
+            0,
+            348,
+            96,
+            160
+          ],
+          "world_pos": [
+            28.0,
+            9.075
+          ],
+          "size": [
+            1.35,
+            2.25
+          ],
+          "foot_y": 10.2
+        },
+        {
+          "id": "jars_home",
+          "atlas": "props",
+          "rect": [
+            244,
+            348,
+            112,
+            104
+          ],
+          "world_pos": [
+            13.0,
+            8.3
+          ],
+          "size": [
+            1.5,
+            1.4
+          ],
+          "foot_y": 9.0
+        },
+        {
+          "id": "haystack_1",
+          "atlas": "props",
+          "rect": [
+            106,
+            348,
+            128,
+            112
+          ],
+          "world_pos": [
+            13.8,
+            14.975
+          ],
+          "size": [
+            1.9,
+            1.65
+          ],
+          "foot_y": 15.8
+        },
+        {
+          "id": "haystack_2",
+          "atlas": "props",
+          "rect": [
+            106,
+            348,
+            128,
+            112
+          ],
+          "world_pos": [
+            15.3,
+            15.625
+          ],
+          "size": [
+            1.75,
+            1.55
+          ],
+          "foot_y": 16.4
+        },
+        {
+          "id": "fence_6.0_18.0",
+          "atlas": "props",
+          "rect": [
+            600,
+            170,
+            96,
+            72
+          ],
+          "world_pos": [
+            6.0,
+            17.25
+          ],
+          "size": [
+            2.0,
+            1.5
+          ],
+          "foot_y": 18.0
+        },
+        {
+          "id": "fence_8.0_18.0",
+          "atlas": "props",
+          "rect": [
+            600,
+            170,
+            96,
+            72
+          ],
+          "world_pos": [
+            8.0,
+            17.25
+          ],
+          "size": [
+            2.0,
+            1.5
+          ],
+          "foot_y": 18.0
+        },
+        {
+          "id": "fence_10.0_18.0",
+          "atlas": "props",
+          "rect": [
+            600,
+            170,
+            96,
+            72
+          ],
+          "world_pos": [
+            10.0,
+            17.25
+          ],
+          "size": [
+            2.0,
+            1.5
+          ],
+          "foot_y": 18.0
+        },
+        {
+          "id": "fence_12.0_18.0",
+          "atlas": "props",
+          "rect": [
+            600,
+            170,
+            96,
+            72
+          ],
+          "world_pos": [
+            12.0,
+            17.25
+          ],
+          "size": [
+            2.0,
+            1.5
+          ],
+          "foot_y": 18.0
+        },
+        {
+          "id": "peach_0",
+          "atlas": "structures",
+          "rect": [
+            272,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            4.2,
+            8.475
+          ],
+          "size": [
+            3.8,
+            4.25
+          ],
+          "foot_y": 10.6
+        },
+        {
+          "id": "peach_1",
+          "atlas": "structures",
+          "rect": [
+            272,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            20.6,
+            6.675
+          ],
+          "size": [
+            3.8,
+            4.25
+          ],
+          "foot_y": 8.8
+        },
+        {
+          "id": "peach_2",
+          "atlas": "structures",
+          "rect": [
+            272,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            29.8,
+            14.075
+          ],
+          "size": [
+            3.8,
+            4.25
+          ],
+          "foot_y": 16.2
+        },
+        {
+          "id": "peach_3",
+          "atlas": "structures",
+          "rect": [
+            272,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            32.8,
+            13.675
+          ],
+          "size": [
+            3.8,
+            4.25
+          ],
+          "foot_y": 15.8
+        },
+        {
+          "id": "peach_4",
+          "atlas": "structures",
+          "rect": [
+            272,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            28.5,
+            16.275
+          ],
+          "size": [
+            3.8,
+            4.25
+          ],
+          "foot_y": 18.4
+        },
+        {
+          "id": "peach_5",
+          "atlas": "structures",
+          "rect": [
+            272,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            18.5,
+            17.075
+          ],
+          "size": [
+            3.8,
+            4.25
+          ],
+          "foot_y": 19.2
+        },
+        {
+          "id": "peach_6",
+          "atlas": "structures",
+          "rect": [
+            272,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            3.5,
+            18.375
+          ],
+          "size": [
+            3.8,
+            4.25
+          ],
+          "foot_y": 20.5
+        },
+        {
+          "id": "willow_0",
+          "atlas": "structures",
+          "rect": [
+            0,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            22.5,
+            4.55
+          ],
+          "size": [
+            4.0,
+            4.5
+          ],
+          "foot_y": 6.8
+        },
+        {
+          "id": "willow_1",
+          "atlas": "structures",
+          "rect": [
+            0,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            22.2,
+            14.35
+          ],
+          "size": [
+            4.0,
+            4.5
+          ],
+          "foot_y": 16.6
+        },
+        {
+          "id": "willow_2",
+          "atlas": "structures",
+          "rect": [
+            0,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            22.4,
+            19.25
+          ],
+          "size": [
+            4.0,
+            4.5
+          ],
+          "foot_y": 21.5
+        },
+        {
+          "id": "willow_3",
+          "atlas": "structures",
+          "rect": [
+            0,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            28.4,
+            2.95
+          ],
+          "size": [
+            4.0,
+            4.5
+          ],
+          "foot_y": 5.2
+        },
+        {
+          "id": "willow_4",
+          "atlas": "structures",
+          "rect": [
+            0,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            2.5,
+            3.55
+          ],
+          "size": [
+            4.0,
+            4.5
+          ],
+          "foot_y": 5.8
+        },
+        {
+          "id": "willow_5",
+          "atlas": "structures",
+          "rect": [
+            0,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            13.5,
+            1.95
+          ],
+          "size": [
+            4.0,
+            4.5
+          ],
+          "foot_y": 4.2
+        },
+        {
+          "id": "bamboo_0",
+          "atlas": "structures",
+          "rect": [
+            544,
+            448,
+            192,
+            256
+          ],
+          "world_pos": [
+            5.2,
+            3.675
+          ],
+          "size": [
+            2.9,
+            3.85
+          ],
+          "foot_y": 5.6
+        },
+        {
+          "id": "bamboo_1",
+          "atlas": "structures",
+          "rect": [
+            544,
+            448,
+            192,
+            256
+          ],
+          "world_pos": [
+            7.8,
+            2.575
+          ],
+          "size": [
+            2.9,
+            3.85
+          ],
+          "foot_y": 4.5
+        },
+        {
+          "id": "bamboo_2",
+          "atlas": "structures",
+          "rect": [
+            544,
+            448,
+            192,
+            256
+          ],
+          "world_pos": [
+            10.8,
+            2.375
+          ],
+          "size": [
+            2.9,
+            3.85
+          ],
+          "foot_y": 4.3
+        },
+        {
+          "id": "bamboo_3",
+          "atlas": "structures",
+          "rect": [
+            544,
+            448,
+            192,
+            256
+          ],
+          "world_pos": [
+            16.2,
+            3.275
+          ],
+          "size": [
+            2.9,
+            3.85
+          ],
+          "foot_y": 5.2
+        },
+        {
+          "id": "bamboo_4",
+          "atlas": "structures",
+          "rect": [
+            544,
+            448,
+            192,
+            256
+          ],
+          "world_pos": [
+            33.5,
+            3.875
+          ],
+          "size": [
+            2.9,
+            3.85
+          ],
+          "foot_y": 5.8
+        },
+        {
+          "id": "bamboo_5",
+          "atlas": "structures",
+          "rect": [
+            544,
+            448,
+            192,
+            256
+          ],
+          "world_pos": [
+            33.8,
+            17.875
+          ],
+          "size": [
+            2.9,
+            3.85
+          ],
+          "foot_y": 19.8
+        },
+        {
+          "id": "bamboo_6",
+          "atlas": "structures",
+          "rect": [
+            544,
+            448,
+            192,
+            256
+          ],
+          "world_pos": [
+            8.0,
+            20.875
+          ],
+          "size": [
+            2.9,
+            3.85
+          ],
+          "foot_y": 22.8
+        },
+        {
+          "id": "bamboo_7",
+          "atlas": "structures",
+          "rect": [
+            544,
+            448,
+            192,
+            256
+          ],
+          "world_pos": [
+            15.0,
+            20.675
+          ],
+          "size": [
+            2.9,
+            3.85
+          ],
+          "foot_y": 22.6
+        },
+        {
+          "id": "bush_0",
+          "atlas": "structures",
+          "rect": [
+            752,
+            448,
+            128,
+            104
+          ],
+          "world_pos": [
+            4.5,
+            12.75
+          ],
+          "size": [
+            1.85,
+            1.5
+          ],
+          "foot_y": 13.5
+        },
+        {
+          "id": "bush_1",
+          "atlas": "structures",
+          "rect": [
+            752,
+            448,
+            128,
+            104
+          ],
+          "world_pos": [
+            4.2,
+            16.05
+          ],
+          "size": [
+            1.85,
+            1.5
+          ],
+          "foot_y": 16.8
+        },
+        {
+          "id": "bush_2",
+          "atlas": "structures",
+          "rect": [
+            752,
+            448,
+            128,
+            104
+          ],
+          "world_pos": [
+            19.6,
+            14.85
+          ],
+          "size": [
+            1.85,
+            1.5
+          ],
+          "foot_y": 15.6
+        },
+        {
+          "id": "bush_3",
+          "atlas": "structures",
+          "rect": [
+            752,
+            448,
+            128,
+            104
+          ],
+          "world_pos": [
+            21.2,
+            9.85
+          ],
+          "size": [
+            1.85,
+            1.5
+          ],
+          "foot_y": 10.6
+        },
+        {
+          "id": "bush_4",
+          "atlas": "structures",
+          "rect": [
+            752,
+            448,
+            128,
+            104
+          ],
+          "world_pos": [
+            27.6,
+            15.05
+          ],
+          "size": [
+            1.85,
+            1.5
+          ],
+          "foot_y": 15.8
+        },
+        {
+          "id": "bush_5",
+          "atlas": "structures",
+          "rect": [
+            752,
+            448,
+            128,
+            104
+          ],
+          "world_pos": [
+            32.6,
+            17.85
+          ],
+          "size": [
+            1.85,
+            1.5
+          ],
+          "foot_y": 18.6
+        },
+        {
+          "id": "bush_6",
+          "atlas": "structures",
+          "rect": [
+            752,
+            448,
+            128,
+            104
+          ],
+          "world_pos": [
+            12.2,
+            19.75
+          ],
+          "size": [
+            1.85,
+            1.5
+          ],
+          "foot_y": 20.5
+        },
+        {
+          "id": "bush_7",
+          "atlas": "structures",
+          "rect": [
+            752,
+            448,
+            128,
+            104
+          ],
+          "world_pos": [
+            21.0,
+            21.45
+          ],
+          "size": [
+            1.85,
+            1.5
+          ],
+          "foot_y": 22.2
+        },
+        {
+          "id": "crop_0",
+          "atlas": "props",
+          "rect": [
+            554,
+            348,
+            96,
+            104
+          ],
+          "world_pos": [
+            6.5,
+            14.35
+          ],
+          "size": [
+            1.25,
+            1.35
+          ],
+          "foot_y": 14.9
+        },
+        {
+          "id": "crop_1",
+          "atlas": "props",
+          "rect": [
+            848,
+            348,
+            96,
+            104
+          ],
+          "world_pos": [
+            7.5,
+            14.35
+          ],
+          "size": [
+            1.25,
+            1.35
+          ],
+          "foot_y": 14.9
+        },
+        {
+          "id": "crop_2",
+          "atlas": "props",
+          "rect": [
+            188,
+            518,
+            96,
+            104
+          ],
+          "world_pos": [
+            8.5,
+            14.35
+          ],
+          "size": [
+            1.25,
+            1.35
+          ],
+          "foot_y": 14.9
+        },
+        {
+          "id": "crop_3",
+          "atlas": "props",
+          "rect": [
+            490,
+            518,
+            96,
+            104
+          ],
+          "world_pos": [
+            9.5,
+            14.35
+          ],
+          "size": [
+            1.25,
+            1.35
+          ],
+          "foot_y": 14.9
+        },
+        {
+          "id": "crop_4",
+          "atlas": "props",
+          "rect": [
+            848,
+            348,
+            96,
+            104
+          ],
+          "world_pos": [
+            10.5,
+            14.35
+          ],
+          "size": [
+            1.25,
+            1.35
+          ],
+          "foot_y": 14.9
+        },
+        {
+          "id": "crop_5",
+          "atlas": "props",
+          "rect": [
+            188,
+            518,
+            96,
+            104
+          ],
+          "world_pos": [
+            11.5,
+            14.35
+          ],
+          "size": [
+            1.25,
+            1.35
+          ],
+          "foot_y": 14.9
+        },
+        {
+          "id": "crop_6",
+          "atlas": "props",
+          "rect": [
+            490,
+            518,
+            96,
+            104
+          ],
+          "world_pos": [
+            6.5,
+            16.35
+          ],
+          "size": [
+            1.25,
+            1.35
+          ],
+          "foot_y": 16.9
+        },
+        {
+          "id": "crop_7",
+          "atlas": "props",
+          "rect": [
+            554,
+            348,
+            96,
+            104
+          ],
+          "world_pos": [
+            7.5,
+            16.35
+          ],
+          "size": [
+            1.25,
+            1.35
+          ],
+          "foot_y": 16.9
+        },
+        {
+          "id": "crop_11",
+          "atlas": "props",
+          "rect": [
+            490,
+            518,
+            96,
+            104
+          ],
+          "world_pos": [
+            11.5,
+            16.35
+          ],
+          "size": [
+            1.25,
+            1.35
+          ],
+          "foot_y": 16.9
+        }
+      ],
+      "lights": [
+        {
+          "position": [
+            6.4,
+            7.4
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            15.2,
+            10.1
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            22.8,
+            10.3
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            28.0,
+            8.6
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            8.45,
+            7.1
+          ],
+          "radius": 4.2,
+          "color": [
+            1.0,
+            0.8,
+            0.48
+          ],
+          "intensity": 1.2,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            9.9,
+            7.1
+          ],
+          "radius": 4.2,
+          "color": [
+            1.0,
+            0.8,
+            0.48
+          ],
+          "intensity": 1.2,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            29.8,
+            7.6
+          ],
+          "radius": 4.2,
+          "color": [
+            1.0,
+            0.8,
+            0.48
+          ],
+          "intensity": 1.2,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        }
+      ],
+      "ambient": [
+        1.0,
+        0.99,
+        0.97
+      ],
+      "clear_color": [
+        0.16,
+        0.25,
+        0.16,
+        1.0
+      ],
+      "bgm_layer": "farm",
+      "camera_bounds": [
+        0.0,
+        0.0,
+        36.0,
+        26.0
+      ],
+      "camera_zoom": 1.0
+    },
+    "cottage": {
+      "tilemap": "zones/cottage.tilemap.json",
+      "display_name": "Cottage Interior",
+      "spawn": [
+        8.0,
+        9.4
+      ],
+      "props": [
+        {
+          "id": "cottage_bed",
+          "atlas": "props",
+          "rect": [
+            654,
+            0,
+            128,
+            160
+          ],
+          "world_pos": [
+            2.6,
+            2.95
+          ],
+          "size": [
+            2.0,
+            2.5
+          ],
+          "foot_y": 4.2
+        },
+        {
+          "id": "cottage_rice_mill",
+          "atlas": "props",
+          "rect": [
+            792,
+            0,
+            144,
+            144
+          ],
+          "world_pos": [
+            5.6,
+            2.675
+          ],
+          "size": [
+            2.25,
+            2.25
+          ],
+          "foot_y": 3.8
+        },
+        {
+          "id": "cottage_shelf",
+          "atlas": "props",
+          "rect": [
+            372,
+            170,
+            112,
+            144
+          ],
+          "world_pos": [
+            9.0,
+            2.275
+          ],
+          "size": [
+            1.75,
+            2.25
+          ],
+          "foot_y": 3.4
+        },
+        {
+          "id": "cottage_chest",
+          "atlas": "props",
+          "rect": [
+            706,
+            170,
+            84,
+            84
+          ],
+          "world_pos": [
+            12.8,
+            2.85
+          ],
+          "size": [
+            1.3,
+            1.3
+          ],
+          "foot_y": 3.5
+        },
+        {
+          "id": "cottage_table",
+          "atlas": "props",
+          "rect": [
+            202,
+            170,
+            160,
+            128
+          ],
+          "world_pos": [
+            8.0,
+            6.0
+          ],
+          "size": [
+            2.5,
+            2.0
+          ],
+          "foot_y": 7.0
+        },
+        {
+          "id": "cottage_hearth",
+          "atlas": "pasture_festival",
+          "rect": [
+            576,
+            0,
+            64,
+            64
+          ],
+          "world_pos": [
+            11.0,
+            2.575
+          ],
+          "size": [
+            1.85,
+            1.85
+          ],
+          "foot_y": 3.5
+        }
+      ],
+      "lights": [
+        {
+          "position": [
+            8.0,
+            5.7
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            11.0,
+            2.8
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            8.0,
+            4.2
+          ],
+          "radius": 5.5,
+          "color": [
+            1.0,
+            0.78,
+            0.44
+          ],
+          "intensity": 1.35,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        }
+      ],
+      "ambient": [
+        0.98,
+        0.92,
+        0.84
+      ],
+      "clear_color": [
+        0.18,
+        0.13,
+        0.1,
+        1.0
+      ],
+      "bgm_layer": "farm",
+      "camera_bounds": [
+        0.0,
+        0.0,
+        16.0,
+        12.0
+      ],
+      "camera_zoom": 1.0
+    },
+    "qingxi_town": {
+      "tilemap": "zones/qingxi_town.tilemap.json",
+      "display_name": "QingXi Town",
+      "spawn": [
+        3.2,
+        11.0
+      ],
+      "props": [
+        {
+          "id": "town_shop",
+          "atlas": "structures",
+          "rect": [
+            464,
+            0,
+            448,
+            416
+          ],
+          "world_pos": [
+            7.5,
+            3.75
+          ],
+          "size": [
+            7.0,
+            6.5
+          ],
+          "foot_y": 7.0
+        },
+        {
+          "id": "town_forge",
+          "atlas": "structures",
+          "rect": [
+            928,
+            0,
+            384,
+            352
+          ],
+          "world_pos": [
+            19.8,
+            4.45
+          ],
+          "size": [
+            6.0,
+            5.5
+          ],
+          "foot_y": 7.2
+        },
+        {
+          "id": "town_cave_entrance",
+          "atlas": "structures",
+          "rect": [
+            1328,
+            0,
+            448,
+            384
+          ],
+          "world_pos": [
+            25.5,
+            2.1
+          ],
+          "size": [
+            6.8,
+            5.8
+          ],
+          "foot_y": 5.0
+        },
+        {
+          "id": "town_bridge",
+          "atlas": "props",
+          "rect": [
+            266,
+            0,
+            256,
+            160
+          ],
+          "world_pos": [
+            14.5,
+            10.775
+          ],
+          "size": [
+            4.4,
+            2.65
+          ],
+          "foot_y": 12.1
+        },
+        {
+          "id": "town_lantern_1",
+          "atlas": "props",
+          "rect": [
+            0,
+            348,
+            96,
+            160
+          ],
+          "world_pos": [
+            11.4,
+            7.475
+          ],
+          "size": [
+            1.35,
+            2.25
+          ],
+          "foot_y": 8.6
+        },
+        {
+          "id": "town_lantern_2",
+          "atlas": "props",
+          "rect": [
+            0,
+            348,
+            96,
+            160
+          ],
+          "world_pos": [
+            17.5,
+            7.675
+          ],
+          "size": [
+            1.35,
+            2.25
+          ],
+          "foot_y": 8.8
+        },
+        {
+          "id": "town_well",
+          "atlas": "props",
+          "rect": [
+            800,
+            170,
+            144,
+            168
+          ],
+          "world_pos": [
+            9.5,
+            13.575
+          ],
+          "size": [
+            2.1,
+            2.45
+          ],
+          "foot_y": 14.8
+        },
+        {
+          "id": "town_peach_1",
+          "atlas": "structures",
+          "rect": [
+            272,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            3.0,
+            13.375
+          ],
+          "size": [
+            3.8,
+            4.25
+          ],
+          "foot_y": 15.5
+        },
+        {
+          "id": "town_willow_1",
+          "atlas": "structures",
+          "rect": [
+            0,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            21.0,
+            14.25
+          ],
+          "size": [
+            4.0,
+            4.5
+          ],
+          "foot_y": 16.5
+        },
+        {
+          "id": "npc_elder",
+          "atlas": "actors",
+          "rect": [
+            0,
+            128,
+            104,
+            120
+          ],
+          "world_pos": [
+            12.0,
+            9.35
+          ],
+          "size": [
+            1.5,
+            1.75
+          ],
+          "foot_y": 10.2
+        },
+        {
+          "id": "npc_blacksmith",
+          "atlas": "actors",
+          "rect": [
+            336,
+            256,
+            104,
+            120
+          ],
+          "world_pos": [
+            19.8,
+            8.950000000000001
+          ],
+          "size": [
+            1.5,
+            1.75
+          ],
+          "foot_y": 9.8
+        },
+        {
+          "id": "npc_herbalist",
+          "atlas": "actors",
+          "rect": [
+            448,
+            256,
+            104,
+            120
+          ],
+          "world_pos": [
+            22.8,
+            11.75
+          ],
+          "size": [
+            1.5,
+            1.75
+          ],
+          "foot_y": 12.6
+        }
+      ],
+      "lights": [
+        {
+          "position": [
+            18.5,
+            6.2
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            25.5,
+            3.8
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            11.4,
+            7.0
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            17.5,
+            7.2
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            7.5,
+            6.2
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.48
+          ],
+          "intensity": 1.2,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            19.8,
+            6.4
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.76,
+            0.42
+          ],
+          "intensity": 1.2,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        }
+      ],
+      "ambient": [
+        1.0,
+        0.99,
+        0.97
+      ],
+      "clear_color": [
+        0.18,
+        0.24,
+        0.2,
+        1.0
+      ],
+      "bgm_layer": "town",
+      "camera_bounds": [
+        0.0,
+        0.0,
+        30.0,
+        22.0
+      ],
+      "camera_zoom": 1.0
+    },
+    "shop_interior": {
+      "tilemap": "zones/shop_interior.tilemap.json",
+      "display_name": "General Store",
+      "spawn": [
+        8.0,
+        9.4
+      ],
+      "props": [
+        {
+          "id": "shop_counter",
+          "atlas": "props",
+          "rect": [
+            0,
+            170,
+            192,
+            112
+          ],
+          "world_pos": [
+            8.0,
+            4.575
+          ],
+          "size": [
+            3.2,
+            1.85
+          ],
+          "foot_y": 5.5
+        },
+        {
+          "id": "shop_shelf_l",
+          "atlas": "props",
+          "rect": [
+            372,
+            170,
+            112,
+            144
+          ],
+          "world_pos": [
+            3.0,
+            2.375
+          ],
+          "size": [
+            1.75,
+            2.25
+          ],
+          "foot_y": 3.5
+        },
+        {
+          "id": "shop_shelf_r",
+          "atlas": "props",
+          "rect": [
+            372,
+            170,
+            112,
+            144
+          ],
+          "world_pos": [
+            13.0,
+            2.375
+          ],
+          "size": [
+            1.75,
+            2.25
+          ],
+          "foot_y": 3.5
+        },
+        {
+          "id": "shop_table",
+          "atlas": "props",
+          "rect": [
+            202,
+            170,
+            160,
+            128
+          ],
+          "world_pos": [
+            12.2,
+            7.55
+          ],
+          "size": [
+            2.4,
+            1.9
+          ],
+          "foot_y": 8.5
+        },
+        {
+          "id": "npc_merchant",
+          "atlas": "actors",
+          "rect": [
+            224,
+            256,
+            104,
+            120
+          ],
+          "world_pos": [
+            8.0,
+            3.6
+          ],
+          "size": [
+            1.5,
+            1.75
+          ],
+          "foot_y": 4.4
+        }
+      ],
+      "lights": [
+        {
+          "position": [
+            8.0,
+            4.3
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            8.0,
+            5.2
+          ],
+          "radius": 5.2,
+          "color": [
+            1.0,
+            0.84,
+            0.56
+          ],
+          "intensity": 1.25,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        }
+      ],
+      "ambient": [
+        0.98,
+        0.93,
+        0.86
+      ],
+      "clear_color": [
+        0.17,
+        0.13,
+        0.1,
+        1.0
+      ],
+      "bgm_layer": "town",
+      "camera_bounds": [
+        0.0,
+        0.0,
+        16.0,
+        12.0
+      ],
+      "camera_zoom": 1.0
+    },
+    "spirit_cave": {
+      "tilemap": "zones/spirit_cave.tilemap.json",
+      "display_name": "Spirit Crystal Cave",
+      "spawn": [
+        6.0,
+        14.5
+      ],
+      "props": [
+        {
+          "id": "cave_chest",
+          "atlas": "props",
+          "rect": [
+            706,
+            170,
+            84,
+            84
+          ],
+          "world_pos": [
+            20.5,
+            3.85
+          ],
+          "size": [
+            1.3,
+            1.3
+          ],
+          "foot_y": 4.5
+        },
+        {
+          "id": "cave_lantern_w",
+          "atlas": "props",
+          "rect": [
+            0,
+            348,
+            96,
+            160
+          ],
+          "world_pos": [
+            6.0,
+            3.075
+          ],
+          "size": [
+            1.35,
+            2.25
+          ],
+          "foot_y": 4.2
+        },
+        {
+          "id": "cave_lantern_e",
+          "atlas": "props",
+          "rect": [
+            0,
+            348,
+            96,
+            160
+          ],
+          "world_pos": [
+            15.0,
+            3.075
+          ],
+          "size": [
+            1.35,
+            2.25
+          ],
+          "foot_y": 4.2
+        }
+      ],
+      "lights": [
+        {
+          "position": [
+            6.0,
+            3.0
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            15.0,
+            3.0
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            6.5,
+            7.2
+          ],
+          "radius": 4.8,
+          "color": [
+            0.45,
+            0.88,
+            1.0
+          ],
+          "intensity": 1.35,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            14.2,
+            7.0
+          ],
+          "radius": 5.4,
+          "color": [
+            0.95,
+            0.72,
+            0.35
+          ],
+          "intensity": 1.4,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            16.0,
+            8.2
+          ],
+          "radius": 4.2,
+          "color": [
+            0.48,
+            0.92,
+            0.96
+          ],
+          "intensity": 1.2,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        }
+      ],
+      "ambient": [
+        0.32,
+        0.36,
+        0.52
+      ],
+      "clear_color": [
+        0.06,
+        0.08,
+        0.14,
+        1.0
+      ],
+      "bgm_layer": "cave",
+      "camera_bounds": [
+        0.0,
+        0.0,
+        26.0,
+        18.0
+      ],
+      "camera_zoom": 1.0
+    },
+    "bamboo_pasture": {
+      "tilemap": "zones/bamboo_pasture.tilemap.json",
+      "display_name": "Bamboo Pasture",
+      "spawn": [
+        14.5,
+        4.0
+      ],
+      "props": [
+        {
+          "id": "pasture_barn",
+          "atlas": "pasture_festival",
+          "rect": [
+            0,
+            96,
+            192,
+            160
+          ],
+          "world_pos": [
+            8.5,
+            4.55
+          ],
+          "size": [
+            6.4,
+            5.3
+          ],
+          "foot_y": 7.2
+        },
+        {
+          "id": "pasture_trough_1",
+          "atlas": "pasture_festival",
+          "rect": [
+            704,
+            0,
+            96,
+            64
+          ],
+          "world_pos": [
+            8.5,
+            9.4
+          ],
+          "size": [
+            2.4,
+            1.6
+          ],
+          "foot_y": 10.2
+        },
+        {
+          "id": "pasture_cheese_press",
+          "atlas": "pasture_festival",
+          "rect": [
+            384,
+            0,
+            64,
+            64
+          ],
+          "world_pos": [
+            16.5,
+            7.4
+          ],
+          "size": [
+            1.6,
+            1.6
+          ],
+          "foot_y": 8.2
+        },
+        {
+          "id": "pasture_tea_roaster",
+          "atlas": "pasture_festival",
+          "rect": [
+            448,
+            0,
+            64,
+            64
+          ],
+          "world_pos": [
+            18.6,
+            7.4
+          ],
+          "size": [
+            1.6,
+            1.6
+          ],
+          "foot_y": 8.2
+        },
+        {
+          "id": "pasture_mayo_maker",
+          "atlas": "pasture_festival",
+          "rect": [
+            512,
+            0,
+            64,
+            64
+          ],
+          "world_pos": [
+            20.6,
+            7.4
+          ],
+          "size": [
+            1.6,
+            1.6
+          ],
+          "foot_y": 8.2
+        },
+        {
+          "id": "pasture_lantern_1",
+          "atlas": "props",
+          "rect": [
+            0,
+            348,
+            96,
+            160
+          ],
+          "world_pos": [
+            12.2,
+            7.475
+          ],
+          "size": [
+            1.35,
+            2.25
+          ],
+          "foot_y": 8.6
+        },
+        {
+          "id": "pasture_bamboo_1",
+          "atlas": "structures",
+          "rect": [
+            544,
+            448,
+            192,
+            256
+          ],
+          "world_pos": [
+            3.2,
+            4.475
+          ],
+          "size": [
+            2.9,
+            3.85
+          ],
+          "foot_y": 6.4
+        },
+        {
+          "id": "pasture_bamboo_2",
+          "atlas": "structures",
+          "rect": [
+            544,
+            448,
+            192,
+            256
+          ],
+          "world_pos": [
+            27.2,
+            13.875
+          ],
+          "size": [
+            2.9,
+            3.85
+          ],
+          "foot_y": 15.8
+        },
+        {
+          "id": "pasture_hay_1",
+          "atlas": "props",
+          "rect": [
+            106,
+            348,
+            128,
+            112
+          ],
+          "world_pos": [
+            4.8,
+            12.675
+          ],
+          "size": [
+            2.0,
+            1.85
+          ],
+          "foot_y": 13.6
+        },
+        {
+          "id": "pasture_fence_w",
+          "atlas": "props",
+          "rect": [
+            600,
+            170,
+            96,
+            72
+          ],
+          "world_pos": [
+            7.0,
+            17.05
+          ],
+          "size": [
+            2.0,
+            1.1
+          ],
+          "foot_y": 17.6
+        },
+        {
+          "id": "pasture_fence_e",
+          "atlas": "props",
+          "rect": [
+            600,
+            170,
+            96,
+            72
+          ],
+          "world_pos": [
+            18.0,
+            17.05
+          ],
+          "size": [
+            2.0,
+            1.1
+          ],
+          "foot_y": 17.6
+        }
+      ],
+      "lights": [
+        {
+          "position": [
+            18.6,
+            7.6
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            12.2,
+            7.0
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            8.5,
+            6.5
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.84,
+            0.5
+          ],
+          "intensity": 1.25,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        }
+      ],
+      "ambient": [
+        1.0,
+        0.99,
+        0.96
+      ],
+      "clear_color": [
+        0.14,
+        0.25,
+        0.16,
+        1.0
+      ],
+      "bgm_layer": "pasture",
+      "camera_bounds": [
+        0.0,
+        0.0,
+        30.0,
+        22.0
+      ],
+      "camera_zoom": 1.0
+    },
+    "moon_festival": {
+      "tilemap": "zones/moon_festival.tilemap.json",
+      "display_name": "Moon Festival Plaza",
+      "spawn": [
+        14.0,
+        14.2
+      ],
+      "props": [
+        {
+          "id": "fest_arch",
+          "atlas": "pasture_festival",
+          "rect": [
+            224,
+            96,
+            224,
+            128
+          ],
+          "world_pos": [
+            14.0,
+            3.4
+          ],
+          "size": [
+            6.4,
+            3.6
+          ],
+          "foot_y": 5.2
+        },
+        {
+          "id": "fest_fair_table",
+          "atlas": "pasture_festival",
+          "rect": [
+            480,
+            96,
+            160,
+            128
+          ],
+          "world_pos": [
+            14.0,
+            9.65
+          ],
+          "size": [
+            4.4,
+            3.5
+          ],
+          "foot_y": 11.4
+        },
+        {
+          "id": "fest_stall_w",
+          "atlas": "pasture_festival",
+          "rect": [
+            672,
+            96,
+            128,
+            128
+          ],
+          "world_pos": [
+            6.6,
+            7.7
+          ],
+          "size": [
+            3.4,
+            3.4
+          ],
+          "foot_y": 9.4
+        },
+        {
+          "id": "fest_stall_e",
+          "atlas": "pasture_festival",
+          "rect": [
+            672,
+            96,
+            128,
+            128
+          ],
+          "world_pos": [
+            21.4,
+            7.7
+          ],
+          "size": [
+            3.4,
+            3.4
+          ],
+          "foot_y": 9.4
+        },
+        {
+          "id": "fest_lantern_nw",
+          "atlas": "props",
+          "rect": [
+            0,
+            348,
+            96,
+            160
+          ],
+          "world_pos": [
+            8.8,
+            5.875
+          ],
+          "size": [
+            1.35,
+            2.25
+          ],
+          "foot_y": 7.0
+        },
+        {
+          "id": "fest_lantern_ne",
+          "atlas": "props",
+          "rect": [
+            0,
+            348,
+            96,
+            160
+          ],
+          "world_pos": [
+            19.2,
+            5.875
+          ],
+          "size": [
+            1.35,
+            2.25
+          ],
+          "foot_y": 7.0
+        },
+        {
+          "id": "fest_lantern_sw",
+          "atlas": "props",
+          "rect": [
+            0,
+            348,
+            96,
+            160
+          ],
+          "world_pos": [
+            8.8,
+            13.375
+          ],
+          "size": [
+            1.35,
+            2.25
+          ],
+          "foot_y": 14.5
+        },
+        {
+          "id": "fest_lantern_se",
+          "atlas": "props",
+          "rect": [
+            0,
+            348,
+            96,
+            160
+          ],
+          "world_pos": [
+            19.2,
+            13.375
+          ],
+          "size": [
+            1.35,
+            2.25
+          ],
+          "foot_y": 14.5
+        },
+        {
+          "id": "fest_peach_1",
+          "atlas": "structures",
+          "rect": [
+            272,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            3.4,
+            4.075
+          ],
+          "size": [
+            3.8,
+            4.25
+          ],
+          "foot_y": 6.2
+        },
+        {
+          "id": "fest_willow_1",
+          "atlas": "structures",
+          "rect": [
+            0,
+            448,
+            256,
+            288
+          ],
+          "world_pos": [
+            24.8,
+            13.55
+          ],
+          "size": [
+            4.0,
+            4.5
+          ],
+          "foot_y": 15.8
+        }
+      ],
+      "lights": [
+        {
+          "position": [
+            14.0,
+            3.6
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            14.0,
+            9.8
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            6.6,
+            7.4
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            21.4,
+            7.4
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            8.8,
+            5.4
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            19.2,
+            5.4
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            8.8,
+            12.9
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            19.2,
+            12.9
+          ],
+          "radius": 4.6,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            14.0,
+            4.8
+          ],
+          "radius": 5.2,
+          "color": [
+            1.0,
+            0.78,
+            0.38
+          ],
+          "intensity": 1.4,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            6.6,
+            8.5
+          ],
+          "radius": 4.8,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            21.4,
+            8.5
+          ],
+          "radius": 4.8,
+          "color": [
+            1.0,
+            0.82,
+            0.45
+          ],
+          "intensity": 1.3,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        },
+        {
+          "position": [
+            14.0,
+            10.6
+          ],
+          "radius": 5.4,
+          "color": [
+            1.0,
+            0.86,
+            0.52
+          ],
+          "intensity": 1.45,
+          "height": 0.45,
+          "shadow_enabled": true,
+          "shadow_filter": "pcf5",
+          "shadow_smooth": 0.22
+        }
+      ],
+      "ambient": [
+        0.76,
+        0.78,
+        0.94
+      ],
+      "clear_color": [
+        0.1,
+        0.11,
+        0.2,
+        1.0
+      ],
+      "bgm_layer": "festival",
+      "camera_bounds": [
+        0.0,
+        0.0,
+        28.0,
+        20.0
+      ],
+      "camera_zoom": 1.0
+    }
+  },
+  "chunk_stream": {
+    "chunk_edge_tiles": 16,
+    "load_radius_chunks": 2,
+    "evict_radius_chunks": 4,
+    "max_loads_per_frame": 6
+  },
+  "layered_bgm": [
+    {
+      "name": "farm",
+      "sound_key": "bgm_village",
+      "initial_weight": 1.0
+    },
+    {
+      "name": "pasture",
+      "sound_key": "bgm_village",
+      "initial_weight": 0.0
+    },
+    {
+      "name": "festival",
+      "sound_key": "bgm_village",
+      "initial_weight": 0.0
+    },
+    {
+      "name": "cave",
+      "sound_key": "bgm_village",
+      "initial_weight": 0.0
+    },
+    {
+      "name": "town",
+      "sound_key": "bgm_village",
+      "initial_weight": 0.0
+    }
+  ],
+  "initial_gold": 250,
+  "initial_stamina": 100.0,
+  "initial_season": "autumn",
+  "initial_day": 15,
+  "items": [
+    {
+      "id": "fresh_rice",
+      "name": "Fresh Rice",
+      "max_stack": 99,
+      "sell_price": 45,
+      "edible": false,
+      "tool_kind": null
+    },
+    {
+      "id": "tea_leaf",
+      "name": "Tea Leaf",
+      "max_stack": 99,
+      "sell_price": 55,
+      "edible": false,
+      "tool_kind": null
+    },
+    {
+      "id": "golden_pumpkin",
+      "name": "Golden Pumpkin",
+      "max_stack": 99,
+      "sell_price": 210,
+      "edible": false,
+      "tool_kind": null
+    },
+    {
+      "id": "fresh_egg",
+      "name": "Fresh Egg",
+      "max_stack": 99,
+      "sell_price": 65,
+      "edible": true,
+      "tool_kind": null
+    },
+    {
+      "id": "fresh_milk",
+      "name": "Fresh Milk",
+      "max_stack": 99,
+      "sell_price": 120,
+      "edible": true,
+      "tool_kind": null
+    },
+    {
+      "id": "duck_feather",
+      "name": "Jade Feather",
+      "max_stack": 99,
+      "sell_price": 140,
+      "edible": false,
+      "tool_kind": null
+    },
+    {
+      "id": "artisan_cheese",
+      "name": "Artisan Cheese",
+      "max_stack": 99,
+      "sell_price": 240,
+      "edible": true,
+      "tool_kind": null
+    },
+    {
+      "id": "osmanthus_tea",
+      "name": "Osmanthus Tea",
+      "max_stack": 99,
+      "sell_price": 215,
+      "edible": true,
+      "tool_kind": null
+    },
+    {
+      "id": "bamboo_tea_cake",
+      "name": "Bamboo Tea Cake",
+      "max_stack": 99,
+      "sell_price": 230,
+      "edible": true,
+      "tool_kind": null
+    },
+    {
+      "id": "river_carp",
+      "name": "River Carp",
+      "max_stack": 99,
+      "sell_price": 185,
+      "edible": false,
+      "tool_kind": null
+    },
+    {
+      "id": "spirit_crystal",
+      "name": "Spirit Crystal",
+      "max_stack": 99,
+      "sell_price": 260,
+      "edible": false,
+      "tool_kind": null
+    }
+  ],
+  "item_categories": {
+    "fresh_rice": "crop",
+    "tea_leaf": "crop",
+    "golden_pumpkin": "crop",
+    "fresh_egg": "animal_product",
+    "fresh_milk": "animal_product",
+    "duck_feather": "animal_product",
+    "artisan_cheese": "artisan",
+    "osmanthus_tea": "artisan",
+    "bamboo_tea_cake": "cooking",
+    "river_carp": "fish",
+    "spirit_crystal": "mineral"
+  },
+  "initial_inventory": [
+    {
+      "item_id": "fresh_rice",
+      "count": 4,
+      "quality": "gold"
+    },
+    {
+      "item_id": "tea_leaf",
+      "count": 4,
+      "quality": "gold"
+    },
+    {
+      "item_id": "golden_pumpkin",
+      "count": 2,
+      "quality": "gold"
+    },
+    {
+      "item_id": "river_carp",
+      "count": 2,
+      "quality": "gold"
+    },
+    {
+      "item_id": "spirit_crystal",
+      "count": 2,
+      "quality": "iridium"
+    }
+  ],
+  "animal_defs": [
+    {
+      "id": "hen_white",
+      "name": "Silkie Hen",
+      "species": "hen",
+      "produce_item": "fresh_egg",
+      "deluxe_produce_item": "fresh_egg",
+      "produce_interval_days": 1,
+      "buy_price": 300
+    },
+    {
+      "id": "duck_jade",
+      "name": "Jade Duck",
+      "species": "duck",
+      "produce_item": "duck_feather",
+      "deluxe_produce_item": "duck_feather",
+      "produce_interval_days": 1,
+      "buy_price": 450
+    },
+    {
+      "id": "cow_milk",
+      "name": "Meadow Cow",
+      "species": "cow",
+      "produce_item": "fresh_milk",
+      "deluxe_produce_item": "fresh_milk",
+      "produce_interval_days": 1,
+      "buy_price": 650
+    }
+  ],
+  "livestock": [
+    {
+      "id": "hen_1",
+      "def_id": "hen_white",
+      "name": "Clover",
+      "zone": "bamboo_pasture",
+      "pos": [
+        11.2,
+        8.6
+      ]
+    },
+    {
+      "id": "duck_1",
+      "def_id": "duck_jade",
+      "name": "Pebble",
+      "zone": "bamboo_pasture",
+      "pos": [
+        13.4,
+        9.2
+      ]
+    },
+    {
+      "id": "cow_1",
+      "def_id": "cow_milk",
+      "name": "Breeze",
+      "zone": "bamboo_pasture",
+      "pos": [
+        11.8,
+        11.4
+      ]
+    }
+  ],
+  "artisan_stations": [
+    {
+      "id": "cheese_press",
+      "label": "Cheese Press",
+      "zone": "bamboo_pasture",
+      "pos": [
+        16.5,
+        8.2
+      ],
+      "input_item": "fresh_milk",
+      "output_item": "artisan_cheese",
+      "process_hours": 4.0
+    },
+    {
+      "id": "tea_roaster",
+      "label": "Tea Roaster",
+      "zone": "bamboo_pasture",
+      "pos": [
+        18.6,
+        8.2
+      ],
+      "input_item": "tea_leaf",
+      "output_item": "osmanthus_tea",
+      "process_hours": 3.0
+    }
+  ],
+  "cooking_recipes": [
+    {
+      "id": "bamboo_tea_cake",
+      "name": "Bamboo Tea Cake",
+      "ingredients": [
+        {
+          "item_id": "fresh_rice",
+          "count": 1
+        },
+        {
+          "item_id": "tea_leaf",
+          "count": 1
+        }
+      ],
+      "output_item": "bamboo_tea_cake",
+      "stamina_restore": 30,
+      "hp_restore": 15,
+      "buff": [
+        "speed_boost",
+        0.3,
+        120.0
+      ]
+    }
+  ],
+  "festivals": [
+    {
+      "id": "moon_festival",
+      "name": "Moon Harvest Fair",
+      "season": "autumn",
+      "day": 16,
+      "zone": "moon_festival",
+      "description": "Autumn Lantern & 9-Slot Grange Fair",
+      "grand_prize_gold": 1000
+    }
+  ],
+  "ui_tree_file": "ui/windrest_hud.json",
+  "auto_scripts": {
+    "node_scripts": [
+      {
+        "node_name": "WorldCtrl",
+        "script": "scripts/world_ctrl.at",
+        "on_ready": "on_ready",
+        "on_interact": "on_interact",
+        "on_ui_action": "on_ui_action"
+      },
+      {
+        "node_name": "RanchCtrl",
+        "script": "scripts/ranch_ctrl.at",
+        "on_ui_action": "on_ui_action"
+      },
+      {
+        "node_name": "FestivalCtrl",
+        "script": "scripts/festival_ctrl.at",
+        "on_ui_action": "on_ui_action"
+      },
+      {
+        "node_name": "UiCtrl",
+        "script": "scripts/ui_ctrl.at",
+        "on_ui_action": "on_ui_action"
+      }
+    ]
+  }
+}

@@ -1,8 +1,10 @@
 @echo off
 setlocal
 set ROOT=%~dp0
-if exist "%ROOT%WindRestHaven.exe" (
-    "%ROOT%WindRestHaven.exe" --project "%ROOT%."
+set RUNTIME_EXE=d:\autostack\auto-ui\crates\autographics-auto-driver\target\release\age-2d-window.exe
+if exist "%ROOT%age-2d-window.exe" set RUNTIME_EXE=%ROOT%age-2d-window.exe
+if exist "%ROOT%WindRestHavenAuto.pck" (
+    "%RUNTIME_EXE%" --pck "%ROOT%WindRestHavenAuto.pck" --window
 ) else (
-    cargo run --release --manifest-path "%ROOT%runner\Cargo.toml" -- --project "%ROOT%." --window
+    "%RUNTIME_EXE%" --project "%ROOT%." --window
 )

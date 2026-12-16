@@ -1,0 +1,48 @@
+// Pure AutoLang Adaptive HUD & Modal Panel Router (Zero Rust)
+
+fn main() int {
+    return 0
+}
+
+pub fn on_ui_action(ctx str) str {
+    if ctx.contains("event=ui_action:key_m") {
+        return "ui_show|panel_world_map|true;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;play_sfx|sfx_ui_move"
+    }
+    if ctx.contains("event=ui_action:key_r") {
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|true;ui_show|panel_cooking|false;ui_show|panel_festival|false;play_sfx|sfx_ui_move"
+    }
+    if ctx.contains("event=ui_action:key_c") {
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|true;ui_show|panel_festival|false;play_sfx|sfx_ui_move"
+    }
+    if ctx.contains("event=ui_action:key_f") {
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|true;play_sfx|sfx_ui_move"
+    }
+    if ctx.contains("event=ui_action:key_esc") {
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false"
+    }
+    if ctx.contains("event=ui_action:travel_") {
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false"
+    }
+    if ctx.contains("event=ui_action:key_1") {
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false"
+    }
+    if ctx.contains("event=ui_action:key_2") {
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false"
+    }
+    if ctx.contains("event=ui_action:key_3") {
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false"
+    }
+    if ctx.contains("event=ui_action:key_4") {
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false"
+    }
+    if ctx.contains("event=ui_action:key_5") {
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false"
+    }
+    if ctx.contains("event=ui_action:key_6") {
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false"
+    }
+    if ctx.contains("event=ui_action:key_7") {
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false"
+    }
+    return ""
+}
