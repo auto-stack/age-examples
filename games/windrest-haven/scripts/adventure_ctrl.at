@@ -14,10 +14,16 @@ pub fn on_ui_action(ctx str) str {
     if ctx.contains("event=ui_action:fish_reel_off") {
         return "fish_reel|false"
     }
-    if ctx.contains("event=ui_action:key_attack") {
-        return "melee_swing|30|2.8;play_anim|action_harvest|0.25;play_sfx|sfx_plant;ui_set_text|banner_lbl|[color=#FF9988]Swung Pickaxe in Spirit Cave![/color];set_banner|Melee Attack"
+    if ctx.contains("event=ui_action:key_attack;") {
+        return "combat_action|cave_slash_1;melee_swing|24|2.8;play_anim|action_harvest|0.25;play_sfx|sfx_plant;ui_set_text|banner_lbl|[color=#FF9988]Spirit Blade Combo in Spirit Cave![/color];set_banner|Melee Attack"
     }
-    if ctx.contains("event=ui_action:key_descend") {
+    if ctx.contains("event=ui_action:key_dash;") {
+        return "combat_dash|1.4|0.0|0.25;play_sfx|sfx_ui_move;spawn_float_text|SHADOW STEP!|#66E6FF;set_banner|Cave Dash"
+    }
+    if ctx.contains("event=ui_action:key_parry;") {
+        return "combat_telegraph|cave_slam|8.0|13.8|1.9|1.0;combat_guard|0.5|0.25;combat_enemy_strike|cave_slime_1;combat_status|nearest|burn|2|4.0;play_sfx|sfx_harvest;ui_set_text|banner_lbl|[color=#FFD166]Parried Cave Strike & Ignited Burn![/color];set_banner|Parry Counter"
+    }
+    if ctx.contains("event=ui_action:key_descend;") {
         return "mine_descend;play_sfx|sfx_dusk;ui_set_text|banner_lbl|[color=#88D8FF]Descended Deeper into Spirit Cave (Floor {mine_floor})[/color];set_banner|Mine Descended"
     }
     if ctx.contains("event=ui_action:key_esc") {
