@@ -14,7 +14,7 @@ pub fn on_ui_action(ctx str) str {
     if ctx.contains("event=ui_action:key_c") {
         return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|true;ui_show|panel_festival|false;ui_show|panel_backpack|false;ui_show|panel_shop|false;ui_show|panel_quests|false;ui_show|panel_dialogue|false;play_sfx|sfx_ui_move"
     }
-    if ctx.contains("event=ui_action:key_f") {
+    if ctx.contains("event=ui_action:key_f") && !ctx.contains("event=ui_action:key_fish") {
         return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|true;ui_show|panel_backpack|false;ui_show|panel_shop|false;ui_show|panel_quests|false;ui_show|panel_dialogue|false;play_sfx|sfx_ui_move"
     }
     if ctx.contains("event=ui_action:key_bag") {

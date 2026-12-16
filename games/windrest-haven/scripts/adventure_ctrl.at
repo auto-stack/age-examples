@@ -1,0 +1,27 @@
+// Pure AutoLang Creek Fishing & Spirit Cave Combat Controller (Zero Rust)
+
+fn main() int {
+    return 0
+}
+
+pub fn on_ui_action(ctx str) str {
+    if ctx.contains("event=ui_action:key_fish") {
+        return "fish_cast|river_crucian;ui_set_text|banner_lbl|[color=#88D8FF]Cast line into river! Hold [Space/Click] when it bites![/color];set_banner|Fishing Cast"
+    }
+    if ctx.contains("event=ui_action:fish_reel_on") {
+        return "fish_reel|true"
+    }
+    if ctx.contains("event=ui_action:fish_reel_off") {
+        return "fish_reel|false"
+    }
+    if ctx.contains("event=ui_action:key_attack") {
+        return "melee_swing|30|2.8;play_anim|action_harvest|0.25;play_sfx|sfx_plant;ui_set_text|banner_lbl|[color=#FF9988]Swung Pickaxe in Spirit Cave![/color];set_banner|Melee Attack"
+    }
+    if ctx.contains("event=ui_action:key_descend") {
+        return "mine_descend;play_sfx|sfx_dusk;ui_set_text|banner_lbl|[color=#88D8FF]Descended Deeper into Spirit Cave (Floor {mine_floor})[/color];set_banner|Mine Descended"
+    }
+    if ctx.contains("event=ui_action:key_esc") {
+        return "fish_cancel"
+    }
+    return ""
+}
