@@ -24,6 +24,12 @@ pub fn on_interact(ctx str) str {
     if ctx.contains("zone=moon_festival;") {
         return "fair_fill_best;fair_judge|moon_festival;ui_set_text|banner_lbl|[color=#FFD166]Moon Harvest Fair Judged! Grand Prize +1000g![/color];set_banner|Fair Judged"
     }
+    if ctx.contains("zone=qingxi_town;") {
+        return "npc_talk|elder_li;play_sfx|sfx_talk_open;set_banner|Talking to Elder Li"
+    }
+    if ctx.contains("zone=shop_interior;") {
+        return "npc_talk|merchant_su;play_sfx|sfx_talk_open;set_banner|Talking to Merchant Su"
+    }
     return "add_gold|15;ui_set_text|banner_lbl|[color=#FFE8A3]Villagers greeted your visit (+15g Gift)[/color];play_sfx|sfx_talk_open;set_banner|Town Greeted"
 }
 

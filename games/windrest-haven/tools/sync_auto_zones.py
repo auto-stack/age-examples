@@ -202,39 +202,6 @@ def _build_zone_props(zone_id: str, zone: dict, std_sprites: dict, pf_sprites: d
             }
         )
 
-    if zone_id == "qingxi_town":
-        for npc_id, sp_name, nx, ny in [
-            ("npc_elder", "elder_s_0", 12.0, 10.2),
-            ("npc_blacksmith", "npc_blacksmith_shi", 19.8, 9.8),
-            ("npc_herbalist", "npc_herbalist_liu", 22.8, 12.6),
-        ]:
-            resolved = _lookup_sprite(sp_name, std_sprites, pf_sprites)
-            if resolved:
-                atlas_id, rect = resolved
-                props.append(
-                    {
-                        "id": npc_id,
-                        "atlas": atlas_id,
-                        "rect": rect,
-                        "world_pos": [nx, ny - 0.85],
-                        "size": [1.5, 1.75],
-                        "foot_y": ny,
-                    }
-                )
-    elif zone_id == "shop_interior":
-        resolved = _lookup_sprite("npc_merchant_su", std_sprites, pf_sprites)
-        if resolved:
-            atlas_id, rect = resolved
-            props.append(
-                {
-                    "id": "npc_merchant",
-                    "atlas": atlas_id,
-                    "rect": rect,
-                    "world_pos": [8.0, 3.6],
-                    "size": [1.5, 1.75],
-                    "foot_y": 4.4,
-                }
-            )
     return props
 
 
@@ -713,6 +680,240 @@ def generate(root: Path, check_only: bool = False) -> None:
                 "grand_prize_gold": 1000,
             }
         ],
+        "npcs": [
+            {
+                "id": "elder_li",
+                "name": "Elder Li",
+                "atlas": "actors",
+                "rect": [0, 128, 104, 120],
+                "size": [1.5, 1.75],
+                "map_id": "qingxi_town",
+                "pos": [11.5, 10.2],
+                "speed": 2.2,
+                "schedule": [
+                    {"start_minute": 360, "map_id": "qingxi_town", "target_cell": [8, 11]},
+                    {"start_minute": 540, "map_id": "qingxi_town", "target_cell": [11, 13]},
+                    {"start_minute": 1020, "map_id": "qingxi_town", "target_cell": [10, 10]},
+                ],
+            },
+            {
+                "id": "blacksmith_shi",
+                "name": "Master Shi",
+                "atlas": "actors",
+                "rect": [336, 256, 104, 120],
+                "size": [1.5, 1.75],
+                "map_id": "qingxi_town",
+                "pos": [19.5, 9.8],
+                "speed": 2.0,
+                "schedule": [
+                    {"start_minute": 360, "map_id": "qingxi_town", "target_cell": [16, 10]},
+                    {"start_minute": 720, "map_id": "qingxi_town", "target_cell": [20, 12]},
+                ],
+            },
+            {
+                "id": "herbalist_liu",
+                "name": "Herbalist Liu",
+                "atlas": "actors",
+                "rect": [448, 256, 104, 120],
+                "size": [1.5, 1.75],
+                "map_id": "qingxi_town",
+                "pos": [22.5, 12.6],
+                "speed": 2.1,
+                "schedule": [
+                    {"start_minute": 360, "map_id": "qingxi_town", "target_cell": [18, 13]},
+                    {"start_minute": 600, "map_id": "qingxi_town", "target_cell": [21, 10]},
+                ],
+            },
+            {
+                "id": "merchant_su",
+                "name": "Merchant Su",
+                "atlas": "actors",
+                "rect": [224, 256, 104, 120],
+                "size": [1.5, 1.75],
+                "map_id": "shop_interior",
+                "pos": [8.0, 4.2],
+                "speed": 1.8,
+                "schedule": [
+                    {"start_minute": 360, "map_id": "shop_interior", "target_cell": [8, 4]},
+                    {"start_minute": 1080, "map_id": "shop_interior", "target_cell": [7, 6]},
+                ],
+            },
+        ],
+        "npc_friendships": [
+            {
+                "npc_id": "elder_li",
+                "display_name": "Elder Li",
+                "loved": ["tea_leaf", "osmanthus_tea", "golden_pumpkin"],
+                "liked": ["fresh_rice", "peach_berry"],
+                "portrait_atlas": "actors",
+                "portrait_rect": [0, 256, 104, 120],
+            },
+            {
+                "npc_id": "merchant_su",
+                "display_name": "Merchant Su",
+                "loved": ["bamboo_tea_cake", "peach_berry"],
+                "liked": ["fresh_rice", "fresh_egg"],
+                "portrait_atlas": "actors",
+                "portrait_rect": [224, 256, 104, 120],
+            },
+            {
+                "npc_id": "blacksmith_shi",
+                "display_name": "Master Shi",
+                "loved": ["spirit_crystal", "earth_crystal"],
+                "liked": ["jade_radish"],
+                "portrait_atlas": "actors",
+                "portrait_rect": [336, 256, 104, 120],
+            },
+            {
+                "npc_id": "herbalist_liu",
+                "display_name": "Herbalist Liu",
+                "loved": ["jade_radish", "tea_leaf"],
+                "liked": ["fresh_milk", "duck_feather"],
+                "portrait_atlas": "actors",
+                "portrait_rect": [448, 256, 104, 120],
+            },
+        ],
+        "dialogues": {
+            "elder_li": {
+                "root": "greet",
+                "nodes": {
+                    "greet": {
+                        "id": "greet",
+                        "speaker": "Elder Li",
+                        "text": "Welcome to QingXi Town! The autumn harvest looks bright this year.",
+                        "choices": [
+                            {
+                                "text": "Share harvest news",
+                                "next_node": "story",
+                                "effects": [
+                                    {"op": "set_flag", "flag": "elder_befriended"},
+                                    {"op": "friendship_delta", "delta": 30},
+                                ],
+                            },
+                            {
+                                "text": "Ask about Spirit Cave",
+                                "next_node": "lore",
+                                "effects": [
+                                    {"op": "set_flag", "flag": "cave_lore"},
+                                    {"op": "give_item", "item_id": "rice_seed", "count": 2},
+                                ],
+                            },
+                        ],
+                    },
+                    "story": {
+                        "id": "story",
+                        "speaker": "Elder Li",
+                        "text": "Blessings upon WindRest Farm! Keep tending the soil with care.",
+                        "choices": [],
+                    },
+                    "lore": {
+                        "id": "lore",
+                        "speaker": "Elder Li",
+                        "text": "Spirit Crystal Cave glitters to the northeast. Take these extra seeds too!",
+                        "choices": [],
+                    },
+                },
+            },
+            "merchant_su": {
+                "root": "greet",
+                "nodes": {
+                    "greet": {
+                        "id": "greet",
+                        "speaker": "Merchant Su",
+                        "text": "Finest seeds and produce in QingXi General Store! Press [P] anytime to trade.",
+                        "choices": [
+                            {
+                                "text": "Happy to do business",
+                                "next_node": "browse",
+                                "effects": [
+                                    {"op": "set_flag", "flag": "visited_shop"},
+                                    {"op": "friendship_delta", "delta": 15},
+                                ],
+                            },
+                            {"text": "See you later", "next_node": None, "effects": []},
+                        ],
+                    },
+                    "browse": {
+                        "id": "browse",
+                        "speaker": "Merchant Su",
+                        "text": "Golden Pumpkins and fresh crops always fetch top prices here!",
+                        "choices": [],
+                    },
+                },
+            },
+            "blacksmith_shi": {
+                "root": "greet",
+                "nodes": {
+                    "greet": {
+                        "id": "greet",
+                        "speaker": "Master Shi",
+                        "text": "Keep your Spirit Pickaxe sharp if you venture down into the cave!",
+                        "choices": [
+                            {
+                                "text": "Thank you, Master Shi",
+                                "next_node": None,
+                                "effects": [{"op": "friendship_delta", "delta": 20}],
+                            }
+                        ],
+                    }
+                },
+            },
+            "herbalist_liu": {
+                "root": "greet",
+                "nodes": {
+                    "greet": {
+                        "id": "greet",
+                        "speaker": "Herbalist Liu",
+                        "text": "Fresh Tea Leaf and Jade Radish make wonderful autumn tonics.",
+                        "choices": [
+                            {
+                                "text": "Good advice!",
+                                "next_node": None,
+                                "effects": [{"op": "friendship_delta", "delta": 20}],
+                            }
+                        ],
+                    }
+                },
+            },
+        },
+        "shop_catalog": [
+            {"item_id": "rice_seed", "buy_price": 20, "sell_price": 10},
+            {"item_id": "tea_seed", "buy_price": 25, "sell_price": 12},
+            {"item_id": "radish_seed", "buy_price": 35, "sell_price": 18},
+            {"item_id": "berry_seed", "buy_price": 50, "sell_price": 25},
+            {"item_id": "fresh_rice", "buy_price": 80, "sell_price": 45},
+            {"item_id": "golden_pumpkin", "buy_price": 350, "sell_price": 210},
+            {"item_id": "bamboo_tea_cake", "buy_price": 300, "sell_price": 230},
+        ],
+        "quests": [
+            {
+                "id": "q_autumn_harvest",
+                "title": "Autumn Pantry",
+                "description": "Deliver fresh autumn rice for QingXi Village.",
+                "goal_count": 1,
+                "progress": 0,
+                "reward_gold": 180,
+                "claimed": False,
+            },
+            {
+                "id": "q_friend_elder",
+                "title": "Town Elder's Tea",
+                "description": "Chat with Elder Li and share an autumn gift.",
+                "goal_count": 1,
+                "progress": 0,
+                "reward_gold": 120,
+                "claimed": False,
+            },
+            {
+                "id": "q_cave_crystals",
+                "title": "Crystal Collector",
+                "description": "Mine glowing crystals inside Spirit Crystal Cave.",
+                "goal_count": 2,
+                "progress": 0,
+                "reward_gold": 250,
+                "claimed": False,
+            },
+        ],
         "ui_tree_file": "ui/windrest_hud.json",
         "auto_scripts": {
             "node_scripts": [
@@ -731,6 +932,11 @@ def generate(root: Path, check_only: bool = False) -> None:
                 {
                     "node_name": "FestivalCtrl",
                     "script": "scripts/festival_ctrl.at",
+                    "on_ui_action": "on_ui_action",
+                },
+                {
+                    "node_name": "TownCtrl",
+                    "script": "scripts/town_ctrl.at",
                     "on_ui_action": "on_ui_action",
                 },
                 {

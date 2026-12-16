@@ -1,0 +1,45 @@
+// Pure AutoLang Town NPC Dialogue, Gifting, Shop & Notice Board Controller (Zero Rust)
+
+fn main() int {
+    return 0
+}
+
+pub fn on_ui_action(ctx str) str {
+    if ctx.contains("event=ui_action:talk_elder") {
+        return "npc_talk|elder_li;play_sfx|sfx_talk_open;set_banner|Talking to Elder Li"
+    }
+    if ctx.contains("event=ui_action:talk_merchant") {
+        return "npc_talk|merchant_su;play_sfx|sfx_talk_open;set_banner|Talking to Merchant Su"
+    }
+    if ctx.contains("event=ui_action:dlg_choose_0") {
+        return "dialogue_choose|0;play_sfx|sfx_ui_move;set_banner|Dialogue Choice 1"
+    }
+    if ctx.contains("event=ui_action:dlg_choose_1") {
+        return "dialogue_choose|1;play_sfx|sfx_ui_move;set_banner|Dialogue Choice 2"
+    }
+    if ctx.contains("event=ui_action:gift_elder") {
+        return "npc_gift|elder_li|tea_leaf;sync_inv_ui;play_sfx|sfx_gift;ui_set_text|banner_lbl|[color=#FF9BB8]Gifted Tea Leaf to Elder Li (+100 Friendship!)[/color];set_banner|Gifted Elder Li"
+    }
+    if ctx.contains("event=ui_action:gift_merchant") {
+        return "npc_gift|merchant_su|fresh_rice;sync_inv_ui;play_sfx|sfx_gift;ui_set_text|banner_lbl|[color=#FF9BB8]Gifted Fresh Rice to Merchant Su[/color];set_banner|Gifted Merchant Su"
+    }
+    if ctx.contains("event=ui_action:buy_rice_seed") {
+        return "shop_buy|rice_seed|2;sync_inv_ui;play_sfx|sfx_ui_move;ui_set_text|shop_status|[color=#66E0A3]Bought 2x Rice Seed (-40g)[/color];ui_set_text|banner_lbl|[color=#FFD166]Purchased 2x Rice Seed at General Store[/color];set_banner|Bought Seeds"
+    }
+    if ctx.contains("event=ui_action:buy_berry_seed") {
+        return "shop_buy|berry_seed|1;sync_inv_ui;play_sfx|sfx_ui_move;ui_set_text|shop_status|[color=#66E0A3]Bought 1x Peach Berry Seed (-50g)[/color];ui_set_text|banner_lbl|[color=#FFD166]Purchased 1x Peach Berry Seed[/color];set_banner|Bought Berry Seed"
+    }
+    if ctx.contains("event=ui_action:sell_pumpkin") {
+        return "shop_sell|golden_pumpkin|1;sync_inv_ui;play_sfx|sfx_harvest;ui_set_text|shop_status|[color=#FFD166]Sold 1x Golden Pumpkin (+210g!)[/color];ui_set_text|banner_lbl|[color=#66E0A3]Sold Golden Pumpkin to Merchant Su (+210g)[/color];set_banner|Sold Pumpkin"
+    }
+    if ctx.contains("event=ui_action:sell_rice") {
+        return "shop_sell|fresh_rice|1;sync_inv_ui;play_sfx|sfx_harvest;ui_set_text|shop_status|[color=#FFD166]Sold 1x Fresh Rice (+45g)[/color];ui_set_text|banner_lbl|[color=#66E0A3]Sold Fresh Rice (+45g)[/color];set_banner|Sold Rice"
+    }
+    if ctx.contains("event=ui_action:quest_claim_harvest") {
+        return "quest_advance|q_autumn_harvest|1;quest_claim|q_autumn_harvest;play_sfx|sfx_gift;ui_set_text|quest_status|[color=#66E0A3]Autumn Pantry Completed & Claimed (+180g)![/color];ui_set_text|banner_lbl|[color=#FFD166]Quest Reward Claimed: +180g![/color];set_banner|Quest Claimed"
+    }
+    if ctx.contains("event=ui_action:quest_claim_elder") {
+        return "quest_advance|q_friend_elder|1;quest_claim|q_friend_elder;play_sfx|sfx_gift;ui_set_text|quest_status|[color=#66E0A3]Town Elder's Tea Claimed (+120g)![/color];ui_set_text|banner_lbl|[color=#FFD166]Quest Reward Claimed: +120g![/color];set_banner|Elder Quest Claimed"
+    }
+    return ""
+}
