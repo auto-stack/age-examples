@@ -1,0 +1,12 @@
+// Whispering Lake & Meadow (P10-A) Pure-Auto UI Helper
+
+fn main() int {
+    return 0
+}
+
+pub fn on_ui_action(ctx str) str {
+    if ctx.contains("event=ui_action:toggle_fog;") {
+        return "postfx_grade|MistyJade|0.24;kv_set|fog|0.24"
+    }
+    return ""
+}

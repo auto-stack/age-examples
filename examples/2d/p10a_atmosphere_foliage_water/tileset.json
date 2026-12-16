@@ -1,0 +1,110 @@
+{
+  "schema": "age.tileset/2",
+  "tile_px": 64,
+  "atlases": [
+    {
+      "id": "terrain",
+      "path": "assets/terrain.png",
+      "width": 256,
+      "height": 128
+    }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "meadow",
+      "atlas": "terrain",
+      "rect": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 2,
+      "name": "wildflower",
+      "atlas": "terrain",
+      "rect": [
+        64,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 3,
+      "name": "path",
+      "atlas": "terrain",
+      "rect": [
+        128,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 4,
+      "name": "sand",
+      "atlas": "terrain",
+      "rect": [
+        192,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 5,
+      "name": "lake",
+      "atlas": "terrain",
+      "rect": [
+        0,
+        64,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 6,
+      "name": "pier",
+      "atlas": "terrain",
+      "rect": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 7,
+      "name": "shrine_stone",
+      "atlas": "terrain",
+      "rect": [
+        128,
+        64,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 8,
+      "name": "clover",
+      "atlas": "terrain",
+      "rect": [
+        192,
+        64,
+        64,
+        64
+      ],
+      "solid": false
+    }
+  ]
+}

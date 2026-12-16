@@ -1,0 +1,92 @@
+{
+  "root": {
+    "id": "hud_root",
+    "anchor": "full_rect",
+    "kind": {
+      "type": "panel",
+      "style": {
+        "bg_color": [0.0, 0.0, 0.0, 0.0],
+        "border_color": [0.0, 0.0, 0.0, 0.0],
+        "border_width": 0.0,
+        "padding": [14.0, 10.0, 14.0, 10.0]
+      }
+    },
+    "children": [
+      {
+        "id": "top_hud",
+        "anchor": "top_wide",
+        "offset": [0.0, 0.0, 0.0, 56.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "top_row",
+            "anchor": "full_rect",
+            "offset": [12.0, 8.0, -12.0, -8.0],
+            "kind": { "type": "hbox_container", "spacing": 14.0 },
+            "children": [
+              {
+                "id": "lbl_title",
+                "min_size": [320.0, 32.0],
+                "font_scale": 0.92,
+                "kind": { "type": "label", "text": "[b][color=#88F2C8]Whispering Lake & Meadow[/color][/b]" }
+              },
+              {
+                "id": "lbl_metrics",
+                "min_size": [820.0, 32.0],
+                "font_scale": 0.86,
+                "kind": {
+                  "type": "label",
+                  "text": "LUT:{kv.lut}  |  Fog:{kv.fog}  |  Ripples:{kv.ripples}  |  SFX:{kv.sfx_hits}"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bottom_bar",
+        "anchor": "bottom_wide",
+        "offset": [0.0, -66.0, 0.0, 0.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "btn_row",
+            "anchor": "full_rect",
+            "offset": [12.0, 8.0, -12.0, -8.0],
+            "kind": { "type": "hbox_container", "spacing": 12.0 },
+            "children": [
+              {
+                "id": "btn_ripple",
+                "min_size": [220.0, 40.0],
+                "font_scale": 0.85,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Lake Ripple", "action_id": "btn_ripple" }
+              },
+              {
+                "id": "btn_twilight",
+                "min_size": [230.0, 40.0],
+                "font_scale": 0.88,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Twilight + Stinger", "action_id": "btn_twilight" }
+              },
+              {
+                "id": "btn_leaf",
+                "min_size": [210.0, 40.0],
+                "font_scale": 0.88,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Rand Leaf SFX", "action_id": "btn_leaf_sfx" }
+              },
+              {
+                "id": "btn_misty",
+                "min_size": [190.0, 40.0],
+                "font_scale": 0.88,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "MistyJade LUT", "action_id": "btn_misty" }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
