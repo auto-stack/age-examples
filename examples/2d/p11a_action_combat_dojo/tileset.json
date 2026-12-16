@@ -1,0 +1,62 @@
+{
+  "schema": "age.tileset/2",
+  "tile_px": 64,
+  "atlases": [
+    {
+      "id": "t",
+      "path": "assets/terrain.png",
+      "width": 256,
+      "height": 128
+    }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "wood",
+      "atlas": "t",
+      "rect": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 2,
+      "name": "tatami",
+      "atlas": "t",
+      "rect": [
+        64,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 3,
+      "name": "trim",
+      "atlas": "t",
+      "rect": [
+        128,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 4,
+      "name": "wall",
+      "atlas": "t",
+      "rect": [
+        192,
+        0,
+        64,
+        64
+      ],
+      "solid": true
+    }
+  ]
+}
