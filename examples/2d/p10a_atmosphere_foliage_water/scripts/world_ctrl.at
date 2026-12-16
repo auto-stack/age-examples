@@ -1,0 +1,25 @@
+// Whispering Lake & Meadow (P10-A) Pure-Auto Controller (Zero Rust)
+
+fn main() int {
+    return 0
+}
+
+pub fn on_ready(ctx str) str {
+    return "foliage_scatter|0.8|1.2|9.5|4.6|210|101;foliage_scatter|0.8|6.2|9.5|9.2|210|202;postfx_grade|MistyJade|0.12;sfx_rand|leaf_pool;sfx_surface|grass;kv_set|lut|MistyJade;kv_set|fog|0.12;kv_set|ripples|0;kv_set|sfx_hits|1"
+}
+
+pub fn on_ui_action(ctx str) str {
+    if ctx.contains("event=ui_action:btn_ripple;") {
+        return "water_ripple|13.2|5.2|1.6;sfx_surface|water;postfx_grade|WarmGolden|0.08;kv_set|lut|WarmGolden;kv_set|fog|0.08;kv_add|ripples|1;kv_add|sfx_hits|1;particles_burst|splash|13.2|5.2|14|petals;spawn_float_text|LAKE RIPPLE!|#66E6FF"
+    }
+    if ctx.contains("event=ui_action:btn_twilight;") {
+        return "postfx_grade|TwilightCinema|0.20;bgm_stinger|sfx_stinger|0.25|2.0;bgm_duck|0.30|2.0;kv_set|lut|TwilightCinema;kv_set|fog|0.20;kv_add|sfx_hits|1;spawn_float_text|TWILIGHT STINGER|#FFD166"
+    }
+    if ctx.contains("event=ui_action:btn_leaf_sfx;") {
+        return "sfx_rand|leaf_pool;sfx_surface|grass;kv_add|sfx_hits|1;particles_burst|leaves|5.2|5.0|12|petals"
+    }
+    if ctx.contains("event=ui_action:btn_misty;") {
+        return "postfx_grade|MistyJade|0.18;kv_set|lut|MistyJade;kv_set|fog|0.18"
+    }
+    return ""
+}
