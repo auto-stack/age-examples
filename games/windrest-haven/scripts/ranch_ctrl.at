@@ -1,0 +1,21 @@
+// Pure AutoLang Livestock & Artisan Processing Controller (Zero Rust)
+
+fn main() int {
+    return 0
+}
+
+pub fn on_ui_action(ctx str) str {
+    if ctx.contains("event=ui_action:ranch_care") {
+        return "animal_feed_pet|all;ui_set_text|ranch_status|[color=#66E0A3]Fed, petted & grazed 3 animals! Sleep to harvest.[/color];ui_set_text|banner_lbl|[color=#66E0A3]All 3 Pasture Animals Happy![/color];play_sfx|sfx_gift;set_banner|Animals Tended"
+    }
+    if ctx.contains("event=ui_action:ranch_sleep") {
+        return "sleep_day;ui_set_progress|stamina_bar|100;ui_set_text|ranch_status|[color=#FFD166]New Dawn! Eggs, Feathers & Fresh Milk Ready![/color];ui_set_text|banner_lbl|[color=#FFD166]Autumn D16 Morning · Livestock Produce Ready![/color];set_banner|Produce Ready"
+    }
+    if ctx.contains("event=ui_action:ranch_collect") {
+        return "animal_collect|all;ui_set_text|ranch_status|[color=#66E0A3]Collected Eggs, Feathers & Milk into Backpack![/color];ui_set_text|banner_lbl|[color=#66E0A3]Collected Pasture Produce (+3 Items)[/color];play_sfx|sfx_harvest;set_banner|Produce Collected"
+    }
+    if ctx.contains("event=ui_action:artisan_run") {
+        return "artisan_load|all;artisan_advance|4.5;artisan_collect|all;ui_set_text|ranch_status|[color=#FFD166]Processed Artisan Cheese & Osmanthus Tea![/color];ui_set_text|banner_lbl|[color=#FFD166]Artisan Cheese & Osmanthus Tea Crafted![/color];play_sfx|sfx_harvest;set_banner|Artisan Complete"
+    }
+    return ""
+}

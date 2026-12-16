@@ -1,5 +1,24 @@
 # 《风栖桃源》（Windrest Haven）
 
+## Phase 6: 零 Rust 纯 AutoLang 模式（推荐主入口）
+
+自 Phase 6 (`W2D-25` + `W2D-26`) 起，《风栖桃源》全面实现 **引擎与游戏逻辑彻底分离** —— 无需任何工程级 Rust 代码：
+- **通用引擎运行时**：`age-2d-window.exe`（位于 `auto-ui/crates/autographics-auto-driver/target/release/age-2d-window.exe`）
+- **纯 AutoLang 逻辑脚本**：`scripts/{world_ctrl,ranch_ctrl,festival_ctrl,ui_ctrl}.at`（通过 `AutoLang Scripting 2.0` 双向协议驱动 7 场景切换、牧场畜牧与工坊、灶台料理与移动加速 Buff、月华灯会 9 格丰收评比与存档）
+- **声明式工程与 UI**：`project.json`、`zones/*.tilemap.json`（由 `tools/sync_auto_zones.py` 确定性生成）、`ui/windrest_hud.json`
+
+```powershell
+# 启动纯 Auto 版《风栖桃源》（零 Rust 编译）
+.\games\windrest-haven\launch.cmd
+
+# 打包纯 Auto 独立 .pck 包并跑全流程端到端门禁
+python .\examples\2d\verify_w2d_25.py
+```
+
+> **历史兼容说明**：`runner/`（`WindRestHaven.exe` / `launch_legacy_rust.cmd`）保留作为 Phase 1–5 历史版本与兼容门禁（`verify_w2d_15.py` / `verify_w2d_18.py` / `verify_w2d_23.py`）之用，不再承担《风栖桃源》的新玩法开发。
+
+---
+
 基于 **AGE (`agp::render2d::oblique2d`)** 与 **ACE AutoVM (`ace-core` / `ace-lowering` / `ace-av-core`)** 的国风高像素 3/4 斜俯视角村落展示工程。
 
 ## 画面与技术特色
