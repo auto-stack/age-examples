@@ -121,7 +121,7 @@
             "id": "banner_lbl",
             "anchor": "full_rect",
             "offset": [14.0, 7.0, -14.0, -5.0],
-            "kind": { "type": "label", "text": "[color=#FFE8A3]WASD Move · E Talk/Interact · 1-9 Hotbar · B Bag · P Shop · Q Quests · M/R/C/F[/color]" }
+            "kind": { "type": "label", "text": "[color=#FFE8A3]WASD Move · E Talk · G Fish · X Attack · L Floor · B Bag · P Shop · Q Quest · M/R/C/F[/color]" }
           }
         ]
       },
