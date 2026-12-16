@@ -1,0 +1,104 @@
+{
+  "schema": "age.game2d/2",
+  "title": "Skyline Spire (P9-A Pure-Auto Platformer)",
+  "tilemap": "spire.tilemap.json",
+  "viewport": [1280, 720],
+  "base_viewport": [1280, 720],
+  "stretch_mode": "canvas_items",
+  "stretch_aspect": "keep",
+  "nav_enabled": true,
+  "sandbox_scripts": true,
+  "extra_atlases": {
+    "spire": "assets/spire_atlas.png"
+  },
+  "sound_assets": {
+    "sfx_jump": "assets/jump.wav",
+    "sfx_coin": "assets/coin.wav"
+  },
+  "initial_kv": {
+    "crystals": "0",
+    "dart_hits": "0",
+    "timer_state": "Init",
+    "phase": "Init",
+    "bgm_pct": "100",
+    "lang": "en"
+  },
+  "i18n": {
+    "default_locale": "en",
+    "active_locale": "en",
+    "tables": {
+      "en": {
+        "title": "Skyline Spire",
+        "crystals": "Crystals",
+        "darts": "Darts",
+        "timer": "Timer",
+        "phase": "State",
+        "btn_dart": "Fire Dart",
+        "btn_beacon": "Flare Light",
+        "btn_music": "BGM 40%",
+        "btn_locale": "Lang: EN/ZH"
+      },
+      "zh_CN": {
+        "title": "云端尖塔",
+        "crystals": "水晶",
+        "darts": "飞镖",
+        "timer": "计时器",
+        "phase": "状态",
+        "btn_dart": "发射飞镖",
+        "btn_beacon": "点亮灯塔",
+        "btn_music": "音乐 40%",
+        "btn_locale": "切换语言"
+      }
+    }
+  },
+  "lighting": {
+    "enabled": true,
+    "ambient": [0.48, 0.52, 0.66],
+    "lights": []
+  },
+  "character_body": {
+    "motion_mode": "grounded",
+    "gravity": 24.0,
+    "jump_speed": 12.0,
+    "max_fall_speed": 20.0
+  },
+  "player": {
+    "atlas": "spire",
+    "rect": [96, 0, 32, 32],
+    "spawn": [2.5, 7.2],
+    "size": [1.0, 1.0],
+    "radius": 0.35,
+    "speed": 5.8,
+    "jump_impulse": 12.0
+  },
+  "camera": {
+    "left": 0.0,
+    "top": 0.0,
+    "width": 18.0,
+    "height": 10.125,
+    "clear_color": [0.06, 0.07, 0.13, 1.0]
+  },
+  "camera_fx": {
+    "deadzone": [1.5, 1.0],
+    "smooth_speed": 7.0,
+    "bounds": [0.0, 0.0, 18.0, 10.125],
+    "pixels_per_unit": 64.0,
+    "integer_zoom": false,
+    "zoom": 1.0,
+    "max_shake_offset": 0.3
+  },
+  "ui_tree_file": "ui/spire_hud.json",
+  "auto_scripts": {
+    "node_scripts": [
+      {
+        "node_name": "SpireController",
+        "script": "scripts/spire_ctrl.at",
+        "on_ready": "on_ready",
+        "on_timer": "on_timer",
+        "on_area_enter": "on_area_enter",
+        "on_signal": "on_signal",
+        "on_ui_action": "on_ui_action"
+      }
+    ]
+  }
+}
