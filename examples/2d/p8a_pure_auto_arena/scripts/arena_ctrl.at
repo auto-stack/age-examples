@@ -1,0 +1,33 @@
+// Pure AutoLang P8-A Showcase: Generic Scripting 3.0 (Zero Domain Coupling)
+
+fn main() int {
+    return 0
+}
+
+pub fn on_ready(ctx str) str {
+    return "kv_set|phase|ArenaReady;kv_set|combo|1;node_spawn|laser_beacon|arena|160|0|32|32|4.5|5.5|0.95|0.95|1;node_spawn|relic_gem|arena|128|0|32|32|9.0|5.5|0.9|0.9|2;node_spawn|sentinel|arena|192|0|32|32|14.0|4.5|1.05|1.05|2;physics_raycast|laser|4.5|5.5|1.0|0.0|14.0;kv_save|slot1"
+}
+
+pub fn on_ui_action(ctx str) str {
+    if ctx.contains("event=ui_action:pulse_scan;") {
+        return "physics_raycast|laser|4.5|5.5|1.0|0.0|14.0;node_set_rot|laser_beacon|0.42;node_set_modulate|sentinel|#FF5566;node_tween|sentinel|12.5|6.5|0.25;cam_shake|0.55;kv_add|score|25;kv_add|hp|-15;kv_set|phase|Scanned;ui_set_progress|hp_bar|85;kv_save|slot1;spawn_float_text|RAYCAST HIT!|#66E6FF"
+    }
+    if ctx.contains("event=ui_action:dash_relic;") {
+        return "node_free|relic_gem;kv_add|score|100;kv_add|combo|1;kv_set|phase|RelicClaimed;cam_shake|0.35;spawn_float_text|+100 RELIC!|#55FF99"
+    }
+    if ctx.contains("event=ui_action:reset_and_load;") {
+        return "kv_set|score|0;kv_load|slot1;node_spawn|relic_gem|arena|128|0|32|32|9.0|5.5|0.9|0.9|2;kv_set|phase|Restored;spawn_float_text|KV RESTORED|#FFD166"
+    }
+    if ctx.contains("event=ui_action:test_sandbox;") {
+        let zero = 0
+        let trapped = 1 / zero
+        if trapped > 0 {
+            return "kv_set|unreachable|1"
+        }
+    }
+    return ""
+}
+
+pub fn on_interact(ctx str) str {
+    return "node_move|laser_beacon|0.0|-0.25;kv_add|score|10;cam_shake|0.2;spawn_float_text|+10 PULSE|#FFD166"
+}
