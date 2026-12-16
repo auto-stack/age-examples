@@ -211,6 +211,42 @@
         ]
       ]
     },
+    "idle:south": {
+      "fps": 2.0,
+      "looping": true,
+      "frames": [
+        [
+          0,
+          0,
+          104,
+          120
+        ]
+      ]
+    },
+    "idle:north": {
+      "fps": 2.0,
+      "looping": true,
+      "frames": [
+        [
+          336,
+          0,
+          104,
+          120
+        ]
+      ]
+    },
+    "idle:east": {
+      "fps": 2.0,
+      "looping": true,
+      "frames": [
+        [
+          672,
+          0,
+          104,
+          120
+        ]
+      ]
+    },
     "walk": {
       "fps": 7.0,
       "looping": true,
@@ -234,8 +270,577 @@
           120
         ]
       ]
+    },
+    "walk:south": {
+      "fps": 7.0,
+      "looping": true,
+      "frames": [
+        [
+          0,
+          0,
+          104,
+          120
+        ],
+        [
+          112,
+          0,
+          104,
+          120
+        ],
+        [
+          224,
+          0,
+          104,
+          120
+        ]
+      ]
+    },
+    "walk:north": {
+      "fps": 7.0,
+      "looping": true,
+      "frames": [
+        [
+          336,
+          0,
+          104,
+          120
+        ],
+        [
+          448,
+          0,
+          104,
+          120
+        ],
+        [
+          560,
+          0,
+          104,
+          120
+        ]
+      ]
+    },
+    "walk:east": {
+      "fps": 7.0,
+      "looping": true,
+      "frames": [
+        [
+          672,
+          0,
+          104,
+          120
+        ],
+        [
+          784,
+          0,
+          104,
+          120
+        ],
+        [
+          896,
+          0,
+          104,
+          120
+        ]
+      ]
+    },
+    "action_hoe": {
+      "fps": 6.0,
+      "looping": false,
+      "frames": [
+        [
+          112,
+          128,
+          104,
+          120
+        ],
+        [
+          224,
+          128,
+          104,
+          120
+        ]
+      ]
+    },
+    "action_plant": {
+      "fps": 6.0,
+      "looping": false,
+      "frames": [
+        [
+          112,
+          128,
+          104,
+          120
+        ],
+        [
+          224,
+          128,
+          104,
+          120
+        ]
+      ]
+    },
+    "action_water": {
+      "fps": 6.0,
+      "looping": false,
+      "frames": [
+        [
+          336,
+          128,
+          104,
+          120
+        ],
+        [
+          448,
+          128,
+          104,
+          120
+        ]
+      ]
+    },
+    "action_harvest": {
+      "fps": 6.0,
+      "looping": false,
+      "frames": [
+        [
+          560,
+          128,
+          104,
+          120
+        ],
+        [
+          672,
+          128,
+          104,
+          120
+        ]
+      ]
     }
   },
+  "save_dir": "saves",
+  "sound_assets": {
+    "bgm_village": "assets/audio/bgm_village.wav",
+    "sfx_harvest": "assets/audio/sfx_harvest.wav",
+    "sfx_plant": "assets/audio/sfx_plant.wav",
+    "sfx_water": "assets/audio/sfx_water.wav",
+    "sfx_ui_move": "assets/audio/sfx_ui_move.wav",
+    "sfx_dusk": "assets/audio/sfx_dusk.wav",
+    "sfx_gift": "assets/audio/sfx_gift.wav",
+    "sfx_talk_open": "assets/audio/sfx_talk_open.wav",
+    "sfx_fish_cast": "assets/audio/sfx_fish_cast.wav",
+    "sfx_fish_catch": "assets/audio/sfx_fish_catch.wav"
+  },
+  "item_icons": {
+    "tool_hoe": {
+      "atlas": "ui",
+      "rect": [
+        0,
+        936,
+        64,
+        64
+      ]
+    },
+    "tool_watering_can": {
+      "atlas": "ui",
+      "rect": [
+        64,
+        936,
+        64,
+        64
+      ]
+    },
+    "tool_pickaxe": {
+      "atlas": "ui",
+      "rect": [
+        128,
+        936,
+        64,
+        64
+      ]
+    },
+    "rice_seed": {
+      "atlas": "ui",
+      "rect": [
+        192,
+        936,
+        64,
+        64
+      ]
+    },
+    "tea_seed": {
+      "atlas": "ui",
+      "rect": [
+        256,
+        936,
+        64,
+        64
+      ]
+    },
+    "radish_seed": {
+      "atlas": "ui",
+      "rect": [
+        320,
+        936,
+        64,
+        64
+      ]
+    },
+    "berry_seed": {
+      "atlas": "ui",
+      "rect": [
+        384,
+        936,
+        64,
+        64
+      ]
+    },
+    "fresh_rice": {
+      "atlas": "ui",
+      "rect": [
+        448,
+        936,
+        64,
+        64
+      ]
+    },
+    "tea_leaf": {
+      "atlas": "ui",
+      "rect": [
+        512,
+        936,
+        64,
+        64
+      ]
+    },
+    "jade_radish": {
+      "atlas": "ui",
+      "rect": [
+        576,
+        936,
+        64,
+        64
+      ]
+    },
+    "peach_berry": {
+      "atlas": "ui",
+      "rect": [
+        640,
+        936,
+        64,
+        64
+      ]
+    },
+    "golden_pumpkin": {
+      "atlas": "ui",
+      "rect": [
+        640,
+        936,
+        64,
+        64
+      ]
+    },
+    "bamboo_tea_cake": {
+      "atlas": "ui",
+      "rect": [
+        704,
+        936,
+        64,
+        64
+      ]
+    },
+    "spirit_crystal": {
+      "atlas": "ui",
+      "rect": [
+        768,
+        936,
+        64,
+        64
+      ]
+    },
+    "earth_crystal": {
+      "atlas": "ui",
+      "rect": [
+        768,
+        936,
+        64,
+        64
+      ]
+    },
+    "fresh_egg": {
+      "atlas": "ui",
+      "rect": [
+        960,
+        936,
+        64,
+        64
+      ]
+    },
+    "fresh_milk": {
+      "atlas": "ui",
+      "rect": [
+        960,
+        936,
+        64,
+        64
+      ]
+    },
+    "duck_feather": {
+      "atlas": "ui",
+      "rect": [
+        896,
+        936,
+        64,
+        64
+      ]
+    },
+    "artisan_cheese": {
+      "atlas": "pasture_festival",
+      "rect": [
+        384,
+        0,
+        64,
+        64
+      ]
+    },
+    "osmanthus_tea": {
+      "atlas": "ui",
+      "rect": [
+        512,
+        936,
+        64,
+        64
+      ]
+    },
+    "river_carp": {
+      "atlas": "ui",
+      "rect": [
+        832,
+        936,
+        64,
+        64
+      ]
+    },
+    "river_crucian": {
+      "atlas": "ui",
+      "rect": [
+        832,
+        936,
+        64,
+        64
+      ]
+    }
+  },
+  "crop_defs": [
+    {
+      "id": "rice",
+      "seed_item": "rice_seed",
+      "harvest_item": "fresh_rice",
+      "days_per_stage": 1,
+      "atlas": "props",
+      "stages": [
+        [
+          366,
+          348,
+          80,
+          80
+        ],
+        [
+          456,
+          348,
+          88,
+          96
+        ],
+        [
+          554,
+          348,
+          96,
+          104
+        ]
+      ],
+      "sell_gold": 45
+    },
+    {
+      "id": "tea",
+      "seed_item": "tea_seed",
+      "harvest_item": "tea_leaf",
+      "days_per_stage": 1,
+      "atlas": "props",
+      "stages": [
+        [
+          660,
+          348,
+          80,
+          80
+        ],
+        [
+          750,
+          348,
+          88,
+          96
+        ],
+        [
+          848,
+          348,
+          96,
+          104
+        ]
+      ],
+      "sell_gold": 55
+    },
+    {
+      "id": "radish",
+      "seed_item": "radish_seed",
+      "harvest_item": "jade_radish",
+      "days_per_stage": 1,
+      "atlas": "props",
+      "stages": [
+        [
+          0,
+          518,
+          80,
+          80
+        ],
+        [
+          90,
+          518,
+          88,
+          96
+        ],
+        [
+          188,
+          518,
+          96,
+          104
+        ]
+      ],
+      "sell_gold": 85
+    },
+    {
+      "id": "berry",
+      "seed_item": "berry_seed",
+      "harvest_item": "peach_berry",
+      "days_per_stage": 1,
+      "atlas": "props",
+      "stages": [
+        [
+          294,
+          518,
+          80,
+          80
+        ],
+        [
+          384,
+          518,
+          96,
+          104
+        ],
+        [
+          490,
+          518,
+          96,
+          104
+        ]
+      ],
+      "sell_gold": 110
+    }
+  ],
+  "initial_plots": [
+    {
+      "zone": "farm",
+      "tx": 6,
+      "ty": 14,
+      "crop_id": "rice",
+      "stage": 3,
+      "watered": true
+    },
+    {
+      "zone": "farm",
+      "tx": 7,
+      "ty": 14,
+      "crop_id": "tea",
+      "stage": 3,
+      "watered": true
+    },
+    {
+      "zone": "farm",
+      "tx": 8,
+      "ty": 14,
+      "crop_id": "radish",
+      "stage": 3,
+      "watered": true
+    },
+    {
+      "zone": "farm",
+      "tx": 9,
+      "ty": 14,
+      "crop_id": "berry",
+      "stage": 2,
+      "watered": true
+    },
+    {
+      "zone": "farm",
+      "tx": 10,
+      "ty": 14,
+      "crop_id": "tea",
+      "stage": 2,
+      "watered": false
+    },
+    {
+      "zone": "farm",
+      "tx": 11,
+      "ty": 14,
+      "crop_id": "radish",
+      "stage": 1,
+      "watered": true
+    },
+    {
+      "zone": "farm",
+      "tx": 6,
+      "ty": 16,
+      "crop_id": "berry",
+      "stage": 1,
+      "watered": true
+    },
+    {
+      "zone": "farm",
+      "tx": 7,
+      "ty": 16,
+      "crop_id": "rice",
+      "stage": 1,
+      "watered": false
+    },
+    {
+      "zone": "farm",
+      "tx": 8,
+      "ty": 16,
+      "crop_id": null,
+      "stage": 0,
+      "watered": true
+    },
+    {
+      "zone": "farm",
+      "tx": 9,
+      "ty": 16,
+      "crop_id": null,
+      "stage": 0,
+      "watered": false
+    },
+    {
+      "zone": "farm",
+      "tx": 10,
+      "ty": 16,
+      "crop_id": null,
+      "stage": 0,
+      "watered": false
+    },
+    {
+      "zone": "farm",
+      "tx": 11,
+      "ty": 16,
+      "crop_id": "berry",
+      "stage": 2,
+      "watered": true
+    }
+  ],
   "extra_atlases": {
     "terrain": "assets/terrain.png",
     "structures": "assets/structures.png",
@@ -1126,177 +1731,6 @@
             1.5
           ],
           "foot_y": 22.2
-        },
-        {
-          "id": "crop_0",
-          "atlas": "props",
-          "rect": [
-            554,
-            348,
-            96,
-            104
-          ],
-          "world_pos": [
-            6.5,
-            14.35
-          ],
-          "size": [
-            1.25,
-            1.35
-          ],
-          "foot_y": 14.9
-        },
-        {
-          "id": "crop_1",
-          "atlas": "props",
-          "rect": [
-            848,
-            348,
-            96,
-            104
-          ],
-          "world_pos": [
-            7.5,
-            14.35
-          ],
-          "size": [
-            1.25,
-            1.35
-          ],
-          "foot_y": 14.9
-        },
-        {
-          "id": "crop_2",
-          "atlas": "props",
-          "rect": [
-            188,
-            518,
-            96,
-            104
-          ],
-          "world_pos": [
-            8.5,
-            14.35
-          ],
-          "size": [
-            1.25,
-            1.35
-          ],
-          "foot_y": 14.9
-        },
-        {
-          "id": "crop_3",
-          "atlas": "props",
-          "rect": [
-            490,
-            518,
-            96,
-            104
-          ],
-          "world_pos": [
-            9.5,
-            14.35
-          ],
-          "size": [
-            1.25,
-            1.35
-          ],
-          "foot_y": 14.9
-        },
-        {
-          "id": "crop_4",
-          "atlas": "props",
-          "rect": [
-            848,
-            348,
-            96,
-            104
-          ],
-          "world_pos": [
-            10.5,
-            14.35
-          ],
-          "size": [
-            1.25,
-            1.35
-          ],
-          "foot_y": 14.9
-        },
-        {
-          "id": "crop_5",
-          "atlas": "props",
-          "rect": [
-            188,
-            518,
-            96,
-            104
-          ],
-          "world_pos": [
-            11.5,
-            14.35
-          ],
-          "size": [
-            1.25,
-            1.35
-          ],
-          "foot_y": 14.9
-        },
-        {
-          "id": "crop_6",
-          "atlas": "props",
-          "rect": [
-            490,
-            518,
-            96,
-            104
-          ],
-          "world_pos": [
-            6.5,
-            16.35
-          ],
-          "size": [
-            1.25,
-            1.35
-          ],
-          "foot_y": 16.9
-        },
-        {
-          "id": "crop_7",
-          "atlas": "props",
-          "rect": [
-            554,
-            348,
-            96,
-            104
-          ],
-          "world_pos": [
-            7.5,
-            16.35
-          ],
-          "size": [
-            1.25,
-            1.35
-          ],
-          "foot_y": 16.9
-        },
-        {
-          "id": "crop_11",
-          "atlas": "props",
-          "rect": [
-            490,
-            518,
-            96,
-            104
-          ],
-          "world_pos": [
-            11.5,
-            16.35
-          ],
-          "size": [
-            1.25,
-            1.35
-          ],
-          "foot_y": 16.9
         }
       ],
       "lights": [
@@ -1420,6 +1854,42 @@
           "shadow_smooth": 0.22
         }
       ],
+      "warps": [
+        {
+          "id": "warp_farm_to_cottage",
+          "from_map": "farm",
+          "min": [
+            9.0,
+            9.1
+          ],
+          "max": [
+            10.6,
+            9.8
+          ],
+          "to_map": "cottage",
+          "target_pos": [
+            8.0,
+            9.2
+          ]
+        },
+        {
+          "id": "warp_farm_to_town",
+          "from_map": "farm",
+          "min": [
+            34.4,
+            12.0
+          ],
+          "max": [
+            35.8,
+            15.0
+          ],
+          "to_map": "qingxi_town",
+          "target_pos": [
+            3.2,
+            11.0
+          ]
+        }
+      ],
       "ambient": [
         1.0,
         0.99,
@@ -1432,6 +1902,7 @@
         1.0
       ],
       "bgm_layer": "farm",
+      "indoor": false,
       "camera_bounds": [
         0.0,
         0.0,
@@ -1616,6 +2087,25 @@
           "shadow_smooth": 0.22
         }
       ],
+      "warps": [
+        {
+          "id": "warp_cottage_to_farm",
+          "from_map": "cottage",
+          "min": [
+            7.0,
+            10.3
+          ],
+          "max": [
+            9.0,
+            11.5
+          ],
+          "to_map": "farm",
+          "target_pos": [
+            9.8,
+            10.6
+          ]
+        }
+      ],
       "ambient": [
         0.98,
         0.92,
@@ -1628,6 +2118,7 @@
         1.0
       ],
       "bgm_layer": "farm",
+      "indoor": true,
       "camera_bounds": [
         0.0,
         0.0,
@@ -1977,6 +2468,59 @@
           "shadow_smooth": 0.22
         }
       ],
+      "warps": [
+        {
+          "id": "warp_town_to_farm",
+          "from_map": "qingxi_town",
+          "min": [
+            0.2,
+            10.0
+          ],
+          "max": [
+            1.5,
+            12.5
+          ],
+          "to_map": "farm",
+          "target_pos": [
+            33.2,
+            13.5
+          ]
+        },
+        {
+          "id": "warp_town_to_shop",
+          "from_map": "qingxi_town",
+          "min": [
+            6.8,
+            7.1
+          ],
+          "max": [
+            8.2,
+            7.8
+          ],
+          "to_map": "shop_interior",
+          "target_pos": [
+            8.0,
+            9.2
+          ]
+        },
+        {
+          "id": "warp_town_to_cave",
+          "from_map": "qingxi_town",
+          "min": [
+            24.8,
+            5.1
+          ],
+          "max": [
+            26.2,
+            5.8
+          ],
+          "to_map": "spirit_cave",
+          "target_pos": [
+            6.0,
+            14.5
+          ]
+        }
+      ],
       "ambient": [
         1.0,
         0.99,
@@ -1989,6 +2533,7 @@
         1.0
       ],
       "bgm_layer": "town",
+      "indoor": false,
       "camera_bounds": [
         0.0,
         0.0,
@@ -2137,6 +2682,25 @@
           "shadow_smooth": 0.22
         }
       ],
+      "warps": [
+        {
+          "id": "warp_shop_to_town",
+          "from_map": "shop_interior",
+          "min": [
+            7.0,
+            10.3
+          ],
+          "max": [
+            9.0,
+            11.5
+          ],
+          "to_map": "qingxi_town",
+          "target_pos": [
+            7.5,
+            8.6
+          ]
+        }
+      ],
       "ambient": [
         0.98,
         0.93,
@@ -2149,6 +2713,7 @@
         1.0
       ],
       "bgm_layer": "town",
+      "indoor": true,
       "camera_bounds": [
         0.0,
         0.0,
@@ -2310,6 +2875,25 @@
           "shadow_smooth": 0.22
         }
       ],
+      "warps": [
+        {
+          "id": "warp_cave_to_town",
+          "from_map": "spirit_cave",
+          "min": [
+            5.0,
+            15.8
+          ],
+          "max": [
+            7.0,
+            17.2
+          ],
+          "to_map": "qingxi_town",
+          "target_pos": [
+            25.5,
+            6.6
+          ]
+        }
+      ],
       "ambient": [
         0.32,
         0.36,
@@ -2322,6 +2906,7 @@
         1.0
       ],
       "bgm_layer": "cave",
+      "indoor": true,
       "camera_bounds": [
         0.0,
         0.0,
@@ -2601,6 +3186,7 @@
           "shadow_smooth": 0.22
         }
       ],
+      "warps": [],
       "ambient": [
         1.0,
         0.99,
@@ -2613,6 +3199,7 @@
         1.0
       ],
       "bgm_layer": "pasture",
+      "indoor": false,
       "camera_bounds": [
         0.0,
         0.0,
@@ -3026,6 +3613,7 @@
           "shadow_smooth": 0.22
         }
       ],
+      "warps": [],
       "ambient": [
         0.76,
         0.78,
@@ -3038,6 +3626,7 @@
         1.0
       ],
       "bgm_layer": "festival",
+      "indoor": false,
       "camera_bounds": [
         0.0,
         0.0,
@@ -3086,6 +3675,62 @@
   "initial_day": 15,
   "items": [
     {
+      "id": "tool_hoe",
+      "name": "Iron Hoe",
+      "max_stack": 1,
+      "sell_price": 0,
+      "edible": false,
+      "tool_kind": "hoe"
+    },
+    {
+      "id": "tool_watering_can",
+      "name": "Copper Watering Can",
+      "max_stack": 1,
+      "sell_price": 0,
+      "edible": false,
+      "tool_kind": "watering_can"
+    },
+    {
+      "id": "tool_pickaxe",
+      "name": "Spirit Pickaxe",
+      "max_stack": 1,
+      "sell_price": 0,
+      "edible": false,
+      "tool_kind": "pickaxe"
+    },
+    {
+      "id": "rice_seed",
+      "name": "Rice Seed",
+      "max_stack": 99,
+      "sell_price": 15,
+      "edible": false,
+      "tool_kind": null
+    },
+    {
+      "id": "tea_seed",
+      "name": "Tea Seed",
+      "max_stack": 99,
+      "sell_price": 20,
+      "edible": false,
+      "tool_kind": null
+    },
+    {
+      "id": "radish_seed",
+      "name": "Jade Radish Seed",
+      "max_stack": 99,
+      "sell_price": 30,
+      "edible": false,
+      "tool_kind": null
+    },
+    {
+      "id": "berry_seed",
+      "name": "Peach Berry Seed",
+      "max_stack": 99,
+      "sell_price": 40,
+      "edible": false,
+      "tool_kind": null
+    },
+    {
       "id": "fresh_rice",
       "name": "Fresh Rice",
       "max_stack": 99,
@@ -3099,6 +3744,22 @@
       "max_stack": 99,
       "sell_price": 55,
       "edible": false,
+      "tool_kind": null
+    },
+    {
+      "id": "jade_radish",
+      "name": "Jade Radish",
+      "max_stack": 99,
+      "sell_price": 85,
+      "edible": true,
+      "tool_kind": null
+    },
+    {
+      "id": "peach_berry",
+      "name": "Peach Berry",
+      "max_stack": 99,
+      "sell_price": 110,
+      "edible": true,
       "tool_kind": null
     },
     {
@@ -3166,10 +3827,26 @@
       "tool_kind": null
     },
     {
+      "id": "river_crucian",
+      "name": "River Crucian",
+      "max_stack": 99,
+      "sell_price": 95,
+      "edible": false,
+      "tool_kind": null
+    },
+    {
       "id": "spirit_crystal",
       "name": "Spirit Crystal",
       "max_stack": 99,
       "sell_price": 260,
+      "edible": false,
+      "tool_kind": null
+    },
+    {
+      "id": "earth_crystal",
+      "name": "Earth Crystal",
+      "max_stack": 99,
+      "sell_price": 125,
       "edible": false,
       "tool_kind": null
     }
@@ -3177,6 +3854,8 @@
   "item_categories": {
     "fresh_rice": "crop",
     "tea_leaf": "crop",
+    "jade_radish": "crop",
+    "peach_berry": "crop",
     "golden_pumpkin": "crop",
     "fresh_egg": "animal_product",
     "fresh_milk": "animal_product",
@@ -3185,9 +3864,46 @@
     "osmanthus_tea": "artisan",
     "bamboo_tea_cake": "cooking",
     "river_carp": "fish",
-    "spirit_crystal": "mineral"
+    "river_crucian": "fish",
+    "spirit_crystal": "mineral",
+    "earth_crystal": "mineral"
   },
   "initial_inventory": [
+    {
+      "item_id": "tool_hoe",
+      "count": 1,
+      "quality": "normal"
+    },
+    {
+      "item_id": "tool_watering_can",
+      "count": 1,
+      "quality": "normal"
+    },
+    {
+      "item_id": "tool_pickaxe",
+      "count": 1,
+      "quality": "normal"
+    },
+    {
+      "item_id": "rice_seed",
+      "count": 6,
+      "quality": "normal"
+    },
+    {
+      "item_id": "tea_seed",
+      "count": 4,
+      "quality": "normal"
+    },
+    {
+      "item_id": "radish_seed",
+      "count": 4,
+      "quality": "normal"
+    },
+    {
+      "item_id": "berry_seed",
+      "count": 3,
+      "quality": "normal"
+    },
     {
       "item_id": "fresh_rice",
       "count": 4,

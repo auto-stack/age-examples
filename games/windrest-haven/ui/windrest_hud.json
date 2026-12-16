@@ -21,51 +21,57 @@
           {
             "id": "top_row",
             "anchor": "full_rect",
-            "offset": [12.0, 9.0, -12.0, -9.0],
-            "kind": { "type": "hbox_container", "spacing": 8.0 },
+            "offset": [6.0, 6.0, -6.0, -6.0],
+            "kind": { "type": "hbox_container", "spacing": 4.0 },
             "children": [
               {
                 "id": "zone_lbl",
-                "min_size": [250.0, 32.0],
-                "kind": { "type": "label", "text": "[color=#FFD166]Farm · Autumn D15[/color]" }
+                "min_size": [224.0, 32.0],
+                "kind": { "type": "label", "text": "[color=#FFD166]{zone_name}[/color]" }
               },
               {
                 "id": "stats_lbl",
-                "min_size": [215.0, 32.0],
-                "kind": { "type": "label", "text": "250g · Buff: None" }
+                "min_size": [152.0, 32.0],
+                "kind": { "type": "label", "text": "D{day} [color=#FFD166]{gold}g[/color] {weather}" }
               },
               {
                 "id": "stamina_bar",
-                "min_size": [90.0, 22.0],
+                "min_size": [120.0, 22.0],
                 "kind": { "type": "progress_bar", "value": 100.0, "max_value": 100.0, "fill_color": [0.42, 0.85, 0.48, 1.0] }
               },
               {
                 "id": "btn_map",
-                "min_size": [108.0, 34.0],
+                "min_size": [120.0, 34.0],
                 "focus_mode": "all",
                 "kind": { "type": "button", "label": "Map", "action_id": "key_m" }
               },
               {
                 "id": "btn_ranch",
-                "min_size": [112.0, 34.0],
+                "min_size": [120.0, 34.0],
                 "focus_mode": "all",
                 "kind": { "type": "button", "label": "Ranch", "action_id": "key_r" }
               },
               {
                 "id": "btn_cook",
-                "min_size": [108.0, 34.0],
+                "min_size": [120.0, 34.0],
                 "focus_mode": "all",
                 "kind": { "type": "button", "label": "Cook", "action_id": "key_c" }
               },
               {
                 "id": "btn_fair",
-                "min_size": [108.0, 34.0],
+                "min_size": [120.0, 34.0],
                 "focus_mode": "all",
                 "kind": { "type": "button", "label": "Fair", "action_id": "key_f" }
               },
               {
+                "id": "btn_bag",
+                "min_size": [120.0, 34.0],
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Bag", "action_id": "key_bag" }
+              },
+              {
                 "id": "btn_sleep",
-                "min_size": [112.0, 34.0],
+                "min_size": [120.0, 34.0],
                 "focus_mode": "all",
                 "kind": { "type": "button", "label": "Sleep", "action_id": "key_n" }
               }
@@ -74,16 +80,120 @@
         ]
       },
       {
+        "id": "hotbar_panel",
+        "anchor": { "custom": { "left": 0.5, "top": 1.0, "right": 0.5, "bottom": 1.0 } },
+        "offset": [-264.0, -106.0, 264.0, -48.0],
+        "kind": {
+          "type": "panel",
+          "style": {
+            "bg_color": [0.11, 0.08, 0.06, 0.90],
+            "border_color": [0.76, 0.62, 0.34, 0.95],
+            "border_width": 2.0,
+            "padding": [8.0, 5.0, 8.0, 5.0]
+          }
+        },
+        "children": [
+          {
+            "id": "hotbar_row",
+            "anchor": "full_rect",
+            "kind": { "type": "hbox_container", "spacing": 8.0 },
+            "children": [
+              { "id": "hotbar_0", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_0", "hotkey_hint": "1", "selected": true } },
+              { "id": "hotbar_1", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_1", "hotkey_hint": "2" } },
+              { "id": "hotbar_2", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_2", "hotkey_hint": "3" } },
+              { "id": "hotbar_3", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_3", "hotkey_hint": "4" } },
+              { "id": "hotbar_4", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_4", "hotkey_hint": "5" } },
+              { "id": "hotbar_5", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_5", "hotkey_hint": "6" } },
+              { "id": "hotbar_6", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_6", "hotkey_hint": "7" } },
+              { "id": "hotbar_7", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_7", "hotkey_hint": "8" } },
+              { "id": "hotbar_8", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_8", "hotkey_hint": "9" } }
+            ]
+          }
+        ]
+      },
+      {
         "id": "bottom_bar",
         "anchor": "bottom_wide",
-        "offset": [0.0, -44.0, 0.0, 0.0],
+        "offset": [0.0, -40.0, 0.0, 0.0],
         "kind": { "type": "panel" },
         "children": [
           {
             "id": "banner_lbl",
             "anchor": "full_rect",
-            "offset": [14.0, 8.0, -14.0, -6.0],
-            "kind": { "type": "label", "text": "[color=#FFE8A3]Pure AutoLang Mode · WASD Move · E Interact · M/R/C/F Menus[/color]" }
+            "offset": [14.0, 7.0, -14.0, -5.0],
+            "kind": { "type": "label", "text": "[color=#FFE8A3]Pure AutoLang Mode · WASD Move · E Interact · 1-9 Hotbar · B Bag · M/R/C/F[/color]" }
+          }
+        ]
+      },
+      {
+        "id": "panel_backpack",
+        "visible": false,
+        "anchor": "center",
+        "min_size": [620.0, 340.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "bag_margin",
+            "anchor": "full_rect",
+            "kind": { "type": "margin_container", "left": 20.0, "top": 14.0, "right": 20.0, "bottom": 14.0 },
+            "children": [
+              {
+                "id": "bag_vbox",
+                "anchor": "full_rect",
+                "kind": { "type": "vbox_container", "spacing": 10.0 },
+                "children": [
+                  { "id": "bag_hdr", "min_size": [560.0, 28.0], "kind": { "type": "label", "text": "[b][color=#FFD166]Backpack (27) · Hotbar {hotbar} · Gold {gold}g · Ship {ship_value}g[/color][/b]", "align": "center" } },
+                  {
+                    "id": "bag_grid",
+                    "min_size": [470.0, 152.0],
+                    "kind": { "type": "grid_container", "cols": 9, "h_spacing": 6.0, "v_spacing": 6.0 },
+                    "children": [
+                      { "id": "bag_0", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_0" } },
+                      { "id": "bag_1", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_1" } },
+                      { "id": "bag_2", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_2" } },
+                      { "id": "bag_3", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_3" } },
+                      { "id": "bag_4", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_4" } },
+                      { "id": "bag_5", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_5" } },
+                      { "id": "bag_6", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_6" } },
+                      { "id": "bag_7", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_7" } },
+                      { "id": "bag_8", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_8" } },
+                      { "id": "bag_9", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_10", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_11", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_12", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_13", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_14", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_15", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_16", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_17", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_18", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_19", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_20", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_21", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_22", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_23", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_24", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_25", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
+                      { "id": "bag_26", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } }
+                    ]
+                  },
+                  {
+                    "id": "bag_actions",
+                    "min_size": [572.0, 38.0],
+                    "kind": { "type": "hbox_container", "spacing": 6.0 },
+                    "children": [
+                      { "id": "b_hoe", "min_size": [74.0, 34.0], "focus_mode": "all", "kind": { "type": "button", "label": "Hoe", "action_id": "act_hoe" } },
+                      { "id": "b_plant", "min_size": [82.0, 34.0], "focus_mode": "all", "kind": { "type": "button", "label": "Plant", "action_id": "act_plant" } },
+                      { "id": "b_water", "min_size": [78.0, 34.0], "focus_mode": "all", "kind": { "type": "button", "label": "Water", "action_id": "act_water" } },
+                      { "id": "b_harv", "min_size": [84.0, 34.0], "focus_mode": "all", "kind": { "type": "button", "label": "Harvest", "action_id": "act_harvest" } },
+                      { "id": "b_ship", "min_size": [76.0, 34.0], "focus_mode": "all", "kind": { "type": "button", "label": "Ship", "action_id": "act_ship" } },
+                      { "id": "b_rain", "min_size": [74.0, 34.0], "focus_mode": "all", "kind": { "type": "button", "label": "Rain", "action_id": "act_rain" } },
+                      { "id": "b_bag_close", "min_size": [74.0, 34.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close", "action_id": "key_esc" } }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -105,7 +215,7 @@
                 "kind": { "type": "vbox_container", "spacing": 10.0 },
                 "children": [
                   { "id": "map_hdr", "min_size": [600.0, 30.0], "kind": { "type": "label", "text": "[b][color=#FFD166]World Map · 7 Interconnected Zones[/color][/b]", "align": "center" } },
-                  { "id": "map_status", "min_size": [600.0, 26.0], "kind": { "type": "label", "text": "Active Zone: WindRest Farm" } },
+                  { "id": "map_status", "min_size": [600.0, 26.0], "kind": { "type": "label", "text": "Active Zone: {zone_name}" } },
                   {
                     "id": "map_grid",
                     "min_size": [620.0, 220.0],

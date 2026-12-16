@@ -135,10 +135,16 @@ def _build_zone_tilemap(zone_id: str, zone: dict, by_name: dict[str, int]) -> di
     under_cells = []
     ground_cells = []
 
+    ground_rows = zone.get("ground", [])
     for y, row in enumerate(zone.get("under_ground", [])):
+        g_row = ground_rows[y] if y < len(ground_rows) else []
         for x, name in enumerate(row):
-            if name:
-                under_cells.append({"x": x, "y": y, "tile_id": _resolve_tile_id(name, by_name)})
+            if not name:
+                continue
+            g_name = g_row[x] if x < len(g_row) else ""
+            if name in ("interior_wall", "cave_wall") and g_name and g_name not in ("interior_wall", "cave_wall"):
+                continue
+            under_cells.append({"x": x, "y": y, "tile_id": _resolve_tile_id(name, by_name)})
 
     for y, row in enumerate(zone.get("ground", [])):
         for x, name in enumerate(row):
@@ -193,29 +199,6 @@ def _build_zone_props(zone_id: str, zone: dict, std_sprites: dict, pf_sprites: d
                 "world_pos": [x, round(foot_y - h * 0.5, 4)],
                 "size": [w, h],
                 "foot_y": foot_y,
-            }
-        )
-
-    for plot in zone.get("plots", []):
-        stage = int(plot.get("stage", 0))
-        if stage <= 0:
-            continue
-        crop_kind = plot.get("crop_kind", "rice")
-        sp_name = CROP_SPRITE_BY_KIND.get(crop_kind, "crop_ripe")
-        resolved = _lookup_sprite(sp_name, std_sprites, pf_sprites)
-        if resolved is None:
-            continue
-        atlas_id, rect = resolved
-        tx = float(plot["tx"]) + 0.5
-        ty = float(plot["ty"]) + 0.5
-        props.append(
-            {
-                "id": f"crop_{plot['id']}",
-                "atlas": atlas_id,
-                "rect": rect,
-                "world_pos": [tx, ty - 0.15],
-                "size": [1.25, 1.35],
-                "foot_y": ty + 0.4,
             }
         )
 
@@ -302,6 +285,83 @@ def generate(root: Path, check_only: bool = False) -> None:
     if not check_only:
         zones_dir.mkdir(parents=True, exist_ok=True)
 
+    WARPS_BY_ZONE = {
+        "farm": [
+            {
+                "id": "warp_farm_to_cottage",
+                "from_map": "farm",
+                "min": [9.0, 9.1],
+                "max": [10.6, 9.8],
+                "to_map": "cottage",
+                "target_pos": [8.0, 9.2],
+            },
+            {
+                "id": "warp_farm_to_town",
+                "from_map": "farm",
+                "min": [34.4, 12.0],
+                "max": [35.8, 15.0],
+                "to_map": "qingxi_town",
+                "target_pos": [3.2, 11.0],
+            },
+        ],
+        "cottage": [
+            {
+                "id": "warp_cottage_to_farm",
+                "from_map": "cottage",
+                "min": [7.0, 10.3],
+                "max": [9.0, 11.5],
+                "to_map": "farm",
+                "target_pos": [9.8, 10.6],
+            },
+        ],
+        "qingxi_town": [
+            {
+                "id": "warp_town_to_farm",
+                "from_map": "qingxi_town",
+                "min": [0.2, 10.0],
+                "max": [1.5, 12.5],
+                "to_map": "farm",
+                "target_pos": [33.2, 13.5],
+            },
+            {
+                "id": "warp_town_to_shop",
+                "from_map": "qingxi_town",
+                "min": [6.8, 7.1],
+                "max": [8.2, 7.8],
+                "to_map": "shop_interior",
+                "target_pos": [8.0, 9.2],
+            },
+            {
+                "id": "warp_town_to_cave",
+                "from_map": "qingxi_town",
+                "min": [24.8, 5.1],
+                "max": [26.2, 5.8],
+                "to_map": "spirit_cave",
+                "target_pos": [6.0, 14.5],
+            },
+        ],
+        "shop_interior": [
+            {
+                "id": "warp_shop_to_town",
+                "from_map": "shop_interior",
+                "min": [7.0, 10.3],
+                "max": [9.0, 11.5],
+                "to_map": "qingxi_town",
+                "target_pos": [7.5, 8.6],
+            },
+        ],
+        "spirit_cave": [
+            {
+                "id": "warp_cave_to_town",
+                "from_map": "spirit_cave",
+                "min": [5.0, 15.8],
+                "max": [7.0, 17.2],
+                "to_map": "qingxi_town",
+                "target_pos": [25.5, 6.6],
+            },
+        ],
+    }
+
     zones_doc = {}
     for zid in ZONE_ORDER:
         zdata = wm["zones"][zid]
@@ -326,9 +386,11 @@ def generate(root: Path, check_only: bool = False) -> None:
             "spawn": spawn,
             "props": _build_zone_props(zid, zdata, std_sprites, pf_sprites),
             "lights": _build_zone_lights(zid, zdata),
+            "warps": WARPS_BY_ZONE.get(zid, []),
             "ambient": meta["ambient"],
             "clear_color": meta["clear_color"],
             "bgm_layer": meta["bgm_layer"],
+            "indoor": zid in ("cottage", "shop_interior", "spirit_cave"),
             "camera_bounds": [0.0, 0.0, w, h],
             "camera_zoom": 1.0,
         }
@@ -377,12 +439,120 @@ def generate(root: Path, check_only: bool = False) -> None:
         },
         "anim_clips": {
             "idle": {"fps": 2.0, "looping": True, "frames": [[0, 0, 104, 120]]},
+            "idle:south": {"fps": 2.0, "looping": True, "frames": [[0, 0, 104, 120]]},
+            "idle:north": {"fps": 2.0, "looping": True, "frames": [[336, 0, 104, 120]]},
+            "idle:east": {"fps": 2.0, "looping": True, "frames": [[672, 0, 104, 120]]},
             "walk": {
                 "fps": 7.0,
                 "looping": True,
                 "frames": [[0, 0, 104, 120], [112, 0, 104, 120], [224, 0, 104, 120]],
             },
+            "walk:south": {
+                "fps": 7.0,
+                "looping": True,
+                "frames": [[0, 0, 104, 120], [112, 0, 104, 120], [224, 0, 104, 120]],
+            },
+            "walk:north": {
+                "fps": 7.0,
+                "looping": True,
+                "frames": [[336, 0, 104, 120], [448, 0, 104, 120], [560, 0, 104, 120]],
+            },
+            "walk:east": {
+                "fps": 7.0,
+                "looping": True,
+                "frames": [[672, 0, 104, 120], [784, 0, 104, 120], [896, 0, 104, 120]],
+            },
+            "action_hoe": {"fps": 6.0, "looping": False, "frames": [[112, 128, 104, 120], [224, 128, 104, 120]]},
+            "action_plant": {"fps": 6.0, "looping": False, "frames": [[112, 128, 104, 120], [224, 128, 104, 120]]},
+            "action_water": {"fps": 6.0, "looping": False, "frames": [[336, 128, 104, 120], [448, 128, 104, 120]]},
+            "action_harvest": {"fps": 6.0, "looping": False, "frames": [[560, 128, 104, 120], [672, 128, 104, 120]]},
         },
+        "save_dir": "saves",
+        "sound_assets": {
+            "bgm_village": "assets/audio/bgm_village.wav",
+            "sfx_harvest": "assets/audio/sfx_harvest.wav",
+            "sfx_plant": "assets/audio/sfx_plant.wav",
+            "sfx_water": "assets/audio/sfx_water.wav",
+            "sfx_ui_move": "assets/audio/sfx_ui_move.wav",
+            "sfx_dusk": "assets/audio/sfx_dusk.wav",
+            "sfx_gift": "assets/audio/sfx_gift.wav",
+            "sfx_talk_open": "assets/audio/sfx_talk_open.wav",
+            "sfx_fish_cast": "assets/audio/sfx_fish_cast.wav",
+            "sfx_fish_catch": "assets/audio/sfx_fish_catch.wav",
+        },
+        "item_icons": {
+            "tool_hoe": {"atlas": "ui", "rect": [0, 936, 64, 64]},
+            "tool_watering_can": {"atlas": "ui", "rect": [64, 936, 64, 64]},
+            "tool_pickaxe": {"atlas": "ui", "rect": [128, 936, 64, 64]},
+            "rice_seed": {"atlas": "ui", "rect": [192, 936, 64, 64]},
+            "tea_seed": {"atlas": "ui", "rect": [256, 936, 64, 64]},
+            "radish_seed": {"atlas": "ui", "rect": [320, 936, 64, 64]},
+            "berry_seed": {"atlas": "ui", "rect": [384, 936, 64, 64]},
+            "fresh_rice": {"atlas": "ui", "rect": [448, 936, 64, 64]},
+            "tea_leaf": {"atlas": "ui", "rect": [512, 936, 64, 64]},
+            "jade_radish": {"atlas": "ui", "rect": [576, 936, 64, 64]},
+            "peach_berry": {"atlas": "ui", "rect": [640, 936, 64, 64]},
+            "golden_pumpkin": {"atlas": "ui", "rect": [640, 936, 64, 64]},
+            "bamboo_tea_cake": {"atlas": "ui", "rect": [704, 936, 64, 64]},
+            "spirit_crystal": {"atlas": "ui", "rect": [768, 936, 64, 64]},
+            "earth_crystal": {"atlas": "ui", "rect": [768, 936, 64, 64]},
+            "fresh_egg": {"atlas": "ui", "rect": [960, 936, 64, 64]},
+            "fresh_milk": {"atlas": "ui", "rect": [960, 936, 64, 64]},
+            "duck_feather": {"atlas": "ui", "rect": [896, 936, 64, 64]},
+            "artisan_cheese": {"atlas": "pasture_festival", "rect": [384, 0, 64, 64]},
+            "osmanthus_tea": {"atlas": "ui", "rect": [512, 936, 64, 64]},
+            "river_carp": {"atlas": "ui", "rect": [832, 936, 64, 64]},
+            "river_crucian": {"atlas": "ui", "rect": [832, 936, 64, 64]},
+        },
+        "crop_defs": [
+            {
+                "id": "rice",
+                "seed_item": "rice_seed",
+                "harvest_item": "fresh_rice",
+                "days_per_stage": 1,
+                "atlas": "props",
+                "stages": [[366, 348, 80, 80], [456, 348, 88, 96], [554, 348, 96, 104]],
+                "sell_gold": 45,
+            },
+            {
+                "id": "tea",
+                "seed_item": "tea_seed",
+                "harvest_item": "tea_leaf",
+                "days_per_stage": 1,
+                "atlas": "props",
+                "stages": [[660, 348, 80, 80], [750, 348, 88, 96], [848, 348, 96, 104]],
+                "sell_gold": 55,
+            },
+            {
+                "id": "radish",
+                "seed_item": "radish_seed",
+                "harvest_item": "jade_radish",
+                "days_per_stage": 1,
+                "atlas": "props",
+                "stages": [[0, 518, 80, 80], [90, 518, 88, 96], [188, 518, 96, 104]],
+                "sell_gold": 85,
+            },
+            {
+                "id": "berry",
+                "seed_item": "berry_seed",
+                "harvest_item": "peach_berry",
+                "days_per_stage": 1,
+                "atlas": "props",
+                "stages": [[294, 518, 80, 80], [384, 518, 96, 104], [490, 518, 96, 104]],
+                "sell_gold": 110,
+            },
+        ],
+        "initial_plots": [
+            {
+                "zone": "farm",
+                "tx": int(pl["tx"]),
+                "ty": int(pl["ty"]),
+                "crop_id": pl["crop_kind"] if int(pl.get("stage", 0)) > 0 else None,
+                "stage": int(pl.get("stage", 0)),
+                "watered": bool(pl.get("watered", False)),
+            }
+            for pl in farm_z.get("plots", [])
+        ],
         "extra_atlases": {
             "terrain": "assets/terrain.png",
             "structures": "assets/structures.png",
@@ -410,8 +580,17 @@ def generate(root: Path, check_only: bool = False) -> None:
         "initial_season": "autumn",
         "initial_day": 15,
         "items": [
+            {"id": "tool_hoe", "name": "Iron Hoe", "max_stack": 1, "sell_price": 0, "edible": False, "tool_kind": "hoe"},
+            {"id": "tool_watering_can", "name": "Copper Watering Can", "max_stack": 1, "sell_price": 0, "edible": False, "tool_kind": "watering_can"},
+            {"id": "tool_pickaxe", "name": "Spirit Pickaxe", "max_stack": 1, "sell_price": 0, "edible": False, "tool_kind": "pickaxe"},
+            {"id": "rice_seed", "name": "Rice Seed", "max_stack": 99, "sell_price": 15, "edible": False, "tool_kind": None},
+            {"id": "tea_seed", "name": "Tea Seed", "max_stack": 99, "sell_price": 20, "edible": False, "tool_kind": None},
+            {"id": "radish_seed", "name": "Jade Radish Seed", "max_stack": 99, "sell_price": 30, "edible": False, "tool_kind": None},
+            {"id": "berry_seed", "name": "Peach Berry Seed", "max_stack": 99, "sell_price": 40, "edible": False, "tool_kind": None},
             {"id": "fresh_rice", "name": "Fresh Rice", "max_stack": 99, "sell_price": 45, "edible": False, "tool_kind": None},
             {"id": "tea_leaf", "name": "Tea Leaf", "max_stack": 99, "sell_price": 55, "edible": False, "tool_kind": None},
+            {"id": "jade_radish", "name": "Jade Radish", "max_stack": 99, "sell_price": 85, "edible": True, "tool_kind": None},
+            {"id": "peach_berry", "name": "Peach Berry", "max_stack": 99, "sell_price": 110, "edible": True, "tool_kind": None},
             {"id": "golden_pumpkin", "name": "Golden Pumpkin", "max_stack": 99, "sell_price": 210, "edible": False, "tool_kind": None},
             {"id": "fresh_egg", "name": "Fresh Egg", "max_stack": 99, "sell_price": 65, "edible": True, "tool_kind": None},
             {"id": "fresh_milk", "name": "Fresh Milk", "max_stack": 99, "sell_price": 120, "edible": True, "tool_kind": None},
@@ -420,11 +599,15 @@ def generate(root: Path, check_only: bool = False) -> None:
             {"id": "osmanthus_tea", "name": "Osmanthus Tea", "max_stack": 99, "sell_price": 215, "edible": True, "tool_kind": None},
             {"id": "bamboo_tea_cake", "name": "Bamboo Tea Cake", "max_stack": 99, "sell_price": 230, "edible": True, "tool_kind": None},
             {"id": "river_carp", "name": "River Carp", "max_stack": 99, "sell_price": 185, "edible": False, "tool_kind": None},
+            {"id": "river_crucian", "name": "River Crucian", "max_stack": 99, "sell_price": 95, "edible": False, "tool_kind": None},
             {"id": "spirit_crystal", "name": "Spirit Crystal", "max_stack": 99, "sell_price": 260, "edible": False, "tool_kind": None},
+            {"id": "earth_crystal", "name": "Earth Crystal", "max_stack": 99, "sell_price": 125, "edible": False, "tool_kind": None},
         ],
         "item_categories": {
             "fresh_rice": "crop",
             "tea_leaf": "crop",
+            "jade_radish": "crop",
+            "peach_berry": "crop",
             "golden_pumpkin": "crop",
             "fresh_egg": "animal_product",
             "fresh_milk": "animal_product",
@@ -433,9 +616,18 @@ def generate(root: Path, check_only: bool = False) -> None:
             "osmanthus_tea": "artisan",
             "bamboo_tea_cake": "cooking",
             "river_carp": "fish",
+            "river_crucian": "fish",
             "spirit_crystal": "mineral",
+            "earth_crystal": "mineral",
         },
         "initial_inventory": [
+            {"item_id": "tool_hoe", "count": 1, "quality": "normal"},
+            {"item_id": "tool_watering_can", "count": 1, "quality": "normal"},
+            {"item_id": "tool_pickaxe", "count": 1, "quality": "normal"},
+            {"item_id": "rice_seed", "count": 6, "quality": "normal"},
+            {"item_id": "tea_seed", "count": 4, "quality": "normal"},
+            {"item_id": "radish_seed", "count": 4, "quality": "normal"},
+            {"item_id": "berry_seed", "count": 3, "quality": "normal"},
             {"item_id": "fresh_rice", "count": 4, "quality": "gold"},
             {"item_id": "tea_leaf", "count": 4, "quality": "gold"},
             {"item_id": "golden_pumpkin", "count": 2, "quality": "gold"},
