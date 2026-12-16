@@ -4529,6 +4529,25 @@
     }
   ],
   "ui_tree_file": "ui/windrest_hud.json",
+  "sandbox_scripts": true,
+  "minimap": {
+    "enabled": true,
+    "anchor_px": [
+      1072.0,
+      62.0,
+      194.0,
+      134.0
+    ],
+    "show_enemies": true,
+    "show_npcs": true,
+    "show_plots": true,
+    "show_nodes": true
+  },
+  "initial_kv": {
+    "farm_name": "WindRest",
+    "bgm_vol": "80",
+    "minimap_on": "1"
+  },
   "auto_scripts": {
     "node_scripts": [
       {
