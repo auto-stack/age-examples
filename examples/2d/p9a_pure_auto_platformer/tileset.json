@@ -1,0 +1,50 @@
+{
+  "schema": "age.tileset/2",
+  "tile_px": 32,
+  "atlases": [
+    {
+      "id": "spire",
+      "path": "assets/spire_atlas.png",
+      "width": 256,
+      "height": 64
+    }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "sky_brick",
+      "atlas": "spire",
+      "rect": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "solid": false
+    },
+    {
+      "id": 2,
+      "name": "stone_wall",
+      "atlas": "spire",
+      "rect": [
+        32,
+        0,
+        32,
+        32
+      ],
+      "solid": true
+    },
+    {
+      "id": 3,
+      "name": "timber_ledge",
+      "atlas": "spire",
+      "rect": [
+        64,
+        0,
+        32,
+        32
+      ],
+      "solid": true
+    }
+  ]
+}
