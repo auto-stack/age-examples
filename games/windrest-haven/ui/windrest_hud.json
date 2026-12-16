@@ -26,52 +26,67 @@
             "children": [
               {
                 "id": "zone_lbl",
-                "min_size": [224.0, 32.0],
+                "min_size": [200.0, 32.0],
+                "font_scale": 0.9,
                 "kind": { "type": "label", "text": "[color=#FFD166]{zone_name}[/color]" }
               },
               {
                 "id": "stats_lbl",
-                "min_size": [152.0, 32.0],
+                "min_size": [140.0, 32.0],
+                "font_scale": 0.9,
                 "kind": { "type": "label", "text": "D{day} · [color=#FFD166]{gold}g[/color]" }
               },
               {
                 "id": "stamina_bar",
-                "min_size": [120.0, 22.0],
+                "min_size": [104.0, 22.0],
                 "kind": { "type": "progress_bar", "value": 100.0, "max_value": 100.0, "fill_color": [0.42, 0.85, 0.48, 1.0] }
               },
               {
                 "id": "btn_map",
-                "min_size": [120.0, 34.0],
+                "min_size": [88.0, 34.0],
+                "font_scale": 0.9,
                 "focus_mode": "all",
                 "kind": { "type": "button", "label": "Map", "action_id": "key_m" }
               },
               {
                 "id": "btn_ranch",
-                "min_size": [120.0, 34.0],
+                "min_size": [96.0, 34.0],
+                "font_scale": 0.9,
                 "focus_mode": "all",
                 "kind": { "type": "button", "label": "Ranch", "action_id": "key_r" }
               },
               {
                 "id": "btn_cook",
-                "min_size": [120.0, 34.0],
+                "min_size": [92.0, 34.0],
+                "font_scale": 0.9,
                 "focus_mode": "all",
                 "kind": { "type": "button", "label": "Cook", "action_id": "key_c" }
               },
               {
                 "id": "btn_fair",
-                "min_size": [120.0, 34.0],
+                "min_size": [88.0, 34.0],
+                "font_scale": 0.9,
                 "focus_mode": "all",
                 "kind": { "type": "button", "label": "Fair", "action_id": "key_f" }
               },
               {
                 "id": "btn_bag",
-                "min_size": [120.0, 34.0],
+                "min_size": [88.0, 34.0],
+                "font_scale": 0.9,
                 "focus_mode": "all",
                 "kind": { "type": "button", "label": "Bag", "action_id": "key_bag" }
               },
               {
+                "id": "btn_opts",
+                "min_size": [92.0, 34.0],
+                "font_scale": 0.9,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Opts", "action_id": "key_settings" }
+              },
+              {
                 "id": "btn_sleep",
-                "min_size": [120.0, 34.0],
+                "min_size": [92.0, 34.0],
+                "font_scale": 0.9,
                 "focus_mode": "all",
                 "kind": { "type": "button", "label": "Sleep", "action_id": "key_n" }
               }
@@ -179,16 +194,16 @@
                   },
                   {
                     "id": "bag_actions",
-                    "min_size": [572.0, 38.0],
-                    "kind": { "type": "hbox_container", "spacing": 6.0 },
+                    "min_size": [580.0, 38.0],
+                    "kind": { "type": "hbox_container", "spacing": 4.0 },
                     "children": [
-                      { "id": "b_hoe", "min_size": [74.0, 34.0], "focus_mode": "all", "kind": { "type": "button", "label": "Hoe", "action_id": "act_hoe" } },
-                      { "id": "b_plant", "min_size": [82.0, 34.0], "focus_mode": "all", "kind": { "type": "button", "label": "Plant", "action_id": "act_plant" } },
-                      { "id": "b_water", "min_size": [78.0, 34.0], "focus_mode": "all", "kind": { "type": "button", "label": "Water", "action_id": "act_water" } },
-                      { "id": "b_harv", "min_size": [84.0, 34.0], "focus_mode": "all", "kind": { "type": "button", "label": "Harvest", "action_id": "act_harvest" } },
-                      { "id": "b_ship", "min_size": [76.0, 34.0], "focus_mode": "all", "kind": { "type": "button", "label": "Ship", "action_id": "act_ship" } },
-                      { "id": "b_rain", "min_size": [74.0, 34.0], "focus_mode": "all", "kind": { "type": "button", "label": "Rain", "action_id": "act_rain" } },
-                      { "id": "b_bag_close", "min_size": [74.0, 34.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close", "action_id": "key_esc" } }
+                      { "id": "b_hoe", "min_size": [68.0, 34.0], "font_scale": 0.78, "focus_mode": "all", "kind": { "type": "button", "label": "Hoe", "action_id": "act_hoe" } },
+                      { "id": "b_plant", "min_size": [80.0, 34.0], "font_scale": 0.78, "focus_mode": "all", "kind": { "type": "button", "label": "Plant", "action_id": "act_plant" } },
+                      { "id": "b_water", "min_size": [82.0, 34.0], "font_scale": 0.78, "focus_mode": "all", "kind": { "type": "button", "label": "Water", "action_id": "act_water" } },
+                      { "id": "b_harv", "min_size": [94.0, 34.0], "font_scale": 0.78, "focus_mode": "all", "kind": { "type": "button", "label": "Harvest", "action_id": "act_harvest" } },
+                      { "id": "b_ship", "min_size": [74.0, 34.0], "font_scale": 0.78, "focus_mode": "all", "kind": { "type": "button", "label": "Ship", "action_id": "act_ship" } },
+                      { "id": "b_rain", "min_size": [74.0, 34.0], "font_scale": 0.78, "focus_mode": "all", "kind": { "type": "button", "label": "Rain", "action_id": "act_rain" } },
+                      { "id": "b_bag_close", "min_size": [82.0, 34.0], "font_scale": 0.78, "focus_mode": "all", "kind": { "type": "button", "label": "Close", "action_id": "key_esc" } }
                     ]
                   }
                 ]
@@ -418,6 +433,107 @@
                   { "id": "b_q_harvest", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Claim: Autumn Pantry (+180g)", "action_id": "quest_claim_harvest" } },
                   { "id": "b_q_elder", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Claim: Town Elder's Tea (+120g)", "action_id": "quest_claim_elder" } },
                   { "id": "b_quest_close", "min_size": [600.0, 38.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close [Esc]", "action_id": "key_esc" } }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "panel_settings",
+        "visible": false,
+        "anchor": "center",
+        "min_size": [600.0, 400.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "settings_margin",
+            "anchor": "full_rect",
+            "kind": { "type": "margin_container", "left": 20.0, "top": 14.0, "right": 20.0, "bottom": 14.0 },
+            "children": [
+              {
+                "id": "settings_tabs",
+                "anchor": "full_rect",
+                "focus_mode": "all",
+                "kind": {
+                  "type": "tab_container",
+                  "active_tab": 0,
+                  "tab_titles": ["Settings", "Almanac"],
+                  "action_id": "settings_tab"
+                },
+                "children": [
+                  {
+                    "id": "tab_settings_vbox",
+                    "anchor": "full_rect",
+                    "kind": { "type": "vbox_container", "spacing": 10.0 },
+                    "children": [
+                      {
+                        "id": "lbl_settings_hdr",
+                        "min_size": [540.0, 28.0],
+                        "font_scale": 0.95,
+                        "kind": { "type": "label", "text": "[b][color=#FFD166]WindRest Haven · Options[/color][/b]", "align": "center" }
+                      },
+                      {
+                        "id": "lbl_bgm",
+                        "min_size": [540.0, 24.0],
+                        "font_scale": 0.88,
+                        "kind": { "type": "label", "text": "BGM Volume (Drag or Click Slider)" }
+                      },
+                      {
+                        "id": "sl_bgm",
+                        "min_size": [540.0, 30.0],
+                        "focus_mode": "all",
+                        "tooltip": "Adjust village & cave background music",
+                        "kind": { "type": "slider", "value": 80.0, "min": 0.0, "max": 100.0, "step": 5.0, "action_id": "set_bgm_vol" }
+                      },
+                      {
+                        "id": "chk_minimap",
+                        "min_size": [540.0, 30.0],
+                        "focus_mode": "all",
+                        "tooltip": "Toggle top-right live SubViewport Minimap",
+                        "kind": { "type": "check_box", "label": "Show Corner Minimap", "checked": true, "action_id": "toggle_minimap" }
+                      },
+                      {
+                        "id": "le_farm_name",
+                        "min_size": [540.0, 34.0],
+                        "focus_mode": "all",
+                        "tooltip": "Click & type your custom farmstead name",
+                        "kind": { "type": "line_edit", "text": "WindRest", "placeholder": "Enter Farm Name...", "max_len": 20, "action_id": "edit_farm_name" }
+                      },
+                      {
+                        "id": "lbl_settings_note",
+                        "min_size": [540.0, 24.0],
+                        "font_scale": 0.85,
+                        "kind": { "type": "label", "text": "Status: Farm={kv.farm_name} · Minimap={kv.minimap_on} · Gold={gold}g" }
+                      },
+                      {
+                        "id": "b_settings_close",
+                        "min_size": [240.0, 36.0],
+                        "font_scale": 0.9,
+                        "focus_mode": "all",
+                        "kind": { "type": "button", "label": "Close [Esc]", "action_id": "key_esc" }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "almanac_scroll",
+                    "anchor": "full_rect",
+                    "min_size": [540.0, 300.0],
+                    "kind": { "type": "scroll_container", "scroll_y": 0.0, "step_px": 32.0 },
+                    "children": [
+                      { "id": "alm_hdr", "min_size": [520.0, 30.0], "font_scale": 0.90, "kind": { "type": "label", "text": "[b][color=#FFD166]WindRest Field Almanac (Scrollable)[/color][/b]" } },
+                      { "id": "alm_01", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "1. Golden Rice (2d) · Riverbank crop, 45g" } },
+                      { "id": "alm_02", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "2. Cloud Mist Tea (3d) · Brews Tea, Elder gift" } },
+                      { "id": "alm_03", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "3. Crimson Radish (2d) · Fast spring root crop" } },
+                      { "id": "alm_04", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "4. Peach Berry (4d) · Festival prize fruit" } },
+                      { "id": "alm_05", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "5. Village Duckling · [R] Ranch pet & eggs" } },
+                      { "id": "alm_06", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "6. Bamboo Goat · Fresh cheese in casks" } },
+                      { "id": "alm_07", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "7. River Crucian · [G] Cast + [Space] reel" } },
+                      { "id": "alm_08", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "8. Spirit Crystal · [X] Cave slimes drop loot" } },
+                      { "id": "alm_09", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "9. Bag Drag&Drop · Drag items between slots" } },
+                      { "id": "alm_10", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "10. Master Goal · Reach 5,000g & 3 Quests!" } }
+                    ]
+                  }
                 ]
               }
             ]

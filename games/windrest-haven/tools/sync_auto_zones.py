@@ -977,6 +977,20 @@ def generate(root: Path, check_only: bool = False) -> None:
             },
         ],
         "ui_tree_file": "ui/windrest_hud.json",
+        "sandbox_scripts": True,
+        "minimap": {
+            "enabled": True,
+            "anchor_px": [1072.0, 62.0, 194.0, 134.0],
+            "show_enemies": True,
+            "show_npcs": True,
+            "show_plots": True,
+            "show_nodes": True,
+        },
+        "initial_kv": {
+            "farm_name": "WindRest",
+            "bgm_vol": "80",
+            "minimap_on": "1",
+        },
         "auto_scripts": {
             "node_scripts": [
                 {
