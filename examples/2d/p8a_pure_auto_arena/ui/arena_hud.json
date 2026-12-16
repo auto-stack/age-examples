@@ -1,0 +1,102 @@
+{
+  "root": {
+    "id": "hud_root",
+    "anchor": "full_rect",
+    "kind": {
+      "type": "panel",
+      "style": {
+        "bg_color": [0.0, 0.0, 0.0, 0.0],
+        "border_color": [0.0, 0.0, 0.0, 0.0],
+        "border_width": 0.0,
+        "padding": [14.0, 12.0, 14.0, 12.0]
+      }
+    },
+    "children": [
+      {
+        "id": "top_hud",
+        "anchor": "top_wide",
+        "offset": [0.0, 0.0, 0.0, 56.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "top_row",
+            "anchor": "full_rect",
+            "offset": [8.0, 8.0, -8.0, -8.0],
+            "kind": { "type": "hbox_container", "spacing": 12.0 },
+            "children": [
+              {
+                "id": "lbl_title",
+                "min_size": [190.0, 32.0],
+                "font_scale": 0.9,
+                "kind": { "type": "label", "text": "[b][color=#66E6FF]Relic Arena[/color][/b]" }
+              },
+              {
+                "id": "lbl_stats",
+                "min_size": [680.0, 32.0],
+                "font_scale": 0.9,
+                "kind": {
+                  "type": "label",
+                  "text": "HP:[color=#6DF28C]{kv.hp}[/color]  Score:[color=#FFD166]{kv.score}[/color]  Phase:{kv.phase}  Ray:{kv.ray.laser.hit}@{kv.ray.laser.x}"
+                }
+              },
+              {
+                "id": "hp_bar",
+                "min_size": [140.0, 22.0],
+                "kind": {
+                  "type": "progress_bar",
+                  "value": 100.0,
+                  "max_value": 100.0,
+                  "fill_color": [0.32, 0.88, 0.62, 1.0]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bottom_bar",
+        "anchor": "bottom_wide",
+        "offset": [0.0, -68.0, 0.0, 0.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "btn_row",
+            "anchor": "full_rect",
+            "offset": [8.0, 8.0, -8.0, -8.0],
+            "kind": { "type": "hbox_container", "spacing": 12.0 },
+            "children": [
+              {
+                "id": "btn_scan",
+                "min_size": [200.0, 40.0],
+                "font_scale": 0.9,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Pulse Ray", "action_id": "pulse_scan" }
+              },
+              {
+                "id": "btn_relic",
+                "min_size": [220.0, 40.0],
+                "font_scale": 0.9,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Claim Relic", "action_id": "dash_relic" }
+              },
+              {
+                "id": "btn_reload",
+                "min_size": [230.0, 40.0],
+                "font_scale": 0.9,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Save/Load KV", "action_id": "reset_and_load" }
+              },
+              {
+                "id": "btn_sandbox",
+                "min_size": [230.0, 40.0],
+                "font_scale": 0.9,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Sandbox Fault", "action_id": "test_sandbox" }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

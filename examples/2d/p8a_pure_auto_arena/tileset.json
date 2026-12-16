@@ -1,0 +1,35 @@
+{
+  "schema": "age.tileset/2",
+  "tile_px": 32,
+  "atlases": [
+    {
+      "id": "arena",
+      "path": "assets/arena_atlas.png",
+      "width": 256,
+      "height": 64
+    }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "stone_floor",
+      "atlas": "arena",
+      "rect": [0, 0, 32, 32],
+      "solid": false
+    },
+    {
+      "id": 2,
+      "name": "obsidian_wall",
+      "atlas": "arena",
+      "rect": [32, 0, 32, 32],
+      "solid": true
+    },
+    {
+      "id": 3,
+      "name": "rune_pad",
+      "atlas": "arena",
+      "rect": [64, 0, 32, 32],
+      "solid": false
+    }
+  ]
+}
