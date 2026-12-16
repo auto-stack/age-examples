@@ -1,25 +1,25 @@
-// Pure AutoLang World, Zone Travel, Harvest, Save/Load Controller (Zero Rust)
+// Pure AutoLang World, Farming, Hotbar, Weather, Save/Load Controller (Zero Rust)
 
 fn main() int {
     return 0
 }
 
 pub fn on_ready(ctx str) str {
-    return "ui_set_text|zone_lbl|[color=#FFD166]Farm · Autumn D15[/color];ui_set_text|stats_lbl|250g · Buff: None;ui_set_progress|stamina_bar|100;ui_set_text|banner_lbl|[color=#FFE8A3]Pure AutoLang Mode · WASD Move · E Interact · M/R/C/F Menus[/color];set_bgm|farm|0.0"
+    return "sync_inv_ui;ui_set_progress|stamina_bar|100;ui_set_text|banner_lbl|[color=#FFE8A3]Pure AutoLang Mode · WASD Move · E Interact · 1-9 Hotbar · B Bag · M/R/C/F[/color];set_bgm|farm|0.0"
 }
 
 pub fn on_interact(ctx str) str {
     if ctx.contains("zone=farm;") {
-        return "inv_add|golden_pumpkin|1|gold;add_gold|45;add_stamina|-8;ui_set_progress|stamina_bar|92;ui_set_text|banner_lbl|[color=#66E0A3]Harvested Gold Pumpkin (+1 Pumpkin, +45g)[/color];play_sfx|sfx_harvest;set_banner|Farm Harvested"
+        return "farm_harvest;farm_water;inv_add|golden_pumpkin|1|gold;add_gold|45;add_stamina|-8;ui_set_progress|stamina_bar|92;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]Farm Action & Harvest (+45g)[/color];play_sfx|sfx_harvest;set_banner|Farm Harvested"
     }
     if ctx.contains("zone=bamboo_pasture;") {
-        return "animal_feed_pet|all;animal_collect|all;ui_set_text|banner_lbl|[color=#66E0A3]Pasture Animals Tended & Produce Collected![/color];play_sfx|sfx_gift;set_banner|Pasture Tended"
+        return "animal_feed_pet|all;animal_collect|all;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]Pasture Animals Tended & Produce Collected![/color];play_sfx|sfx_gift;set_banner|Pasture Tended"
     }
     if ctx.contains("zone=spirit_cave;") {
-        return "inv_add|spirit_crystal|1|iridium;add_gold|60;add_stamina|-10;ui_set_text|banner_lbl|[color=#88D8FF]Mined Iridium Spirit Crystal (+60g)[/color];play_sfx|sfx_harvest;set_banner|Crystal Mined"
+        return "inv_add|spirit_crystal|1|iridium;add_gold|60;add_stamina|-10;sync_inv_ui;ui_set_text|banner_lbl|[color=#88D8FF]Mined Iridium Spirit Crystal (+60g)[/color];play_sfx|sfx_harvest;set_banner|Crystal Mined"
     }
     if ctx.contains("zone=cottage;") {
-        return "cook_dish|bamboo_tea_cake;ui_set_progress|stamina_bar|100;ui_set_text|stats_lbl|Buff: +30% Speed (Tea Cake);ui_set_text|banner_lbl|[color=#FFD166]Cooked Bamboo Tea Cake (+30 Stamina, +30% Speed)[/color];set_banner|Hearth Cooked"
+        return "cook_dish|bamboo_tea_cake;sync_inv_ui;ui_set_progress|stamina_bar|100;ui_set_text|banner_lbl|[color=#FFD166]Cooked Bamboo Tea Cake (+30 Stamina, +30% Speed)[/color];set_banner|Hearth Cooked"
     }
     if ctx.contains("zone=moon_festival;") {
         return "fair_fill_best;fair_judge|moon_festival;ui_set_text|banner_lbl|[color=#FFD166]Moon Harvest Fair Judged! Grand Prize +1000g![/color];set_banner|Fair Judged"
@@ -29,52 +29,79 @@ pub fn on_interact(ctx str) str {
 
 pub fn on_ui_action(ctx str) str {
     if ctx.contains("event=ui_action:travel_farm") {
-        return "warp_zone|farm;set_bgm|farm|0.6;ui_set_text|zone_lbl|[color=#FFD166]Farm · Autumn[/color];ui_set_text|map_status|Active Zone: WindRest Farm;ui_set_text|banner_lbl|[color=#FFE8A3]Arrived at WindRest Farm[/color];set_banner|Zone: farm"
-    }
-    if ctx.contains("event=ui_action:key_1") {
-        return "warp_zone|farm;set_bgm|farm|0.6;ui_set_text|zone_lbl|[color=#FFD166]Farm · Autumn[/color];ui_set_text|map_status|Active Zone: WindRest Farm;ui_set_text|banner_lbl|[color=#FFE8A3]Arrived at WindRest Farm[/color];set_banner|Zone: farm"
+        return "warp_zone|farm;set_bgm|farm|0.6;ui_set_text|banner_lbl|[color=#FFE8A3]Arrived at WindRest Farm[/color];set_banner|Zone: farm"
     }
     if ctx.contains("event=ui_action:travel_cottage") {
-        return "warp_zone|cottage;set_bgm|farm|0.6;ui_set_text|zone_lbl|[color=#FFD166]Cottage Kitchen[/color];ui_set_text|map_status|Active Zone: Cottage Kitchen;ui_set_text|banner_lbl|[color=#FFE8A3]Entered Cozy Cottage Kitchen[/color];set_banner|Zone: cottage"
-    }
-    if ctx.contains("event=ui_action:key_2") {
-        return "warp_zone|cottage;set_bgm|farm|0.6;ui_set_text|zone_lbl|[color=#FFD166]Cottage Kitchen[/color];ui_set_text|map_status|Active Zone: Cottage Kitchen;ui_set_text|banner_lbl|[color=#FFE8A3]Entered Cozy Cottage Kitchen[/color];set_banner|Zone: cottage"
+        return "warp_zone|cottage;set_bgm|farm|0.6;ui_set_text|banner_lbl|[color=#FFE8A3]Entered Cozy Cottage Kitchen[/color];set_banner|Zone: cottage"
     }
     if ctx.contains("event=ui_action:travel_qingxi_town") {
-        return "warp_zone|qingxi_town;set_bgm|town|0.6;ui_set_text|zone_lbl|[color=#FFD166]QingXi Town[/color];ui_set_text|map_status|Active Zone: QingXi Town Square;ui_set_text|banner_lbl|[color=#FFE8A3]Visited QingXi Town Square[/color];set_banner|Zone: qingxi_town"
-    }
-    if ctx.contains("event=ui_action:key_3") {
-        return "warp_zone|qingxi_town;set_bgm|town|0.6;ui_set_text|zone_lbl|[color=#FFD166]QingXi Town[/color];ui_set_text|map_status|Active Zone: QingXi Town Square;ui_set_text|banner_lbl|[color=#FFE8A3]Visited QingXi Town Square[/color];set_banner|Zone: qingxi_town"
+        return "warp_zone|qingxi_town;set_bgm|town|0.6;ui_set_text|banner_lbl|[color=#FFE8A3]Visited QingXi Town Square[/color];set_banner|Zone: qingxi_town"
     }
     if ctx.contains("event=ui_action:travel_shop_interior") {
-        return "warp_zone|shop_interior;set_bgm|town|0.6;ui_set_text|zone_lbl|[color=#FFD166]General Store[/color];ui_set_text|map_status|Active Zone: General Store;ui_set_text|banner_lbl|[color=#FFE8A3]Entered QingXi General Store[/color];set_banner|Zone: shop_interior"
-    }
-    if ctx.contains("event=ui_action:key_4") {
-        return "warp_zone|shop_interior;set_bgm|town|0.6;ui_set_text|zone_lbl|[color=#FFD166]General Store[/color];ui_set_text|map_status|Active Zone: General Store;ui_set_text|banner_lbl|[color=#FFE8A3]Entered QingXi General Store[/color];set_banner|Zone: shop_interior"
+        return "warp_zone|shop_interior;set_bgm|town|0.6;ui_set_text|banner_lbl|[color=#FFE8A3]Entered QingXi General Store[/color];set_banner|Zone: shop_interior"
     }
     if ctx.contains("event=ui_action:travel_spirit_cave") {
-        return "warp_zone|spirit_cave;set_bgm|cave|0.6;ui_set_text|zone_lbl|[color=#88D8FF]Spirit Cave[/color];ui_set_text|map_status|Active Zone: Spirit Crystal Cave;ui_set_text|banner_lbl|[color=#88D8FF]Entered Glowing Spirit Crystal Cave[/color];set_banner|Zone: spirit_cave"
-    }
-    if ctx.contains("event=ui_action:key_5") {
-        return "warp_zone|spirit_cave;set_bgm|cave|0.6;ui_set_text|zone_lbl|[color=#88D8FF]Spirit Cave[/color];ui_set_text|map_status|Active Zone: Spirit Crystal Cave;ui_set_text|banner_lbl|[color=#88D8FF]Entered Glowing Spirit Crystal Cave[/color];set_banner|Zone: spirit_cave"
+        return "warp_zone|spirit_cave;set_bgm|cave|0.6;ui_set_text|banner_lbl|[color=#88D8FF]Entered Glowing Spirit Crystal Cave[/color];set_banner|Zone: spirit_cave"
     }
     if ctx.contains("event=ui_action:travel_bamboo_pasture") {
-        return "warp_zone|bamboo_pasture;set_bgm|pasture|0.6;ui_set_text|zone_lbl|[color=#66E0A3]Pasture · 3 Animals[/color];ui_set_text|map_status|Active Zone: Bamboo Pasture;ui_set_text|banner_lbl|[color=#66E0A3]Arrived at Bamboo Pasture (Hen, Duck, Cow)[/color];set_banner|Zone: bamboo_pasture"
-    }
-    if ctx.contains("event=ui_action:key_6") {
-        return "warp_zone|bamboo_pasture;set_bgm|pasture|0.6;ui_set_text|zone_lbl|[color=#66E0A3]Pasture · 3 Animals[/color];ui_set_text|map_status|Active Zone: Bamboo Pasture;ui_set_text|banner_lbl|[color=#66E0A3]Arrived at Bamboo Pasture (Hen, Duck, Cow)[/color];set_banner|Zone: bamboo_pasture"
+        return "warp_zone|bamboo_pasture;set_bgm|pasture|0.6;ui_set_text|banner_lbl|[color=#66E0A3]Arrived at Bamboo Pasture (Hen, Duck, Cow)[/color];set_banner|Zone: bamboo_pasture"
     }
     if ctx.contains("event=ui_action:travel_moon_festival") {
-        return "warp_zone|moon_festival;set_bgm|festival|0.6;ui_set_text|zone_lbl|[color=#FFD166]Moon Fair · D16[/color];ui_set_text|map_status|Active Zone: Moon Festival Plaza;ui_set_text|banner_lbl|[color=#FFD166]Arrived at Moon Harvest Fair Plaza![/color];set_banner|Zone: moon_festival"
+        return "warp_zone|moon_festival;set_bgm|festival|0.6;ui_set_text|banner_lbl|[color=#FFD166]Arrived at Moon Harvest Fair Plaza![/color];set_banner|Zone: moon_festival"
     }
-    if ctx.contains("event=ui_action:key_7") {
-        return "warp_zone|moon_festival;set_bgm|festival|0.6;ui_set_text|zone_lbl|[color=#FFD166]Moon Fair · D16[/color];ui_set_text|map_status|Active Zone: Moon Festival Plaza;ui_set_text|banner_lbl|[color=#FFD166]Arrived at Moon Harvest Fair Plaza![/color];set_banner|Zone: moon_festival"
+    if ctx.contains("event=ui_action:hot_0") || ctx.contains("event=ui_action:key_1") {
+        return "select_hotbar|0;sync_inv_ui;play_sfx|sfx_ui_move;set_banner|Hotbar Slot 1: Iron Hoe"
+    }
+    if ctx.contains("event=ui_action:hot_1") || ctx.contains("event=ui_action:key_2") {
+        return "select_hotbar|1;sync_inv_ui;play_sfx|sfx_ui_move;set_banner|Hotbar Slot 2: Watering Can"
+    }
+    if ctx.contains("event=ui_action:hot_2") || ctx.contains("event=ui_action:key_3") {
+        return "select_hotbar|2;sync_inv_ui;play_sfx|sfx_ui_move;set_banner|Hotbar Slot 3: Spirit Pickaxe"
+    }
+    if ctx.contains("event=ui_action:hot_3") || ctx.contains("event=ui_action:key_4") {
+        return "select_hotbar|3;sync_inv_ui;play_sfx|sfx_ui_move;set_banner|Hotbar Slot 4: Rice Seeds"
+    }
+    if ctx.contains("event=ui_action:hot_4") || ctx.contains("event=ui_action:key_5") {
+        return "select_hotbar|4;sync_inv_ui;play_sfx|sfx_ui_move;set_banner|Hotbar Slot 5: Tea Seeds"
+    }
+    if ctx.contains("event=ui_action:hot_5") || ctx.contains("event=ui_action:key_6") {
+        return "select_hotbar|5;sync_inv_ui;play_sfx|sfx_ui_move;set_banner|Hotbar Slot 6: Jade Radish Seeds"
+    }
+    if ctx.contains("event=ui_action:hot_6") || ctx.contains("event=ui_action:key_7") {
+        return "select_hotbar|6;sync_inv_ui;play_sfx|sfx_ui_move;set_banner|Hotbar Slot 7: Peach Berry Seeds"
+    }
+    if ctx.contains("event=ui_action:hot_7") || ctx.contains("event=ui_action:key_8") {
+        return "select_hotbar|7;sync_inv_ui;play_sfx|sfx_ui_move;set_banner|Hotbar Slot 8"
+    }
+    if ctx.contains("event=ui_action:hot_8") || ctx.contains("event=ui_action:key_9") {
+        return "select_hotbar|8;sync_inv_ui;play_sfx|sfx_ui_move;set_banner|Hotbar Slot 9"
+    }
+    if ctx.contains("event=ui_action:act_hoe") {
+        return "farm_hoe;play_anim|action_hoe|0.3;play_sfx|sfx_plant;ui_set_text|banner_lbl|[color=#FFE8A3]Tilled Soil Ahead[/color];set_banner|Soil Tilled"
+    }
+    if ctx.contains("event=ui_action:act_plant") {
+        return "farm_plant|rice;play_anim|action_plant|0.3;play_sfx|sfx_plant;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]Planted Rice Seed[/color];set_banner|Seed Planted"
+    }
+    if ctx.contains("event=ui_action:act_water") {
+        return "farm_water;play_anim|action_water|0.3;play_sfx|sfx_water;ui_set_text|banner_lbl|[color=#77BBFF]Watered Crop Plot[/color];set_banner|Plot Watered"
+    }
+    if ctx.contains("event=ui_action:act_harvest") {
+        return "farm_harvest;play_anim|action_harvest|0.3;play_sfx|sfx_harvest;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]Harvested Mature Crop[/color];set_banner|Crop Harvested"
+    }
+    if ctx.contains("event=ui_action:act_ship") {
+        return "ship_item|fresh_rice|1;sync_inv_ui;play_sfx|sfx_ui_move;ui_set_text|banner_lbl|[color=#FFD166]Placed Fresh Rice in Shipping Bin (Paid Overnight)[/color];set_banner|Shipped Crop"
+    }
+    if ctx.contains("event=ui_action:act_rain") {
+        return "set_weather|rain;float_text|Rain Clouds!|#77bbff;play_sfx|sfx_water;ui_set_text|banner_lbl|[color=#77BBFF]Weather: Rain (Crops Auto-Watered)[/color];set_banner|Weather: Rain"
+    }
+    if ctx.contains("event=ui_action:act_sunny") {
+        return "set_weather|sunny;ui_set_text|banner_lbl|[color=#FFE8A3]Weather: Sunny[/color];set_banner|Weather: Sunny"
     }
     if ctx.contains("event=ui_action:farm_harvest") {
-        return "inv_add|fresh_rice|2|gold;inv_add|tea_leaf|2|gold;add_gold|45;ui_set_text|banner_lbl|[color=#66E0A3]Harvested Fresh Rice & Tea Leaf (+45g)[/color];set_banner|Farm Harvested"
+        return "inv_add|fresh_rice|2|gold;inv_add|tea_leaf|2|gold;add_gold|45;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]Harvested Fresh Rice & Tea Leaf (+45g)[/color];set_banner|Farm Harvested"
     }
     if ctx.contains("event=ui_action:key_n") {
-        return "sleep_day;ui_set_progress|stamina_bar|100;ui_set_text|banner_lbl|[color=#FFE8A3]Slept Overnight · Morning Restored (Produce Ready)[/color];set_banner|Next Morning"
+        return "sleep_day;sync_inv_ui;ui_set_progress|stamina_bar|100;ui_set_text|banner_lbl|[color=#FFE8A3]Slept Overnight · Shipping Paid & Crops Grown![/color];set_banner|Next Morning"
     }
     if ctx.contains("event=ui_action:key_t") {
         if ctx.contains("dusk=1;") {
@@ -83,10 +110,10 @@ pub fn on_ui_action(ctx str) str {
         return "set_dusk|1;ui_set_text|banner_lbl|[color=#FFCC66]Dusk Lanterns Lit![/color];play_sfx|sfx_dusk;set_banner|Dusk Lit"
     }
     if ctx.contains("event=ui_action:save_game") {
-        return "save_slot|auto_slot1;ui_set_text|banner_lbl|[color=#66E0A3]Saved Pure-Auto Progress to Slot 1[/color];set_banner|Saved Slot 1"
+        return "save_slot|auto_slot1;float_text|Saved to Disk!|#66e0a3;ui_set_text|banner_lbl|[color=#66E0A3]Saved Progress Atomically to Disk[/color];set_banner|Saved Slot 1"
     }
     if ctx.contains("event=ui_action:load_game") {
-        return "load_slot|auto_slot1;ui_set_text|banner_lbl|[color=#66E0A3]Loaded Pure-Auto Progress from Slot 1[/color];set_banner|Loaded Slot 1"
+        return "load_slot|auto_slot1;sync_inv_ui;float_text|Loaded Save!|#88d8ff;ui_set_text|banner_lbl|[color=#66E0A3]Loaded Verified Save from Disk[/color];set_banner|Loaded Slot 1"
     }
     return ""
 }
