@@ -46,49 +46,56 @@
                 "min_size": [88.0, 34.0],
                 "font_scale": 0.9,
                 "focus_mode": "all",
-                "kind": { "type": "button", "label": "Map", "action_id": "key_m" }
+                "kind": { "type": "button", "label": "{tr.btn_map}", "action_id": "key_m" }
               },
               {
                 "id": "btn_ranch",
                 "min_size": [96.0, 34.0],
                 "font_scale": 0.9,
                 "focus_mode": "all",
-                "kind": { "type": "button", "label": "Ranch", "action_id": "key_r" }
+                "kind": { "type": "button", "label": "{tr.btn_ranch}", "action_id": "key_r" }
               },
               {
                 "id": "btn_cook",
                 "min_size": [92.0, 34.0],
                 "font_scale": 0.9,
                 "focus_mode": "all",
-                "kind": { "type": "button", "label": "Cook", "action_id": "key_c" }
+                "kind": { "type": "button", "label": "{tr.btn_cook}", "action_id": "key_c" }
               },
               {
                 "id": "btn_fair",
                 "min_size": [88.0, 34.0],
                 "font_scale": 0.9,
                 "focus_mode": "all",
-                "kind": { "type": "button", "label": "Fair", "action_id": "key_f" }
+                "kind": { "type": "button", "label": "{tr.btn_fair}", "action_id": "key_f" }
               },
               {
                 "id": "btn_bag",
                 "min_size": [88.0, 34.0],
                 "font_scale": 0.9,
                 "focus_mode": "all",
-                "kind": { "type": "button", "label": "Bag", "action_id": "key_bag" }
+                "kind": { "type": "button", "label": "{tr.btn_bag}", "action_id": "key_bag" }
               },
               {
                 "id": "btn_opts",
                 "min_size": [92.0, 34.0],
                 "font_scale": 0.9,
                 "focus_mode": "all",
-                "kind": { "type": "button", "label": "Opts", "action_id": "key_settings" }
+                "kind": { "type": "button", "label": "{tr.btn_opts}", "action_id": "key_settings" }
               },
               {
                 "id": "btn_sleep",
                 "min_size": [92.0, 34.0],
                 "font_scale": 0.9,
                 "focus_mode": "all",
-                "kind": { "type": "button", "label": "Sleep", "action_id": "key_n" }
+                "kind": { "type": "button", "label": "{tr.btn_sleep}", "action_id": "key_n" }
+              },
+              {
+                "id": "btn_lang",
+                "min_size": [108.0, 34.0],
+                "font_scale": 0.85,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "{tr.btn_lang}", "action_id": "toggle_locale" }
               }
             ]
           }
@@ -471,13 +478,13 @@
                         "id": "lbl_settings_hdr",
                         "min_size": [540.0, 28.0],
                         "font_scale": 0.95,
-                        "kind": { "type": "label", "text": "[b][color=#FFD166]WindRest Haven · Options[/color][/b]", "align": "center" }
+                        "kind": { "type": "label", "text": "[b][color=#FFD166]{tr.settings_title}[/color][/b]", "align": "center" }
                       },
                       {
                         "id": "lbl_bgm",
                         "min_size": [540.0, 24.0],
                         "font_scale": 0.88,
-                        "kind": { "type": "label", "text": "BGM Volume (Drag or Click Slider)" }
+                        "kind": { "type": "label", "text": "{tr.bgm_vol}: {kv.bgm_vol}%" }
                       },
                       {
                         "id": "sl_bgm",
@@ -491,7 +498,7 @@
                         "min_size": [540.0, 30.0],
                         "focus_mode": "all",
                         "tooltip": "Toggle top-right live SubViewport Minimap",
-                        "kind": { "type": "check_box", "label": "Show Corner Minimap", "checked": true, "action_id": "toggle_minimap" }
+                        "kind": { "type": "check_box", "label": "{tr.chk_minimap}", "checked": true, "action_id": "toggle_minimap" }
                       },
                       {
                         "id": "le_farm_name",
@@ -511,7 +518,7 @@
                         "min_size": [240.0, 36.0],
                         "font_scale": 0.9,
                         "focus_mode": "all",
-                        "kind": { "type": "button", "label": "Close [Esc]", "action_id": "key_esc" }
+                        "kind": { "type": "button", "label": "{tr.btn_close}", "action_id": "key_esc" }
                       }
                     ]
                   },

@@ -4529,6 +4529,40 @@
     }
   ],
   "ui_tree_file": "ui/windrest_hud.json",
+  "i18n": {
+    "default_locale": "en",
+    "active_locale": "en",
+    "tables": {
+      "en": {
+        "btn_map": "Map",
+        "btn_ranch": "Ranch",
+        "btn_cook": "Cook",
+        "btn_fair": "Fair",
+        "btn_bag": "Bag",
+        "btn_opts": "Opts",
+        "btn_sleep": "Sleep",
+        "btn_lang": "EN/\u4e2d\u6587",
+        "settings_title": "WindRest Haven \u00b7 Options",
+        "bgm_vol": "Music Bus Volume",
+        "chk_minimap": "Show Corner Minimap",
+        "btn_close": "Close [Esc]"
+      },
+      "zh_CN": {
+        "btn_map": "\u5730\u56fe",
+        "btn_ranch": "\u7267\u573a",
+        "btn_cook": "\u70f9\u996a",
+        "btn_fair": "\u96c6\u5e02",
+        "btn_bag": "\u80cc\u5305",
+        "btn_opts": "\u8bbe\u7f6e",
+        "btn_sleep": "\u4f11\u606f",
+        "btn_lang": "\u4e2d/EN",
+        "settings_title": "\u98ce\u6816\u6843\u6e90 \u00b7 \u7cfb\u7edf\u8bbe\u7f6e",
+        "bgm_vol": "\u80cc\u666f\u97f3\u4e50\u603b\u7ebf\u97f3\u91cf",
+        "chk_minimap": "\u663e\u793a\u53f3\u4e0a\u89d2\u5c0f\u5730\u56fe",
+        "btn_close": "\u5173\u95ed [Esc]"
+      }
+    }
+  },
   "sandbox_scripts": true,
   "minimap": {
     "enabled": true,

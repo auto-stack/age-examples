@@ -5,7 +5,7 @@ fn main() int {
 }
 
 pub fn on_ready(ctx str) str {
-    return "sync_inv_ui;ui_set_progress|stamina_bar|100;ui_set_text|banner_lbl|[color=#FFE8A3]Pure AutoLang Mode · WASD Move · E Interact · 1-9 Hotbar · B Bag · M/R/C/F[/color];set_bgm|farm|0.0"
+    return "sync_inv_ui;ui_set_progress|stamina_bar|100;audio_bus_vol|music|0.80;ui_set_text|banner_lbl|[color=#FFE8A3]Pure AutoLang Mode · WASD Move · E Interact · 1-9 Hotbar · B Bag · M/R/C/F[/color];set_bgm|farm|0.0"
 }
 
 pub fn on_interact(ctx str) str {
@@ -92,7 +92,7 @@ pub fn on_ui_action(ctx str) str {
         return "farm_water;play_anim|action_water|0.3;play_sfx|sfx_water;ui_set_text|banner_lbl|[color=#77BBFF]Watered Crop Plot[/color];set_banner|Plot Watered"
     }
     if ctx.contains("event=ui_action:act_harvest") {
-        return "farm_harvest;play_anim|action_harvest|0.3;play_sfx|sfx_harvest;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]Harvested Mature Crop[/color];set_banner|Crop Harvested"
+        return "farm_harvest;play_anim|action_harvest|0.3;particles_burst|harvest_leaf|12.0|10.5|16|petals;play_sfx_at|sfx_harvest|12.0|10.5;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]Harvested Mature Crop[/color];set_banner|Crop Harvested"
     }
     if ctx.contains("event=ui_action:act_ship") {
         return "ship_item|fresh_rice|1;sync_inv_ui;play_sfx|sfx_ui_move;ui_set_text|banner_lbl|[color=#FFD166]Placed Fresh Rice in Shipping Bin (Paid Overnight)[/color];set_banner|Shipped Crop"
@@ -104,16 +104,16 @@ pub fn on_ui_action(ctx str) str {
         return "set_weather|sunny;ui_set_text|banner_lbl|[color=#FFE8A3]Weather: Sunny[/color];set_banner|Weather: Sunny"
     }
     if ctx.contains("event=ui_action:farm_harvest") {
-        return "inv_add|fresh_rice|2|gold;inv_add|tea_leaf|2|gold;add_gold|45;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]Harvested Fresh Rice & Tea Leaf (+45g)[/color];set_banner|Farm Harvested"
+        return "inv_add|fresh_rice|2|gold;inv_add|tea_leaf|2|gold;add_gold|45;particles_burst|harvest_burst|12.5|10.0|16|petals;play_sfx_at|sfx_harvest|12.5|10.0;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]Harvested Fresh Rice & Tea Leaf (+45g)[/color];set_banner|Farm Harvested"
     }
     if ctx.contains("event=ui_action:key_n") {
         return "sleep_day;sync_inv_ui;ui_set_progress|stamina_bar|100;ui_set_text|banner_lbl|[color=#FFE8A3]Slept Overnight · Shipping Paid & Crops Grown![/color];set_banner|Next Morning"
     }
     if ctx.contains("event=ui_action:key_t") {
         if ctx.contains("dusk=1;") {
-            return "set_dusk|0;ui_set_text|banner_lbl|[color=#FFE8A3]Switched to Daylight[/color];set_banner|Daylight"
+            return "set_dusk|0;light_remove|dusk_porch;light_remove|dusk_field;ui_set_text|banner_lbl|[color=#FFE8A3]Switched to Daylight[/color];set_banner|Daylight"
         }
-        return "set_dusk|1;ui_set_text|banner_lbl|[color=#FFCC66]Dusk Lanterns Lit![/color];play_sfx|sfx_dusk;set_banner|Dusk Lit"
+        return "set_dusk|1;light_spawn|dusk_porch|11.5|8.5|5.5|1.0|0.76|0.34|1.35;light_spawn|dusk_field|15.0|11.5|4.8|0.95|0.82|0.42|1.2;particles_burst|dusk_fireflies|13.0|10.5|18|fireflies;ui_set_text|banner_lbl|[color=#FFCC66]Dusk Lanterns Lit![/color];play_sfx_at|sfx_dusk|11.5|8.5;set_banner|Dusk Lit"
     }
     if ctx.contains("event=ui_action:save_game") {
         return "save_slot|auto_slot1;float_text|Saved to Disk!|#66e0a3;ui_set_text|banner_lbl|[color=#66E0A3]Saved Progress Atomically to Disk[/color];set_banner|Saved Slot 1"
