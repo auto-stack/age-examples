@@ -1,0 +1,25 @@
+// Crimson Blade Dojo (P11-A) Pure-Auto Action Combat Controller (Zero Rust)
+
+fn main() int {
+    return 0
+}
+
+pub fn on_ready(ctx str) str {
+    return "kv_set|combo|0;kv_set|parries|0;kv_set|phase|Ready;postfx_grade|WarmGolden|0.08"
+}
+
+pub fn on_ui_action(ctx str) str {
+    if ctx.contains("event=ui_action:act_attack;") {
+        return "combat_action|slash_1;play_sfx|sfx_slash;particles_burst|slash_sparks|9.2|5.5|12|fireflies;kv_add|combo|1;kv_set|phase|ComboStrike"
+    }
+    if ctx.contains("event=ui_action:act_dash;") {
+        return "combat_dash|1.5|0.0|0.25;play_sfx|sfx_dash;spawn_float_text|SHADOW DASH!|#66E6FF;kv_set|phase|ShadowDash"
+    }
+    if ctx.contains("event=ui_action:act_telegraph;") {
+        return "combat_telegraph|oni_slam|9.6|5.5|2.1|1.2;combat_slash|8.2|5.5|1.7|-70|70|#FF5544;spawn_float_text|INCOMING SLAM!|#FF5544;kv_set|phase|BossWindup"
+    }
+    if ctx.contains("event=ui_action:act_parry;") {
+        return "combat_guard|0.5|0.25;combat_enemy_strike|oni_boss;combat_status|oni_boss|burn|2|4.5;play_sfx|sfx_parry;kv_add|parries|1;kv_set|phase|ParryStagger"
+    }
+    return ""
+}

@@ -1,0 +1,92 @@
+{
+  "root": {
+    "id": "hud_root",
+    "anchor": "full_rect",
+    "kind": {
+      "type": "panel",
+      "style": {
+        "bg_color": [0.0, 0.0, 0.0, 0.0],
+        "border_color": [0.0, 0.0, 0.0, 0.0],
+        "border_width": 0.0,
+        "padding": [14.0, 10.0, 14.0, 10.0]
+      }
+    },
+    "children": [
+      {
+        "id": "top_hud",
+        "anchor": "top_wide",
+        "offset": [0.0, 0.0, 0.0, 56.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "top_row",
+            "anchor": "full_rect",
+            "offset": [12.0, 8.0, -12.0, -8.0],
+            "kind": { "type": "hbox_container", "spacing": 14.0 },
+            "children": [
+              {
+                "id": "lbl_title",
+                "min_size": [300.0, 32.0],
+                "font_scale": 0.92,
+                "kind": { "type": "label", "text": "[b][color=#FF6B6B]Crimson Blade Dojo[/color][/b]" }
+              },
+              {
+                "id": "lbl_stats",
+                "min_size": [840.0, 32.0],
+                "font_scale": 0.86,
+                "kind": {
+                  "type": "label",
+                  "text": "Combo:{kv.combo}  |  Parries:{kv.parries}  |  Phase:{kv.phase}"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bottom_bar",
+        "anchor": "bottom_wide",
+        "offset": [0.0, -66.0, 0.0, 0.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "btn_row",
+            "anchor": "full_rect",
+            "offset": [12.0, 8.0, -12.0, -8.0],
+            "kind": { "type": "hbox_container", "spacing": 12.0 },
+            "children": [
+              {
+                "id": "btn_attack",
+                "min_size": [200.0, 40.0],
+                "font_scale": 0.86,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Combo Attack", "action_id": "act_attack" }
+              },
+              {
+                "id": "btn_dash",
+                "min_size": [200.0, 40.0],
+                "font_scale": 0.86,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Shadow Dash", "action_id": "act_dash" }
+              },
+              {
+                "id": "btn_tele",
+                "min_size": [210.0, 40.0],
+                "font_scale": 0.86,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Boss Telegraph", "action_id": "act_telegraph" }
+              },
+              {
+                "id": "btn_parry",
+                "min_size": [220.0, 40.0],
+                "font_scale": 0.86,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Parry Counter", "action_id": "act_parry" }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

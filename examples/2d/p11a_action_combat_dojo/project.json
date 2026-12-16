@@ -1,0 +1,237 @@
+{
+  "schema": "age.game2d/2",
+  "title": "Crimson Blade Dojo (P11-A Pure-Auto Action Combat)",
+  "tilemap": "map.json",
+  "viewport": [1280, 720],
+  "base_viewport": [1280, 720],
+  "stretch_mode": "canvas_items",
+  "stretch_aspect": "keep",
+  "sandbox_scripts": true,
+  "extra_atlases": {
+    "actors": "assets/actors_props.png"
+  },
+  "sound_assets": {
+    "sfx_slash": "assets/sfx_slash.wav",
+    "sfx_parry": "assets/sfx_parry.wav",
+    "sfx_harvest": "assets/sfx_harvest.wav",
+    "sfx_dash": "assets/sfx_dash.wav",
+    "bgm_dojo": "assets/bgm_dojo.wav"
+  },
+  "layered_bgm": [
+    {
+      "name": "dojo",
+      "sound_key": "bgm_dojo",
+      "initial_weight": 1.0
+    }
+  ],
+  "initial_kv": {
+    "combo": "0",
+    "parries": "0",
+    "phase": "Init"
+  },
+  "player_stats": {
+    "max_hp": 140,
+    "attack": 24,
+    "defense": 6,
+    "crit_rate": 1.0,
+    "crit_mult": 1.75,
+    "armor_pen": 0.25,
+    "poise_max": 60.0,
+    "element_res": 0.0
+  },
+  "combat_moves": {
+    "slash_1": {
+      "id": "slash_1",
+      "duration_sec": 0.30,
+      "active_window": [0.0, 0.22],
+      "cancel_window": [0.10, 0.30],
+      "next_combos": { "slash_1": "slash_2" },
+      "lunge_vel": [0.5, 0.0],
+      "arc_color": [1.0, 0.56, 0.24, 0.90],
+      "hitboxes": [
+        {
+          "id": "hb_slash_1",
+          "kind": "hitbox",
+          "offset": [1.0, 0.0],
+          "size": [2.2, 1.8],
+          "start_frame": 0,
+          "end_frame": 8,
+          "damage": 22,
+          "knockback": 0.15,
+          "hitstop_sec": 0.06,
+          "posture_damage": 22.0
+        }
+      ]
+    },
+    "slash_2": {
+      "id": "slash_2",
+      "duration_sec": 0.32,
+      "active_window": [0.0, 0.22],
+      "cancel_window": [0.12, 0.32],
+      "next_combos": { "slash_1": "slash_finisher" },
+      "lunge_vel": [0.6, 0.0],
+      "arc_color": [0.38, 0.90, 1.0, 0.92],
+      "hitboxes": [
+        {
+          "id": "hb_slash_2",
+          "kind": "hitbox",
+          "offset": [1.0, 0.0],
+          "size": [2.4, 2.0],
+          "start_frame": 0,
+          "end_frame": 8,
+          "damage": 30,
+          "knockback": 0.18,
+          "hitstop_sec": 0.07,
+          "posture_damage": 28.0
+        }
+      ]
+    },
+    "slash_finisher": {
+      "id": "slash_finisher",
+      "duration_sec": 0.38,
+      "active_window": [0.0, 0.26],
+      "cancel_window": [0.22, 0.38],
+      "lunge_vel": [0.8, 0.0],
+      "arc_color": [1.0, 0.25, 0.28, 0.95],
+      "hitboxes": [
+        {
+          "id": "hb_finisher",
+          "kind": "hitbox",
+          "offset": [1.1, 0.0],
+          "size": [2.8, 2.4],
+          "start_frame": 0,
+          "end_frame": 8,
+          "damage": 45,
+          "knockback": 0.30,
+          "hitstop_sec": 0.10,
+          "posture_damage": 40.0
+        }
+      ]
+    }
+  },
+  "enemies": [
+    {
+      "id": "oni_boss",
+      "name": "Crimson Oni",
+      "zone": "main",
+      "pos": [9.6, 5.5],
+      "atlas": "actors",
+      "rect": [64, 0, 96, 96],
+      "size": [1.8, 1.8],
+      "max_hp": 450,
+      "speed": 0.9,
+      "aggro_radius": 7.5,
+      "combat_profile": {
+        "windup_sec": 0.85,
+        "recover_sec": 0.65,
+        "stagger_sec": 1.8,
+        "attack_range": 2.3,
+        "attack_damage": 20,
+        "telegraph_radius": 2.1
+      },
+      "stats": {
+        "max_hp": 450,
+        "attack": 22,
+        "defense": 6,
+        "crit_rate": 0.1,
+        "crit_mult": 1.5,
+        "armor_pen": 0.1,
+        "poise_max": 75.0,
+        "element_res": 0.0
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "lantern_nw",
+      "atlas": "actors",
+      "rect": [160, 0, 48, 64],
+      "world_pos": [3.5, 2.3],
+      "size": [0.85, 1.15],
+      "foot_y": 2.9,
+      "cast_sun_shadow": true
+    },
+    {
+      "id": "lantern_ne",
+      "atlas": "actors",
+      "rect": [160, 0, 48, 64],
+      "world_pos": [14.5, 2.3],
+      "size": [0.85, 1.15],
+      "foot_y": 2.9,
+      "cast_sun_shadow": true
+    },
+    {
+      "id": "lantern_sw",
+      "atlas": "actors",
+      "rect": [160, 0, 48, 64],
+      "world_pos": [3.5, 8.2],
+      "size": [0.85, 1.15],
+      "foot_y": 8.8,
+      "cast_sun_shadow": true
+    },
+    {
+      "id": "lantern_se",
+      "atlas": "actors",
+      "rect": [160, 0, 48, 64],
+      "world_pos": [14.5, 8.2],
+      "size": [0.85, 1.15],
+      "foot_y": 8.8,
+      "cast_sun_shadow": true
+    }
+  ],
+  "lighting": {
+    "ambient": [0.68, 0.64, 0.72],
+    "lights": [
+      { "position": [3.5, 2.3], "radius": 4.8, "color": [1.0, 0.76, 0.40], "intensity": 1.25, "flicker_amp": 0.12, "flicker_speed": 4.0 },
+      { "position": [14.5, 2.3], "radius": 4.8, "color": [1.0, 0.76, 0.40], "intensity": 1.25, "flicker_amp": 0.12, "flicker_speed": 3.5 },
+      { "position": [9.0, 5.5], "radius": 6.5, "color": [1.0, 0.90, 0.72], "intensity": 1.15, "pattern_mode": 4 }
+    ]
+  },
+  "postfx": {
+    "enabled": true,
+    "bloom_enabled": true,
+    "bloom_threshold": 0.68,
+    "bloom_intensity": 0.45,
+    "vignette_strength": 0.22,
+    "lut_preset": "warm_golden",
+    "fog_density": 0.08
+  },
+  "player": {
+    "atlas": "actors",
+    "rect": [0, 0, 64, 64],
+    "spawn": [7.8, 5.5],
+    "size": [1.2, 1.2],
+    "radius": 0.30,
+    "speed": 4.8,
+    "jump_impulse": 9.0,
+    "shadow_atlas": "actors",
+    "shadow_rect": [208, 0, 48, 48]
+  },
+  "camera": {
+    "left": 0.0,
+    "top": 0.0,
+    "width": 18.0,
+    "height": 10.125,
+    "clear_color": [0.09, 0.07, 0.11, 1.0]
+  },
+  "camera_fx": {
+    "deadzone": [1.5, 1.0],
+    "smooth_speed": 7.0,
+    "bounds": [0.0, 0.0, 18.0, 10.125],
+    "pixels_per_unit": 64.0,
+    "integer_zoom": false,
+    "zoom": 1.0,
+    "max_shake_offset": 0.28
+  },
+  "ui_tree_file": "ui/hud.json",
+  "auto_scripts": {
+    "node_scripts": [
+      {
+        "node_name": "DojoCtrl",
+        "script": "scripts/dojo_ctrl.at",
+        "on_ready": "on_ready",
+        "on_ui_action": "on_ui_action"
+      }
+    ]
+  }
+}
