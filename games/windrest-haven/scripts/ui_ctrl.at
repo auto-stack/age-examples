@@ -6,25 +6,31 @@ fn main() int {
 
 pub fn on_ui_action(ctx str) str {
     if ctx.contains("event=ui_action:key_m") {
-        return "ui_show|panel_world_map|true;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|false;play_sfx|sfx_ui_move"
+        return "ui_show|panel_world_map|true;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|false;ui_show|panel_shop|false;ui_show|panel_quests|false;ui_show|panel_dialogue|false;play_sfx|sfx_ui_move"
     }
     if ctx.contains("event=ui_action:key_r") {
-        return "ui_show|panel_world_map|false;ui_show|panel_ranch|true;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|false;play_sfx|sfx_ui_move"
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|true;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|false;ui_show|panel_shop|false;ui_show|panel_quests|false;ui_show|panel_dialogue|false;play_sfx|sfx_ui_move"
     }
     if ctx.contains("event=ui_action:key_c") {
-        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|true;ui_show|panel_festival|false;ui_show|panel_backpack|false;play_sfx|sfx_ui_move"
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|true;ui_show|panel_festival|false;ui_show|panel_backpack|false;ui_show|panel_shop|false;ui_show|panel_quests|false;ui_show|panel_dialogue|false;play_sfx|sfx_ui_move"
     }
     if ctx.contains("event=ui_action:key_f") {
-        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|true;ui_show|panel_backpack|false;play_sfx|sfx_ui_move"
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|true;ui_show|panel_backpack|false;ui_show|panel_shop|false;ui_show|panel_quests|false;ui_show|panel_dialogue|false;play_sfx|sfx_ui_move"
     }
     if ctx.contains("event=ui_action:key_bag") {
-        return "sync_inv_ui;ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|true;play_sfx|sfx_ui_move"
+        return "sync_inv_ui;ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|true;ui_show|panel_shop|false;ui_show|panel_quests|false;ui_show|panel_dialogue|false;play_sfx|sfx_ui_move"
+    }
+    if ctx.contains("event=ui_action:key_shop") {
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|false;ui_show|panel_shop|true;ui_show|panel_quests|false;ui_show|panel_dialogue|false;play_sfx|sfx_ui_move"
+    }
+    if ctx.contains("event=ui_action:key_quests") {
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|false;ui_show|panel_shop|false;ui_show|panel_quests|true;ui_show|panel_dialogue|false;play_sfx|sfx_ui_move"
     }
     if ctx.contains("event=ui_action:key_esc") {
-        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|false"
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|false;ui_show|panel_shop|false;ui_show|panel_quests|false;ui_show|panel_dialogue|false"
     }
     if ctx.contains("event=ui_action:travel_") {
-        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|false"
+        return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|false;ui_show|panel_shop|false;ui_show|panel_quests|false;ui_show|panel_dialogue|false"
     }
     return ""
 }

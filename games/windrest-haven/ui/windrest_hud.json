@@ -32,7 +32,7 @@
               {
                 "id": "stats_lbl",
                 "min_size": [152.0, 32.0],
-                "kind": { "type": "label", "text": "D{day} [color=#FFD166]{gold}g[/color] {weather}" }
+                "kind": { "type": "label", "text": "D{day} · [color=#FFD166]{gold}g[/color]" }
               },
               {
                 "id": "stamina_bar",
@@ -121,7 +121,7 @@
             "id": "banner_lbl",
             "anchor": "full_rect",
             "offset": [14.0, 7.0, -14.0, -5.0],
-            "kind": { "type": "label", "text": "[color=#FFE8A3]Pure AutoLang Mode · WASD Move · E Interact · 1-9 Hotbar · B Bag · M/R/C/F[/color]" }
+            "kind": { "type": "label", "text": "[color=#FFE8A3]WASD Move · E Talk/Interact · 1-9 Hotbar · B Bag · P Shop · Q Quests · M/R/C/F[/color]" }
           }
         ]
       },
@@ -316,6 +316,108 @@
                   { "id": "b_fair_exhibit", "min_size": [600.0, 42.0], "focus_mode": "all", "kind": { "type": "button", "label": "Auto-Fill 9 Best Showcase Items", "action_id": "fair_exhibit" } },
                   { "id": "b_fair_judge", "min_size": [600.0, 42.0], "focus_mode": "all", "kind": { "type": "button", "label": "Judge Fair Display (+1000g Grand Prize)", "action_id": "fair_judge" } },
                   { "id": "b_fest_close", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close [Esc]", "action_id": "key_esc" } }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "panel_dialogue",
+        "visible": false,
+        "anchor": { "custom": { "left": 0.5, "top": 1.0, "right": 0.5, "bottom": 1.0 } },
+        "offset": [-410.0, -308.0, 410.0, -112.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "dlg_margin",
+            "anchor": "full_rect",
+            "kind": { "type": "margin_container", "left": 16.0, "top": 12.0, "right": 16.0, "bottom": 12.0 },
+            "children": [
+              {
+                "id": "dlg_hbox",
+                "anchor": "full_rect",
+                "kind": { "type": "hbox_container", "spacing": 14.0 },
+                "children": [
+                  { "id": "dlg_portrait", "min_size": [96.0, 112.0], "kind": { "type": "texture_rect", "atlas": "actors", "rect": [0, 256, 104, 120] } },
+                  {
+                    "id": "dlg_col",
+                    "min_size": [656.0, 160.0],
+                    "kind": { "type": "vbox_container", "spacing": 6.0 },
+                    "children": [
+                      { "id": "dlg_speaker", "min_size": [656.0, 26.0], "kind": { "type": "label", "text": "[b][color=#FFD166]Elder Li[/color][/b]" } },
+                      { "id": "dlg_text", "min_size": [656.0, 54.0], "kind": { "type": "label", "text": "Welcome to QingXi Town!" } },
+                      {
+                        "id": "dlg_btns",
+                        "min_size": [656.0, 52.0],
+                        "kind": { "type": "hbox_container", "spacing": 8.0 },
+                        "children": [
+                          { "id": "b_dlg_0", "min_size": [204.0, 48.0], "focus_mode": "all", "kind": { "type": "button", "label": "Continue", "action_id": "dlg_choose_0" } },
+                          { "id": "b_dlg_1", "min_size": [204.0, 48.0], "focus_mode": "all", "kind": { "type": "button", "label": "More", "action_id": "dlg_choose_1" } },
+                          { "id": "b_dlg_gift", "min_size": [112.0, 48.0], "focus_mode": "all", "kind": { "type": "button", "label": "Gift Tea", "action_id": "gift_elder" } },
+                          { "id": "b_dlg_close", "min_size": [112.0, 48.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close", "action_id": "key_esc" } }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "panel_shop",
+        "visible": false,
+        "anchor": "center",
+        "min_size": [680.0, 380.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "shop_margin",
+            "anchor": "full_rect",
+            "kind": { "type": "margin_container", "left": 20.0, "top": 16.0, "right": 20.0, "bottom": 16.0 },
+            "children": [
+              {
+                "id": "shop_vbox",
+                "anchor": "full_rect",
+                "kind": { "type": "vbox_container", "spacing": 10.0 },
+                "children": [
+                  { "id": "shop_hdr", "min_size": [600.0, 30.0], "kind": { "type": "label", "text": "[b][color=#FFD166]QingXi General Store · Gold {gold}g[/color][/b]", "align": "center" } },
+                  { "id": "shop_status", "min_size": [600.0, 28.0], "kind": { "type": "label", "text": "Merchant Su: Seeds & Fresh Produce" } },
+                  { "id": "b_buy_rice", "min_size": [600.0, 38.0], "focus_mode": "all", "kind": { "type": "button", "label": "Buy 2x Rice Seed (40g)", "action_id": "buy_rice_seed" } },
+                  { "id": "b_buy_berry", "min_size": [600.0, 38.0], "focus_mode": "all", "kind": { "type": "button", "label": "Buy 1x Peach Berry Seed (50g)", "action_id": "buy_berry_seed" } },
+                  { "id": "b_sell_pumpkin", "min_size": [600.0, 38.0], "focus_mode": "all", "kind": { "type": "button", "label": "Sell 1x Golden Pumpkin (+210g)", "action_id": "sell_pumpkin" } },
+                  { "id": "b_sell_rice", "min_size": [600.0, 38.0], "focus_mode": "all", "kind": { "type": "button", "label": "Sell 1x Fresh Rice (+45g)", "action_id": "sell_rice" } },
+                  { "id": "b_shop_close", "min_size": [600.0, 38.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close [Esc]", "action_id": "key_esc" } }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "panel_quests",
+        "visible": false,
+        "anchor": "center",
+        "min_size": [680.0, 340.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "quest_margin",
+            "anchor": "full_rect",
+            "kind": { "type": "margin_container", "left": 20.0, "top": 16.0, "right": 20.0, "bottom": 16.0 },
+            "children": [
+              {
+                "id": "quest_vbox",
+                "anchor": "full_rect",
+                "kind": { "type": "vbox_container", "spacing": 10.0 },
+                "children": [
+                  { "id": "quest_hdr", "min_size": [600.0, 30.0], "kind": { "type": "label", "text": "[b][color=#FFD166]QingXi Notice Board · Done: {quests_done}/3 · Gold {gold}g[/color][/b]", "align": "center" } },
+                  { "id": "quest_status", "min_size": [600.0, 28.0], "kind": { "type": "label", "text": "Tasks: Autumn Pantry · Elder's Tea · Crystal Collector" } },
+                  { "id": "b_q_harvest", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Claim: Autumn Pantry (+180g)", "action_id": "quest_claim_harvest" } },
+                  { "id": "b_q_elder", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Claim: Town Elder's Tea (+120g)", "action_id": "quest_claim_elder" } },
+                  { "id": "b_quest_close", "min_size": [600.0, 38.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close [Esc]", "action_id": "key_esc" } }
                 ]
               }
             ]
