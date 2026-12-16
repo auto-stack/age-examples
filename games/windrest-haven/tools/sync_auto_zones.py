@@ -191,6 +191,8 @@ def _build_zone_props(zone_id: str, zone: dict, std_sprites: dict, pf_sprites: d
         atlas_id, rect = resolved
         x = float(ent["x"])
         foot_y = float(ent["foot_y"])
+        can_fade = sp_name in ("farmhouse", "shop_building", "peach_tree", "willow", "bamboo")
+        casts_shadow = can_fade or sp_name in ("well", "lantern_post")
         props.append(
             {
                 "id": ent.get("id") or f"{zone_id}_prop_{idx}",
@@ -199,6 +201,8 @@ def _build_zone_props(zone_id: str, zone: dict, std_sprites: dict, pf_sprites: d
                 "world_pos": [x, round(foot_y - h * 0.5, 4)],
                 "size": [w, h],
                 "foot_y": foot_y,
+                "occlusion_fade": can_fade,
+                "cast_sun_shadow": casts_shadow,
             }
         )
 
@@ -435,6 +439,42 @@ def generate(root: Path, check_only: bool = False) -> None:
             "action_harvest": {"fps": 6.0, "looping": False, "frames": [[560, 128, 104, 120], [672, 128, 104, 120]]},
         },
         "save_dir": "saves",
+        "sun_shadow_dir": [0.45, 0.25],
+        "sfx_pools": {
+            "harvest_pool": {
+                "variants": ["sfx_harvest", "sfx_plant", "sfx_gift"],
+                "pitch_jitter": 0.12,
+                "volume_jitter": 0.08,
+            }
+        },
+        "surface_audio": {
+            "grass": "sfx_plant",
+            "water": "sfx_water",
+        },
+        "postfx": {
+            "enabled": True,
+            "bloom_enabled": True,
+            "bloom_threshold": 0.72,
+            "bloom_intensity": 0.35,
+            "vignette_strength": 0.14,
+            "lut_preset": "warm_golden",
+            "fog_density": 0.08,
+            "fog_height_falloff": 0.28,
+            "water_regions": [
+                {
+                    "min": [24.0, 0.0],
+                    "max": [27.0, 26.0],
+                    "tint": [0.22, 0.60, 0.84, 0.34],
+                    "wave_amp": 0.007,
+                    "wave_freq": 36.0,
+                    "wave_speed": 2.8,
+                    "reflect_alpha": 0.40,
+                    "foam_width": 0.05,
+                    "caustic_strength": 0.18,
+                    "deep_tint": [0.06, 0.20, 0.36],
+                }
+            ],
+        },
         "sound_assets": {
             "bgm_village": "assets/audio/bgm_village.wav",
             "sfx_harvest": "assets/audio/sfx_harvest.wav",
