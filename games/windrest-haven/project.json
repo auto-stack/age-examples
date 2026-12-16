@@ -417,6 +417,64 @@
     }
   },
   "save_dir": "saves",
+  "sun_shadow_dir": [
+    0.45,
+    0.25
+  ],
+  "sfx_pools": {
+    "harvest_pool": {
+      "variants": [
+        "sfx_harvest",
+        "sfx_plant",
+        "sfx_gift"
+      ],
+      "pitch_jitter": 0.12,
+      "volume_jitter": 0.08
+    }
+  },
+  "surface_audio": {
+    "grass": "sfx_plant",
+    "water": "sfx_water"
+  },
+  "postfx": {
+    "enabled": true,
+    "bloom_enabled": true,
+    "bloom_threshold": 0.72,
+    "bloom_intensity": 0.35,
+    "vignette_strength": 0.14,
+    "lut_preset": "warm_golden",
+    "fog_density": 0.08,
+    "fog_height_falloff": 0.28,
+    "water_regions": [
+      {
+        "min": [
+          24.0,
+          0.0
+        ],
+        "max": [
+          27.0,
+          26.0
+        ],
+        "tint": [
+          0.22,
+          0.6,
+          0.84,
+          0.34
+        ],
+        "wave_amp": 0.007,
+        "wave_freq": 36.0,
+        "wave_speed": 2.8,
+        "reflect_alpha": 0.4,
+        "foam_width": 0.05,
+        "caustic_strength": 0.18,
+        "deep_tint": [
+          0.06,
+          0.2,
+          0.36
+        ]
+      }
+    ]
+  },
   "sound_assets": {
     "bgm_village": "assets/audio/bgm_village.wav",
     "sfx_harvest": "assets/audio/sfx_harvest.wav",
@@ -875,7 +933,9 @@
             7.0,
             6.5
           ],
-          "foot_y": 8.9
+          "foot_y": 8.9,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "east_shop_outpost",
@@ -894,7 +954,9 @@
             6.4,
             5.9
           ],
-          "foot_y": 9.6
+          "foot_y": 9.6,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "shipping_bin",
@@ -913,7 +975,9 @@
             1.75,
             1.625
           ],
-          "foot_y": 9.3
+          "foot_y": 9.3,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "bridge",
@@ -932,7 +996,9 @@
             4.4,
             2.65
           ],
-          "foot_y": 14.1
+          "foot_y": 14.1,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "well",
@@ -951,7 +1017,9 @@
             2.1,
             2.45
           ],
-          "foot_y": 11.6
+          "foot_y": 11.6,
+          "occlusion_fade": false,
+          "cast_sun_shadow": true
         },
         {
           "id": "elder",
@@ -970,7 +1038,9 @@
             1.375,
             1.75
           ],
-          "foot_y": 11.8
+          "foot_y": 11.8,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "lantern_home_l",
@@ -989,7 +1059,9 @@
             1.35,
             2.25
           ],
-          "foot_y": 9.0
+          "foot_y": 9.0,
+          "occlusion_fade": false,
+          "cast_sun_shadow": true
         },
         {
           "id": "lantern_plaza",
@@ -1008,7 +1080,9 @@
             1.35,
             2.25
           ],
-          "foot_y": 11.7
+          "foot_y": 11.7,
+          "occlusion_fade": false,
+          "cast_sun_shadow": true
         },
         {
           "id": "lantern_bridge",
@@ -1027,7 +1101,9 @@
             1.35,
             2.25
           ],
-          "foot_y": 11.9
+          "foot_y": 11.9,
+          "occlusion_fade": false,
+          "cast_sun_shadow": true
         },
         {
           "id": "lantern_east",
@@ -1046,7 +1122,9 @@
             1.35,
             2.25
           ],
-          "foot_y": 10.2
+          "foot_y": 10.2,
+          "occlusion_fade": false,
+          "cast_sun_shadow": true
         },
         {
           "id": "jars_home",
@@ -1065,7 +1143,9 @@
             1.5,
             1.4
           ],
-          "foot_y": 9.0
+          "foot_y": 9.0,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "haystack_1",
@@ -1084,7 +1164,9 @@
             1.9,
             1.65
           ],
-          "foot_y": 15.8
+          "foot_y": 15.8,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "haystack_2",
@@ -1103,7 +1185,9 @@
             1.75,
             1.55
           ],
-          "foot_y": 16.4
+          "foot_y": 16.4,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "fence_6.0_18.0",
@@ -1122,7 +1206,9 @@
             2.0,
             1.5
           ],
-          "foot_y": 18.0
+          "foot_y": 18.0,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "fence_8.0_18.0",
@@ -1141,7 +1227,9 @@
             2.0,
             1.5
           ],
-          "foot_y": 18.0
+          "foot_y": 18.0,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "fence_10.0_18.0",
@@ -1160,7 +1248,9 @@
             2.0,
             1.5
           ],
-          "foot_y": 18.0
+          "foot_y": 18.0,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "fence_12.0_18.0",
@@ -1179,7 +1269,9 @@
             2.0,
             1.5
           ],
-          "foot_y": 18.0
+          "foot_y": 18.0,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "peach_0",
@@ -1198,7 +1290,9 @@
             3.8,
             4.25
           ],
-          "foot_y": 10.6
+          "foot_y": 10.6,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "peach_1",
@@ -1217,7 +1311,9 @@
             3.8,
             4.25
           ],
-          "foot_y": 8.8
+          "foot_y": 8.8,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "peach_2",
@@ -1236,7 +1332,9 @@
             3.8,
             4.25
           ],
-          "foot_y": 16.2
+          "foot_y": 16.2,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "peach_3",
@@ -1255,7 +1353,9 @@
             3.8,
             4.25
           ],
-          "foot_y": 15.8
+          "foot_y": 15.8,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "peach_4",
@@ -1274,7 +1374,9 @@
             3.8,
             4.25
           ],
-          "foot_y": 18.4
+          "foot_y": 18.4,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "peach_5",
@@ -1293,7 +1395,9 @@
             3.8,
             4.25
           ],
-          "foot_y": 19.2
+          "foot_y": 19.2,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "peach_6",
@@ -1312,7 +1416,9 @@
             3.8,
             4.25
           ],
-          "foot_y": 20.5
+          "foot_y": 20.5,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "willow_0",
@@ -1331,7 +1437,9 @@
             4.0,
             4.5
           ],
-          "foot_y": 6.8
+          "foot_y": 6.8,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "willow_1",
@@ -1350,7 +1458,9 @@
             4.0,
             4.5
           ],
-          "foot_y": 16.6
+          "foot_y": 16.6,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "willow_2",
@@ -1369,7 +1479,9 @@
             4.0,
             4.5
           ],
-          "foot_y": 21.5
+          "foot_y": 21.5,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "willow_3",
@@ -1388,7 +1500,9 @@
             4.0,
             4.5
           ],
-          "foot_y": 5.2
+          "foot_y": 5.2,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "willow_4",
@@ -1407,7 +1521,9 @@
             4.0,
             4.5
           ],
-          "foot_y": 5.8
+          "foot_y": 5.8,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "willow_5",
@@ -1426,7 +1542,9 @@
             4.0,
             4.5
           ],
-          "foot_y": 4.2
+          "foot_y": 4.2,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "bamboo_0",
@@ -1445,7 +1563,9 @@
             2.9,
             3.85
           ],
-          "foot_y": 5.6
+          "foot_y": 5.6,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "bamboo_1",
@@ -1464,7 +1584,9 @@
             2.9,
             3.85
           ],
-          "foot_y": 4.5
+          "foot_y": 4.5,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "bamboo_2",
@@ -1483,7 +1605,9 @@
             2.9,
             3.85
           ],
-          "foot_y": 4.3
+          "foot_y": 4.3,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "bamboo_3",
@@ -1502,7 +1626,9 @@
             2.9,
             3.85
           ],
-          "foot_y": 5.2
+          "foot_y": 5.2,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "bamboo_4",
@@ -1521,7 +1647,9 @@
             2.9,
             3.85
           ],
-          "foot_y": 5.8
+          "foot_y": 5.8,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "bamboo_5",
@@ -1540,7 +1668,9 @@
             2.9,
             3.85
           ],
-          "foot_y": 19.8
+          "foot_y": 19.8,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "bamboo_6",
@@ -1559,7 +1689,9 @@
             2.9,
             3.85
           ],
-          "foot_y": 22.8
+          "foot_y": 22.8,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "bamboo_7",
@@ -1578,7 +1710,9 @@
             2.9,
             3.85
           ],
-          "foot_y": 22.6
+          "foot_y": 22.6,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "bush_0",
@@ -1597,7 +1731,9 @@
             1.85,
             1.5
           ],
-          "foot_y": 13.5
+          "foot_y": 13.5,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "bush_1",
@@ -1616,7 +1752,9 @@
             1.85,
             1.5
           ],
-          "foot_y": 16.8
+          "foot_y": 16.8,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "bush_2",
@@ -1635,7 +1773,9 @@
             1.85,
             1.5
           ],
-          "foot_y": 15.6
+          "foot_y": 15.6,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "bush_3",
@@ -1654,7 +1794,9 @@
             1.85,
             1.5
           ],
-          "foot_y": 10.6
+          "foot_y": 10.6,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "bush_4",
@@ -1673,7 +1815,9 @@
             1.85,
             1.5
           ],
-          "foot_y": 15.8
+          "foot_y": 15.8,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "bush_5",
@@ -1692,7 +1836,9 @@
             1.85,
             1.5
           ],
-          "foot_y": 18.6
+          "foot_y": 18.6,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "bush_6",
@@ -1711,7 +1857,9 @@
             1.85,
             1.5
           ],
-          "foot_y": 20.5
+          "foot_y": 20.5,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "bush_7",
@@ -1730,7 +1878,9 @@
             1.85,
             1.5
           ],
-          "foot_y": 22.2
+          "foot_y": 22.2,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         }
       ],
       "lights": [
@@ -1936,7 +2086,9 @@
             2.0,
             2.5
           ],
-          "foot_y": 4.2
+          "foot_y": 4.2,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "cottage_rice_mill",
@@ -1955,7 +2107,9 @@
             2.25,
             2.25
           ],
-          "foot_y": 3.8
+          "foot_y": 3.8,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "cottage_shelf",
@@ -1974,7 +2128,9 @@
             1.75,
             2.25
           ],
-          "foot_y": 3.4
+          "foot_y": 3.4,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "cottage_chest",
@@ -1993,7 +2149,9 @@
             1.3,
             1.3
           ],
-          "foot_y": 3.5
+          "foot_y": 3.5,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "cottage_table",
@@ -2012,7 +2170,9 @@
             2.5,
             2.0
           ],
-          "foot_y": 7.0
+          "foot_y": 7.0,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "cottage_hearth",
@@ -2031,7 +2191,9 @@
             1.85,
             1.85
           ],
-          "foot_y": 3.5
+          "foot_y": 3.5,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         }
       ],
       "lights": [
@@ -2152,7 +2314,9 @@
             7.0,
             6.5
           ],
-          "foot_y": 7.0
+          "foot_y": 7.0,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "town_forge",
@@ -2171,7 +2335,9 @@
             6.0,
             5.5
           ],
-          "foot_y": 7.2
+          "foot_y": 7.2,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "town_cave_entrance",
@@ -2190,7 +2356,9 @@
             6.8,
             5.8
           ],
-          "foot_y": 5.0
+          "foot_y": 5.0,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "town_bridge",
@@ -2209,7 +2377,9 @@
             4.4,
             2.65
           ],
-          "foot_y": 12.1
+          "foot_y": 12.1,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "town_lantern_1",
@@ -2228,7 +2398,9 @@
             1.35,
             2.25
           ],
-          "foot_y": 8.6
+          "foot_y": 8.6,
+          "occlusion_fade": false,
+          "cast_sun_shadow": true
         },
         {
           "id": "town_lantern_2",
@@ -2247,7 +2419,9 @@
             1.35,
             2.25
           ],
-          "foot_y": 8.8
+          "foot_y": 8.8,
+          "occlusion_fade": false,
+          "cast_sun_shadow": true
         },
         {
           "id": "town_well",
@@ -2266,7 +2440,9 @@
             2.1,
             2.45
           ],
-          "foot_y": 14.8
+          "foot_y": 14.8,
+          "occlusion_fade": false,
+          "cast_sun_shadow": true
         },
         {
           "id": "town_peach_1",
@@ -2285,7 +2461,9 @@
             3.8,
             4.25
           ],
-          "foot_y": 15.5
+          "foot_y": 15.5,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "town_willow_1",
@@ -2304,7 +2482,9 @@
             4.0,
             4.5
           ],
-          "foot_y": 16.5
+          "foot_y": 16.5,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         }
       ],
       "lights": [
@@ -2510,7 +2690,9 @@
             3.2,
             1.85
           ],
-          "foot_y": 5.5
+          "foot_y": 5.5,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "shop_shelf_l",
@@ -2529,7 +2711,9 @@
             1.75,
             2.25
           ],
-          "foot_y": 3.5
+          "foot_y": 3.5,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "shop_shelf_r",
@@ -2548,7 +2732,9 @@
             1.75,
             2.25
           ],
-          "foot_y": 3.5
+          "foot_y": 3.5,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "shop_table",
@@ -2567,7 +2753,9 @@
             2.4,
             1.9
           ],
-          "foot_y": 8.5
+          "foot_y": 8.5,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         }
       ],
       "lights": [
@@ -2671,7 +2859,9 @@
             1.3,
             1.3
           ],
-          "foot_y": 4.5
+          "foot_y": 4.5,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "cave_lantern_w",
@@ -2690,7 +2880,9 @@
             1.35,
             2.25
           ],
-          "foot_y": 4.2
+          "foot_y": 4.2,
+          "occlusion_fade": false,
+          "cast_sun_shadow": true
         },
         {
           "id": "cave_lantern_e",
@@ -2709,7 +2901,9 @@
             1.35,
             2.25
           ],
-          "foot_y": 4.2
+          "foot_y": 4.2,
+          "occlusion_fade": false,
+          "cast_sun_shadow": true
         }
       ],
       "lights": [
@@ -2864,7 +3058,9 @@
             6.4,
             5.3
           ],
-          "foot_y": 7.2
+          "foot_y": 7.2,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "pasture_trough_1",
@@ -2883,7 +3079,9 @@
             2.4,
             1.6
           ],
-          "foot_y": 10.2
+          "foot_y": 10.2,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "pasture_cheese_press",
@@ -2902,7 +3100,9 @@
             1.6,
             1.6
           ],
-          "foot_y": 8.2
+          "foot_y": 8.2,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "pasture_tea_roaster",
@@ -2921,7 +3121,9 @@
             1.6,
             1.6
           ],
-          "foot_y": 8.2
+          "foot_y": 8.2,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "pasture_mayo_maker",
@@ -2940,7 +3142,9 @@
             1.6,
             1.6
           ],
-          "foot_y": 8.2
+          "foot_y": 8.2,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "pasture_lantern_1",
@@ -2959,7 +3163,9 @@
             1.35,
             2.25
           ],
-          "foot_y": 8.6
+          "foot_y": 8.6,
+          "occlusion_fade": false,
+          "cast_sun_shadow": true
         },
         {
           "id": "pasture_bamboo_1",
@@ -2978,7 +3184,9 @@
             2.9,
             3.85
           ],
-          "foot_y": 6.4
+          "foot_y": 6.4,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "pasture_bamboo_2",
@@ -2997,7 +3205,9 @@
             2.9,
             3.85
           ],
-          "foot_y": 15.8
+          "foot_y": 15.8,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "pasture_hay_1",
@@ -3016,7 +3226,9 @@
             2.0,
             1.85
           ],
-          "foot_y": 13.6
+          "foot_y": 13.6,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "pasture_fence_w",
@@ -3035,7 +3247,9 @@
             2.0,
             1.1
           ],
-          "foot_y": 17.6
+          "foot_y": 17.6,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "pasture_fence_e",
@@ -3054,7 +3268,9 @@
             2.0,
             1.1
           ],
-          "foot_y": 17.6
+          "foot_y": 17.6,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         }
       ],
       "lights": [
@@ -3157,7 +3373,9 @@
             6.4,
             3.6
           ],
-          "foot_y": 5.2
+          "foot_y": 5.2,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "fest_fair_table",
@@ -3176,7 +3394,9 @@
             4.4,
             3.5
           ],
-          "foot_y": 11.4
+          "foot_y": 11.4,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "fest_stall_w",
@@ -3195,7 +3415,9 @@
             3.4,
             3.4
           ],
-          "foot_y": 9.4
+          "foot_y": 9.4,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "fest_stall_e",
@@ -3214,7 +3436,9 @@
             3.4,
             3.4
           ],
-          "foot_y": 9.4
+          "foot_y": 9.4,
+          "occlusion_fade": false,
+          "cast_sun_shadow": false
         },
         {
           "id": "fest_lantern_nw",
@@ -3233,7 +3457,9 @@
             1.35,
             2.25
           ],
-          "foot_y": 7.0
+          "foot_y": 7.0,
+          "occlusion_fade": false,
+          "cast_sun_shadow": true
         },
         {
           "id": "fest_lantern_ne",
@@ -3252,7 +3478,9 @@
             1.35,
             2.25
           ],
-          "foot_y": 7.0
+          "foot_y": 7.0,
+          "occlusion_fade": false,
+          "cast_sun_shadow": true
         },
         {
           "id": "fest_lantern_sw",
@@ -3271,7 +3499,9 @@
             1.35,
             2.25
           ],
-          "foot_y": 14.5
+          "foot_y": 14.5,
+          "occlusion_fade": false,
+          "cast_sun_shadow": true
         },
         {
           "id": "fest_lantern_se",
@@ -3290,7 +3520,9 @@
             1.35,
             2.25
           ],
-          "foot_y": 14.5
+          "foot_y": 14.5,
+          "occlusion_fade": false,
+          "cast_sun_shadow": true
         },
         {
           "id": "fest_peach_1",
@@ -3309,7 +3541,9 @@
             3.8,
             4.25
           ],
-          "foot_y": 6.2
+          "foot_y": 6.2,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         },
         {
           "id": "fest_willow_1",
@@ -3328,7 +3562,9 @@
             4.0,
             4.5
           ],
-          "foot_y": 15.8
+          "foot_y": 15.8,
+          "occlusion_fade": true,
+          "cast_sun_shadow": true
         }
       ],
       "lights": [
