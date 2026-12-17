@@ -1,0 +1,78 @@
+fn debug_lantern_tick() int {
+    let me = node2d.self_id()
+    let prev = state.set_i32(me, "patrol_steps", 5)
+    let dist = vec2.dist(9.2, 9.6, 12.2, 13.6)
+    let st = coro.set_stage(me, "lantern_patrol", 1)
+    let bonus = prev + 10
+    if dist > 0.5 {
+        return bonus + st
+    }
+    return bonus
+}
+
+fn on_ready(ctx str) str {
+    let me = node2d.self_id()
+    let s1 = state.set_i32(me, "patrol_steps", 0)
+    let s2 = state.set_str(me, "mood", "serene")
+    let s3 = state.set_f32(me, "player_dist", 0.0)
+    let st = coro.set_stage(me, "lantern_patrol", 0)
+    let wf = coro.wait_frames(me, "lantern_patrol", 2)
+    if s1 >= 0 && s2 && s3 >= 0.0 && st >= 0 && wf {
+        return ""
+    }
+    return ""
+}
+
+fn on_update(ctx str) str {
+    let me = node2d.self_id()
+    let step_cnt = state.get_i32(me, "patrol_steps", 0) + 1
+    let w1 = state.set_i32(me, "patrol_steps", step_cnt)
+    let px = node2d.get_x(me)
+    let py = node2d.get_y(me)
+    let pl = node2d.find("Player")
+    let tx = node2d.get_x(pl)
+    let ty = node2d.get_y(pl)
+    let dist = vec2.dist(px, py, tx, ty)
+    let nx = vec2.norm_x(tx - px, ty - py)
+    let ny = vec2.norm_y(tx - px, ty - py)
+    let mv = node2d.move_by(me, nx * 0.14, vec2.clamp(ny * 0.14, -0.18, 0.18))
+    let wall_d = phys2d.raycast_dist(px, py, 1.0, 0.0, 12.0)
+    let d_ok = state.set_f32(me, "player_dist", dist)
+    let w_ok = state.set_f32(me, "clear_dist", wall_d)
+
+    if coro.is_ready(me, "lantern_patrol") && w1 >= 0 && mv && d_ok >= 0.0 && w_ok >= 0.0 {
+        let st = coro.stage(me, "lantern_patrol") + 1
+        let s_ok = coro.set_stage(me, "lantern_patrol", st)
+        let wf = coro.wait_frames(me, "lantern_patrol", 3)
+        let fx = fx2d.spawn_burst(node2d.get_x(me), node2d.get_y(me), "petals", 5)
+        let fl = fx2d.flash_tint(me, "#FFE066", 0.25)
+        let sf = fx2d.play_sfx("sfx_gift", 0.55)
+        if s_ok >= 0 && wf && fx && fl && sf {
+            return ""
+        }
+    }
+    return ""
+}
+
+fn on_ui_action(ctx str) str {
+    let me = node2d.self_id()
+    if ctx.contains("p15_lantern_activate") {
+        let ok0 = state.set_str(me, "mood", "glowing")
+        if ok0 {
+            return "node_spawn|LanternSpirit|terrain|64|0|128|128|9.2|9.6|1.1|1.1|3"
+        }
+    }
+    if ctx.contains("p15_lantern_save") {
+        let ok1 = state.set_str(me, "mood", "saved_lantern")
+        if ok1 {
+            return "kv_save|windrest_s3"
+        }
+    }
+    if ctx.contains("p15_lantern_load") {
+        let ok2 = state.set_str(me, "mood", "dirty_lantern")
+        if ok2 {
+            return "kv_load|windrest_s3"
+        }
+    }
+    return ""
+}
