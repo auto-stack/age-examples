@@ -1,0 +1,4 @@
+fn broken_entry() int {
+    let bad = missing_script3_symbol(42)
+    return bad
+}

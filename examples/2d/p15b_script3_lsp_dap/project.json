@@ -1,0 +1,39 @@
+{
+  "schema": "age.game2d/2",
+  "title": "AGE Studio 8.5 Script3 LSP + DAP Showcase",
+  "tilemap": "map.json",
+  "viewport": [1280, 720],
+  "base_viewport": [1280, 720],
+  "stretch_mode": "canvas_items",
+  "stretch_aspect": "keep",
+  "sandbox_scripts": true,
+  "extra_atlases": {
+    "a": "assets/atlas.png"
+  },
+  "camera": {
+    "left": 0.0,
+    "top": 0.0,
+    "width": 18.0,
+    "height": 10.125
+  },
+  "player": {
+    "atlas": "a",
+    "rect": [0, 64, 64, 64],
+    "spawn": [9.0, 5.2],
+    "size": [1.1, 1.1],
+    "radius": 0.3,
+    "speed": 4.8,
+    "jump_impulse": 9.0
+  },
+  "auto_scripts": {
+    "node_scripts": [
+      {
+        "node_name": "PatrolDebugBot",
+        "script": "scripts/patrol_debug.at",
+        "typed_ffi": true,
+        "on_ready": "on_ready",
+        "on_update": "on_update"
+      }
+    ]
+  }
+}
