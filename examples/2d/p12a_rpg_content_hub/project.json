@@ -1,0 +1,272 @@
+{
+  "schema": "age.game2d/2",
+  "title": "Chronicle of the Starforge (P12-A Pure-Auto RPG Hub)",
+  "tilemap": "map.json",
+  "viewport": [1280, 720],
+  "base_viewport": [1280, 720],
+  "stretch_mode": "canvas_items",
+  "stretch_aspect": "keep",
+  "sandbox_scripts": true,
+  "extra_atlases": {
+    "actors": "assets/actors_props.png"
+  },
+  "sound_assets": {
+    "sfx_voice_lin": "assets/sfx_voice_lin.wav",
+    "sfx_cast": "assets/sfx_cast.wav",
+    "sfx_loot": "assets/sfx_loot.wav",
+    "sfx_harvest": "assets/sfx_harvest.wav",
+    "bgm_starforge": "assets/bgm_starforge.wav"
+  },
+  "layered_bgm": [
+    { "name": "starforge", "sound_key": "bgm_starforge", "initial_weight": 1.0 }
+  ],
+  "minimap": {
+    "enabled": true,
+    "anchor_px": [1092.0, 68.0, 172.0, 120.0],
+    "show_npcs": false,
+    "show_enemies": true,
+    "show_plots": false,
+    "show_nodes": false
+  },
+  "lighting": {
+    "enabled": true,
+    "time_of_day": 0.72,
+    "lights": [
+      { "position": [3.5, 2.5], "radius": 5.5, "color": [0.45, 0.86, 1.0], "intensity": 1.2 },
+      { "position": [14.5, 2.5], "radius": 5.5, "color": [1.0, 0.82, 0.35], "intensity": 1.2 },
+      { "position": [3.5, 8.5], "radius": 5.5, "color": [1.0, 0.82, 0.35], "intensity": 1.2 },
+      { "position": [14.5, 8.5], "radius": 5.5, "color": [0.45, 0.86, 1.0], "intensity": 1.2 }
+    ]
+  },
+  "paper_doll": {
+    "layers": [
+      { "slot": "body", "atlas": "actors", "rect_offset": [0, 0], "tint": [1.0, 1.0, 1.0, 1.0], "z_order": 0, "visible": true },
+      { "slot": "hat", "atlas": "actors", "rect_offset": [0, 64], "tint": [1.0, 1.0, 1.0, 1.0], "z_order": 2, "visible": false }
+    ]
+  },
+  "initial_kv": {
+    "quest_stage": "Ready",
+    "set_bonus": "None",
+    "loot_last": "None"
+  },
+  "player_stats": {
+    "max_hp": 160,
+    "attack": 18,
+    "defense": 5,
+    "crit_rate": 0.45,
+    "crit_mult": 1.75,
+    "armor_pen": 0.2,
+    "poise_max": 60.0,
+    "element_res": 0.1
+  },
+  "dialogue_graphs": {
+    "star_chronicle": {
+      "id": "star_chronicle",
+      "entry_node": "n0",
+      "nodes": {
+        "n0": {
+          "id": "n0",
+          "speaker": "Elder Lin",
+          "emotion": "thinking",
+          "text": "The Starforge Golem guards the astral relic. Take the secret oath?",
+          "voice_clip": "sfx_voice_lin",
+          "choices": [
+            {
+              "label": "Swear Starforge Oath",
+              "next_node": "n1",
+              "effects": [
+                { "kind": "set_flag", "key": "route", "value": "secret" },
+                { "kind": "start_quest", "quest_id": "q_starforge" },
+                { "kind": "add_gold", "delta": 50 }
+              ]
+            },
+            {
+              "label": "Return Later",
+              "next_node": null,
+              "effects": []
+            }
+          ],
+          "pos_hint": [5.5, 4.0]
+        },
+        "n1": {
+          "id": "n1",
+          "speaker": "Elder Lin",
+          "emotion": "happy",
+          "text": "Astral blessings! Strike the Starforge Golem to unlock the Vault!",
+          "voice_clip": "sfx_voice_lin",
+          "pos_hint": [9.0, 4.0]
+        }
+      }
+    }
+  },
+  "quest_dags": [
+    {
+      "id": "q_starforge",
+      "title": "Chronicle of the Starforge",
+      "entry_stage": "s1",
+      "stages": {
+        "s1": {
+          "id": "s1",
+          "title": "Subdue the Starforge Golem",
+          "objectives": [
+            { "id": "forge_hit", "label": "Shatter Core", "target_count": 1, "waypoint_pos": [11.0, 5.5] }
+          ],
+          "next_stage": "s_std",
+          "branches": [
+            { "flag_key": "route", "flag_value": "secret", "target_stage": "s_secret" }
+          ],
+          "waypoint_zone": "main",
+          "waypoint_pos": [11.0, 5.5]
+        },
+        "s_std": {
+          "id": "s_std",
+          "title": "Standard Victory",
+          "is_terminal": true,
+          "reward_gold": 120
+        },
+        "s_secret": {
+          "id": "s_secret",
+          "title": "Astral Vault Unlocked",
+          "is_terminal": true,
+          "reward_gold": 250
+        }
+      }
+    }
+  ],
+  "skills": [
+    {
+      "id": "star_bolt",
+      "name": "Star Bolt",
+      "cooldown_sec": 0.4,
+      "mana_cost": 15.0,
+      "duration_sec": 0.35,
+      "events": [
+        {
+          "at_sec": 0.02,
+          "kind": {
+            "kind": "spawn_projectile",
+            "speed": 14.0,
+            "radius": 0.48,
+            "damage": 38,
+            "color": [0.35, 0.92, 1.0, 1.0],
+            "ttl_sec": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "id": "nova_burst",
+      "name": "Nova Burst",
+      "cooldown_sec": 0.8,
+      "mana_cost": 20.0,
+      "duration_sec": 0.40,
+      "events": [
+        {
+          "at_sec": 0.04,
+          "kind": {
+            "kind": "aoe_burst",
+            "radius": 6.4,
+            "damage": 44,
+            "posture_damage": 28.0,
+            "color": [1.0, 0.74, 0.28, 1.0]
+          }
+        },
+        {
+          "at_sec": 0.04,
+          "kind": { "kind": "apply_status", "status": "burn", "stacks": 2, "dur_sec": 4.0 }
+        },
+        {
+          "at_sec": 0.05,
+          "kind": { "kind": "hitstop", "sec": 0.05 }
+        }
+      ]
+    }
+  ],
+  "equipment_catalog": [
+    {
+      "id": "star_blade",
+      "name": "Starforge Blade",
+      "slot": "weapon",
+      "rarity": "rare",
+      "set_id": "starforge",
+      "base_stats": { "attack": 14, "crit_rate": 0.15 }
+    },
+    {
+      "id": "star_helm",
+      "name": "Astral Crest",
+      "slot": "head",
+      "rarity": "rare",
+      "set_id": "starforge",
+      "base_stats": { "defense": 6, "max_hp": 40 },
+      "paper_doll_tint": [0.42, 0.92, 1.0, 1.0],
+      "paper_doll_rect_offset": [0, 64]
+    }
+  ],
+  "equipment_sets": [
+    {
+      "set_id": "starforge",
+      "name": "Starforge Covenant",
+      "required_pieces": 2,
+      "bonus_stats": { "attack": 12, "defense": 5 },
+      "bonus_tag": "Starforge 2pc (+12 ATK)"
+    }
+  ],
+  "loot_tables": [
+    {
+      "id": "star_vault",
+      "pity_threshold": 3,
+      "pity_min_rarity": "rare",
+      "entries": [
+        { "item_id": "iron_scrap", "weight": 100000, "rarity": "common", "affix_rolls": 0 },
+        { "item_id": "star_relic", "weight": 1, "rarity": "epic", "affix_rolls": 1 }
+      ]
+    }
+  ],
+  "affix_pool": [
+    { "id": "of_starlight", "label": "of Starlight", "attack_bonus": 6, "crit_rate_bonus": 0.08 }
+  ],
+  "props": [
+    { "id": "lantern_nw", "atlas": "actors", "rect": [160, 0, 48, 64], "world_pos": [3.5, 2.5], "size": [0.9, 1.2], "foot_y": 2.9 },
+    { "id": "lantern_ne", "atlas": "actors", "rect": [160, 0, 48, 64], "world_pos": [14.5, 2.5], "size": [0.9, 1.2], "foot_y": 2.9 },
+    { "id": "anvil_west", "atlas": "actors", "rect": [208, 0, 48, 64], "world_pos": [3.8, 5.5], "size": [1.0, 1.2], "foot_y": 5.9 },
+    { "id": "lantern_sw", "atlas": "actors", "rect": [160, 0, 48, 64], "world_pos": [3.5, 8.5], "size": [0.9, 1.2], "foot_y": 8.9 },
+    { "id": "lantern_se", "atlas": "actors", "rect": [160, 0, 48, 64], "world_pos": [14.5, 8.5], "size": [0.9, 1.2], "foot_y": 8.9 }
+  ],
+  "enemies": [
+    {
+      "id": "star_golem",
+      "name": "Starforge Golem",
+      "zone": "main",
+      "pos": [11.0, 5.5],
+      "atlas": "actors",
+      "rect": [64, 0, 96, 96],
+      "size": [1.9, 1.9],
+      "max_hp": 950,
+      "speed": 0.0,
+      "aggro_radius": 6.0,
+      "stats": { "max_hp": 950, "attack": 22, "defense": 4, "poise_max": 80.0 },
+      "combat_profile": { "windup_sec": 0.6, "recover_sec": 0.5, "stagger_sec": 1.6, "attack_range": 2.0, "attack_damage": 18, "telegraph_radius": 1.8 }
+    }
+  ],
+  "player": {
+    "atlas": "actors",
+    "rect": [0, 0, 64, 64],
+    "spawn": [5.5, 5.5],
+    "size": [1.25, 1.25],
+    "radius": 0.28,
+    "speed": 4.2,
+    "jump_impulse": 9.0
+  },
+  "camera": { "left": 0.0, "top": 0.0, "width": 18.0, "height": 11.0 },
+  "ui_tree_file": "ui/hud.json",
+  "auto_scripts": {
+    "node_scripts": [
+      {
+        "node_name": "RpgHub",
+        "script": "scripts/rpg_hub.at",
+        "on_ready": "on_ready",
+        "on_ui_action": "on_ui_action"
+      }
+    ]
+  }
+}

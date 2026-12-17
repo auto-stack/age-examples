@@ -1,0 +1,28 @@
+// Chronicle of the Starforge (P12-A Pure-Auto RPG Content Hub, Zero Rust)
+
+fn main() int {
+    return 0
+}
+
+pub fn on_ready(ctx str) str {
+    return "kv_set|quest_stage|Ready;kv_set|set_bonus|None;kv_set|loot_last|None;postfx_grade|TwilightCinema|0.08"
+}
+
+pub fn on_ui_action(ctx str) str {
+    if ctx.contains("event=ui_action:act_dlg_start;") {
+        return "dlg_graph_start|star_chronicle;kv_set|quest_stage|Chronicle;set_banner|Elder Lin awaits"
+    }
+    if ctx.contains("event=ui_action:act_dlg_accept;") {
+        return "dlg_graph_choose|0;kv_set|quest_stage|WaypointsActive;set_banner|Starforge Quest Started"
+    }
+    if ctx.contains("event=ui_action:act_equip_set;") {
+        return "equip_item|star_blade;equip_item|star_helm;kv_set|set_bonus|Starforge2pc;set_banner|Starforge 2pc Set Active"
+    }
+    if ctx.contains("event=ui_action:act_skill_cast;") {
+        return "skill_cast|star_bolt;skill_cast|nova_burst;play_sfx|sfx_cast;kv_set|quest_stage|BossStruck;set_banner|Star Bolt & Nova Burst!"
+    }
+    if ctx.contains("event=ui_action:act_loot_pity;") {
+        return "loot_roll|star_vault|11;loot_roll|star_vault|12;loot_roll|star_vault|13;play_sfx|sfx_loot;kv_set|loot_last|star_relic;quest_dag_advance|q_starforge|forge_hit|1;quest_dag_claim|q_starforge;kv_set|quest_stage|Claimed;set_banner|Pity Drop & Quest Claimed!"
+    }
+    return ""
+}
