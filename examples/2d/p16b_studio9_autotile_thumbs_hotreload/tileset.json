@@ -1,0 +1,329 @@
+{
+  "schema": "age.tileset/2",
+  "atlases": [
+    {
+      "id": "main",
+      "path": "assets/terrain_autotile.png",
+      "width": 320,
+      "height": 256
+    }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "grass",
+      "atlas": "main",
+      "rect": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 2,
+      "name": "moss",
+      "atlas": "main",
+      "rect": [
+        0,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 3,
+      "name": "stone",
+      "atlas": "main",
+      "rect": [
+        0,
+        128,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 4,
+      "name": "water",
+      "atlas": "main",
+      "rect": [
+        0,
+        192,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 10,
+      "name": "road_0",
+      "atlas": "main",
+      "rect": [
+        64,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 11,
+      "name": "road_1",
+      "atlas": "main",
+      "rect": [
+        128,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 12,
+      "name": "road_2",
+      "atlas": "main",
+      "rect": [
+        192,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 13,
+      "name": "road_3",
+      "atlas": "main",
+      "rect": [
+        256,
+        0,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 14,
+      "name": "road_4",
+      "atlas": "main",
+      "rect": [
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 15,
+      "name": "road_5",
+      "atlas": "main",
+      "rect": [
+        128,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 16,
+      "name": "road_6",
+      "atlas": "main",
+      "rect": [
+        192,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 17,
+      "name": "road_7",
+      "atlas": "main",
+      "rect": [
+        256,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 18,
+      "name": "road_8",
+      "atlas": "main",
+      "rect": [
+        64,
+        128,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 19,
+      "name": "road_9",
+      "atlas": "main",
+      "rect": [
+        128,
+        128,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 20,
+      "name": "road_10",
+      "atlas": "main",
+      "rect": [
+        192,
+        128,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 21,
+      "name": "road_11",
+      "atlas": "main",
+      "rect": [
+        256,
+        128,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 22,
+      "name": "road_12",
+      "atlas": "main",
+      "rect": [
+        64,
+        192,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 23,
+      "name": "road_13",
+      "atlas": "main",
+      "rect": [
+        128,
+        192,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 24,
+      "name": "road_14",
+      "atlas": "main",
+      "rect": [
+        192,
+        192,
+        64,
+        64
+      ]
+    },
+    {
+      "id": 25,
+      "name": "road_15",
+      "atlas": "main",
+      "rect": [
+        256,
+        192,
+        64,
+        64
+      ]
+    }
+  ],
+  "terrain_sets": [
+    {
+      "id": 1,
+      "name": "cobble_roads",
+      "mode": "cardinal4",
+      "terrains": [
+        {
+          "id": 1,
+          "name": "road",
+          "default_tile": 10
+        }
+      ],
+      "rules": [
+        {
+          "tile_id": 10,
+          "terrain": 1,
+          "mask": 0
+        },
+        {
+          "tile_id": 11,
+          "terrain": 1,
+          "mask": 1
+        },
+        {
+          "tile_id": 12,
+          "terrain": 1,
+          "mask": 2
+        },
+        {
+          "tile_id": 13,
+          "terrain": 1,
+          "mask": 3
+        },
+        {
+          "tile_id": 14,
+          "terrain": 1,
+          "mask": 4
+        },
+        {
+          "tile_id": 15,
+          "terrain": 1,
+          "mask": 5
+        },
+        {
+          "tile_id": 16,
+          "terrain": 1,
+          "mask": 6
+        },
+        {
+          "tile_id": 17,
+          "terrain": 1,
+          "mask": 7
+        },
+        {
+          "tile_id": 18,
+          "terrain": 1,
+          "mask": 8
+        },
+        {
+          "tile_id": 19,
+          "terrain": 1,
+          "mask": 9
+        },
+        {
+          "tile_id": 20,
+          "terrain": 1,
+          "mask": 10
+        },
+        {
+          "tile_id": 21,
+          "terrain": 1,
+          "mask": 11
+        },
+        {
+          "tile_id": 22,
+          "terrain": 1,
+          "mask": 12
+        },
+        {
+          "tile_id": 23,
+          "terrain": 1,
+          "mask": 13
+        },
+        {
+          "tile_id": 24,
+          "terrain": 1,
+          "mask": 14
+        },
+        {
+          "tile_id": 25,
+          "terrain": 1,
+          "mask": 15
+        }
+      ]
+    }
+  ]
+}

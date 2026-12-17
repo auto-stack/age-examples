@@ -1,0 +1,12 @@
+fn main() int {
+    return 0
+}
+
+fn on_ready(ctx str) str {
+    let me = node2d.self_id()
+    let s1 = state.set_i32(me, "pulse", 1)
+    if s1 >= 0 {
+        return ""
+    }
+    return ""
+}

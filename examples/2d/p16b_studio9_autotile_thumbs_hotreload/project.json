@@ -1,0 +1,38 @@
+{
+  "schema": "age.game2d/2",
+  "title": "Studio 9.0 P16-B",
+  "tilemap": "map.json",
+  "viewport": [1280, 720],
+  "base_viewport": [1280, 720],
+  "stretch_mode": "canvas_items",
+  "stretch_aspect": "keep",
+  "sandbox_scripts": true,
+  "extra_atlases": {
+    "main": "assets/terrain_autotile.png"
+  },
+  "camera": {
+    "left": 0.0,
+    "top": 0.0,
+    "width": 18.0,
+    "height": 10.125
+  },
+  "player": {
+    "atlas": "main",
+    "rect": [0, 0, 64, 64],
+    "spawn": [5.0, 5.0],
+    "size": [1.0, 1.0],
+    "radius": 0.3,
+    "speed": 4.8,
+    "jump_impulse": 9.0
+  },
+  "auto_scripts": {
+    "node_scripts": [
+      {
+        "node_name": "HotDemoBot",
+        "script": "scripts/hot_demo.at",
+        "typed_ffi": true,
+        "on_ready": "on_ready"
+      }
+    ]
+  }
+}
