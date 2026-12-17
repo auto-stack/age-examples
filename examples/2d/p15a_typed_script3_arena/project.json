@@ -1,0 +1,70 @@
+{
+  "schema": "age.game2d/2",
+  "title": "AGE 2D Phase 15-A Typed Script 3.0 Arena",
+  "tilemap": "map.json",
+  "viewport": [1280, 720],
+  "base_viewport": [1280, 720],
+  "stretch_mode": "canvas_items",
+  "stretch_aspect": "keep",
+  "sandbox_scripts": true,
+  "save_dir": "saves",
+  "extra_atlases": {
+    "a": "assets/atlas.png"
+  },
+  "camera": {
+    "left": 0.0,
+    "top": 0.0,
+    "width": 18.0,
+    "height": 10.125,
+    "clear_color": [0.10, 0.14, 0.18, 1.0]
+  },
+  "lighting": {
+    "enabled": true,
+    "ambient": [0.78, 0.84, 0.94],
+    "lights": [
+      { "position": [6.0, 5.0], "radius": 5.5, "color": [0.45, 0.88, 1.0], "intensity": 1.3 },
+      { "position": [11.0, 5.0], "radius": 5.5, "color": [1.0, 0.80, 0.35], "intensity": 1.3 }
+    ]
+  },
+  "player": {
+    "atlas": "a",
+    "rect": [0, 64, 64, 64],
+    "spawn": [10.5, 5.2],
+    "size": [1.1, 1.1],
+    "radius": 0.3,
+    "speed": 4.8,
+    "jump_impulse": 9.0
+  },
+  "props": [
+    {
+      "id": "NorthPylon",
+      "atlas": "a",
+      "rect": [128, 64, 64, 64],
+      "world_pos": [8.5, 2.5],
+      "size": [1.0, 1.0],
+      "foot_y": 2.9,
+      "autobump": "silhouette"
+    },
+    {
+      "id": "SouthBeacon",
+      "atlas": "a",
+      "rect": [192, 64, 64, 64],
+      "world_pos": [8.5, 8.2],
+      "size": [1.0, 1.0],
+      "foot_y": 8.6,
+      "autobump": "silhouette"
+    }
+  ],
+  "auto_scripts": {
+    "node_scripts": [
+      {
+        "node_name": "SpiritGuard",
+        "script": "scripts/arena_spirit.at",
+        "typed_ffi": true,
+        "on_ready": "on_ready",
+        "on_update": "on_update",
+        "on_ui_action": "on_ui_action"
+      }
+    ]
+  }
+}

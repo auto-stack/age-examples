@@ -1,0 +1,76 @@
+fn on_ready(ctx str) str {
+    let me = node2d.self_id()
+    let s1 = state.set_i32(me, "ticks", 0)
+    let s2 = state.set_str(me, "phase", "patrol")
+    let st = coro.set_stage(me, "patrol", 0)
+    let wf = coro.wait_frames(me, "patrol", 2)
+    let sfx = fx2d.play_sfx("sfx_ready", 0.7)
+    if s1 >= 0 && s2 && st >= 0 && wf && sfx {
+        return "node_spawn|SpiritGuard|a|64|64|64|64|5.2|4.5|1.2|1.2|2"
+    }
+    return ""
+}
+
+fn on_update(ctx str) str {
+    let me = node2d.self_id()
+    let ticks = state.get_i32(me, "ticks", 0) + 1
+    let w1 = state.set_i32(me, "ticks", ticks)
+
+    let px = node2d.get_x(me)
+    let py = node2d.get_y(me)
+    let pl = node2d.find("Player")
+    let tx = node2d.get_x(pl)
+    let ty = node2d.get_y(pl)
+
+    let dx = tx - px
+    let dy = ty - py
+    let dist = vec2.dist(px, py, tx, ty)
+    let nx = vec2.norm_x(dx, dy)
+    let ny = vec2.norm_y(dx, dy)
+    let speed = vec2.clamp(0.18 + vec2.len(nx, ny) * 0.06, 0.12, 0.28)
+    let mv = node2d.move_by(me, nx * speed, vec2.lerp(0.0, ny * speed, 0.85))
+
+    let wall_hit = phys2d.raycast_hit(px, py, 1.0, 0.0, 14.0)
+    let wall_dist = phys2d.raycast_dist(px, py, 1.0, 0.0, 14.0)
+    let nearby = phys2d.overlap_circle_count(px, py, 6.0)
+    let d_saved = state.set_f32(me, "dist_player", dist)
+    let w_saved = state.set_f32(me, "wall_dist", wall_dist)
+    let n_saved = state.set_i32(me, "nearby", nearby)
+
+    if coro.is_ready(me, "patrol") && w1 >= 0 && mv && d_saved >= 0.0 && w_saved >= 0.0 && n_saved >= 0 {
+        let st = coro.stage(me, "patrol") + 1
+        let st_ok = coro.set_stage(me, "patrol", st)
+        let wf = coro.wait_frames(me, "patrol", 3)
+        let sx = fx2d.spawn_burst(node2d.get_x(me), node2d.get_y(me), "sparkles", 6)
+        let shk = fx2d.camera_shake(0.12, 0.18)
+        let sfx = fx2d.play_sfx("sfx_pulse", 0.75)
+        if wall_hit {
+            let fl = fx2d.flash_tint(me, "#FFE066", 0.25)
+            if fl && st_ok >= 0 && wf && sx && shk && sfx {
+                return ""
+            }
+        }
+        let fl2 = fx2d.flash_tint(me, "#4AE8FF", 0.25)
+        if fl2 && st_ok >= 0 && wf && sx && shk && sfx {
+            return ""
+        }
+    }
+    return ""
+}
+
+fn on_ui_action(ctx str) str {
+    let me = node2d.self_id()
+    if ctx.contains("save_checkpoint") {
+        let ok = state.set_str(me, "phase", "saved_ok")
+        if ok {
+            return "kv_save|p15a_slot"
+        }
+    }
+    if ctx.contains("load_checkpoint") {
+        let ok2 = state.set_str(me, "phase", "dirty_before_load")
+        if ok2 {
+            return "kv_load|p15a_slot"
+        }
+    }
+    return ""
+}
