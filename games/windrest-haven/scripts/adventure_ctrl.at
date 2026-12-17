@@ -26,6 +26,15 @@ pub fn on_ui_action(ctx str) str {
     if ctx.contains("event=ui_action:key_descend;") {
         return "mine_descend;play_sfx|sfx_dusk;ui_set_text|banner_lbl|[color=#88D8FF]Descended Deeper into Spirit Cave (Floor {mine_floor})[/color];set_banner|Mine Descended"
     }
+    if ctx.contains("event=ui_action:wind_guardian_equip;") {
+        return "equip_item|bamboo_hat;equip_item|spirit_blade;play_sfx|sfx_gift;ui_set_text|banner_lbl|[color=#FFD166]WindRest Guardian 2pc Equipped![/color];set_banner|Guardian Set Active"
+    }
+    if ctx.contains("event=ui_action:cast_wind_crescent;") {
+        return "skill_cast|wind_crescent;play_sfx|sfx_harvest;ui_set_text|banner_lbl|[color=#7CE4FF]Cast Wind Crescent Skill![/color];set_banner|Wind Crescent"
+    }
+    if ctx.contains("event=ui_action:cave_pity_loot;") {
+        return "loot_roll|cave_boss_loot|21;loot_roll|cave_boss_loot|22;loot_roll|cave_boss_loot|23;quest_dag_advance|q_windrest_relic_dag|purify_cave|1;quest_dag_claim|q_windrest_relic_dag;play_sfx|sfx_gift;ui_set_text|banner_lbl|[color=#66E0A3]Cave Pity Drop & Guardian Seal Claimed![/color];set_banner|Relic Claimed"
+    }
     if ctx.contains("event=ui_action:key_esc") {
         return "fish_cancel"
     }

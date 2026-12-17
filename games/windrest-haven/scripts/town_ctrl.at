@@ -41,5 +41,11 @@ pub fn on_ui_action(ctx str) str {
     if ctx.contains("event=ui_action:quest_claim_elder") {
         return "quest_advance|q_friend_elder|1;quest_claim|q_friend_elder;play_sfx|sfx_gift;ui_set_text|quest_status|[color=#66E0A3]Town Elder's Tea Claimed (+120g)![/color];ui_set_text|banner_lbl|[color=#FFD166]Quest Reward Claimed: +120g![/color];set_banner|Elder Quest Claimed"
     }
+    if ctx.contains("event=ui_action:star_chronicle_start;") {
+        return "dlg_graph_start|elder_star_chronicle;play_sfx|sfx_talk_open;set_banner|Elder Li's Star Chronicle"
+    }
+    if ctx.contains("event=ui_action:star_chronicle_accept;") {
+        return "dlg_graph_choose|0;quest_dag_advance|q_windrest_relic_dag|talk_elder|1;set_banner|Quest Tracking Spirit Cave!"
+    }
     return ""
 }
