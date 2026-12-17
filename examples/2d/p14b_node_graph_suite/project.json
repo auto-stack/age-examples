@@ -1,0 +1,102 @@
+{
+  "schema": "age.game2d/2",
+  "title": "Universal 4-Domain Node Graph Suite",
+  "tilemap": "map.json",
+  "viewport": [1280, 720],
+  "base_viewport": [1280, 720],
+  "stretch_mode": "canvas_items",
+  "stretch_aspect": "keep",
+  "sandbox_scripts": true,
+  "extra_atlases": {
+    "actors": "assets/actors.png"
+  },
+  "camera": { "left": 0.0, "top": 0.0, "width": 16.0, "height": 10.0 },
+  "player": {
+    "atlas": "actors",
+    "rect": [0, 0, 64, 64],
+    "spawn": [5.5, 5.5],
+    "size": [1.25, 1.25],
+    "radius": 0.28,
+    "speed": 4.2,
+    "jump_impulse": 9.0
+  },
+  "ui_tree_file": "ui/hud.json",
+  "dialogue_graphs": {
+    "harbor_intro": {
+      "id": "harbor_intro",
+      "entry_node": "greet",
+      "nodes": {
+        "greet": {
+          "id": "greet",
+          "speaker": "HarborMaster",
+          "emotion": "happy",
+          "text": "Welcome aboard, captain! Ready to inspect the beacons?",
+          "choices": [
+            { "label": "Inspect Beacons", "next_node": "briefing" },
+            { "label": "Check Supplies", "next_node": "supplies" }
+          ],
+          "pos_hint": [1.0, 2.0]
+        },
+        "briefing": {
+          "id": "briefing",
+          "speaker": "HarborMaster",
+          "emotion": "neutral",
+          "text": "North lighthouse crystal needs tuning.",
+          "next_node": "farewell",
+          "pos_hint": [4.6, 1.0]
+        },
+        "supplies": {
+          "id": "supplies",
+          "speaker": "Quartermaster",
+          "emotion": "surprised",
+          "text": "Take three glow vials for the storm.",
+          "next_node": "farewell",
+          "pos_hint": [4.6, 3.3]
+        },
+        "farewell": {
+          "id": "farewell",
+          "speaker": "HarborMaster",
+          "emotion": "happy",
+          "text": "Fair winds!",
+          "pos_hint": [8.2, 2.0]
+        }
+      }
+    }
+  },
+  "quest_dags": [
+    {
+      "id": "lighthouse_repair",
+      "title": "Lighthouse Repair",
+      "entry_stage": "stage_1_talk",
+      "stages": {
+        "stage_1_talk": {
+          "id": "stage_1_talk",
+          "title": "Speak with HarborMaster",
+          "next_stage": "stage_2_lens",
+          "reward_gold": 50
+        },
+        "stage_2_lens": {
+          "id": "stage_2_lens",
+          "title": "Polish Prism Lens",
+          "next_stage": "stage_3_ignite",
+          "reward_gold": 120
+        },
+        "stage_3_ignite": {
+          "id": "stage_3_ignite",
+          "title": "Ignite Beacon",
+          "is_terminal": true,
+          "reward_gold": 300
+        }
+      }
+    }
+  ],
+  "auto_scripts": {
+    "node_scripts": [
+      {
+        "node_name": "NodeGraphController",
+        "script": "scripts/node_graph_suite.at",
+        "on_ready": "on_ready"
+      }
+    ]
+  }
+}
