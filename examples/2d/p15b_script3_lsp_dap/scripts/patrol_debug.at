@@ -1,0 +1,29 @@
+fn debug_patrol() int {
+    let me = node2d.self_id()
+    let prev = state.set_i32(me, "patrol_step", 7)
+    let dist = vec2.dist(1.0, 2.0, 4.0, 6.0)
+    let st = coro.set_stage(me, "patrol", 2)
+    let bonus = prev + 10
+    if dist > 1.0 {
+        return bonus + st
+    }
+    return bonus
+}
+
+fn on_ready(ctx str) str {
+    let me = node2d.self_id()
+    let s1 = state.set_i32(me, "patrol_step", 1)
+    let st = coro.set_stage(me, "patrol", 0)
+    if s1 >= 0 && st >= 0 {
+        return ""
+    }
+    return ""
+}
+
+fn on_update(ctx str) str {
+    let res = debug_patrol()
+    if res >= 0 {
+        return ""
+    }
+    return ""
+}
