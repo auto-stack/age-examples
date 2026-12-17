@@ -1,0 +1,25 @@
+// Aegis Balance Lab (P13-A Pure-Auto Balance & Simulation Arena, Zero Rust)
+
+fn main() int {
+    return 0
+}
+
+pub fn on_ready(ctx str) str {
+    return "kv_set|yield_d15|Pending;kv_set|sim_mode|Ready;postfx_grade|MistyJade|0.06"
+}
+
+pub fn on_ui_action(ctx str) str {
+    if ctx.contains("event=ui_action:act_curve_eval;") {
+        return "curve_eval|yield_curve|15.0|yield_d15;kv_set|sim_mode|CurveEvaluated;play_sfx|sfx_sim_ok;set_banner|Yield Curve Day15 Evaluated"
+    }
+    if ctx.contains("event=ui_action:act_sim_balanced;") {
+        return "sim_combat|fair_duel|1000;sim_economy|healthy_30d|30;kv_set|sim_mode|Balanced;play_sfx|sfx_sim_ok;set_banner|1k Combat + 30d Econ: BALANCED"
+    }
+    if ctx.contains("event=ui_action:act_sim_overtuned;") {
+        return "sim_combat|overtuned_boss|1000;kv_set|sim_mode|BossAlert;play_sfx|sfx_alert;set_banner|ALERT: Overtuned Boss Detected!"
+    }
+    if ctx.contains("event=ui_action:act_sim_hyper;") {
+        return "sim_economy|hyperinflation_30d|30;kv_set|sim_mode|InflationAlert;play_sfx|sfx_alert;set_banner|ALERT: 30d Economy Hyperinflation!"
+    }
+    return ""
+}

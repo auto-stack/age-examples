@@ -1,0 +1,136 @@
+{
+  "schema": "age.game2d/2",
+  "title": "Aegis Balance Lab (P13-A Pure-Auto Balance & Sim)",
+  "tilemap": "map.json",
+  "viewport": [1280, 720],
+  "base_viewport": [1280, 720],
+  "stretch_mode": "canvas_items",
+  "stretch_aspect": "keep",
+  "sandbox_scripts": true,
+  "extra_atlases": {
+    "actors": "assets/actors.png"
+  },
+  "sound_assets": {
+    "sfx_sim_ok": "assets/sfx_sim_ok.wav",
+    "sfx_alert": "assets/sfx_alert.wav"
+  },
+  "initial_kv": {
+    "yield_d15": "Pending",
+    "sim_mode": "Ready"
+  },
+  "balance_curves": {
+    "yield_curve": {
+      "id": "yield_curve",
+      "name": "30-Day Crop Yield Multiplier",
+      "x_min": 1.0,
+      "x_max": 30.0,
+      "formula": { "kind": "linear", "base": 1.0, "slope": 0.02 },
+      "monotonic_non_decreasing": true
+    },
+    "xp_growth": {
+      "id": "xp_growth",
+      "name": "Hero XP Progression",
+      "x_min": 1.0,
+      "x_max": 20.0,
+      "formula": { "kind": "power", "base": 50.0, "coeff": 10.0, "exponent": 1.4 },
+      "monotonic_non_decreasing": true
+    }
+  },
+  "combat_sim_presets": {
+    "fair_duel": {
+      "id": "fair_duel",
+      "player": {
+        "name": "Aegis Hero",
+        "stats": { "max_hp": 160, "attack": 18, "defense": 5, "crit_rate": 0.25, "crit_mult": 1.7, "armor_pen": 0.15, "poise_max": 50.0, "element_res": 0.0 },
+        "base_damage": 14,
+        "attack_interval_sec": 0.85,
+        "posture_damage": 18.0
+      },
+      "enemy": {
+        "name": "Test Guardian",
+        "stats": { "max_hp": 210, "attack": 17, "defense": 5, "crit_rate": 0.22, "crit_mult": 1.75, "armor_pen": 0.15, "poise_max": 60.0, "element_res": 0.0 },
+        "base_damage": 16,
+        "attack_interval_sec": 0.90,
+        "posture_damage": 16.0
+      },
+      "trials": 1000,
+      "seed": 42,
+      "max_duration_sec": 60.0,
+      "target_win_rate_range": [0.40, 0.95],
+      "target_ttk_range": [3.0, 20.0]
+    },
+    "overtuned_boss": {
+      "id": "overtuned_boss",
+      "player": {
+        "name": "Aegis Hero",
+        "stats": { "max_hp": 160, "attack": 18, "defense": 5, "crit_rate": 0.25, "crit_mult": 1.7, "armor_pen": 0.15, "poise_max": 50.0, "element_res": 0.0 },
+        "base_damage": 14,
+        "attack_interval_sec": 0.85,
+        "posture_damage": 18.0
+      },
+      "enemy": {
+        "name": "Overtuned Titan",
+        "stats": { "max_hp": 2400, "attack": 78, "defense": 18, "crit_rate": 0.45, "crit_mult": 2.0, "armor_pen": 0.30, "poise_max": 180.0, "element_res": 0.2 },
+        "base_damage": 54,
+        "attack_interval_sec": 0.65,
+        "posture_damage": 32.0
+      },
+      "trials": 1000,
+      "seed": 42,
+      "max_duration_sec": 60.0,
+      "target_win_rate_range": [0.40, 0.95],
+      "target_ttk_range": [3.0, 20.0]
+    }
+  },
+  "economy_sim_presets": {
+    "healthy_30d": {
+      "id": "healthy_30d",
+      "days": 30,
+      "starting_gold": 500.0,
+      "flows": [
+        { "id": "crops", "label": "Harvest Sales", "is_inflow": true, "daily_base": 160.0, "daily_linear_growth": 4.0, "curve_id": "yield_curve" },
+        { "id": "upkeep", "label": "Gear & Seeds Sink", "is_inflow": false, "daily_base": 170.0, "daily_linear_growth": 4.5 }
+      ],
+      "inflation_peak_multiplier": 10.0,
+      "deflation_floor_gold": 10.0,
+      "min_sink_ratio": 0.45
+    },
+    "hyperinflation_30d": {
+      "id": "hyperinflation_30d",
+      "days": 30,
+      "starting_gold": 500.0,
+      "flows": [
+        { "id": "faucet", "label": "Uncapped Boss Gold", "is_inflow": true, "daily_base": 920.0, "daily_linear_growth": 45.0 },
+        { "id": "repair", "label": "Nominal Repair", "is_inflow": false, "daily_base": 25.0, "daily_linear_growth": 0.0 }
+      ],
+      "inflation_peak_multiplier": 6.0,
+      "deflation_floor_gold": 0.0,
+      "min_sink_ratio": 0.30
+    }
+  },
+  "props": [
+    { "id": "dummy", "atlas": "actors", "rect": [64, 0, 64, 64], "world_pos": [9.2, 5.5], "size": [1.3, 1.3], "foot_y": 5.9 },
+    { "id": "console", "atlas": "actors", "rect": [128, 0, 64, 64], "world_pos": [4.2, 4.0], "size": [1.1, 1.1], "foot_y": 4.4 }
+  ],
+  "player": {
+    "atlas": "actors",
+    "rect": [0, 0, 64, 64],
+    "spawn": [5.5, 5.5],
+    "size": [1.25, 1.25],
+    "radius": 0.28,
+    "speed": 4.2,
+    "jump_impulse": 9.0
+  },
+  "camera": { "left": 0.0, "top": 0.0, "width": 18.0, "height": 11.0 },
+  "ui_tree_file": "ui/hud.json",
+  "auto_scripts": {
+    "node_scripts": [
+      {
+        "node_name": "BalanceLab",
+        "script": "scripts/balance_lab.at",
+        "on_ready": "on_ready",
+        "on_ui_action": "on_ui_action"
+      }
+    ]
+  }
+}
