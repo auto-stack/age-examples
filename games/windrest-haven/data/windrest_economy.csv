@@ -1,0 +1,4 @@
+id,tier,category,sell_price,daily_yield
+fresh_rice,1,crop,45.0,3
+tea_leaf,2,crop,75.0,2
+spirit_crystal,3,relic,220.0,1

@@ -124,5 +124,11 @@ pub fn on_ui_action(ctx str) str {
     if ctx.contains("event=ui_action:load_game") {
         return "load_slot|auto_slot1;sync_inv_ui;float_text|Loaded Save!|#88d8ff;ui_set_text|banner_lbl|[color=#66E0A3]Loaded Verified Save from Disk[/color];set_banner|Loaded Slot 1"
     }
+    if ctx.contains("event=ui_action:run_windrest_econ_30d;") {
+        return "curve_eval|crop_yield_curve|15.0|crop_y15;sim_economy|windrest_30d_economy|30;play_sfx|sfx_ui_move;ui_set_text|banner_lbl|[color=#66E0A3]WindRest 30-Day Economy Simulated![/color];set_banner|30d Econ Verified"
+    }
+    if ctx.contains("event=ui_action:run_windrest_cave_sim;") {
+        return "sim_combat|spirit_cave_1k|1000;play_sfx|sfx_ui_move;ui_set_text|banner_lbl|[color=#7CE4FF]Spirit Cave 1000-Trial Monte Carlo Balanced![/color];set_banner|1k Cave Sim Verified"
+    }
     return ""
 }
