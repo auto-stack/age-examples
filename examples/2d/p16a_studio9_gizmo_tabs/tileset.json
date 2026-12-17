@@ -1,0 +1,62 @@
+{
+  "schema": "age.tileset/2",
+  "atlases": [
+    {
+      "id": "a",
+      "path": "assets/atlas.png",
+      "width": 256,
+      "height": 128
+    }
+  ],
+  "tiles": [
+    {
+      "id": 1,
+      "name": "grass",
+      "atlas": "a",
+      "rect": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 2,
+      "name": "stone",
+      "atlas": "a",
+      "rect": [
+        64,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 3,
+      "name": "rune",
+      "atlas": "a",
+      "rect": [
+        128,
+        0,
+        64,
+        64
+      ],
+      "solid": false
+    },
+    {
+      "id": 4,
+      "name": "wall",
+      "atlas": "a",
+      "rect": [
+        192,
+        0,
+        64,
+        64
+      ],
+      "solid": true,
+      "collider_height": 2.0
+    }
+  ]
+}
