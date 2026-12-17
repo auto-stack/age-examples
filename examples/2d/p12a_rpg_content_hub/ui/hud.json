@@ -1,0 +1,99 @@
+{
+  "root": {
+    "id": "hud_root",
+    "anchor": "full_rect",
+    "kind": {
+      "type": "panel",
+      "style": {
+        "bg_color": [0.0, 0.0, 0.0, 0.0],
+        "border_color": [0.0, 0.0, 0.0, 0.0],
+        "border_width": 0.0,
+        "padding": [14.0, 10.0, 14.0, 10.0]
+      }
+    },
+    "children": [
+      {
+        "id": "top_hud",
+        "anchor": "top_wide",
+        "offset": [0.0, 0.0, 0.0, 52.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "top_row",
+            "anchor": "full_rect",
+            "offset": [12.0, 8.0, -12.0, -8.0],
+            "kind": { "type": "hbox_container", "spacing": 14.0 },
+            "children": [
+              {
+                "id": "lbl_title",
+                "min_size": [340.0, 30.0],
+                "font_scale": 0.90,
+                "kind": { "type": "label", "text": "[b][color=#7CE4FF]Chronicle of the Starforge[/color][/b]" }
+              },
+              {
+                "id": "lbl_stats",
+                "min_size": [820.0, 30.0],
+                "font_scale": 0.84,
+                "kind": {
+                  "type": "label",
+                  "text": "Quest:{kv.quest_stage}  |  Set:{kv.set_bonus}  |  Loot:{kv.loot_last}  |  Gold:{gold}"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bottom_bar",
+        "anchor": "bottom_wide",
+        "offset": [0.0, -64.0, 0.0, 0.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "btn_row",
+            "anchor": "full_rect",
+            "offset": [12.0, 8.0, -12.0, -8.0],
+            "kind": { "type": "hbox_container", "spacing": 10.0 },
+            "children": [
+              {
+                "id": "btn_dlg",
+                "min_size": [190.0, 38.0],
+                "font_scale": 0.84,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Dialogue Graph", "action_id": "act_dlg_start" }
+              },
+              {
+                "id": "btn_accept",
+                "min_size": [190.0, 38.0],
+                "font_scale": 0.84,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Accept Secret", "action_id": "act_dlg_accept" }
+              },
+              {
+                "id": "btn_equip",
+                "min_size": [190.0, 38.0],
+                "font_scale": 0.84,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Equip Starforge", "action_id": "act_equip_set" }
+              },
+              {
+                "id": "btn_skill",
+                "min_size": [190.0, 38.0],
+                "font_scale": 0.84,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Star Bolt + Nova", "action_id": "act_skill_cast" }
+              },
+              {
+                "id": "btn_loot",
+                "min_size": [200.0, 38.0],
+                "font_scale": 0.84,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Roll Pity Vault", "action_id": "act_loot_pity" }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

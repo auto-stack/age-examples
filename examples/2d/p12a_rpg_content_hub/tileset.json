@@ -1,0 +1,12 @@
+{
+  "schema": "age.tileset/2",
+  "atlases": [
+    { "id": "terrain", "path": "assets/terrain.png", "width": 256, "height": 64 }
+  ],
+  "tiles": [
+    { "id": 1, "name": "slate", "atlas": "terrain", "rect": [0, 0, 64, 64] },
+    { "id": 2, "name": "marble", "atlas": "terrain", "rect": [64, 0, 64, 64] },
+    { "id": 3, "name": "trim", "atlas": "terrain", "rect": [128, 0, 64, 64] },
+    { "id": 4, "name": "pillar", "atlas": "terrain", "rect": [192, 0, 64, 64], "solid": true, "collider_height": 2.0 }
+  ]
+}
