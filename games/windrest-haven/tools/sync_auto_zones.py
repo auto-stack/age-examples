@@ -1474,6 +1474,14 @@ def generate(root: Path, check_only: bool = False) -> None:
                     "script": "scripts/ui_ctrl.at",
                     "on_ui_action": "on_ui_action",
                 },
+                {
+                    "node_name": "LanternSpirit",
+                    "script": "scripts/lantern_spirit_s3.at",
+                    "typed_ffi": True,
+                    "on_ready": "on_ready",
+                    "on_update": "on_update",
+                    "on_ui_action": "on_ui_action",
+                },
             ]
         },
     }
