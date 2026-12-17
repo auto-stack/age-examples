@@ -1,0 +1,92 @@
+{
+  "root": {
+    "id": "hud_root",
+    "anchor": "full_rect",
+    "kind": {
+      "type": "panel",
+      "style": {
+        "bg_color": [0.0, 0.0, 0.0, 0.0],
+        "border_color": [0.0, 0.0, 0.0, 0.0],
+        "border_width": 0.0,
+        "padding": [14.0, 10.0, 14.0, 10.0]
+      }
+    },
+    "children": [
+      {
+        "id": "top_hud",
+        "anchor": "top_wide",
+        "offset": [0.0, 0.0, 0.0, 52.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "top_row",
+            "anchor": "full_rect",
+            "offset": [12.0, 8.0, -12.0, -8.0],
+            "kind": { "type": "hbox_container", "spacing": 14.0 },
+            "children": [
+              {
+                "id": "lbl_title",
+                "min_size": [280.0, 30.0],
+                "font_scale": 0.90,
+                "kind": { "type": "label", "text": "[b][color=#66E0A3]Aegis Balance Lab[/color][/b]" }
+              },
+              {
+                "id": "lbl_stats",
+                "min_size": [860.0, 30.0],
+                "font_scale": 0.86,
+                "kind": {
+                  "type": "label",
+                  "text": "Mode:{kv.sim_mode}  |  Yield@D15:{kv.yield_d15}"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bottom_bar",
+        "anchor": "bottom_wide",
+        "offset": [0.0, -64.0, 0.0, 0.0],
+        "kind": { "type": "panel" },
+        "children": [
+          {
+            "id": "btn_row",
+            "anchor": "full_rect",
+            "offset": [12.0, 8.0, -12.0, -8.0],
+            "kind": { "type": "hbox_container", "spacing": 12.0 },
+            "children": [
+              {
+                "id": "btn_curve",
+                "min_size": [210.0, 38.0],
+                "font_scale": 0.84,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Eval Curve D15", "action_id": "act_curve_eval" }
+              },
+              {
+                "id": "btn_bal",
+                "min_size": [220.0, 38.0],
+                "font_scale": 0.84,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Sim 1k Fair + 30d", "action_id": "act_sim_balanced" }
+              },
+              {
+                "id": "btn_boss",
+                "min_size": [220.0, 38.0],
+                "font_scale": 0.84,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Sim Overtuned Boss", "action_id": "act_sim_overtuned" }
+              },
+              {
+                "id": "btn_hyper",
+                "min_size": [220.0, 38.0],
+                "font_scale": 0.84,
+                "focus_mode": "all",
+                "kind": { "type": "button", "label": "Sim 30d Inflation", "action_id": "act_sim_hyper" }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

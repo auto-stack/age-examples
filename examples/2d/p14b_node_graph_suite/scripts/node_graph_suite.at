@@ -1,0 +1,5 @@
+// Pure Auto Node Graph Suite script
+
+fn on_ready() {
+    set_kv("graph_suite", "ready");
+}
