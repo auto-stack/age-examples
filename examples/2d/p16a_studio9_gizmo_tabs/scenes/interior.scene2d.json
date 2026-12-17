@@ -1,0 +1,31 @@
+{
+  "schema": "age.scene2d/1",
+  "nodes": [
+    {
+      "name": "Root",
+      "parent": null,
+      "transform": { "position": [0.0, 0.0], "rotation": 0.0, "scale": [1.0, 1.0] },
+      "kind": "node2d"
+    },
+    {
+      "name": "HearthTable",
+      "parent": "Root",
+      "transform": { "position": [4.5, 4.2], "rotation": 0.0, "scale": [1.0, 1.0] },
+      "kind": "node2d"
+    },
+    {
+      "name": "WallLantern",
+      "parent": "Root",
+      "transform": { "position": [7.5, 3.0], "rotation": 0.0, "scale": [1.0, 1.0] },
+      "kind": "node2d"
+    },
+    {
+      "name": "Bookshelf",
+      "parent": "Root",
+      "transform": { "position": [10.5, 3.4], "rotation": 0.0, "scale": [1.0, 1.0] },
+      "kind": "node2d"
+    }
+  ],
+  "instances": [],
+  "connections": []
+}
