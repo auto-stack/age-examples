@@ -1,0 +1,33 @@
+{
+  "schema": "age.game2d/2",
+  "title": "Studio 8.0 Inspector & Timeline Demo",
+  "tilemap": "map.json",
+  "viewport": [1280, 720],
+  "base_viewport": [1280, 720],
+  "stretch_mode": "canvas_items",
+  "stretch_aspect": "keep",
+  "sandbox_scripts": true,
+  "extra_atlases": {
+    "actors": "assets/actors.png"
+  },
+  "camera": { "left": 0.0, "top": 0.0, "width": 16.0, "height": 10.0 },
+  "player": {
+    "atlas": "actors",
+    "rect": [0, 0, 64, 64],
+    "spawn": [5.5, 5.5],
+    "size": [1.25, 1.25],
+    "radius": 0.28,
+    "speed": 4.2,
+    "jump_impulse": 9.0
+  },
+  "ui_tree_file": "ui/hud.json",
+  "auto_scripts": {
+    "node_scripts": [
+      {
+        "node_name": "Studio8Demo",
+        "script": "scripts/studio8_scene.at",
+        "on_ready": "on_ready"
+      }
+    ]
+  }
+}

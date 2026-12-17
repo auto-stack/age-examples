@@ -1,0 +1,5 @@
+// Pure Auto Studio 8.0 Demo Script
+
+fn on_ready() {
+    set_kv("studio_mode", "inspector_timeline_2");
+}
