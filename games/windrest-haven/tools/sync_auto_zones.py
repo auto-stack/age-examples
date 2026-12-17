@@ -497,6 +497,183 @@ def generate(root: Path, check_only: bool = False) -> None:
                 ],
             },
         },
+        "dialogue_graphs": {
+            "elder_star_chronicle": {
+                "id": "elder_star_chronicle",
+                "entry_node": "n0",
+                "nodes": {
+                    "n0": {
+                        "id": "n0",
+                        "speaker": "Elder Li",
+                        "emotion": "thinking",
+                        "text": "Mist gathers inside Spirit Cave. Will you seek the WindRest Guardian Seal?",
+                        "voice_clip": "sfx_talk_open",
+                        "choices": [
+                            {
+                                "label": "Follow Spirit Trail",
+                                "next_node": "n1",
+                                "effects": [
+                                    {"kind": "set_flag", "key": "relic_route", "value": "guardian"},
+                                    {"kind": "start_quest", "quest_id": "q_windrest_relic_dag"},
+                                    {"kind": "add_gold", "delta": 40},
+                                ],
+                            },
+                            {"label": "Rest at Town", "next_node": None, "effects": []},
+                        ],
+                        "pos_hint": [11.5, 10.2],
+                    },
+                    "n1": {
+                        "id": "n1",
+                        "speaker": "Elder Li",
+                        "emotion": "happy",
+                        "text": "May the WindRest Guardian blade guide your steps into the cavern!",
+                        "voice_clip": "sfx_talk_open",
+                        "pos_hint": [14.0, 10.2],
+                    },
+                },
+            }
+        },
+        "quest_dags": [
+            {
+                "id": "q_windrest_relic_dag",
+                "title": "WindRest Guardian Seal",
+                "entry_stage": "s_town",
+                "stages": {
+                    "s_town": {
+                        "id": "s_town",
+                        "title": "Consult Elder Li",
+                        "objectives": [
+                            {
+                                "id": "talk_elder",
+                                "label": "Hear Elder Li's Counsel",
+                                "target_count": 1,
+                                "waypoint_pos": [11.5, 10.2],
+                            }
+                        ],
+                        "next_stage": "s_cave",
+                        "waypoint_zone": "qingxi_town",
+                        "waypoint_pos": [11.5, 10.2],
+                    },
+                    "s_cave": {
+                        "id": "s_cave",
+                        "title": "Purify Spirit Cave",
+                        "objectives": [
+                            {
+                                "id": "purify_cave",
+                                "label": "Break the Cave Seal",
+                                "target_count": 1,
+                                "waypoint_pos": [8.0, 13.8],
+                            }
+                        ],
+                        "next_stage": "s_reward",
+                        "branches": [
+                            {
+                                "flag_key": "relic_route",
+                                "flag_value": "guardian",
+                                "target_stage": "s_guardian_finale",
+                            }
+                        ],
+                        "waypoint_zone": "spirit_cave",
+                        "waypoint_pos": [8.0, 13.8],
+                    },
+                    "s_reward": {
+                        "id": "s_reward",
+                        "title": "Cavern Calmed",
+                        "is_terminal": True,
+                        "reward_gold": 120,
+                    },
+                    "s_guardian_finale": {
+                        "id": "s_guardian_finale",
+                        "title": "Guardian Seal Restored",
+                        "is_terminal": True,
+                        "reward_gold": 220,
+                    },
+                },
+            }
+        ],
+        "skills": [
+            {
+                "id": "wind_crescent",
+                "name": "Wind Crescent",
+                "cooldown_sec": 0.6,
+                "mana_cost": 18.0,
+                "duration_sec": 0.42,
+                "events": [
+                    {
+                        "at_sec": 0.02,
+                        "kind": {
+                            "kind": "spawn_slash_arc",
+                            "radius": 2.6,
+                            "start_deg": -70.0,
+                            "end_deg": 70.0,
+                            "color": [0.42, 0.96, 0.88, 0.92],
+                            "damage": 26,
+                        },
+                    },
+                    {
+                        "at_sec": 0.05,
+                        "kind": {
+                            "kind": "aoe_burst",
+                            "radius": 3.4,
+                            "damage": 30,
+                            "posture_damage": 24.0,
+                            "color": [0.45, 0.92, 1.0, 0.90],
+                        },
+                    },
+                    {"at_sec": 0.05, "kind": {"kind": "hitstop", "sec": 0.05}},
+                ],
+            }
+        ],
+        "equipment_catalog": [
+            {
+                "id": "bamboo_hat",
+                "name": "Woven Bamboo Hat",
+                "slot": "head",
+                "rarity": "uncommon",
+                "set_id": "windrest_guardian",
+                "base_stats": {"defense": 4, "max_hp": 25},
+                "paper_doll_tint": [0.55, 0.95, 0.72, 1.0],
+            },
+            {
+                "id": "spirit_blade",
+                "name": "Spirit Jade Blade",
+                "slot": "weapon",
+                "rarity": "rare",
+                "set_id": "windrest_guardian",
+                "base_stats": {"attack": 14, "crit_rate": 0.12},
+            },
+            {
+                "id": "jade_tunic",
+                "name": "Moss Jade Tunic",
+                "slot": "chest",
+                "rarity": "rare",
+                "set_id": "windrest_guardian",
+                "base_stats": {"defense": 6},
+            },
+        ],
+        "equipment_sets": [
+            {
+                "set_id": "windrest_guardian",
+                "name": "WindRest Guardian",
+                "required_pieces": 2,
+                "bonus_stats": {"attack": 10, "defense": 6},
+                "bonus_tag": "WindRest Guardian 2pc (+10 ATK/+6 DEF)",
+            }
+        ],
+        "loot_tables": [
+            {
+                "id": "cave_boss_loot",
+                "pity_threshold": 3,
+                "pity_min_rarity": "rare",
+                "entries": [
+                    {"item_id": "copper_ore", "weight": 100000, "rarity": "common", "affix_rolls": 0},
+                    {"item_id": "spirit_crystal", "weight": 1, "rarity": "epic", "affix_rolls": 1},
+                ],
+            }
+        ],
+        "affix_pool": [
+            {"id": "of_breeze", "label": "of Breeze", "attack_bonus": 4, "crit_rate_bonus": 0.05}
+        ],
         "sfx_pools": {
             "harvest_pool": {
                 "variants": ["sfx_harvest", "sfx_plant", "sfx_gift"],
