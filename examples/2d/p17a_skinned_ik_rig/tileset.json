@@ -1,0 +1,10 @@
+{
+  "schema": "age.tileset/2",
+  "atlases": [
+    { "id": "main", "path": "assets/atlas.png", "width": 64, "height": 64 }
+  ],
+  "tiles": [
+    { "id": 1, "name": "meadow", "atlas": "main", "rect": [0, 0, 32, 32], "solid": false },
+    { "id": 2, "name": "stone_wall", "atlas": "main", "rect": [32, 0, 32, 32], "solid": true }
+  ]
+}

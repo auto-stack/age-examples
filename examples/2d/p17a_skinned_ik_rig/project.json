@@ -1,0 +1,62 @@
+{
+  "schema": "age.game2d/2",
+  "title": "P17-A Skinned Rig",
+  "tilemap": "map.json",
+  "camera": { "left": 0.0, "top": 0.0, "width": 10.0, "height": 6.0 },
+  "viewport": [1280, 720],
+  "player": {
+    "atlas": "main",
+    "rect": [0, 32, 32, 32],
+    "spawn": [2.2, 3.0],
+    "size": [0.95, 0.95],
+    "radius": 0.25,
+    "speed": 4.0,
+    "jump_impulse": 9.0
+  },
+  "skeletons": [
+    {
+      "id": "cape_arm_rig",
+      "root_pos": [2.6, 3.0],
+      "bones": [
+        { "name": "shoulder", "parent": null, "local_pos": [0.0, 0.0], "local_angle_rad": 0.0, "length": 1.2, "rest_pos": [0.0, 0.0], "rest_angle_rad": 0.0, "min_angle": -1.4, "max_angle": 1.4 },
+        { "name": "forearm", "parent": 0, "local_pos": [1.2, 0.0], "local_angle_rad": 0.0, "length": 1.1, "rest_pos": [1.2, 0.0], "rest_angle_rad": 0.0, "min_angle": -1.35, "max_angle": 1.35 },
+        { "name": "wrist", "parent": 1, "local_pos": [1.1, 0.0], "local_angle_rad": 0.0, "length": 0.9, "rest_pos": [1.1, 0.0], "rest_angle_rad": 0.0, "min_angle": -1.2, "max_angle": 1.2 },
+        { "name": "tip_tassel", "parent": 2, "local_pos": [0.9, 0.0], "local_angle_rad": 0.0, "length": 0.8, "rest_pos": [0.9, 0.0], "rest_angle_rad": 0.0, "min_angle": -1.1, "max_angle": 1.1 }
+      ]
+    }
+  ],
+  "skinned_meshes": [
+    {
+      "id": "banner_ribbon_4b",
+      "skeleton_id": "cape_arm_rig",
+      "atlas": "main",
+      "auto_grid": {
+        "origin": [2.6, 2.3],
+        "size": [4.0, 1.4],
+        "cols": 6,
+        "rows": 3,
+        "uv_rect": [0.5, 0.5, 0.5, 0.5],
+        "falloff": 2.0
+      }
+    }
+  ],
+  "ik_stacks": [
+    {
+      "skeleton_id": "cape_arm_rig",
+      "enabled": true,
+      "strength": 1.0,
+      "constraints": [
+        {
+          "id": "chain_reach",
+          "solver": "fabrik",
+          "chain_indices": [0, 1, 2, 3],
+          "max_iters": 24,
+          "target": [6.5, 3.0],
+          "enabled": true,
+          "weight": 1.0,
+          "respect_limits": true
+        }
+      ]
+    }
+  ]
+}
