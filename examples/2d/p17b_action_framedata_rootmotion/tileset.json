@@ -1,0 +1,10 @@
+{
+  "schema": "age.tileset/2",
+  "atlases": [
+    { "id": "dojo", "path": "assets/dojo_atlas.png", "width": 64, "height": 64 }
+  ],
+  "tiles": [
+    { "id": 1, "name": "dojo_floor", "atlas": "dojo", "rect": [0, 0, 32, 32], "solid": false },
+    { "id": 2, "name": "dojo_wall", "atlas": "dojo", "rect": [32, 0, 32, 32], "solid": true }
+  ]
+}
