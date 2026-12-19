@@ -18,7 +18,7 @@ pub fn on_ui_action(ctx str) str {
         return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|true;ui_show|panel_backpack|false;ui_show|panel_shop|false;ui_show|panel_quests|false;ui_show|panel_dialogue|false;ui_show|panel_settings|false;play_sfx|sfx_ui_move"
     }
     if ctx.contains("event=ui_action:key_bag") {
-        return "sync_inv_ui;ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|true;ui_show|panel_shop|false;ui_show|panel_quests|false;ui_show|panel_dialogue|false;ui_show|panel_settings|false;play_sfx|sfx_ui_move"
+        return "sync_inv_ui;sync_vitals_ui;ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|true;ui_show|panel_shop|false;ui_show|panel_quests|false;ui_show|panel_dialogue|false;ui_show|panel_settings|false;play_sfx|sfx_ui_move"
     }
     if ctx.contains("event=ui_action:key_shop") {
         return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|false;ui_show|panel_shop|true;ui_show|panel_quests|false;ui_show|panel_dialogue|false;ui_show|panel_settings|false;play_sfx|sfx_ui_move"
@@ -107,6 +107,33 @@ pub fn on_ui_action(ctx str) str {
     if ctx.contains("event=ui_action:key_esc") {
         return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|false;ui_show|panel_shop|false;ui_show|panel_quests|false;ui_show|panel_dialogue|false;ui_show|panel_settings|false"
     }
+    if ctx.contains("event=ui_action:bag_sel_0;") { return "select_bag|0;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_1;") { return "select_bag|1;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_2;") { return "select_bag|2;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_3;") { return "select_bag|3;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_4;") { return "select_bag|4;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_5;") { return "select_bag|5;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_6;") { return "select_bag|6;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_7;") { return "select_bag|7;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_8;") { return "select_bag|8;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_9;") { return "select_bag|9;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_10;") { return "select_bag|10;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_11;") { return "select_bag|11;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_12;") { return "select_bag|12;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_13;") { return "select_bag|13;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_14;") { return "select_bag|14;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_15;") { return "select_bag|15;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_16;") { return "select_bag|16;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_17;") { return "select_bag|17;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_18;") { return "select_bag|18;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_19;") { return "select_bag|19;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_20;") { return "select_bag|20;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_21;") { return "select_bag|21;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_22;") { return "select_bag|22;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_23;") { return "select_bag|23;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_24;") { return "select_bag|24;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_25;") { return "select_bag|25;play_sfx|sfx_ui_move" }
+    if ctx.contains("event=ui_action:bag_sel_26;") { return "select_bag|26;play_sfx|sfx_ui_move" }
     if ctx.contains("event=ui_action:travel_") {
         return "ui_show|panel_world_map|false;ui_show|panel_ranch|false;ui_show|panel_cooking|false;ui_show|panel_festival|false;ui_show|panel_backpack|false;ui_show|panel_shop|false;ui_show|panel_quests|false;ui_show|panel_dialogue|false;ui_show|panel_settings|false"
     }

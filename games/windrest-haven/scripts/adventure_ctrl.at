@@ -6,7 +6,7 @@ fn main() int {
 
 pub fn on_ui_action(ctx str) str {
     if ctx.contains("event=ui_action:key_fish") {
-        return "fish_cast|river_crucian;ui_set_text|banner_lbl|[color=#88D8FF]Cast line into river! Hold [Space/Click] when it bites![/color];set_banner|Fishing Cast"
+        return "fish_cast|river_crucian;add_stamina|-5;sync_vitals_ui;ui_set_text|banner_lbl|[color=#88D8FF]Cast line into river! Hold [Space/Click] when it bites! (-5 体力)[/color];set_banner|Fishing Cast"
     }
     if ctx.contains("event=ui_action:fish_reel_on") {
         return "fish_reel|true"
@@ -15,7 +15,7 @@ pub fn on_ui_action(ctx str) str {
         return "fish_reel|false"
     }
     if ctx.contains("event=ui_action:key_attack;") {
-        return "combat_action|cave_slash_1;melee_swing|24|2.8;play_anim|action_harvest|0.25;play_sfx|sfx_plant;ui_set_text|banner_lbl|[color=#FF9988]Spirit Blade Combo in Spirit Cave![/color];set_banner|Melee Attack"
+        return "combat_action|cave_slash_1;melee_swing|24|2.8;add_stamina|-3;sync_vitals_ui;play_anim|action_harvest|0.25;play_sfx|sfx_plant;ui_set_text|banner_lbl|[color=#FF9988]Spirit Blade Combo in Spirit Cave! (-3 体力)[/color];set_banner|Melee Attack"
     }
     if ctx.contains("event=ui_action:key_dash;") {
         return "combat_dash|1.4|0.0|0.25;play_sfx|sfx_ui_move;spawn_float_text|SHADOW STEP!|#66E6FF;set_banner|Cave Dash"

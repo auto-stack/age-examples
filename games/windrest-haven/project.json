@@ -1362,7 +1362,8 @@
     "props": "assets/props.png",
     "pasture_festival": "assets/pasture_festival.png",
     "actors": "assets/actors.png",
-    "ui": "assets/ui.png"
+    "ui": "assets/ui.png",
+    "ui_bamboo": "assets/ui_bamboo_scroll.png"
   },
   "zones": {
     "farm": {
@@ -4293,179 +4294,308 @@
   "items": [
     {
       "id": "tool_hoe",
-      "name": "Iron Hoe",
+      "name": "精铁锄头",
       "max_stack": 1,
       "sell_price": 0,
       "edible": false,
-      "tool_kind": "hoe"
+      "tool_kind": "hoe",
+      "category": "tool",
+      "buy_price": 0,
+      "description": "精铁锄头，可开垦农田土垄（每次消耗 4 体力）。",
+      "consumable": null
     },
     {
       "id": "tool_watering_can",
-      "name": "Copper Watering Can",
+      "name": "青铜洒水壶",
       "max_stack": 1,
       "sell_price": 0,
       "edible": false,
-      "tool_kind": "watering_can"
+      "tool_kind": "watering_can",
+      "category": "tool",
+      "buy_price": 0,
+      "description": "青铜洒水壶，为作物浇水保持湿润（每次消耗 3 体力）。",
+      "consumable": null
     },
     {
       "id": "tool_pickaxe",
-      "name": "Spirit Pickaxe",
+      "name": "灵晶鹤嘴镐",
       "max_stack": 1,
       "sell_price": 0,
       "edible": false,
-      "tool_kind": "pickaxe"
+      "tool_kind": "pickaxe",
+      "category": "tool",
+      "buy_price": 0,
+      "description": "灵晶鹤嘴镐，可开采矿洞水晶与矿石（每次消耗 6 体力）。",
+      "consumable": null
     },
     {
       "id": "rice_seed",
-      "name": "Rice Seed",
+      "name": "稻谷种子",
       "max_stack": 99,
       "sell_price": 15,
       "edible": false,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "seed",
+      "buy_price": 25,
+      "description": "黄金稻谷良种，需 2 日成熟，喜水。",
+      "consumable": null
     },
     {
       "id": "tea_seed",
-      "name": "Tea Seed",
+      "name": "云雾茶种",
       "max_stack": 99,
       "sell_price": 20,
       "edible": false,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "seed",
+      "buy_price": 35,
+      "description": "云雾茶树嫩种，需 3 日成熟，可制桂花茶。",
+      "consumable": null
     },
     {
       "id": "radish_seed",
-      "name": "Jade Radish Seed",
+      "name": "玉萝卜种",
       "max_stack": 99,
       "sell_price": 30,
       "edible": false,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "seed",
+      "buy_price": 45,
+      "description": "玉萝卜良种，需 2 日成熟，根茎清脆可生食。",
+      "consumable": null
     },
     {
       "id": "berry_seed",
-      "name": "Peach Berry Seed",
+      "name": "桃莓种子",
       "max_stack": 99,
       "sell_price": 40,
       "edible": false,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "seed",
+      "buy_price": 60,
+      "description": "桃莓树苗种，需 4 日成熟，果实香甜回体回血。",
+      "consumable": null
     },
     {
       "id": "fresh_rice",
-      "name": "Fresh Rice",
+      "name": "黄金稻米",
       "max_stack": 99,
       "sell_price": 45,
       "edible": false,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "crop",
+      "buy_price": 0,
+      "description": "饱满的黄金稻米，可出货或作为料理主材。",
+      "consumable": null
     },
     {
       "id": "tea_leaf",
-      "name": "Tea Leaf",
+      "name": "云雾茶叶",
       "max_stack": 99,
       "sell_price": 55,
       "edible": false,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "crop",
+      "buy_price": 0,
+      "description": "清香的云雾嫩芽，可在焙茶机中加工为桂花茶。",
+      "consumable": null
     },
     {
       "id": "jade_radish",
-      "name": "Jade Radish",
+      "name": "玉萝卜",
       "max_stack": 99,
       "sell_price": 85,
       "edible": true,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "crop",
+      "buy_price": 0,
+      "description": "脆嫩清甜的玉萝卜，可直接生食解渴回体。",
+      "consumable": {
+        "stamina_restore": 18,
+        "hp_restore": 10,
+        "quality_scales": true,
+        "use_sfx": "sfx_gift"
+      }
     },
     {
       "id": "peach_berry",
-      "name": "Peach Berry",
+      "name": "风栖桃莓",
       "max_stack": 99,
       "sell_price": 110,
       "edible": true,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "fruit",
+      "buy_price": 0,
+      "description": "风栖桃源特产蜜桃莓，果肉多汁，直接食用可恢复大量体力与生命。",
+      "consumable": {
+        "stamina_restore": 28,
+        "hp_restore": 18,
+        "quality_scales": true,
+        "use_sfx": "sfx_gift"
+      }
     },
     {
       "id": "golden_pumpkin",
-      "name": "Golden Pumpkin",
+      "name": "金秋南瓜",
       "max_stack": 99,
       "sell_price": 210,
       "edible": false,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "crop",
+      "buy_price": 0,
+      "description": "沉甸甸的金秋南瓜，高价出货佳品。",
+      "consumable": null
     },
     {
       "id": "fresh_egg",
-      "name": "Fresh Egg",
+      "name": "竹林鲜蛋",
       "max_stack": 99,
       "sell_price": 65,
       "edible": true,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "animal_product",
+      "buy_price": 0,
+      "description": "竹林牧场每日鲜蛋，亦可直接食用补充体力。",
+      "consumable": {
+        "stamina_restore": 16,
+        "hp_restore": 10,
+        "quality_scales": true,
+        "use_sfx": "sfx_gift"
+      }
     },
     {
       "id": "fresh_milk",
-      "name": "Fresh Milk",
+      "name": "牧场鲜奶",
       "max_stack": 99,
       "sell_price": 120,
       "edible": true,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "animal_product",
+      "buy_price": 0,
+      "description": "温润醇厚的鲜牛奶，可生饮回体或压制奶酪。",
+      "consumable": {
+        "stamina_restore": 32,
+        "hp_restore": 20,
+        "quality_scales": true,
+        "use_sfx": "sfx_gift"
+      }
     },
     {
       "id": "duck_feather",
-      "name": "Jade Feather",
+      "name": "翡翠鸭羽",
       "max_stack": 99,
       "sell_price": 140,
       "edible": false,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "animal_product",
+      "buy_price": 0,
+      "description": "光泽莹润的翠羽，深受镇民喜爱与收藏。",
+      "consumable": null
     },
     {
       "id": "artisan_cheese",
-      "name": "Artisan Cheese",
+      "name": "陈酿奶酪",
       "max_stack": 99,
       "sell_price": 240,
       "edible": true,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "food",
+      "buy_price": 0,
+      "description": "牧场工坊陈酿奶酪，香气浓郁，大幅恢复体力与生命。",
+      "consumable": {
+        "stamina_restore": 45,
+        "hp_restore": 30,
+        "quality_scales": true,
+        "use_sfx": "sfx_gift"
+      }
     },
     {
       "id": "osmanthus_tea",
-      "name": "Osmanthus Tea",
+      "name": "桂花灵茶",
       "max_stack": 99,
       "sell_price": 215,
       "edible": true,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "food",
+      "buy_price": 0,
+      "description": "清雅桂花灵茶，饮后神清气爽，提升农作收成。",
+      "consumable": {
+        "stamina_restore": 40,
+        "hp_restore": 22,
+        "quality_scales": true,
+        "buff_kind": "farming_yield",
+        "buff_magnitude": 0.25,
+        "buff_duration_sec": 90.0,
+        "use_sfx": "sfx_gift"
+      }
     },
     {
       "id": "bamboo_tea_cake",
-      "name": "Bamboo Tea Cake",
+      "name": "竹叶茶糕",
       "max_stack": 99,
       "sell_price": 230,
       "edible": true,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "food",
+      "buy_price": 0,
+      "description": "小屋炉灶现烤竹叶茶糕，恢复大量体力生命并提升移速！",
+      "consumable": {
+        "stamina_restore": 55,
+        "hp_restore": 35,
+        "quality_scales": true,
+        "buff_kind": "speed_boost",
+        "buff_magnitude": 0.3,
+        "buff_duration_sec": 120.0,
+        "use_sfx": "sfx_gift"
+      }
     },
     {
       "id": "river_carp",
-      "name": "River Carp",
+      "name": "青溪河鲤",
       "max_stack": 99,
       "sell_price": 185,
       "edible": false,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "fish",
+      "buy_price": 0,
+      "description": "溪中游弋的肥美河鲤，出货收益颇丰。",
+      "consumable": null
     },
     {
       "id": "river_crucian",
-      "name": "River Crucian",
+      "name": "青溪鲫鱼",
       "max_stack": 99,
       "sell_price": 95,
       "edible": false,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "fish",
+      "buy_price": 0,
+      "description": "青溪小鲫鱼，肉质细嫩鲜美。",
+      "consumable": null
     },
     {
       "id": "spirit_crystal",
-      "name": "Spirit Crystal",
+      "name": "灵晶石",
       "max_stack": 99,
       "sell_price": 260,
       "edible": false,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "mineral",
+      "buy_price": 0,
+      "description": "灵晶洞深处孕育的七彩灵晶，价值极高。",
+      "consumable": null
     },
     {
       "id": "earth_crystal",
-      "name": "Earth Crystal",
+      "name": "大地晶石",
       "max_stack": 99,
       "sell_price": 125,
       "edible": false,
-      "tool_kind": null
+      "tool_kind": null,
+      "category": "mineral",
+      "buy_price": 0,
+      "description": "温润厚重的大地晶石，可用于工坊打造。",
+      "consumable": null
     }
   ],
   "item_categories": {
@@ -4519,6 +4649,16 @@
     {
       "item_id": "berry_seed",
       "count": 3,
+      "quality": "normal"
+    },
+    {
+      "item_id": "peach_berry",
+      "count": 3,
+      "quality": "gold"
+    },
+    {
+      "item_id": "bamboo_tea_cake",
+      "count": 1,
       "quality": "normal"
     },
     {
@@ -5288,25 +5428,25 @@
         "btn_bag": "Bag",
         "btn_opts": "Opts",
         "btn_sleep": "Sleep",
-        "btn_lang": "EN/\u4e2d\u6587",
-        "settings_title": "WindRest Haven \u00b7 Options",
+        "btn_lang": "EN/中文",
+        "settings_title": "WindRest Haven · Options",
         "bgm_vol": "Music Bus Volume",
         "chk_minimap": "Show Corner Minimap",
         "btn_close": "Close [Esc]"
       },
       "zh_CN": {
-        "btn_map": "\u5730\u56fe",
-        "btn_ranch": "\u7267\u573a",
-        "btn_cook": "\u70f9\u996a",
-        "btn_fair": "\u96c6\u5e02",
-        "btn_bag": "\u80cc\u5305",
-        "btn_opts": "\u8bbe\u7f6e",
-        "btn_sleep": "\u4f11\u606f",
-        "btn_lang": "\u4e2d/EN",
-        "settings_title": "\u98ce\u6816\u6843\u6e90 \u00b7 \u7cfb\u7edf\u8bbe\u7f6e",
-        "bgm_vol": "\u80cc\u666f\u97f3\u4e50\u603b\u7ebf\u97f3\u91cf",
-        "chk_minimap": "\u663e\u793a\u53f3\u4e0a\u89d2\u5c0f\u5730\u56fe",
-        "btn_close": "\u5173\u95ed [Esc]"
+        "btn_map": "地图",
+        "btn_ranch": "牧场",
+        "btn_cook": "烹饪",
+        "btn_fair": "集市",
+        "btn_bag": "背包",
+        "btn_opts": "设置",
+        "btn_sleep": "休息",
+        "btn_lang": "中/EN",
+        "settings_title": "风栖桃源 · 系统设置",
+        "bgm_vol": "背景音乐总线音量",
+        "chk_minimap": "显示右上角小地图",
+        "btn_close": "关闭 [Esc]"
       }
     }
   },
@@ -5372,5 +5512,6 @@
         "on_ui_action": "on_ui_action"
       }
     ]
-  }
+  },
+  "initial_hp": 120
 }
