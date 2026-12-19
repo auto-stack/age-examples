@@ -7024,6 +7024,805 @@
       "props": {
         "step_sfx": "sfx_step_wood"
       }
+    },
+    {
+      "id": 6000,
+      "name": "water_walk_b0",
+      "atlas": "terrain_autotile",
+      "rect": [
+        0,
+        512,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 0,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6001,
+      "name": "water_walk_b1",
+      "atlas": "terrain_autotile",
+      "rect": [
+        64,
+        512,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 1,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6002,
+      "name": "water_walk_b2",
+      "atlas": "terrain_autotile",
+      "rect": [
+        128,
+        512,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 4,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6003,
+      "name": "water_walk_b3",
+      "atlas": "terrain_autotile",
+      "rect": [
+        192,
+        512,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 5,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6004,
+      "name": "water_walk_b4",
+      "atlas": "terrain_autotile",
+      "rect": [
+        256,
+        512,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 7,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6005,
+      "name": "water_walk_b5",
+      "atlas": "terrain_autotile",
+      "rect": [
+        320,
+        512,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 16,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6006,
+      "name": "water_walk_b6",
+      "atlas": "terrain_autotile",
+      "rect": [
+        384,
+        512,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 17,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6007,
+      "name": "water_walk_b7",
+      "atlas": "terrain_autotile",
+      "rect": [
+        448,
+        512,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 20,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6008,
+      "name": "water_walk_b8",
+      "atlas": "terrain_autotile",
+      "rect": [
+        512,
+        512,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 21,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6009,
+      "name": "water_walk_b9",
+      "atlas": "terrain_autotile",
+      "rect": [
+        576,
+        512,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 23,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6010,
+      "name": "water_walk_b10",
+      "atlas": "terrain_autotile",
+      "rect": [
+        640,
+        512,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 28,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6011,
+      "name": "water_walk_b11",
+      "atlas": "terrain_autotile",
+      "rect": [
+        704,
+        512,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 29,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6012,
+      "name": "water_walk_b12",
+      "atlas": "terrain_autotile",
+      "rect": [
+        0,
+        576,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 31,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6013,
+      "name": "water_walk_b13",
+      "atlas": "terrain_autotile",
+      "rect": [
+        64,
+        576,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 64,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6014,
+      "name": "water_walk_b14",
+      "atlas": "terrain_autotile",
+      "rect": [
+        128,
+        576,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 65,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6015,
+      "name": "water_walk_b15",
+      "atlas": "terrain_autotile",
+      "rect": [
+        192,
+        576,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 68,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6016,
+      "name": "water_walk_b16",
+      "atlas": "terrain_autotile",
+      "rect": [
+        256,
+        576,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 69,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6017,
+      "name": "water_walk_b17",
+      "atlas": "terrain_autotile",
+      "rect": [
+        320,
+        576,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 71,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6018,
+      "name": "water_walk_b18",
+      "atlas": "terrain_autotile",
+      "rect": [
+        384,
+        576,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 80,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6019,
+      "name": "water_walk_b19",
+      "atlas": "terrain_autotile",
+      "rect": [
+        448,
+        576,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 81,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6020,
+      "name": "water_walk_b20",
+      "atlas": "terrain_autotile",
+      "rect": [
+        512,
+        576,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 84,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6021,
+      "name": "water_walk_b21",
+      "atlas": "terrain_autotile",
+      "rect": [
+        576,
+        576,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 85,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6022,
+      "name": "water_walk_b22",
+      "atlas": "terrain_autotile",
+      "rect": [
+        640,
+        576,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 87,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6023,
+      "name": "water_walk_b23",
+      "atlas": "terrain_autotile",
+      "rect": [
+        704,
+        576,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 92,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6024,
+      "name": "water_walk_b24",
+      "atlas": "terrain_autotile",
+      "rect": [
+        0,
+        640,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 93,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6025,
+      "name": "water_walk_b25",
+      "atlas": "terrain_autotile",
+      "rect": [
+        64,
+        640,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 95,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6026,
+      "name": "water_walk_b26",
+      "atlas": "terrain_autotile",
+      "rect": [
+        128,
+        640,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 112,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6027,
+      "name": "water_walk_b27",
+      "atlas": "terrain_autotile",
+      "rect": [
+        192,
+        640,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 113,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6028,
+      "name": "water_walk_b28",
+      "atlas": "terrain_autotile",
+      "rect": [
+        256,
+        640,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 116,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6029,
+      "name": "water_walk_b29",
+      "atlas": "terrain_autotile",
+      "rect": [
+        320,
+        640,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 117,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6030,
+      "name": "water_walk_b30",
+      "atlas": "terrain_autotile",
+      "rect": [
+        384,
+        640,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 119,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6031,
+      "name": "water_walk_b31",
+      "atlas": "terrain_autotile",
+      "rect": [
+        448,
+        640,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 124,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6032,
+      "name": "water_walk_b32",
+      "atlas": "terrain_autotile",
+      "rect": [
+        512,
+        640,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 125,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6033,
+      "name": "water_walk_b33",
+      "atlas": "terrain_autotile",
+      "rect": [
+        576,
+        640,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 127,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6034,
+      "name": "water_walk_b34",
+      "atlas": "terrain_autotile",
+      "rect": [
+        640,
+        640,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 193,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6035,
+      "name": "water_walk_b35",
+      "atlas": "terrain_autotile",
+      "rect": [
+        704,
+        640,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 197,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6036,
+      "name": "water_walk_b36",
+      "atlas": "terrain_autotile",
+      "rect": [
+        0,
+        704,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 199,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6037,
+      "name": "water_walk_b37",
+      "atlas": "terrain_autotile",
+      "rect": [
+        64,
+        704,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 209,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6038,
+      "name": "water_walk_b38",
+      "atlas": "terrain_autotile",
+      "rect": [
+        128,
+        704,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 213,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6039,
+      "name": "water_walk_b39",
+      "atlas": "terrain_autotile",
+      "rect": [
+        192,
+        704,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 215,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6040,
+      "name": "water_walk_b40",
+      "atlas": "terrain_autotile",
+      "rect": [
+        256,
+        704,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 221,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6041,
+      "name": "water_walk_b41",
+      "atlas": "terrain_autotile",
+      "rect": [
+        320,
+        704,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 223,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6042,
+      "name": "water_walk_b42",
+      "atlas": "terrain_autotile",
+      "rect": [
+        384,
+        704,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 241,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6043,
+      "name": "water_walk_b43",
+      "atlas": "terrain_autotile",
+      "rect": [
+        448,
+        704,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 245,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6044,
+      "name": "water_walk_b44",
+      "atlas": "terrain_autotile",
+      "rect": [
+        512,
+        704,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 247,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6045,
+      "name": "water_walk_b45",
+      "atlas": "terrain_autotile",
+      "rect": [
+        576,
+        704,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 253,
+        "bridge_walkable": true
+      }
+    },
+    {
+      "id": 6046,
+      "name": "water_walk_b46",
+      "atlas": "terrain_autotile",
+      "rect": [
+        640,
+        704,
+        64,
+        64
+      ],
+      "solid": false,
+      "props": {
+        "step_sfx": "sfx_step_grass",
+        "blob_mask": 255,
+        "bridge_walkable": true
+      }
     }
   ],
   "terrain_sets": [
