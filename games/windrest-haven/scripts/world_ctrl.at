@@ -5,21 +5,21 @@ fn main() int {
 }
 
 pub fn on_ready(ctx str) str {
-    return "foliage_scatter|1.8|12.2|6.8|17.5|200|77;foliage_scatter|17.2|15.2|22.5|20.5|180|88;postfx_grade|WarmGolden|0.08;sfx_surface|grass;sync_inv_ui;ui_set_progress|stamina_bar|100;audio_bus_vol|music|0.80;ui_set_text|banner_lbl|[color=#FFE8A3]Pure AutoLang Mode · WASD Move · E Interact · 1-9 Hotbar · B Bag · M/R/C/F[/color];set_bgm|farm|0.0"
+    return "foliage_scatter|1.8|12.2|6.8|17.5|200|77;foliage_scatter|17.2|15.2|22.5|20.5|180|88;postfx_grade|WarmGolden|0.08;sfx_surface|grass;sync_inv_ui;sync_vitals_ui;audio_bus_vol|music|0.80;ui_set_text|banner_lbl|[color=#FFE8A3]WASD 移动 · E 互动 · U/右键 食用 · 1-9 快捷栏 · B 行囊 · M/R/C/F[/color];set_bgm|farm|0.0"
 }
 
 pub fn on_interact(ctx str) str {
     if ctx.contains("zone=farm;") {
-        return "farm_harvest;farm_water;inv_add|golden_pumpkin|1|gold;add_gold|45;add_stamina|-8;ui_set_progress|stamina_bar|92;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]Farm Action & Harvest (+45g)[/color];play_sfx|sfx_harvest;set_banner|Farm Harvested"
+        return "farm_harvest;farm_water;inv_add|golden_pumpkin|1|gold;add_gold|45;add_stamina|-8;sync_vitals_ui;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]Farm Action & Harvest (+45g, -8 体力)[/color];play_sfx|sfx_harvest;set_banner|Farm Harvested"
     }
     if ctx.contains("zone=bamboo_pasture;") {
         return "animal_feed_pet|all;animal_collect|all;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]Pasture Animals Tended & Produce Collected![/color];play_sfx|sfx_gift;set_banner|Pasture Tended"
     }
     if ctx.contains("zone=spirit_cave;") {
-        return "inv_add|spirit_crystal|1|iridium;add_gold|60;add_stamina|-10;sync_inv_ui;ui_set_text|banner_lbl|[color=#88D8FF]Mined Iridium Spirit Crystal (+60g)[/color];play_sfx|sfx_harvest;set_banner|Crystal Mined"
+        return "inv_add|spirit_crystal|1|iridium;add_gold|60;add_stamina|-10;sync_vitals_ui;sync_inv_ui;ui_set_text|banner_lbl|[color=#88D8FF]Mined Iridium Spirit Crystal (+60g, -10 体力)[/color];play_sfx|sfx_harvest;set_banner|Crystal Mined"
     }
     if ctx.contains("zone=cottage;") {
-        return "cook_dish|bamboo_tea_cake;sync_inv_ui;ui_set_progress|stamina_bar|100;ui_set_text|banner_lbl|[color=#FFD166]Cooked Bamboo Tea Cake (+30 Stamina, +30% Speed)[/color];set_banner|Hearth Cooked"
+        return "cook_dish|bamboo_tea_cake;sync_inv_ui;sync_vitals_ui;ui_set_text|banner_lbl|[color=#FFD166]Cooked Bamboo Tea Cake (+30 STA, +15 HP, +30% Speed)[/color];set_banner|Hearth Cooked"
     }
     if ctx.contains("zone=moon_festival;") {
         return "fair_fill_best;fair_judge|moon_festival;ui_set_text|banner_lbl|[color=#FFD166]Moon Harvest Fair Judged! Grand Prize +1000g![/color];set_banner|Fair Judged"
@@ -77,25 +77,37 @@ pub fn on_ui_action(ctx str) str {
         return "select_hotbar|6;sync_inv_ui;play_sfx|sfx_ui_move;set_banner|Hotbar Slot 7: Peach Berry Seeds"
     }
     if ctx.contains("event=ui_action:hot_7") || ctx.contains("event=ui_action:key_8") {
-        return "select_hotbar|7;sync_inv_ui;play_sfx|sfx_ui_move;set_banner|Hotbar Slot 8"
+        return "select_hotbar|7;sync_inv_ui;play_sfx|sfx_ui_move;set_banner|快捷栏 8: 风栖桃莓 (U/右键食用)"
     }
     if ctx.contains("event=ui_action:hot_8") || ctx.contains("event=ui_action:key_9") {
-        return "select_hotbar|8;sync_inv_ui;play_sfx|sfx_ui_move;set_banner|Hotbar Slot 9"
+        return "select_hotbar|8;sync_inv_ui;play_sfx|sfx_ui_move;set_banner|快捷栏 9: 竹叶茶糕 (U/右键食用)"
     }
     if ctx.contains("event=ui_action:act_hoe") {
-        return "farm_hoe;play_anim|action_hoe|0.3;play_sfx|sfx_plant;ui_set_text|banner_lbl|[color=#FFE8A3]Tilled Soil Ahead[/color];set_banner|Soil Tilled"
+        return "farm_hoe;add_stamina|-4;sync_vitals_ui;play_anim|action_hoe|0.3;play_sfx|sfx_plant;ui_set_text|banner_lbl|[color=#FFE8A3]开垦土垄 (-4 体力)[/color];set_banner|Soil Tilled"
     }
     if ctx.contains("event=ui_action:act_plant") {
-        return "farm_plant|rice;play_anim|action_plant|0.3;play_sfx|sfx_plant;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]Planted Rice Seed[/color];set_banner|Seed Planted"
+        return "farm_plant|rice;add_stamina|-2;sync_vitals_ui;play_anim|action_plant|0.3;play_sfx|sfx_plant;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]播种成功 (-2 体力)[/color];set_banner|Seed Planted"
     }
     if ctx.contains("event=ui_action:act_water_ripple;") {
         return "water_ripple|25.2|14.1|1.5;sfx_surface|water;particles_burst|river_splash|25.2|14.1|14|petals;spawn_float_text|RIVER SPLASH!|#66E6FF;set_banner|River Ripple"
     }
     if ctx.contains("event=ui_action:act_water;") {
-        return "farm_water;play_anim|action_water|0.3;play_sfx|sfx_water;ui_set_text|banner_lbl|[color=#77BBFF]Watered Crop Plot[/color];set_banner|Plot Watered"
+        return "farm_water;add_stamina|-3;sync_vitals_ui;play_anim|action_water|0.3;play_sfx|sfx_water;ui_set_text|banner_lbl|[color=#77BBFF]浇水湿润 (-3 体力)[/color];set_banner|Plot Watered"
     }
     if ctx.contains("event=ui_action:act_harvest;") || ctx.contains("event=ui_action:act_harvest") {
-        return "farm_harvest;play_anim|action_harvest|0.3;particles_burst|harvest_leaf|12.0|10.5|16|petals;play_sfx_at|sfx_harvest|12.0|10.5;sfx_rand|harvest_pool;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]Harvested Mature Crop[/color];set_banner|Crop Harvested"
+        return "farm_harvest;add_stamina|-2;sync_vitals_ui;play_anim|action_harvest|0.3;particles_burst|harvest_leaf|12.0|10.5|16|petals;play_sfx_at|sfx_harvest|12.0|10.5;sfx_rand|harvest_pool;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]收获成熟作物 (-2 体力)[/color];set_banner|Crop Harvested"
+    }
+    if ctx.contains("event=ui_action:act_use_selected") {
+        return "eat_item|selected;sync_inv_ui;sync_vitals_ui"
+    }
+    if ctx.contains("event=ui_action:key_use_item") {
+        return "eat_item|hotbar;sync_inv_ui;sync_vitals_ui"
+    }
+    if ctx.contains("event=ui_action:act_to_hotbar") {
+        return "bag_to_hotbar;play_sfx|sfx_ui_move"
+    }
+    if ctx.contains("event=ui_action:act_ship_selected") {
+        return "ship_selected;play_sfx|sfx_ui_move"
     }
     if ctx.contains("event=ui_action:act_ship") {
         return "ship_item|fresh_rice|1;sync_inv_ui;play_sfx|sfx_ui_move;ui_set_text|banner_lbl|[color=#FFD166]Placed Fresh Rice in Shipping Bin (Paid Overnight)[/color];set_banner|Shipped Crop"
@@ -110,7 +122,7 @@ pub fn on_ui_action(ctx str) str {
         return "inv_add|fresh_rice|2|gold;inv_add|tea_leaf|2|gold;add_gold|45;particles_burst|harvest_burst|12.5|10.0|16|petals;play_sfx_at|sfx_harvest|12.5|10.0;sync_inv_ui;ui_set_text|banner_lbl|[color=#66E0A3]Harvested Fresh Rice & Tea Leaf (+45g)[/color];set_banner|Farm Harvested"
     }
     if ctx.contains("event=ui_action:key_n") {
-        return "sleep_day;sync_inv_ui;ui_set_progress|stamina_bar|100;ui_set_text|banner_lbl|[color=#FFE8A3]Slept Overnight · Shipping Paid & Crops Grown![/color];set_banner|Next Morning"
+        return "sleep_day;sync_inv_ui;sync_vitals_ui;ui_set_text|banner_lbl|[color=#FFE8A3]安睡至次日 · 体力生命已回满，出货已结算！[/color];set_banner|Next Morning"
     }
     if ctx.contains("event=ui_action:key_t") {
         if ctx.contains("dusk=1;") {

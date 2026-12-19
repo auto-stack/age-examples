@@ -5,97 +5,190 @@
     "kind": {
       "type": "panel",
       "style": {
-        "bg_color": [0.0, 0.0, 0.0, 0.0],
-        "border_color": [0.0, 0.0, 0.0, 0.0],
+        "bg_color": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "border_color": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
         "border_width": 0.0,
-        "padding": [12.0, 10.0, 12.0, 10.0]
+        "padding": [
+          12.0,
+          10.0,
+          12.0,
+          10.0
+        ]
       }
     },
     "children": [
       {
         "id": "top_bar",
         "anchor": "top_wide",
-        "offset": [0.0, 0.0, 0.0, 54.0],
-        "kind": { "type": "panel" },
+        "offset": [
+          0.0,
+          0.0,
+          0.0,
+          54.0
+        ],
+        "kind": {
+          "type": "panel"
+        },
         "children": [
           {
             "id": "top_row",
             "anchor": "full_rect",
-            "offset": [6.0, 6.0, -6.0, -6.0],
-            "kind": { "type": "hbox_container", "spacing": 4.0 },
+            "offset": [
+              6.0,
+              6.0,
+              -6.0,
+              -6.0
+            ],
+            "kind": {
+              "type": "hbox_container",
+              "spacing": 4.0
+            },
             "children": [
               {
                 "id": "zone_lbl",
-                "min_size": [200.0, 32.0],
+                "min_size": [
+                  200.0,
+                  32.0
+                ],
                 "font_scale": 0.9,
-                "kind": { "type": "label", "text": "[color=#FFD166]{zone_name}[/color]" }
+                "kind": {
+                  "type": "label",
+                  "text": "[color=#FFD166]{zone_name}[/color]"
+                }
               },
               {
                 "id": "stats_lbl",
-                "min_size": [140.0, 32.0],
+                "min_size": [
+                  180.0,
+                  32.0
+                ],
                 "font_scale": 0.9,
-                "kind": { "type": "label", "text": "D{day} · [color=#FFD166]{gold}g[/color]" }
-              },
-              {
-                "id": "stamina_bar",
-                "min_size": [104.0, 22.0],
-                "kind": { "type": "progress_bar", "value": 100.0, "max_value": 100.0, "fill_color": [0.42, 0.85, 0.48, 1.0] }
+                "kind": {
+                  "type": "label",
+                  "text": "第{day}日 · [color=#FFD166]{gold}g[/color]"
+                }
               },
               {
                 "id": "btn_map",
-                "min_size": [88.0, 34.0],
+                "min_size": [
+                  88.0,
+                  34.0
+                ],
                 "font_scale": 0.9,
                 "focus_mode": "all",
-                "kind": { "type": "button", "label": "{tr.btn_map}", "action_id": "key_m" }
+                "kind": {
+                  "type": "button",
+                  "label": "{tr.btn_map}",
+                  "action_id": "key_m"
+                }
               },
               {
                 "id": "btn_ranch",
-                "min_size": [96.0, 34.0],
+                "min_size": [
+                  96.0,
+                  34.0
+                ],
                 "font_scale": 0.9,
                 "focus_mode": "all",
-                "kind": { "type": "button", "label": "{tr.btn_ranch}", "action_id": "key_r" }
+                "kind": {
+                  "type": "button",
+                  "label": "{tr.btn_ranch}",
+                  "action_id": "key_r"
+                }
               },
               {
                 "id": "btn_cook",
-                "min_size": [92.0, 34.0],
+                "min_size": [
+                  92.0,
+                  34.0
+                ],
                 "font_scale": 0.9,
                 "focus_mode": "all",
-                "kind": { "type": "button", "label": "{tr.btn_cook}", "action_id": "key_c" }
+                "kind": {
+                  "type": "button",
+                  "label": "{tr.btn_cook}",
+                  "action_id": "key_c"
+                }
               },
               {
                 "id": "btn_fair",
-                "min_size": [88.0, 34.0],
+                "min_size": [
+                  88.0,
+                  34.0
+                ],
                 "font_scale": 0.9,
                 "focus_mode": "all",
-                "kind": { "type": "button", "label": "{tr.btn_fair}", "action_id": "key_f" }
+                "kind": {
+                  "type": "button",
+                  "label": "{tr.btn_fair}",
+                  "action_id": "key_f"
+                }
               },
               {
                 "id": "btn_bag",
-                "min_size": [88.0, 34.0],
+                "min_size": [
+                  88.0,
+                  34.0
+                ],
                 "font_scale": 0.9,
                 "focus_mode": "all",
-                "kind": { "type": "button", "label": "{tr.btn_bag}", "action_id": "key_bag" }
+                "kind": {
+                  "type": "button",
+                  "label": "{tr.btn_bag}",
+                  "action_id": "key_bag"
+                }
               },
               {
                 "id": "btn_opts",
-                "min_size": [92.0, 34.0],
+                "min_size": [
+                  92.0,
+                  34.0
+                ],
                 "font_scale": 0.9,
                 "focus_mode": "all",
-                "kind": { "type": "button", "label": "{tr.btn_opts}", "action_id": "key_settings" }
+                "kind": {
+                  "type": "button",
+                  "label": "{tr.btn_opts}",
+                  "action_id": "key_settings"
+                }
               },
               {
                 "id": "btn_sleep",
-                "min_size": [92.0, 34.0],
+                "min_size": [
+                  92.0,
+                  34.0
+                ],
                 "font_scale": 0.9,
                 "focus_mode": "all",
-                "kind": { "type": "button", "label": "{tr.btn_sleep}", "action_id": "key_n" }
+                "kind": {
+                  "type": "button",
+                  "label": "{tr.btn_sleep}",
+                  "action_id": "key_n"
+                }
               },
               {
                 "id": "btn_lang",
-                "min_size": [108.0, 34.0],
+                "min_size": [
+                  108.0,
+                  34.0
+                ],
                 "font_scale": 0.85,
                 "focus_mode": "all",
-                "kind": { "type": "button", "label": "{tr.btn_lang}", "action_id": "toggle_locale" }
+                "kind": {
+                  "type": "button",
+                  "label": "{tr.btn_lang}",
+                  "action_id": "toggle_locale"
+                }
               }
             ]
           }
@@ -103,32 +196,410 @@
       },
       {
         "id": "hotbar_panel",
-        "anchor": { "custom": { "left": 0.5, "top": 1.0, "right": 0.5, "bottom": 1.0 } },
-        "offset": [-264.0, -106.0, 264.0, -48.0],
+        "anchor": {
+          "custom": {
+            "left": 0.5,
+            "top": 1.0,
+            "right": 0.5,
+            "bottom": 1.0
+          }
+        },
+        "offset": [
+          -268.0,
+          -108.0,
+          268.0,
+          -48.0
+        ],
         "kind": {
           "type": "panel",
           "style": {
-            "bg_color": [0.11, 0.08, 0.06, 0.90],
-            "border_color": [0.76, 0.62, 0.34, 0.95],
+            "bg_color": [
+              0.16,
+              0.1,
+              0.07,
+              0.95
+            ],
+            "border_color": [
+              0.85,
+              0.68,
+              0.3,
+              0.98
+            ],
             "border_width": 2.0,
-            "padding": [8.0, 5.0, 8.0, 5.0]
+            "padding": [
+              8.0,
+              6.0,
+              8.0,
+              6.0
+            ],
+            "nine_patch_atlas": "ui_bamboo",
+            "nine_patch_rect": [
+              464,
+              0,
+              48,
+              48
+            ],
+            "nine_patch_margins": [
+              10.0,
+              10.0,
+              10.0,
+              10.0
+            ]
           }
         },
         "children": [
           {
             "id": "hotbar_row",
             "anchor": "full_rect",
-            "kind": { "type": "hbox_container", "spacing": 8.0 },
+            "kind": {
+              "type": "hbox_container",
+              "spacing": 8.0
+            },
             "children": [
-              { "id": "hotbar_0", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_0", "hotkey_hint": "1", "selected": true } },
-              { "id": "hotbar_1", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_1", "hotkey_hint": "2" } },
-              { "id": "hotbar_2", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_2", "hotkey_hint": "3" } },
-              { "id": "hotbar_3", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_3", "hotkey_hint": "4" } },
-              { "id": "hotbar_4", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_4", "hotkey_hint": "5" } },
-              { "id": "hotbar_5", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_5", "hotkey_hint": "6" } },
-              { "id": "hotbar_6", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_6", "hotkey_hint": "7" } },
-              { "id": "hotbar_7", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_7", "hotkey_hint": "8" } },
-              { "id": "hotbar_8", "min_size": [48.0, 48.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_8", "hotkey_hint": "9" } }
+              {
+                "id": "hotbar_0",
+                "min_size": [
+                  48.0,
+                  48.0
+                ],
+                "focus_mode": "all",
+                "kind": {
+                  "type": "item_slot",
+                  "action_id": "hot_0",
+                  "hotkey_hint": "1",
+                  "selected": true
+                }
+              },
+              {
+                "id": "hotbar_1",
+                "min_size": [
+                  48.0,
+                  48.0
+                ],
+                "focus_mode": "all",
+                "kind": {
+                  "type": "item_slot",
+                  "action_id": "hot_1",
+                  "hotkey_hint": "2"
+                }
+              },
+              {
+                "id": "hotbar_2",
+                "min_size": [
+                  48.0,
+                  48.0
+                ],
+                "focus_mode": "all",
+                "kind": {
+                  "type": "item_slot",
+                  "action_id": "hot_2",
+                  "hotkey_hint": "3"
+                }
+              },
+              {
+                "id": "hotbar_3",
+                "min_size": [
+                  48.0,
+                  48.0
+                ],
+                "focus_mode": "all",
+                "kind": {
+                  "type": "item_slot",
+                  "action_id": "hot_3",
+                  "hotkey_hint": "4"
+                }
+              },
+              {
+                "id": "hotbar_4",
+                "min_size": [
+                  48.0,
+                  48.0
+                ],
+                "focus_mode": "all",
+                "kind": {
+                  "type": "item_slot",
+                  "action_id": "hot_4",
+                  "hotkey_hint": "5"
+                }
+              },
+              {
+                "id": "hotbar_5",
+                "min_size": [
+                  48.0,
+                  48.0
+                ],
+                "focus_mode": "all",
+                "kind": {
+                  "type": "item_slot",
+                  "action_id": "hot_5",
+                  "hotkey_hint": "6"
+                }
+              },
+              {
+                "id": "hotbar_6",
+                "min_size": [
+                  48.0,
+                  48.0
+                ],
+                "focus_mode": "all",
+                "kind": {
+                  "type": "item_slot",
+                  "action_id": "hot_6",
+                  "hotkey_hint": "7"
+                }
+              },
+              {
+                "id": "hotbar_7",
+                "min_size": [
+                  48.0,
+                  48.0
+                ],
+                "focus_mode": "all",
+                "kind": {
+                  "type": "item_slot",
+                  "action_id": "hot_7",
+                  "hotkey_hint": "8"
+                }
+              },
+              {
+                "id": "hotbar_8",
+                "min_size": [
+                  48.0,
+                  48.0
+                ],
+                "focus_mode": "all",
+                "kind": {
+                  "type": "item_slot",
+                  "action_id": "hot_8",
+                  "hotkey_hint": "9"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "vitals_dock",
+        "anchor": {
+          "custom": {
+            "left": 1.0,
+            "top": 1.0,
+            "right": 1.0,
+            "bottom": 1.0
+          }
+        },
+        "offset": [
+          -114.0,
+          -214.0,
+          -14.0,
+          -48.0
+        ],
+        "kind": {
+          "type": "panel",
+          "style": {
+            "bg_color": [
+              0.14,
+              0.09,
+              0.06,
+              0.94
+            ],
+            "border_color": [
+              0.85,
+              0.68,
+              0.3,
+              0.98
+            ],
+            "border_width": 2.5,
+            "padding": [
+              6.0,
+              6.0,
+              6.0,
+              6.0
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "vitals_margin",
+            "anchor": "full_rect",
+            "kind": {
+              "type": "margin_container",
+              "left": 8.0,
+              "top": 8.0,
+              "right": 8.0,
+              "bottom": 6.0
+            },
+            "children": [
+              {
+                "id": "vitals_hbox",
+                "anchor": "full_rect",
+                "kind": {
+                  "type": "hbox_container",
+                  "spacing": 10.0
+                },
+                "children": [
+                  {
+                    "id": "sta_col",
+                    "min_size": [
+                      36.0,
+                      146.0
+                    ],
+                    "kind": {
+                      "type": "vbox_container",
+                      "spacing": 4.0
+                    },
+                    "children": [
+                      {
+                        "id": "stamina_bar",
+                        "min_size": [
+                          30.0,
+                          114.0
+                        ],
+                        "tooltip": "体力 (Stamina): 农活/挖矿消耗，食用水果恢复",
+                        "kind": {
+                          "type": "progress_bar",
+                          "value": 100.0,
+                          "max_value": 100.0,
+                          "fill_color": [
+                            0.24,
+                            0.72,
+                            0.4,
+                            0.98
+                          ],
+                          "vertical": true,
+                          "bg_style": {
+                            "bg_color": [
+                              0.11,
+                              0.08,
+                              0.06,
+                              0.96
+                            ],
+                            "border_color": [
+                              0.46,
+                              0.56,
+                              0.32,
+                              0.95
+                            ],
+                            "border_width": 1.0,
+                            "padding": [
+                              4.0,
+                              6.0,
+                              4.0,
+                              6.0
+                            ],
+                            "nine_patch_atlas": "ui_bamboo",
+                            "nine_patch_rect": [
+                              416,
+                              0,
+                              48,
+                              96
+                            ],
+                            "nine_patch_margins": [
+                              10.0,
+                              14.0,
+                              10.0,
+                              14.0
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "stamina_lbl",
+                        "min_size": [
+                          36.0,
+                          22.0
+                        ],
+                        "font_scale": 0.7,
+                        "kind": {
+                          "type": "label",
+                          "text": "[color=#7CE49C]体 {stamina}[/color]",
+                          "align": "center"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "hp_col",
+                    "min_size": [
+                      36.0,
+                      146.0
+                    ],
+                    "kind": {
+                      "type": "vbox_container",
+                      "spacing": 4.0
+                    },
+                    "children": [
+                      {
+                        "id": "hp_bar",
+                        "min_size": [
+                          30.0,
+                          114.0
+                        ],
+                        "tooltip": "生命 (HP): 洞穴受击消耗，食用料理/桃莓恢复",
+                        "kind": {
+                          "type": "progress_bar",
+                          "value": 120.0,
+                          "max_value": 120.0,
+                          "fill_color": [
+                            0.8,
+                            0.25,
+                            0.2,
+                            0.98
+                          ],
+                          "vertical": true,
+                          "bg_style": {
+                            "bg_color": [
+                              0.11,
+                              0.08,
+                              0.06,
+                              0.96
+                            ],
+                            "border_color": [
+                              0.46,
+                              0.56,
+                              0.32,
+                              0.95
+                            ],
+                            "border_width": 1.0,
+                            "padding": [
+                              4.0,
+                              6.0,
+                              4.0,
+                              6.0
+                            ],
+                            "nine_patch_atlas": "ui_bamboo",
+                            "nine_patch_rect": [
+                              416,
+                              0,
+                              48,
+                              96
+                            ],
+                            "nine_patch_margins": [
+                              10.0,
+                              14.0,
+                              10.0,
+                              14.0
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "hp_lbl",
+                        "min_size": [
+                          36.0,
+                          22.0
+                        ],
+                        "font_scale": 0.7,
+                        "kind": {
+                          "type": "label",
+                          "text": "[color=#FF9988]命 {hp}[/color]",
+                          "align": "center"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
             ]
           }
         ]
@@ -136,14 +607,29 @@
       {
         "id": "bottom_bar",
         "anchor": "bottom_wide",
-        "offset": [0.0, -40.0, 0.0, 0.0],
-        "kind": { "type": "panel" },
+        "offset": [
+          0.0,
+          -40.0,
+          0.0,
+          0.0
+        ],
+        "kind": {
+          "type": "panel"
+        },
         "children": [
           {
             "id": "banner_lbl",
             "anchor": "full_rect",
-            "offset": [14.0, 7.0, -14.0, -5.0],
-            "kind": { "type": "label", "text": "[color=#FFE8A3]WASD Move · E Talk · G Fish · X Attack · L Floor · B Bag · P Shop · Q Quest · M/R/C/F[/color]" }
+            "offset": [
+              14.0,
+              7.0,
+              -14.0,
+              -5.0
+            ],
+            "kind": {
+              "type": "label",
+              "text": "[color=#FFE8A3]WASD 移动 · E 互动 · U/右键 食用 · 1-9 快捷栏 · B 行囊 · G 垂钓 · X 攻击 · M/R/C/F[/color]"
+            }
           }
         ]
       },
@@ -151,66 +637,776 @@
         "id": "panel_backpack",
         "visible": false,
         "anchor": "center",
-        "min_size": [620.0, 340.0],
-        "kind": { "type": "panel" },
+        "min_size": [
+          866.0,
+          412.0
+        ],
+        "kind": {
+          "type": "panel",
+          "style": {
+            "bg_color": [
+              0.95,
+              0.91,
+              0.8,
+              0.98
+            ],
+            "border_color": [
+              0.36,
+              0.23,
+              0.13,
+              0.98
+            ],
+            "border_width": 2.0,
+            "padding": [
+              18.0,
+              16.0,
+              18.0,
+              16.0
+            ],
+            "nine_patch_atlas": "ui_bamboo",
+            "nine_patch_rect": [
+              0,
+              0,
+              96,
+              96
+            ],
+            "nine_patch_margins": [
+              20.0,
+              20.0,
+              20.0,
+              20.0
+            ]
+          }
+        },
         "children": [
           {
             "id": "bag_margin",
             "anchor": "full_rect",
-            "kind": { "type": "margin_container", "left": 20.0, "top": 14.0, "right": 20.0, "bottom": 14.0 },
+            "kind": {
+              "type": "margin_container",
+              "left": 22.0,
+              "top": 20.0,
+              "right": 22.0,
+              "bottom": 18.0
+            },
             "children": [
               {
                 "id": "bag_vbox",
                 "anchor": "full_rect",
-                "kind": { "type": "vbox_container", "spacing": 10.0 },
+                "kind": {
+                  "type": "vbox_container",
+                  "spacing": 10.0
+                },
                 "children": [
-                  { "id": "bag_hdr", "min_size": [560.0, 28.0], "kind": { "type": "label", "text": "[b][color=#FFD166]Backpack (27) · Hotbar {hotbar} · Gold {gold}g · Ship {ship_value}g[/color][/b]", "align": "center" } },
                   {
-                    "id": "bag_grid",
-                    "min_size": [470.0, 152.0],
-                    "kind": { "type": "grid_container", "cols": 9, "h_spacing": 6.0, "v_spacing": 6.0 },
-                    "children": [
-                      { "id": "bag_0", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_0" } },
-                      { "id": "bag_1", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_1" } },
-                      { "id": "bag_2", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_2" } },
-                      { "id": "bag_3", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_3" } },
-                      { "id": "bag_4", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_4" } },
-                      { "id": "bag_5", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_5" } },
-                      { "id": "bag_6", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_6" } },
-                      { "id": "bag_7", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_7" } },
-                      { "id": "bag_8", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "hot_8" } },
-                      { "id": "bag_9", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_10", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_11", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_12", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_13", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_14", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_15", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_16", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_17", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_18", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_19", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_20", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_21", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_22", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_23", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_24", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_25", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } },
-                      { "id": "bag_26", "min_size": [46.0, 46.0], "focus_mode": "all", "kind": { "type": "item_slot", "action_id": "bag_click" } }
-                    ]
+                    "id": "bag_hdr",
+                    "min_size": [
+                      800.0,
+                      30.0
+                    ],
+                    "font_scale": 1.0,
+                    "kind": {
+                      "type": "label",
+                      "text": "[b][color=#3A2414]行囊图鉴 · 铜钱 {gold}g · 待出货 {ship_value}g · 体力 {stamina}/{max_stamina} · 生命 {hp}/{max_hp}[/color][/b]",
+                      "align": "center"
+                    }
                   },
                   {
-                    "id": "bag_actions",
-                    "min_size": [580.0, 38.0],
-                    "kind": { "type": "hbox_container", "spacing": 4.0 },
+                    "id": "bag_split",
+                    "min_size": [
+                      812.0,
+                      276.0
+                    ],
+                    "kind": {
+                      "type": "hbox_container",
+                      "spacing": 14.0
+                    },
                     "children": [
-                      { "id": "b_hoe", "min_size": [68.0, 34.0], "font_scale": 0.78, "focus_mode": "all", "kind": { "type": "button", "label": "Hoe", "action_id": "act_hoe" } },
-                      { "id": "b_plant", "min_size": [80.0, 34.0], "font_scale": 0.78, "focus_mode": "all", "kind": { "type": "button", "label": "Plant", "action_id": "act_plant" } },
-                      { "id": "b_water", "min_size": [82.0, 34.0], "font_scale": 0.78, "focus_mode": "all", "kind": { "type": "button", "label": "Water", "action_id": "act_water" } },
-                      { "id": "b_harv", "min_size": [94.0, 34.0], "font_scale": 0.78, "focus_mode": "all", "kind": { "type": "button", "label": "Harvest", "action_id": "act_harvest" } },
-                      { "id": "b_ship", "min_size": [74.0, 34.0], "font_scale": 0.78, "focus_mode": "all", "kind": { "type": "button", "label": "Ship", "action_id": "act_ship" } },
-                      { "id": "b_rain", "min_size": [74.0, 34.0], "font_scale": 0.78, "focus_mode": "all", "kind": { "type": "button", "label": "Rain", "action_id": "act_rain" } },
-                      { "id": "b_bag_close", "min_size": [82.0, 34.0], "font_scale": 0.78, "focus_mode": "all", "kind": { "type": "button", "label": "Close", "action_id": "key_esc" } }
+                      {
+                        "id": "bag_left_col",
+                        "min_size": [
+                          476.0,
+                          270.0
+                        ],
+                        "kind": {
+                          "type": "vbox_container",
+                          "spacing": 10.0
+                        },
+                        "children": [
+                          {
+                            "id": "bag_grid",
+                            "min_size": [
+                              476.0,
+                              160.0
+                            ],
+                            "kind": {
+                              "type": "grid_container",
+                              "cols": 9,
+                              "h_spacing": 5.0,
+                              "v_spacing": 6.0
+                            },
+                            "children": [
+                              {
+                                "id": "bag_0",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_0",
+                                  "hotkey_hint": "1"
+                                }
+                              },
+                              {
+                                "id": "bag_1",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_1",
+                                  "hotkey_hint": "2"
+                                }
+                              },
+                              {
+                                "id": "bag_2",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_2",
+                                  "hotkey_hint": "3"
+                                }
+                              },
+                              {
+                                "id": "bag_3",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_3",
+                                  "hotkey_hint": "4"
+                                }
+                              },
+                              {
+                                "id": "bag_4",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_4",
+                                  "hotkey_hint": "5"
+                                }
+                              },
+                              {
+                                "id": "bag_5",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_5",
+                                  "hotkey_hint": "6"
+                                }
+                              },
+                              {
+                                "id": "bag_6",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_6",
+                                  "hotkey_hint": "7"
+                                }
+                              },
+                              {
+                                "id": "bag_7",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_7",
+                                  "hotkey_hint": "8"
+                                }
+                              },
+                              {
+                                "id": "bag_8",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_8",
+                                  "hotkey_hint": "9"
+                                }
+                              },
+                              {
+                                "id": "bag_9",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_9"
+                                }
+                              },
+                              {
+                                "id": "bag_10",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_10"
+                                }
+                              },
+                              {
+                                "id": "bag_11",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_11"
+                                }
+                              },
+                              {
+                                "id": "bag_12",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_12"
+                                }
+                              },
+                              {
+                                "id": "bag_13",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_13"
+                                }
+                              },
+                              {
+                                "id": "bag_14",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_14"
+                                }
+                              },
+                              {
+                                "id": "bag_15",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_15"
+                                }
+                              },
+                              {
+                                "id": "bag_16",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_16"
+                                }
+                              },
+                              {
+                                "id": "bag_17",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_17"
+                                }
+                              },
+                              {
+                                "id": "bag_18",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_18"
+                                }
+                              },
+                              {
+                                "id": "bag_19",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_19"
+                                }
+                              },
+                              {
+                                "id": "bag_20",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_20"
+                                }
+                              },
+                              {
+                                "id": "bag_21",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_21"
+                                }
+                              },
+                              {
+                                "id": "bag_22",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_22"
+                                }
+                              },
+                              {
+                                "id": "bag_23",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_23"
+                                }
+                              },
+                              {
+                                "id": "bag_24",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_24"
+                                }
+                              },
+                              {
+                                "id": "bag_25",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_25"
+                                }
+                              },
+                              {
+                                "id": "bag_26",
+                                "min_size": [
+                                  48.0,
+                                  48.0
+                                ],
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "item_slot",
+                                  "action_id": "bag_sel_26"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "bag_farm_hint",
+                            "min_size": [
+                              476.0,
+                              24.0
+                            ],
+                            "font_scale": 0.8,
+                            "kind": {
+                              "type": "label",
+                              "text": "[color=#5A412B]点击查看详情 · 拖拽换位 · 1-9 快捷栏[/color]"
+                            }
+                          },
+                          {
+                            "id": "bag_actions",
+                            "min_size": [
+                              476.0,
+                              36.0
+                            ],
+                            "kind": {
+                              "type": "hbox_container",
+                              "spacing": 4.0
+                            },
+                            "children": [
+                              {
+                                "id": "b_hoe",
+                                "min_size": [
+                                  68.0,
+                                  34.0
+                                ],
+                                "font_scale": 0.78,
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "button",
+                                  "label": "锄地",
+                                  "action_id": "act_hoe"
+                                }
+                              },
+                              {
+                                "id": "b_plant",
+                                "min_size": [
+                                  68.0,
+                                  34.0
+                                ],
+                                "font_scale": 0.78,
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "button",
+                                  "label": "播种",
+                                  "action_id": "act_plant"
+                                }
+                              },
+                              {
+                                "id": "b_water",
+                                "min_size": [
+                                  68.0,
+                                  34.0
+                                ],
+                                "font_scale": 0.78,
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "button",
+                                  "label": "浇水",
+                                  "action_id": "act_water"
+                                }
+                              },
+                              {
+                                "id": "b_harv",
+                                "min_size": [
+                                  68.0,
+                                  34.0
+                                ],
+                                "font_scale": 0.78,
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "button",
+                                  "label": "收获",
+                                  "action_id": "act_harvest"
+                                }
+                              },
+                              {
+                                "id": "b_rain",
+                                "min_size": [
+                                  68.0,
+                                  34.0
+                                ],
+                                "font_scale": 0.78,
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "button",
+                                  "label": "唤雨",
+                                  "action_id": "act_rain"
+                                }
+                              },
+                              {
+                                "id": "b_bag_close",
+                                "min_size": [
+                                  82.0,
+                                  34.0
+                                ],
+                                "font_scale": 0.8,
+                                "focus_mode": "all",
+                                "kind": {
+                                  "type": "button",
+                                  "label": "关闭",
+                                  "action_id": "key_esc"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "item_detail_card",
+                        "min_size": [
+                          322.0,
+                          272.0
+                        ],
+                        "kind": {
+                          "type": "panel",
+                          "style": {
+                            "bg_color": [
+                              0.94,
+                              0.88,
+                              0.74,
+                              0.98
+                            ],
+                            "border_color": [
+                              0.36,
+                              0.23,
+                              0.13,
+                              0.98
+                            ],
+                            "border_width": 1.5,
+                            "padding": [
+                              10.0,
+                              10.0,
+                              10.0,
+                              10.0
+                            ],
+                            "nine_patch_atlas": "ui_bamboo",
+                            "nine_patch_rect": [
+                              96,
+                              0,
+                              96,
+                              96
+                            ],
+                            "nine_patch_margins": [
+                              14.0,
+                              14.0,
+                              14.0,
+                              14.0
+                            ]
+                          }
+                        },
+                        "children": [
+                          {
+                            "id": "detail_margin",
+                            "anchor": "full_rect",
+                            "kind": {
+                              "type": "margin_container",
+                              "left": 14.0,
+                              "top": 12.0,
+                              "right": 14.0,
+                              "bottom": 12.0
+                            },
+                            "children": [
+                              {
+                                "id": "detail_vbox",
+                                "anchor": "full_rect",
+                                "kind": {
+                                  "type": "vbox_container",
+                                  "spacing": 5.0
+                                },
+                                "children": [
+                                  {
+                                    "id": "detail_top_row",
+                                    "min_size": [
+                                      288.0,
+                                      62.0
+                                    ],
+                                    "kind": {
+                                      "type": "hbox_container",
+                                      "spacing": 8.0
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "item_detail_icon",
+                                        "min_size": [
+                                          56.0,
+                                          56.0
+                                        ],
+                                        "kind": {
+                                          "type": "texture_rect",
+                                          "atlas": "",
+                                          "rect": [
+                                            0,
+                                            0,
+                                            0,
+                                            0
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "id": "detail_title_col",
+                                        "min_size": [
+                                          220.0,
+                                          60.0
+                                        ],
+                                        "kind": {
+                                          "type": "vbox_container",
+                                          "spacing": 4.0
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "item_detail_name",
+                                            "min_size": [
+                                              220.0,
+                                              26.0
+                                            ],
+                                            "font_scale": 0.92,
+                                            "kind": {
+                                              "type": "label",
+                                              "text": "[b][color=#2A1E15]风栖风物[/color][/b]"
+                                            }
+                                          },
+                                          {
+                                            "id": "item_detail_meta",
+                                            "min_size": [
+                                              220.0,
+                                              30.0
+                                            ],
+                                            "font_scale": 0.72,
+                                            "kind": {
+                                              "type": "label",
+                                              "text": "[color=#5A412B]点击左侧格子查看[/color]"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "item_detail_stats",
+                                    "min_size": [
+                                      288.0,
+                                      26.0
+                                    ],
+                                    "font_scale": 0.82,
+                                    "kind": {
+                                      "type": "label",
+                                      "text": "[color=#2D7A4A]+体[/color] · [color=#B23626]+命[/color]"
+                                    }
+                                  },
+                                  {
+                                    "id": "item_detail_desc",
+                                    "min_size": [
+                                      288.0,
+                                      62.0
+                                    ],
+                                    "font_scale": 0.75,
+                                    "kind": {
+                                      "type": "label",
+                                      "text": "[color=#3B2A1B]风栖桃源日常风物。[/color]"
+                                    }
+                                  },
+                                  {
+                                    "id": "btn_item_use",
+                                    "min_size": [
+                                      288.0,
+                                      34.0
+                                    ],
+                                    "font_scale": 0.85,
+                                    "focus_mode": "all",
+                                    "kind": {
+                                      "type": "button",
+                                      "label": "食用 / 使用",
+                                      "action_id": "act_use_selected"
+                                    }
+                                  },
+                                  {
+                                    "id": "detail_btn_row",
+                                    "min_size": [
+                                      288.0,
+                                      32.0
+                                    ],
+                                    "kind": {
+                                      "type": "hbox_container",
+                                      "spacing": 6.0
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "b_to_hotbar",
+                                        "min_size": [
+                                          158.0,
+                                          30.0
+                                        ],
+                                        "font_scale": 0.76,
+                                        "focus_mode": "all",
+                                        "kind": {
+                                          "type": "button",
+                                          "label": "放入快捷栏",
+                                          "action_id": "act_to_hotbar"
+                                        }
+                                      },
+                                      {
+                                        "id": "b_ship_sel",
+                                        "min_size": [
+                                          122.0,
+                                          30.0
+                                        ],
+                                        "font_scale": 0.76,
+                                        "focus_mode": "all",
+                                        "kind": {
+                                          "type": "button",
+                                          "label": "出货",
+                                          "action_id": "act_ship_selected"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
                     ]
                   }
                 ]
@@ -223,34 +1419,173 @@
         "id": "panel_world_map",
         "visible": false,
         "anchor": "center",
-        "min_size": [680.0, 420.0],
-        "kind": { "type": "panel" },
+        "min_size": [
+          680.0,
+          420.0
+        ],
+        "kind": {
+          "type": "panel"
+        },
         "children": [
           {
             "id": "map_margin",
             "anchor": "full_rect",
-            "kind": { "type": "margin_container", "left": 20.0, "top": 16.0, "right": 20.0, "bottom": 16.0 },
+            "kind": {
+              "type": "margin_container",
+              "left": 20.0,
+              "top": 16.0,
+              "right": 20.0,
+              "bottom": 16.0
+            },
             "children": [
               {
                 "id": "map_vbox",
                 "anchor": "full_rect",
-                "kind": { "type": "vbox_container", "spacing": 10.0 },
+                "kind": {
+                  "type": "vbox_container",
+                  "spacing": 10.0
+                },
                 "children": [
-                  { "id": "map_hdr", "min_size": [600.0, 30.0], "kind": { "type": "label", "text": "[b][color=#FFD166]World Map · 7 Interconnected Zones[/color][/b]", "align": "center" } },
-                  { "id": "map_status", "min_size": [600.0, 26.0], "kind": { "type": "label", "text": "Active Zone: {zone_name}" } },
+                  {
+                    "id": "map_hdr",
+                    "min_size": [
+                      600.0,
+                      30.0
+                    ],
+                    "kind": {
+                      "type": "label",
+                      "text": "[b][color=#FFD166]World Map · 7 Interconnected Zones[/color][/b]",
+                      "align": "center"
+                    }
+                  },
+                  {
+                    "id": "map_status",
+                    "min_size": [
+                      600.0,
+                      26.0
+                    ],
+                    "kind": {
+                      "type": "label",
+                      "text": "Active Zone: {zone_name}"
+                    }
+                  },
                   {
                     "id": "map_grid",
-                    "min_size": [620.0, 220.0],
-                    "kind": { "type": "grid_container", "cols": 2, "h_spacing": 12.0, "v_spacing": 10.0 },
+                    "min_size": [
+                      620.0,
+                      220.0
+                    ],
+                    "kind": {
+                      "type": "grid_container",
+                      "cols": 2,
+                      "h_spacing": 12.0,
+                      "v_spacing": 10.0
+                    },
                     "children": [
-                      { "id": "w_farm", "min_size": [290.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "1. WindRest Farm", "action_id": "travel_farm" } },
-                      { "id": "w_cottage", "min_size": [290.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "2. Cottage Kitchen", "action_id": "travel_cottage" } },
-                      { "id": "w_town", "min_size": [290.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "3. QingXi Town", "action_id": "travel_qingxi_town" } },
-                      { "id": "w_shop", "min_size": [290.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "4. General Store", "action_id": "travel_shop_interior" } },
-                      { "id": "w_cave", "min_size": [290.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "5. Spirit Crystal Cave", "action_id": "travel_spirit_cave" } },
-                      { "id": "w_pasture", "min_size": [290.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "6. Bamboo Pasture", "action_id": "travel_bamboo_pasture" } },
-                      { "id": "w_fest", "min_size": [290.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "7. Moon Festival Plaza", "action_id": "travel_moon_festival" } },
-                      { "id": "w_close", "min_size": [290.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close [Esc]", "action_id": "key_esc" } }
+                      {
+                        "id": "w_farm",
+                        "min_size": [
+                          290.0,
+                          40.0
+                        ],
+                        "focus_mode": "all",
+                        "kind": {
+                          "type": "button",
+                          "label": "1. WindRest Farm",
+                          "action_id": "travel_farm"
+                        }
+                      },
+                      {
+                        "id": "w_cottage",
+                        "min_size": [
+                          290.0,
+                          40.0
+                        ],
+                        "focus_mode": "all",
+                        "kind": {
+                          "type": "button",
+                          "label": "2. Cottage Kitchen",
+                          "action_id": "travel_cottage"
+                        }
+                      },
+                      {
+                        "id": "w_town",
+                        "min_size": [
+                          290.0,
+                          40.0
+                        ],
+                        "focus_mode": "all",
+                        "kind": {
+                          "type": "button",
+                          "label": "3. QingXi Town",
+                          "action_id": "travel_qingxi_town"
+                        }
+                      },
+                      {
+                        "id": "w_shop",
+                        "min_size": [
+                          290.0,
+                          40.0
+                        ],
+                        "focus_mode": "all",
+                        "kind": {
+                          "type": "button",
+                          "label": "4. General Store",
+                          "action_id": "travel_shop_interior"
+                        }
+                      },
+                      {
+                        "id": "w_cave",
+                        "min_size": [
+                          290.0,
+                          40.0
+                        ],
+                        "focus_mode": "all",
+                        "kind": {
+                          "type": "button",
+                          "label": "5. Spirit Crystal Cave",
+                          "action_id": "travel_spirit_cave"
+                        }
+                      },
+                      {
+                        "id": "w_pasture",
+                        "min_size": [
+                          290.0,
+                          40.0
+                        ],
+                        "focus_mode": "all",
+                        "kind": {
+                          "type": "button",
+                          "label": "6. Bamboo Pasture",
+                          "action_id": "travel_bamboo_pasture"
+                        }
+                      },
+                      {
+                        "id": "w_fest",
+                        "min_size": [
+                          290.0,
+                          40.0
+                        ],
+                        "focus_mode": "all",
+                        "kind": {
+                          "type": "button",
+                          "label": "7. Moon Festival Plaza",
+                          "action_id": "travel_moon_festival"
+                        }
+                      },
+                      {
+                        "id": "w_close",
+                        "min_size": [
+                          290.0,
+                          40.0
+                        ],
+                        "focus_mode": "all",
+                        "kind": {
+                          "type": "button",
+                          "label": "Close [Esc]",
+                          "action_id": "key_esc"
+                        }
+                      }
                     ]
                   }
                 ]
@@ -263,26 +1598,121 @@
         "id": "panel_ranch",
         "visible": false,
         "anchor": "center",
-        "min_size": [680.0, 380.0],
-        "kind": { "type": "panel" },
+        "min_size": [
+          680.0,
+          380.0
+        ],
+        "kind": {
+          "type": "panel"
+        },
         "children": [
           {
             "id": "ranch_margin",
             "anchor": "full_rect",
-            "kind": { "type": "margin_container", "left": 20.0, "top": 16.0, "right": 20.0, "bottom": 16.0 },
+            "kind": {
+              "type": "margin_container",
+              "left": 20.0,
+              "top": 16.0,
+              "right": 20.0,
+              "bottom": 16.0
+            },
             "children": [
               {
                 "id": "ranch_vbox",
                 "anchor": "full_rect",
-                "kind": { "type": "vbox_container", "spacing": 10.0 },
+                "kind": {
+                  "type": "vbox_container",
+                  "spacing": 10.0
+                },
                 "children": [
-                  { "id": "ranch_hdr", "min_size": [600.0, 30.0], "kind": { "type": "label", "text": "[b][color=#FFD166]Bamboo Pasture & Artisan Board[/color][/b]", "align": "center" } },
-                  { "id": "ranch_status", "min_size": [600.0, 28.0], "kind": { "type": "label", "text": "Animals: Hen, Duck, Cow · Stations: Cheese Press, Tea Roaster" } },
-                  { "id": "b_ranch_care", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Feed, Pet & Graze All Pasture Animals", "action_id": "ranch_care" } },
-                  { "id": "b_ranch_sleep", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Sleep Overnight (Roll Daily Produce)", "action_id": "ranch_sleep" } },
-                  { "id": "b_ranch_collect", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Collect Eggs, Feathers & Fresh Milk", "action_id": "ranch_collect" } },
-                  { "id": "b_artisan_run", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Process Artisan Cheese & Osmanthus Tea", "action_id": "artisan_run" } },
-                  { "id": "b_ranch_close", "min_size": [600.0, 38.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close [Esc]", "action_id": "key_esc" } }
+                  {
+                    "id": "ranch_hdr",
+                    "min_size": [
+                      600.0,
+                      30.0
+                    ],
+                    "kind": {
+                      "type": "label",
+                      "text": "[b][color=#FFD166]Bamboo Pasture & Artisan Board[/color][/b]",
+                      "align": "center"
+                    }
+                  },
+                  {
+                    "id": "ranch_status",
+                    "min_size": [
+                      600.0,
+                      28.0
+                    ],
+                    "kind": {
+                      "type": "label",
+                      "text": "Animals: Hen, Duck, Cow · Stations: Cheese Press, Tea Roaster"
+                    }
+                  },
+                  {
+                    "id": "b_ranch_care",
+                    "min_size": [
+                      600.0,
+                      40.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Feed, Pet & Graze All Pasture Animals",
+                      "action_id": "ranch_care"
+                    }
+                  },
+                  {
+                    "id": "b_ranch_sleep",
+                    "min_size": [
+                      600.0,
+                      40.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Sleep Overnight (Roll Daily Produce)",
+                      "action_id": "ranch_sleep"
+                    }
+                  },
+                  {
+                    "id": "b_ranch_collect",
+                    "min_size": [
+                      600.0,
+                      40.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Collect Eggs, Feathers & Fresh Milk",
+                      "action_id": "ranch_collect"
+                    }
+                  },
+                  {
+                    "id": "b_artisan_run",
+                    "min_size": [
+                      600.0,
+                      40.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Process Artisan Cheese & Osmanthus Tea",
+                      "action_id": "artisan_run"
+                    }
+                  },
+                  {
+                    "id": "b_ranch_close",
+                    "min_size": [
+                      600.0,
+                      38.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Close [Esc]",
+                      "action_id": "key_esc"
+                    }
+                  }
                 ]
               }
             ]
@@ -293,23 +1723,82 @@
         "id": "panel_cooking",
         "visible": false,
         "anchor": "center",
-        "min_size": [660.0, 290.0],
-        "kind": { "type": "panel" },
+        "min_size": [
+          660.0,
+          290.0
+        ],
+        "kind": {
+          "type": "panel"
+        },
         "children": [
           {
             "id": "cook_margin",
             "anchor": "full_rect",
-            "kind": { "type": "margin_container", "left": 20.0, "top": 16.0, "right": 20.0, "bottom": 16.0 },
+            "kind": {
+              "type": "margin_container",
+              "left": 20.0,
+              "top": 16.0,
+              "right": 20.0,
+              "bottom": 16.0
+            },
             "children": [
               {
                 "id": "cook_vbox",
                 "anchor": "full_rect",
-                "kind": { "type": "vbox_container", "spacing": 12.0 },
+                "kind": {
+                  "type": "vbox_container",
+                  "spacing": 12.0
+                },
                 "children": [
-                  { "id": "cook_hdr", "min_size": [600.0, 30.0], "kind": { "type": "label", "text": "[b][color=#FFD166]Cottage Hearth Kitchen[/color][/b]", "align": "center" } },
-                  { "id": "cook_status", "min_size": [600.0, 28.0], "kind": { "type": "label", "text": "Recipe: Bamboo Tea Cake = 1x Rice + 1x Tea Leaf (+30% Spd)" } },
-                  { "id": "b_cook_cake", "min_size": [600.0, 42.0], "focus_mode": "all", "kind": { "type": "button", "label": "Cook Bamboo Tea Cake (+30 Sta, +30% Spd)", "action_id": "cook_tea_cake" } },
-                  { "id": "b_cook_close", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close [Esc]", "action_id": "key_esc" } }
+                  {
+                    "id": "cook_hdr",
+                    "min_size": [
+                      600.0,
+                      30.0
+                    ],
+                    "kind": {
+                      "type": "label",
+                      "text": "[b][color=#FFD166]Cottage Hearth Kitchen[/color][/b]",
+                      "align": "center"
+                    }
+                  },
+                  {
+                    "id": "cook_status",
+                    "min_size": [
+                      600.0,
+                      28.0
+                    ],
+                    "kind": {
+                      "type": "label",
+                      "text": "Recipe: Bamboo Tea Cake = 1x Rice + 1x Tea Leaf (+30% Spd)"
+                    }
+                  },
+                  {
+                    "id": "b_cook_cake",
+                    "min_size": [
+                      600.0,
+                      42.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Cook Bamboo Tea Cake (+30 Sta, +30% Spd)",
+                      "action_id": "cook_tea_cake"
+                    }
+                  },
+                  {
+                    "id": "b_cook_close",
+                    "min_size": [
+                      600.0,
+                      40.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Close [Esc]",
+                      "action_id": "key_esc"
+                    }
+                  }
                 ]
               }
             ]
@@ -320,24 +1809,95 @@
         "id": "panel_festival",
         "visible": false,
         "anchor": "center",
-        "min_size": [680.0, 320.0],
-        "kind": { "type": "panel" },
+        "min_size": [
+          680.0,
+          320.0
+        ],
+        "kind": {
+          "type": "panel"
+        },
         "children": [
           {
             "id": "fest_margin",
             "anchor": "full_rect",
-            "kind": { "type": "margin_container", "left": 20.0, "top": 16.0, "right": 20.0, "bottom": 16.0 },
+            "kind": {
+              "type": "margin_container",
+              "left": 20.0,
+              "top": 16.0,
+              "right": 20.0,
+              "bottom": 16.0
+            },
             "children": [
               {
                 "id": "fest_vbox",
                 "anchor": "full_rect",
-                "kind": { "type": "vbox_container", "spacing": 12.0 },
+                "kind": {
+                  "type": "vbox_container",
+                  "spacing": 12.0
+                },
                 "children": [
-                  { "id": "fest_hdr", "min_size": [600.0, 30.0], "kind": { "type": "label", "text": "[b][color=#FFD166]Moon Harvest Fair · 9-Slot Grange Table[/color][/b]", "align": "center" } },
-                  { "id": "fest_status", "min_size": [600.0, 28.0], "kind": { "type": "label", "text": "Submit 6 Categories (Crop/Animal/Artisan/Cook/Fish/Mineral)" } },
-                  { "id": "b_fair_exhibit", "min_size": [600.0, 42.0], "focus_mode": "all", "kind": { "type": "button", "label": "Auto-Fill 9 Best Showcase Items", "action_id": "fair_exhibit" } },
-                  { "id": "b_fair_judge", "min_size": [600.0, 42.0], "focus_mode": "all", "kind": { "type": "button", "label": "Judge Fair Display (+1000g Grand Prize)", "action_id": "fair_judge" } },
-                  { "id": "b_fest_close", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close [Esc]", "action_id": "key_esc" } }
+                  {
+                    "id": "fest_hdr",
+                    "min_size": [
+                      600.0,
+                      30.0
+                    ],
+                    "kind": {
+                      "type": "label",
+                      "text": "[b][color=#FFD166]Moon Harvest Fair · 9-Slot Grange Table[/color][/b]",
+                      "align": "center"
+                    }
+                  },
+                  {
+                    "id": "fest_status",
+                    "min_size": [
+                      600.0,
+                      28.0
+                    ],
+                    "kind": {
+                      "type": "label",
+                      "text": "Submit 6 Categories (Crop/Animal/Artisan/Cook/Fish/Mineral)"
+                    }
+                  },
+                  {
+                    "id": "b_fair_exhibit",
+                    "min_size": [
+                      600.0,
+                      42.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Auto-Fill 9 Best Showcase Items",
+                      "action_id": "fair_exhibit"
+                    }
+                  },
+                  {
+                    "id": "b_fair_judge",
+                    "min_size": [
+                      600.0,
+                      42.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Judge Fair Display (+1000g Grand Prize)",
+                      "action_id": "fair_judge"
+                    }
+                  },
+                  {
+                    "id": "b_fest_close",
+                    "min_size": [
+                      600.0,
+                      40.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Close [Esc]",
+                      "action_id": "key_esc"
+                    }
+                  }
                 ]
               }
             ]
@@ -347,37 +1907,156 @@
       {
         "id": "panel_dialogue",
         "visible": false,
-        "anchor": { "custom": { "left": 0.5, "top": 1.0, "right": 0.5, "bottom": 1.0 } },
-        "offset": [-410.0, -308.0, 410.0, -112.0],
-        "kind": { "type": "panel" },
+        "anchor": {
+          "custom": {
+            "left": 0.5,
+            "top": 1.0,
+            "right": 0.5,
+            "bottom": 1.0
+          }
+        },
+        "offset": [
+          -410.0,
+          -308.0,
+          410.0,
+          -112.0
+        ],
+        "kind": {
+          "type": "panel"
+        },
         "children": [
           {
             "id": "dlg_margin",
             "anchor": "full_rect",
-            "kind": { "type": "margin_container", "left": 16.0, "top": 12.0, "right": 16.0, "bottom": 12.0 },
+            "kind": {
+              "type": "margin_container",
+              "left": 16.0,
+              "top": 12.0,
+              "right": 16.0,
+              "bottom": 12.0
+            },
             "children": [
               {
                 "id": "dlg_hbox",
                 "anchor": "full_rect",
-                "kind": { "type": "hbox_container", "spacing": 14.0 },
+                "kind": {
+                  "type": "hbox_container",
+                  "spacing": 14.0
+                },
                 "children": [
-                  { "id": "dlg_portrait", "min_size": [96.0, 112.0], "kind": { "type": "texture_rect", "atlas": "actors", "rect": [0, 256, 104, 120] } },
+                  {
+                    "id": "dlg_portrait",
+                    "min_size": [
+                      96.0,
+                      112.0
+                    ],
+                    "kind": {
+                      "type": "texture_rect",
+                      "atlas": "actors",
+                      "rect": [
+                        0,
+                        256,
+                        104,
+                        120
+                      ]
+                    }
+                  },
                   {
                     "id": "dlg_col",
-                    "min_size": [656.0, 160.0],
-                    "kind": { "type": "vbox_container", "spacing": 6.0 },
+                    "min_size": [
+                      656.0,
+                      160.0
+                    ],
+                    "kind": {
+                      "type": "vbox_container",
+                      "spacing": 6.0
+                    },
                     "children": [
-                      { "id": "dlg_speaker", "min_size": [656.0, 26.0], "kind": { "type": "label", "text": "[b][color=#FFD166]Elder Li[/color][/b]" } },
-                      { "id": "dlg_text", "min_size": [656.0, 54.0], "kind": { "type": "label", "text": "Welcome to QingXi Town!" } },
+                      {
+                        "id": "dlg_speaker",
+                        "min_size": [
+                          656.0,
+                          26.0
+                        ],
+                        "kind": {
+                          "type": "label",
+                          "text": "[b][color=#FFD166]Elder Li[/color][/b]"
+                        }
+                      },
+                      {
+                        "id": "dlg_text",
+                        "min_size": [
+                          656.0,
+                          54.0
+                        ],
+                        "kind": {
+                          "type": "label",
+                          "text": "Welcome to QingXi Town!"
+                        }
+                      },
                       {
                         "id": "dlg_btns",
-                        "min_size": [656.0, 52.0],
-                        "kind": { "type": "hbox_container", "spacing": 8.0 },
+                        "min_size": [
+                          656.0,
+                          52.0
+                        ],
+                        "kind": {
+                          "type": "hbox_container",
+                          "spacing": 8.0
+                        },
                         "children": [
-                          { "id": "b_dlg_0", "min_size": [204.0, 48.0], "focus_mode": "all", "kind": { "type": "button", "label": "Continue", "action_id": "dlg_choose_0" } },
-                          { "id": "b_dlg_1", "min_size": [204.0, 48.0], "focus_mode": "all", "kind": { "type": "button", "label": "More", "action_id": "dlg_choose_1" } },
-                          { "id": "b_dlg_gift", "min_size": [112.0, 48.0], "focus_mode": "all", "kind": { "type": "button", "label": "Gift Tea", "action_id": "gift_elder" } },
-                          { "id": "b_dlg_close", "min_size": [112.0, 48.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close", "action_id": "key_esc" } }
+                          {
+                            "id": "b_dlg_0",
+                            "min_size": [
+                              204.0,
+                              48.0
+                            ],
+                            "focus_mode": "all",
+                            "kind": {
+                              "type": "button",
+                              "label": "Continue",
+                              "action_id": "dlg_choose_0"
+                            }
+                          },
+                          {
+                            "id": "b_dlg_1",
+                            "min_size": [
+                              204.0,
+                              48.0
+                            ],
+                            "focus_mode": "all",
+                            "kind": {
+                              "type": "button",
+                              "label": "More",
+                              "action_id": "dlg_choose_1"
+                            }
+                          },
+                          {
+                            "id": "b_dlg_gift",
+                            "min_size": [
+                              112.0,
+                              48.0
+                            ],
+                            "focus_mode": "all",
+                            "kind": {
+                              "type": "button",
+                              "label": "Gift Tea",
+                              "action_id": "gift_elder"
+                            }
+                          },
+                          {
+                            "id": "b_dlg_close",
+                            "min_size": [
+                              112.0,
+                              48.0
+                            ],
+                            "focus_mode": "all",
+                            "kind": {
+                              "type": "button",
+                              "label": "Close",
+                              "action_id": "key_esc"
+                            }
+                          }
                         ]
                       }
                     ]
@@ -392,26 +2071,121 @@
         "id": "panel_shop",
         "visible": false,
         "anchor": "center",
-        "min_size": [680.0, 380.0],
-        "kind": { "type": "panel" },
+        "min_size": [
+          680.0,
+          380.0
+        ],
+        "kind": {
+          "type": "panel"
+        },
         "children": [
           {
             "id": "shop_margin",
             "anchor": "full_rect",
-            "kind": { "type": "margin_container", "left": 20.0, "top": 16.0, "right": 20.0, "bottom": 16.0 },
+            "kind": {
+              "type": "margin_container",
+              "left": 20.0,
+              "top": 16.0,
+              "right": 20.0,
+              "bottom": 16.0
+            },
             "children": [
               {
                 "id": "shop_vbox",
                 "anchor": "full_rect",
-                "kind": { "type": "vbox_container", "spacing": 10.0 },
+                "kind": {
+                  "type": "vbox_container",
+                  "spacing": 10.0
+                },
                 "children": [
-                  { "id": "shop_hdr", "min_size": [600.0, 30.0], "kind": { "type": "label", "text": "[b][color=#FFD166]QingXi General Store · Gold {gold}g[/color][/b]", "align": "center" } },
-                  { "id": "shop_status", "min_size": [600.0, 28.0], "kind": { "type": "label", "text": "Merchant Su: Seeds & Fresh Produce" } },
-                  { "id": "b_buy_rice", "min_size": [600.0, 38.0], "focus_mode": "all", "kind": { "type": "button", "label": "Buy 2x Rice Seed (40g)", "action_id": "buy_rice_seed" } },
-                  { "id": "b_buy_berry", "min_size": [600.0, 38.0], "focus_mode": "all", "kind": { "type": "button", "label": "Buy 1x Peach Berry Seed (50g)", "action_id": "buy_berry_seed" } },
-                  { "id": "b_sell_pumpkin", "min_size": [600.0, 38.0], "focus_mode": "all", "kind": { "type": "button", "label": "Sell 1x Golden Pumpkin (+210g)", "action_id": "sell_pumpkin" } },
-                  { "id": "b_sell_rice", "min_size": [600.0, 38.0], "focus_mode": "all", "kind": { "type": "button", "label": "Sell 1x Fresh Rice (+45g)", "action_id": "sell_rice" } },
-                  { "id": "b_shop_close", "min_size": [600.0, 38.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close [Esc]", "action_id": "key_esc" } }
+                  {
+                    "id": "shop_hdr",
+                    "min_size": [
+                      600.0,
+                      30.0
+                    ],
+                    "kind": {
+                      "type": "label",
+                      "text": "[b][color=#FFD166]QingXi General Store · Gold {gold}g[/color][/b]",
+                      "align": "center"
+                    }
+                  },
+                  {
+                    "id": "shop_status",
+                    "min_size": [
+                      600.0,
+                      28.0
+                    ],
+                    "kind": {
+                      "type": "label",
+                      "text": "Merchant Su: Seeds & Fresh Produce"
+                    }
+                  },
+                  {
+                    "id": "b_buy_rice",
+                    "min_size": [
+                      600.0,
+                      38.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Buy 2x Rice Seed (40g)",
+                      "action_id": "buy_rice_seed"
+                    }
+                  },
+                  {
+                    "id": "b_buy_berry",
+                    "min_size": [
+                      600.0,
+                      38.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Buy 1x Peach Berry Seed (50g)",
+                      "action_id": "buy_berry_seed"
+                    }
+                  },
+                  {
+                    "id": "b_sell_pumpkin",
+                    "min_size": [
+                      600.0,
+                      38.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Sell 1x Golden Pumpkin (+210g)",
+                      "action_id": "sell_pumpkin"
+                    }
+                  },
+                  {
+                    "id": "b_sell_rice",
+                    "min_size": [
+                      600.0,
+                      38.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Sell 1x Fresh Rice (+45g)",
+                      "action_id": "sell_rice"
+                    }
+                  },
+                  {
+                    "id": "b_shop_close",
+                    "min_size": [
+                      600.0,
+                      38.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Close [Esc]",
+                      "action_id": "key_esc"
+                    }
+                  }
                 ]
               }
             ]
@@ -422,24 +2196,95 @@
         "id": "panel_quests",
         "visible": false,
         "anchor": "center",
-        "min_size": [680.0, 340.0],
-        "kind": { "type": "panel" },
+        "min_size": [
+          680.0,
+          340.0
+        ],
+        "kind": {
+          "type": "panel"
+        },
         "children": [
           {
             "id": "quest_margin",
             "anchor": "full_rect",
-            "kind": { "type": "margin_container", "left": 20.0, "top": 16.0, "right": 20.0, "bottom": 16.0 },
+            "kind": {
+              "type": "margin_container",
+              "left": 20.0,
+              "top": 16.0,
+              "right": 20.0,
+              "bottom": 16.0
+            },
             "children": [
               {
                 "id": "quest_vbox",
                 "anchor": "full_rect",
-                "kind": { "type": "vbox_container", "spacing": 10.0 },
+                "kind": {
+                  "type": "vbox_container",
+                  "spacing": 10.0
+                },
                 "children": [
-                  { "id": "quest_hdr", "min_size": [600.0, 30.0], "kind": { "type": "label", "text": "[b][color=#FFD166]QingXi Notice Board · Done: {quests_done}/3 · Gold {gold}g[/color][/b]", "align": "center" } },
-                  { "id": "quest_status", "min_size": [600.0, 28.0], "kind": { "type": "label", "text": "Tasks: Autumn Pantry · Elder's Tea · Crystal Collector" } },
-                  { "id": "b_q_harvest", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Claim: Autumn Pantry (+180g)", "action_id": "quest_claim_harvest" } },
-                  { "id": "b_q_elder", "min_size": [600.0, 40.0], "focus_mode": "all", "kind": { "type": "button", "label": "Claim: Town Elder's Tea (+120g)", "action_id": "quest_claim_elder" } },
-                  { "id": "b_quest_close", "min_size": [600.0, 38.0], "focus_mode": "all", "kind": { "type": "button", "label": "Close [Esc]", "action_id": "key_esc" } }
+                  {
+                    "id": "quest_hdr",
+                    "min_size": [
+                      600.0,
+                      30.0
+                    ],
+                    "kind": {
+                      "type": "label",
+                      "text": "[b][color=#FFD166]QingXi Notice Board · Done: {quests_done}/3 · Gold {gold}g[/color][/b]",
+                      "align": "center"
+                    }
+                  },
+                  {
+                    "id": "quest_status",
+                    "min_size": [
+                      600.0,
+                      28.0
+                    ],
+                    "kind": {
+                      "type": "label",
+                      "text": "Tasks: Autumn Pantry · Elder's Tea · Crystal Collector"
+                    }
+                  },
+                  {
+                    "id": "b_q_harvest",
+                    "min_size": [
+                      600.0,
+                      40.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Claim: Autumn Pantry (+180g)",
+                      "action_id": "quest_claim_harvest"
+                    }
+                  },
+                  {
+                    "id": "b_q_elder",
+                    "min_size": [
+                      600.0,
+                      40.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Claim: Town Elder's Tea (+120g)",
+                      "action_id": "quest_claim_elder"
+                    }
+                  },
+                  {
+                    "id": "b_quest_close",
+                    "min_size": [
+                      600.0,
+                      38.0
+                    ],
+                    "focus_mode": "all",
+                    "kind": {
+                      "type": "button",
+                      "label": "Close [Esc]",
+                      "action_id": "key_esc"
+                    }
+                  }
                 ]
               }
             ]
@@ -450,13 +2295,24 @@
         "id": "panel_settings",
         "visible": false,
         "anchor": "center",
-        "min_size": [600.0, 400.0],
-        "kind": { "type": "panel" },
+        "min_size": [
+          600.0,
+          400.0
+        ],
+        "kind": {
+          "type": "panel"
+        },
         "children": [
           {
             "id": "settings_margin",
             "anchor": "full_rect",
-            "kind": { "type": "margin_container", "left": 20.0, "top": 14.0, "right": 20.0, "bottom": 14.0 },
+            "kind": {
+              "type": "margin_container",
+              "left": 20.0,
+              "top": 14.0,
+              "right": 20.0,
+              "bottom": 14.0
+            },
             "children": [
               {
                 "id": "settings_tabs",
@@ -465,80 +2321,267 @@
                 "kind": {
                   "type": "tab_container",
                   "active_tab": 0,
-                  "tab_titles": ["Settings", "Almanac"],
+                  "tab_titles": [
+                    "Settings",
+                    "Almanac"
+                  ],
                   "action_id": "settings_tab"
                 },
                 "children": [
                   {
                     "id": "tab_settings_vbox",
                     "anchor": "full_rect",
-                    "kind": { "type": "vbox_container", "spacing": 10.0 },
+                    "kind": {
+                      "type": "vbox_container",
+                      "spacing": 10.0
+                    },
                     "children": [
                       {
                         "id": "lbl_settings_hdr",
-                        "min_size": [540.0, 28.0],
+                        "min_size": [
+                          540.0,
+                          28.0
+                        ],
                         "font_scale": 0.95,
-                        "kind": { "type": "label", "text": "[b][color=#FFD166]{tr.settings_title}[/color][/b]", "align": "center" }
+                        "kind": {
+                          "type": "label",
+                          "text": "[b][color=#FFD166]{tr.settings_title}[/color][/b]",
+                          "align": "center"
+                        }
                       },
                       {
                         "id": "lbl_bgm",
-                        "min_size": [540.0, 24.0],
+                        "min_size": [
+                          540.0,
+                          24.0
+                        ],
                         "font_scale": 0.88,
-                        "kind": { "type": "label", "text": "{tr.bgm_vol}: {kv.bgm_vol}%" }
+                        "kind": {
+                          "type": "label",
+                          "text": "{tr.bgm_vol}: {kv.bgm_vol}%"
+                        }
                       },
                       {
                         "id": "sl_bgm",
-                        "min_size": [540.0, 30.0],
+                        "min_size": [
+                          540.0,
+                          30.0
+                        ],
                         "focus_mode": "all",
                         "tooltip": "Adjust village & cave background music",
-                        "kind": { "type": "slider", "value": 80.0, "min": 0.0, "max": 100.0, "step": 5.0, "action_id": "set_bgm_vol" }
+                        "kind": {
+                          "type": "slider",
+                          "value": 80.0,
+                          "min": 0.0,
+                          "max": 100.0,
+                          "step": 5.0,
+                          "action_id": "set_bgm_vol"
+                        }
                       },
                       {
                         "id": "chk_minimap",
-                        "min_size": [540.0, 30.0],
+                        "min_size": [
+                          540.0,
+                          30.0
+                        ],
                         "focus_mode": "all",
                         "tooltip": "Toggle top-right live SubViewport Minimap",
-                        "kind": { "type": "check_box", "label": "{tr.chk_minimap}", "checked": true, "action_id": "toggle_minimap" }
+                        "kind": {
+                          "type": "check_box",
+                          "label": "{tr.chk_minimap}",
+                          "checked": true,
+                          "action_id": "toggle_minimap"
+                        }
                       },
                       {
                         "id": "le_farm_name",
-                        "min_size": [540.0, 34.0],
+                        "min_size": [
+                          540.0,
+                          34.0
+                        ],
                         "focus_mode": "all",
                         "tooltip": "Click & type your custom farmstead name",
-                        "kind": { "type": "line_edit", "text": "WindRest", "placeholder": "Enter Farm Name...", "max_len": 20, "action_id": "edit_farm_name" }
+                        "kind": {
+                          "type": "line_edit",
+                          "text": "WindRest",
+                          "placeholder": "Enter Farm Name...",
+                          "max_len": 20,
+                          "action_id": "edit_farm_name"
+                        }
                       },
                       {
                         "id": "lbl_settings_note",
-                        "min_size": [540.0, 24.0],
+                        "min_size": [
+                          540.0,
+                          24.0
+                        ],
                         "font_scale": 0.85,
-                        "kind": { "type": "label", "text": "Status: Farm={kv.farm_name} · Minimap={kv.minimap_on} · Gold={gold}g" }
+                        "kind": {
+                          "type": "label",
+                          "text": "Status: Farm={kv.farm_name} · Minimap={kv.minimap_on} · Gold={gold}g"
+                        }
                       },
                       {
                         "id": "b_settings_close",
-                        "min_size": [240.0, 36.0],
+                        "min_size": [
+                          240.0,
+                          36.0
+                        ],
                         "font_scale": 0.9,
                         "focus_mode": "all",
-                        "kind": { "type": "button", "label": "{tr.btn_close}", "action_id": "key_esc" }
+                        "kind": {
+                          "type": "button",
+                          "label": "{tr.btn_close}",
+                          "action_id": "key_esc"
+                        }
                       }
                     ]
                   },
                   {
                     "id": "almanac_scroll",
                     "anchor": "full_rect",
-                    "min_size": [540.0, 300.0],
-                    "kind": { "type": "scroll_container", "scroll_y": 0.0, "step_px": 32.0 },
+                    "min_size": [
+                      540.0,
+                      300.0
+                    ],
+                    "kind": {
+                      "type": "scroll_container",
+                      "scroll_y": 0.0,
+                      "step_px": 32.0
+                    },
                     "children": [
-                      { "id": "alm_hdr", "min_size": [520.0, 30.0], "font_scale": 0.90, "kind": { "type": "label", "text": "[b][color=#FFD166]WindRest Field Almanac (Scrollable)[/color][/b]" } },
-                      { "id": "alm_01", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "1. Golden Rice (2d) · Riverbank crop, 45g" } },
-                      { "id": "alm_02", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "2. Cloud Mist Tea (3d) · Brews Tea, Elder gift" } },
-                      { "id": "alm_03", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "3. Crimson Radish (2d) · Fast spring root crop" } },
-                      { "id": "alm_04", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "4. Peach Berry (4d) · Festival prize fruit" } },
-                      { "id": "alm_05", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "5. Village Duckling · [R] Ranch pet & eggs" } },
-                      { "id": "alm_06", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "6. Bamboo Goat · Fresh cheese in casks" } },
-                      { "id": "alm_07", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "7. River Crucian · [G] Cast + [Space] reel" } },
-                      { "id": "alm_08", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "8. Spirit Crystal · [X] Cave slimes drop loot" } },
-                      { "id": "alm_09", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "9. Bag Drag&Drop · Drag items between slots" } },
-                      { "id": "alm_10", "min_size": [520.0, 30.0], "font_scale": 0.80, "kind": { "type": "label", "text": "10. Master Goal · Reach 5,000g & 3 Quests!" } }
+                      {
+                        "id": "alm_hdr",
+                        "min_size": [
+                          520.0,
+                          30.0
+                        ],
+                        "font_scale": 0.9,
+                        "kind": {
+                          "type": "label",
+                          "text": "[b][color=#FFD166]WindRest Field Almanac (Scrollable)[/color][/b]"
+                        }
+                      },
+                      {
+                        "id": "alm_01",
+                        "min_size": [
+                          520.0,
+                          30.0
+                        ],
+                        "font_scale": 0.8,
+                        "kind": {
+                          "type": "label",
+                          "text": "1. Golden Rice (2d) · Riverbank crop, 45g"
+                        }
+                      },
+                      {
+                        "id": "alm_02",
+                        "min_size": [
+                          520.0,
+                          30.0
+                        ],
+                        "font_scale": 0.8,
+                        "kind": {
+                          "type": "label",
+                          "text": "2. Cloud Mist Tea (3d) · Brews Tea, Elder gift"
+                        }
+                      },
+                      {
+                        "id": "alm_03",
+                        "min_size": [
+                          520.0,
+                          30.0
+                        ],
+                        "font_scale": 0.8,
+                        "kind": {
+                          "type": "label",
+                          "text": "3. Crimson Radish (2d) · Fast spring root crop"
+                        }
+                      },
+                      {
+                        "id": "alm_04",
+                        "min_size": [
+                          520.0,
+                          30.0
+                        ],
+                        "font_scale": 0.8,
+                        "kind": {
+                          "type": "label",
+                          "text": "4. Peach Berry (4d) · Festival prize fruit"
+                        }
+                      },
+                      {
+                        "id": "alm_05",
+                        "min_size": [
+                          520.0,
+                          30.0
+                        ],
+                        "font_scale": 0.8,
+                        "kind": {
+                          "type": "label",
+                          "text": "5. Village Duckling · [R] Ranch pet & eggs"
+                        }
+                      },
+                      {
+                        "id": "alm_06",
+                        "min_size": [
+                          520.0,
+                          30.0
+                        ],
+                        "font_scale": 0.8,
+                        "kind": {
+                          "type": "label",
+                          "text": "6. Bamboo Goat · Fresh cheese in casks"
+                        }
+                      },
+                      {
+                        "id": "alm_07",
+                        "min_size": [
+                          520.0,
+                          30.0
+                        ],
+                        "font_scale": 0.8,
+                        "kind": {
+                          "type": "label",
+                          "text": "7. River Crucian · [G] Cast + [Space] reel"
+                        }
+                      },
+                      {
+                        "id": "alm_08",
+                        "min_size": [
+                          520.0,
+                          30.0
+                        ],
+                        "font_scale": 0.8,
+                        "kind": {
+                          "type": "label",
+                          "text": "8. Spirit Crystal · [X] Cave slimes drop loot"
+                        }
+                      },
+                      {
+                        "id": "alm_09",
+                        "min_size": [
+                          520.0,
+                          30.0
+                        ],
+                        "font_scale": 0.8,
+                        "kind": {
+                          "type": "label",
+                          "text": "9. Bag Drag&Drop · Drag items between slots"
+                        }
+                      },
+                      {
+                        "id": "alm_10",
+                        "min_size": [
+                          520.0,
+                          30.0
+                        ],
+                        "font_scale": 0.8,
+                        "kind": {
+                          "type": "label",
+                          "text": "10. Master Goal · Reach 5,000g & 3 Quests!"
+                        }
+                      }
                     ]
                   }
                 ]
@@ -547,6 +2590,170 @@
           }
         ]
       }
+    ]
+  },
+  "theme": {
+    "panel": {
+      "bg_color": [
+        0.15,
+        0.1,
+        0.07,
+        0.96
+      ],
+      "border_color": [
+        0.85,
+        0.68,
+        0.3,
+        0.98
+      ],
+      "border_width": 2.5,
+      "padding": [
+        10.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "nine_patch_atlas": "ui_bamboo",
+      "nine_patch_rect": [
+        464,
+        0,
+        48,
+        48
+      ],
+      "nine_patch_margins": [
+        10.0,
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    "button_normal": {
+      "bg_color": [
+        0.36,
+        0.23,
+        0.14,
+        0.96
+      ],
+      "border_color": [
+        0.7,
+        0.54,
+        0.28,
+        0.95
+      ],
+      "border_width": 1.5,
+      "padding": [
+        8.0,
+        6.0,
+        8.0,
+        6.0
+      ],
+      "nine_patch_atlas": "ui_bamboo",
+      "nine_patch_rect": [
+        192,
+        0,
+        96,
+        48
+      ],
+      "nine_patch_margins": [
+        12.0,
+        10.0,
+        12.0,
+        10.0
+      ]
+    },
+    "button_focused": {
+      "bg_color": [
+        0.61,
+        0.21,
+        0.14,
+        0.98
+      ],
+      "border_color": [
+        0.92,
+        0.78,
+        0.38,
+        0.98
+      ],
+      "border_width": 2.0,
+      "padding": [
+        8.0,
+        6.0,
+        8.0,
+        6.0
+      ],
+      "nine_patch_atlas": "ui_bamboo",
+      "nine_patch_rect": [
+        192,
+        48,
+        96,
+        48
+      ],
+      "nine_patch_margins": [
+        12.0,
+        10.0,
+        12.0,
+        10.0
+      ]
+    },
+    "button_disabled": {
+      "bg_color": [
+        0.24,
+        0.2,
+        0.17,
+        0.78
+      ],
+      "border_color": [
+        0.42,
+        0.36,
+        0.29,
+        0.65
+      ],
+      "border_width": 1.0,
+      "padding": [
+        8.0,
+        6.0,
+        8.0,
+        6.0
+      ]
+    },
+    "progress_bg": {
+      "bg_color": [
+        0.11,
+        0.08,
+        0.06,
+        0.96
+      ],
+      "border_color": [
+        0.68,
+        0.54,
+        0.28,
+        0.95
+      ],
+      "border_width": 1.5,
+      "padding": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ]
+    },
+    "progress_fill": [
+      0.24,
+      0.62,
+      0.38,
+      0.98
+    ],
+    "text_color": [
+      0.97,
+      0.94,
+      0.87,
+      1.0
+    ],
+    "accent_color": [
+      0.96,
+      0.82,
+      0.42,
+      1.0
     ]
   }
 }
