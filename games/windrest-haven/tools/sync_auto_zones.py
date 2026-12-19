@@ -38,6 +38,47 @@ TILE_ALIAS = {
     "water_2": "water_f0_b0",
 }
 
+BIT_N, BIT_NE, BIT_E, BIT_SE, BIT_S, BIT_SW, BIT_W, BIT_NW = (1 << i for i in range(8))
+
+
+def _is_canonical_blob47(m: int) -> bool:
+    n, e, s, w = bool(m & BIT_N), bool(m & BIT_E), bool(m & BIT_S), bool(m & BIT_W)
+    if (m & BIT_NE) and not (n and e):
+        return False
+    if (m & BIT_SE) and not (s and e):
+        return False
+    if (m & BIT_SW) and not (s and w):
+        return False
+    if (m & BIT_NW) and not (n and w):
+        return False
+    return True
+
+
+BLOB47_MASKS: list[int] = [m for m in range(256) if _is_canonical_blob47(m)]
+BLOB47_MASK_TO_IDX: dict[int, int] = {m: i for i, m in enumerate(BLOB47_MASKS)}
+
+BRIDGE_WALKABLE_CELLS: dict[str, set[tuple[int, int]]] = {
+    "farm": {(x, y) for x in (24, 25, 26) for y in (12, 13)},
+    "qingxi_town": {(x, y) for x in (13, 14, 15) for y in (10, 11)},
+}
+
+
+def _canonicalize_blob47(m: int) -> int:
+    n, e, s, w = bool(m & BIT_N), bool(m & BIT_E), bool(m & BIT_S), bool(m & BIT_W)
+    if not (n and e):
+        m &= ~BIT_NE
+    if not (s and e):
+        m &= ~BIT_SE
+    if not (s and w):
+        m &= ~BIT_SW
+    if not (n and w):
+        m &= ~BIT_NW
+    return m
+
+
+def _is_water_tile_name(name: str) -> bool:
+    return bool(name) and name.startswith("water_")
+
 CROP_SPRITE_BY_KIND = {
     "rice": "crop_rice_3",
     "tea": "crop_tea_3",
@@ -136,6 +177,21 @@ def _build_zone_tilemap(zone_id: str, zone: dict, by_name: dict[str, int]) -> di
     ground_cells = []
 
     ground_rows = zone.get("ground", [])
+    z_w = int(zone.get("width", max((len(r) for r in ground_rows), default=0)))
+    z_h = int(zone.get("height", len(ground_rows)))
+    water_set = {
+        (x, y)
+        for y, row in enumerate(ground_rows)
+        for x, name in enumerate(row)
+        if _is_water_tile_name(name)
+    }
+    walk_set = BRIDGE_WALKABLE_CELLS.get(zone_id, set())
+
+    def _water_at(x: int, y: int) -> bool:
+        if x < 0 or x >= z_w or y < 0 or y >= z_h:
+            return True
+        return (x, y) in water_set
+
     for y, row in enumerate(zone.get("under_ground", [])):
         g_row = ground_rows[y] if y < len(ground_rows) else []
         for x, name in enumerate(row):
@@ -146,9 +202,24 @@ def _build_zone_tilemap(zone_id: str, zone: dict, by_name: dict[str, int]) -> di
                 continue
             under_cells.append({"x": x, "y": y, "tile_id": _resolve_tile_id(name, by_name)})
 
-    for y, row in enumerate(zone.get("ground", [])):
+    for y, row in enumerate(ground_rows):
         for x, name in enumerate(row):
-            if name:
+            if not name:
+                continue
+            if (x, y) in water_set:
+                raw = 0
+                if _water_at(x, y - 1): raw |= BIT_N
+                if _water_at(x + 1, y - 1): raw |= BIT_NE
+                if _water_at(x + 1, y): raw |= BIT_E
+                if _water_at(x + 1, y + 1): raw |= BIT_SE
+                if _water_at(x, y + 1): raw |= BIT_S
+                if _water_at(x - 1, y + 1): raw |= BIT_SW
+                if _water_at(x - 1, y): raw |= BIT_W
+                if _water_at(x - 1, y - 1): raw |= BIT_NW
+                b_idx = BLOB47_MASK_TO_IDX[_canonicalize_blob47(raw)]
+                prefix = "water_walk" if (x, y) in walk_set else "water_f0"
+                ground_cells.append({"x": x, "y": y, "tile_id": _resolve_tile_id(f"{prefix}_b{b_idx}", by_name)})
+            else:
                 ground_cells.append({"x": x, "y": y, "tile_id": _resolve_tile_id(name, by_name)})
 
     for plot in zone.get("plots", []):
@@ -191,6 +262,9 @@ def _build_zone_props(zone_id: str, zone: dict, std_sprites: dict, pf_sprites: d
         atlas_id, rect = resolved
         x = float(ent["x"])
         foot_y = float(ent["foot_y"])
+        world_y = round(foot_y - h * 0.5, 4)
+        # Bridges sort behind the player so the player walks visibly on top of the deck.
+        sort_foot_y = round(foot_y - h - 0.05, 4) if ent.get("is_bridge") else foot_y
         can_fade = sp_name in ("farmhouse", "shop_building", "peach_tree", "willow", "bamboo")
         casts_shadow = can_fade or sp_name in ("well", "lantern_post")
         props.append(
@@ -198,9 +272,9 @@ def _build_zone_props(zone_id: str, zone: dict, std_sprites: dict, pf_sprites: d
                 "id": ent.get("id") or f"{zone_id}_prop_{idx}",
                 "atlas": atlas_id,
                 "rect": rect,
-                "world_pos": [x, round(foot_y - h * 0.5, 4)],
+                "world_pos": [x, world_y],
                 "size": [w, h],
-                "foot_y": foot_y,
+                "foot_y": sort_foot_y,
                 "occlusion_fade": can_fade,
                 "cast_sun_shadow": casts_shadow,
             }
@@ -783,17 +857,29 @@ def generate(root: Path, check_only: bool = False) -> None:
             "fog_height_falloff": 0.28,
             "water_regions": [
                 {
-                    "min": [24.0, 0.0],
-                    "max": [27.0, 26.0],
-                    "tint": [0.22, 0.60, 0.84, 0.34],
+                    "min": [24.12, 0.0],
+                    "max": [26.88, 11.55],
+                    "tint": [0.22, 0.6, 0.84, 0.18],
                     "wave_amp": 0.007,
                     "wave_freq": 36.0,
                     "wave_speed": 2.8,
-                    "reflect_alpha": 0.40,
-                    "foam_width": 0.05,
+                    "reflect_alpha": 0.2,
+                    "foam_width": 0.015,
                     "caustic_strength": 0.18,
-                    "deep_tint": [0.06, 0.20, 0.36],
-                }
+                    "deep_tint": [0.06, 0.2, 0.36],
+                },
+                {
+                    "min": [24.12, 14.05],
+                    "max": [26.88, 26.0],
+                    "tint": [0.22, 0.6, 0.84, 0.18],
+                    "wave_amp": 0.007,
+                    "wave_freq": 36.0,
+                    "wave_speed": 2.8,
+                    "reflect_alpha": 0.2,
+                    "foam_width": 0.015,
+                    "caustic_strength": 0.18,
+                    "deep_tint": [0.06, 0.2, 0.36],
+                },
             ],
         },
         "sound_assets": {
