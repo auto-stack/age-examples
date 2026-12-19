@@ -902,62 +902,7 @@
     "lut_preset": "warm_golden",
     "fog_density": 0.08,
     "fog_height_falloff": 0.28,
-    "water_regions": [
-      {
-        "min": [
-          24.12,
-          0.0
-        ],
-        "max": [
-          26.88,
-          11.55
-        ],
-        "wave_amp": 0.007,
-        "wave_freq": 36.0,
-        "wave_speed": 2.8,
-        "caustic_strength": 0.18,
-        "deep_tint": [
-          0.06,
-          0.2,
-          0.36
-        ],
-        "tint": [
-          0.22,
-          0.6,
-          0.84,
-          0.18
-        ],
-        "reflect_alpha": 0.2,
-        "foam_width": 0.015
-      },
-      {
-        "min": [
-          24.12,
-          14.05
-        ],
-        "max": [
-          26.88,
-          26.0
-        ],
-        "wave_amp": 0.007,
-        "wave_freq": 36.0,
-        "wave_speed": 2.8,
-        "caustic_strength": 0.18,
-        "deep_tint": [
-          0.06,
-          0.2,
-          0.36
-        ],
-        "tint": [
-          0.22,
-          0.6,
-          0.84,
-          0.18
-        ],
-        "reflect_alpha": 0.2,
-        "foam_width": 0.015
-      }
-    ]
+    "water_regions": []
   },
   "sound_assets": {
     "bgm_village": "assets/audio/bgm_village.wav",
@@ -2544,7 +2489,117 @@
         36.0,
         26.0
       ],
-      "camera_zoom": 1.0
+      "camera_zoom": 1.0,
+      "water_regions": [
+        {
+          "min": [
+            25.12,
+            0.0
+          ],
+          "max": [
+            27.88,
+            6.0
+          ],
+          "tint": [
+            0.22,
+            0.6,
+            0.84,
+            0.16
+          ],
+          "wave_amp": 0.007,
+          "wave_freq": 36.0,
+          "wave_speed": 2.8,
+          "reflect_alpha": 0.2,
+          "foam_width": 0.0,
+          "caustic_strength": 0.18,
+          "deep_tint": [
+            0.06,
+            0.2,
+            0.36
+          ]
+        },
+        {
+          "min": [
+            24.12,
+            6.0
+          ],
+          "max": [
+            26.88,
+            11.45
+          ],
+          "tint": [
+            0.22,
+            0.6,
+            0.84,
+            0.16
+          ],
+          "wave_amp": 0.007,
+          "wave_freq": 36.0,
+          "wave_speed": 2.8,
+          "reflect_alpha": 0.2,
+          "foam_width": 0.0,
+          "caustic_strength": 0.18,
+          "deep_tint": [
+            0.06,
+            0.2,
+            0.36
+          ]
+        },
+        {
+          "min": [
+            24.12,
+            14.1
+          ],
+          "max": [
+            26.88,
+            20.0
+          ],
+          "tint": [
+            0.22,
+            0.6,
+            0.84,
+            0.16
+          ],
+          "wave_amp": 0.007,
+          "wave_freq": 36.0,
+          "wave_speed": 2.8,
+          "reflect_alpha": 0.2,
+          "foam_width": 0.0,
+          "caustic_strength": 0.18,
+          "deep_tint": [
+            0.06,
+            0.2,
+            0.36
+          ]
+        },
+        {
+          "min": [
+            23.12,
+            20.0
+          ],
+          "max": [
+            25.88,
+            26.0
+          ],
+          "tint": [
+            0.22,
+            0.6,
+            0.84,
+            0.16
+          ],
+          "wave_amp": 0.007,
+          "wave_freq": 36.0,
+          "wave_speed": 2.8,
+          "reflect_alpha": 0.2,
+          "foam_width": 0.0,
+          "caustic_strength": 0.18,
+          "deep_tint": [
+            0.06,
+            0.2,
+            0.36
+          ]
+        }
+      ]
     },
     "cottage": {
       "tilemap": "zones/cottage.tilemap.json",
@@ -2772,7 +2827,8 @@
         16.0,
         12.0
       ],
-      "camera_zoom": 1.0
+      "camera_zoom": 1.0,
+      "water_regions": []
     },
     "qingxi_town": {
       "tilemap": "zones/qingxi_town.tilemap.json",
@@ -3148,7 +3204,63 @@
         30.0,
         22.0
       ],
-      "camera_zoom": 1.0
+      "camera_zoom": 1.0,
+      "water_regions": [
+        {
+          "min": [
+            13.12,
+            0.0
+          ],
+          "max": [
+            15.88,
+            9.45
+          ],
+          "tint": [
+            0.22,
+            0.6,
+            0.84,
+            0.16
+          ],
+          "wave_amp": 0.007,
+          "wave_freq": 36.0,
+          "wave_speed": 2.8,
+          "reflect_alpha": 0.2,
+          "foam_width": 0.0,
+          "caustic_strength": 0.18,
+          "deep_tint": [
+            0.06,
+            0.2,
+            0.36
+          ]
+        },
+        {
+          "min": [
+            13.12,
+            12.1
+          ],
+          "max": [
+            15.88,
+            22.0
+          ],
+          "tint": [
+            0.22,
+            0.6,
+            0.84,
+            0.16
+          ],
+          "wave_amp": 0.007,
+          "wave_freq": 36.0,
+          "wave_speed": 2.8,
+          "reflect_alpha": 0.2,
+          "foam_width": 0.0,
+          "caustic_strength": 0.18,
+          "deep_tint": [
+            0.06,
+            0.2,
+            0.36
+          ]
+        }
+      ]
     },
     "shop_interior": {
       "tilemap": "zones/shop_interior.tilemap.json",
@@ -3317,7 +3429,8 @@
         16.0,
         12.0
       ],
-      "camera_zoom": 1.0
+      "camera_zoom": 1.0,
+      "water_regions": []
     },
     "spirit_cave": {
       "tilemap": "zones/spirit_cave.tilemap.json",
@@ -3516,7 +3629,8 @@
         26.0,
         18.0
       ],
-      "camera_zoom": 1.0
+      "camera_zoom": 1.0,
+      "water_regions": []
     },
     "bamboo_pasture": {
       "tilemap": "zones/bamboo_pasture.tilemap.json",
@@ -3831,7 +3945,36 @@
         30.0,
         22.0
       ],
-      "camera_zoom": 1.0
+      "camera_zoom": 1.0,
+      "water_regions": [
+        {
+          "min": [
+            22.12,
+            6.12
+          ],
+          "max": [
+            25.88,
+            11.88
+          ],
+          "tint": [
+            0.22,
+            0.6,
+            0.84,
+            0.16
+          ],
+          "wave_amp": 0.007,
+          "wave_freq": 36.0,
+          "wave_speed": 2.8,
+          "reflect_alpha": 0.2,
+          "foam_width": 0.0,
+          "caustic_strength": 0.18,
+          "deep_tint": [
+            0.06,
+            0.2,
+            0.36
+          ]
+        }
+      ]
     },
     "moon_festival": {
       "tilemap": "zones/moon_festival.tilemap.json",
@@ -4278,7 +4421,8 @@
         28.0,
         20.0
       ],
-      "camera_zoom": 1.0
+      "camera_zoom": 1.0,
+      "water_regions": []
     }
   },
   "chunk_stream": {

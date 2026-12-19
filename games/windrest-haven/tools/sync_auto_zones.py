@@ -63,6 +63,42 @@ BRIDGE_WALKABLE_CELLS: dict[str, set[tuple[int, int]]] = {
 }
 
 
+def _water_shimmer(x0: float, y0: float, x1: float, y1: float) -> dict:
+    return {
+        "min": [x0, y0],
+        "max": [x1, y1],
+        "tint": [0.22, 0.6, 0.84, 0.16],
+        "wave_amp": 0.007,
+        "wave_freq": 36.0,
+        "wave_speed": 2.8,
+        "reflect_alpha": 0.2,
+        "foam_width": 0.0,
+        "caustic_strength": 0.18,
+        "deep_tint": [0.06, 0.2, 0.36],
+    }
+
+
+ZONE_WATER_REGIONS: dict[str, list[dict]] = {
+    "farm": [
+        _water_shimmer(25.12, 0.0, 27.88, 6.0),
+        _water_shimmer(24.12, 6.0, 26.88, 11.45),
+        _water_shimmer(24.12, 14.10, 26.88, 20.0),
+        _water_shimmer(23.12, 20.0, 25.88, 26.0),
+    ],
+    "qingxi_town": [
+        _water_shimmer(13.12, 0.0, 15.88, 9.45),
+        _water_shimmer(13.12, 12.10, 15.88, 22.0),
+    ],
+    "bamboo_pasture": [
+        _water_shimmer(22.12, 6.12, 25.88, 11.88),
+    ],
+    "cottage": [],
+    "shop_interior": [],
+    "spirit_cave": [],
+    "moon_festival": [],
+}
+
+
 def _canonicalize_blob47(m: int) -> int:
     n, e, s, w = bool(m & BIT_N), bool(m & BIT_E), bool(m & BIT_S), bool(m & BIT_W)
     if not (n and e):
@@ -436,6 +472,7 @@ def generate(root: Path, check_only: bool = False) -> None:
             "clear_color": meta["clear_color"],
             "bgm_layer": meta["bgm_layer"],
             "indoor": zid in ("cottage", "shop_interior", "spirit_cave"),
+            "water_regions": ZONE_WATER_REGIONS.get(zid, []),
             "camera_bounds": [0.0, 0.0, w, h],
             "camera_zoom": 1.0,
         }
@@ -855,32 +892,7 @@ def generate(root: Path, check_only: bool = False) -> None:
             "lut_preset": "warm_golden",
             "fog_density": 0.08,
             "fog_height_falloff": 0.28,
-            "water_regions": [
-                {
-                    "min": [24.12, 0.0],
-                    "max": [26.88, 11.55],
-                    "tint": [0.22, 0.6, 0.84, 0.18],
-                    "wave_amp": 0.007,
-                    "wave_freq": 36.0,
-                    "wave_speed": 2.8,
-                    "reflect_alpha": 0.2,
-                    "foam_width": 0.015,
-                    "caustic_strength": 0.18,
-                    "deep_tint": [0.06, 0.2, 0.36],
-                },
-                {
-                    "min": [24.12, 14.05],
-                    "max": [26.88, 26.0],
-                    "tint": [0.22, 0.6, 0.84, 0.18],
-                    "wave_amp": 0.007,
-                    "wave_freq": 36.0,
-                    "wave_speed": 2.8,
-                    "reflect_alpha": 0.2,
-                    "foam_width": 0.015,
-                    "caustic_strength": 0.18,
-                    "deep_tint": [0.06, 0.2, 0.36],
-                },
-            ],
+            "water_regions": [],
         },
         "sound_assets": {
             "bgm_village": "assets/audio/bgm_village.wav",
